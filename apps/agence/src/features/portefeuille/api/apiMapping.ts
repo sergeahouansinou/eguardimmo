@@ -15,7 +15,7 @@ const isDetail = (mandate: ApiMandate): mandate is ApiMandateDetail => "terms_hi
 
 export function supportedCurrency(code: string): Currency {
   const currency = currencyOf(code);
-  if (currency === undefined) throw unsupported(`La devise ${code} n’est pas prise en charge par ces écrans : seuls les mandats en euros (EUR) et en francs CFA (XOF) le sont.`);
+  if (currency === undefined) throw unsupported(`La devise ${code} n’est pas prise en charge par ces écrans.`);
   return currency;
 }
 

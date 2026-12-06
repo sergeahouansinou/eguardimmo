@@ -61,3 +61,9 @@ eGuardImmo ouvre au lancement quatre pays (décision de l'utilisateur) : France,
 ## Amendement du 2026-11-21 (ADR 0039)
 
 - Contrat `RentalIncomeRules` par millésime (Tax, `Jurisdictions/Fr`, millésime `Revenus2025`) ; le registre n'en exige que pour `Fr` : aucune juridiction par défaut (422 `tax_jurisdiction_unsupported`, 422 `tax_year_unsupported`).
+
+## Amendement du 2026-11-26 (décision de l'utilisateur) : pays acceptés avant leurs règles
+
+- L'API accepte les 31 pays de l'ancienne application (dont le Bénin) : liste unique dans `app/Shared/Countries/CountryRegistry.php` (libellés français et anglais, devise, fuseau, indicatif). Elle remplace, pour la création d'une organisation et la reprise des données, la liste des quatre pays de lancement.
+- Les règles légales restent inchangées : un pays sans implémentation d'un contrat lève l'erreur de juridiction du module, sans repli sur un autre pays. Les normes (bail, quittance, facturation, fiscalité) viendront pays par pays.
+- Abonnement : un siège dont la devise n'a pas de tarif dans la formule est abonné en euros, jusqu'à la fixation d'une grille locale.

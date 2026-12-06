@@ -91,7 +91,7 @@ final readonly class OwnerInterventionViews
             $facturesIds = array_map(fn (SupplierInvoice $f): string => $f->id, $mesFactures);
             $vues[$intervention->id] = new OwnerView(
                 $nature?->key,
-                $nature === null ? null : (string) ($nature->labels['fr'] ?? $nature->key),
+                $nature?->label(),
                 $lot?->propertyName,
                 $lot?->reference,
                 $prestataire?->displayName,

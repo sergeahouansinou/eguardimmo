@@ -12,6 +12,7 @@ use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Support\ListingFields;
 use App\Modules\Listings\Support\PublicRef;
+use App\Modules\Organizations\PublicApi\OrganizationDirectory;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -19,7 +20,7 @@ final readonly class CreateListing
 {
     private const int TENTATIVES = 3;
 
-    public function __construct(private CityDirectory $villes) {}
+    public function __construct(private CityDirectory $villes, private OrganizationDirectory $organisations) {}
 
     /**
      * Suppose le contexte d'organisation : l'annonce naît brouillon, dans l'organisation courante.
@@ -37,7 +38,7 @@ final readonly class CreateListing
                 return DB::transaction(function () use ($champs, $donnees): Listing {
                     $annonce = new Listing;
                     $annonce->forceFill([
-                        'currency' => 'EUR',
+                        'currency' => $this->organisations->currency()->getCode(),
                         'min_nights' => 1,
                         'cancellation_policy' => CancellationPolicy::Moderate,
                         ...$champs,

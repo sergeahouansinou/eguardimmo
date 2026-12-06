@@ -15,6 +15,15 @@ describe("money", () => {
     expect(majorToMinor(74, "EUR")).toBe(7400);
   });
 
+  it("impose la table partagée pour le dinar tunisien et l’ariary", () => {
+    expect(minorDigits("TND")).toBe(3);
+    expect(majorToMinor(85.5, "TND")).toBe(85500);
+    expect(formatMinor(85500, "TND").replace(/\s/g, " ")).toBe("85,500 TND");
+    expect(minorDigits("MGA")).toBe(2);
+    expect(majorToMinor(1000, "MGA")).toBe(100000);
+    expect(formatMinor(100000, "MGA").replace(/\s/g, " ")).toBe("1 000 MGA");
+  });
+
   it("refuse un montant non entier", () => {
     expect(() => formatMinor(1.5, "EUR")).toThrow(RangeError);
   });

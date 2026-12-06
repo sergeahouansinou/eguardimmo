@@ -29,7 +29,7 @@ it('restaure un libellé modifié en base mais ne désarchive pas une valeur', f
     $this->seed(PlatformTermsSeeder::class);
 
     $valeur->refresh();
-    expect($valeur->labels)->toBe(['fr' => 'Commissaire de justice'])
+    expect($valeur->labels)->toBe(['en' => 'Judicial officer (bailiff)', 'fr' => 'Commissaire de justice'])
         ->and($valeur->archived_at)->not->toBeNull();
 });
 

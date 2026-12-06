@@ -67,8 +67,20 @@ describe('toLease', () => {
     expect(() => toLease(parsed({ ...api.leaseDetail, end_date: null, duration_months: null }))).toThrow(BauxApiError);
   });
 
-  it('refuse une devise autre que l’euro', () => {
-    expect(() => toLease(parsed({ ...api.leaseDetail, currency: 'XOF' }))).toThrow('en euros');
+  it('garde la devise d’un bail hors euro, sans diviser ni multiplier ses montants', () => {
+    const lease = toLease(parsed(api.xofDetail));
+    expect(leaseSchema.parse(lease)).toEqual(lease);
+    expect(lease).toMatchObject({ currency: 'XOF', rent: 150000, charges: 25000, deposit: 300000 });
+    expect(toLease(parsed(api.leaseDetail)).currency).toBe('EUR');
+  });
+
+  it('refuse une devise inconnue', () => {
+    expect(() => toLease(parsed({ ...api.leaseDetail, currency: 'USD' }))).toThrow('La devise USD n’est pas prise en charge');
+  });
+
+  it.each(['rent', 'charges', 'deposit'])('refuse un bail dont la ligne %s est tenue dans une autre devise', (key) => {
+    const terms = api.xofDetail.terms.map((term) => (term.component.semantic_key.startsWith(key) ? { ...term, amount: { ...term.amount, currency: 'EUR' } } : term));
+    expect(() => toLease(parsed({ ...api.xofDetail, terms }))).toThrow('porte une ligne en EUR');
   });
 
   it('ne garde aucun solde ni dépôt reçu inventés', () => {
@@ -108,8 +120,14 @@ describe('toLeaseRow', () => {
     expect(row.unsupported).toContain('pas de terme');
   });
 
-  it('transforme une autre devise en ligne non affichable', () => {
-    expect(toLeaseRow(parsed({ ...api.leaseDetail, currency: 'XOF' }), TODAY).unsupported).toContain('euros');
+  it.each([
+    ['une devise inconnue', { ...api.leaseDetail, currency: 'USD' }, 'USD'],
+    ['des lignes dans une autre devise que le bail', { ...api.leaseDetail, currency: 'XOF' }, 'les devises ne se mélangent pas'],
+  ])('transforme %s en ligne non affichable, sans montant', (_name, detail, reason) => {
+    const row = toLeaseRow(parsed(detail), TODAY);
+    expect(leaseSchema.parse(row)).toEqual(row);
+    expect(row).toMatchObject({ rent: 0, charges: 0, deposit: 0 });
+    expect(row.unsupported).toContain(reason);
   });
 
   it('laisse remonter une réponse incohérente au lieu de la masquer', () => {

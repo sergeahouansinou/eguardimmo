@@ -1,13 +1,10 @@
-import { CURRENCIES } from '../../../../format/money';
-import type { Currency } from '../../../../format/money';
+import { isCurrency } from '../../../../format/money';
 import type { Invoice, InvoicePayment, ItemTerm, Money, Recipient } from '../model';
 import { unsupported } from './invoicingErrors';
 import type { ApiInvoice, ApiPartyPage, ApiPayment } from './invoicingSchemas';
 
-const isCurrency = (code: string): code is Currency => CURRENCIES.some((currency) => currency === code);
-
 export function toMoney(api: { amount: number; currency: string }): Money {
-  if (!isCurrency(api.currency)) throw unsupported(`La devise ${api.currency} n’est pas prise en charge par ces écrans (EUR et XOF seulement).`);
+  if (!isCurrency(api.currency)) throw unsupported(`La devise ${api.currency} n’est pas prise en charge par ces écrans.`);
   return { amount: api.amount, currency: api.currency };
 }
 

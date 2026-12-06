@@ -25,7 +25,7 @@ final class CreatePropertyRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:200'],
             'type' => ['required', Rule::enum(PropertyType::class)],
-            ...PropertyRules::address(true),
+            ...PropertyRules::address(true, $this->input('address')),
             'custom_fields' => ['array'],
             'tag_ids' => ['array', 'max:50'],
             'tag_ids.*' => ['uuid', 'distinct'],

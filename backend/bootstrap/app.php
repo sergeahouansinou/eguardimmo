@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Shared\Http\ApiProblem;
 use App\Shared\Http\AssignRequestId;
 use App\Shared\Http\ProblemRenderer;
+use App\Shared\Http\SetRequestLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Apple rappelle en POST cross-site : le state chiffré à usage unique et le cookie binder remplacent le jeton CSRF.
         $middleware->preventRequestForgery(except: ['auth/social/*/callback']);
         $middleware->throttleApi();
+        $middleware->api(prepend: [SetRequestLocale::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn (): bool => true);

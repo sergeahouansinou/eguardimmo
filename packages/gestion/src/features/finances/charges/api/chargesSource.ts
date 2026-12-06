@@ -1,7 +1,6 @@
 import type { ApiClient } from '@eguardimmo/api';
 import type { z } from 'zod';
 import { createConfirmProof } from '../../../reauth/proof';
-import type { Currency } from '../../../../format/money';
 import { chargesPermissions } from '../permissions';
 import type { ChargesOrganizationKind } from '../permissions';
 import type { ChargesSource } from '../source';
@@ -16,6 +15,7 @@ import {
   apiExpenseResponse,
   apiKeyList,
   apiKeyResponse,
+  apiOrganizationCurrency,
   apiPropertyPage,
   apiStatementResponse,
   apiTerms,
@@ -37,7 +37,6 @@ export interface ApiChargesSourceDependencies {
 const PAGE_SIZE = 25;
 const CHOICE_PAGE_SIZE = 100;
 const MAX_CHOICE_PAGES = 10;
-const DEFAULT_CURRENCY: Currency = 'EUR';
 const FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const;
 const segment = (id: string): string => encodeURIComponent(id);
 const charges = (path: string): string => `/charges${path}`;
@@ -115,7 +114,7 @@ export function createApiChargesSource({ client, organizationId, role, kind }: A
     terms: async (vocabulary) => (await transport.get(`/catalog/vocabularies/${vocabulary}/terms`, apiTerms)).data.filter((term) => !term.archived && !term.hidden).map(toTerm),
     currency: async () => {
       const page = await transport.get(charges('/expenses'), apiExpensePage, { per_page: 1 });
-      return page.data[0]?.total_gross.currency ?? DEFAULT_CURRENCY;
+      return page.data[0]?.total_gross.currency ?? (await transport.get('', apiOrganizationCurrency)).data.currency;
     },
     confirmTwoFactor: createConfirmProof(client),
   };

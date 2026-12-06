@@ -10,7 +10,7 @@ import { SettingsPage } from "@/features/kit/SettingsPage";
 import { splitServerError } from "@/features/kit/serverValidation";
 import { formatDate } from "@/features/shared/dates";
 import { parseMoney } from "@/features/shared/money";
-import { currencySymbol, formatAmountInput } from "@/lib/currency";
+import { currencyDigits, currencySymbol, formatAmountInput } from "@/lib/currency";
 import type { Currency } from "@/lib/currency";
 import { AccountDialog } from "./AccountDialog";
 import { formatPercent, parseRateBp, payoutDayLabel, rateBpToText } from "./logic";
@@ -132,7 +132,7 @@ function FinancesSettings({ finances }: { finances: Finances }) {
             label={`Minimum mensuel par lot (${symbol})`}
             hideLabel
             inputMode="decimal"
-            placeholder={currency === "XOF" ? "Ex. : 5 000" : "Ex. : 15,00"}
+            placeholder={currencyDigits(currency) === 0 ? "Ex. : 5 000" : "Ex. : 15,00"}
             error={errors.minFee?.message}
             className="text-right"
             {...form.register("minFee")}
@@ -159,7 +159,7 @@ function FinancesSettings({ finances }: { finances: Finances }) {
             label={`Travaux sans accord du mandant (${symbol})`}
             hideLabel
             inputMode="decimal"
-            placeholder={currency === "XOF" ? "Ex. : 250 000" : "Ex. : 300"}
+            placeholder={currencyDigits(currency) === 0 ? "Ex. : 250 000" : "Ex. : 300"}
             error={errors.worksCeiling?.message}
             className="text-right"
             {...form.register("worksCeiling")}

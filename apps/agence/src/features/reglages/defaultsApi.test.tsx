@@ -242,7 +242,7 @@ describe("réglages finances en mode api : conditions par défaut", () => {
       [`PUT ${defaultsPath}`]: { body: { data: termDefaultsJson({ lock_version: 1 }) } },
     });
     await screen.findByText("Aucune condition par défaut n’est posée");
-    await pickOption(user, /Devise/, /CFA/);
+    await pickOption(user, /Devise/, /francs CFA \(F CFA\)/);
     await user.type(field(/Taux par défaut/), "7");
     await pickOption(user, /Base de calcul/, /Loyer hors charges/);
 

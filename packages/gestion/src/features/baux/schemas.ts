@@ -1,5 +1,6 @@
 import { toneSchema } from '@eguardimmo/shell';
 import { z } from 'zod';
+import { CURRENCIES } from '../../format/money';
 import { parseEuros } from '../locataires/kit/money';
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
@@ -33,6 +34,7 @@ export const leaseSchema = z.object({
   legalNote: z.string(),
   start: isoDate,
   end: isoDate,
+  currency: z.enum(CURRENCIES),
   rent: minor,
   charges: minor,
   deposit: minor,
@@ -306,6 +308,7 @@ export const attestationSchema = z.object({
   exitDate: isoDate,
   issuedOn: isoDate,
   issuedAt: z.iso.datetime({ offset: true }),
+  currency: z.enum(CURRENCIES),
   deposit: minor,
   depositReceivedOn: isoDate,
   deductions: z.array(z.object({ id: slug, label: z.string().min(1), reference: z.string(), amount: minor })),

@@ -9,6 +9,8 @@ const count = z.number().int().nonnegative();
 const money = z.object({ amount: z.number().int(), currency: z.enum(CURRENCIES) });
 const cursorMeta = z.object({ per_page: count, next_cursor: z.string().nullable() });
 
+export const apiOrganizationCurrency = z.object({ data: z.object({ currency: z.enum(CURRENCIES) }) });
+
 export const apiExpenseSchema = z.object({
   id,
   property_id: id,

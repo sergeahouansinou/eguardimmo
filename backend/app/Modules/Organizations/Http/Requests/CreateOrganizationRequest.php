@@ -6,13 +6,12 @@ namespace App\Modules\Organizations\Http\Requests;
 
 use App\Modules\Organizations\Data\NewOrganizationData;
 use App\Modules\Organizations\Enums\OrganizationKind;
+use App\Shared\Countries\CountryRegistry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 final class CreateOrganizationRequest extends FormRequest
 {
-    public const PAYS = ['FR'];
-
     public function authorize(): bool
     {
         return true;
@@ -26,7 +25,7 @@ final class CreateOrganizationRequest extends FormRequest
         return [
             'kind' => ['required', Rule::enum(OrganizationKind::class)],
             'name' => ['required', 'string', 'min:2', 'max:160'],
-            'country' => ['required', 'string', Rule::in(self::PAYS)],
+            'country' => ['required', 'string', Rule::in(CountryRegistry::codes())],
             'first_name' => ['required', 'string', 'max:60'],
             'last_name' => ['required', 'string', 'max:60'],
         ];

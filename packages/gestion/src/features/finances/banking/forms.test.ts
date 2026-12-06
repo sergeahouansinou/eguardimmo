@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { explanationText } from './labels';
-import { minorToInput, parseMinor } from './money';
+import { amountHint, amountPlaceholder, balanceError, balancePlaceholder, minorToInput, parseMinor } from './money';
 import { accountFormSchema, accountFormToInput, defaultCsvDraft, draftToProfile, formatOfFile, importFileProblem, profileToDraft, reconciliationFormSchema, settleFormSchema, settleFormToInput } from './schemas';
 
 describe('montants en unités mineures', () => {
@@ -11,6 +11,9 @@ describe('montants en unités mineures', () => {
     ['850.5', 'EUR', 85050],
     ['850', 'EUR', 85000],
     ['0', 'EUR', 0],
+    ['850,5', 'TND', 850500],
+    ['850,005', 'TND', 850005],
+    ['150000', 'XAF', 150000],
   ] as const)('%s %s donne %s', (text, currency, expected) => {
     expect(parseMinor(text, currency)).toBe(expected);
   });
@@ -23,6 +26,8 @@ describe('montants en unités mineures', () => {
     ['1,2,3', 'EUR'],
     ['-5', 'EUR'],
     ['450,5', 'XOF'],
+    ['850,0005', 'TND'],
+    ['1500,5', 'XAF'],
     ['99999999999999999', 'EUR'],
   ] as const)('refuse %s en %s', (text, currency) => {
     expect(parseMinor(text, currency)).toBeNull();
@@ -33,10 +38,22 @@ describe('montants en unités mineures', () => {
     expect(parseMinor('-1250,50', 'EUR')).toBeNull();
   });
 
+  it('adapte exemples et messages aux décimales de la devise', () => {
+    expect(amountHint('XAF')).toBe('nombre entier, ex. 450000');
+    expect(amountHint('EUR')).toBe('montant avec 2 décimales au plus, ex. 850,50');
+    expect(amountHint('TND')).toBe('montant avec 3 décimales au plus, ex. 850,50');
+    expect(amountPlaceholder('GNF')).toBe('ex. 450000');
+    expect(amountPlaceholder('')).toBe('ex. 850,50');
+    expect(balancePlaceholder('XAF')).toBe('ex. 1250000');
+    expect(balanceError('XAF')).toBe('Nombre entier, sans décimales, ex. 1250000.');
+    expect(balanceError('TND')).toBe('Montant valide, ex. 1250,50.');
+  });
+
   it('reformate sans passer par un flottant', () => {
     expect(minorToInput(85050, 'EUR')).toBe('850,50');
     expect(minorToInput(-5, 'EUR')).toBe('-0,05');
     expect(minorToInput(450000, 'XOF')).toBe('450000');
+    expect(minorToInput(850005, 'TND')).toBe('850,005');
   });
 });
 

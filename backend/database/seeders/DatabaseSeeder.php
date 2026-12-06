@@ -21,7 +21,7 @@ final class DatabaseSeeder extends Seeder
         app(PlanCatalog::class)->seed();
         app(GeographyCatalog::class)->seed();
 
-        if (! app()->environment('local', 'testing')) {
+        if (! app()->environment('local', 'testing') || User::withTrashed()->where('email', 'test@example.com')->exists()) {
             return;
         }
 

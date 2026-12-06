@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { ZodError } from 'zod';
+import { minorDigits } from '../../format/money';
 import type { Currency } from '../../format/money';
 import { parseMoneyInput } from './money';
 
@@ -11,7 +12,7 @@ export const moneyText = (label: string, options: { allowZero?: boolean; currenc
     .transform((text, ctx) => {
       const value = parseMoneyInput(text, options.currency);
       if (value === null || (!options.allowZero && value === 0)) {
-        ctx.addIssue({ code: 'custom', message: `${label} : montant invalide (ex. ${options.currency === 'XOF' ? '250 000' : '850 ou 850,50'}).` });
+        ctx.addIssue({ code: 'custom', message: `${label} : montant invalide (ex. ${options.currency !== undefined && minorDigits(options.currency) === 0 ? '250 000' : '850 ou 850,50'}).` });
         return z.NEVER;
       }
       return value;

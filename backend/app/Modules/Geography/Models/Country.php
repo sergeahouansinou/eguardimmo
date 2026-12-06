@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $id
  * @property string $code
  * @property string $name
+ * @property array<string, string>|null $labels
  */
 final class Country extends Model
 {
@@ -21,4 +22,12 @@ final class Country extends Model
     protected $table = 'geo_countries';
 
     protected $guarded = ['id'];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['labels' => 'array'];
+    }
 }

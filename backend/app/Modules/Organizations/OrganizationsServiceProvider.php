@@ -13,6 +13,8 @@ use App\Modules\Organizations\Data\MembershipData;
 use App\Modules\Organizations\Enums\OrganizationKind;
 use App\Modules\Organizations\Http\Middleware\EnterOrganization;
 use App\Modules\Organizations\Http\Middleware\RequireConfirmedTwoFactor;
+use App\Modules\Organizations\Legacy\ImportMembers;
+use App\Modules\Organizations\Legacy\ImportOrganizations;
 use App\Modules\Organizations\Models\Organization;
 use App\Modules\Organizations\Models\OrganizationLegalIdentity;
 use App\Modules\Organizations\Models\OrganizationMember;
@@ -22,6 +24,8 @@ use App\Modules\Organizations\Queries\ReminderTargets;
 use App\Modules\Organizations\Support\OrganizationApprovalHandlers;
 use App\Shared\Approval\ApprovalHandlers;
 use App\Shared\Audience\AudienceRegistry;
+use App\Shared\Legacy\LegacyImport;
+use App\Shared\Legacy\LegacyImportRegistry;
 use App\Shared\Reminders\ReminderRegistry;
 use App\Shared\Reminders\ReminderWindow;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
@@ -50,6 +54,10 @@ final class OrganizationsServiceProvider extends ServiceProvider
 
         $this->app->make(OrganizationApprovalHandlers::class)->register($this->app->make(ApprovalHandlers::class));
         $this->enregistrerDestinatairesPlateforme();
+        $this->app->make(LegacyImportRegistry::class)->register('organizations', 200, function (LegacyImport $import): void {
+            $this->app->make(ImportOrganizations::class)->handle($import);
+            $this->app->make(ImportMembers::class)->handle($import);
+        });
 
         if ($this->app->runningInConsole()) {
             $this->commands([ReportScopedMembersCommand::class]);

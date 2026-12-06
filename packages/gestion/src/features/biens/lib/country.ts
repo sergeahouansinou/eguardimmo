@@ -21,6 +21,14 @@ const ISO_CODES: readonly string[] = [
   'VG', 'VI', 'VN', 'VU', 'WF', 'WS', 'YE', 'YT', 'ZA', 'ZM', 'ZW',
 ];
 
+// Même liste que `CountryRegistry::POSTAL_CODE_OPTIONAL` côté API.
+const POSTAL_CODE_OPTIONAL: readonly string[] = ['BF', 'BI', 'BJ', 'CD', 'CF', 'CG', 'CI', 'CM', 'DJ', 'GA', 'GN', 'KM', 'ML', 'NE', 'RW', 'SC', 'ST', 'TD', 'TG', 'VU'];
+
+export function requiresPostalCode(country: string): boolean {
+  const code = countryCode(country);
+  return code === null || !POSTAL_CODE_OPTIONAL.includes(code);
+}
+
 function regionNames(): Intl.DisplayNames {
   return new Intl.DisplayNames(['fr'], { type: 'region', fallback: 'none' });
 }

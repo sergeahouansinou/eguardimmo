@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { CURRENCIES } from '../../../format/money';
 import type { Currency } from '../../../format/money';
-import { parseMinor } from './money';
+import { balanceError, parseMinor } from './money';
 import { CSV_COLUMN_KEYS, CSV_DATE_FORMATS, CSV_DELIMITERS, CSV_ENCODINGS, IDENTIFIER_KINDS, IGNORE_REASONS, IMPORT_FORMATS, LEDGER_ROLES } from './model';
 import type { AccountInput, CsvColumnKey, CsvColumns, CsvDateFormat, CsvDelimiter, CsvEncoding, CsvProfile, SettleInput } from './model';
 import { isWholeNumber } from './money';
@@ -120,7 +120,7 @@ export const accountFormSchema = (currency: Currency | null) =>
       const money = currency ?? (values.currency === '' ? null : values.currency);
       if (money === null) context.addIssue({ code: 'custom', path: ['currency'], message: 'Choisissez la devise de l’organisation.' });
       else if (parseMinor(values.openingBalance, money, { signed: true }) === null) {
-        context.addIssue({ code: 'custom', path: ['openingBalance'], message: money === 'XOF' ? 'Nombre entier de francs, ex. 1250000.' : 'Montant valide, ex. 1250,50.' });
+        context.addIssue({ code: 'custom', path: ['openingBalance'], message: balanceError(money) });
       }
     });
 
@@ -165,7 +165,7 @@ export const reconciliationFormSchema = z
   .superRefine((values, context) => {
     if (!z.iso.date().safeParse(`${values.month}-01`).success) context.addIssue({ code: 'custom', path: ['month'], message: 'Choisissez un mois valide.' });
     if (values.enteredBalance === '') return;
-    if (parseMinor(values.enteredBalance, values.currency, { signed: true }) === null) context.addIssue({ code: 'custom', path: ['enteredBalance'], message: 'Montant valide, ex. 1250,50.' });
+    if (parseMinor(values.enteredBalance, values.currency, { signed: true }) === null) context.addIssue({ code: 'custom', path: ['enteredBalance'], message: balanceError(values.currency) });
     if (values.proof === null) context.addIssue({ code: 'custom', path: ['proof'], message: 'Joignez la pièce qui justifie le solde saisi : relevé de la banque en PDF ou image.' });
   });
 export type ReconciliationFormValues = z.input<typeof reconciliationFormSchema>;

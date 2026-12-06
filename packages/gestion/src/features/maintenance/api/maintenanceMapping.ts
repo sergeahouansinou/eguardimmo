@@ -1,5 +1,4 @@
-import { CURRENCIES } from '../../../format/money';
-import type { Currency } from '../../../format/money';
+import { isCurrency } from '../../../format/money';
 import type {
   Intervention,
   InterventionDetail,
@@ -16,11 +15,9 @@ import type { ApiIntervention, ApiInterventionDetail, ApiQuoteSummary, ApiSuppli
 import type { z } from 'zod';
 import type { apiPartyPage, apiUnitPage } from './maintenanceSchemas';
 
-const isCurrency = (code: string): code is Currency => CURRENCIES.some((currency) => currency === code);
-
 export function toMoney(api: { amount: number; currency: string }): Money {
   if (!isCurrency(api.currency)) {
-    throw new MaintenanceApiError('unexpected_response', `La devise ${api.currency} n’est pas prise en charge par ces écrans (EUR et XOF seulement).`, { code: 'unsupported_currency' });
+    throw new MaintenanceApiError('unexpected_response', `La devise ${api.currency} n’est pas prise en charge par ces écrans.`, { code: 'unsupported_currency' });
   }
   return { amount: api.amount, currency: api.currency };
 }

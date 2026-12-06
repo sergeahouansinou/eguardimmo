@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Listings\Support;
 
 use App\Modules\Listings\Enums\Amenity;
+use App\Shared\Countries\Country;
+use App\Shared\Countries\CountryRegistry;
 use Illuminate\Support\Arr;
 
 /**
@@ -16,8 +18,6 @@ final class ListingFields
         'category', 'title', 'description', 'city_id', 'neighbourhood', 'price_minor', 'currency', 'capacity', 'area_m2', 'rooms',
         'amenities', 'min_nights', 'cancellation_policy', 'deposit_minor',
     ];
-
-    public const array CURRENCIES = ['EUR', 'XOF'];
 
     /**
      * @param  array<string, mixed>  $champs
@@ -42,5 +42,13 @@ final class ListingFields
         }
 
         return $propres;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function currencies(): array
+    {
+        return array_values(array_unique(array_map(static fn (Country $pays): string => $pays->currency, CountryRegistry::all())));
     }
 }

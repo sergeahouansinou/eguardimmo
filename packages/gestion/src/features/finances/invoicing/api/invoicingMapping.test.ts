@@ -9,6 +9,7 @@ describe('toMoney', () => {
   it('refuse une devise que les écrans ne savent pas afficher', () => {
     expect(() => toMoney({ amount: 100, currency: 'GBP' })).toThrow(/GBP/);
     expect(toMoney({ amount: 100, currency: 'XOF' })).toEqual({ amount: 100, currency: 'XOF' });
+    expect(toMoney({ amount: 100, currency: 'DZD' })).toEqual({ amount: 100, currency: 'DZD' });
   });
 });
 

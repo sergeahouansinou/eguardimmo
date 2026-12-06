@@ -112,6 +112,17 @@ it('crée un site avec champ personnalisé et étiquette, puis le relit', functi
     expect(C::dans($this->org, fn () => Property::query()->findOrFail($id)->organization_id))->toBe($this->org->id);
 });
 
+it('accepte une adresse sans code postal seulement dans les pays qui n\'en utilisent pas', function (): void {
+    $this->actingAs($this->titulaire);
+    $url = C::url($this->org, '/properties');
+    $beninoise = ['line1' => 'Rue 12', 'city' => 'Cotonou', 'country' => 'BJ'];
+
+    $this->postJson($url, propertiesSite(['address' => $beninoise]))->assertCreated()->assertJsonPath('data.address.postal_code', '');
+    $this->postJson($url, propertiesSite(['name' => 'Second', 'address' => [...$beninoise, 'postal_code' => '']]))->assertCreated()->assertJsonPath('data.address.postal_code', '');
+    $this->postJson($url, propertiesSite(['address' => ['line1' => '1 rue', 'city' => 'Lyon', 'country' => 'FR']]))->assertUnprocessable()->assertJsonValidationErrors('address.postal_code');
+    $this->postJson($url, propertiesSite(['address' => ['line1' => '1 rue', 'postal_code' => '', 'city' => 'Lyon', 'country' => 'FR']]))->assertUnprocessable()->assertJsonValidationErrors('address.postal_code');
+});
+
 it('valide le site en liste blanche et ignore organization_id', function (): void {
     $this->actingAs($this->titulaire);
     $url = C::url($this->org, '/properties');

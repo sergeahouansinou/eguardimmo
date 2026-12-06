@@ -188,6 +188,65 @@ describe('actions de la liste des baux en mode API', () => {
   });
 });
 
+describe('bail hors euro en mode API', () => {
+  const routes = (): Record<string, MockRoute> => ({
+    [`GET ${org('/leases')}`]: (call) => (call.search.get('archived') === '1' ? { body: api.pageOf([]) } : { body: api.pageOf([api.leaseDetail, api.xofDetail]) }),
+    [`GET ${lease(api.IDS.lease)}`]: { body: api.detailResponse(api.leaseDetail) },
+    [`GET ${lease(api.IDS.leaseDraft)}`]: { body: api.detailResponse(api.xofDetail) },
+  });
+
+  it('affiche ses montants en francs CFA et un total par devise', async () => {
+    const { source } = apiSource(routes());
+    renderApi(<BauxPage />, source);
+
+    const table = await screen.findByRole('table', { name: 'Baux' });
+    const row = within(table).getAllByRole('row').find((entry) => entry.textContent.includes('BL-2026-0020'));
+    const text = norm(row?.textContent);
+    expect(text).toContain('150 000 F CFA');
+    expect(text).toContain('25 000 F CFA');
+    expect(text).toContain('300 000 F CFA');
+    expect(text).not.toContain('Non affichable');
+    expect(text).not.toContain('€');
+    expect(norm(document.body.textContent)).toContain('2 baux en cours, 910 € · 175 000 F CFA appelés par mois');
+  });
+
+  it('n’affiche aucun montant quand aucun bail n’est en cours', async () => {
+    const ended = { ...api.xofDetail, status: 'terminated' as const, phase: 'ended' as const };
+    const { source } = apiSource({
+      [`GET ${org('/leases')}`]: (call) => (call.search.get('archived') === '1' ? { body: api.pageOf([]) } : { body: api.pageOf([ended]) }),
+      [`GET ${lease(api.IDS.leaseDraft)}`]: { body: api.detailResponse(ended) },
+    });
+    renderApi(<BauxPage />, source);
+
+    expect(await screen.findByText('Aucun bail en cours.')).toBeTruthy();
+    expect(norm(document.body.textContent)).not.toContain('€');
+    expect(norm(document.body.textContent)).not.toContain('appelés par mois');
+  });
+
+  it('ouvre sa fiche sans proposer de le modifier', async () => {
+    const { source } = apiSource(routes());
+    renderApi(<BailDetailPage id={api.IDS.leaseDraft} />, source);
+
+    await screen.findByRole('heading', { name: 'Bail BL-2026-0020' });
+    const text = norm(document.body.textContent);
+    expect(text).toContain('175 000 F CFA');
+    expect(text).toContain('150 000 F CFA + 25 000 F CFA de charges');
+    expect(text).toContain('Ce bail est tenu en XOF');
+    expect(screen.queryByRole('link', { name: 'Modifier' })).toBeNull();
+  });
+
+  it('désactive la modification et la révision dans le menu de la liste', async () => {
+    const { source } = apiSource(routes());
+    renderApi(<BauxPage />, source);
+    await screen.findByRole('table', { name: 'Baux' });
+    await userEvent.click(screen.getByRole('button', { name: 'Plus d’actions, bail BL-2026-0020' }));
+
+    for (const name of ['Modifier (baux en euros uniquement)', 'Réviser le loyer (baux en euros uniquement)']) {
+      expect((await screen.findByRole('menuitem', { name })).getAttribute('aria-disabled')).toBe('true');
+    }
+  });
+});
+
 describe('hook de liste avec client simulé', () => {
   it('charge les baux depuis l’API et les valide avec le schéma d’écran', async () => {
     const { source, callsTo } = apiSource(listRoutes());
@@ -253,7 +312,7 @@ describe('fiche d’un bail en mode API', () => {
   });
 
   it('annonce un bail non affichable au lieu de montrer des montants inventés', async () => {
-    const foreign = { ...api.leaseDetail, currency: 'XOF' };
+    const foreign = { ...api.leaseDetail, currency: 'USD' };
     const { source } = apiSource({
       [`GET ${org('/leases')}`]: (call) => (call.search.get('archived') === '1' ? { body: api.pageOf([]) } : { body: api.pageOf([foreign]) }),
       [`GET ${lease(api.IDS.lease)}`]: { body: api.detailResponse(foreign) },

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as fx from './api/responses.fixtures';
 import { toLegalIdentity } from './api/legalMapping';
 import { apiLegalIdentitySchema } from './api/legalSchemas';
-import { emptyDraft, legalFormSchema, minorText, toDraft } from './form';
+import { emptyDraft, legalFormSchema, minorText, parseCurrency, toDraft } from './form';
 
 const filled = () => ({ ...emptyDraft('FR'), legalName: 'Agence du Port', line1: '12 rue du Port', postalCode: '13002', city: 'Marseille', siren: '123 456 782' });
 
@@ -34,6 +34,16 @@ describe('formulaire d’identité légale', () => {
   it('n’admet pas de décimales en FCFA', () => {
     expect(legalFormSchema('XOF').safeParse({ ...filled(), shareCapital: '1000000' }).success).toBe(true);
     expect(legalFormSchema('XOF').safeParse({ ...filled(), shareCapital: '1000,5' }).success).toBe(false);
+  });
+
+  it('garde la devise d’un pays ouvert et ses décimales', () => {
+    expect(parseCurrency('TND')).toBe('TND');
+    expect(parseCurrency('XAF')).toBe('XAF');
+    expect(parseCurrency(null)).toBe('EUR');
+    expect(minorText(20000005, 'TND')).toBe('20000,005');
+    expect(minorText(1000000, 'XAF')).toBe('1000000');
+    const result = legalFormSchema('TND').safeParse({ ...filled(), shareCapital: '20000,005' });
+    expect(result.success && result.data.shareCapital).toBe(20000005);
   });
 
   it.each([

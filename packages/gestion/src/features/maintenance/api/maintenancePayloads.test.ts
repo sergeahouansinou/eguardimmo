@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { QuoteInput, SupplierInvoiceInput } from '../model';
 import { MaintenanceApiError } from './maintenanceErrors';
+import { toMoney } from './maintenanceMapping';
 import {
   allocationPayload,
   checkHeaderKey,
@@ -124,5 +125,12 @@ describe('autres écritures', () => {
     rejects(() => supplierPayload({ partyId: '', supplierId: null, tradeTermIds: [], preferred: false, paymentTermsDays: '', internalNote: '' }), /Choisissez/);
     rejects(() => supplierPayload({ partyId: 'p', supplierId: null, tradeTermIds: [], preferred: false, paymentTermsDays: '400', internalNote: '' }), /0 et 365/);
     expect(supplierPayload({ partyId: null, supplierId: 's', tradeTermIds: ['t'], preferred: true, paymentTermsDays: '30', internalNote: '' })).toEqual({ trade_term_ids: ['t'], preferred: true, payment_terms_days: 30, internal_note: null });
+  });
+});
+
+describe('montants reçus', () => {
+  it('accepte les devises des pays ouverts et refuse les autres', () => {
+    expect(toMoney({ amount: 850500, currency: 'TND' })).toEqual({ amount: 850500, currency: 'TND' });
+    expect(() => toMoney({ amount: 100, currency: 'USD' })).toThrow(MaintenanceApiError);
   });
 });

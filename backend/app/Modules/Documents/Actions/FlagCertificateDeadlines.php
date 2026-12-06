@@ -73,7 +73,7 @@ final readonly class FlagCertificateDeadlines
             return false;
         }
 
-        CertificateDeadlineReached::dispatch($piece->id, $piece->organization_id, $etat, $echeance->toDateString(), $type->label(), $piece->subject_type, $piece->subject_id);
+        CertificateDeadlineReached::dispatch($piece->id, $piece->organization_id, $etat, $echeance->toDateString(), $type->label('fr'), $piece->subject_type, $piece->subject_id);
 
         return true;
     }

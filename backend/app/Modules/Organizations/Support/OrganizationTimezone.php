@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Organizations\Support;
 
+use App\Shared\Countries\CountryRegistry;
 use DateTimeZone;
-use LogicException;
 
 final class OrganizationTimezone
 {
@@ -20,7 +20,7 @@ final class OrganizationTimezone
 
     public static function defaultFor(string $country): string
     {
-        return self::DEFAULTS[$country] ?? throw new LogicException("Fuseau inconnu pour le pays {$country}.");
+        return CountryRegistry::get($country)->timezone;
     }
 
     public static function isValid(string $timezone): bool

@@ -4,9 +4,10 @@ import { Badge, StatCard } from '@eguardimmo/ui';
 import { HandCoins } from 'lucide-react';
 import { leaseAcomptes } from './acomptes';
 import type { AcompteEntry, AcompteImputation, LeaseAcomptes } from './acomptes';
+import { leaseMoney } from './leaseRules';
+import type { Lease } from './schemas';
 import { LoadError, LinkButton, SectionCard, useGestionNavigation } from '../locataires/kit';
 import { formatDateFr } from '../locataires/kit/dates';
-import { money } from '../locataires/kit/money';
 import { MODE_LABELS, NATURE_LABELS } from '../finances/labels';
 import { financesPaths } from '../finances/paths';
 import { useFinances } from '../finances/queries';
@@ -21,11 +22,11 @@ export function useLeaseAcomptes(leaseReference: string): LeaseAcomptesQuery {
   return { data: finances.data ? leaseAcomptes(finances.data, leaseReference) : undefined, isError: finances.isError };
 }
 
-export function AvailableAcomptesCard({ query }: { query: LeaseAcomptesQuery }) {
+export function AvailableAcomptesCard({ query, currency }: { query: LeaseAcomptesQuery; currency: Lease['currency'] }) {
   const available = query.data?.available ?? 0;
   const caption = query.isError ? 'Indisponible' : !query.data ? 'Chargement' : available > 0 ? 'À imputer sur la prochaine échéance' : 'Aucun crédit à imputer';
   return (
-    <StatCard label="Acomptes disponibles" value={query.data ? money(available) : '—'}>
+    <StatCard label="Acomptes disponibles" value={query.data ? leaseMoney({ currency })(available) : '—'}>
       <span className="text-caption text-fg-subtle">{caption}</span>
     </StatCard>
   );
@@ -37,7 +38,7 @@ export function pendingReceiptsDetail(data: LeaseAcomptes): string {
   return data.pending === 0 ? `${String(issued)} émis, aucun en attente de solde` : `${String(issued)} émis, ${String(data.pending)} en attente de solde`;
 }
 
-function imputationLabel(imputation: AcompteImputation): string {
+function imputationLabel(imputation: AcompteImputation, money: (minor: number) => string): string {
   switch (imputation.kind) {
     case 'echeance':
       return imputation.resteDu > 0 ? `Imputé sur ${imputation.libelle}, reste dû ${money(imputation.resteDu)}` : `Imputé sur ${imputation.libelle}, échéance soldée`;
@@ -52,13 +53,14 @@ function imputationLabel(imputation: AcompteImputation): string {
 
 const linkClass = 'text-caption font-medium text-action-on-subtle underline-offset-2 hover:underline';
 
-function AcompteLine({ entry }: { entry: AcompteEntry }) {
+function AcompteLine({ entry, currency }: { entry: AcompteEntry; currency: Lease['currency'] }) {
   const { Link } = useGestionNavigation();
+  const money = leaseMoney({ currency });
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line py-2 first:border-t-0">
       <span className="flex min-w-0 flex-col">
         <b className="text-body-strong text-fg">{`${NATURE_LABELS[entry.nature]}, ${money(entry.montant)}`}</b>
-        <span className="text-caption text-fg-subtle">{`${formatDateFr(entry.date)}, ${MODE_LABELS[entry.mode]}. ${imputationLabel(entry.imputation)}`}</span>
+        <span className="text-caption text-fg-subtle">{`${formatDateFr(entry.date)}, ${MODE_LABELS[entry.mode]}. ${imputationLabel(entry.imputation, money)}`}</span>
       </span>
       <span className="flex flex-wrap items-center gap-2">
         {entry.enAttenteDeSolde ? <Badge tone="warning">En attente de solde</Badge> : null}
@@ -72,7 +74,7 @@ function AcompteLine({ entry }: { entry: AcompteEntry }) {
   );
 }
 
-export function AcomptesList({ query }: { query: LeaseAcomptesQuery }) {
+export function AcomptesList({ query, currency }: { query: LeaseAcomptesQuery; currency: Lease['currency'] }) {
   const data = query.data;
   return (
     <SectionCard
@@ -85,7 +87,7 @@ export function AcomptesList({ query }: { query: LeaseAcomptesQuery }) {
       {data && data.entries.length > 0 ? (
         <ul>
           {data.entries.map((entry) => (
-            <AcompteLine key={entry.id} entry={entry} />
+            <AcompteLine key={entry.id} entry={entry} currency={currency} />
           ))}
         </ul>
       ) : null}

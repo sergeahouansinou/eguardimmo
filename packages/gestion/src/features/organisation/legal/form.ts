@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { minorDigits } from '../../../format/money';
+import { isCurrency, minorDigits } from '../../../format/money';
 import type { Currency } from '../../../format/money';
 import { parseMinorUnits } from '../../finances/rent/api/rentPayloads';
 import { VAT_REGIMES } from './model';
@@ -48,7 +48,7 @@ export type LegalTextField =
 
 const MAX_MINOR = 100_000_000_000_000;
 
-export const parseCurrency = (code: string | null): Currency => (code === 'XOF' ? 'XOF' : 'EUR');
+export const parseCurrency = (code: string | null): Currency => (code !== null && isCurrency(code) ? code : 'EUR');
 
 export function minorText(minor: number, currency: string | null): string {
   const digits = minorDigits(parseCurrency(currency));

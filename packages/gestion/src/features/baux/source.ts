@@ -17,7 +17,7 @@ import {
   demoReservations,
 } from './demo';
 import { MAX_LEASE_IMPORT_ROWS, importedLeaseFields, leaseImportRowSchema } from './leaseImportSchema';
-import { findImportClash, findOverlap, isArchivable } from './leaseRules';
+import { acceptsAmountEntry, entryRefusal, findImportClash, findOverlap, isArchivable } from './leaseRules';
 import { edlInputSchema, emptySurvey, leaseInputSchema, noticeInputSchema, reservationInputSchema, surveyInputSchema } from './schemas';
 import type { Attestation, EdlStatus, ExitStep, Lease, LeaseExit, LeaseStatus, Reservation, ReservationInput } from './schemas';
 
@@ -182,6 +182,7 @@ export function createDemoBauxSource(): BauxSource {
           guarantor: null,
           balance: 0,
           archived: false,
+          currency: 'EUR',
           ...fields,
         }),
       );
@@ -189,6 +190,7 @@ export function createDemoBauxSource(): BauxSource {
     updateLease: (id, raw) => {
       const current = requireLease(id);
       if (current.status === 'termine') return Promise.reject(new Error('Un bail terminé ne peut plus être modifié.'));
+      if (!acceptsAmountEntry(current)) return Promise.reject(new Error(entryRefusal(current.currency)));
       const { fields } = fieldsFromInput(raw);
       const overlapping = findOverlap(leases.all(), fields, id);
       if (overlapping) return Promise.reject(new Error(`Ce bien est déjà loué sur cette période (bail ${overlapping.reference}).`));
@@ -336,6 +338,7 @@ export function createDemoBauxSource(): BauxSource {
         exitDate: current.departure,
         issuedOn: todayIso(),
         issuedAt: new Date().toISOString(),
+        currency: lease.currency,
         deposit: lease.deposit,
         depositReceivedOn: lease.depositReceivedOn ?? lease.start,
         deductions,
@@ -488,6 +491,7 @@ export function createDemoBauxSource(): BauxSource {
     reviseRent: (leaseId, rentText) => {
       const lease = requireLease(leaseId);
       if (lease.status === 'termine' || lease.status === 'brouillon') return Promise.reject(new Error('Seul un bail en cours ou à venir peut être révisé.'));
+      if (!acceptsAmountEntry(lease)) return Promise.reject(new Error(entryRefusal(lease.currency)));
       if (!/^\d+([.,]\d{1,2})?$/.test(rentText.trim()) || parseEuros(rentText) <= 0) return Promise.reject(new Error('Indiquez le nouveau loyer, ex. 865 ou 865,50.'));
       const rent = parseEuros(rentText);
       if (rent === lease.rent) return Promise.reject(new Error('Le nouveau loyer est identique au loyer actuel.'));

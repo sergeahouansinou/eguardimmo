@@ -10,7 +10,7 @@ import { FieldRow, FormSection } from "@/components/ui/FormSection";
 import { KeyValueList } from "@/components/ui/KeyValueList";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { agenceRoutes, mandatHref } from "@/espace/routes";
-import { CURRENCIES, currencySymbol, parseAmount, parseRateBasisPoints } from "@/lib/currency";
+import { CURRENCIES, currencyDigits, currencyLabel, currencySymbol, parseAmount, parseRateBasisPoints } from "@/lib/currency";
 import { formatDay } from "@/lib/dates";
 import { formatEuros } from "@/lib/money";
 import { FEE_BASE_LABELS, FEE_BASE_OPTIONS, FEE_TAX_MODE_LABELS, FEE_TAX_MODE_OPTIONS } from "../feeTerms";
@@ -29,7 +29,7 @@ const RENEWAL_OPTIONS = [
   { value: "aucune", label: "Sans reconduction" },
   { value: "tacite", label: "Reconduction tacite" },
 ];
-const CURRENCY_OPTIONS = CURRENCIES.map((value) => ({ value, label: value === "EUR" ? "Euro (EUR)" : "Franc CFA (XOF)" }));
+const CURRENCY_OPTIONS = CURRENCIES.map((value) => ({ value, label: `${currencyLabel(value)} (${value})` }));
 const FEE_KIND_OPTIONS = [
   { value: "percentage", label: "Pourcentage des loyers" },
   { value: "flat", label: "Forfait mensuel" },
@@ -180,7 +180,7 @@ export function MandatApiForm({ options, todayIso, defaults }: { options: Mandat
               {values.feeKind === "percentage" ? (
                 <TextField label="Taux des loyers encaissés, % *" placeholder="7,00" inputMode="decimal" {...register("feePercent")} {...(errors.feePercent?.message ? { error: errors.feePercent.message } : {})} />
               ) : (
-                <TextField label={`Forfait mensuel, ${symbol} *`} placeholder={currency === "XOF" ? "25 000" : "45"} inputMode="decimal" {...register("flatFee")} {...(errors.flatFee?.message ? { error: errors.flatFee.message } : {})} />
+                <TextField label={`Forfait mensuel, ${symbol} *`} placeholder={currencyDigits(currency) === 0 ? "25 000" : "45"} inputMode="decimal" {...register("flatFee")} {...(errors.flatFee?.message ? { error: errors.flatFee.message } : {})} />
               )}
               <Controller control={control} name="payoutDay" render={({ field }) => <Select label="Jour de reversement" placeholder="Choisir un jour" options={PAYOUT_DAY_OPTIONS} value={field.value} onValueChange={field.onChange} {...(errors.payoutDay?.message ? { error: errors.payoutDay.message } : {})} />} />
             </FieldRow>
@@ -193,8 +193,8 @@ export function MandatApiForm({ options, todayIso, defaults }: { options: Mandat
               <TextField label="Suivi de travaux, % du montant des travaux" placeholder="5" inputMode="decimal" hint="Laissez vide si le mandat ne le prévoit pas. La facturation reste manuelle." {...register("worksFeeRate")} {...(errors.worksFeeRate?.message ? { error: errors.worksFeeRate.message } : {})} />
             </FieldRow>
             <FieldRow>
-              <TextField label={`Minimum par mois, ${symbol}`} placeholder={currency === "XOF" ? "5 000" : "15"} inputMode="decimal" {...register("feeMinimum")} {...(errors.feeMinimum?.message ? { error: errors.feeMinimum.message } : {})} />
-              <TextField label={`Travaux sans accord, jusqu'à (${symbol})`} placeholder={currency === "XOF" ? "250 000" : "500"} inputMode="decimal" {...register("worksLimit")} {...(errors.worksLimit?.message ? { error: errors.worksLimit.message } : {})} />
+              <TextField label={`Minimum par mois, ${symbol}`} placeholder={currencyDigits(currency) === 0 ? "5 000" : "15"} inputMode="decimal" {...register("feeMinimum")} {...(errors.feeMinimum?.message ? { error: errors.feeMinimum.message } : {})} />
+              <TextField label={`Travaux sans accord, jusqu'à (${symbol})`} placeholder={currencyDigits(currency) === 0 ? "250 000" : "500"} inputMode="decimal" {...register("worksLimit")} {...(errors.worksLimit?.message ? { error: errors.worksLimit.message } : {})} />
             </FieldRow>
           </FormSection>
 

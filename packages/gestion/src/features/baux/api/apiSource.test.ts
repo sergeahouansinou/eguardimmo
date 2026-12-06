@@ -391,7 +391,7 @@ describe('fonctions sans route', () => {
 
 describe('baux non affichables', () => {
   const tacit = { ...api.noticeDetail, id: api.IDS.leaseDraft, reference: 'BL-2026-0010', end_date: null, duration_months: null };
-  const foreign = { ...api.leaseDetail, id: api.IDS.leaseArchived, reference: 'BL-2026-0011', currency: 'XOF', archived_at: null };
+  const foreign = { ...api.leaseDetail, id: api.IDS.leaseArchived, reference: 'BL-2026-0011', currency: 'USD', archived_at: null };
 
   const mixedRoutes = (): Record<string, MockRoute> => ({
     [`GET ${org('/leases')}`]: (call) => (call.search.get('archived') === '1' ? { body: api.pageOf([]) } : { body: api.pageOf([api.leaseDetail, tacit, foreign]) }),
@@ -408,7 +408,7 @@ describe('baux non affichables', () => {
     expect(leases[0]?.unsupported).toBeUndefined();
     expect(leases[1]).toMatchObject({ rent: 0, charges: 0, deposit: 0, nextRevision: null });
     expect(leases[1]?.unsupported).toContain('pas de terme');
-    expect(leases[2]?.unsupported).toContain('euros');
+    expect(leases[2]?.unsupported).toContain('USD');
   });
 
   it('applique le même isolement aux pages de baux', async () => {
@@ -420,6 +420,42 @@ describe('baux non affichables', () => {
   it('refuse toujours d’ouvrir un bail non affichable en lecture unitaire', async () => {
     const { source } = setup(mixedRoutes());
     await expect(source.lease(api.IDS.leaseArchived)).rejects.toMatchObject({ kind: 'unsupported' });
+  });
+});
+
+describe('saisie limitée à l’euro', () => {
+  const path = lease(api.IDS.leaseDraft);
+  const input = { unitId: api.IDS.unit, furnished: false, start: '2026-01-01', durationMonths: '36', tenantIds: [api.IDS.tenant], paymentMethod: 'virement', note: '', rent: '150000', charges: '25000', deposit: '150000', dueDay: '5', asDraft: true };
+  const routes = (detail: typeof api.leaseDetail): Record<string, MockRoute> => ({
+    [`GET ${path}`]: { body: api.detailResponse(detail) },
+    [`GET ${org('/catalog/vocabularies/lease_component/terms')}`]: { body: api.catalogTermsResponse },
+  });
+
+  it('lit un bail XOF avec ses montants', async () => {
+    const { source } = setup(routes(api.xofDetail));
+    expect(await source.lease(api.IDS.leaseDraft)).toMatchObject({ currency: 'XOF', rent: 150000, charges: 25000, deposit: 300000 });
+  });
+
+  it('refuse de réviser un bail XOF sans rien envoyer', async () => {
+    const { source, calls } = setup(routes(api.xofDetail));
+    await expect(source.reviseRent(api.IDS.leaseDraft, '160000')).rejects.toMatchObject({ kind: 'unsupported', message: 'Ce bail est tenu en XOF : seuls les baux en euros peuvent être modifiés ou révisés pour le moment.' });
+    expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
+  });
+
+  it.each([
+    ['signé', { ...api.xofDetail }],
+    ['en brouillon', { ...api.xofDetail, status: 'draft', phase: 'draft', signed_on: null }],
+  ])('refuse de modifier un bail XOF %s sans rien envoyer', async (_name, detail) => {
+    const { source, calls } = setup(routes(detail));
+    await expect(source.updateLease(api.IDS.leaseDraft, input)).rejects.toMatchObject({ kind: 'unsupported' });
+    expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
+  });
+
+  it('refuse de réviser un bail en euros qui porte une ligne dans une autre devise', async () => {
+    const mixed = { ...api.leaseDetail, terms: [api.rentTerm, { ...api.chargesTerm, amount: { amount: 6000, currency: 'XOF' } }] };
+    const { source, calls } = setup(routes(mixed));
+    await expect(source.reviseRent(api.IDS.leaseDraft, '900')).rejects.toMatchObject({ kind: 'unsupported' });
+    expect(calls.filter((call) => call.method !== 'GET')).toEqual([]);
   });
 });
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requiresPostalCode } from '../lib/country';
 import { badgeSchema, count, currencySchema, factRowSchema, idSchema, isoDate, minor, photoSchema } from './common';
 
 export const REPARTITIONS = ['tantiemes', 'surface'] as const;
@@ -9,7 +10,7 @@ export const immeubleRowSchema = z.object({
   id: idSchema,
   name: z.string().min(1),
   address: z.string().min(1),
-  postalCode: z.string().min(1),
+  postalCode: z.string(),
   city: z.string().min(1),
   country: z.string().min(1),
   lots: count,
@@ -30,7 +31,7 @@ export type SiteType = z.infer<typeof siteTypeSchema>;
 export const immeubleValuesSchema = z.object({
   name: z.string().min(1),
   address: z.string().min(1),
-  postalCode: z.string().min(1),
+  postalCode: z.string(),
   city: z.string().min(1),
   country: z.string().min(1),
   repartition: repartitionSchema,
@@ -148,10 +149,12 @@ const trimmed = z.string().trim();
 export const immeubleFormSchema = z.object({
   name: trimmed.min(1, required).max(80, '80 caractères au maximum'),
   address: trimmed.min(1, required),
-  postalCode: trimmed.min(1, required).max(10, '10 caractères au maximum'),
+  postalCode: trimmed.max(10, '10 caractères au maximum'),
   city: trimmed.min(1, required),
   country: trimmed.min(1, required),
   repartition: repartitionSchema,
   siteType: siteTypeSchema.optional(),
   photoNames: z.array(z.string()),
+}).superRefine((value, context) => {
+  if (value.postalCode === '' && requiresPostalCode(value.country)) context.addIssue({ code: 'custom', path: ['postalCode'], message: required });
 });

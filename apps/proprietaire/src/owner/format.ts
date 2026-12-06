@@ -1,3 +1,4 @@
+import { minorDigitsOf } from "@eguardimmo/api";
 import type { OwnerRole } from "./model";
 import type { Money } from "./shared/model";
 
@@ -21,8 +22,7 @@ export function agencyLabel(name: string | null): string {
 const NARROW_SPACE = /\u202f/g;
 
 export function formatMoney({ amount, currency }: Money): string {
-  const reference = new Intl.NumberFormat("fr-FR", { style: "currency", currency });
-  const digits = reference.resolvedOptions().maximumFractionDigits ?? 2;
+  const digits = minorDigitsOf(currency);
   const scale = 10 ** digits;
   const whole = amount % scale === 0;
   return new Intl.NumberFormat("fr-FR", { style: "currency", currency, minimumFractionDigits: whole ? 0 : digits, maximumFractionDigits: digits })

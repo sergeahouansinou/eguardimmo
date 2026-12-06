@@ -1,4 +1,4 @@
-import { formatAmountInput, formatMoney } from '../../../../format/money';
+import { formatAmountInput, formatMoney, minorDigits } from '../../../../format/money';
 import type { Currency } from '../../../../format/money';
 import { OwnerFundsApiError } from '../api/ownerFundsErrors';
 import type { FeeKind } from '../model';
@@ -57,7 +57,7 @@ const ceilingMessage = (currency: Currency): string => `Le montant ne peut pas d
 
 function amountOf(text: string, currency: Currency, label: string): { value: number } | { error: string } {
   const minor = parseMinorUnits(text.replace(/[\s\u00a0\u202f]/g, ''), currency);
-  if (minor === null) return { error: `${label} invalide : saisissez un nombre positif${currency === 'XOF' ? ' entier' : ', avec au plus deux décimales'}.` };
+  if (minor === null) return { error: `${label} invalide : saisissez un nombre positif${minorDigits(currency) === 0 ? ' entier' : `, avec au plus ${minorDigits(currency) === 3 ? 'trois' : 'deux'} décimales`}.` };
   if (minor > MAX_AMOUNT_MINOR) return { error: ceilingMessage(currency) };
   return { value: minor };
 }

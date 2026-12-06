@@ -6,13 +6,13 @@ import { amountHint } from './amounts';
 import { taxCategoryLabel } from './labels';
 import { TAX_CATEGORIES } from './model';
 import type { DraftLineInput, TaxCategory } from './model';
+import { currencySymbol } from '../../../format/money';
 import type { Currency } from '../../../format/money';
 
 export interface EditableLine extends DraftLineInput {
   key: string;
 }
 
-const CURRENCY_SYMBOL: Record<Currency, string> = { EUR: '€', XOF: 'FCFA', CAD: '$CA' };
 const taxOptions = TAX_CATEGORIES.map((category) => ({ value: category, label: `${taxCategoryLabel[category]} (${category})` }));
 const isTaxCategory = (value: string): value is TaxCategory => TAX_CATEGORIES.some((category) => category === value);
 const MAX_LINES = 100;
@@ -50,7 +50,7 @@ export function InvoiceLinesEditor({
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <TextField label={`Quantité, ligne ${position} *`} placeholder="Ex. 1 ou 2,5" inputMode="decimal" value={line.quantity} onChange={(event) => { update(line.key, { quantity: event.target.value }); }} />
-              <TextField label={`Prix unitaire HT (${CURRENCY_SYMBOL[currency]}), ligne ${position} *`} placeholder={amountHint(currency)} inputMode="decimal" value={line.unitPrice} onChange={(event) => { update(line.key, { unitPrice: event.target.value }); }} />
+              <TextField label={`Prix unitaire HT (${currencySymbol(currency)}), ligne ${position} *`} placeholder={amountHint(currency)} inputMode="decimal" value={line.unitPrice} onChange={(event) => { update(line.key, { unitPrice: event.target.value }); }} />
               <Select label={`Catégorie de taxe, ligne ${position} *`} placeholder="Catégorie" options={taxOptions} value={line.taxCategory} onValueChange={(value) => { if (isTaxCategory(value)) update(line.key, { taxCategory: value }); }} />
             </div>
             {lines.length > 1 ? (

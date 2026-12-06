@@ -1,4 +1,5 @@
-import { CURRENCIES } from '../../../format/money';
+import { currencyOfCountry as catalogCurrency } from '@eguardimmo/api';
+import { isCurrency } from '../../../format/money';
 import type { Currency } from '../../../format/money';
 import { countryName } from '../lib/country';
 import { formatArea } from '../lib/amount';
@@ -9,8 +10,6 @@ import type { ImmeubleDetail, ImmeubleRow } from '../schemas/immeubles';
 import type { LeaseData, LotDetail, LotRow, LotStatus, LotType, Period } from '../schemas/lots';
 import { unexpectedResponse } from './apiErrors';
 import type { ApiLeaseDetail, ApiOccupancy, ApiProperty, ApiPropertySummary, ApiUnit } from './apiSchemas';
-
-const XOF_COUNTRIES: readonly string[] = ['BJ', 'BF', 'CI', 'GW', 'ML', 'NE', 'SN', 'TG'];
 
 const TYPE_BY_KEY: Readonly<Record<string, LotType>> = {
   apartment: 'appartement',
@@ -38,13 +37,12 @@ const REVISION_EVENTS = { revision: 'Révision', amendment: 'Avenant', renewal: 
 export const toLotType = (key: string): LotType => TYPE_BY_KEY[key] ?? 'autre';
 
 export function currencyOfCountry(country: string): Currency {
-  return XOF_COUNTRIES.includes(country) ? 'XOF' : 'EUR';
+  return catalogCurrency(country) ?? 'EUR';
 }
 
 export function toCurrency(code: string): Currency {
-  const found = CURRENCIES.find((currency) => currency === code);
-  if (found === undefined) throw unexpectedResponse(`devise ${code}`);
-  return found;
+  if (!isCurrency(code)) throw unexpectedResponse(`devise ${code}`);
+  return code;
 }
 
 const integerOf = (value: unknown): number | null => (typeof value === 'number' && Number.isInteger(value) ? value : null);

@@ -117,7 +117,7 @@ final readonly class ImportParties
     {
         $regles = [
             'kind' => ['required', Rule::enum(PartyKind::class)],
-            ...Arr::except(PartyRules::identity(), ['custom_fields', 'contact_category_ids', 'contact_category_ids.*', 'tag_ids', 'tag_ids.*']),
+            ...Arr::except(PartyRules::identity($ligne['address'] ?? null), ['custom_fields', 'contact_category_ids', 'contact_category_ids.*', 'tag_ids', 'tag_ids.*']),
             ...PartyRules::initialDetails(),
         ];
 

@@ -63,7 +63,7 @@ final class PartyInput
         return [
             'line1' => (string) $adresse['line1'],
             'line2' => isset($adresse['line2']) ? (string) $adresse['line2'] : null,
-            'postal_code' => (string) $adresse['postal_code'],
+            'postal_code' => (string) ($adresse['postal_code'] ?? ''),
             'city' => (string) $adresse['city'],
             'country' => (string) $adresse['country'],
         ];

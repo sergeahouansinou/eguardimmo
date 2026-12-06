@@ -7,11 +7,13 @@ import type { CourrierVariables } from './courrierVariables';
 export function CourrierVariablesCard({
   variables,
   stale,
+  amountNotice,
   onChange,
   onReinsert,
 }: {
   variables: CourrierVariables;
   stale: boolean;
+  amountNotice?: string;
   onChange: (variables: CourrierVariables) => void;
   onReinsert: () => void;
 }) {
@@ -20,11 +22,13 @@ export function CourrierVariablesCard({
       <CardTitle as="h2" id="cf-variables">Variables du courrier</CardTitle>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <TextField
-          label="Montant dû, €"
+          label={amountNotice === undefined ? 'Montant dû, €' : 'Montant dû'}
           placeholder="Ex. 850 ou 850,50"
           inputMode="decimal"
-          value={variables.amountDue}
-          error={amountDueError(variables.amountDue)}
+          disabled={amountNotice !== undefined}
+          hint={amountNotice}
+          value={amountNotice === undefined ? variables.amountDue : ''}
+          error={amountNotice === undefined ? amountDueError(variables.amountDue) : undefined}
           onChange={(event) => { onChange({ ...variables, amountDue: event.target.value }); }}
         />
         <TextField

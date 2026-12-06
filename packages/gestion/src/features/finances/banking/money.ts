@@ -31,6 +31,17 @@ export function minorToInput(minor: number, currency: Currency): string {
   return `${sign}${String(Math.trunc(absolute / factor))},${String(absolute % factor).padStart(digits, '0')}`;
 }
 
-export const amountHint = (currency: Currency): string => (minorDigits(currency) === 0 ? 'nombre entier de francs, ex. 450000' : 'montant en euros, ex. 850,50');
+const isWhole = (currency: Currency | ''): boolean => currency !== '' && minorDigits(currency) === 0;
+
+export const amountHint = (currency: Currency): string => {
+  if (minorDigits(currency) === 0) return 'nombre entier, ex. 450000';
+  return `montant avec ${String(minorDigits(currency))} décimales au plus, ex. 850,50`;
+};
+
+export const amountPlaceholder = (currency: Currency | ''): string => (isWhole(currency) ? 'ex. 450000' : 'ex. 850,50');
+
+export const balancePlaceholder = (currency: Currency | ''): string => (isWhole(currency) ? 'ex. 1250000' : 'ex. 1250,50');
+
+export const balanceError = (currency: Currency): string => (isWhole(currency) ? 'Nombre entier, sans décimales, ex. 1250000.' : 'Montant valide, ex. 1250,50.');
 
 export const isWholeNumber = isDigits;

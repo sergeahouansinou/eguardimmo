@@ -1,13 +1,11 @@
-import { CURRENCIES } from '../../../../format/money';
+import { isCurrency } from '../../../../format/money';
 import type { Currency } from '../../../../format/money';
 import type { Bundle, CaseItem, CaseSummary, Money, RecoveryAct, RecoveryCase, Transmission, UnpaidItem } from '../model';
 import { unexpectedResponse, unsupported } from './recoveryErrors';
 import type { ApiAct, ApiBundle, ApiCase, ApiCaseSummary, ApiTransmission, ApiUnpaid } from './recoverySchemas';
 
-const isCurrency = (code: string): code is Currency => CURRENCIES.some((currency) => currency === code);
-
 export function toCurrency(code: string): Currency {
-  if (!isCurrency(code)) throw unsupported(`La devise ${code} n’est pas prise en charge par ces écrans (EUR et XOF seulement).`);
+  if (!isCurrency(code)) throw unsupported(`La devise ${code} n’est pas prise en charge par ces écrans.`);
   return code;
 }
 

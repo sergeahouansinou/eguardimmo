@@ -26,7 +26,7 @@ final class CreatePartyRequest extends FormRequest
         return [
             'kind' => ['required', Rule::enum(PartyKind::class)],
             'allow_duplicate' => ['boolean'],
-            ...PartyRules::identity(),
+            ...PartyRules::identity($this->input('address')),
             ...PartyRules::initialDetails(),
         ];
     }

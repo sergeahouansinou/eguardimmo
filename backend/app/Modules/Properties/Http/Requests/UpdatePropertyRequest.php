@@ -26,7 +26,7 @@ final class UpdatePropertyRequest extends FormRequest
             'lock_version' => ['required', 'integer', 'min:1'],
             'name' => ['sometimes', 'required', 'string', 'max:200'],
             'type' => ['sometimes', 'required', Rule::enum(PropertyType::class)],
-            ...PropertyRules::address(false),
+            ...PropertyRules::address(false, $this->input('address')),
             'custom_fields' => ['array'],
             'tag_ids' => ['array', 'max:50'],
             'tag_ids.*' => ['uuid', 'distinct'],

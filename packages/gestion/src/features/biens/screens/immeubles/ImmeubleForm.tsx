@@ -12,6 +12,7 @@ import { errorMessage } from '../../hooks/useCommand';
 import { useZodForm } from '../../hooks/useZodForm';
 import { REPARTITION_LABELS, SITE_TYPE_LABELS } from '../../lib/labels';
 import { formatNumber } from '../../lib/amount';
+import { requiresPostalCode } from '../../lib/country';
 import { biensPaths } from '../../paths';
 import { useBiensAction, useImmeuble } from '../../queries';
 import { REPARTITIONS, SITE_TYPES, immeubleFormSchema } from '../../schemas/immeubles';
@@ -67,7 +68,7 @@ function ImmeubleFormBody({ id, detail }: { id?: string; detail: ImmeubleDetail 
         <FullRow>
           <TextField label="Adresse *" placeholder="12 rue des Lilas" autoComplete="street-address" {...form.field('address')} />
         </FullRow>
-        <TextField label="Code postal *" placeholder="75011" inputMode="numeric" autoComplete="postal-code" {...form.field('postalCode')} />
+        <TextField label={requiresPostalCode(form.values.country) ? 'Code postal *' : 'Code postal'} placeholder="75011" inputMode="numeric" autoComplete="postal-code" {...form.field('postalCode')} />
         <TextField label="Ville *" placeholder="Paris" autoComplete="address-level2" {...form.field('city')} />
         <TextField label="Pays *" placeholder="France" autoComplete="country-name" {...form.field('country')} />
       </FormSection>

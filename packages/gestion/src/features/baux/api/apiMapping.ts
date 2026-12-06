@@ -1,4 +1,7 @@
+import { isCurrency } from '../../../format/money';
+import type { Currency } from '../../../format/money';
 import { addDays, addMonths, todayIso } from '../../locataires/kit/dates';
+import { entryRefusal } from '../leaseRules';
 import type { Lease, LeaseExit, LeaseStatus, PaymentMethod } from '../schemas';
 import { BauxApiError, unexpectedResponse, unsupported } from './apiErrors';
 import type { ApiLease, ApiLeasePhase, ApiOccupancyEntry, ApiPaymentMethod, ApiRegime, ApiTerm } from './apiSchemas';
@@ -61,10 +64,6 @@ export const inGroup = (term: ApiTerm, group: TermGroup): boolean => {
   return semantic !== null && (semantic === TERM_GROUPS[group].primary || (TERM_GROUPS[group].secondary as readonly string[]).includes(semantic));
 };
 
-export function assertEuro(currency: string): void {
-  if (currency !== 'EUR') throw unsupported('Seuls les baux en euros sont pris en charge par ces écrans.');
-}
-
 /**
  * Les lignes en vigueur aujourd'hui ; à défaut (bail terminé), celles de la dernière période connue.
  */
@@ -77,16 +76,30 @@ export function currentTerms(terms: readonly ApiTerm[], group: TermGroup): ApiTe
 }
 
 export function groupAmount(terms: readonly ApiTerm[], group: TermGroup): number {
-  return currentTerms(terms, group).reduce((sum, term) => {
-    assertEuro(term.amount.currency);
-    return sum + term.amount.amount;
-  }, 0);
+  return currentTerms(terms, group).reduce((sum, term) => sum + term.amount.amount, 0);
 }
 
 export function secondaryAmount(terms: readonly ApiTerm[], group: TermGroup): number {
   return currentTerms(terms, group)
     .filter((term) => semanticOf(term) !== TERM_GROUPS[group].primary)
     .reduce((sum, term) => sum + term.amount.amount, 0);
+}
+
+const AMOUNT_GROUPS = ['rent', 'charges', 'deposit'] as const;
+
+function currencyOfLease(api: ApiLease): Currency {
+  const code = api.currency;
+  if (!isCurrency(code)) throw unsupported(`La devise ${code} n’est pas prise en charge par ces écrans.`);
+  const stray = AMOUNT_GROUPS.flatMap((group) => currentTerms(api.terms, group)).find((term) => term.amount.currency !== code);
+  if (stray !== undefined) {
+    throw unsupported(`Le bail ${api.reference} est tenu en ${code} mais porte une ligne en ${stray.amount.currency} : les devises ne se mélangent pas.`);
+  }
+  return code;
+}
+
+export function assertEuroEntry(api: ApiLease): void {
+  const currency = currencyOfLease(api);
+  if (currency !== 'EUR') throw unsupported(entryRefusal(currency));
 }
 
 export const monthOf = (isoDate: string): string => isoDate.slice(0, 7);
@@ -117,6 +130,7 @@ function nextRevisionOf(api: ApiLease, today: string): string | null {
 
 interface LeaseAmounts {
   end: string;
+  currency: Currency;
   rent: number;
   charges: number;
   deposit: number;
@@ -137,6 +151,7 @@ function composeLease(api: ApiLease, amounts: LeaseAmounts): Lease {
     legalNote: REGIME_LABELS[api.regime_key] ?? api.regime_key,
     start: api.starts_on,
     end: amounts.end,
+    currency: amounts.currency,
     rent: amounts.rent,
     charges: amounts.charges,
     deposit: amounts.deposit,
@@ -158,12 +173,13 @@ function composeLease(api: ApiLease, amounts: LeaseAmounts): Lease {
 }
 
 export function toLease(api: ApiLease, today: string = todayIso()): Lease {
-  assertEuro(api.currency);
+  const currency = currencyOfLease(api);
   if (api.duration_months === null) {
     throw unsupported(`Le bail ${api.reference} n’a pas de terme : les baux sans fin ne sont pas pris en charge par ces écrans.`);
   }
   return composeLease(api, {
     end: api.end_date ?? addDays(addMonths(api.starts_on, api.duration_months), -1),
+    currency,
     rent: groupAmount(api.terms, 'rent'),
     charges: groupAmount(api.terms, 'charges'),
     deposit: groupAmount(api.terms, 'deposit'),
@@ -172,7 +188,7 @@ export function toLease(api: ApiLease, today: string = todayIso()): Lease {
 }
 
 /**
- * Une ligne de liste que ces écrans ne savent pas montrer (autre devise, bail sans terme) devient une ligne « non affichable » :
+ * Une ligne de liste que ces écrans ne savent pas montrer (devise inconnue ou mélangée, bail sans terme) devient une ligne « non affichable » :
  * elle n'empêche pas d'afficher les autres baux et ne porte aucun montant inventé.
  */
 export function toLeaseRow(api: ApiLease, today: string = todayIso()): Lease {
@@ -180,7 +196,8 @@ export function toLeaseRow(api: ApiLease, today: string = todayIso()): Lease {
     return toLease(api, today);
   } catch (error) {
     if (!(error instanceof BauxApiError) || error.kind !== 'unsupported') throw error;
-    return composeLease(api, { end: api.end_date ?? api.starts_on, rent: 0, charges: 0, deposit: 0, nextRevision: null, unsupported: error.message });
+    const currency = isCurrency(api.currency) ? api.currency : 'EUR';
+    return composeLease(api, { end: api.end_date ?? api.starts_on, currency, rent: 0, charges: 0, deposit: 0, nextRevision: null, unsupported: error.message });
   }
 }
 

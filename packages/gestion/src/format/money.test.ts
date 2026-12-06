@@ -91,12 +91,44 @@ describe('saisie par devise', () => {
 
 describe('devises prises en charge', () => {
   it('déclare les décimales de chaque devise', () => {
-    expect(CURRENCIES.map((currency) => [currency, minorDigits(currency)])).toEqual([['EUR', 2], ['XOF', 0], ['CAD', 2]]);
+    expect(CURRENCIES.map((currency) => [currency, minorDigits(currency)])).toEqual([
+      ['EUR', 2],
+      ['XOF', 0],
+      ['CAD', 2],
+      ['XAF', 0],
+      ['DZD', 2],
+      ['DJF', 0],
+      ['CDF', 2],
+      ['TND', 3],
+      ['GNF', 0],
+      ['KMF', 0],
+      ['HTG', 2],
+      ['MGA', 2],
+      ['BIF', 0],
+      ['RWF', 0],
+      ['STN', 2],
+      ['SCR', 2],
+      ['CHF', 2],
+      ['VUV', 0],
+    ]);
   });
 
   it('reconnaît seulement les codes pris en charge', () => {
     expect(isCurrency('CAD')).toBe(true);
     expect(isCurrency('GBP')).toBe(false);
+  });
+
+  it('lit, écrit et affiche le dinar tunisien en millimes', () => {
+    expect(parseAmount('850,5', 'TND')).toBe(850_500);
+    expect(parseAmount('850,1234', 'TND')).toBeNull();
+    expect(formatAmountInput(850_005, 'TND')).toBe('850,005');
+    expect(formatMoney(850_500, 'TND').replace(/\s/g, ' ')).toBe('850,500 TND');
+    expect(formatMoney(850_000, 'TND').replace(/\s/g, ' ')).toBe('850 TND');
+  });
+
+  it('garde deux décimales à l’ariary, contrairement à Intl', () => {
+    expect(formatMoney(100_000, 'MGA').replace(/\s/g, ' ')).toBe('1 000 MGA');
+    expect(formatMoney(100_050, 'MGA').replace(/\s/g, ' ')).toBe('1 000,50 MGA');
   });
 
   it('lit et écrit les montants en CAD à deux décimales et en XOF sans décimales', () => {

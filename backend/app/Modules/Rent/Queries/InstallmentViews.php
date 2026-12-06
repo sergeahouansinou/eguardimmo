@@ -19,6 +19,7 @@ final readonly class InstallmentViews
     public function __construct(
         private Settlement $reglement,
         private LeaseDirectory $baux,
+        private ImportedSettlements $reprises,
     ) {}
 
     /**
@@ -44,13 +45,14 @@ final readonly class InstallmentViews
             ->whereHas('payment', fn ($p) => $p->where('method', PaymentMethod::Cheque->value))
             ->pluck('installment_id')
             ->all());
+        $anciennes = array_flip($this->reprises->among(array_map(fn (Installment $e): string => $e->id, $soldeesSansQuittance)));
         $etats = [];
 
         foreach ($echeances as $echeance) {
             $etats[$echeance->id] = match (true) {
                 $echeance->status !== InstallmentStatus::Paid => ReceiptState::NotDue,
                 $echeance->receipt !== null => ReceiptState::Issued,
-                isset($cheques[$echeance->id]) => ReceiptState::OnDemand,
+                isset($cheques[$echeance->id]), isset($anciennes[$echeance->id]) => ReceiptState::OnDemand,
                 default => ReceiptState::Pending,
             };
         }

@@ -120,11 +120,14 @@ describe('source API des charges', () => {
     await expect(source.downloadStatementPdf(api.IDS.statement)).rejects.toMatchObject({ kind: 'unexpected_response' });
   });
 
-  it('dérive la devise de la dernière dépense, EUR sinon', async () => {
+  it('dérive la devise de la dernière dépense, sinon celle de l’organisation', async () => {
     const xofExpense = { ...api.expense, total_gross: api.xof(5000) };
 
     expect(await setup({ [`GET ${url('/expenses')}`]: { body: api.page([xofExpense]) } }).source.currency()).toBe('XOF');
-    expect(await setup({ [`GET ${url('/expenses')}`]: { body: api.page([]) } }).source.currency()).toBe('EUR');
+    const organization = (currency: string): Record<string, MockRoute> => ({ [`GET ${url('/expenses')}`]: { body: api.page([]) }, [`GET ${orgPath(api.IDS.org, '')}`]: { body: { data: { currency } } } });
+    expect(await setup(organization('TND')).source.currency()).toBe('TND');
+    expect(await setup(organization('EUR')).source.currency()).toBe('EUR');
+    await expect(setup(organization('USD')).source.currency()).rejects.toMatchObject({ kind: 'unexpected_response' });
   });
 
   it('écarte les catégories masquées des choix', async () => {

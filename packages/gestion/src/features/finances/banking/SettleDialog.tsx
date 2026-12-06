@@ -9,7 +9,7 @@ import type { Currency } from '../../../format/money';
 import { useSettleLine } from './hooks';
 import { moneyText } from './labels';
 import type { BankLine } from './model';
-import { minorToInput, parseMinor } from './money';
+import { amountPlaceholder, minorToInput, parseMinor } from './money';
 import { ActionError } from './parts/ActionError';
 import { FormSelect, useBankingForm } from './parts/form';
 import { settleFormSchema, settleFormToInput } from './schemas';
@@ -100,7 +100,7 @@ function LeaseFields({ form, lineMinor, currency }: { form: FieldsForm; lineMino
       {allocations.fields.map((field, index) => (
         <div key={field.id} className="grid grid-cols-1 items-start gap-2 sm:grid-cols-[1fr_160px_auto]">
           <FormSelect control={form.control} name={allocationPath(index, 'leaseId')} label={`Bail ${String(index + 1)}`} placeholder="Choisissez le bail" options={leases.options} searchable />
-          <TextField label="Montant" placeholder={currency === 'XOF' ? 'ex. 450000' : 'ex. 850,50'} inputMode="text" error={errors.allocations?.[index]?.amount?.message} {...form.register(allocationPath(index, 'amount'))} />
+          <TextField label="Montant" placeholder={amountPlaceholder(currency)} inputMode="text" error={errors.allocations?.[index]?.amount?.message} {...form.register(allocationPath(index, 'amount'))} />
           {allocations.fields.length > 1 ? <IconButton label={`Retirer la ligne ${String(index + 1)}`} icon={Trash2} variant="danger" onClick={() => { allocations.remove(index); }} /> : <span />}
         </div>
       ))}
@@ -126,7 +126,7 @@ function InvoiceFields({ form, currency }: { form: FieldsForm; currency: Currenc
   return (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       <FormSelect control={form.control} name="invoiceId" label="Facture *" placeholder="Choisissez la facture" options={options} searchable emptyLabel="Aucune facture à régler" />
-      <TextField label="Montant affecté" placeholder={currency === 'XOF' ? 'ex. 450000' : 'ex. 850,50'} hint="Laissez vide pour affecter toute la ligne." error={form.formState.errors.invoiceAmount?.message} {...form.register('invoiceAmount')} />
+      <TextField label="Montant affecté" placeholder={amountPlaceholder(currency)} hint="Laissez vide pour affecter toute la ligne." error={form.formState.errors.invoiceAmount?.message} {...form.register('invoiceAmount')} />
     </div>
   );
 }

@@ -128,6 +128,22 @@ export const draftDetail = {
 
 export const archivedDetail = { ...leaseDetail, id: IDS.leaseArchived, reference: 'BL-2025-0009', phase: 'ended', archived_at: '2026-06-01T10:00:00+00:00' };
 
+const xof = (amount: number) => ({ amount, currency: 'XOF' });
+
+export const xofDetail = {
+  ...leaseDetail,
+  id: IDS.leaseDraft,
+  reference: 'BL-2026-0020',
+  jurisdiction: 'BJ',
+  currency: 'XOF',
+  parties: [tenantLine],
+  terms: [
+    { ...rentTerm, amount: xof(150000) },
+    { ...chargesTerm, amount: xof(25000) },
+    { ...depositTerm, amount: xof(300000) },
+  ],
+};
+
 const summaryOf = (detail: typeof leaseDetail) => ({
   id: detail.id,
   reference: detail.reference,

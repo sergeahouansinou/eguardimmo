@@ -69,7 +69,7 @@ export const lotValuesSchema = z.object({
   immeubleId: idSchema,
   address: z.string().min(1),
   complement: z.string(),
-  postalCode: z.string().min(1),
+  postalCode: z.string(),
   city: z.string().min(1),
   surface: z.number().positive().nullable(),
   rooms: count.nullable(),
@@ -284,7 +284,7 @@ function optionalDecimalField(message: string) {
   });
 }
 
-export function lotFormSchema(currency: Currency) {
+export function lotFormSchema(currency: Currency, postalCodeRequiredFor: (immeubleId: string) => boolean = () => true) {
   return z
     .object({
       name: trimmed.min(1, required).max(80, '80 caractères au maximum'),
@@ -292,7 +292,7 @@ export function lotFormSchema(currency: Currency) {
       immeubleId: trimmed.min(1, required),
       address: trimmed.min(1, required),
       complement: trimmed,
-      postalCode: trimmed.min(1, required).max(10, '10 caractères au maximum'),
+      postalCode: trimmed.max(10, '10 caractères au maximum'),
       city: trimmed.min(1, required),
       surface: optionalDecimalField('Surface invalide'),
       rooms: trimmed.transform((text, context) => {
@@ -313,6 +313,7 @@ export function lotFormSchema(currency: Currency) {
     })
     .superRefine((value, context) => {
       if (value.surface === null && !SURFACELESS_TYPES.includes(value.type)) context.addIssue({ code: 'custom', path: ['surface'], message: required });
+      if (value.postalCode === '' && postalCodeRequiredFor(value.immeubleId)) context.addIssue({ code: 'custom', path: ['postalCode'], message: required });
     });
 }
 

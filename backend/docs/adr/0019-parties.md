@@ -3,6 +3,7 @@
 Statut : accepté (2026-11-15). Amende l'ADR 0005 (nouveau module Parties). Personnalisation : ADR 0018.
 Amendement (2026-11-16, ADR 0024) : `user_id` n'est posé que par l'acceptation d'une invitation émise par l'organisation (jamais par correspondance d'e-mail) ; index unique `(organization_id, user_id)` ; révocable par l'organisation et par le titulaire du compte, et à l'anonymisation de la partie.
 Amendement (2026-11-19, ADR 0033, lot 1) : `AnonymizeParty` émet `Parties\Events\PartyAnonymized` ; Messaging remplace par `[effacé]` les textes de la contrepartie et purge ses pièces ; `PartyLinks::accountsOf` et `OwnerLinks::accountsOfMandant` servent à vérifier le destinataire d'un fil ouvert par l'équipe. Revue de sécurité : l'effacement est en file avec reprises, rattrapé par `messaging:erase-anonymized-parties`, et couvre aussi le sujet d'un fil ouvert par la contrepartie et le motif de restriction ; les pièces sont purgées immédiatement (ADR 0033, amendement du 2026-11-19).
+Amendement (2026-11-26, ADR 0024) : seule exception à l'invitation, la reprise de l'ancienne application (`legacy:import tenant-links`) pose `user_id` depuis le lien déjà enregistré.
 
 ## Contexte
 

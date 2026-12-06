@@ -11,6 +11,16 @@ describe('montants {amount, currency}', () => {
     expect(formatApiMoney({ amount: 150000, currency: 'XOF' })).toMatch(/^150 000\s(F\s?CFA|FCFA|CFA)/);
   });
 
+  it('lit le dinar tunisien en millimes', () => {
+    expect(formatApiMoney({ amount: 850500, currency: 'TND' })).toBe('850,500 TND');
+    expect(formatApiMoney({ amount: 850000, currency: 'TND' })).toBe('850 TND');
+  });
+
+  it('impose deux décimales à l’ariary, contrairement à Intl', () => {
+    expect(formatApiMoney({ amount: 100000, currency: 'MGA' })).toBe('1 000 MGA');
+    expect(formatApiMoney({ amount: 100050, currency: 'MGA' })).toBe('1 000,50 MGA');
+  });
+
   it('additionne dans une seule devise, sinon refuse', () => {
     expect(sumMoney([{ amount: 100, currency: 'EUR' }, { amount: 250, currency: 'EUR' }])).toEqual({ amount: 350, currency: 'EUR' });
     expect(sumMoney([{ amount: 100, currency: 'EUR' }, { amount: 250, currency: 'XOF' }])).toBeNull();

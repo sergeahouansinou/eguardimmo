@@ -13,7 +13,7 @@ import { QueryState } from "@/components/ui/QueryState";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { agenceRoutes, mandatHref } from "@/espace/routes";
 import { useSchemaForm } from "@/features/kit/form";
-import { currencySymbol, parseAmount, parseRateBasisPoints } from "@/lib/currency";
+import { currencyDigits, currencySymbol, parseAmount, parseRateBasisPoints } from "@/lib/currency";
 import { formatDay } from "@/lib/dates";
 import { applyRate, formatEuros, formatRate } from "@/lib/money";
 import { FEE_BASE_LABELS, FEE_BASE_OPTIONS, FEE_TAX_MODE_LABELS, FEE_TAX_MODE_OPTIONS } from "../feeTerms";
@@ -225,7 +225,7 @@ function AvenantForm({ index }: { index: Portefeuille }) {
                 {api ? (
                   <>
                     <Controller control={control} name="feeBase" render={({ field }) => <Select label="Base de calcul *" placeholder="Choisir une base, ex. : Loyer hors charges" options={FEE_BASE_OPTIONS} value={field.value} onValueChange={field.onChange} {...(errors.feeBase?.message ? { error: errors.feeBase.message } : {})} />} />
-                    <TextField label={`Minimum par mois, ${currencySymbol(currency)} *`} placeholder={currency === "XOF" ? "5 000" : "15"} inputMode="decimal" {...register("feeMinimum")} {...(errors.feeMinimum?.message ? { error: errors.feeMinimum.message } : {})} />
+                    <TextField label={`Minimum par mois, ${currencySymbol(currency)} *`} placeholder={currencyDigits(currency) === 0 ? "5 000" : "15"} inputMode="decimal" {...register("feeMinimum")} {...(errors.feeMinimum?.message ? { error: errors.feeMinimum.message } : {})} />
                     <TextField label="Honoraires de relocation, % d'un mois de loyer" placeholder="50" inputMode="decimal" hint="Laissez vide si le mandat ne le prévoit pas." {...register("lettingRate")} {...(errors.lettingRate?.message ? { error: errors.lettingRate.message } : {})} />
                     <TextField label="Suivi de travaux, % du montant des travaux" placeholder="5" inputMode="decimal" hint="Laissez vide si le mandat ne le prévoit pas." {...register("worksFeeRate")} {...(errors.worksFeeRate?.message ? { error: errors.worksFeeRate.message } : {})} />
                     <Controller control={control} name="feeTaxMode" render={({ field }) => <Select label="Honoraires exprimés *" placeholder="Choisir un mode, ex. : Hors taxes" options={FEE_TAX_MODE_OPTIONS} value={field.value} onValueChange={field.onChange} {...(errors.feeTaxMode?.message ? { error: errors.feeTaxMode.message } : {})} />} />
@@ -244,7 +244,7 @@ function AvenantForm({ index }: { index: Portefeuille }) {
               />
             ) : null}
             {values.kind === "travaux" ? (
-              <TextField label={`Nouveau plafond de travaux sans accord, ${currencySymbol(currency)} *`} placeholder={currency === "XOF" ? "250 000" : "500"} inputMode="decimal" {...register("worksLimit")} {...(errors.worksLimit?.message ? { error: errors.worksLimit.message } : {})} />
+              <TextField label={`Nouveau plafond de travaux sans accord, ${currencySymbol(currency)} *`} placeholder={currencyDigits(currency) === 0 ? "250 000" : "500"} inputMode="decimal" {...register("worksLimit")} {...(errors.worksLimit?.message ? { error: errors.worksLimit.message } : {})} />
             ) : null}
           </FormSection>
 

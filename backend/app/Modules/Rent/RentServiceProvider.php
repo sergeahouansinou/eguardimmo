@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Rent;
 
 use App\Modules\Rent\Console\GenerateInstallmentsCommand;
+use App\Modules\Rent\Legacy\ImportRent;
 use App\Modules\Rent\Models\AdvanceRefund;
 use App\Modules\Rent\Models\Installment;
 use App\Modules\Rent\Models\InstallmentLine;
@@ -16,6 +17,8 @@ use App\Modules\Rent\Models\RentReceipt;
 use App\Modules\Rent\Models\RentSchedule;
 use App\Modules\Rent\Queries\ReminderTargets;
 use App\Modules\Rent\Support\IssuerIdentity;
+use App\Shared\Legacy\LegacyImport;
+use App\Shared\Legacy\LegacyImportRegistry;
 use App\Shared\Reminders\ReminderRegistry;
 use App\Shared\Reminders\ReminderWindow;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -47,6 +50,8 @@ final class RentServiceProvider extends ServiceProvider
         $rappels = $this->app->make(ReminderRegistry::class);
         $rappels->register('rent_due_soon', fn (ReminderWindow $fenetre): iterable => $this->app->make(ReminderTargets::class)->dueSoon($fenetre));
         $rappels->register('rent_unpaid', fn (ReminderWindow $fenetre): iterable => $this->app->make(ReminderTargets::class)->unpaid($fenetre));
+
+        $this->app->make(LegacyImportRegistry::class)->register('rent', 600, fn (LegacyImport $import) => $this->app->make(ImportRent::class)->handle($import));
 
         if ($this->app->runningInConsole()) {
             $this->commands([GenerateInstallmentsCommand::class]);

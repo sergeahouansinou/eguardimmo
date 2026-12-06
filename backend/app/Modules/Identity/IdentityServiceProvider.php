@@ -15,6 +15,7 @@ use App\Modules\Identity\Console\SetOperatorRolesCommand;
 use App\Modules\Identity\Data\ProfileData;
 use App\Modules\Identity\Enums\Space;
 use App\Modules\Identity\Fortify\AuthenticateUser;
+use App\Modules\Identity\Fortify\PasswordResetFailedResponse;
 use App\Modules\Identity\Fortify\PasswordResetLinkRequestedResponse;
 use App\Modules\Identity\Fortify\ResetUserPassword;
 use App\Modules\Identity\Fortify\UpdateUserPassword;
@@ -27,6 +28,7 @@ use App\Modules\Identity\Http\Middleware\RefuseOperatorToken;
 use App\Modules\Identity\Http\Middleware\RequireOperatorProof;
 use App\Modules\Identity\Http\Middleware\RequireOperatorRole;
 use App\Modules\Identity\Http\Middleware\RequireTwoFactorProofForFactorManagement;
+use App\Modules\Identity\Legacy\ImportAccounts;
 use App\Modules\Identity\Models\Operator;
 use App\Modules\Identity\Models\OperatorRoleAssignment;
 use App\Modules\Identity\Models\OwnerInvitation;
@@ -42,6 +44,8 @@ use App\Modules\Identity\Support\AccountApprovalHandlers;
 use App\Shared\Approval\ApprovalHandlers;
 use App\Shared\Audience\AudienceRegistry;
 use App\Shared\Http\RateLimitIp;
+use App\Shared\Legacy\LegacyImport;
+use App\Shared\Legacy\LegacyImportRegistry;
 use App\Shared\Reminders\ReminderRegistry;
 use App\Shared\Reminders\ReminderWindow;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -56,6 +60,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\FailedPasswordResetResponse;
 use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Fortify;
 use Laravel\Sanctum\Sanctum;
@@ -113,6 +118,7 @@ final class IdentityServiceProvider extends ServiceProvider
         $this->enregistrerProfils();
         $this->app->make(AccountApprovalHandlers::class)->register($this->app->make(ApprovalHandlers::class));
         $this->enregistrerDestinatairesPlateforme();
+        $this->app->make(LegacyImportRegistry::class)->register('identity', 100, fn (LegacyImport $import) => $this->app->make(ImportAccounts::class)->handle($import));
 
         Event::listen(SocialiteWasCalled::class, [AppleExtendSocialite::class, 'handle']);
 
@@ -145,6 +151,7 @@ final class IdentityServiceProvider extends ServiceProvider
 
         $this->app->singleton(FailedPasswordResetLinkRequestResponse::class, PasswordResetLinkRequestedResponse::class);
         $this->app->singleton(SuccessfulPasswordResetLinkRequestResponse::class, PasswordResetLinkRequestedResponse::class);
+        $this->app->bind(FailedPasswordResetResponse::class, PasswordResetFailedResponse::class);
     }
 
     private function configurerRoutes(): void

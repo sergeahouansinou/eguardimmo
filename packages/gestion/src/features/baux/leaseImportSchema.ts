@@ -39,7 +39,7 @@ export type LeaseImportRow = z.infer<typeof leaseImportRowSchema>;
 
 export type ImportedLeaseFields = Pick<
   Lease,
-  'unitId' | 'tenantIds' | 'furnished' | 'durationMonths' | 'legalNote' | 'start' | 'end' | 'rent' | 'charges' | 'deposit' | 'dueDay' | 'paymentMethod' | 'nextRevision' | 'tacitNote' | 'note' | 'status'
+  'unitId' | 'tenantIds' | 'furnished' | 'durationMonths' | 'legalNote' | 'start' | 'end' | 'currency' | 'rent' | 'charges' | 'deposit' | 'dueDay' | 'paymentMethod' | 'nextRevision' | 'tacitNote' | 'note' | 'status'
 >;
 
 function nextAnniversary(start: string, today: string): string {
@@ -58,6 +58,7 @@ export function importedLeaseFields(row: LeaseImportRow, today: string): Importe
     legalNote: row.furnished ? 'Location meublée, loi de 1989' : 'Location vide, loi de 1989',
     start: row.start,
     end: row.end,
+    currency: 'EUR',
     rent: parseEuros(row.rent),
     charges: parseEuros(row.charges),
     deposit: parseEuros(row.deposit),

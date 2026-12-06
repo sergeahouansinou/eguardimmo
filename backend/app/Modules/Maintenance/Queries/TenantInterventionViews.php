@@ -69,7 +69,7 @@ final readonly class TenantInterventionViews
             $nature = $natures[$intervention->nature_term_id] ?? null;
             $vues[$intervention->id] = new TenantView(
                 $nature?->key,
-                $nature === null ? null : (string) ($nature->labels['fr'] ?? $nature->key),
+                $nature?->label(),
                 $lot === null ? 'Parties communes' : $lot->propertyName.' - '.$lot->reference,
                 array_values(($visites[$intervention->id] ?? collect())->all()),
                 array_values(($evenements[$intervention->id] ?? collect())->all()),

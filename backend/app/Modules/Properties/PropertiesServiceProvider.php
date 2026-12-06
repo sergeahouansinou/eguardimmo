@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Modules\Properties;
 
 use App\Modules\Properties\Console\VerifyOwnershipsCommand;
+use App\Modules\Properties\Legacy\ImportProperties;
 use App\Modules\Properties\Models\Property;
 use App\Modules\Properties\Models\PropertyContact;
 use App\Modules\Properties\Models\Unit;
 use App\Modules\Properties\Models\UnitOwnership;
 use App\Modules\Properties\Queries\ReminderTargets;
+use App\Shared\Legacy\LegacyImport;
+use App\Shared\Legacy\LegacyImportRegistry;
 use App\Shared\Reminders\ReminderRegistry;
 use App\Shared\Reminders\ReminderWindow;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -30,6 +33,8 @@ final class PropertiesServiceProvider extends ServiceProvider
             'property_missing',
             fn (ReminderWindow $fenetre): iterable => $this->app->make(ReminderTargets::class)->organizationsWithoutProperty($fenetre),
         );
+
+        $this->app->make(LegacyImportRegistry::class)->register('properties', 400, fn (LegacyImport $import) => $this->app->make(ImportProperties::class)->handle($import));
 
         if ($this->app->runningInConsole()) {
             $this->commands([VerifyOwnershipsCommand::class]);

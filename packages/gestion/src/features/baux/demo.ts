@@ -26,6 +26,7 @@ function activeLease(unitId: string, reference: string, overrides: Partial<Lease
     legalNote: terms.furnished ? 'Location meublée, loi de 1989' : 'Location vide, loi de 1989',
     start: terms.start,
     end: terms.end,
+    currency: 'EUR',
     rent: terms.rent,
     charges: terms.charges,
     deposit: terms.deposit,
@@ -332,6 +333,7 @@ export const demoAttestations: readonly Attestation[] = [
     exitDate: '2023-03-15',
     issuedOn: '2023-04-12',
     issuedAt: '2023-04-12T11:20:00+02:00',
+    currency: 'EUR',
     deposit: euros(690),
     depositReceivedOn: '2020-01-15',
     deductions: [

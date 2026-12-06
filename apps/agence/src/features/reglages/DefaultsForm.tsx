@@ -14,7 +14,7 @@ import { FEE_BASE_OPTIONS, FEE_TAX_MODE_OPTIONS } from "@/features/portefeuille/
 import { useSaveTermDefaults } from "@/features/portefeuille/queries";
 import { PortefeuilleError } from "@/features/portefeuille/source";
 import { defaultsToFormValues, toTermDefaultsInput } from "@/features/portefeuille/termsForm";
-import { CURRENCIES, currencyName, currencySymbol } from "@/lib/currency";
+import { CURRENCIES, currencyDigits, currencyName, currencySymbol } from "@/lib/currency";
 import type { Currency } from "@/lib/currency";
 import { BLANK_DEFAULTS_FORM, defaultsFieldOf, defaultsFormSchema } from "./defaultsSchema";
 import type { DefaultsFormValues } from "./defaultsSchema";
@@ -154,7 +154,7 @@ export function DefaultsForm({ defaults, canSave, reload }: DefaultsFormProps) {
               </SettingRow>
             ) : (
               <SettingRow title="Forfait mensuel par lot" hint="Montant fixe retenu chaque mois">
-                <TextField label={`Forfait mensuel par lot (${symbol})`} hideLabel inputMode="decimal" placeholder={currency === "XOF" ? "Ex. : 25 000" : "Ex. : 45"} disabled={readOnly} error={errors.flatFee?.message} className="text-right" {...form.register("flatFee")} />
+                <TextField label={`Forfait mensuel par lot (${symbol})`} hideLabel inputMode="decimal" placeholder={currencyDigits(currency) === 0 ? "Ex. : 25 000" : "Ex. : 45"} disabled={readOnly} error={errors.flatFee?.message} className="text-right" {...form.register("flatFee")} />
               </SettingRow>
             )}
             <SettingRow title="Base de calcul" hint="Les honoraires sont retenus au reversement, sur les loyers encaissés">
@@ -164,7 +164,7 @@ export function DefaultsForm({ defaults, canSave, reload }: DefaultsFormProps) {
               <Controller control={form.control} name="feeTaxMode" render={({ field }) => <Select label="Honoraires exprimés" hideLabel placeholder="Choisir un mode" options={FEE_TAX_MODE_OPTIONS} value={field.value} onValueChange={field.onChange} disabled={readOnly} {...(errors.feeTaxMode?.message ? { error: errors.feeTaxMode.message } : {})} />} />
             </SettingRow>
             <SettingRow title="Minimum mensuel par lot" hint="Appliqué si le loyer est faible, 0 si aucun">
-              <TextField label={`Minimum mensuel par lot (${symbol})`} hideLabel inputMode="decimal" placeholder={currency === "XOF" ? "Ex. : 5 000" : "Ex. : 15"} disabled={readOnly} error={errors.feeMinimum?.message} className="text-right" {...form.register("feeMinimum")} />
+              <TextField label={`Minimum mensuel par lot (${symbol})`} hideLabel inputMode="decimal" placeholder={currencyDigits(currency) === 0 ? "Ex. : 5 000" : "Ex. : 15"} disabled={readOnly} error={errors.feeMinimum?.message} className="text-right" {...form.register("feeMinimum")} />
             </SettingRow>
             <SettingRow title="Relocation" hint="Part des honoraires en cas de relocation, vide si le mandat ne la prévoit pas">
               <TextField label="Honoraires de relocation (%)" hideLabel inputMode="decimal" placeholder="Ex. : 50" disabled={readOnly} error={errors.lettingRate?.message} className="text-right" {...form.register("lettingRate")} />
@@ -183,7 +183,7 @@ export function DefaultsForm({ defaults, canSave, reload }: DefaultsFormProps) {
               <Controller control={form.control} name="payoutDay" render={({ field }) => <Select label="Jour de reversement" hideLabel placeholder="Choisir un jour" options={PAYOUT_DAY_OPTIONS} value={field.value} onValueChange={field.onChange} disabled={readOnly} {...(errors.payoutDay?.message ? { error: errors.payoutDay.message } : {})} />} />
             </SettingRow>
             <SettingRow title="Travaux sans accord du mandant" hint="Au-delà, un devis lui est soumis">
-              <TextField label={`Travaux sans accord du mandant (${symbol})`} hideLabel inputMode="decimal" placeholder={currency === "XOF" ? "Ex. : 250 000" : "Ex. : 500"} disabled={readOnly} error={errors.worksLimit?.message} className="text-right" {...form.register("worksLimit")} />
+              <TextField label={`Travaux sans accord du mandant (${symbol})`} hideLabel inputMode="decimal" placeholder={currencyDigits(currency) === 0 ? "Ex. : 250 000" : "Ex. : 500"} disabled={readOnly} error={errors.worksLimit?.message} className="text-right" {...form.register("worksLimit")} />
             </SettingRow>
             <StaticRow title="Compte des mandants" hint="Compte séquestre, géré avec la banque">
               <Link href={agenceRoutes.banqueComptes} className="inline-flex min-h-6 items-center text-action underline focus-visible:outline-2 focus-visible:outline-focus">

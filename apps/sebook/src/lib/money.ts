@@ -1,6 +1,6 @@
-export function minorDigits(currency: string): number {
-  return new Intl.NumberFormat("fr-FR", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
-}
+import { minorDigitsOf } from "@eguardimmo/api";
+
+export const minorDigits = (currency: string): number => minorDigitsOf(currency);
 
 export function formatMinor(minor: number, currency: string): string {
   if (!Number.isSafeInteger(minor)) throw new RangeError(`Montant non entier : ${String(minor)}`);

@@ -6,7 +6,7 @@ import { useLeases } from '../baux/hooks';
 import { useCourriers, useCreateCourrier, useMarkCourrierSent, useTemplates, useUpdateCourrier } from './hooks';
 import { CourrierVariablesCard } from './CourrierVariablesCard';
 import { FormattedText } from './FormattedText';
-import { defaultVariables, variableOverrides } from './courrierVariables';
+import { amountEntryNotice, defaultVariables, variableOverrides } from './courrierVariables';
 import type { CourrierVariables } from './courrierVariables';
 import { activeLeaseOf, templateValues } from './fields';
 import { courriersPaths } from './paths';
@@ -100,17 +100,20 @@ function CourrierForm({
   const editing = courrier !== undefined;
   const pending = create.isPending || update.isPending || send.isPending;
 
+  const leaseOf = (tenantId: string, chosenUnit?: string) =>
+    chosenUnit
+      ? leases.find((entry) => entry.tenantIds.includes(tenantId) && entry.unitId === chosenUnit && (entry.status === 'en_cours' || entry.status === 'preavis'))
+      : activeLeaseOf(leases, tenantId);
+
   const compose = (templateId: string, tenantId: string, unitHint: string, chosenUnit?: string, variables?: CourrierVariables) => {
     const template = templates.find((entry) => entry.id === templateId);
     const tenant = tenants.find((entry) => entry.id === tenantId);
-    const lease = chosenUnit
-      ? leases.find((entry) => entry.tenantIds.includes(tenantId) && entry.unitId === chosenUnit && (entry.status === 'en_cours' || entry.status === 'preavis'))
-      : activeLeaseOf(leases, tenantId);
+    const lease = leaseOf(tenantId, chosenUnit);
     const unitId = chosenUnit ?? lease?.unitId ?? tenant?.unitId ?? unitHint;
     const unit = units.find((entry) => entry.id === unitId);
     const defaults = defaultVariables(lease);
     if (!template) return { subject: '', body: '', unitId, defaults };
-    const values = { ...templateValues({ tenant, unit, lease }), ...variableOverrides(variables ?? defaults) };
+    const values = { ...templateValues({ tenant, unit, lease }), ...variableOverrides(variables ?? defaults, lease) };
     return { subject: renderTemplate(template.subject, values), body: renderTemplate(template.body, values), unitId, defaults };
   };
 
@@ -182,6 +185,7 @@ function CourrierForm({
   };
 
   const tenant = tenants.find((entry) => entry.id === form.values.tenantId);
+  const selectedLease = leaseOf(form.values.tenantId, form.values.unitId === '' ? undefined : form.values.unitId);
 
   return (
     <form noValidate className="flex flex-col gap-3" onSubmit={(event) => { event.preventDefault(); void save('genere'); }}>
@@ -229,7 +233,7 @@ function CourrierForm({
               options={CHANNELS.map((entry) => ({ value: entry, label: channelLabel[entry] }))}
             />
           </Card>
-          <CourrierVariablesCard variables={variables} stale={stale} onChange={changeVariables} onReinsert={() => { setReinserting(true); }} />
+          <CourrierVariablesCard variables={variables} stale={stale} amountNotice={amountEntryNotice(selectedLease)} onChange={changeVariables} onReinsert={() => { setReinserting(true); }} />
           <Card className="gap-3" role="group" aria-labelledby="cf-contenu">
             <CardTitle as="h2" id="cf-contenu">Contenu</CardTitle>
             <TextField

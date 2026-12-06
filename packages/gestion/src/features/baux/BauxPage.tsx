@@ -31,7 +31,7 @@ import { LeaseImportDialog } from './LeaseImportDialog';
 import { LeaseRow } from './LeaseRow';
 import { useArchiveLease, useDeleteLease, useDuplicateLease, useExits, useLeases, useRenewLease } from './hooks';
 import { ALL, BALANCES, SORTS, SOON_DAYS, TYPES, WINDOWS, tabs } from './bauxListConfig';
-import { isArchivable, isRunningLease } from './leaseRules';
+import { acceptsAmountEntry, calledPerMonth, compareRentDescending, isArchivable, isRunningLease, leaseMoney } from './leaseRules';
 import { bauxPaths } from './paths';
 import { courriersPaths } from '../courriers/paths';
 import type { Lease } from './schemas';
@@ -40,7 +40,6 @@ import type { ActionItem } from '../locataires/kit';
 import { downloadCsv, toCsv } from '../locataires/kit/csv';
 import { daysBetween, formatDateFr, todayIso } from '../locataires/kit/dates';
 import { links } from '../locataires/kit/links';
-import { money } from '../locataires/kit/money';
 import { useListView } from '../locataires/kit/useListView';
 
 export function BauxPage() {
@@ -87,7 +86,7 @@ export function BauxPage() {
   const filtered = window !== null || building !== ALL || kind !== ALL || (!balanceOff && balance !== ALL);
 
   const compare = (a: Lease, b: Lease) => {
-    if (sort === 'loyer') return b.rent - a.rent;
+    if (sort === 'loyer') return compareRentDescending(a, b);
     if (sort === 'debut') return b.start.localeCompare(a.start);
     if (sort === 'bien') return lookups.unitLabel(a.unitId).localeCompare(lookups.unitLabel(b.unitId), 'fr');
     return a.end.localeCompare(b.end);
@@ -96,7 +95,6 @@ export function BauxPage() {
   const exportable = view.filtered.filter((lease) => lease.unsupported === undefined).sort(compare);
 
   const active = items.filter((lease) => isRunningLease(lease) && lease.unsupported === undefined);
-  const monthlyRent = active.reduce((sum, lease) => sum + lease.rent + lease.charges, 0);
   const endingSoon = active.filter((lease) => endingWithin(lease, SOON_DAYS)).length;
   const departureOf = (lease: Lease) => exits.data?.find((entry) => entry.leaseId === lease.id)?.departure ?? lease.end;
   const notices = items.filter((lease) => !lease.archived && lease.status === 'preavis').sort((a, b) => departureOf(a).localeCompare(departureOf(b)));
@@ -114,7 +112,7 @@ export function BauxPage() {
       'baux.csv',
       toCsv(
         ['Référence', 'Bien', 'Locataires', 'Début', 'Fin', 'Loyer', 'Charges', 'Statut'],
-        rows.map((lease) => [lease.reference, lookups.unitLabel(lease.unitId), lookups.tenantsOf(lease), formatDateFr(lease.start), formatDateFr(lease.end), money(lease.rent), money(lease.charges), lease.status]),
+        rows.map((lease) => [lease.reference, lookups.unitLabel(lease.unitId), lookups.tenantsOf(lease), formatDateFr(lease.start), formatDateFr(lease.end), leaseMoney(lease)(lease.rent), leaseMoney(lease)(lease.charges), lease.status]),
       ),
     );
     notify({ title: 'Export prêt', description: `${String(rows.length)} baux exportés dans baux.csv.` });
@@ -166,9 +164,11 @@ export function BauxPage() {
 
   const actionsFor = (lease: Lease): ActionItem[] => {
     const editable = lease.status !== 'termine';
+    const amountEntry = acceptsAmountEntry(lease);
+    const entryLabel = (label: string) => (amountEntry ? label : `${label} (baux en euros uniquement)`);
     return [
       { id: 'open', label: 'Ouvrir le bail', icon: FileText, onSelect: () => { push(bauxPaths.detail(lease.id)); } },
-      { id: 'edit', label: lease.status === 'brouillon' ? 'Poursuivre la saisie' : 'Modifier', icon: Pencil, disabled: !editable, onSelect: () => { push(bauxPaths.edit(lease.id)); } },
+      { id: 'edit', label: entryLabel(lease.status === 'brouillon' ? 'Poursuivre la saisie' : 'Modifier'), icon: Pencil, disabled: !editable || !amountEntry, onSelect: () => { push(bauxPaths.edit(lease.id)); } },
       { id: 'payment', label: 'Enregistrer un paiement', icon: Banknote, disabled: lease.status === 'brouillon' || lease.status === 'a_venir', onSelect: () => { push(links.newPayment({ locataire: lease.tenantIds[0] })); } },
       { id: 'schedule', label: 'Échéancier', icon: CalendarClock, disabled: lease.status === 'brouillon', onSelect: () => { push(bauxPaths.schedule(lease.id)); } },
       ...(courriersOff
@@ -177,7 +177,7 @@ export function BauxPage() {
             { id: 'receipt', label: 'Quittances', icon: Receipt, disabled: lease.status === 'brouillon' || lease.status === 'a_venir', onSelect: () => { push(courriersPaths.quittances); } },
             { id: 'notice', label: 'Avis d’échéance', icon: Receipt, disabled: lease.status === 'brouillon' || lease.status === 'a_venir', onSelect: () => { push(courriersPaths.notices); } },
           ]),
-      { id: 'revise', label: 'Réviser le loyer', icon: TrendingUp, disabled: lease.status === 'termine' || lease.status === 'brouillon', onSelect: () => { setRevising(lease); } },
+      { id: 'revise', label: entryLabel('Réviser le loyer'), icon: TrendingUp, disabled: lease.status === 'termine' || lease.status === 'brouillon' || !amountEntry, onSelect: () => { setRevising(lease); } },
       {
         id: 'renew',
         label: 'Renouveler',
@@ -219,9 +219,11 @@ export function BauxPage() {
         crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Baux' }]}
         title="Baux"
         subtitle={
-          leases.data
-            ? `${String(active.length)} baux en cours, ${money(monthlyRent)} appelés par mois, charges comprises.${endingSoon > 0 ? ` ${String(endingSoon)} ${endingSoon > 1 ? 'se terminent' : 'se termine'} dans moins de ${String(SOON_DAYS)} jours.` : ''}`
-            : ' '
+          !leases.data
+            ? ' '
+            : active.length === 0
+              ? 'Aucun bail en cours.'
+              : `${String(active.length)} baux en cours, ${calledPerMonth(active)} appelés par mois, charges comprises.${endingSoon > 0 ? ` ${String(endingSoon)} ${endingSoon > 1 ? 'se terminent' : 'se termine'} dans moins de ${String(SOON_DAYS)} jours.` : ''}`
         }
         actions={
           <>

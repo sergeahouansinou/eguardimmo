@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CURRENCIES } from "@/lib/currency";
+import { CURRENCIES, currencyDigits } from "@/lib/currency";
 import type { Currency } from "@/lib/currency";
 import { fileMetaSchema } from "@/features/kit/serverValidation";
 import { isIsoDate } from "@/features/shared/dates";
@@ -94,8 +94,8 @@ export const financesSchema = z.object({
 
 export type Finances = z.infer<typeof financesSchema>;
 
-const MIN_FEE_EXAMPLES: Readonly<Record<Currency, string>> = { EUR: "15,00", XOF: "5 000" };
-const WORKS_CEILING_EXAMPLES: Readonly<Record<Currency, string>> = { EUR: "300", XOF: "250 000" };
+const minFeeExample = (currency: Currency): string => (currencyDigits(currency) === 0 ? "5 000" : "15,00");
+const worksCeilingExample = (currency: Currency): string => (currencyDigits(currency) === 0 ? "250 000" : "300");
 
 export const makeFinancesFormSchema = (currency: Currency) => z.object({
   feeRate: z
@@ -107,9 +107,9 @@ export const makeFinancesFormSchema = (currency: Currency) => z.object({
     }, "Le taux doit être compris entre 0,01 % et 25 %."),
   feeBasis: z.enum(feeBasisValues, { error: "Choisissez la base de calcul." }),
   feeTaxMode: z.enum(feeTaxModeValues, { error: "Indiquez si les honoraires s’entendent hors taxes ou toutes taxes comprises." }),
-  minFee: z.string().refine((value) => parseMoney(value, currency) !== null, `Saisissez un montant valide, par exemple ${MIN_FEE_EXAMPLES[currency]}.`),
+  minFee: z.string().refine((value) => parseMoney(value, currency) !== null, `Saisissez un montant valide, par exemple ${minFeeExample(currency)}.`),
   payoutDay: z.string().min(1, "Choisissez le jour de reversement."),
-  worksCeiling: z.string().refine((value) => parseMoney(value, currency) !== null, `Saisissez un montant valide, par exemple ${WORKS_CEILING_EXAMPLES[currency]}.`),
+  worksCeiling: z.string().refine((value) => parseMoney(value, currency) !== null, `Saisissez un montant valide, par exemple ${worksCeilingExample(currency)}.`),
 });
 
 export type FinancesForm = z.infer<ReturnType<typeof makeFinancesFormSchema>>;

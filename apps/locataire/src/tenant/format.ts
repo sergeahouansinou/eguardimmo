@@ -1,3 +1,4 @@
+import { minorDigitsOf } from '@eguardimmo/api';
 import type { Money } from './model';
 
 export const NOT_AVAILABLE = 'Non disponible';
@@ -5,8 +6,7 @@ export const NOT_AVAILABLE = 'Non disponible';
 const SPACES = /[  ]/g;
 
 export function formatApiMoney({ amount, currency }: Money): string {
-  const reference = new Intl.NumberFormat('fr-FR', { style: 'currency', currency });
-  const digits = reference.resolvedOptions().maximumFractionDigits ?? 2;
+  const digits = minorDigitsOf(currency);
   const scale = 10 ** digits;
   const whole = amount % scale === 0;
   return new Intl.NumberFormat('fr-FR', {

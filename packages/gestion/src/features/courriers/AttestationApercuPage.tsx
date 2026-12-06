@@ -4,13 +4,13 @@ import { useAttestations } from '../baux/hooks';
 import { paymentMethodLabel } from '../baux/schemas';
 import type { Attestation } from '../baux/schemas';
 import { useLeaseLookups } from '../baux/BauxParts';
+import { leaseMoney } from '../baux/leaseRules';
 import { BAILLEUR, DocumentViewer, Paper, PaperHeader } from './DocumentViewer';
 import { RecordGate } from './RecordGate';
 import { courriersPaths } from './paths';
 import { LedgerLines, LinkButton, PageHeader } from '../locataires/kit';
 import { formatDateFr, longDateFr } from '../locataires/kit/dates';
 import { links } from '../locataires/kit/links';
-import { money } from '../locataires/kit/money';
 import { bauxPaths } from '../baux/paths';
 
 const crumbs = [{ label: 'Accueil', href: links.home }, { label: 'Documents', href: courriersPaths.documents }];
@@ -34,6 +34,7 @@ function AttestationSheet({ attestation }: { attestation: Attestation }) {
   const lookups = useLeaseLookups();
   const deductions = attestation.deductions.reduce((sum, line) => sum + line.amount, 0);
   const tenant = `${attestation.tenantCivility} ${attestation.tenantName}`.trim();
+  const money = leaseMoney(attestation);
   return (
     <>
       <PageHeader

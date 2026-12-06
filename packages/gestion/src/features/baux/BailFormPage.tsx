@@ -7,6 +7,7 @@ import { LeaseGate } from './LeaseGate';
 import { useCreateLease, useLeases, useUpdateLease } from './hooks';
 import { PlanLimitAlert } from '../orgapi/PlanLimitAlert';
 import { isPlanLimitError } from '../orgapi/planLimit';
+import { acceptsAmountEntry, entryRefusal } from './leaseRules';
 import { bauxPaths } from './paths';
 import { PAYMENT_METHODS, leaseInputSchema, paymentMethodLabel } from './schemas';
 import type { Lease } from './schemas';
@@ -74,14 +75,20 @@ export function BailFormPage({ id }: { id?: string }) {
     const requested = search.get('debut') ?? '';
     return <LeaseForm initial={empty(search.get('bien') ?? '', search.get('locataire') ?? '', isoDate.safeParse(requested).success ? requested : '')} />;
   }
-  return <LeaseGate id={id} title="Modifier le bail">{(lease) => (lease.status === 'termine' ? <Closed lease={lease} /> : <LeaseForm lease={lease} initial={fromLease(lease)} />)}</LeaseGate>;
+  return <LeaseGate id={id} title="Modifier le bail">{(lease) => <LeaseEdit lease={lease} />}</LeaseGate>;
 }
 
-function Closed({ lease }: { lease: Lease }) {
+function LeaseEdit({ lease }: { lease: Lease }) {
+  if (lease.status === 'termine') return <Locked lease={lease} title="Bail terminé" reason="Un bail terminé ne peut plus être modifié." />;
+  if (!acceptsAmountEntry(lease)) return <Locked lease={lease} title="Modification indisponible" reason={entryRefusal(lease.currency)} />;
+  return <LeaseForm lease={lease} initial={fromLease(lease)} />;
+}
+
+function Locked({ lease, title, reason }: { lease: Lease; title: string; reason: string }) {
   return (
     <>
-      <PageHeader crumbs={[{ label: 'Baux', href: bauxPaths.list }, { label: lease.reference, href: bauxPaths.detail(lease.id) }, { label: 'Modifier' }]} title="Bail terminé" />
-      <Alert tone="info" title="Un bail terminé ne peut plus être modifié.">
+      <PageHeader crumbs={[{ label: 'Baux', href: bauxPaths.list }, { label: lease.reference, href: bauxPaths.detail(lease.id) }, { label: 'Modifier' }]} title={title} />
+      <Alert tone="info" title={reason}>
         <div className="mt-1"><LinkButton href={bauxPaths.detail(lease.id)} size="sm">Retour au bail</LinkButton></div>
       </Alert>
     </>

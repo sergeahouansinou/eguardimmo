@@ -6,6 +6,7 @@ namespace App\Modules\Parties\Support;
 
 use App\Modules\Parties\Enums\ContactPointType;
 use App\Modules\Parties\Enums\IdentifierScheme;
+use App\Shared\Countries\PostalCodeRule;
 use Illuminate\Validation\Rule;
 
 final class PartyRules
@@ -15,7 +16,7 @@ final class PartyRules
      *
      * @return array<string, list<mixed>>
      */
-    public static function identity(): array
+    public static function identity(mixed $address): array
     {
         return [
             'last_name' => ['nullable', 'string', 'max:120'],
@@ -26,7 +27,7 @@ final class PartyRules
             'address' => ['nullable', 'array:line1,line2,postal_code,city,country'],
             'address.line1' => ['required_with:address', 'string', 'max:200'],
             'address.line2' => ['nullable', 'string', 'max:200'],
-            'address.postal_code' => ['required_with:address', 'string', 'max:20'],
+            'address.postal_code' => PostalCodeRule::for($address),
             'address.city' => ['required_with:address', 'string', 'max:100'],
             'address.country' => ['required_with:address', 'string', 'regex:/^[A-Z]{2}$/'],
             'language' => ['string', Rule::in(['fr', 'en', 'nl', 'de'])],

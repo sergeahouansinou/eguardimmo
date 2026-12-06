@@ -10,6 +10,8 @@ use App\Modules\Identity\PublicApi\ProfileRegistry;
 use App\Modules\Parties\Console\PurgeContactUpdatesCommand;
 use App\Modules\Parties\Http\Middleware\PrivateInvitationResponse;
 use App\Modules\Parties\Http\Middleware\PrivateResponse;
+use App\Modules\Parties\Legacy\ImportParties;
+use App\Modules\Parties\Legacy\ImportTenantLinks;
 use App\Modules\Parties\Models\BankAccount;
 use App\Modules\Parties\Models\ContactPoint;
 use App\Modules\Parties\Models\ContactUpdateRequest;
@@ -23,6 +25,8 @@ use App\Modules\Parties\PublicApi\PartyLinks;
 use App\Modules\Parties\Queries\PlatformAudiences;
 use App\Shared\Audience\AudienceRegistry;
 use App\Shared\Http\RateLimitIp;
+use App\Shared\Legacy\LegacyImport;
+use App\Shared\Legacy\LegacyImportRegistry;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -69,6 +73,10 @@ final class PartiesServiceProvider extends ServiceProvider
         }
 
         $this->configurerLimiteInvitationProprietaire();
+
+        $reprises = $this->app->make(LegacyImportRegistry::class);
+        $reprises->register('parties', 300, fn (LegacyImport $import) => $this->app->make(ImportParties::class)->handle($import));
+        $reprises->register('tenant-links', 900, fn (LegacyImport $import) => $this->app->make(ImportTenantLinks::class)->handle($import), true);
     }
 
     /**

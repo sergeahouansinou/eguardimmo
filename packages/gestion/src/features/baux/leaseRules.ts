@@ -1,4 +1,21 @@
+import { CURRENCIES, formatMoney } from '../../format/money';
 import type { Lease } from './schemas';
+
+export const acceptsAmountEntry = (lease: Pick<Lease, 'currency' | 'unsupported'>): boolean => lease.unsupported === undefined && lease.currency === 'EUR';
+
+export const entryRefusal = (currency: string): string => `Ce bail est tenu en ${currency} : seuls les baux en euros peuvent être modifiés ou révisés pour le moment.`;
+
+export const leaseMoney = (lease: Pick<Lease, 'currency'>) => (minor: number): string => formatMoney(minor, lease.currency);
+
+export function calledPerMonth(leases: readonly Pick<Lease, 'currency' | 'rent' | 'charges'>[]): string {
+  return CURRENCIES.flatMap((currency) => {
+    const same = leases.filter((lease) => lease.currency === currency);
+    return same.length === 0 ? [] : [formatMoney(same.reduce((sum, lease) => sum + lease.rent + lease.charges, 0), currency)];
+  }).join(' · ');
+}
+
+export const compareRentDescending = (a: Pick<Lease, 'currency' | 'rent'>, b: Pick<Lease, 'currency' | 'rent'>): number =>
+  CURRENCIES.indexOf(a.currency) - CURRENCIES.indexOf(b.currency) || b.rent - a.rent;
 
 export function findOverlap(all: readonly Lease[], fields: Pick<Lease, 'unitId' | 'start' | 'end' | 'status'>, selfId?: string): Lease | undefined {
   if (fields.status === 'brouillon') return undefined;

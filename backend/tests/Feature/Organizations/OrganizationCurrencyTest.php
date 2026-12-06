@@ -40,6 +40,6 @@ it('porte la devise sur la création, la modification du fuseau et la politique 
         ->assertOk()->assertJsonPath('data.currency', 'EUR');
 });
 
-it('refuse de deviner une devise pour un pays sans juridiction ouverte : aucune devise XOF', function (): void {
-    expect(fn () => OrganizationCurrency::of('BJ'))->toThrow(LogicException::class);
+it('refuse de deviner une devise pour un pays hors registre', function (): void {
+    expect(fn () => OrganizationCurrency::of('US'))->toThrow(LogicException::class);
 });

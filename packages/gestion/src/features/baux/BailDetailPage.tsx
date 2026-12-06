@@ -8,6 +8,7 @@ import { LeaseStatusBadge, leasePeriod, useLeaseLookups } from './BauxParts';
 import { FeatureUnavailable, useFeatureUnavailable } from './FeatureGate';
 import { LeaseGate } from './LeaseGate';
 import { useEdls, useExits, useInstallments, useLeaseExtras } from './hooks';
+import { acceptsAmountEntry, entryRefusal, leaseMoney } from './leaseRules';
 import { bauxPaths } from './paths';
 import { edlTypeLabel, paymentMethodLabel } from './schemas';
 import type { Lease } from './schemas';
@@ -18,7 +19,6 @@ import { DescriptionList, ItemRow, LinkButton, ListLoading, LoadError, NoRows, P
 import { daysBetween, formatDateFr, todayIso } from '../locataires/kit/dates';
 import { links } from '../locataires/kit/links';
 import { useGestionDataMode } from '../locataires/kit/sourceContext';
-import { money } from '../locataires/kit/money';
 import { locatairesPaths } from '../locataires/paths';
 
 export function BailDetailPage({ id }: { id: string }) {
@@ -45,6 +45,8 @@ function LeaseSheet({ lease }: { lease: Lease }) {
   const remaining = daysBetween(todayIso(), lease.end);
   const canExit = lease.status === 'en_cours' || lease.status === 'preavis';
   const unpaidCount = (installments.data ?? []).filter((row) => row.state === 'impaye' || row.state === 'partiel').length;
+  const money = leaseMoney(lease);
+  const amountEntry = acceptsAmountEntry(lease);
 
   return (
     <>
@@ -67,7 +69,7 @@ function LeaseSheet({ lease }: { lease: Lease }) {
                   </Fragment>
                 ))
               : null}
-            {lease.status !== 'termine' ? <LinkButton href={bauxPaths.edit(lease.id)} icon={Pencil}>Modifier</LinkButton> : null}
+            {lease.status !== 'termine' && amountEntry ? <LinkButton href={bauxPaths.edit(lease.id)} icon={Pencil}>Modifier</LinkButton> : null}
             {lease.status !== 'brouillon' ? <LinkButton href={bauxPaths.schedule(lease.id)} icon={CalendarClock}>Échéancier</LinkButton> : null}
             {canExit ? <LinkButton href={nextNotice ? courriersPaths.notice(noticeIdOf(lease.id, nextNotice.month)) : courriersPaths.notices} icon={FilePlus}>Émettre l’avis d’échéance</LinkButton> : null}
             {canExit || lease.status === 'termine' ? <LinkButton href={bauxPaths.exit(lease.id)} icon={LogOut}>{lease.status === 'termine' ? 'Voir la sortie' : 'Préavis et sortie'}</LinkButton> : null}
@@ -75,6 +77,7 @@ function LeaseSheet({ lease }: { lease: Lease }) {
         }
       />
 
+      {lease.status !== 'termine' && !amountEntry ? <Alert tone="info" title="Modification indisponible">{entryRefusal(lease.currency)}</Alert> : null}
       {!balanceOff && lease.balance < 0 ? (
         <Alert tone="danger" title={`${money(-lease.balance)} d’impayé sur ce bail.`}>
           <div className="mt-1 flex flex-wrap gap-2">

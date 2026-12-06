@@ -13,9 +13,9 @@ import { useLeaseChoices } from './useLeaseChoices';
 import { LedgerLines, PageHeader, noticeAfterNavigation, useGestionNavigation } from '../../locataires/kit';
 import { formatDateFr, todayIso } from '../../locataires/kit/dates';
 import { links } from '../../locataires/kit/links';
+import { currencySymbol } from '../../../format/money';
 import type { Currency } from '../../../format/money';
 
-const CURRENCY_SYMBOL: Record<Currency, string> = { EUR: '€', XOF: 'FCFA', CAD: '$CA' };
 const methodOptions = PAYMENT_METHODS.map((method) => ({ value: method, label: methodLabel[method] }));
 const isMethod = (value: string): value is PaymentMethod => PAYMENT_METHODS.some((method) => method === value);
 
@@ -105,7 +105,7 @@ export function PaymentFormPage() {
             </Alert>
           ) : null}
           <TextField
-            label={`Montant reçu (${CURRENCY_SYMBOL[currency]}) *`}
+            label={`Montant reçu (${currencySymbol(currency)}) *`}
             placeholder={amountHint(currency)}
             inputMode="decimal"
             value={amount}

@@ -21,7 +21,7 @@ final class UpdatePartyRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ['lock_version' => ['required', 'integer', 'min:1'], ...PartyRules::identity()];
+        return ['lock_version' => ['required', 'integer', 'min:1'], ...PartyRules::identity($this->input('address'))];
     }
 
     public function toData(): PartyChangesData

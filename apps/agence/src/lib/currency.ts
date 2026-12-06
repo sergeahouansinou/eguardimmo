@@ -1,23 +1,42 @@
-export const CURRENCIES = ["EUR", "XOF"] as const;
-export type Currency = (typeof CURRENCIES)[number];
+import { currencyDigits, currencySymbol as sharedSymbol, isCurrency } from "@eguardimmo/api";
+import type { Currency } from "@eguardimmo/api";
 
-const MINOR_DIGITS: Readonly<Record<Currency, number>> = { EUR: 2, XOF: 0 };
+export { CURRENCIES, currencyDigits, currencyLabel } from "@eguardimmo/api";
+export type { Currency };
+
 const SPACES = /[\s  ]/g;
 const MAX_WHOLE_DIGITS = 9;
+const MAX_MINOR_LENGTH = 11;
 const MAX_RATE_WHOLE_DIGITS = 3;
 const RATE_DIGITS = 2;
 
-const CURRENCY_NAMES: Readonly<Record<Currency, string>> = { EUR: "euros", XOF: "francs CFA" };
-const CURRENCY_SYMBOLS: Readonly<Record<Currency, string>> = { EUR: "€", XOF: "F CFA" };
-const AMOUNT_EXAMPLES: Readonly<Record<Currency, string>> = { EUR: "500", XOF: "250 000" };
+const CURRENCY_NAMES: Readonly<Record<Currency, string>> = {
+  EUR: "euros",
+  XOF: "francs CFA",
+  CAD: "dollars canadiens",
+  XAF: "francs CFA BEAC",
+  DZD: "dinars algériens",
+  DJF: "francs djiboutiens",
+  CDF: "francs congolais",
+  TND: "dinars tunisiens",
+  GNF: "francs guinéens",
+  KMF: "francs comoriens",
+  HTG: "gourdes haïtiennes",
+  MGA: "ariary malgaches",
+  BIF: "francs burundais",
+  RWF: "francs rwandais",
+  STN: "dobras de Sao Tomé",
+  SCR: "roupies des Seychelles",
+  CHF: "francs suisses",
+  VUV: "vatus",
+};
+const LOCAL_SYMBOLS: Readonly<Partial<Record<Currency, string>>> = { XOF: "F CFA" };
 
 export const currencyName = (currency: Currency): string => CURRENCY_NAMES[currency];
-export const currencySymbol = (currency: Currency): string => CURRENCY_SYMBOLS[currency];
-export const amountExample = (currency: Currency): string => AMOUNT_EXAMPLES[currency];
+export const currencySymbol = (currency: Currency): string => LOCAL_SYMBOLS[currency] ?? sharedSymbol(currency);
+export const amountExample = (currency: Currency): string => (currencyDigits(currency) === 0 ? "250 000" : "500");
 
-export const currencyDigits = (currency: Currency): number => MINOR_DIGITS[currency];
-
-export const currencyOf = (code: string): Currency | undefined => CURRENCIES.find((currency) => currency === code);
+export const currencyOf = (code: string): Currency | undefined => (isCurrency(code) ? code : undefined);
 
 const DIGITS = /^[0-9]+$/;
 
@@ -33,7 +52,8 @@ function parseDecimalParts(text: string, fractionDigits: number, maxWholeDigits:
 }
 
 export function parseAmount(text: string, currency: Currency): number | null {
-  const parts = parseDecimalParts(text.replace(SPACES, ""), currencyDigits(currency), MAX_WHOLE_DIGITS);
+  const digits = currencyDigits(currency);
+  const parts = parseDecimalParts(text.replace(SPACES, ""), digits, Math.min(MAX_WHOLE_DIGITS, MAX_MINOR_LENGTH - digits));
   return parts === null ? null : Number(`${parts.whole}${parts.fraction}`);
 }
 

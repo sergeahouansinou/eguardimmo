@@ -2,19 +2,59 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "agence",
-      "runtimeExecutable": "pnpm",
+      "name": "backend",
+      "runtimeExecutable": "env",
       "runtimeArgs": [
+        "DB_DATABASE=new_eguardimmo_db",
+        "APP_URL=http://localhost:8000",
+        "SESSION_SECURE_COOKIE=false",
+        "MAIL_MAILER=log",
+        "PHP_CLI_SERVER_WORKERS=4",
+        "SANCTUM_STATEFUL_DOMAINS=localhost:3010,localhost:3020,localhost:3030,localhost:3040,localhost:3060,localhost:3070",
+        "CORS_ALLOWED_ORIGINS=http://localhost:3010,http://localhost:3020,http://localhost:3030,http://localhost:3040,http://localhost:3060,http://localhost:3070",
+        "AUTH_HUB_URL=http://localhost:3040",
+        "AUTH_RETURN_TO_ALLOWED_HOSTS=localhost:3010,localhost:3020,localhost:3030,localhost:3040,localhost:3060,localhost:3070",
+        "php",
+        "backend/artisan",
+        "serve",
+        "--no-reload",
+        "--host=localhost",
+        "--port=8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "auth",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "NEXT_PUBLIC_API_URL=http://localhost:8000",
+        "NEXT_PUBLIC_DATA_SOURCE=api",
+        "NEXT_PUBLIC_AUTH_URL=http://localhost:3040",
+        "NEXT_PUBLIC_AGENCE_URL=http://localhost:3010",
+        "NEXT_PUBLIC_PROPRIETAIRE_URL=http://localhost:3020",
+        "NEXT_PUBLIC_LOCATAIRE_URL=http://localhost:3030",
+        "NEXT_PUBLIC_SEBOOK_URL=http://localhost:3060",
+        "NEXT_PUBLIC_AUTH_RETURN_TO_ALLOWED_HOSTS=localhost:3010,localhost:3020,localhost:3030,localhost:3040,localhost:3060,localhost:3070",
+        "pnpm",
         "--filter",
-        "@eguardimmo/agence",
+        "@eguardimmo/auth",
         "dev"
       ],
-      "port": 3010
+      "port": 3040
     },
     {
       "name": "proprietaire",
-      "runtimeExecutable": "pnpm",
+      "runtimeExecutable": "env",
       "runtimeArgs": [
+        "NEXT_PUBLIC_API_URL=http://localhost:8000",
+        "NEXT_PUBLIC_DATA_SOURCE=api",
+        "NEXT_PUBLIC_AUTH_URL=http://localhost:3040",
+        "NEXT_PUBLIC_AGENCE_URL=http://localhost:3010",
+        "NEXT_PUBLIC_PROPRIETAIRE_URL=http://localhost:3020",
+        "NEXT_PUBLIC_LOCATAIRE_URL=http://localhost:3030",
+        "NEXT_PUBLIC_SEBOOK_URL=http://localhost:3060",
+        "NEXT_PUBLIC_AUTH_RETURN_TO_ALLOWED_HOSTS=localhost:3010,localhost:3020,localhost:3030,localhost:3040,localhost:3060,localhost:3070",
+        "pnpm",
         "--filter",
         "@eguardimmo/proprietaire",
         "dev"
@@ -23,8 +63,17 @@
     },
     {
       "name": "locataire",
-      "runtimeExecutable": "pnpm",
+      "runtimeExecutable": "env",
       "runtimeArgs": [
+        "NEXT_PUBLIC_API_URL=http://localhost:8000",
+        "NEXT_PUBLIC_DATA_SOURCE=api",
+        "NEXT_PUBLIC_AUTH_URL=http://localhost:3040",
+        "NEXT_PUBLIC_AGENCE_URL=http://localhost:3010",
+        "NEXT_PUBLIC_PROPRIETAIRE_URL=http://localhost:3020",
+        "NEXT_PUBLIC_LOCATAIRE_URL=http://localhost:3030",
+        "NEXT_PUBLIC_SEBOOK_URL=http://localhost:3060",
+        "NEXT_PUBLIC_AUTH_RETURN_TO_ALLOWED_HOSTS=localhost:3010,localhost:3020,localhost:3030,localhost:3040,localhost:3060,localhost:3070",
+        "pnpm",
         "--filter",
         "@eguardimmo/locataire",
         "dev"
@@ -32,22 +81,30 @@
       "port": 3030
     },
     {
-      "name": "auth",
-      "runtimeExecutable": "pnpm",
+      "name": "agence",
+      "runtimeExecutable": "env",
       "runtimeArgs": [
+        "NEXT_PUBLIC_API_URL=http://localhost:8000",
+        "NEXT_PUBLIC_DATA_SOURCE=api",
+        "NEXT_PUBLIC_AUTH_URL=http://localhost:3040",
+        "NEXT_PUBLIC_AGENCE_URL=http://localhost:3010",
+        "NEXT_PUBLIC_PROPRIETAIRE_URL=http://localhost:3020",
+        "NEXT_PUBLIC_LOCATAIRE_URL=http://localhost:3030",
+        "NEXT_PUBLIC_SEBOOK_URL=http://localhost:3060",
+        "NEXT_PUBLIC_AUTH_RETURN_TO_ALLOWED_HOSTS=localhost:3010,localhost:3020,localhost:3030,localhost:3040,localhost:3060,localhost:3070",
+        "pnpm",
         "--filter",
-        "@eguardimmo/auth",
+        "@eguardimmo/agence",
         "dev"
       ],
-      "port": 3040
+      "port": 3010
     },
     {
       "name": "console",
-      "runtimeExecutable": "pnpm",
+      "runtimeExecutable": "sh",
       "runtimeArgs": [
-        "--filter",
-        "@eguardimmo/console",
-        "dev"
+        "-c",
+        "NEXT_PUBLIC_API_URL=http://localhost:8000 NEXT_PUBLIC_AUTH_URL=http://localhost:3040 NEXT_PUBLIC_DATA_SOURCE=api CONSOLE_API_URL=http://localhost:8000 CONSOLE_PUBLIC_ORIGIN=http://localhost:3050 CONSOLE_SESSION_SECRET=\"$(openssl rand -base64 32)\" exec pnpm --filter @eguardimmo/console dev"
       ],
       "port": 3050
     },
@@ -62,6 +119,15 @@
       "runtimeExecutable": "/private/tmp/claude-501/-Users-sergeahs-myprojects-new-eguardimmo/a08c9d10-3c65-44a8-956d-6035f42a4686/scratchpad/e2e-mailpit.sh",
       "runtimeArgs": [],
       "port": 8026
+    },
+    {
+      "name": "agence-sebook-vitrine-console",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "trap 'kill 0' INT TERM EXIT; export NEXT_PUBLIC_API_URL=http://localhost:8000 NEXT_PUBLIC_DATA_SOURCE=api NEXT_PUBLIC_AUTH_URL=http://localhost:3040 NEXT_PUBLIC_AGENCE_URL=http://localhost:3010 NEXT_PUBLIC_PROPRIETAIRE_URL=http://localhost:3020 NEXT_PUBLIC_LOCATAIRE_URL=http://localhost:3030 NEXT_PUBLIC_SEBOOK_URL=http://localhost:3060; pnpm --filter @eguardimmo/agence dev & NEXT_PUBLIC_SITE_URL=http://localhost:3060 pnpm --filter @eguardimmo/sebook dev & NEXT_PUBLIC_SITE_URL=http://localhost:3070 pnpm --filter @eguardimmo/vitrine dev & CONSOLE_API_URL=http://localhost:8000 CONSOLE_PUBLIC_ORIGIN=http://localhost:3050 CONSOLE_SESSION_SECRET=\"$(openssl rand -base64 32)\" pnpm --filter @eguardimmo/console dev & wait"
+      ],
+      "port": 3010
     }
   ]
 }

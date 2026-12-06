@@ -4,6 +4,7 @@ import { Alert, Checkbox, Select, TextField } from '@eguardimmo/ui';
 import { SectionCard } from '../../locataires/kit';
 import type { ZodForm } from '../../locataires/kit/useZodForm';
 import { parseCurrency } from './form';
+import { currencySymbol, isCurrency } from '../../../format/money';
 import type { LegalDraft, LegalTextField } from './form';
 import { VAT_REGIMES } from './model';
 import type { LegalIdentityInput, VatRegime } from './model';
@@ -27,7 +28,7 @@ export function LegalIdentityFields({ form, currency, readOnly }: { form: Form; 
       {...extra}
     />
   );
-  const symbol = parseCurrency(currency) === 'XOF' ? 'FCFA' : currency === 'EUR' || currency === null ? '€' : currency;
+  const symbol = currency === null || isCurrency(currency) ? currencySymbol(parseCurrency(currency)) : currency;
   return (
     <>
       <SectionCard id="legal-identite" title="Identité">

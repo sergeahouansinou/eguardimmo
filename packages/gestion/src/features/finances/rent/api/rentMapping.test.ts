@@ -12,6 +12,11 @@ describe('toMoney', () => {
     expect(toMoney({ amount: 450000, currency: 'XOF' })).toEqual({ amount: 450000, currency: 'XOF' });
   });
 
+  it('accepte les devises des pays ouverts, sans toucher aux unités mineures', () => {
+    expect(toMoney({ amount: 850500, currency: 'TND' })).toEqual({ amount: 850500, currency: 'TND' });
+    expect(toMoney({ amount: 150000, currency: 'XAF' })).toEqual({ amount: 150000, currency: 'XAF' });
+  });
+
   it('refuse une devise que les écrans ne savent pas afficher', () => {
     expect(() => toMoney({ amount: 100, currency: 'USD' })).toThrow(RentApiError);
     expect(() => toMoney({ amount: 100, currency: 'USD' })).toThrow('La devise USD n’est pas prise en charge');

@@ -7,6 +7,7 @@ namespace App\Modules\Geography\Actions;
 use App\Modules\Geography\Models\City;
 use App\Modules\Geography\Models\Country;
 use App\Modules\Geography\Support\FrenchCities;
+use App\Shared\Countries\CountryRegistry;
 use Illuminate\Support\Facades\DB;
 
 final class SeedCatalog
@@ -14,7 +15,11 @@ final class SeedCatalog
     public function handle(): void
     {
         DB::transaction(function (): void {
-            $france = Country::query()->updateOrCreate(['code' => 'FR'], ['name' => 'France']);
+            foreach (CountryRegistry::all() as $pays) {
+                Country::query()->updateOrCreate(['code' => $pays->code], ['name' => $pays->nameFr, 'labels' => $pays->labels()]);
+            }
+
+            $france = Country::query()->where('code', 'FR')->firstOrFail();
 
             foreach (FrenchCities::all() as [$nom, $codePostal, $latitude, $longitude]) {
                 City::query()->updateOrCreate(

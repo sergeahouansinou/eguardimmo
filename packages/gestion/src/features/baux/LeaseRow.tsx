@@ -3,12 +3,12 @@
 import { Checkbox, TableCell, TableRow } from '@eguardimmo/ui';
 import { LeaseStatusBadge } from './BauxParts';
 import { useFeatureUnavailable } from './FeatureGate';
+import { leaseMoney } from './leaseRules';
 import { bauxPaths } from './paths';
 import type { Lease } from './schemas';
 import { ActionMenu, useGestionNavigation } from '../locataires/kit';
 import type { ActionItem } from '../locataires/kit';
 import { formatDateFr } from '../locataires/kit/dates';
-import { money } from '../locataires/kit/money';
 
 export function LeaseRow({
   lease,
@@ -43,6 +43,7 @@ export function LeaseRow({
       </TableRow>
     );
   }
+  const money = leaseMoney(lease);
   return (
     <TableRow selected={checked}>
       <TableCell><Checkbox label={`Sélectionner ${lease.reference}`} hideLabel checked={checked} onChange={onToggle} /></TableCell>

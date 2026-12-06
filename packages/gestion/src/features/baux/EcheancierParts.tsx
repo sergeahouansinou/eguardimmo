@@ -5,12 +5,12 @@ import type { BadgeTone } from '@eguardimmo/ui';
 import { FileText, HandCoins, Receipt } from 'lucide-react';
 import { pendingReceiptsDetail } from './AcomptesParts';
 import type { LeaseAcomptes } from './acomptes';
+import { leaseMoney } from './leaseRules';
 import type { Installment, Lease } from './schemas';
 import { courriersPaths, noticeIdOf, receiptIdOf } from '../courriers/paths';
 import { ItemRow, LinkButton, SectionCard, useGestionNavigation } from '../locataires/kit';
 import { formatDateFr, monthLabel } from '../locataires/kit/dates';
 import { links } from '../locataires/kit/links';
-import { money } from '../locataires/kit/money';
 
 export const stateBadge: Record<Installment['state'], { label: string; tone: BadgeTone }> = {
   paye: { label: 'Payé', tone: 'success' },
@@ -36,6 +36,7 @@ export function InstallmentRow({ row, lease, arrears }: { row: Installment; leas
   const { Link } = useGestionNavigation();
   const badge = stateBadge[row.state];
   const remaining = row.called - row.received;
+  const money = leaseMoney(lease);
   return (
     <TableRow>
       <TableCell strong>{monthLabel(row.month)}</TableCell>
@@ -96,7 +97,7 @@ export function AllocationOrder() {
   );
 }
 
-export function ScheduleDocuments({ rows, priorDebt, acomptes }: { rows: readonly Installment[]; priorDebt: number; acomptes: LeaseAcomptes | undefined }) {
+export function ScheduleDocuments({ lease, rows, priorDebt, acomptes }: { lease: Lease; rows: readonly Installment[]; priorDebt: number; acomptes: LeaseAcomptes | undefined }) {
   const next = rows.find((row) => row.state === 'a_emettre');
   const emitted = rows.filter((row) => row.state !== 'a_emettre');
   const receipts = emitted.filter((row) => row.state === 'paye').sort((a, b) => b.month.localeCompare(a.month));
@@ -108,7 +109,7 @@ export function ScheduleDocuments({ rows, priorDebt, acomptes }: { rows: readonl
           <ItemRow
             icon={FileText}
             title={`Avis d’échéance de ${monthLabel(next.month).toLowerCase()}`}
-            detail={priorDebt > 0 ? `Dettes antérieures de ${money(priorDebt)} incluses` : 'Aucune dette antérieure'}
+            detail={priorDebt > 0 ? `Dettes antérieures de ${leaseMoney(lease)(priorDebt)} incluses` : 'Aucune dette antérieure'}
             badge={{ label: 'À envoyer', tone: 'info' }}
           />
         ) : null}

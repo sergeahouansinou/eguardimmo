@@ -359,7 +359,7 @@ describe("nouveau mandat en mode api", () => {
     const { callsTo } = renderApi(<MandatFormPage />, { routes: { ...options, [`POST ${orgPath("/mandates")}`]: detail({ status: "draft", lock_version: 1 }, 201) } });
     await screen.findByRole("heading", { level: 1, name: "Nouveau mandat" });
     await fill(user);
-    await pickOption(user, /Devise du mandat/, /Franc CFA/);
+    await pickOption(user, /Devise du mandat/, /Franc CFA \(XOF\)/);
     await pickOption(user, /Honoraires exprimés/, /Toutes taxes comprises/);
     const works = screen.getByLabelText(/Travaux sans accord/);
     await user.clear(works);
@@ -382,7 +382,7 @@ describe("nouveau mandat en mode api", () => {
     const { callsTo } = renderApi(<MandatFormPage />, { routes: options });
     await screen.findByRole("heading", { level: 1, name: "Nouveau mandat" });
     await fill(user);
-    await pickOption(user, /Devise du mandat/, /Franc CFA/);
+    await pickOption(user, /Devise du mandat/, /Franc CFA \(XOF\)/);
     const works = screen.getByLabelText(/Travaux sans accord/);
     await user.clear(works);
     await user.type(works, "250 000,5");

@@ -5,7 +5,7 @@ import type { BauxSource } from '../source';
 import { EURO_INPUT } from '../schemas';
 import type { Lease, LeaseExit } from '../schemas';
 import { BauxApiError, unsupported } from './apiErrors';
-import { FURNISHED_REGIMES, groupAmount, secondaryAmount, toLease, toLeaseExit, toLeaseRow } from './apiMapping';
+import { FURNISHED_REGIMES, assertEuroEntry, groupAmount, secondaryAmount, toLease, toLeaseExit, toLeaseRow } from './apiMapping';
 import { act, leaseOperations } from './apiOperations';
 import { unconnectedOperations } from './apiUnavailable';
 import {
@@ -95,6 +95,7 @@ export function createApiBauxSource(
 
   const updateLease = async (id: string, raw: unknown): Promise<Lease> => {
     const current = await knownLease(context, id);
+    assertEuroEntry(current);
     const values = draftValues(raw, context.today());
     if (current.status === 'draft') {
       assertServerIds(values);
@@ -139,6 +140,7 @@ export function createApiBauxSource(
   const reviseRent = async (leaseId: string, rentText: string): Promise<Lease> => {
     if (!EURO_INPUT.test(rentText.trim()) || parseEuros(rentText) <= 0) throw new BauxApiError('invalid', INVALID_RENT, { status: 422, code: 'invalid_input' });
     const [current, ids] = await Promise.all([knownLease(context, leaseId), components()]);
+    assertEuroEntry(current);
     const total = parseEuros(rentText);
     if (total === groupAmount(current.terms, 'rent')) throw new BauxApiError('invalid', 'Le nouveau loyer est identique au loyer actuel.', { status: 422, code: 'invalid_input' });
     const base = total - secondaryAmount(current.terms, 'rent');

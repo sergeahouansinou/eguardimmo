@@ -10,6 +10,7 @@ describe('toMoney', () => {
   it('garde les unités mineures et la devise sans conversion', () => {
     expect(toMoney({ amount: 45000, currency: 'EUR' })).toEqual(eur(45000));
     expect(toMoney({ amount: 450000, currency: 'XOF' })).toEqual({ amount: 450000, currency: 'XOF' });
+    expect(toMoney({ amount: 450000, currency: 'GNF' })).toEqual({ amount: 450000, currency: 'GNF' });
   });
 
   it('refuse une devise que les écrans ne savent pas afficher', () => {

@@ -137,7 +137,7 @@ it('ne modifie jamais une valeur de la plateforme directement', function (): voi
     $this->postJson(C::url($this->org, "/terms/{$id}/archive"))->assertConflict()->assertJsonPath('code', 'platform_term_immutable');
     $this->deleteJson(C::url($this->org, "/terms/{$id}/archive"))->assertConflict();
 
-    expect(Term::query()->findOrFail($id)->labels)->toBe(['fr' => 'Autres dépenses']);
+    expect(Term::query()->findOrFail($id)->labels)->toBe(['en' => 'Other expenses', 'fr' => 'Autres dépenses']);
 });
 
 it('archive puis restaure une valeur : elle sort des listes sans disparaître', function (): void {
@@ -175,7 +175,7 @@ it('surcharge une valeur de la plateforme pour la seule organisation courante', 
     expect($reponse->json('data.*.key'))->toBe(['bailiff', 'syndic', 'insurer', 'accountant', 'other', 'craftsman'])
         ->and($this->getJson("{$liste}?include_inactive=1")->json('data.*.key'))->toContain('notary');
 
-    expect(Term::query()->findOrFail($id)->labels)->toBe(['fr' => 'Artisan']);
+    expect(Term::query()->findOrFail($id)->labels)->toBe(['en' => 'Tradesperson', 'fr' => 'Artisan']);
 
     $autre = C::organisation();
     C::changerDeCompte($this, C::titulaire($autre))->getJson(C::url($autre, '/vocabularies/contact_category/terms'))

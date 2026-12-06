@@ -27,7 +27,7 @@ final class ListingRules
             'city_id' => ['nullable', 'uuid'],
             'neighbourhood' => PlainText::line(80),
             'price_minor' => ['nullable', 'integer', 'min:1', 'max:100000000'],
-            'currency' => ['sometimes', Rule::in(ListingFields::CURRENCIES)],
+            'currency' => ['sometimes', Rule::in(ListingFields::currencies())],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:50'],
             'area_m2' => ['nullable', 'integer', 'min:1', 'max:5000'],
             'rooms' => ['nullable', 'integer', 'min:1', 'max:50'],

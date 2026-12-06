@@ -31,7 +31,7 @@ final readonly class SeedPlatformTerms
                 Term::query()->updateOrCreate(
                     ['organization_id' => null, 'vocabulary' => $vocabulaire, 'key' => $ligne['key']],
                     [
-                        'labels' => ['fr' => $ligne['label']],
+                        'labels' => $ligne['labels'],
                         'semantic_key' => $ligne['semantic'],
                         'position' => $positions[$vocabulaire],
                         'metadata' => $ligne['metadata'] === [] ? null : $ligne['metadata'],

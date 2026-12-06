@@ -7,7 +7,7 @@ import { Controller } from 'react-hook-form';
 import { useAccounts, useBankingPermissions, useBuildReconciliation, useReconciliations } from './hooks';
 import { moneyText, reconciliationStatusBadge } from './labels';
 import type { BankAccount } from './model';
-import { parseMinor } from './money';
+import { balancePlaceholder, parseMinor } from './money';
 import { ActionError } from './parts/ActionError';
 import { BankingGate, BankingSections } from './parts/BankingGate';
 import { useBankingForm } from './parts/form';
@@ -151,7 +151,7 @@ function BuildForm({ accounts }: { accounts: readonly BankAccount[] }) {
             <Select label="Compte *" placeholder="Choisissez le compte" options={accounts.map((item) => ({ value: item.id, label: `${item.label} · ••••${item.last4}` }))} value={field.value} error={fieldState.error?.message} onValueChange={(next) => { field.onChange(next); const target = accounts.find((item) => item.id === next); if (target) form.setValue('currency', target.currency); }} />
           )} />
           <TextField label="Mois *" type="month" placeholder="AAAA-MM" error={errors.month?.message} {...form.register('month')} />
-          <TextField label="Solde saisi (facultatif)" placeholder={form.watch('currency') === 'XOF' ? 'ex. 1250000' : 'ex. 1250,50'} hint="À renseigner seulement sans relevé couvrant la fin du mois." error={errors.enteredBalance?.message} {...form.register('enteredBalance')} />
+          <TextField label="Solde saisi (facultatif)" placeholder={balancePlaceholder(form.watch('currency'))} hint="À renseigner seulement sans relevé couvrant la fin du mois." error={errors.enteredBalance?.message} {...form.register('enteredBalance')} />
         </div>
         {form.watch('enteredBalance') === '' ? null : (
           <Controller control={form.control} name="proof" render={({ field, fieldState }) => (

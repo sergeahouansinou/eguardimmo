@@ -24,6 +24,16 @@ describe("formats de l'espace propriétaire", () => {
     expect(formatMoney({ amount: 0, currency: "XOF" })).toBe("0 F CFA");
   });
 
+  it("écrit le dinar tunisien en millimes", () => {
+    expect(formatMoney({ amount: 850500, currency: "TND" }).replace(/\s/g, " ")).toBe("850,500 TND");
+    expect(formatMoney({ amount: 850000, currency: "TND" }).replace(/\s/g, " ")).toBe("850 TND");
+  });
+
+  it("impose deux décimales à l’ariary, contrairement à Intl", () => {
+    expect(formatMoney({ amount: 100000, currency: "MGA" }).replace(/\s/g, " ")).toBe("1 000 MGA");
+    expect(formatMoney({ amount: 100050, currency: "MGA" }).replace(/\s/g, " ")).toBe("1 000,50 MGA");
+  });
+
   it("formate dates, mois, surfaces, étages, taux et quantités", () => {
     expect(formatDateTime("2026-11-19T14:05:00+00:00")).toBe("19/11/2026 à 14 h 05");
     expect(formatMonth("2026-11")).toBe("Novembre 2026");

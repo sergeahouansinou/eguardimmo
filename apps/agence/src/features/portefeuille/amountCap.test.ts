@@ -6,7 +6,26 @@ import { makeAvenantFormSchema } from "./forms";
 import { mandatApiFormSchema } from "./mandats/apiForm";
 
 const BACKEND_MAX_AMOUNT = 100_000_000_000;
-const LARGEST_ACCEPTED: Readonly<Record<Currency, string>> = { EUR: "999 999 999,99", XOF: "999 999 999" };
+const LARGEST_ACCEPTED: Readonly<Record<Currency, string>> = {
+  EUR: "999 999 999,99",
+  XOF: "999 999 999",
+  CAD: "999 999 999,99",
+  XAF: "999 999 999",
+  DZD: "999 999 999,99",
+  DJF: "999 999 999",
+  CDF: "999 999 999,99",
+  TND: "99 999 999,999",
+  GNF: "999 999 999",
+  KMF: "999 999 999",
+  HTG: "999 999 999,99",
+  MGA: "999 999 999,99",
+  BIF: "999 999 999",
+  RWF: "999 999 999",
+  STN: "999 999 999,99",
+  SCR: "999 999 999,99",
+  CHF: "999 999 999,99",
+  VUV: "999 999 999",
+};
 const TOO_LARGE = ["1 000 000 000", "1 000 000 000,00", "100 000 000 000", "999999999999999999"];
 
 const mandate = (currency: Currency, overrides = {}) => ({
@@ -76,6 +95,11 @@ describe("plafond des montants : le formulaire refuse avant le serveur", () => {
     TOO_LARGE.forEach((text) => {
       expect(parseAmount(text, currency)).toBeNull();
     });
+  });
+
+  it("limite un montant en dinars tunisiens à huit chiffres entiers, à cause des trois décimales", () => {
+    expect(parseAmount("99 999 999,999", "TND")).toBe(99_999_999_999);
+    expect(parseAmount("100 000 000", "TND")).toBeNull();
   });
 
   describe.each(CURRENCIES)("devise %s", (currency) => {

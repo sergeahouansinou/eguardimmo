@@ -4,27 +4,27 @@ declare(strict_types=1);
 
 namespace App\Modules\Parties\Support;
 
+use App\Shared\Countries\CountryRegistry;
+
 /**
  * Formes sous lesquelles un même numéro peut être saisi : E.164 et national, selon le pays de l'organisation.
  */
 final class PhoneVariants
 {
-    private const INDICATIFS = ['FR' => ['33', true], 'BE' => ['32', true], 'LU' => ['352', false], 'CA' => ['1', false]];
-
     /**
      * @return list<string> toujours la valeur normalisée en premier
      */
     public static function of(string $normalise, string $pays): array
     {
         $formes = [$normalise];
-        [$indicatif, $zeroDeTete] = self::INDICATIFS[$pays] ?? [null, false];
+        $reference = CountryRegistry::find($pays);
 
         if (str_starts_with($normalise, '00')) {
             $formes[] = '+'.substr($normalise, 2);
         }
 
-        if ($indicatif !== null) {
-            $formes = [...$formes, ...self::national($normalise, $indicatif, $zeroDeTete)];
+        if ($reference !== null) {
+            $formes = [...$formes, ...self::national($normalise, $reference->dialingCode, $reference->trunkZero)];
         }
 
         return array_values(array_unique($formes));

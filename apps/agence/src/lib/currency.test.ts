@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currencyDigits, currencyOf, formatAmountInput, formatCurrency, formatRateInput, parseAmount, parseRateBasisPoints } from "./currency";
+import { amountExample, currencyDigits, currencyName, currencyOf, currencySymbol, formatAmountInput, formatCurrency, formatRateInput, parseAmount, parseRateBasisPoints } from "./currency";
 
 const NBSP = " ";
 
@@ -25,6 +25,30 @@ describe("devises", () => {
     expect(parseAmount("250000", "XOF")).toBe(250_000);
     expect(parseAmount("250 000,5", "XOF")).toBeNull();
     expect(parseAmount("250.0", "XOF")).toBeNull();
+  });
+
+  it("lit et affiche un dinar tunisien en millimes", () => {
+    expect(currencyDigits("TND")).toBe(3);
+    expect(parseAmount("850", "TND")).toBe(850_000);
+    expect(parseAmount("850,5", "TND")).toBe(850_500);
+    expect(parseAmount("850,1234", "TND")).toBeNull();
+    expect(formatAmountInput(850_005, "TND")).toBe("850,005");
+    expect(formatCurrency(850_500, "TND").replace(/\s/g, " ")).toBe("850,500 TND");
+    expect(formatCurrency(850_000, "TND").replace(/\s/g, " ")).toBe("850 TND");
+  });
+
+  it("garde deux décimales à l’ariary, contrairement à Intl", () => {
+    expect(parseAmount("1 000", "MGA")).toBe(100_000);
+    expect(formatCurrency(100_050, "MGA").replace(/\s/g, " ")).toBe("1 000,50 MGA");
+  });
+
+  it("nomme chaque devise ouverte et propose un exemple selon ses décimales", () => {
+    expect(currencyOf("XAF")).toBe("XAF");
+    expect(currencyName("DZD")).toBe("dinars algériens");
+    expect(currencySymbol("XOF")).toBe("F CFA");
+    expect(currencySymbol("XAF")).toBe("FCFA");
+    expect(amountExample("XAF")).toBe("250 000");
+    expect(amountExample("TND")).toBe("500");
   });
 
   it("refuse les saisies invalides", () => {

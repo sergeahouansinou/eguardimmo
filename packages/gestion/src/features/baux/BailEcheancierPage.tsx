@@ -8,13 +8,13 @@ import { useLeaseLookups } from './BauxParts';
 import { AllocationOrder, InstallmentRow, ScheduleDocuments, arrearsByInstallment, stateBadge } from './EcheancierParts';
 import { LeaseGate } from './LeaseGate';
 import { useInstallments } from './hooks';
+import { leaseMoney } from './leaseRules';
 import { bauxPaths } from './paths';
 import type { Lease } from './schemas';
 import { LinkButton, ListLoading, LoadError, PageHeader, useNotify } from '../locataires/kit';
 import { downloadCsv, toCsv } from '../locataires/kit/csv';
 import { formatDateFr, monthLabel } from '../locataires/kit/dates';
 import { links } from '../locataires/kit/links';
-import { money } from '../locataires/kit/money';
 
 const ALL = 'toutes';
 const PAGE_SIZE = 12;
@@ -51,6 +51,7 @@ function Schedule({ lease }: { lease: Lease }) {
   const called = inYear.filter((row) => row.state !== 'a_emettre').reduce((sum, row) => sum + row.called, 0);
   const received = inYear.reduce((sum, row) => sum + row.received, 0);
   const unpaid = inYear.filter((row) => isUnpaid(row.state)).reduce((sum, row) => sum + (row.called - row.received), 0);
+  const money = leaseMoney(lease);
 
   const exportCsv = () => {
     downloadCsv(
@@ -85,7 +86,7 @@ function Schedule({ lease }: { lease: Lease }) {
             {priorDebt === 0 ? 'Aucune dette antérieure' : nextNotice ? `Reportées sur l’avis de ${monthLabel(nextNotice.month).toLowerCase()}` : 'À régulariser'}
           </span>
         </StatCard>
-        <AvailableAcomptesCard query={acomptes} />
+        <AvailableAcomptesCard query={acomptes} currency={lease.currency} />
         <StatCard label="Dépôt de garantie" value={money(lease.deposit)}>
           <span className="text-caption text-fg-subtle">{lease.depositReceivedOn ? 'Détenu, restitué à la sortie' : 'Non reçu'}</span>
         </StatCard>
@@ -145,9 +146,9 @@ function Schedule({ lease }: { lease: Lease }) {
       </Card>
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
         <AllocationOrder />
-        <ScheduleDocuments rows={rows} priorDebt={priorDebt} acomptes={acomptes.data} />
+        <ScheduleDocuments lease={lease} rows={rows} priorDebt={priorDebt} acomptes={acomptes.data} />
         <div className="lg:col-span-2">
-          <AcomptesList query={acomptes} />
+          <AcomptesList query={acomptes} currency={lease.currency} />
         </div>
       </div>
     </>

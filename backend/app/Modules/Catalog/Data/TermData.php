@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Data;
 
+use Illuminate\Support\Facades\Lang;
+
 /**
  * Valeur de référentiel avec les surcharges de l'organisation courante appliquées.
  */
@@ -29,8 +31,8 @@ final readonly class TermData
         public bool $isOverridden,
     ) {}
 
-    public function label(string $locale = 'fr'): string
+    public function label(?string $locale = null): string
     {
-        return $this->labels[$locale] ?? $this->labels['fr'] ?? array_values($this->labels)[0] ?? $this->key;
+        return $this->labels[$locale ?? Lang::getLocale()] ?? $this->labels['fr'] ?? array_values($this->labels)[0] ?? $this->key;
     }
 }

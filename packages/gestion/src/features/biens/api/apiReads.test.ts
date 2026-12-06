@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { immeubleDetailSchema, immeublesSchema } from '../schemas/immeubles';
+import { immeubleDetailSchema, immeubleFormSchema, immeublesSchema } from '../schemas/immeubles';
 import { leaseSchema, lotDetailSchema, lotsSchema, occupationSchema } from '../schemas/lots';
+import { currencyOfCountry, toCurrency } from './apiMapping';
 import * as api from './responses.fixtures';
 import { org, readRoutes, setup } from './support';
 
@@ -137,6 +138,22 @@ describe('immeubles', () => {
     ]);
   });
 
+  it('lit un immeuble repris sans code postal', async () => {
+    const { source } = setup({
+      ...readRoutes(),
+      [`GET ${org('/properties')}`]: { body: api.pageOf('/properties', [{ ...api.propertySummary, address: { ...api.propertySummary.address, postal_code: '', country: 'BJ' } }]) },
+    });
+    const data = immeublesSchema.parse(await source.immeubles());
+    expect(data.items[0]).toMatchObject({ postalCode: '', country: 'Bénin' });
+  });
+
+  it('n’exige le code postal que dans les pays qui en utilisent un', () => {
+    const values = { name: 'Villa', address: 'Rue 12', postalCode: '', city: 'Cotonou', country: 'Bénin', repartition: 'tantiemes', photoNames: [] };
+    expect(immeubleFormSchema.safeParse(values).success).toBe(true);
+    const french = immeubleFormSchema.safeParse({ ...values, city: 'Paris', country: 'France' });
+    expect(french.error?.issues.map((issue) => issue.path.join('.'))).toEqual(['postalCode']);
+  });
+
   it('pagine avec filtres de recherche, type et statut', async () => {
     const { source, callsTo } = setup(readRoutes());
     await source.immeublePage({ search: 'port', type: 'house', status: 'archived', cursor: 'x', perPage: 10 });
@@ -243,5 +260,16 @@ describe('lectures sans route serveur', () => {
     await expect(source.inventaires()).rejects.toMatchObject({ kind: 'unsupported' });
     await expect(source.documents({ kind: 'lot', id: api.IDS.unit })).rejects.toMatchObject({ kind: 'unsupported' });
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe('devises des biens', () => {
+  it('déduit la devise du pays du bien, l’euro pour un pays hors liste', () => {
+    expect(['BJ', 'CM', 'TN', 'DZ', 'FR', 'US'].map(currencyOfCountry)).toEqual(['XOF', 'XAF', 'TND', 'DZD', 'EUR', 'EUR']);
+  });
+
+  it('accepte la devise d’un bail d’un pays ouvert et refuse les autres', () => {
+    expect(toCurrency('TND')).toBe('TND');
+    expect(() => toCurrency('USD')).toThrow();
   });
 });

@@ -1,5 +1,4 @@
-import { CURRENCIES } from '../../../../format/money';
-import type { Currency } from '../../../../format/money';
+import { isCurrency } from '../../../../format/money';
 import type {
   Money,
   RentBalance,
@@ -11,10 +10,8 @@ import type {
 import { unsupported } from './rentErrors';
 import type { ApiBalance, ApiInstallment, ApiPayment, ApiReceipt } from './rentSchemas';
 
-const isCurrency = (code: string): code is Currency => CURRENCIES.some((currency) => currency === code);
-
 export function toMoney(api: { amount: number; currency: string }): Money {
-  if (!isCurrency(api.currency)) throw unsupported(`La devise ${api.currency} n’est pas prise en charge par ces écrans (EUR et XOF seulement).`);
+  if (!isCurrency(api.currency)) throw unsupported(`La devise ${api.currency} n’est pas prise en charge par ces écrans.`);
   return { amount: api.amount, currency: api.currency };
 }
 

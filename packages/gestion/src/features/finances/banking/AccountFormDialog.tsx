@@ -8,8 +8,9 @@ import { useBankingCurrency, useCreateAccount, useReplaceAccount, useUpdateAccou
 import { ledgerRoleLabel } from './labels';
 import { IDENTIFIER_KINDS, LEDGER_ROLES } from './model';
 import type { BankAccount } from './model';
+import { CURRENCIES } from '../../../format/money';
 import type { Currency } from '../../../format/money';
-import { minorToInput } from './money';
+import { balancePlaceholder, minorToInput } from './money';
 import { ActionError } from './parts/ActionError';
 import { FormSelect, useBankingForm } from './parts/form';
 import { runWithProof } from './parts/proof';
@@ -21,9 +22,11 @@ import { useAttemptKey } from '../ownerfunds/attemptKey';
 import { useTwoFactorProof } from '../../reauth';
 import type { TwoFactorProof } from '../../reauth';
 import { useBankingSource } from './source';
+import { currencyLabel } from '@eguardimmo/api';
 
 export type AccountDialogTarget = { mode: 'create' } | { mode: 'replace'; account: BankAccount } | { mode: 'edit'; account: BankAccount };
 
+const CURRENCY_OPTIONS = CURRENCIES.map((code) => ({ value: code, label: `${currencyLabel(code)} (${code})` }));
 const TITLES = { create: 'Nouveau compte bancaire', replace: 'Remplacer le compte', edit: 'Modifier le compte' } as const;
 const DESCRIPTIONS = {
   create: 'L’IBAN est chiffré dès l’enregistrement : seuls ses quatre derniers caractères resteront affichés.',
@@ -104,9 +107,9 @@ function AccountFormBody({ target, proof, currency, onClose }: { target: Exclude
         <TextField label="IBAN ou numéro de compte *" placeholder="ex. FR76 3000 6000 0112 3456 7890 189" autoComplete="off" error={errors.identifier?.message} {...form.register('identifier')} />
         <TextField label="Pays" placeholder="ex. FR" error={errors.country?.message} {...form.register('country')} />
         <TextField label="Suivi à partir du *" type="date" placeholder="AAAA-MM-JJ" error={errors.reconciliationFrom?.message} {...form.register('reconciliationFrom')} />
-        <TextField label="Solde d’ouverture *" inputMode="text" placeholder={effectiveCurrency === 'XOF' ? 'ex. 1250000' : 'ex. 1250,50'} hint="Solde de la banque à la veille de la date de début." error={errors.openingBalance?.message} {...form.register('openingBalance')} />
+        <TextField label="Solde d’ouverture *" inputMode="text" placeholder={balancePlaceholder(effectiveCurrency)} hint="Solde de la banque à la veille de la date de début." error={errors.openingBalance?.message} {...form.register('openingBalance')} />
         {currency === null ? (
-          <FormSelect control={form.control} name="currency" label="Devise *" placeholder="Choisissez la devise" options={[{ value: 'EUR', label: 'Euro (EUR)' }, { value: 'XOF', label: 'Franc CFA (XOF)' }]} />
+          <FormSelect control={form.control} name="currency" label="Devise *" placeholder="Choisissez la devise" options={CURRENCY_OPTIONS} />
         ) : null}
       </div>
       <Controller control={form.control} name="csv" render={({ field }) => <CsvProfileEditor value={field.value} onChange={field.onChange} errors={csvErrorsOf(errors.csv?.columns)} />} />

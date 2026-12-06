@@ -9,13 +9,13 @@ import { FeatureUnavailable, useFeatureUnavailable } from './FeatureGate';
 import { LeaseGate } from './LeaseGate';
 import { NoticeDialog } from './NoticeDialog';
 import { useExits, useMarkReturned, useSetExitStep } from './hooks';
+import { leaseMoney } from './leaseRules';
 import { bauxPaths } from './paths';
 import type { ExitStep, Lease, LeaseExit } from './schemas';
 import { courriersPaths } from '../courriers/paths';
 import { DescriptionList, LedgerLines, LinkButton, ListLoading, LoadError, PageHeader, SectionCard, errorMessage, noticeAfterNavigation, useGestionNavigation, useNotify } from '../locataires/kit';
 import { daysBetween, formatDateFr, monthLabel, todayIso } from '../locataires/kit/dates';
 import { links } from '../locataires/kit/links';
-import { money } from '../locataires/kit/money';
 
 const stepBadge: Record<ExitStep['status'], { label: string; tone: BadgeTone }> = {
   fait: { label: 'Fait', tone: 'success' },
@@ -96,6 +96,7 @@ function exitFigures(lease: Lease, exit: LeaseExit) {
 function ExitStats({ lease, exit }: { lease: Lease; exit: LeaseExit }) {
   const { withheld, toReturn } = exitFigures(lease, exit);
   const remaining = daysBetween(todayIso(), exit.departure);
+  const money = leaseMoney(lease);
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard label="Départ" value={formatDateFr(exit.departure)}>
@@ -123,6 +124,7 @@ function ExitBody({ lease, exit, onEditNotice }: { lease: Lease; exit: LeaseExit
   const [confirming, setConfirming] = useState(false);
 
   const { deductions, toReturn } = exitFigures(lease, exit);
+  const money = leaseMoney(lease);
 
   const complete = async (step: ExitStep) => {
     try {

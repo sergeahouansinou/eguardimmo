@@ -6,12 +6,12 @@ import type { Tone } from '@eguardimmo/shell';
 import { House, User } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useLeaseLookups } from './BauxParts';
+import { leaseMoney } from './leaseRules';
 import { bauxPaths } from './paths';
 import type { Installment, Lease } from './schemas';
 import { ItemRow, LinkButton, NoRows, SectionCard } from '../locataires/kit';
 import { formatDateFr } from '../locataires/kit/dates';
 import { links } from '../locataires/kit/links';
-import { money } from '../locataires/kit/money';
 import { locatairesPaths } from '../locataires/paths';
 
 const stateBadge: Record<Installment['state'], { label: string; tone: BadgeTone }> = {
@@ -51,6 +51,7 @@ export function LatestInstallments({ lease, installments }: { lease: Lease; inst
   const paid = issued.filter((row) => row.state === 'paye').length;
   const late = issued.filter((row) => row.lateSettled).length;
   const unpaid = issued.filter((row) => row.state === 'impaye' || row.state === 'partiel').length;
+  const money = leaseMoney(lease);
   return (
     <SectionCard
       id="bail-echeances"

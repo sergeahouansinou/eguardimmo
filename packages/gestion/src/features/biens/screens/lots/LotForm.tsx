@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Checkbox, RadioGroup, Select, Switch, TextField, useToast } from '@eguardimmo/ui';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { FormActions, FormError, FormSection, FullRow, PhotoField } from '../../components/FormParts';
 import { NotFoundPanel } from '../../components/NotFoundPanel';
 import { PageHeader } from '../../components/PageHeader';
@@ -13,6 +13,7 @@ import { PlanLimitAlert } from '../../../orgapi/PlanLimitAlert';
 import { isPlanLimitError } from '../../../orgapi/planLimit';
 import { useZodForm } from '../../hooks/useZodForm';
 import { toMajorInput } from '../../lib/amount';
+import { requiresPostalCode } from '../../lib/country';
 import { HEATING_LABELS, LOT_TYPE_LABELS } from '../../lib/labels';
 import { biensPaths } from '../../paths';
 import { useBiensAction, useImmeubles, useLot, useLots } from '../../queries';
@@ -56,7 +57,8 @@ function valuesOf(detail: LotDetail, currency: Currency) {
 function LotFormBody({ id, currency, immeubles, detail }: { id?: string; currency: Currency; immeubles: readonly ImmeubleRow[]; detail: LotDetail | null }) {
   const { push, Link } = useBiensEnvironment();
   const toast = useToast();
-  const schema = useMemo(() => lotFormSchema(currency), [currency]);
+  const postalCodeRequiredFor = useCallback((immeubleId: string) => requiresPostalCode(immeubles.find((item) => item.id === immeubleId)?.country ?? ''), [immeubles]);
+  const schema = useMemo(() => lotFormSchema(currency, postalCodeRequiredFor), [currency, postalCodeRequiredFor]);
   const form = useZodForm(schema, detail ? valuesOf(detail, currency) : blankValues());
   const [failure, setFailure] = useState<string | null>(null);
   const [planError, setPlanError] = useState<unknown>(null);
@@ -133,7 +135,7 @@ function LotFormBody({ id, currency, immeubles, detail }: { id?: string; currenc
         <WhenAvailable feature="lotDetails">
           <TextField label="Complément" placeholder="Bâtiment, étage" {...form.field('complement')} />
         </WhenAvailable>
-        <TextField label="Code postal *" placeholder="75011" inputMode="numeric" autoComplete="postal-code" readOnly={inheritedAddress} {...form.field('postalCode')} />
+        <TextField label={postalCodeRequiredFor(form.values.immeubleId) ? 'Code postal *' : 'Code postal'} placeholder="75011" inputMode="numeric" autoComplete="postal-code" readOnly={inheritedAddress} {...form.field('postalCode')} />
         <TextField label="Ville *" placeholder="Paris" autoComplete="address-level2" readOnly={inheritedAddress} {...form.field('city')} />
       </FormSection>
       <FormSection title="Caractéristiques">

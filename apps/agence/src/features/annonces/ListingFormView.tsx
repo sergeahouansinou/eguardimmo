@@ -105,7 +105,7 @@ export function ListingFormView({ listing, onSaved, onReload, cancelHref }: List
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField label={`Prix ${unit}`} placeholder="Ex. : 85" inputMode="decimal" error={errors.price?.message} {...form.register("price")} />
         <FormSelect control={form.control} name="currency" label="Devise" placeholder="Choisir une devise" options={CURRENCY_OPTIONS} />
-        <TextField label="Dépôt de garantie" placeholder="Ex. : 200" inputMode="decimal" hint={`En ${currencyName(currency).toLowerCase()}`} error={errors.deposit?.message} {...form.register("deposit")} />
+        <TextField label="Dépôt de garantie" placeholder="Ex. : 200" inputMode="decimal" hint={`En ${currencyName(currency)}`} error={errors.deposit?.message} {...form.register("deposit")} />
         <TextField label="Durée minimale (nuits)" placeholder="Ex. : 2" inputMode="numeric" error={errors.minNights?.message} {...form.register("minNights")} />
         <TextField label="Capacité d’accueil" placeholder="Ex. : 4" inputMode="numeric" error={errors.capacity?.message} {...form.register("capacity")} />
         <TextField label="Surface (m²)" placeholder="Ex. : 45" inputMode="numeric" error={errors.areaM2?.message} {...form.register("areaM2")} />
