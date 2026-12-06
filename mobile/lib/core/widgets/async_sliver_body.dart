@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../state/load_state.dart';
 import 'refresh_failure_banner.dart';
+import 'skeleton.dart';
 import 'state_message.dart';
 
 /// Variante sliver d'AsyncBody pour les écrans à en-tête défilant.
@@ -13,6 +14,7 @@ class const AsyncSliverBody<T>({
   final bool Function(T data)? isEmpty,
   final String emptyMessage = 'Rien à afficher pour le moment.',
   final String? emptyTitle,
+  final SkeletonKind skeleton = SkeletonKind.detail,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -35,14 +37,8 @@ class const AsyncSliverBody<T>({
       };
     }
     return switch (state) {
-      Idle<T>() || Loading<T>() => _fill(
-        Center(
-          child: Semantics(
-            label: 'Chargement en cours',
-            child: CircularProgressIndicator(),
-          ),
-        ),
-      ),
+      Idle<T>() ||
+      Loading<T>() => SliverToBoxAdapter(child: Skeleton(kind: skeleton)),
       Failed<T>(:final message) => _fill(
         StateMessage(
           message: message,

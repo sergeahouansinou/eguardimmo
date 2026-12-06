@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../core/state/load_state.dart';
 import '../../../core/widgets/async_body.dart';
 import '../../../core/widgets/coming_soon.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../profiles/models/app_profile.dart';
 import '../../profiles/viewmodels/profiles_viewmodel.dart';
 import '../models/owner_access.dart';
@@ -31,6 +32,7 @@ class const OwnerAccessGate({
       scheduleMicrotask(access.ensureLoaded);
     }
     return AsyncBody<List<OwnerAccess>>(
+      skeleton: SkeletonKind.list,
       state: access.state,
       onRetry: access.load,
       isEmpty: (items) => items.isEmpty,

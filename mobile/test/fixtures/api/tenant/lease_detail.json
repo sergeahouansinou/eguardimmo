@@ -1,0 +1,95 @@
+{
+  "data": {
+    "id": "01a1ef81-4fb4-70fa-a070-6b296b02b3e9",
+    "reference": "BL-2026-76772",
+    "regime_key": "fr.residential.unfurnished",
+    "status": "signed",
+    "phase": "running",
+    "starts_on": "2026-01-01",
+    "end_date": "2028-12-31",
+    "organization": {
+      "id": "01a1ef81-4f7d-7000-8f0a-1d6d2f5e0a11",
+      "name": "Agence du Port"
+    },
+    "main_unit": {
+      "reference": "LOT-28755",
+      "type": "apartment",
+      "floor": 2,
+      "surface_hundredths": 4250,
+      "property": {
+        "name": "Résidence Roy",
+        "address": {
+          "line1": "12 rue du Port",
+          "line2": null,
+          "postal_code": "13002",
+          "city": "Marseille",
+          "country": "FR"
+        }
+      }
+    },
+    "access": {
+      "until": null,
+      "in_grace": false
+    },
+    "duration_months": 36,
+    "tacit_renewal": true,
+    "periodicity": "monthly",
+    "billing_timing": "advance",
+    "due_day": 5,
+    "currency": "EUR",
+    "payment_method": null,
+    "signed_on": "2025-12-15",
+    "notice": null,
+    "units": [
+      {
+        "unit": {
+          "reference": "LOT-28755",
+          "type": "apartment",
+          "floor": 2,
+          "surface_hundredths": 4250,
+          "property": {
+            "name": "Résidence Roy",
+            "address": {
+              "line1": "12 rue du Port",
+              "line2": null,
+              "postal_code": "13002",
+              "city": "Marseille",
+              "country": "FR"
+            }
+          }
+        },
+        "is_main": true,
+        "valid_from": "2026-01-01",
+        "end_date": null
+      }
+    ],
+    "parties": [
+      {
+        "display_name": "Camille Hernandez",
+        "role": "tenant",
+        "is_me": true,
+        "joint_liability": true,
+        "valid_from": "2026-01-01",
+        "end_date": null
+      }
+    ],
+    "terms_on": "2026-12-06",
+    "terms": [
+      {
+        "component": {
+          "key": "rent",
+          "label": "Loyer",
+          "semantic_key": "rent"
+        },
+        "amount": {
+          "amount": 65000,
+          "currency": "EUR"
+        },
+        "vat_bp": 0,
+        "indexed": true,
+        "valid_from": "2026-01-01",
+        "end_date": null
+      }
+    ]
+  }
+}

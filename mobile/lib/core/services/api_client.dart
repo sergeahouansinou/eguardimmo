@@ -36,6 +36,7 @@ class ApiClient({
 
   static const defaultMaxDownloadBytes = 10 * 1024 * 1024;
   static const imageContentTypes = {'image/jpeg', 'image/png', 'image/webp'};
+  static const pdfContentTypes = {'application/pdf'};
   static const _tooLarge = 'Ce fichier est trop volumineux pour être ouvert.';
   static const _skipAuthFlag = 'skip_auth';
   static const _sentTokenKey = 'sent_token';

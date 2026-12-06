@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/widgets/active_polling.dart';
 import '../../../core/widgets/async_body.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../models/thread.dart';
 import '../viewmodels/thread_viewmodel.dart';
 import '../widgets/thread_composer_area.dart';
@@ -40,6 +41,7 @@ class const ThreadScreen({super.key}) extends StatelessWidget {
             children: [
               Expanded(
                 child: AsyncBody<ThreadDetail>(
+                  skeleton: SkeletonKind.thread,
                   state: viewModel.state,
                   onRetry: viewModel.load,
                   builder: (context, detail) =>

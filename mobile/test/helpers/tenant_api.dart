@@ -17,6 +17,7 @@ Object? tenantApi(RecordedCall call) {
         'tenant/installment_issued',
       ),
       '/tenant/leases' => apiFixture('tenant/leases'),
+      '/tenant/leases/$tenantLeaseId' => apiFixture('tenant/lease_detail'),
       '/tenant/leases/$tenantLeaseId/documents' => apiFixture(
         'tenant/lease_documents',
       ),

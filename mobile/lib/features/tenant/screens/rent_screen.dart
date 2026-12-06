@@ -3,10 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/async_list_view.dart';
 import '../../../core/widgets/sub_page_scaffold.dart';
+import '../../../core/widgets/underline_tabs.dart';
 import '../models/installment.dart';
 import '../models/rent_payment.dart';
 import '../models/rent_receipt.dart';
@@ -28,33 +27,16 @@ class _RentScreenState() extends State<RentScreen> {
     return SubPageScaffold(
       title: 'Loyers',
       fallbackRoute: RouteName.tenantHome,
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.screenGutter),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: ChipRow(
-                children: [
-                  for (var i = 0; i < _tabs.length; i++)
-                    AppChoiceChip(
-                      label: _tabs[i],
-                      selected: _tab == i,
-                      onSelected: () => setState(() => _tab = i),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          Expanded(
-            child: switch (_tab) {
-              0 => const _Installments(),
-              1 => const _Payments(),
-              _ => const _Receipts(),
-            },
-          ),
-        ],
+      bottom: UnderlineTabs(
+        labels: _tabs,
+        selectedIndex: _tab,
+        onChanged: (index) => setState(() => _tab = index),
       ),
+      body: switch (_tab) {
+        0 => const _Installments(),
+        1 => const _Payments(),
+        _ => const _Receipts(),
+      },
     );
   }
 }

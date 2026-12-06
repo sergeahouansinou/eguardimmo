@@ -1,0 +1,23 @@
+{
+  "data": {
+    "available": true,
+    "unavailable_reason": null,
+    "methods": [
+      "card"
+    ],
+    "installments": [
+      {
+        "id": "01a24d18-ded6-715b-955f-c2066e226b42",
+        "due_date": "2026-12-05",
+        "remaining": {
+          "amount": 35000,
+          "currency": "EUR"
+        }
+      }
+    ],
+    "total": {
+      "amount": 35000,
+      "currency": "EUR"
+    }
+  }
+}

@@ -154,7 +154,7 @@ void main() {
   ) async {
     final profile = Fixtures.organizationProfile(kind: 'individual');
     await _open(tester, profiles: [profile]);
-    await tester.tap(find.text('Profil : Voyageur'));
+    await tester.tap(profileButton('Voyageur'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(profile['label']! as String));
     await tester.pumpAndSettle();

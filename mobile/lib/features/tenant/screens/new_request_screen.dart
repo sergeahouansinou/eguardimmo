@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
@@ -59,9 +60,34 @@ class _NewRequestScreenState() extends State<NewRequestScreen> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<NewRequestViewModel>();
+    final ready = viewModel.state.dataOrNull?.isNotEmpty ?? false;
     return SubPageScaffold(
       title: 'Signaler un problème',
       fallbackRoute: RouteName.tenantRequests,
+      footer: ready
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.xs,
+              children: [
+                if (viewModel.nature == null)
+                  Text(
+                    'Choisissez la nature du problème pour envoyer la demande.',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: context.palette.textMuted),
+                  ),
+                AppButton(
+                  label: 'Envoyer la demande',
+                  expanded: true,
+                  loading: viewModel.submitting,
+                  onPressed:
+                      viewModel.option == null || viewModel.nature == null
+                      ? null
+                      : () => _submit(viewModel),
+                ),
+              ],
+            )
+          : null,
       body: AsyncBody<List<ReportOption>>(
         state: viewModel.state,
         onRetry: viewModel.load,
@@ -187,23 +213,6 @@ class _NewRequestScreenState() extends State<NewRequestScreen> {
                 const SizedBox(height: AppSpacing.md),
                 InlineMessage(message: message),
               ],
-              const SizedBox(height: AppSpacing.lg),
-              AppButton(
-                label: 'Envoyer la demande',
-                expanded: true,
-                loading: viewModel.submitting,
-                onPressed: viewModel.option == null || viewModel.nature == null
-                    ? null
-                    : () => _submit(viewModel),
-              ),
-              if (viewModel.option != null && viewModel.nature == null)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
-                  child: Text(
-                    'Choisissez la nature du problème pour envoyer la demande.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
             ],
           ),
         ),

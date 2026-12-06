@@ -12,6 +12,7 @@ AppConfig config({
   String privacyUrl = 'https://example.fr/confidentialite',
   String supportEmail = 'contact@example.fr',
   String apiPinsRaw = '$pinA,$pinB',
+  String paymentHostsRaw = '',
 }) => AppConfig(
   environmentName: environmentName,
   apiBaseUrl: apiBaseUrl,
@@ -21,6 +22,7 @@ AppConfig config({
   supportEmail: supportEmail,
   appVersion: '1.0.0',
   apiPinsRaw: apiPinsRaw,
+  paymentHostsRaw: paymentHostsRaw,
 );
 
 void main() {
@@ -165,5 +167,30 @@ void main() {
       supportEmail: 'x',
     ).validate();
     expect(problems.length, greaterThanOrEqualTo(4));
+  });
+
+  group('hôtes de paiement', () {
+    test('liste lue depuis PAYMENT_HOSTS, normalisée en minuscules', () {
+      final hosts = config(
+        paymentHostsRaw: ' Checkout.Example.com , ,pay.fake.invalid',
+      );
+      expect(hosts.paymentHosts, {'checkout.example.com', 'pay.fake.invalid'});
+      expect(hosts.validate(), isEmpty);
+    });
+
+    test('un schéma, un chemin ou un port sont refusés', () {
+      for (final raw in [
+        'https://checkout.example.com',
+        'checkout.example.com/pay',
+        'checkout.example.com:8443',
+        'localhost',
+      ]) {
+        expect(
+          config(paymentHostsRaw: raw).validate(),
+          contains(startsWith('PAYMENT_HOSTS contient un hôte invalide')),
+          reason: raw,
+        );
+      }
+    });
   });
 }

@@ -19,9 +19,9 @@ class const BrandHeader({
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenGutter,
-          AppSpacing.md,
+          AppSpacing.xs,
           AppSpacing.screenGutter,
-          AppSpacing.lg,
+          AppSpacing.sm,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -39,19 +39,22 @@ class const BrandHeader({
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      brand,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: p.navText,
-                        fontWeight: FontWeight.w800,
-                      ),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    brand,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: p.navText,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                if (trailing != null) Flexible(flex: 2, child: trailing!),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: trailing,
+                  ),
+                ),
               ],
             ),
             if (child != null) ...[

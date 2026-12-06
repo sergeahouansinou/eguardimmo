@@ -2,9 +2,14 @@ import 'package:eguardimmo/core/config/provider_manager.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/incoming_links.dart';
 import 'package:eguardimmo/core/routes/router_manager.dart';
+import 'package:eguardimmo/core/security/payment_redirect_policy.dart';
 import 'package:eguardimmo/core/services/api_client.dart';
+import 'package:eguardimmo/core/services/file_sharer.dart';
+import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/core/services/token_storage.dart';
+import 'package:eguardimmo/core/services/url_opener.dart';
 import 'package:eguardimmo/core/theme/app_theme.dart';
+import 'package:eguardimmo/features/profiles/widgets/profile_menu_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -20,6 +25,8 @@ class Harness({
   required final FakeApiClient api,
   required final MemoryTokenStorage tokens,
   required final TestRouter router,
+  required final FakeFileSharer sharer,
+  required final FakeUrlOpener opener,
 }) {}
 
 /// Handler de base : session connectée (`/me`, `/me/profiles`), le reste est
@@ -52,6 +59,8 @@ Future<Harness> pumpApp(
   Size size = const Size(390, 844),
   double textScale = 1,
   List<Map<String, Object?>>? profiles,
+  Set<String> paymentHosts = const {'pay.fake.invalid'},
+  PhotoPicker? photoPicker,
 }) async {
   await initializeDateFormatting('fr_FR');
   tester.view.physicalSize = size;
@@ -64,6 +73,8 @@ Future<Harness> pumpApp(
     storage: tokens,
   );
   final router = TestRouter();
+  final sharer = FakeFileSharer();
+  final opener = FakeUrlOpener();
   final navigatorKey = GlobalKey<NavigatorState>();
 
   await tester.pumpWidget(
@@ -74,6 +85,12 @@ Future<Harness> pumpApp(
         providers: [
           Provider<TokenStorage>.value(value: tokens),
           Provider<ApiClient>.value(value: api),
+          Provider<FileSharer>.value(value: sharer),
+          Provider<UrlOpener>.value(value: opener),
+          Provider<PhotoPicker>.value(value: photoPicker ?? FakePhotoPicker()),
+          Provider<PaymentRedirectPolicy>.value(
+            value: PaymentRedirectPolicy(paymentHosts),
+          ),
           ...dependentServices,
         ],
         child: MaterialApp(
@@ -96,7 +113,13 @@ Future<Harness> pumpApp(
     ),
   );
   await tester.pumpAndSettle();
-  return Harness(api: api, tokens: tokens, router: router);
+  return Harness(
+    api: api,
+    tokens: tokens,
+    router: router,
+    sharer: sharer,
+    opener: opener,
+  );
 }
 
 /// Livre un lien comme le fait la plateforme quand l'application est ouverte.
@@ -110,3 +133,9 @@ Future<void> receiveLink(WidgetTester tester, String location) async {
   );
   await tester.pumpAndSettle();
 }
+
+/// Bouton de profil de l'en-tête, retrouvé par le profil affiché.
+Finder profileButton(String label) => find.descendant(
+  of: find.byType(ProfileMenuButton),
+  matching: find.text(label),
+);

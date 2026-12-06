@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/widgets/active_polling.dart';
 import '../../../core/widgets/async_body.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../models/ticket.dart';
 import '../viewmodels/ticket_viewmodel.dart';
 import '../widgets/ticket_composer_area.dart';
@@ -23,6 +24,7 @@ class const TicketScreen({super.key}) extends StatelessWidget {
             children: [
               Expanded(
                 child: AsyncBody<TicketDetail>(
+                  skeleton: SkeletonKind.thread,
                   state: viewModel.state,
                   onRetry: viewModel.load,
                   builder: (context, detail) =>

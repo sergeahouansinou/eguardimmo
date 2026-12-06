@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_palette.dart';
-import '../theme/app_radius.dart';
-import '../theme/app_spacing.dart';
 
 enum PillTone() {
   neutral,
   info,
   success,
   warning,
-  danger,
+  danger;
+
+  Color color(AppPalette p) => switch (this) {
+    neutral => p.textMuted,
+    info => p.link,
+    success => p.onSuccessSoft,
+    warning => p.onWarningSoft,
+    danger => p.onDangerSoft,
+  };
 }
 
+/// Statut en texte coloré, sans pastille (langage « Registre »).
 class const StatusPill({
   super.key,
   required final String label,
@@ -20,30 +27,11 @@ class const StatusPill({
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final (background, foreground) = switch (tone) {
-      PillTone.neutral => (p.surfaceMuted, p.textMuted),
-      PillTone.info => (p.primarySoft, p.onPrimarySoft),
-      PillTone.success => (p.successSoft, p.onSuccessSoft),
-      PillTone.warning => (p.warningSoft, p.onWarningSoft),
-      PillTone.danger => (p.dangerSoft, p.onDangerSoft),
-    };
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: AppRadius.badge,
-        border: Border.all(color: foreground.withValues(alpha: .35)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xxs,
-        ),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: foreground, fontWeight: FontWeight.w700),
-        ),
-      ),
+    final foreground = tone.color(p);
+    return Text(
+      label,
+      style: Theme.of(context).textTheme.labelMedium
+          ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
     );
   }
 }

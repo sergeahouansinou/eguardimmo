@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../../../core/routes/route_args.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/action_row.dart';
+import '../../../core/widgets/amount_meter.dart';
 import '../../../core/widgets/async_section.dart';
 import '../../../core/widgets/coming_soon_card.dart';
 import '../../../core/widgets/key_value_row.dart';
 import '../../../core/widgets/nav_tile.dart';
+import '../../../core/widgets/ruled.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../profiles/widgets/profile_home_scaffold.dart';
 import '../models/installment.dart';
@@ -17,13 +21,12 @@ import '../models/tenant_lease.dart';
 import '../viewmodels/installments_viewmodel.dart';
 import '../viewmodels/requests_viewmodel.dart';
 import '../viewmodels/tenant_leases_viewmodels.dart';
+import '../widgets/lease_card.dart';
 import '../widgets/rent_cards.dart';
 
 class const TenantHomeScreen({super.key}) extends StatelessWidget {
   static const comingSoon = [
-    'Paiement du loyer en ligne',
-    'Téléchargement des avis d’échéance et des quittances (PDF)',
-    'Demande de congé (réservée à l’espace web : l’API refuse le jeton mobile et exige une double authentification)',
+    'Demande de congé : depuis votre espace web pour le moment',
     'Assurance, état des lieux et décompte de charges',
   ];
 
@@ -56,38 +59,56 @@ class const TenantHomeScreen({super.key}) extends StatelessWidget {
           title: 'Mes demandes',
           state: requests.state,
           onRetry: requests.load,
-          emptyMessage: 'Aucune demande d’intervention.',
-          isEmpty: (items) => items.isEmpty,
           builder: (context, items) {
             final open = items.where((r) => r.state.isOpen).length;
-            return Text(
-              open == 0
-                  ? 'Aucune demande en cours.'
-                  : '$open demande${open > 1 ? 's' : ''} en cours.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            );
+            return _RequestsSummary(open: open);
           },
         ),
-        NavTile(
-          icon: Icons.receipt_long_rounded,
-          title: 'Loyers',
-          subtitle: 'Échéances, paiements et quittances',
-          onTap: () =>
-              Navigator.pushNamed<Object?>(context, RouteName.tenantRent),
-        ),
-        NavTile(
-          icon: Icons.build_circle_outlined,
-          title: 'Demandes d’intervention',
-          subtitle: 'Signaler un problème et suivre les demandes',
-          onTap: () =>
-              Navigator.pushNamed<Object?>(context, RouteName.tenantRequests),
-        ),
-        NavTile(
-          icon: Icons.folder_open_rounded,
-          title: 'Documents',
-          subtitle: 'Pièces partagées par votre agence',
-          onTap: () =>
-              Navigator.pushNamed<Object?>(context, RouteName.tenantDocuments),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SectionLabel(title: 'Accès rapides'),
+            RuledGroup(
+              children: [
+                NavTile(
+                  icon: Icons.home_work_outlined,
+                  title: 'Mes biens',
+                  subtitle: 'Baux, conditions et occupants',
+                  onTap: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.tenantLeases,
+                  ),
+                ),
+                NavTile(
+                  icon: Icons.receipt_long_rounded,
+                  title: 'Loyers',
+                  subtitle: 'Échéances, paiements et quittances',
+                  onTap: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.tenantRent,
+                  ),
+                ),
+                NavTile(
+                  icon: Icons.build_circle_outlined,
+                  title: 'Demandes d’intervention',
+                  subtitle: 'Signaler un problème et suivre les demandes',
+                  onTap: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.tenantRequests,
+                  ),
+                ),
+                NavTile(
+                  icon: Icons.folder_open_rounded,
+                  title: 'Documents',
+                  subtitle: 'Pièces partagées par votre agence',
+                  onTap: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.tenantDocuments,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
         const ComingSoonCard(items: comingSoon),
       ],
@@ -100,6 +121,7 @@ class const _RentSummary({required final InstallmentsViewModel rent})
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final p = context.palette;
     final next = rent.next;
     final balance = rent.balance;
     if (next == null) {
@@ -108,68 +130,170 @@ class const _RentSummary({required final InstallmentsViewModel rent})
         style: theme.textTheme.bodyMedium,
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final overdue = rent.overdueCount;
+    final status = switch (overdue) {
+      0 => ('À venir', PillTone.info),
+      1 => ('En retard', PillTone.danger),
+      _ => ('$overdue en retard', PillTone.danger),
+    };
+    final partial = switch ((next.paid, next.outstanding)) {
+      (final paid?, final rest?) when paid.minor > 0 && rest.minor > 0 => (
+        paid: paid,
+        rest: rest,
+      ),
+      _ => null,
+    };
+    final onlyThisRent =
+        partial != null &&
+        !balance.incomplete &&
+        balance.outstanding.length == 1 &&
+        balance.outstanding.single == partial.rest;
+    return RuledColumn(
       children: [
-        Wrap(
-          spacing: AppSpacing.sm,
-          children: [
-            StatusPill(
-              label: next.isOverdue ? 'En retard' : 'À venir',
-              tone: next.isOverdue ? PillTone.danger : PillTone.info,
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    Text(
+                      installmentTitle(next),
+                      style: theme.textTheme.labelLarge,
+                    ),
+                    Text(
+                      'À régler avant le ${Formatters.dateLong(next.dueDate)} · ${next.total.text} appelés',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              StatusPill(label: status.$1, tone: status.$2),
+            ],
+          ),
+        ),
+        if (partial case (:final paid, :final rest))
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: AmountMeter(
+              ratio: paid.minor / next.total.minor,
+              doneLabel: 'Payé',
+              doneValue: paid.text,
+              restLabel: onlyThisRent ? 'Reste dû' : 'Reste sur ce loyer',
+              restValue: rest.text,
             ),
-          ],
-        ),
-        KeyValueRow(label: 'Prochaine échéance', value: installmentTitle(next)),
-        KeyValueRow(
-          label: 'À régler avant le',
-          value: Formatters.dateLong(next.dueDate),
-        ),
-        KeyValueRow(label: 'Montant appelé', value: next.total.text),
-        KeyValueRow(
-          label: 'Reste dû',
-          value: balance.outstanding.isEmpty
-              ? (balance.incomplete ? 'Non disponible' : 'Aucun')
-              : balance.outstanding.map((m) => m.text).join(' + '),
-          emphasized: true,
-        ),
+          ),
+        if (!onlyThisRent)
+          KeyValueRow(
+            label: 'Reste dû',
+            value: balance.outstanding.isEmpty
+                ? (balance.incomplete ? 'Non disponible' : 'Aucun')
+                : balance.outstanding.map((m) => m.text).join(' + '),
+            emphasized: true,
+          ),
         if (balance.incomplete && balance.outstanding.isNotEmpty)
           Text(
             'Le reste dû de certaines échéances n’est pas disponible.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: context.palette.textMuted,
-            ),
+            style: theme.textTheme.bodySmall?.copyWith(color: p.textMuted),
           ),
-        if (rent.overdueCount > 0)
-          Text(
-            '${rent.overdueCount} échéance${rent.overdueCount > 1 ? 's' : ''} en retard.',
-            style: theme.textTheme.bodySmall,
+        _Actions(
+          left: balance.outstanding.isEmpty
+              ? null
+              : TextButton(
+                  onPressed: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.tenantPayRent,
+                    arguments: ResourceArgs(next.lease.id),
+                  ),
+                  child: const Text('Payer en ligne'),
+                ),
+          right: TextButton(
+            onPressed: () =>
+                Navigator.pushNamed<Object?>(context, RouteName.tenantRent),
+            child: const Text('Mes loyers'),
           ),
+        ),
       ],
     );
   }
+}
+
+class const _Actions({final Widget? left, final Widget? right})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.xxs),
+    child: ActionRow(children: [left ?? const SizedBox.shrink(), ?right]),
+  );
 }
 
 class const _LeaseSummary({required final TenantLease lease})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final unit = lease.mainUnit;
-    return Column(
+    return InkWell(
+      onTap: () => Navigator.pushNamed<Object?>(
+        context,
+        RouteName.tenantLease,
+        arguments: ResourceArgs(lease.id),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.xs,
+                children: [
+                  Text(leaseTitle(lease), style: theme.textTheme.labelLarge),
+                  Text(
+                    [
+                      if (unit != null) unit.address.oneLine,
+                      '${lease.phase.label} · ${lease.agencyName}',
+                    ].join('\n'),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: AppSpacing.icon,
+              color: context.palette.textSubtle,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class const _RequestsSummary({required final int open})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Row(
       children: [
-        KeyValueRow(label: 'Bail', value: lease.reference),
-        KeyValueRow(label: 'Situation', value: lease.phase.label),
-        if (unit != null) ...[
-          KeyValueRow(
-            label: 'Logement',
-            value: '${unit.typeLabel} ${unit.reference}, ${unit.propertyName}',
+        Expanded(
+          child: Text(
+            open == 0
+                ? 'Aucune demande en cours.'
+                : '$open demande${open > 1 ? 's' : ''} en cours.',
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
-          KeyValueRow(label: 'Adresse', value: unit.address.oneLine),
-        ],
-        KeyValueRow(label: 'Agence', value: lease.agencyName),
-        KeyValueRow(label: 'Début', value: Formatters.dateLong(lease.startsOn)),
-        if (lease.endDate case final end?)
-          KeyValueRow(label: 'Fin', value: Formatters.dateLong(end)),
+        ),
+        TextButton(
+          onPressed: () =>
+              Navigator.pushNamed<Object?>(context, RouteName.tenantNewRequest),
+          child: const Text('Signaler'),
+        ),
       ],
     );
   }

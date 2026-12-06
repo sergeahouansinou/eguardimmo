@@ -20,13 +20,16 @@ class const NavTile({
       semanticLabel: '$title. $subtitle',
       child: Row(
         children: [
-          ExcludeSemantics(child: Icon(icon, color: p.link)),
+          ExcludeSemantics(
+            child: Icon(icon, color: p.link, size: AppSpacing.icon),
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.xxs,
               children: [
-                Text(title, style: theme.textTheme.titleMedium),
+                Text(title, style: theme.textTheme.labelLarge),
                 Text(
                   subtitle,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -37,7 +40,11 @@ class const NavTile({
             ),
           ),
           ExcludeSemantics(
-            child: Icon(Icons.chevron_right_rounded, color: p.textSubtle),
+            child: Icon(
+              Icons.chevron_right_rounded,
+              color: p.textSubtle,
+              size: AppSpacing.icon,
+            ),
           ),
         ],
       ),

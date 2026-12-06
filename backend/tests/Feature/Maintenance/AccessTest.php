@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Identity\Models\User;
+use App\Modules\Maintenance\Models\InterventionFile;
 use App\Modules\Organizations\Enums\MemberRole;
 use Illuminate\Routing\Route as LaravelRoute;
 use Illuminate\Support\Facades\Route;
@@ -170,6 +171,9 @@ it('un locataire ne voit que les demandes de son bail : 404 pour celle d\'un aut
     $this->getJson(C::BASE."/tenant/interventions/{$id}")->assertNotFound();
     $this->postJson(C::BASE."/tenant/interventions/{$id}/comments", ['text' => 'Bonjour'])->assertNotFound();
     $this->postJson(C::BASE."/tenant/interventions/{$id}/cancel")->assertNotFound();
+    $this->post(C::BASE."/tenant/interventions/{$id}/files", ['file' => C::photo()], ['Accept' => 'application/json'])->assertNotFound();
+    $this->getJson(C::BASE."/tenant/interventions/{$id}/files/".Str::uuid())->assertNotFound();
+    expect(InterventionFile::query()->withoutGlobalScopes()->where('intervention_id', $id)->count())->toBe(0);
     $this->getJson(C::BASE.'/tenant/interventions')->assertOk()->assertJsonCount(0, 'data');
 });
 

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 
-/// Pastille de choix (filtre, onglet de période) : cible ≥ 48, état annoncé.
+/// Pastille de choix (filtre, onglet de période) : remplie, état annoncé.
 class const AppChoiceChip({
   super.key,
   required final String label,
@@ -21,9 +21,9 @@ class const AppChoiceChip({
             selected ? p.accent : p.navText.withValues(alpha: .6),
           )
         : (
-            selected ? p.primary : p.surface,
+            selected ? p.primary : p.surfaceMuted,
             selected ? p.onPrimary : p.text,
-            selected ? p.primary : p.borderStrong,
+            Colors.transparent,
           );
     return Semantics(
       button: true,
@@ -35,16 +35,14 @@ class const AppChoiceChip({
           customBorder: const StadiumBorder(),
           onTap: onSelected,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: AppSpacing.minTapTarget,
-            ),
+            constraints: const BoxConstraints(minHeight: AppSpacing.controlSm),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Center(
                 widthFactor: 1,
                 child: Text(
                   label,
-                  style: Theme.of(context).textTheme.labelLarge
+                  style: Theme.of(context).textTheme.labelMedium
                       ?.copyWith(color: foreground),
                 ),
               ),

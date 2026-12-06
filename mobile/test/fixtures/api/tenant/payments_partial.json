@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "id": "01a24d23-dd86-717b-b246-f01ed0f14963",
+      "lease": {
+        "id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+        "reference": "BL-2026-71891"
+      },
+      "status": "recorded",
+      "method": "transfer",
+      "amount": {
+        "amount": 30000,
+        "currency": "EUR"
+      },
+      "received_on": "2026-12-04",
+      "cancelled_on": null,
+      "allocations": [
+        {
+          "installment_id": "01a24d18-ded6-715b-955f-c2066e226b42",
+          "amount": {
+            "amount": 30000,
+            "currency": "EUR"
+          }
+        }
+      ]
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api-stagging.eguardimmo.com/api/v1/tenant/rent/payments",
+    "per_page": 25,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

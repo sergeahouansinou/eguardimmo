@@ -24,10 +24,15 @@ import '../../features/sebook/viewmodels/place_search_viewmodel.dart';
 import '../../features/support/services/support_service.dart';
 import '../../features/tenant/services/tenant_leases_service.dart';
 import '../../features/tenant/services/tenant_maintenance_service.dart';
+import '../../features/tenant/services/tenant_payments_service.dart';
 import '../../features/tenant/services/tenant_rent_service.dart';
+import '../security/payment_redirect_policy.dart';
 import '../security/pinned_transport.dart';
 import '../services/api_client.dart';
+import '../services/file_sharer.dart';
+import '../services/photo_picker.dart';
 import '../services/token_storage.dart';
+import '../services/url_opener.dart';
 import 'app_config.dart';
 
 final List<SingleChildWidget> providers = [
@@ -37,6 +42,12 @@ final List<SingleChildWidget> providers = [
 
 final List<SingleChildWidget> independentServices = [
   Provider<TokenStorage>(create: (_) => SecureTokenStorage()),
+  Provider<FileSharer>(create: (_) => FileSharer()),
+  Provider<PhotoPicker>(create: (_) => PhotoPicker()),
+  Provider<UrlOpener>(create: (_) => const UrlOpener()),
+  Provider<PaymentRedirectPolicy>(
+    create: (_) => PaymentRedirectPolicy(AppConfig.current.paymentHosts),
+  ),
   Provider<ApiClient>(
     create: (context) => ApiClient(
       baseUrl: AppConfig.current.apiBaseUrl,
@@ -135,6 +146,9 @@ final List<SingleChildWidget> dependentServices = [
   // Locataire
   ProxyProvider<ApiClient, TenantRentService>(
     update: (_, api, _) => TenantRentService(api),
+  ),
+  ProxyProvider<ApiClient, TenantPaymentsService>(
+    update: (_, api, _) => TenantPaymentsService(api),
   ),
   ProxyProvider<ApiClient, TenantLeasesService>(
     update: (_, api, _) => TenantLeasesService(api),

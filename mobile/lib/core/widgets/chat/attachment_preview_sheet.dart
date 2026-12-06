@@ -14,6 +14,7 @@ import '../../utils/image_header.dart';
 import '../app_button.dart';
 import '../app_sheet.dart';
 import '../inline_message.dart';
+import '../skeleton.dart';
 import '../status_pill.dart';
 
 typedef AttachmentLoader = Future<Uint8List> Function();
@@ -142,11 +143,10 @@ class _AttachmentPreviewState() extends State<AttachmentPreview> {
             message: 'Aperçu indisponible dans l’application pour ce type de fichier. Ouvrez la pièce jointe depuis le site.',
           )
         else if (_loading)
-          Center(
-            child: Semantics(
-              label: 'Chargement de la pièce jointe',
-              child: const CircularProgressIndicator(),
-            ),
+          const Skeleton(
+            kind: SkeletonKind.photo,
+            label: 'Chargement de la pièce jointe',
+            caption: 'Téléchargement de l’image…',
           )
         else if (_rejection != null)
           InlineMessage(message: _rejection!)

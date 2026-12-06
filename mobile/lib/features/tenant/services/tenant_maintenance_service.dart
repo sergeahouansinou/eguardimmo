@@ -1,5 +1,10 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+
 import '../../../core/services/api_client.dart';
 import '../../../core/utils/cursor_pages.dart';
+import '../../../core/utils/image_header.dart';
 import '../../../core/utils/json_reader.dart';
 import '../../../core/utils/path_ids.dart';
 import '../models/report_option.dart';
@@ -82,6 +87,29 @@ class const TenantMaintenanceService(final ApiClient _api) {
       body: {'text': text},
       headers: {'Idempotency-Key': idempotencyKey},
     ),
+  );
+
+  /// Le serveur revérifie le type réel et la taille ; il ne reçoit que des
+  /// images déjà identifiées par leurs octets d'en-tête.
+  Future<TenantIntervention> uploadPhoto(
+    String id,
+    Uint8List bytes,
+    ImageFormat format,
+  ) async => _one(
+    await _api.post(
+      '/tenant/interventions/${PathIds.uuid(id)}/files',
+      body: FormData.fromMap({
+        'file': MultipartFile.fromBytes(
+          bytes,
+          filename: 'photo.${format.name}',
+          contentType: DioMediaType.parse(format.mimeType),
+        ),
+      }),
+    ),
+  );
+
+  Future<Uint8List> file(String id, String fileId) => _api.download(
+    '/tenant/interventions/${PathIds.uuid(id)}/files/${PathIds.uuid(fileId)}',
   );
 
   TenantIntervention _one(Object? body) =>

@@ -22,13 +22,19 @@ class const ChatComposer({
     final p = context.palette;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: p.surface,
+        color: p.navBackground,
         border: Border(top: BorderSide(color: p.border)),
       ),
       child: SafeArea(
         top: false,
+        minimum: const EdgeInsets.only(bottom: AppSpacing.sm),
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenGutter,
+            AppSpacing.sm,
+            AppSpacing.screenGutter,
+            0,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -38,7 +44,6 @@ class const ChatComposer({
                 const SizedBox(height: AppSpacing.sm),
               ],
               Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
                     child: TextField(
@@ -64,30 +69,31 @@ class const ChatComposer({
                       decoration: InputDecoration(hintText: placeholder),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: controller,
-                    builder: (context, value, _) => IconButton.filled(
-                      tooltip: 'Envoyer le message',
-                      onPressed: sending || value.text.trim().isEmpty
-                          ? null
-                          : onSend,
-                      style: IconButton.styleFrom(
-                        minimumSize: const Size.square(AppSpacing.minTapTarget),
-                        backgroundColor: p.primary,
-                        foregroundColor: p.onPrimary,
+                  const SizedBox(width: AppSpacing.xs),
+                  if (sending)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
                       ),
-                      icon: sending
-                          ? SizedBox.square(
-                              dimension: AppSpacing.lg,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: p.onPrimary,
-                              ),
-                            )
-                          : const Icon(Icons.send_rounded),
+                      child: SizedBox.square(
+                        dimension: AppSpacing.lg,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: p.link,
+                        ),
+                      ),
+                    )
+                  else
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: controller,
+                      builder: (context, value, _) => Tooltip(
+                        message: 'Envoyer le message',
+                        child: TextButton(
+                          onPressed: value.text.trim().isEmpty ? null : onSend,
+                          child: const Text('Envoyer'),
+                        ),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ],

@@ -6,7 +6,10 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_body.dart';
-import '../../../core/widgets/info_card.dart';
+import '../../../core/widgets/register_row.dart';
+import '../../../core/widgets/ruled.dart';
+import '../../../core/widgets/skeleton.dart';
+import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/sub_page_scaffold.dart';
 import '../models/lease_document.dart';
 import '../viewmodels/tenant_leases_viewmodels.dart';
@@ -22,6 +25,7 @@ class const DocumentsScreen({super.key}) extends StatelessWidget {
       body: RefreshIndicator(
         onRefresh: viewModel.load,
         child: AsyncBody<List<LeaseDocuments>>(
+          skeleton: SkeletonKind.list,
           state: viewModel.state,
           onRetry: viewModel.load,
           isEmpty: (groups) => groups.every((g) => g.documents.isEmpty),
@@ -33,22 +37,20 @@ class const DocumentsScreen({super.key}) extends StatelessWidget {
             children: [
               for (final group in groups)
                 if (group.documents.isNotEmpty) ...[
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      'Bail ${group.leaseReference}',
-                      style: theme.textTheme.titleMedium,
-                    ),
+                  SectionLabel(title: 'Bail ${group.leaseReference}'),
+                  RuledGroup(
+                    children: [
+                      for (final document in group.documents)
+                        _DocumentRow(document: document),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  for (final document in group.documents) ...[
-                    _DocumentCard(document: document),
-                    const SizedBox(height: AppSpacing.md),
-                  ],
+                  const SizedBox(height: AppSpacing.section),
                 ],
               Text(
                 'Le téléchargement des documents n’est pas encore disponible dans l’application.',
-                style: theme.textTheme.bodySmall,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: context.palette.textMuted,
+                ),
               ),
             ],
           ),
@@ -58,28 +60,21 @@ class const DocumentsScreen({super.key}) extends StatelessWidget {
   }
 }
 
-class const _DocumentCard({required final LeaseDocument document})
+class const _DocumentRow({required final LeaseDocument document})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(
-      color: context.palette.textMuted,
-    );
     final details = [
       ?document.fileName,
       if (document.sizeBytes case final size?) Formatters.fileSize(size),
       if (document.sharedAt case final shared?)
         'partagé le ${Formatters.dateLong(shared.toLocal())}',
     ];
-    return InfoCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(document.kindLabel, style: theme.textTheme.titleMedium),
-          if (details.isNotEmpty) Text(details.join(' · '), style: muted),
-        ],
-      ),
+    return RegisterRow(
+      icon: Icons.description_outlined,
+      iconTone: PillTone.info,
+      title: document.kindLabel,
+      subtitle: details.isEmpty ? null : details.join(' · '),
     );
   }
 }

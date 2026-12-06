@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 
+/// Onglets texte soulignés, posés sous la barre d'app (même couleur).
 class const UnderlineTabs({
   super.key,
   required final List<String> labels,
@@ -12,53 +13,56 @@ class const UnderlineTabs({
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return DecoratedBox(
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
+        color: p.navBackground,
         border: Border(bottom: BorderSide(color: p.border)),
       ),
-      child: Row(
-        children: [
-          for (var i = 0; i < labels.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.xl),
-              child: Semantics(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screenGutter,
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < labels.length; i++)
+              Semantics(
                 button: true,
                 selected: i == selectedIndex,
                 child: InkWell(
                   onTap: () => onChanged(i),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: AppSpacing.minTapTarget,
+                  child: Container(
+                    height: AppSpacing.control,
+                    margin: EdgeInsets.only(
+                      right: i == labels.length - 1 ? 0 : AppSpacing.lg,
                     ),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(
-                            width: 3,
-                            color: i == selectedIndex
-                                ? p.accent
-                                : Colors.transparent,
-                          ),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          width: 2,
+                          color: i == selectedIndex
+                              ? p.primary
+                              : Colors.transparent,
                         ),
                       ),
-                      child: Center(
-                        child: Text(
-                          labels[i],
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(
-                                color: i == selectedIndex
-                                    ? p.link
-                                    : p.textMuted,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      labels[i],
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: i == selectedIndex ? p.text : p.textMuted,
+                        fontWeight: i == selectedIndex
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

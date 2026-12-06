@@ -1,6 +1,7 @@
 import '../../../core/state/async_view_model.dart';
 import '../models/lease_document.dart';
 import '../models/tenant_lease.dart';
+import '../models/tenant_lease_detail.dart';
 import '../services/tenant_leases_service.dart';
 
 class TenantLeasesViewModel(final TenantLeasesService _service, {super.logger})
@@ -16,6 +17,15 @@ class TenantLeasesViewModel(final TenantLeasesService _service, {super.logger})
 
   @override
   Future<List<TenantLease>> fetch() => _service.leases();
+}
+
+class TenantLeaseDetailViewModel(
+  final TenantLeasesService _service,
+  final String id, {
+  super.logger,
+}) extends AsyncViewModel<TenantLeaseDetail> {
+  @override
+  Future<TenantLeaseDetail> fetch() => _service.lease(id);
 }
 
 class TenantDocumentsViewModel(

@@ -9,6 +9,7 @@ import '../../../core/widgets/async_section.dart';
 import '../../../core/widgets/coming_soon_card.dart';
 import '../../../core/widgets/key_value_row.dart';
 import '../../../core/widgets/nav_tile.dart';
+import '../../../core/widgets/ruled.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../profiles/widgets/profile_home_scaffold.dart';
 import '../models/agency_dashboard.dart';
@@ -49,28 +50,42 @@ class const AgencyHomeScreen({super.key}) extends StatelessWidget {
           onRetry: alerts.load,
           builder: (context, data) => _AlertsBody(alerts: data),
         ),
-        NavTile(
-          icon: Icons.warning_amber_rounded,
-          title: 'Impayés',
-          subtitle: 'Échéances et factures en retard',
-          onTap: () =>
-              Navigator.pushNamed<Object?>(context, RouteName.agencyUnpaid),
-        ),
-        NavTile(
-          icon: Icons.build_circle_outlined,
-          title: 'Interventions',
-          subtitle: 'À qualifier, devis à approuver, en cours',
-          onTap: () => Navigator.pushNamed<Object?>(
-            context,
-            RouteName.agencyInterventions,
-          ),
-        ),
-        NavTile(
-          icon: Icons.apartment_rounded,
-          title: 'Portefeuille',
-          subtitle: 'Biens et baux',
-          onTap: () =>
-              Navigator.pushNamed<Object?>(context, RouteName.agencyPortfolio),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SectionLabel(title: 'Accès rapides'),
+            RuledGroup(
+              children: [
+                NavTile(
+                  icon: Icons.warning_amber_rounded,
+                  title: 'Impayés',
+                  subtitle: 'Échéances et factures en retard',
+                  onTap: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.agencyUnpaid,
+                  ),
+                ),
+                NavTile(
+                  icon: Icons.build_circle_outlined,
+                  title: 'Interventions',
+                  subtitle: 'À qualifier, devis à approuver, en cours',
+                  onTap: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.agencyInterventions,
+                  ),
+                ),
+                NavTile(
+                  icon: Icons.apartment_rounded,
+                  title: 'Portefeuille',
+                  subtitle: 'Biens et baux',
+                  onTap: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.agencyPortfolio,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
         const ComingSoonCard(items: comingSoon),
       ],

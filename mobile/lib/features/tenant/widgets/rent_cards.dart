@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/info_card.dart';
+import '../../../core/widgets/register_row.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../models/installment.dart';
 import '../models/rent_payment.dart';
@@ -24,44 +23,32 @@ class const InstallmentCard({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final p = context.palette;
     final remaining = installment.remaining;
-    return InfoCard(
+    final late = installment.isOverdue && installment.isOpen;
+    return RegisterRow(
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      icon: Icons.calendar_month_outlined,
+      iconTone: installmentTone(installment),
+      title: installmentTitle(installment),
+      amount: installment.total.text,
+      subtitle:
+          'Échéance le ${Formatters.dateLong(installment.dueDate)} · ${installment.lease.name}',
+      status: Wrap(
+        spacing: AppSpacing.xs,
         children: [
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              StatusPill(
-                label: installment.status.label,
-                tone: installmentTone(installment),
-              ),
-              if (installment.isOverdue && installment.isOpen)
-                const StatusPill(label: 'En retard', tone: PillTone.danger),
-            ],
+          StatusPill(
+            label: installment.status.label,
+            tone: installmentTone(installment),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            installmentTitle(installment),
-            style: theme.textTheme.titleMedium,
-          ),
-          Text(
-            'Échéance le ${Formatters.dateLong(installment.dueDate)} · ${installment.lease.name}',
-            style: theme.textTheme.bodyMedium?.copyWith(color: p.textMuted),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(installment.total.text, style: theme.textTheme.titleMedium),
-          if (remaining != null && installment.isOpen)
-            Text(
-              'Reste dû : ${remaining.text}',
-              style: theme.textTheme.bodyMedium,
-            ),
+          if (late) ...[
+            const StatusPill(label: '·', tone: PillTone.danger),
+            const StatusPill(label: 'En retard', tone: PillTone.danger),
+          ],
         ],
       ),
+      note: remaining != null && installment.isOpen
+          ? 'Reste dû ${remaining.text}'
+          : null,
     );
   }
 }
@@ -70,30 +57,21 @@ class const PaymentCard({super.key, required final RentPayment payment})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final p = context.palette;
-    return InfoCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          StatusPill(
-            label: payment.cancelled ? 'Annulé' : 'Enregistré',
-            tone: payment.cancelled ? PillTone.neutral : PillTone.success,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(payment.amount.text, style: theme.textTheme.titleMedium),
-          Text(
-            '${payment.method.label} · reçu le ${Formatters.dateLong(payment.receivedOn)}',
-            style: theme.textTheme.bodyMedium?.copyWith(color: p.textMuted),
-          ),
-          Text(payment.lease.name, style: theme.textTheme.bodySmall),
-          if (payment.cancelledOn case final cancelledOn?)
-            Text(
-              'Annulé le ${Formatters.dateLong(cancelledOn)}',
-              style: theme.textTheme.bodySmall,
-            ),
-        ],
+    return RegisterRow(
+      icon: payment.cancelled ? Icons.undo_rounded : Icons.payments_outlined,
+      iconTone: payment.cancelled ? PillTone.neutral : PillTone.success,
+      title: payment.method.label,
+      amount: payment.amount.text,
+      subtitle:
+          'Reçu le ${Formatters.dateLong(payment.receivedOn)} · ${payment.lease.name}',
+      status: StatusPill(
+        label: payment.cancelled ? 'Annulé' : 'Enregistré',
+        tone: payment.cancelled ? PillTone.neutral : PillTone.success,
       ),
+      note: switch (payment.cancelledOn) {
+        final cancelledOn? => 'Annulé le ${Formatters.dateLong(cancelledOn)}',
+        null => null,
+      },
     );
   }
 }
@@ -102,32 +80,20 @@ class const ReceiptCard({super.key, required final RentReceipt receipt})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final p = context.palette;
     final start = receipt.periodStart;
-    return InfoCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (receipt.isVoid)
-            const StatusPill(label: 'Annulée', tone: PillTone.neutral),
-          if (receipt.isVoid) const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Quittance ${receipt.number}',
-            style: theme.textTheme.titleMedium,
-          ),
-          Text(
-            [
-              ?start == null ? null : Formatters.monthYear(start),
-              'émise le ${Formatters.dateLong(receipt.issuedOn)}',
-            ].join(' · '),
-            style: theme.textTheme.bodyMedium?.copyWith(color: p.textMuted),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(receipt.total.text, style: theme.textTheme.titleMedium),
-          Text(receipt.lease.name, style: theme.textTheme.bodySmall),
-        ],
-      ),
+    return RegisterRow(
+      icon: Icons.verified_outlined,
+      iconTone: receipt.isVoid ? PillTone.neutral : PillTone.success,
+      title: 'Quittance ${receipt.number}',
+      amount: receipt.total.text,
+      subtitle: [
+        ?start == null ? null : Formatters.monthYear(start),
+        'émise le ${Formatters.dateLong(receipt.issuedOn)}',
+        receipt.lease.name,
+      ].join(' · '),
+      status: receipt.isVoid
+          ? const StatusPill(label: 'Annulée', tone: PillTone.neutral)
+          : null,
     );
   }
 }

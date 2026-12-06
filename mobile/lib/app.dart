@@ -7,6 +7,7 @@ import 'core/config/provider_manager.dart';
 import 'core/routes/app_routes.dart';
 import 'core/routes/incoming_links.dart';
 import 'core/routes/router_manager.dart';
+import 'core/theme/app_palette.dart';
 import 'core/theme/app_theme.dart';
 
 class const App({super.key, final String initialLocation = RouteName.explore})
@@ -38,9 +39,15 @@ class _AppState() extends State<App> {
           onGenerateRoute: RouterManager.generateRoute,
           builder: (context, child) {
             final dark = Theme.of(context).brightness == Brightness.dark;
+            final chrome = context.palette.navBackground;
             return AnnotatedRegion<SystemUiOverlayStyle>(
               value: SystemUiOverlayStyle(
-                statusBarColor: Colors.transparent,
+                statusBarColor: chrome,
+                systemNavigationBarColor: chrome,
+                systemNavigationBarDividerColor: chrome,
+                systemNavigationBarIconBrightness: dark
+                    ? Brightness.light
+                    : Brightness.dark,
                 statusBarBrightness: dark ? Brightness.dark : Brightness.light,
                 statusBarIconBrightness: dark
                     ? Brightness.light

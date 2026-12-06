@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/async_body.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/sub_page_scaffold.dart';
 import '../models/owner_payout.dart';
 import '../viewmodels/owner_lists_viewmodels.dart';
@@ -21,6 +22,7 @@ class const OwnerPayoutsScreen({super.key}) extends StatelessWidget {
       body: RefreshIndicator(
         onRefresh: viewModel.load,
         child: AsyncBody<PayoutsPage>(
+          skeleton: SkeletonKind.list,
           state: viewModel.state,
           onRetry: viewModel.load,
           isEmpty: (page) => page.items.isEmpty && page.upcoming.isEmpty,

@@ -1,9 +1,13 @@
 import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:dio/dio.dart';
 import 'package:eguardimmo/core/services/api_client.dart';
 import 'package:eguardimmo/core/services/api_exception.dart';
+import 'package:eguardimmo/core/services/file_sharer.dart';
+import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/core/services/token_storage.dart';
+import 'package:eguardimmo/core/services/url_opener.dart';
 
 class MemoryTokenStorage([var String? token]) implements TokenStorage {
   @override
@@ -121,3 +125,60 @@ ApiException problem(
   code: code,
   fieldErrors: fieldErrors,
 );
+
+class const SharedFile(
+  final Uint8List bytes,
+  final String fileName,
+  final String mimeType,
+);
+
+/// Feuille de partage simulée : enregistre chaque fichier remis au système.
+class FakeFileSharer() extends FileSharer {
+  final List<SharedFile> shared = [];
+
+  @override
+  Future<void> share(
+    Uint8List bytes, {
+    required String fileName,
+    required String mimeType,
+    Rect? origin,
+  }) async => shared.add(SharedFile(bytes, fileName, mimeType));
+}
+
+/// Ouverture de liens simulée : enregistre chaque URL, répond [opens].
+class FakeUrlOpener({var bool opens = true}) extends UrlOpener {
+  final List<Uri> opened = [];
+
+  @override
+  Future<bool> open(Uri uri) async {
+    opened.add(uri);
+    return opens;
+  }
+}
+
+class FakePhotoPicker([var PickedPhoto? next]) implements PhotoPicker {
+  final List<PhotoSource> sources = [];
+
+  @override
+  Future<PickedPhoto?> pick(PhotoSource source) async {
+    sources.add(source);
+    return next;
+  }
+}
+
+/// En-tête PNG minimal (signature + IHDR) : assez pour être reconnu par
+/// ImageHeaders, sans être une image décodable.
+Uint8List pngHeader({int width = 640, int height = 480}) {
+  final bytes = ByteData(33);
+  const signature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+  for (var i = 0; i < signature.length; i++) {
+    bytes.setUint8(i, signature[i]);
+  }
+  bytes.setUint32(8, 13);
+  for (var i = 0; i < 4; i++) {
+    bytes.setUint8(12 + i, 'IHDR'.codeUnitAt(i));
+  }
+  bytes.setUint32(16, width);
+  bytes.setUint32(20, height);
+  return bytes.buffer.asUint8List();
+}

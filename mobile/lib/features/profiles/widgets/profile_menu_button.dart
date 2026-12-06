@@ -5,7 +5,6 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/router_manager.dart';
 import '../../../core/state/load_state.dart';
 import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_sheet.dart';
@@ -32,7 +31,20 @@ class const ProfileMenuButton({super.key}) extends StatelessWidget {
     return TextButton(
       onPressed: () => _openMenu(context),
       style: _style(p),
-      child: Text('Profil : ${active.label}', overflow: TextOverflow.ellipsis),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              active.label,
+              overflow: TextOverflow.ellipsis,
+              semanticsLabel: 'Profil : ${active.label}',
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xxs),
+          const Icon(Icons.expand_more_rounded, size: AppSpacing.icon),
+        ],
+      ),
     );
   }
 
@@ -44,13 +56,8 @@ class const ProfileMenuButton({super.key}) extends StatelessWidget {
   };
 
   ButtonStyle _style(AppPalette p) => TextButton.styleFrom(
-    foregroundColor: p.navText,
-    backgroundColor: p.navText.withValues(alpha: .14),
-    minimumSize: const Size(0, AppSpacing.minTapTarget),
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-    ),
+    foregroundColor: p.link,
+    padding: const EdgeInsets.only(left: AppSpacing.sm),
   );
 
   Future<void> _openMenu(BuildContext context) {

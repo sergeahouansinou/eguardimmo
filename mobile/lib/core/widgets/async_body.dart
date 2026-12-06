@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../state/load_state.dart';
 import 'refresh_failure_banner.dart';
+import 'skeleton.dart';
 import 'state_message.dart';
 
 /// Rend les quatre états d'un chargement. Il n'existe pas de chemin silencieux :
@@ -14,6 +15,7 @@ class const AsyncBody<T>({
   final bool Function(T data)? isEmpty,
   final String emptyMessage = 'Rien à afficher pour le moment.',
   final String? emptyTitle,
+  final SkeletonKind skeleton = SkeletonKind.detail,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -33,12 +35,7 @@ class const AsyncBody<T>({
       };
     }
     return switch (state) {
-      Idle<T>() || Loading<T>() => Center(
-        child: Semantics(
-          label: 'Chargement en cours',
-          child: CircularProgressIndicator(),
-        ),
-      ),
+      Idle<T>() || Loading<T>() => Skeleton(kind: skeleton),
       Failed<T>(:final message) => StateMessage(
         message: message,
         actionLabel: 'Réessayer',

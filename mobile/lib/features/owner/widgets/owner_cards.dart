@@ -111,7 +111,7 @@ class const UnitCard({super.key, required final OwnerUnit unit})
       unit.typeLabel,
       if (unit.floor case final floor?) 'étage $floor',
       if (unit.surfaceHundredths case final surface?)
-        '${(surface / 100).toStringAsFixed(surface % 100 == 0 ? 0 : 2).replaceFirst('.', ',')} m²',
+        Formatters.surface(surface),
     ];
     return InfoCard(
       child: Column(

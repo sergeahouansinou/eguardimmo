@@ -18,7 +18,10 @@ class const ImageHeader({
 /// octets d'en-tête, sans la décoder : le type annoncé par le serveur ne
 /// suffit pas à lui faire confiance.
 abstract final class ImageHeaders() {
-  static const maxPixels = 40 * 1000 * 1000;
+  static const maxPixels = 25 * 1000 * 1000;
+
+  static bool displayable(Uint8List bytes) =>
+      (parse(bytes)?.pixels ?? maxPixels + 1) <= maxPixels;
 
   static ImageHeader? parse(Uint8List bytes) {
     if (_startsWith(bytes, const [0xFF, 0xD8, 0xFF])) return _jpeg(bytes);

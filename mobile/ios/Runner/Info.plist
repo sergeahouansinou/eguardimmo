@@ -29,6 +29,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<false/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>L’appareil photo sert à photographier le problème que vous signalez à votre agence.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Vos photos servent à illustrer le problème que vous signalez à votre agence.</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>

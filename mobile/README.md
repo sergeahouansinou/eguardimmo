@@ -13,7 +13,7 @@ cp env/example.json env/dev.json
 flutter run --dart-define-from-file=env/dev.json
 ```
 
-Clés : `ENV`, `API_BASE_URL`, `TERMS_URL`, `PRIVACY_URL`, `SUPPORT_EMAIL`, `APP_VERSION`, `API_PINS`. Les fichiers réels (`dev.json`, `staging.json`, `prod.json`) sont ignorés par git ; seul `example.json` est versionné.
+Clés : `ENV`, `API_BASE_URL`, `TERMS_URL`, `PRIVACY_URL`, `SUPPORT_EMAIL`, `APP_VERSION`, `API_PINS`, `PAYMENT_HOSTS`. Les fichiers réels (`dev.json`, `staging.json`, `prod.json`) sont ignorés par git ; seul `example.json` est versionné.
 
 ### Mode durci
 
@@ -109,6 +109,7 @@ Une réservation `pending_payment` s'affiche « Paiement à finaliser », jamais
 - Android : créer le keystore de signature et `android/key.properties` (modèle : `android/key.properties.example`).
 - iOS : signature (équipe, profils de provisioning, certificat de distribution) à configurer dans Xcode.
 - `API_PINS` : calculer les empreintes courante et de secours (voir plus haut) et les renseigner dans `env/staging.json` et `env/prod.json`.
+- `PAYMENT_HOSTS` : hôtes des pages de paiement du prestataire, séparés par des virgules (nom d'hôte seul). Une page de paiement renvoyée par l'API sur un autre hôte n'est jamais ouverte ; vide, le paiement en ligne ne peut pas aboutir.
 - Police Inter : non embarquée (aucun fichier téléchargé) ; ajouter l'asset puis renseigner la famille dans `app_typography.dart`.
 - Firebase (notifications push) : non configuré dans cette tranche.
 - Liens universels / App Links : déclarer le domaine réel côté Android et iOS.

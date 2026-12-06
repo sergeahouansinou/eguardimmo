@@ -1,4 +1,5 @@
 import '../../../core/models/address.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/utils/json_reader.dart';
 
 enum LeasePhase(final String label) {
@@ -49,6 +50,13 @@ class const LeaseUnit({
   }
 
   String get typeLabel => _types[type] ?? type;
+
+  String get details => [
+    typeLabel,
+    if (surfaceHundredths case final surface?) Formatters.surface(surface),
+    if (floor case final floor?)
+      floor == 0 ? 'rez-de-chaussée' : 'étage $floor',
+  ].join(' · ');
 }
 
 class const TenantLease({

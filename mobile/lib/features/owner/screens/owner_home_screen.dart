@@ -10,6 +10,7 @@ import '../../../core/widgets/coming_soon_card.dart';
 import '../../../core/widgets/inline_message.dart';
 import '../../../core/widgets/key_value_row.dart';
 import '../../../core/widgets/nav_tile.dart';
+import '../../../core/widgets/ruled.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../profiles/widgets/profile_home_scaffold.dart';
 import '../models/owner_home.dart';
@@ -21,7 +22,7 @@ import '../widgets/owner_cards.dart';
 class const OwnerHomeScreen({super.key}) extends StatelessWidget {
   static const comingSoon = [
     'Téléchargement des comptes rendus de gestion (PDF)',
-    'Décision sur les devis d’intervention et fin de mandat (réservées à l’espace web : l’API refuse le jeton mobile et exige une double authentification)',
+    'Décision sur les devis d’intervention et fin de mandat : depuis votre espace web pour le moment',
     'Compte de versement',
   ];
 
@@ -68,33 +69,51 @@ class const OwnerHomeScreen({super.key}) extends StatelessWidget {
             children: [for (final unit in data.units) HomeUnitTile(unit: unit)],
           ),
         ),
-        NavTile(
-          icon: Icons.account_balance_wallet_outlined,
-          title: 'Reversements',
-          subtitle: 'Virements reçus et prochain reversement',
-          onTap: () =>
-              Navigator.pushNamed<Object?>(context, RouteName.ownerPayouts),
-        ),
-        NavTile(
-          icon: Icons.receipt_long_rounded,
-          title: 'Relevé de compte',
-          subtitle: 'Opérations mois par mois',
-          onTap: () =>
-              Navigator.pushNamed<Object?>(context, RouteName.ownerStatement),
-        ),
-        NavTile(
-          icon: Icons.apartment_rounded,
-          title: 'Biens',
-          subtitle: 'Lots sous mandat',
-          onTap: () =>
-              Navigator.pushNamed<Object?>(context, RouteName.ownerProperties),
-        ),
-        NavTile(
-          icon: Icons.folder_open_rounded,
-          title: 'Documents',
-          subtitle: 'Mandat, avenants et pièces partagées',
-          onTap: () =>
-              Navigator.pushNamed<Object?>(context, RouteName.ownerDocuments),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SectionLabel(title: 'Accès rapides'),
+            RuledGroup(
+              children: [
+                NavTile(
+                  icon: Icons.account_balance_wallet_outlined,
+                  title: 'Reversements',
+                  subtitle: 'Virements reçus et prochain reversement',
+                  onTap: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.ownerPayouts,
+                  ),
+                ),
+                NavTile(
+                  icon: Icons.receipt_long_rounded,
+                  title: 'Relevé de compte',
+                  subtitle: 'Opérations mois par mois',
+                  onTap: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.ownerStatement,
+                  ),
+                ),
+                NavTile(
+                  icon: Icons.apartment_rounded,
+                  title: 'Biens',
+                  subtitle: 'Lots sous mandat',
+                  onTap: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.ownerProperties,
+                  ),
+                ),
+                NavTile(
+                  icon: Icons.folder_open_rounded,
+                  title: 'Documents',
+                  subtitle: 'Mandat, avenants et pièces partagées',
+                  onTap: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.ownerDocuments,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
         const ComingSoonCard(items: comingSoon),
       ],

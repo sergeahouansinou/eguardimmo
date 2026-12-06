@@ -55,7 +55,7 @@ void main() {
       expect(login.authenticated, isFalse);
       expect(app.tokens.token, Fixtures.token);
       expect(app.router.current, const AppLocation(RouteName.explore));
-      expect(find.textContaining('Profil :'), findsOneWidget);
+      expect(profileButton('Voyageur'), findsOneWidget);
     });
 
     testWidgets('champs vides : validation, aucun appel', (tester) async {

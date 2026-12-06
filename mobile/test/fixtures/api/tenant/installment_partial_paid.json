@@ -1,0 +1,62 @@
+{
+  "data": {
+    "id": "01a24d18-ded6-715b-955f-c2066e226b42",
+    "lease": {
+      "id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+      "reference": "BL-2026-71891"
+    },
+    "period": {
+      "start": "2026-12-01",
+      "end": "2026-12-31"
+    },
+    "due_date": "2026-12-05",
+    "status": "partially_paid",
+    "is_overdue": true,
+    "amounts": {
+      "rent": {
+        "amount": 65000,
+        "currency": "EUR"
+      },
+      "charges": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "vat": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "total": {
+        "amount": 65000,
+        "currency": "EUR"
+      }
+    },
+    "outstanding": {
+      "amount": 35000,
+      "currency": "EUR"
+    },
+    "issued_on": "2026-12-06",
+    "notice": {
+      "number": "AV-2026-0001",
+      "issued_on": "2026-12-06"
+    },
+    "receipt": null,
+    "lines": [
+      {
+        "label": "Loyer de décembre 2026",
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "days": 31,
+        "month_days": 31,
+        "amount": {
+          "amount": 65000,
+          "currency": "EUR"
+        },
+        "vat_bp": 0,
+        "vat_amount": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      }
+    ]
+  }
+}

@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/async_body.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../auth/widgets/session_gate.dart';
 import '../models/booking.dart';
 import '../viewmodels/bookings_viewmodel.dart';
@@ -113,6 +114,7 @@ class const _Bookings({
     return RefreshIndicator(
       onRefresh: viewModel.load,
       child: AsyncBody<List<Booking>>(
+        skeleton: SkeletonKind.list,
         state: viewModel.state,
         onRetry: viewModel.load,
         isEmpty: (_) =>

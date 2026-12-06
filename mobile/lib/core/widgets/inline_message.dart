@@ -27,13 +27,15 @@ class const InlineMessage({
         decoration: BoxDecoration(
           color: background,
           borderRadius: AppRadius.field,
-          border: Border.all(color: foreground.withValues(alpha: .4)),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm + AppSpacing.xxs,
+          ),
           child: Text(
             message,
-            style: Theme.of(context).textTheme.bodyMedium
+            style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: foreground),
           ),
         ),

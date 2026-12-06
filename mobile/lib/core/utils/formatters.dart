@@ -14,6 +14,7 @@ abstract final class Formatters() {
     return NumberFormat.currency(
       locale: locale,
       name: currency,
+      symbol: _symbol(currency),
       decimalDigits: decimals,
     ).format(minorUnits / _pow10(decimals));
   }
@@ -26,9 +27,15 @@ abstract final class Formatters() {
     return NumberFormat.currency(
       locale: locale,
       name: currency,
+      symbol: _symbol(currency),
       decimalDigits: rounded ? 0 : decimals,
     ).format(minorUnits / factor);
   }
+
+  static String _symbol(String currency) => NumberFormat.simpleCurrency(
+    locale: locale,
+    name: currency,
+  ).currencySymbol;
 
   static String dateLong(DateTime date) =>
       DateFormat.yMMMd(locale).format(date);
@@ -60,6 +67,9 @@ abstract final class Formatters() {
     if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} Ko';
     return '${NumberFormat('0.#', locale).format(bytes / (1024 * 1024))} Mo';
   }
+
+  static String surface(int hundredths) =>
+      '${NumberFormat('0.##', locale).format(hundredths / 100)} m²';
 
   static String dateRange(DateTime start, DateTime end) {
     if (start.year == end.year && start.month == end.month) {

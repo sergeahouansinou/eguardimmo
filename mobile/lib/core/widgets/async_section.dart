@@ -4,8 +4,9 @@ import '../state/load_state.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import 'app_button.dart';
-import 'info_card.dart';
 import 'refresh_failure_banner.dart';
+import 'ruled.dart';
+import 'skeleton.dart';
 
 /// Section compacte d'un écran d'accueil : chargement, échec avec reprise et
 /// données, sans jamais masquer une panne derrière une valeur par défaut.
@@ -59,29 +60,30 @@ class const AsyncSection<T>({
             ),
           ],
         ),
-        _ => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Semantics(
-              label: 'Chargement de la section $title',
-              child: const CircularProgressIndicator(),
-            ),
-          ),
+        _ => Skeleton(
+          kind: SkeletonKind.compact,
+          label: 'Chargement de la section $title',
         ),
       };
     }
-    return InfoCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: theme.textTheme.titleMedium),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionLabel(title: title),
+        RuledItem(
+          position: RuledPosition.only,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSpacing.control),
+              child: Align(alignment: Alignment.centerLeft, child: body),
+            ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          body,
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

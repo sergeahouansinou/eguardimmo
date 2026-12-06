@@ -36,6 +36,8 @@ class const AppButton({
         p.onDangerSoft,
       ),
     };
+    final ghost = style == AppButtonStyle.ghost;
+    final height = ghost ? AppSpacing.controlSm : AppSpacing.control;
     final button = FilledButton(
       onPressed: loading ? null : onPressed,
       style: FilledButton.styleFrom(
@@ -43,11 +45,13 @@ class const AppButton({
         foregroundColor: foreground,
         disabledBackgroundColor: background.withValues(alpha: .5),
         disabledForegroundColor: foreground.withValues(alpha: .6),
-        minimumSize: const Size(
-          AppSpacing.minTapTarget,
-          AppSpacing.minTapTarget,
+        minimumSize: Size(height, height),
+        maximumSize: Size(double.infinity, height),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.compact,
+        padding: EdgeInsets.symmetric(
+          horizontal: ghost ? AppSpacing.sm : AppSpacing.lg,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.pill),
           side: BorderSide(color: border),
@@ -56,7 +60,7 @@ class const AppButton({
       ),
       child: loading
           ? SizedBox.square(
-              dimension: AppSpacing.lg,
+              dimension: AppSpacing.md + AppSpacing.xs,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 color: foreground,

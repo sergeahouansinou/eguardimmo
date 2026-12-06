@@ -25,6 +25,7 @@ class const AppConfig({
   required final String supportEmail,
   required final String appVersion,
   final String apiPinsRaw = '',
+  final String paymentHostsRaw = '',
 }) {
   static const AppConfig current = AppConfig(
     environmentName: String.fromEnvironment('ENV', defaultValue: 'dev'),
@@ -47,6 +48,7 @@ class const AppConfig({
     ),
     appVersion: String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0'),
     apiPinsRaw: String.fromEnvironment('API_PINS'),
+    paymentHostsRaw: String.fromEnvironment('PAYMENT_HOSTS'),
   );
 
   /// Empreintes SPKI SHA-256 (base64) acceptées pour l'API : courante puis
@@ -62,6 +64,17 @@ class const AppConfig({
     for (final pin in apiPinsRaw.split(','))
       if (pin.trim().isNotEmpty) pin.trim(),
   ];
+
+  /// Hôtes des pages de paiement des prestataires, séparés par des virgules.
+  /// Vide : aucune page de paiement ne s'ouvre.
+  Set<String> get paymentHosts => {
+    for (final host in paymentHostsRaw.split(','))
+      if (host.trim().isNotEmpty) host.trim().toLowerCase(),
+  };
+
+  static final RegExp hostPattern = RegExp(
+    r'^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$',
+  );
 
   /// Durci dès qu'on n'est pas en debug OU que `ENV` n'est pas `dev` : un
   /// build profile ou release ne se comporte jamais comme un poste de dev.
@@ -100,6 +113,13 @@ class const AppConfig({
         problems.add('$key n’est pas une URL absolue valide.');
       } else if (strict && uri.scheme != 'https') {
         problems.add('$key doit être en HTTPS (hors debug).');
+      }
+    }
+    for (final host in paymentHosts) {
+      if (!hostPattern.hasMatch(host)) {
+        problems.add(
+          'PAYMENT_HOSTS contient un hôte invalide : « $host » (nom d’hôte seul, sans schéma ni chemin).',
+        );
       }
     }
     if (!_emailPattern.hasMatch(supportEmail)) {

@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import 'ruled.dart';
 
-/// Carte de contenu. Avec [onTap], toute la carte est une cible ≥ 48 pt
-/// annoncée comme un bouton.
+/// Carte de contenu. Dans un registre ([RuledItem]), elle devient une ligne
+/// sans cadre. Avec [onTap], toute la carte est annoncée comme un bouton.
 class const InfoCard({
   super.key,
   required final Widget child,
@@ -15,20 +16,25 @@ class const InfoCard({
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final inRegister = RuledItem.isInside(context);
     final content = Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md + AppSpacing.xxs,
+      ),
       child: child,
     );
+    final radius = inRegister ? BorderRadius.zero : AppRadius.card;
     final card = Material(
-      color: p.surface,
+      color: inRegister ? Colors.transparent : p.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.card,
-        side: BorderSide(color: p.border),
+        borderRadius: radius,
+        side: inRegister ? BorderSide.none : BorderSide(color: p.border),
       ),
       child: onTap == null
           ? content
           : InkWell(
-              borderRadius: AppRadius.card,
+              borderRadius: radius,
               onTap: onTap,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(

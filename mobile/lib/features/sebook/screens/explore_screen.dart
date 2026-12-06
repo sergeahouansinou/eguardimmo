@@ -11,6 +11,7 @@ import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/async_sliver_body.dart';
 import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/inline_message.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../profiles/widgets/profile_menu_button.dart';
 import '../models/listing.dart';
 import '../models/listing_enums.dart';
@@ -146,6 +147,7 @@ class _ExploreScreenState() extends State<ExploreScreen> {
                   ),
                 ),
                 AsyncSliverBody<ListingPage>(
+                  skeleton: SkeletonKind.list,
                   state: explore.state,
                   onRetry: explore.load,
                   emptyTitle: 'Aucune annonce',

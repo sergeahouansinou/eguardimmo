@@ -26,7 +26,7 @@ class const ProfileHomeScaffold({
                   padding: const EdgeInsets.all(AppSpacing.screenGutter),
                   itemCount: children.length,
                   separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.section),
                   itemBuilder: (_, index) => children[index],
                 ),
               ),

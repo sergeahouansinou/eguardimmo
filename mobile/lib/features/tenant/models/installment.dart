@@ -105,4 +105,9 @@ class const Installment({
   /// Reste dû : le serveur l'omet (null) quand le grand livre ne le connaît
   /// pas ; le total n'est alors jamais présenté comme un reste.
   Money? get remaining => isOpen ? outstanding : null;
+
+  Money? get paid => switch (outstanding) {
+    final rest? => Money(total.minor - rest.minor, rest.currency),
+    null => null,
+  };
 }

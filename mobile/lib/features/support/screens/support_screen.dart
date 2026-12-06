@@ -10,6 +10,7 @@ import '../../../core/widgets/active_polling.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/async_body.dart';
 import '../../../core/widgets/inline_message.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../auth/widgets/session_gate.dart';
 import '../models/ticket.dart';
@@ -46,6 +47,7 @@ class const _Board() extends StatelessWidget {
           await tickets.load();
         },
         child: AsyncBody<ListPage<TicketSummary>>(
+          skeleton: SkeletonKind.list,
           state: tickets.state,
           onRetry: tickets.load,
           builder: (context, page) => _Tickets(viewModel: tickets, page: page),

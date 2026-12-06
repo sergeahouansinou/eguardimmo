@@ -25,7 +25,7 @@ Future<(Harness, ActionsApi)> openIntervention(
     textScale: textScale,
     profiles: [Fixtures.organizationProfile(kind: 'agency')],
   );
-  await tester.tap(find.text('Profil : Voyageur'));
+  await tester.tap(profileButton('Voyageur'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Agence Rhône Immo'));
   await tester.pumpAndSettle();

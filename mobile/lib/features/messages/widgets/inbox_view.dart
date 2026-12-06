@@ -10,6 +10,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/async_body.dart';
 import '../../../core/widgets/inline_message.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/state_message.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../models/messaging_scope.dart';
@@ -174,6 +175,7 @@ class const _Threads({
     return RefreshIndicator(
       onRefresh: viewModel.load,
       child: AsyncBody<ListPage<ThreadSummary>>(
+        skeleton: SkeletonKind.list,
         state: viewModel.state,
         onRetry: viewModel.load,
         isEmpty: (page) => page.items.isEmpty,

@@ -5,6 +5,7 @@ import 'package:eguardimmo/core/theme/app_theme.dart';
 import 'package:eguardimmo/core/widgets/async_body.dart';
 import 'package:eguardimmo/core/widgets/async_section.dart';
 import 'package:eguardimmo/core/widgets/async_sliver_body.dart';
+import 'package:eguardimmo/core/widgets/dashed_frame.dart';
 import 'package:eguardimmo/core/widgets/inline_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,28 @@ class _ViewModel(var Future<String> Function() action)
 
 void main() {
   group('AsyncBody', () {
+    testWidgets('liste vide : message simple, ni cadre pointillé ni icône', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          AsyncBody<String>(
+            state: const Loaded('A'),
+            onRetry: () {},
+            isEmpty: (_) => true,
+            emptyMessage: 'Aucune quittance émise pour le moment.',
+            builder: _data,
+          ),
+        ),
+      );
+      expect(
+        find.text('Aucune quittance émise pour le moment.'),
+        findsOneWidget,
+      );
+      expect(find.byType(DashedFrame), findsNothing);
+      expect(find.byType(Icon), findsNothing);
+    });
+
     testWidgets(
       'échec avec données conservées : bandeau au-dessus des données',
       (tester) async {

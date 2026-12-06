@@ -1,0 +1,11 @@
+{
+  "data": {
+    "available": false,
+    "unavailable_reason": "payment_in_progress",
+    "methods": [
+      "card"
+    ],
+    "installments": [],
+    "total": null
+  }
+}

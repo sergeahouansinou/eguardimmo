@@ -74,15 +74,50 @@ class const RequestVisit({
 
 class const RequestEvent({
   required final String id,
+  required final String kind,
   required final bool byTenant,
   required final String text,
   required final DateTime createdAt,
 }) {
   factory RequestEvent.fromJson(Map<String, Object?> json) => RequestEvent(
     id: Json.string(json, 'id'),
+    kind: Json.string(json, 'kind'),
     byTenant: Json.string(json, 'author') == 'tenant',
     text: Json.string(json, 'text'),
     createdAt: Json.date(json, 'created_at'),
+  );
+}
+
+enum RequestFileKind(
+  final String value,
+  final String label,
+  final bool isPhoto,
+) {
+  photoBefore('photo_before', 'Photo du signalement', true),
+  photoAfter('photo_after', 'Photo après intervention', true),
+  quote('quote', 'Devis', false),
+  invoice('invoice', 'Facture', false),
+  report('report', 'Rapport d’intervention', false),
+  proof('proof', 'Justificatif', false),
+  other('other', 'Document', false);
+
+  static RequestFileKind parse(String value) => values.firstWhere(
+    (kind) => kind.value == value,
+    orElse: () => throw FormatException('Type de fichier inconnu : $value'),
+  );
+}
+
+class const RequestFile({
+  required final String id,
+  required final RequestFileKind kind,
+  required final bool byTenant,
+  final DateTime? createdAt,
+}) {
+  factory RequestFile.fromJson(Map<String, Object?> json) => RequestFile(
+    id: Json.string(json, 'id'),
+    kind: RequestFileKind.parse(Json.string(json, 'kind')),
+    byTenant: Json.string(json, 'uploaded_by') == 'tenant',
+    createdAt: Json.dateOrNull(json, 'created_at'),
   );
 }
 
@@ -101,8 +136,17 @@ class const TenantIntervention({
   final String? declineReason,
   final DateTime? completedOn,
   final List<RequestEvent>? events,
-  final int? fileCount,
+  final List<RequestFile>? files,
 }) {
+  int? get fileCount => files?.length;
+
+  List<RequestFile> get photos => [
+    for (final file in files ?? const <RequestFile>[])
+      if (file.kind.isPhoto) file,
+  ];
+
+  int get tenantPhotoCount => photos.where((photo) => photo.byTenant).length;
+
   factory TenantIntervention.fromJson(Map<String, Object?> json) {
     final decline = Json.childOrNull(json, 'decline');
     final events = json['events'];
@@ -132,7 +176,12 @@ class const TenantIntervention({
               for (final event in Json.list(events, 'events'))
                 RequestEvent.fromJson(Json.object(event, 'événement')),
             ],
-      fileCount: files == null ? null : Json.list(files, 'files').length,
+      files: files == null
+          ? null
+          : [
+              for (final file in Json.list(files, 'files'))
+                RequestFile.fromJson(Json.object(file, 'fichier')),
+            ],
     );
   }
 

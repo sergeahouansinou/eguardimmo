@@ -29,9 +29,9 @@ void main() {
         Fixtures.operatorProfile(),
       ],
     );
-    expect(find.text('Profil : Voyageur'), findsOneWidget);
+    expect(profileButton('Voyageur'), findsOneWidget);
 
-    await tester.tap(find.text('Profil : Voyageur'));
+    await tester.tap(profileButton('Voyageur'));
     await tester.pumpAndSettle();
 
     expect(find.text('Changer de profil'), findsOneWidget);
@@ -47,7 +47,7 @@ void main() {
         tester,
         handler: (call) => tenantApi(call) ?? _market(call),
       );
-      await tester.tap(find.text('Profil : Voyageur'));
+      await tester.tap(profileButton('Voyageur'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Locataire'));
       await tester.pumpAndSettle();
@@ -55,9 +55,9 @@ void main() {
       expect(app.router.current, const AppLocation(RouteName.tenantHome));
       expect(find.text('Mon loyer'), findsOneWidget);
       expect(find.text('Loyer de novembre 2026'), findsOneWidget);
-      expect(find.textContaining('Profil : Locataire'), findsOneWidget);
+      expect(profileButton('Locataire'), findsOneWidget);
 
-      await tester.tap(find.text('Profil : Locataire'));
+      await tester.tap(profileButton('Locataire'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Voyageur'));
       await tester.pumpAndSettle();
@@ -76,7 +76,7 @@ void main() {
         return _market(call);
       },
     );
-    await tester.tap(find.text('Profil : Voyageur'));
+    await tester.tap(profileButton('Voyageur'));
     await tester.pumpAndSettle();
     expect(
       find.textContaining('Vos autres profils n’ont pas pu être chargés'),

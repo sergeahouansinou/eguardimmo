@@ -1,5 +1,6 @@
 import 'package:eguardimmo/core/models/money.dart';
 import 'package:eguardimmo/core/utils/cursor_pages.dart';
+import 'package:eguardimmo/core/utils/json_reader.dart';
 import 'package:eguardimmo/features/tenant/models/installment.dart';
 import 'package:eguardimmo/features/tenant/models/lease_document.dart';
 import 'package:eguardimmo/features/tenant/models/rent_payment.dart';
@@ -7,6 +8,7 @@ import 'package:eguardimmo/features/tenant/models/rent_receipt.dart';
 import 'package:eguardimmo/features/tenant/models/report_option.dart';
 import 'package:eguardimmo/features/tenant/models/tenant_intervention.dart';
 import 'package:eguardimmo/features/tenant/models/tenant_lease.dart';
+import 'package:eguardimmo/features/tenant/models/tenant_lease_detail.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/api_fixtures.dart';
@@ -14,7 +16,83 @@ import '../../helpers/api_fixtures.dart';
 List<T> page<T>(String name, T Function(Map<String, Object?>) read) =>
     CursorPages.parse(apiFixture(name), name, read).items;
 
+TenantLeaseDetail leaseDetail([void Function(Map<String, Object?>)? edit]) {
+  final json = Json.data(apiFixture('tenant/lease_detail'), 'bail');
+  edit?.call(json);
+  return TenantLeaseDetail.fromJson(json);
+}
+
 void main() {
+  group('Paiements (réponse réelle)', () {
+    test('imputation par échéance ; carte bancaire reconnue', () {
+      final payment = page(
+        'tenant/payments_partial',
+        RentPayment.fromJson,
+      ).single;
+      expect(
+        payment.allocations?['01a24d18-ded6-715b-955f-c2066e226b42'],
+        const Money(30000, 'EUR'),
+      );
+      expect(PaymentMethod.parse('card'), PaymentMethod.card);
+      expect(PaymentMethod.parse('charge_credit'), PaymentMethod.chargeCredit);
+    });
+
+    test('imputations absentes : inconnues, jamais « aucune »', () {
+      final json = Map<String, Object?>.of(
+        Json.object(
+          Json.dataList(
+            apiFixture('tenant/payments_partial'),
+            'paiements',
+          ).single,
+          'paiement',
+        ),
+      )..['allocations'] = null;
+      expect(RentPayment.fromJson(json).allocations, isNull);
+    });
+  });
+
+  group('Détail du bail (réponse réelle)', () {
+    test('conditions, total par période, occupants et lots', () {
+      final detail = leaseDetail();
+      expect(detail.lease.reference, 'BL-2026-76772');
+      expect(detail.durationMonths, 36);
+      expect(detail.periodicityLabel, 'Mensuelle');
+      expect(detail.paymentMethodLabel, isNull);
+      expect(detail.signedOn, DateTime(2025, 12, 15));
+      expect(detail.periodTotal, const Money(65000, 'EUR'));
+      expect(detail.parties.single.isMe, isTrue);
+      expect(detail.parties.single.roleLabel, 'Locataire');
+      expect(detail.units.single.details, 'Appartement · 42,5 m² · étage 2');
+    });
+
+    test('valeur inconnue refusée, jamais traduite au hasard', () {
+      expect(
+        () => leaseDetail((json) => json['periodicity'] = 'weekly'),
+        throwsFormatException,
+      );
+      expect(
+        () => leaseDetail((json) => json['payment_method'] = 'crypto'),
+        throwsFormatException,
+      );
+    });
+
+    test('devises mêlées : aucun total inventé', () {
+      final detail = leaseDetail((json) {
+        final terms = json['terms']! as List<Object?>;
+        terms.add({
+          'component': null,
+          'amount': {'amount': 1000, 'currency': 'XOF'},
+          'vat_bp': 0,
+          'indexed': false,
+          'valid_from': '2026-01-01',
+          'end_date': null,
+        });
+      });
+      expect(detail.terms, hasLength(2));
+      expect(detail.periodTotal, isNull);
+    });
+  });
+
   group('Échéances (réponses réelles)', () {
     test('liste : montants en unités mineures, reste dû, avis', () {
       final items = page('tenant/installments', Installment.fromJson);

@@ -1,81 +1,35 @@
 import 'package:flutter/material.dart';
 
-import 'tokens.dart';
-
-/// Échelle typographique issue des jetons : les écrans lisent
+/// Échelle typographique compacte (Inter) : les écrans lisent
 /// `Theme.of(context).textTheme` et ne déclarent jamais de `fontSize`.
-/// La famille « Inter » n'est utilisée qu'une fois la police embarquée
-/// dans pubspec.yaml ; sans fichier, le texte retombe sur la police système.
 abstract final class AppTypography() {
-  static const String? family = null;
+  static const String family = 'Inter';
 
   static TextStyle _style(
     double size,
     double lineHeight,
     FontWeight weight,
-    Color color,
-  ) => TextStyle(
+    Color color, {
+    double letterSpacing = 0,
+  }) => TextStyle(
     fontFamily: family,
     fontSize: size,
     height: lineHeight / size,
     fontWeight: weight,
+    letterSpacing: letterSpacing,
     color: color,
   );
 
   static TextTheme textTheme(Color text, Color muted) => TextTheme(
-    headlineSmall: _style(
-      EgTokens.textEmptyTitleFontSize,
-      EgTokens.textEmptyTitleLineHeight,
-      EgTokens.textEmptyTitleFontWeight,
-      text,
-    ),
-    titleLarge: _style(
-      EgTokens.textPageTitleFontSize,
-      EgTokens.textPageTitleLineHeight,
-      EgTokens.textPageTitleFontWeight,
-      text,
-    ),
-    titleMedium: _style(
-      EgTokens.textValueFontSize,
-      EgTokens.textValueLineHeight,
-      EgTokens.textValueFontWeight,
-      text,
-    ),
-    titleSmall: _style(
-      EgTokens.textBlockTitleFontSize,
-      EgTokens.textBlockTitleLineHeight,
-      EgTokens.textBlockTitleFontWeight,
-      text,
-    ),
-    bodyLarge: _style(
-      EgTokens.textBodyFontSize,
-      EgTokens.textBodyLineHeight,
-      EgTokens.textBodyFontWeight,
-      text,
-    ),
-    bodyMedium: _style(
-      EgTokens.textBodyFontSize,
-      EgTokens.textBodyLineHeight,
-      EgTokens.textBodyFontWeight,
-      text,
-    ),
-    bodySmall: _style(
-      EgTokens.textCaptionFontSize,
-      EgTokens.textCaptionLineHeight,
-      EgTokens.textCaptionFontWeight,
-      muted,
-    ),
-    labelLarge: _style(
-      EgTokens.textBodyStrongFontSize,
-      EgTokens.textBodyStrongLineHeight,
-      EgTokens.textBodyStrongFontWeight,
-      text,
-    ),
-    labelSmall: _style(
-      EgTokens.textCaptionFontSize,
-      EgTokens.textCaptionLineHeight,
-      EgTokens.textCaptionFontWeight,
-      muted,
-    ),
+    headlineSmall: _style(20, 26, FontWeight.w700, text, letterSpacing: -.3),
+    titleLarge: _style(17, 22, FontWeight.w600, text, letterSpacing: -.2),
+    titleMedium: _style(15, 20, FontWeight.w600, text, letterSpacing: -.1),
+    titleSmall: _style(13, 18, FontWeight.w600, text),
+    bodyLarge: _style(15, 21, FontWeight.w400, text),
+    bodyMedium: _style(14, 20, FontWeight.w400, text),
+    bodySmall: _style(12, 16, FontWeight.w400, muted),
+    labelLarge: _style(14, 18, FontWeight.w600, text),
+    labelMedium: _style(13, 16, FontWeight.w500, text),
+    labelSmall: _style(11, 14, FontWeight.w500, muted),
   );
 }

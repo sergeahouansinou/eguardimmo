@@ -38,22 +38,26 @@ class _AppShellState() extends State<AppShell> {
                 ),
             ],
           ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: selected.index,
-            backgroundColor: p.surface,
-            indicatorColor: p.primarySoft,
-            surfaceTintColor: Colors.transparent,
-            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            onDestinationSelected: (index) =>
-                widget.tab.value = AppTab.values[index],
-            destinations: [
-              for (final tab in AppTab.values)
-                NavigationDestination(
-                  icon: Icon(tab.icon),
-                  selectedIcon: Icon(tab.selectedIcon, color: p.link),
-                  label: tab.label,
-                ),
-            ],
+          bottomNavigationBar: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: p.border)),
+            ),
+            child: NavigationBar(
+              selectedIndex: selected.index,
+              backgroundColor: p.navBackground,
+              surfaceTintColor: Colors.transparent,
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+              onDestinationSelected: (index) =>
+                  widget.tab.value = AppTab.values[index],
+              destinations: [
+                for (final tab in AppTab.values)
+                  NavigationDestination(
+                    icon: Icon(tab.icon),
+                    selectedIcon: Icon(tab.selectedIcon, color: p.link),
+                    label: tab.label,
+                  ),
+              ],
+            ),
           ),
         );
       },

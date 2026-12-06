@@ -6,13 +6,17 @@ enum PaymentMethod(final String label) {
   transfer('Virement'),
   cheque('Chèque'),
   cash('Espèces'),
-  directDebit('Prélèvement');
+  directDebit('Prélèvement'),
+  card('Carte bancaire'),
+  chargeCredit('Crédit de régularisation des charges');
 
   static PaymentMethod parse(String value) => switch (value) {
     'transfer' => transfer,
     'cheque' => cheque,
     'cash' => cash,
     'direct_debit' => directDebit,
+    'card' => card,
+    'charge_credit' => chargeCredit,
     _ => throw FormatException('Mode de paiement inconnu : $value'),
   };
 }
@@ -25,6 +29,7 @@ class const RentPayment({
   required final Money amount,
   required final DateTime receivedOn,
   final DateTime? cancelledOn,
+  final Map<String, Money>? allocations,
 }) {
   factory RentPayment.fromJson(Map<String, Object?> json) {
     final status = Json.string(json, 'status');
@@ -41,6 +46,13 @@ class const RentPayment({
       cancelledOn: json['cancelled_on'] == null
           ? null
           : Json.day(json, 'cancelled_on'),
+      allocations: json['allocations'] == null
+          ? null
+          : {
+              for (final entry in Json.list(json['allocations'], 'imputations'))
+                Json.string(Json.object(entry, 'imputation'), 'installment_id'):
+                    Money.fromJson(Json.object(entry, 'imputation'), 'amount'),
+            },
     );
   }
 }

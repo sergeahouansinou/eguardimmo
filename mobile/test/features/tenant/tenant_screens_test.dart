@@ -2,6 +2,7 @@ import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
 import 'package:eguardimmo/core/utils/formatters.dart';
+import 'package:eguardimmo/core/widgets/amount_meter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,10 +35,33 @@ void main() {
     expect(find.text('Loyer de novembre 2026'), findsOneWidget);
     expect(find.text('En retard'), findsOneWidget);
     expect(find.text(_owed), findsWidgets);
-    expect(find.text('BL-2026-76772'), findsOneWidget);
+    expect(find.textContaining('Agence du Port'), findsOneWidget);
     expect(find.textContaining('Résidence Roy'), findsOneWidget);
     expect(find.text('1 demande en cours.'), findsOneWidget);
-    expect(find.text('Profil : Locataire'), findsNothing);
+    expect(profileButton('Locataire'), findsNothing);
+    expect(find.byType(AmountMeter), findsNothing);
+  });
+
+  testWidgets('accueil : loyer partiellement payé, jauge de règlement', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      handler: (call) => call.path == '/tenant/rent/installments'
+          ? apiFixture('tenant/installments_partial')
+          : tenantApi(call),
+    );
+    final paid = Formatters.money(30000, currency: 'EUR');
+    final rest = Formatters.money(35000, currency: 'EUR');
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          RegExp.escape('Payé $paid, Reste dû $rest, réglé à 46 pour cent'),
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Reste dû'), findsOneWidget);
   });
 
   testWidgets('accueil : « Bientôt disponible » liste ce qui manque', (
@@ -46,7 +70,8 @@ void main() {
     await _open(tester);
     await tester.ensureVisible(find.text('Bientôt disponible'));
     expect(find.text('Bientôt disponible'), findsOneWidget);
-    expect(find.textContaining('Paiement du loyer en ligne'), findsOneWidget);
+    expect(find.textContaining('Assurance, état des lieux'), findsOneWidget);
+    expect(find.textContaining('Paiement du loyer en ligne'), findsNothing);
   });
 
   testWidgets('accueil à 320 px et texte agrandi : aucun débordement', (
@@ -127,9 +152,10 @@ void main() {
         ResourceArgs(installmentId),
       ),
     );
+    expect(find.text('Loyer de novembre 2026'), findsWidgets);
+    await _tapText(tester, 'Documents');
     expect(find.text('AV-2026-0001 · 16 nov. 2026'), findsOneWidget);
     expect(find.text('Non émise'), findsOneWidget);
-    expect(find.text('Loyer de novembre 2026'), findsWidgets);
   });
 
   testWidgets('documents partagés : liste sans téléchargement factice', (
@@ -161,6 +187,7 @@ void main() {
         tester,
         location: '/profil/locataire/demandes/$requestId',
       );
+      await _tapText(tester, 'Échanges');
       expect(find.text('Merci de passer vite.'), findsOneWidget);
       expect(find.text('Un plombier passera cette semaine.'), findsOneWidget);
 
@@ -168,10 +195,29 @@ void main() {
         find.byType(TextField).last,
         'Merci de passer vite.',
       );
-      await _tapText(tester, 'Envoyer le message');
+      await tester.pumpAndSettle();
+      await _tapText(tester, 'Envoyer');
       final post = app.api.calls.last;
       expect(post.path, '/tenant/interventions/$requestId/comments');
       expect(post.body, {'text': 'Merci de passer vite.'});
+    });
+
+    testWidgets('historique : jalons du serveur, sans doublon', (tester) async {
+      const declinedId = '01a1ef81-508b-7159-bcb5-3ec8b29c4721';
+      await _open(
+        tester,
+        location: '/profil/locataire/demandes/$declinedId',
+        handler: (call) => call.path == '/tenant/interventions/$declinedId'
+            ? apiFixture('tenant/intervention_declined')
+            : tenantApi(call),
+      );
+      await _tapText(tester, 'Échanges');
+      expect(find.text('Demande signalée'), findsOneWidget);
+      expect(find.text('Demande signalée.'), findsNothing);
+      expect(find.text('Demande refusée'), findsOneWidget);
+      expect(find.textContaining('Par l’équipe'), findsOneWidget);
+      expect(find.textContaining('INT-'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('annulation confirmée : état du serveur affiché', (

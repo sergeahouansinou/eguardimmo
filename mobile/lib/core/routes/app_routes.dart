@@ -7,8 +7,11 @@ abstract final class RouteName() {
   static const listing = '/annonces/detail';
 
   static const tenantHome = '/profil/locataire';
+  static const tenantLeases = '$tenantHome/biens';
+  static const tenantLease = '$tenantLeases/detail';
   static const tenantRent = '$tenantHome/loyers';
   static const tenantInstallment = '$tenantRent/detail';
+  static const tenantPayRent = '$tenantRent/payer';
   static const tenantRequests = '$tenantHome/demandes';
   static const tenantNewRequest = '$tenantRequests/nouvelle';
   static const tenantRequest = '$tenantRequests/detail';

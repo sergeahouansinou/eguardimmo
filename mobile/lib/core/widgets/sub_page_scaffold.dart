@@ -4,35 +4,64 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import 'app_icon_button.dart';
 
-/// Page secondaire d'un profil : titre, retour (ou repli vers l'accueil du
-/// profil quand la page est ouverte sans historique) et contenu.
+/// Page secondaire d'un profil : barre fine (retour, titre, action), puis
+/// contenu. Sans historique, le retour mène à l'accueil du profil.
 class const SubPageScaffold({
   super.key,
   required final String title,
   required final String fallbackRoute,
   required final Widget body,
   final Widget? bottom,
+  final Widget? action,
+  final Widget? footer,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     return Scaffold(
+      bottomNavigationBar: switch (footer) {
+        final footer? => DecoratedBox(
+          decoration: BoxDecoration(
+            color: p.navBackground,
+            border: Border(top: BorderSide(color: p.border)),
+          ),
+          child: SafeArea(
+            top: false,
+            minimum: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenGutter,
+                AppSpacing.sm,
+                AppSpacing.screenGutter,
+                0,
+              ),
+              child: footer,
+            ),
+          ),
+        ),
+        null => null,
+      },
       body: SafeArea(
+        bottom: footer == null,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ColoredBox(
-              color: p.navBackground,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.screenGutter,
-                  vertical: AppSpacing.md,
-                ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: p.navBackground,
+                border: bottom == null
+                    ? Border(bottom: BorderSide(color: p.border))
+                    : null,
+              ),
+              child: SizedBox(
+                height: AppSpacing.headerBarHeight,
                 child: Row(
                   children: [
+                    const SizedBox(width: AppSpacing.xs),
                     AppIconButton(
-                      icon: Icons.arrow_back_rounded,
+                      icon: Icons.arrow_back_ios_new_rounded,
                       tooltip: 'Retour',
-                      onNavigation: true,
+                      color: p.link,
                       onPressed: () => Navigator.canPop(context)
                           ? Navigator.pop(context)
                           : Navigator.pushReplacementNamed<Object?, Object?>(
@@ -40,22 +69,19 @@ class const SubPageScaffold({
                               fallbackRoute,
                             ),
                     ),
-                    const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Semantics(
                         header: true,
                         child: Text(
                           title,
-                          maxLines: 2,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                color: p.navText,
-                                fontWeight: FontWeight.w800,
-                              ),
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
                     ),
+                    ?action,
+                    const SizedBox(width: AppSpacing.sm),
                   ],
                 ),
               ),
