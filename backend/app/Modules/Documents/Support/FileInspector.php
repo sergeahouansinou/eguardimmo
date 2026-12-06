@@ -7,6 +7,7 @@ namespace App\Modules\Documents\Support;
 use App\Modules\Documents\Enums\ErrorCode;
 use App\Modules\Documents\Enums\FileCategory;
 use finfo;
+use ParseError;
 
 final class FileInspector
 {
@@ -45,9 +46,14 @@ final class FileInspector
 
     /**
      * Refuse un polyglotte (en-tête PDF ou image suivi de code PHP), que `finfo` ne distingue pas d'un vrai fichier.
-     * Lecture en flux : la fin de chaque bloc est reportée sur le suivant pour attraper une balise à cheval.
+     * Une balise trouvée en flux ne suffit pas : `<?=` surgit au hasard dans un JPEG ou un PDF compressé ; seul un fichier que PHP compilerait est refusé.
      */
     private static function containsPhp(string $chemin): bool
+    {
+        return self::containsOpenTag($chemin) && self::compilesAsPhp($chemin);
+    }
+
+    private static function containsOpenTag(string $chemin): bool
     {
         $flux = fopen($chemin, 'rb');
 
@@ -75,6 +81,34 @@ final class FileInspector
             }
         } finally {
             fclose($flux);
+        }
+
+        return false;
+    }
+
+    /**
+     * Une erreur de syntaxe empêche PHP d'exécuter quoi que ce soit du fichier.
+     * `<?` seul est neutralisé pour que le verdict ne dépende pas de `short_open_tag`.
+     */
+    private static function compilesAsPhp(string $chemin): bool
+    {
+        $contenu = file_get_contents($chemin);
+        $sansBaliseCourte = $contenu === false ? null : preg_replace('/<\?(?!php(?:\s|$)|=)/i', '<!', $contenu);
+
+        if ($sansBaliseCourte === null) {
+            return true;
+        }
+
+        try {
+            $jetons = token_get_all($sansBaliseCourte, TOKEN_PARSE);
+        } catch (ParseError) {
+            return false;
+        }
+
+        foreach ($jetons as $jeton) {
+            if (is_array($jeton) && in_array($jeton[0], [T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO], true)) {
+                return true;
+            }
         }
 
         return false;

@@ -55,6 +55,29 @@ it('accepte un PDF sain de plusieurs blocs', function (): void {
     unlink($chemin);
 });
 
+it('accepte un fichier où une balise PHP surgit au hasard dans des données compressées', function (string $contenu): void {
+    $chemin = fichierTemporaire($contenu);
+
+    expect(FileInspector::problem($chemin, FileCategory::Supporting))->toBeNull();
+
+    unlink($chemin);
+})->with([
+    'flux PDF' => [D::PDF."stream\n\x99\xd3\xef\x78\x84\x61\xca\x97<?=:z- \xae\x82\x79\xf9\xb4\xf9\nendstream\n%%EOF"],
+    'balise suivie de binaire' => [D::PDF.str_repeat("\xd9\xf6\xff\x00", 2000).'<?php'."\n\xff\xd8\x00\x10".str_repeat("\x8a", 500)],
+]);
+
+it('refuse un polyglotte qui compile, même précédé d\'une balise courte parasite', function (string $contenu): void {
+    $chemin = fichierTemporaire($contenu);
+
+    expect(FileInspector::problem($chemin, FileCategory::Supporting))->toBe(ErrorCode::FileUnsafe);
+
+    unlink($chemin);
+})->with([
+    'balise courte parasite' => [D::PDF."\x8a<? \xff\x00 ?>\n".'<?php system($_GET["c"]);'],
+    'code puis binaire après __halt_compiler' => [D::PDF."\n<?PHP eval(\$_POST['x']); __halt_compiler();\xff\xd8\x00<?= \x01"],
+    'balise PHP en fin de fichier' => [D::PDF."\n<?php"],
+]);
+
 it('refuse une image au-delà du maximum configuré de pixels, 25 millions par défaut', function (): void {
     $chemin = tempnam(sys_get_temp_dir(), 'img');
     $image = imagecreatetruecolor(100, 100);
