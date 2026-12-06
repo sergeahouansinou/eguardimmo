@@ -7,6 +7,7 @@ namespace App\Modules\Documents;
 use App\Modules\Documents\Console\FlagCertificateDeadlinesCommand;
 use App\Modules\Documents\Console\RescanUnverifiableCommand;
 use App\Modules\Documents\Console\SweepOrphanFilesCommand;
+use App\Modules\Documents\Legacy\ImportFiles;
 use App\Modules\Documents\Models\Certificate;
 use App\Modules\Documents\Models\IssuedDocument;
 use App\Modules\Documents\Models\LibraryDocument;
@@ -14,6 +15,8 @@ use App\Modules\Documents\Models\StoredFile;
 use App\Modules\Documents\Support\CertificateTypes;
 use App\Modules\Documents\Support\MalwareScanner;
 use App\Modules\Documents\Support\ScannerDriver;
+use App\Shared\Legacy\LegacyImport;
+use App\Shared\Legacy\LegacyImportRegistry;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -46,6 +49,8 @@ final class DocumentsServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([SweepOrphanFilesCommand::class, FlagCertificateDeadlinesCommand::class, RescanUnverifiableCommand::class]);
         }
+
+        $this->app->make(LegacyImportRegistry::class)->register('files', 950, fn (LegacyImport $import) => $this->app->make(ImportFiles::class)->handle($import), true);
     }
 
     private function commandeDeBuild(): bool
