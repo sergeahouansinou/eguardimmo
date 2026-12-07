@@ -33,8 +33,12 @@ class _PayRentScreenState()
     with WriteReporting<PayRentScreen> {
   Future<void> _pay(PayRentViewModel viewModel) async {
     final done = await report(viewModel.pay, 'Paiement préparé.');
-    final url = viewModel.checkoutUrl;
-    if (done && url != null) await _open(url);
+    if (done) await _resume(viewModel);
+  }
+
+  Future<void> _resume(PayRentViewModel viewModel) async {
+    if (viewModel.sheetRequest != null) return viewModel.openSheet();
+    if (viewModel.checkoutUrl case final url?) await _open(url);
   }
 
   Future<void> _open(Uri url) async {
@@ -124,7 +128,7 @@ class _PayRentScreenState()
       children: [
         TextButton(
           onPressed: viewModel.busy ? null : viewModel.edit,
-          child: const Text('Modifier ma sélection'),
+          child: const Text('Modifier'),
         ),
         AppButton(
           label: total == null ? 'Payer' : 'Payer ${total.text}',
@@ -137,7 +141,7 @@ class _PayRentScreenState()
 
   Widget _resultBar(PayRentViewModel viewModel) {
     final status = viewModel.payment!.status;
-    final url = viewModel.checkoutUrl;
+    final locked = viewModel.busy || viewModel.presenting;
     if (status == OnlinePaymentStatus.succeeded) {
       return AppButton(
         label: 'Voir mes loyers',
@@ -148,29 +152,30 @@ class _PayRentScreenState()
     }
     if (!status.isLive) {
       return AppButton(
-        label: 'Faire un nouveau paiement',
+        label: 'Nouveau paiement',
         expanded: true,
         onPressed: viewModel.restart,
       );
     }
     return ActionRow(
       children: [
-        if (status == OnlinePaymentStatus.pending)
+        if (status == OnlinePaymentStatus.pending && !viewModel.submitted)
           TextButton(
             style: TextButton.styleFrom(
               foregroundColor: context.palette.onDangerSoft,
             ),
-            onPressed: viewModel.busy
+            onPressed: locked
                 ? null
                 : () => report(viewModel.cancel, 'Paiement annulé.'),
-            child: const Text('Annuler le paiement'),
+            child: const Text('Annuler'),
           )
         else
           const SizedBox.shrink(),
-        if (url != null)
+        if (viewModel.canResume)
           AppButton(
-            label: 'Ouvrir la page de paiement',
-            onPressed: () => _open(url),
+            label: 'Reprendre',
+            loading: viewModel.presenting,
+            onPressed: locked ? null : () => _resume(viewModel),
           ),
       ],
     );
@@ -260,7 +265,7 @@ class _PayRentScreenState()
       ),
       const SizedBox(height: AppSpacing.sm),
       Text(
-        'Vous allez être redirigé vers la page sécurisée du prestataire de paiement.',
+        'Vos coordonnées bancaires sont saisies chez le prestataire de paiement : eGuardImmo ne les voit jamais.',
         style: Theme.of(context).textTheme.bodySmall,
       ),
     ];
@@ -288,7 +293,7 @@ class _PayRentScreenState()
         trailing: status.isLive
             ? TextButton(
                 onPressed: viewModel.refreshStatus,
-                child: const Text('Vérifier le paiement'),
+                child: const Text('Actualiser'),
               )
             : null,
         children: [
@@ -303,6 +308,10 @@ class _PayRentScreenState()
         ],
       ),
       if (viewModel.checkoutError case final error? when status.isLive) ...[
+        const SizedBox(height: AppSpacing.md),
+        InlineMessage(message: error),
+      ],
+      if (viewModel.sheetError case final error?) ...[
         const SizedBox(height: AppSpacing.md),
         InlineMessage(message: error),
       ],

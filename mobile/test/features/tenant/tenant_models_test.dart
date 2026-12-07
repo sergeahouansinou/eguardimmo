@@ -177,6 +177,36 @@ void main() {
     expect(OnlinePayment.fromJson(payment).redirectUrl, isNull);
   });
 
+  test(
+    'paiement par fenêtre : éléments lus, présentation inconnue refusée',
+    () {
+      final data =
+          apiObject('tenant/online_payment_sheet')['data']!
+              as Map<String, Object?>;
+      final payment = OnlinePayment.fromJson(data);
+      expect(payment.presentation, PaymentPresentation.sheet);
+      expect(payment.sheet?.account, 'acct_1TfakeConnect01');
+      expect(payment.redirectUrl, isNull);
+
+      final closed = OnlinePayment.fromJson(
+        apiObject('tenant/online_payment_sheet_succeeded')['data']!
+            as Map<String, Object?>,
+      );
+      expect(closed.presentation, PaymentPresentation.sheet);
+      expect(closed.sheet, isNull);
+
+      final legacy = OnlinePayment.fromJson(
+        apiObject('tenant/online_payment_created')['data']!
+            as Map<String, Object?>,
+      );
+      expect(legacy.presentation, PaymentPresentation.redirect);
+      expect(
+        () => OnlinePayment.fromJson({...data, 'presentation': 'iframe'}),
+        throwsFormatException,
+      );
+    },
+  );
+
   test('baux et documents partagés', () {
     final lease = page('tenant/leases', TenantLease.fromJson).single;
     expect(lease.phase, LeasePhase.running);

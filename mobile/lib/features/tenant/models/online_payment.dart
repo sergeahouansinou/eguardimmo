@@ -1,4 +1,5 @@
 import '../../../core/models/money.dart';
+import '../../../core/services/payment_sheet.dart';
 import '../../../core/utils/json_reader.dart';
 
 enum OnlineMethod(final String label) {
@@ -95,6 +96,19 @@ class const PaymentOptions({
       'Le paiement en ligne n’est pas disponible pour le moment.';
 }
 
+enum PaymentPresentation() {
+  sheet,
+  redirect;
+
+  /// Une API antérieure à la fenêtre de paiement n'envoie pas ce champ : elle
+  /// ne connaissait que la page hébergée.
+  static PaymentPresentation parse(String? value) => switch (value) {
+    'sheet' => sheet,
+    'redirect' || null => redirect,
+    _ => throw FormatException('Présentation de paiement inconnue : $value'),
+  };
+}
+
 class const OnlinePayment({
   required final String id,
   required final OnlinePaymentStatus status,
@@ -102,11 +116,16 @@ class const OnlinePayment({
   required final Money amount,
   required final List<String> installmentIds,
   required final DateTime createdAt,
+  final PaymentPresentation presentation = PaymentPresentation.redirect,
   final Uri? redirectUrl,
+  final PaymentSheetRequest? sheet,
   final DateTime? confirmedAt,
 }) {
   factory OnlinePayment.fromJson(Map<String, Object?> json) {
     final redirect = Json.stringOrNull(json, 'redirect_url');
+    final secret = Json.stringOrNull(json, 'client_secret');
+    final key = Json.stringOrNull(json, 'publishable_key');
+    final account = Json.stringOrNull(json, 'account');
     return OnlinePayment(
       id: Json.string(json, 'id'),
       status: OnlinePaymentStatus.parse(Json.string(json, 'status')),
@@ -114,7 +133,17 @@ class const OnlinePayment({
       amount: Money.fromJson(json, 'amount'),
       installmentIds: Json.strings(json, 'installment_ids'),
       createdAt: Json.date(json, 'created_at'),
+      presentation: PaymentPresentation.parse(
+        Json.stringOrNull(json, 'presentation'),
+      ),
       redirectUrl: redirect == null ? null : Uri.tryParse(redirect),
+      sheet: secret != null && key != null && account != null
+          ? PaymentSheetRequest(
+              clientSecret: secret,
+              publishableKey: key,
+              account: account,
+            )
+          : null,
       confirmedAt: Json.dateOrNull(json, 'confirmed_at'),
     );
   }

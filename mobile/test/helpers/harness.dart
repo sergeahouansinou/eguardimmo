@@ -5,6 +5,7 @@ import 'package:eguardimmo/core/routes/router_manager.dart';
 import 'package:eguardimmo/core/security/payment_redirect_policy.dart';
 import 'package:eguardimmo/core/services/api_client.dart';
 import 'package:eguardimmo/core/services/file_sharer.dart';
+import 'package:eguardimmo/core/services/payment_sheet.dart';
 import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/core/services/token_storage.dart';
 import 'package:eguardimmo/core/services/url_opener.dart';
@@ -27,6 +28,7 @@ class Harness({
   required final TestRouter router,
   required final FakeFileSharer sharer,
   required final FakeUrlOpener opener,
+  required final FakePaymentSheet sheet,
 }) {}
 
 /// Handler de base : session connectée (`/me`, `/me/profiles`), le reste est
@@ -61,6 +63,7 @@ Future<Harness> pumpApp(
   List<Map<String, Object?>>? profiles,
   Set<String> paymentHosts = const {'pay.fake.invalid'},
   PhotoPicker? photoPicker,
+  FakePaymentSheet? paymentSheet,
 }) async {
   await initializeDateFormatting('fr_FR');
   tester.view.physicalSize = size;
@@ -75,6 +78,7 @@ Future<Harness> pumpApp(
   final router = TestRouter();
   final sharer = FakeFileSharer();
   final opener = FakeUrlOpener();
+  final sheet = paymentSheet ?? FakePaymentSheet();
   final navigatorKey = GlobalKey<NavigatorState>();
 
   await tester.pumpWidget(
@@ -87,6 +91,7 @@ Future<Harness> pumpApp(
           Provider<ApiClient>.value(value: api),
           Provider<FileSharer>.value(value: sharer),
           Provider<UrlOpener>.value(value: opener),
+          Provider<PaymentSheet>.value(value: sheet),
           Provider<PhotoPicker>.value(value: photoPicker ?? FakePhotoPicker()),
           Provider<PaymentRedirectPolicy>.value(
             value: PaymentRedirectPolicy(paymentHosts),
@@ -119,6 +124,7 @@ Future<Harness> pumpApp(
     router: router,
     sharer: sharer,
     opener: opener,
+    sheet: sheet,
   );
 }
 

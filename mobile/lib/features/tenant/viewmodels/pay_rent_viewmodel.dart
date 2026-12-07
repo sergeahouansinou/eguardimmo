@@ -1,6 +1,7 @@
 import '../../../core/models/money.dart';
 import '../../../core/security/payment_redirect_policy.dart';
 import '../../../core/services/api_exception.dart';
+import '../../../core/services/payment_sheet.dart';
 import '../../../core/state/async_view_model.dart';
 import '../../../core/state/idempotent_writes.dart';
 import '../../../core/utils/api_error_text.dart';
@@ -18,6 +19,7 @@ class PayRentViewModel(
   final TenantPaymentsService _service,
   final String leaseId, {
   required final PaymentRedirectPolicy redirects,
+  required final PaymentSheet sheet,
   super.logger,
 }) extends AsyncViewModel<PaymentOptions>
     with IdempotentWrites<PaymentOptions> {
@@ -25,6 +27,8 @@ class PayRentViewModel(
   static const emptySelection = 'Sélectionnez au moins une échéance à régler.';
   static const redirectRefused =
       'La page de paiement reçue n’est pas reconnue : elle n’a pas été ouverte. Contactez votre agence.';
+  static const sheetUnavailable =
+      'La fenêtre de paiement n’a pas pu s’ouvrir. Réessayez dans un instant.';
 
   Set<String>? _selected;
   OnlineMethod? _method;
@@ -32,6 +36,9 @@ class PayRentViewModel(
   String? _selectionError;
   OnlinePayment? _payment;
   String? _statusError;
+  String? _sheetError;
+  String? _submittedId;
+  bool _presenting = false;
   Poller? _poller;
   bool _active = false;
   int _revision = 0;
@@ -40,14 +47,45 @@ class PayRentViewModel(
   String? get selectionError => _selectionError;
   OnlinePayment? get payment => _payment;
   String? get statusError => _statusError;
+  String? get sheetError => _sheetError;
+  bool get presenting => _presenting;
+
+  /// Paiement validé dans la fenêtre, en attente du webhook : ni reprise ni
+  /// annulation, l'intention n'est plus modifiable chez le prestataire.
+  bool get submitted => _submittedId != null && _submittedId == _payment?.id;
 
   Uri? get checkoutUrl {
     final url = _payment?.redirectUrl;
-    return url != null && redirects.allows(url) ? url : null;
+    return _payment?.presentation == PaymentPresentation.redirect &&
+            url != null &&
+            redirects.allows(url)
+        ? url
+        : null;
   }
 
+  PaymentSheetRequest? get sheetRequest {
+    final current = _payment;
+    return current != null &&
+            current.presentation == PaymentPresentation.sheet &&
+            current.status == OnlinePaymentStatus.pending &&
+            !submitted
+        ? current.sheet
+        : null;
+  }
+
+  bool get canResume =>
+      !submitted && (checkoutUrl != null || sheetRequest != null);
+
   String? get checkoutError {
-    final url = _payment?.redirectUrl;
+    final current = _payment;
+    if (current == null || !current.status.isLive) return null;
+    if (current.presentation == PaymentPresentation.sheet) {
+      return current.status == OnlinePaymentStatus.pending &&
+              current.sheet == null
+          ? sheetUnavailable
+          : null;
+    }
+    final url = current.redirectUrl;
     return url != null && !redirects.allows(url) ? redirectRefused : null;
   }
 
@@ -121,6 +159,7 @@ class PayRentViewModel(
       );
       _step = PayStep.result;
       _statusError = null;
+      _sheetError = null;
       _revision++;
       _warnIfRefused();
       _syncPolling();
@@ -131,6 +170,7 @@ class PayRentViewModel(
     _payment = payment;
     _step = PayStep.result;
     _statusError = null;
+    _sheetError = null;
     _revision++;
     _warnIfRefused();
     _syncPolling();
@@ -142,10 +182,33 @@ class PayRentViewModel(
     _selected = null;
     _step = PayStep.select;
     _statusError = null;
+    _sheetError = null;
     _revision++;
     _syncPolling();
     notifySafely();
     await load();
+  }
+
+  Future<void> openSheet() async {
+    final request = sheetRequest;
+    if (request == null || _presenting) return;
+    final paymentId = _payment!.id;
+    _presenting = true;
+    _sheetError = null;
+    notifySafely();
+    final outcome = await sheet.present(request);
+    _presenting = false;
+    switch (outcome) {
+      case PaymentSheetCompleted():
+        _submittedId = paymentId;
+        notifySafely();
+        await refreshStatus();
+      case PaymentSheetCanceled():
+        notifySafely();
+      case PaymentSheetFailed():
+        _sheetError = sheetUnavailable;
+        notifySafely();
+    }
   }
 
   Future<void> refreshStatus() async {
@@ -189,7 +252,7 @@ class PayRentViewModel(
   }
 
   void _warnIfRefused() {
-    if (checkoutError != null) {
+    if (checkoutError == redirectRefused) {
       logger.warning(
         'Page de paiement hors liste blanche : ${_payment?.redirectUrl?.host}',
       );

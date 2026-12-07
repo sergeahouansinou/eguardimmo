@@ -1,0 +1,23 @@
+{
+  "data": {
+    "id": "01a24d29-b7ad-72a9-ab44-f3ec36f6ef80",
+    "lease_id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+    "status": "pending",
+    "method": "card",
+    "amount": {
+      "amount": 35000,
+      "currency": "EUR"
+    },
+    "installment_ids": [
+      "01a24d18-ded6-715b-955f-c2066e226b42"
+    ],
+    "presentation": "sheet",
+    "redirect_url": null,
+    "client_secret": "pi_sheet_secret_fixture",
+    "publishable_key": "pk_test_51TfakePublishable01",
+    "account": "acct_1TfakeConnect01",
+    "failure_code": null,
+    "created_at": "2026-12-06T21:01:49+00:00",
+    "confirmed_at": null
+  }
+}

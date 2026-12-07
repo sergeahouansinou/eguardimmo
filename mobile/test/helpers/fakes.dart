@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:eguardimmo/core/services/api_client.dart';
 import 'package:eguardimmo/core/services/api_exception.dart';
 import 'package:eguardimmo/core/services/file_sharer.dart';
+import 'package:eguardimmo/core/services/payment_sheet.dart';
 import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/core/services/token_storage.dart';
 import 'package:eguardimmo/core/services/url_opener.dart';
@@ -155,6 +156,18 @@ class FakeUrlOpener({var bool opens = true}) extends UrlOpener {
   Future<bool> open(Uri uri) async {
     opened.add(uri);
     return opens;
+  }
+}
+
+class FakePaymentSheet({
+  var PaymentSheetOutcome outcome = const PaymentSheetCompleted(),
+}) extends PaymentSheet {
+  final List<PaymentSheetRequest> presented = [];
+
+  @override
+  Future<PaymentSheetOutcome> present(PaymentSheetRequest request) async {
+    presented.add(request);
+    return outcome;
   }
 }
 

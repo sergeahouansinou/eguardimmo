@@ -30,6 +30,7 @@ import '../security/payment_redirect_policy.dart';
 import '../security/pinned_transport.dart';
 import '../services/api_client.dart';
 import '../services/file_sharer.dart';
+import '../services/payment_sheet.dart';
 import '../services/photo_picker.dart';
 import '../services/token_storage.dart';
 import '../services/url_opener.dart';
@@ -45,6 +46,7 @@ final List<SingleChildWidget> independentServices = [
   Provider<FileSharer>(create: (_) => FileSharer()),
   Provider<PhotoPicker>(create: (_) => PhotoPicker()),
   Provider<UrlOpener>(create: (_) => const UrlOpener()),
+  Provider<PaymentSheet>(create: (_) => const PaymentSheet()),
   Provider<PaymentRedirectPolicy>(
     create: (_) => PaymentRedirectPolicy(AppConfig.current.paymentHosts),
   ),

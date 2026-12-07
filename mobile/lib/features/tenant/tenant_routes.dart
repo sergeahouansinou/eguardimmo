@@ -7,6 +7,7 @@ import '../../core/routes/route_args.dart';
 import '../../core/routes/route_pages.dart';
 import '../../core/security/payment_redirect_policy.dart';
 import '../../core/services/file_sharer.dart';
+import '../../core/services/payment_sheet.dart';
 import '../profiles/widgets/profile_route_gate.dart';
 import 'screens/documents_screen.dart';
 import 'screens/installment_screen.dart';
@@ -129,6 +130,7 @@ Widget? tenantPage(String? name, Object? arguments) => switch (name) {
             c.read<TenantPaymentsService>(),
             leaseId,
             redirects: c.read<PaymentRedirectPolicy>(),
+            sheet: c.read<PaymentSheet>(),
           )..load(),
         ),
       ],
