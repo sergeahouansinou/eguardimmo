@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/core/routes/route_args.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -270,7 +271,9 @@ void main() {
         },
         location: RouteName.newConversation,
       );
-      expect(find.textContaining('B-2026-014'), findsWidgets);
+      expect(find.text('B-2026-014'), findsOneWidget);
+      expect(find.text('Agence Lagune'), findsOneWidget);
+      expect(find.byType(DropdownButtonFormField<Object?>), findsNothing);
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), 'Fuite');
       await tester.enterText(fields.at(1), 'Bonjour, une fuite.');
@@ -284,6 +287,42 @@ void main() {
       expect(body['lease_id'], '01a1ef80-1111-7000-8000-000000000b01');
       expect(body['subject'], 'Fuite');
       expect(find.text('Conversation'), findsOneWidget);
+    });
+
+    testWidgets('écrire depuis un bail : ce bail est présélectionné', (
+      tester,
+    ) async {
+      const second = '01a1ef80-1111-7000-8000-000000000b02';
+      final harness = await pumpAsProfile(
+        tester,
+        profile: TestProfile.tenant,
+        handler: (call) => switch ((call.method, call.path)) {
+          ('GET', '/tenant/conversations/options') => apiFixture(
+            'messages/tenant_options_two',
+          ),
+          ('POST', '/tenant/conversations') => apiFixture(
+            'messages/tenant_thread',
+          ),
+          _ => tenantApi(call),
+        },
+      );
+      harness.router.go(
+        RouteName.newConversation,
+        arguments: const ResourceArgs(second),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Bail B-2026-027 · Agence du Port'), findsOneWidget);
+      expect(find.text('Bail B-2026-014 · Agence Lagune'), findsNothing);
+
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'Quittance');
+      await tester.enterText(fields.at(1), 'Bonjour');
+      await tester.tap(find.text('Envoyer'));
+      await tester.pumpAndSettle();
+      final post = harness.api.calls.firstWhere(
+        (c) => c.method == 'POST' && c.path == '/tenant/conversations',
+      );
+      expect((post.body! as Map<String, Object?>)['lease_id'], second);
     });
 
     testWidgets('limite de fils ouverts : message du serveur', (tester) async {

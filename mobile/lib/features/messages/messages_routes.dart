@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
+import '../../core/routes/route_args.dart';
 import '../../core/routes/route_pages.dart';
 import '../../core/routes/router_manager.dart';
 import '../../core/widgets/state_message.dart';
@@ -27,7 +28,11 @@ Widget? messagesPage(String? name, Object? arguments) => switch (name) {
         context.read<ThreadsService>(),
         ThreadsEndpoint(scope),
       )..load(),
-      child: const NewThreadScreen(),
+      child: NewThreadScreen(
+        leaseId: arguments is ResourceArgs && arguments.isValid
+            ? arguments.id
+            : null,
+      ),
     ),
   ),
   RouteName.conversation => resourcePage(

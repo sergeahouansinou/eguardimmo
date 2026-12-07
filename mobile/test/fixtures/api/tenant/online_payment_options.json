@@ -18,6 +18,7 @@
     "total": {
       "amount": 35000,
       "currency": "EUR"
-    }
+    },
+    "in_progress": []
   }
 }

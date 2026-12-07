@@ -21,8 +21,10 @@ import '../viewmodels/requests_viewmodel.dart';
 import '../widgets/request_card.dart';
 import '../widgets/request_photos.dart';
 
-class const RequestDetailScreen({super.key}) extends StatefulWidget {
+class const RequestDetailScreen({super.key, final int initialTab = 0})
+    extends StatefulWidget {
   static const tabs = ['Détail', 'Photos', 'Échanges'];
+  static const photosTab = 1;
 
   @override
   State<RequestDetailScreen> createState() => _RequestDetailScreenState();
@@ -30,7 +32,10 @@ class const RequestDetailScreen({super.key}) extends StatefulWidget {
 
 class _RequestDetailScreenState() extends State<RequestDetailScreen> {
   final _comment = TextEditingController();
-  int _tab = 0;
+  late int _tab = widget.initialTab.clamp(
+    0,
+    RequestDetailScreen.tabs.length - 1,
+  );
   String? _error;
 
   @override

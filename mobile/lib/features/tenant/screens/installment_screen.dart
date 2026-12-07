@@ -3,24 +3,22 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
-import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/async_body.dart';
-import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/inline_message.dart';
 import '../../../core/widgets/key_value_row.dart';
 import '../../../core/widgets/ruled.dart';
 import '../../../core/widgets/section_card.dart';
-import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/sub_page_scaffold.dart';
 import '../../../core/widgets/underline_tabs.dart';
 import '../models/installment.dart';
 import '../viewmodels/installment_detail_viewmodel.dart';
-import '../viewmodels/rent_documents_viewmodel.dart';
 import '../viewmodels/rent_history_viewmodels.dart';
+import '../viewmodels/tenant_downloads_viewmodel.dart';
+import '../widgets/document_row.dart';
 import '../widgets/installment_payments.dart';
 import '../widgets/rent_cards.dart';
 
@@ -194,7 +192,7 @@ class const _Documents({required final Installment installment})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final documents = context.watch<RentDocumentsViewModel>();
+    final documents = context.watch<TenantDownloadsViewModel>();
     final notice = installment.notice;
     final receipt = installment.receipt;
     return Column(
@@ -203,29 +201,39 @@ class const _Documents({required final Installment installment})
         const SectionLabel(title: 'Documents de l’échéance'),
         RuledGroup(
           children: [
-            _DocumentRow(
+            DocumentRow(
               title: 'Avis d’échéance',
               detail: notice == null
                   ? 'Pas encore émis'
                   : '${notice.number} · ${Formatters.dateLong(notice.issuedOn)}',
               downloadLabel: 'Télécharger l’avis (PDF)',
-              busy: documents.busy == 'notice',
+              busy: documents.isBusy(
+                TenantDownloadsViewModel.noticeKey(installment.id),
+              ),
               available: notice != null,
-              onDownload: documents.busy != null
+              onDownload: documents.working
                   ? null
                   : (origin) => documents.notice(installment, origin: origin),
             ),
-            _DocumentRow(
+            DocumentRow(
               title: 'Quittance',
               detail: receipt == null
                   ? 'Non émise'
                   : '${receipt.number} · ${Formatters.dateLong(receipt.issuedOn)}',
               downloadLabel: 'Télécharger la quittance (PDF)',
-              busy: documents.busy == 'receipt',
+              busy: switch (receipt?.id) {
+                final id? => documents.isBusy(
+                  TenantDownloadsViewModel.receiptKey(id),
+                ),
+                null => false,
+              },
               available: receipt?.id != null,
-              onDownload: documents.busy != null
-                  ? null
-                  : (origin) => documents.receipt(receipt!, origin: origin),
+              onDownload: switch ((receipt?.id, receipt?.number)) {
+                (final id?, final number?) when !documents.working => (
+                  origin,
+                ) => documents.receipt(id, number, origin: origin),
+                _ => null,
+              },
             ),
           ],
         ),
@@ -234,71 +242,6 @@ class const _Documents({required final Installment installment})
           InlineMessage(message: error),
         ],
       ],
-    );
-  }
-}
-
-class const _DocumentRow({
-  required final String title,
-  required final String detail,
-  required final String downloadLabel,
-  required final bool busy,
-  required final bool available,
-  required final void Function(Rect? origin)? onDownload,
-}) extends StatelessWidget {
-  static Rect? _origin(BuildContext context) {
-    final box = context.findRenderObject();
-    return box is RenderBox ? box.localToGlobal(Offset.zero) & box.size : null;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final download = onDownload;
-    return InfoCard(
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: theme.textTheme.labelLarge),
-                Text(
-                  detail,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: context.palette.textMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (busy)
-            const SizedBox(
-              width: 22,
-              height: 28,
-              child: Skeleton(
-                kind: SkeletonKind.document,
-                bare: true,
-                label: 'Préparation du PDF',
-              ),
-            )
-          else if (available)
-            Builder(
-              builder: (context) => Semantics(
-                container: true,
-                label: downloadLabel,
-                button: true,
-                excludeSemantics: true,
-                child: TextButton(
-                  onPressed: download == null
-                      ? null
-                      : () => download(_origin(context)),
-                  child: const Text('PDF'),
-                ),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

@@ -100,7 +100,9 @@ class FakeApiClient(var FakeHandler handler, {MemoryTokenStorage? storage})
     int maxBytes = ApiClient.defaultMaxDownloadBytes,
     Set<String> allowedContentTypes = ApiClient.imageContentTypes,
   }) async {
-    final result = await _answer(RecordedCall('DOWNLOAD', path));
+    final result = await _answer(
+      RecordedCall('DOWNLOAD', path, body: allowedContentTypes),
+    );
     if (result is Uint8List) return result;
     throw StateError('Le handler doit renvoyer des octets pour $path');
   }

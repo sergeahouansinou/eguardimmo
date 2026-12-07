@@ -7,6 +7,18 @@ sealed class const LoadState<T>() {
   };
 
   bool get isLoading => this is Loading<T>;
+
+  LoadState<R> map<R>(R Function(T data) convert) => switch (this) {
+    Loaded<T>(:final data) => Loaded(convert(data)),
+    Loading<T>(:final previous) => Loading(
+      previous: previous == null ? null : convert(previous),
+    ),
+    Failed<T>(:final message, :final previous) => Failed(
+      message,
+      previous: previous == null ? null : convert(previous),
+    ),
+    Idle<T>() => Idle<R>(),
+  };
 }
 
 final class const Idle<T>() extends LoadState<T>;

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
+import '../../../core/routes/router_manager.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
@@ -53,7 +54,22 @@ class const TenantHomeScreen({super.key}) extends StatelessWidget {
           onRetry: leases.load,
           emptyMessage: 'Aucun bail n’est rattaché à votre compte.',
           isEmpty: (items) => items.isEmpty,
-          builder: (context, _) => _LeaseSummary(lease: leases.current!),
+          builder: (context, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _LeaseSummary(lease: leases.current!),
+              _Actions(
+                left: TextButton(
+                  onPressed: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.newConversation,
+                    arguments: ResourceArgs(leases.current!.id),
+                  ),
+                  child: const Text('Écrire à l’agence'),
+                ),
+              ),
+            ],
+          ),
         ),
         AsyncSection<List<TenantIntervention>>(
           title: 'Mes demandes',
@@ -80,27 +96,9 @@ class const TenantHomeScreen({super.key}) extends StatelessWidget {
                   ),
                 ),
                 NavTile(
-                  icon: Icons.receipt_long_rounded,
-                  title: 'Loyers',
-                  subtitle: 'Échéances, paiements et quittances',
-                  onTap: () => Navigator.pushNamed<Object?>(
-                    context,
-                    RouteName.tenantRent,
-                  ),
-                ),
-                NavTile(
-                  icon: Icons.build_circle_outlined,
-                  title: 'Demandes d’intervention',
-                  subtitle: 'Signaler un problème et suivre les demandes',
-                  onTap: () => Navigator.pushNamed<Object?>(
-                    context,
-                    RouteName.tenantRequests,
-                  ),
-                ),
-                NavTile(
                   icon: Icons.folder_open_rounded,
                   title: 'Documents',
-                  subtitle: 'Pièces partagées par votre agence',
+                  subtitle: 'Bail, avis d’échéance et quittances',
                   onTap: () => Navigator.pushNamed<Object?>(
                     context,
                     RouteName.tenantDocuments,
@@ -213,7 +211,7 @@ class const _RentSummary({required final InstallmentsViewModel rent})
                 ),
           right: TextButton(
             onPressed: () =>
-                Navigator.pushNamed<Object?>(context, RouteName.tenantRent),
+                RouterManager.go(Navigator.of(context), RouteName.tenantRent),
             child: const Text('Mes loyers'),
           ),
         ),

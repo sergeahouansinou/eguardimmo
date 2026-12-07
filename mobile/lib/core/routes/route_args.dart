@@ -1,5 +1,6 @@
 /// Argument d'une route ouvrant une ressource désignée par son UUID.
-class const ResourceArgs(final String id) {
+/// [tab] : onglet ouvert à l'arrivée, pour les fiches qui en ont.
+class const ResourceArgs(final String id, {final int tab = 0}) {
   static final RegExp _uuid = RegExp(
     r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
   );

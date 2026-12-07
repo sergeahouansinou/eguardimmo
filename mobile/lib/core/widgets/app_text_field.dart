@@ -32,6 +32,7 @@ class const AppTextField({
           textInputAction: textInputAction,
           maxLines: obscureText ? 1 : maxLines,
           maxLength: maxLength,
+          buildCounter: _nearLimit,
           decoration: InputDecoration(
             hintText: placeholder,
             suffixIcon: suffix,
@@ -40,4 +41,16 @@ class const AppTextField({
       ],
     );
   }
+
+  static Widget? _nearLimit(
+    BuildContext context, {
+    required int currentLength,
+    required int? maxLength,
+    required bool isFocused,
+  }) => maxLength != null && currentLength >= maxLength * 0.8
+      ? Text(
+          '$currentLength/$maxLength',
+          style: Theme.of(context).textTheme.bodySmall,
+        )
+      : null;
 }

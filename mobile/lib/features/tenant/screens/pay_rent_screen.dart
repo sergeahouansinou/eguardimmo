@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../../../core/routes/router_manager.dart';
 import '../../../core/services/url_opener.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -13,6 +14,7 @@ import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/async_body.dart';
 import '../../../core/widgets/inline_message.dart';
 import '../../../core/widgets/key_value_row.dart';
+import '../../../core/widgets/register_row.dart';
 import '../../../core/widgets/ruled.dart';
 import '../../../core/widgets/section_card.dart';
 import '../../../core/widgets/status_pill.dart';
@@ -71,8 +73,12 @@ class _PayRentScreenState()
               ...switch (viewModel.step) {
                 _ when !options.available && viewModel.payment == null => [
                   InlineMessage(message: options.unavailableText),
+                  ..._inProgress(viewModel),
                 ],
-                PayStep.select => _select(context, viewModel),
+                PayStep.select => [
+                  ..._inProgress(viewModel),
+                  ..._select(context, viewModel),
+                ],
                 PayStep.confirm => _confirm(viewModel),
                 PayStep.result => _result(viewModel),
               },
@@ -132,14 +138,19 @@ class _PayRentScreenState()
   Widget _resultBar(PayRentViewModel viewModel) {
     final status = viewModel.payment!.status;
     final url = viewModel.checkoutUrl;
-    if (!status.isLive) {
+    if (status == OnlinePaymentStatus.succeeded) {
       return AppButton(
         label: 'Voir mes loyers',
         expanded: true,
-        onPressed: () => Navigator.pushReplacementNamed<Object?, Object?>(
-          context,
-          RouteName.tenantRent,
-        ),
+        onPressed: () =>
+            RouterManager.go(Navigator.of(context), RouteName.tenantRent),
+      );
+    }
+    if (!status.isLive) {
+      return AppButton(
+        label: 'Faire un nouveau paiement',
+        expanded: true,
+        onPressed: viewModel.restart,
       );
     }
     return ActionRow(
@@ -164,6 +175,32 @@ class _PayRentScreenState()
       ],
     );
   }
+
+  List<Widget> _inProgress(PayRentViewModel viewModel) => [
+    if (viewModel.inProgress.isNotEmpty) ...[
+      const SizedBox(height: AppSpacing.md),
+      const SectionLabel(title: 'Paiement en cours'),
+      RuledGroup(
+        children: [
+          for (final payment in viewModel.inProgress)
+            RegisterRow(
+              icon: Icons.hourglass_top_rounded,
+              iconTone: PillTone.info,
+              title: payment.method.label,
+              amount: payment.amount.text,
+              subtitle:
+                  'Commencé le ${Formatters.dateTime(payment.createdAt.toLocal())}',
+              status: Text(payment.status.label),
+              note: 'Reprendre',
+              semanticLabel:
+                  'Reprendre le paiement de ${payment.amount.text}, ${payment.status.label}',
+              onTap: () => viewModel.resume(payment),
+            ),
+        ],
+      ),
+      const SizedBox(height: AppSpacing.section),
+    ],
+  ];
 
   List<Widget> _select(BuildContext context, PayRentViewModel viewModel) {
     final options = viewModel.state.dataOrNull!;

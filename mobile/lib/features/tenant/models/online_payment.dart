@@ -59,13 +59,13 @@ class const PaymentOptions({
   required final List<OnlineMethod> methods,
   required final List<PayableInstallment> installments,
   required final Money? total,
+  final List<OnlinePayment> inProgress = const [],
 }) {
   static const _reasons = {
     'account_not_ready':
         'Votre agence n’a pas encore activé le paiement en ligne.',
     'nothing_due': 'Aucune échéance n’est à régler pour ce bail.',
-    'payment_in_progress':
-        'Un paiement en ligne est déjà en cours pour ces échéances.',
+    'payment_in_progress': 'Un paiement en ligne est déjà en cours pour ces échéances : reprenez-le ou annulez-le.',
     'provider_unavailable':
         'Le prestataire de paiement est momentanément indisponible.',
   };
@@ -82,10 +82,16 @@ class const PaymentOptions({
         PayableInstallment.fromJson(Json.object(entry, 'échéance payable')),
     ],
     total: Money.fromJsonOrNull(json, 'total'),
+    inProgress: [
+      for (final entry in Json.list(json['in_progress'], 'paiements en cours'))
+        OnlinePayment.fromJson(Json.object(entry, 'paiement en cours')),
+    ],
   );
 
   String get unavailableText =>
-      _reasons[unavailableReason] ??
+      (unavailableReason == 'payment_in_progress' && inProgress.isEmpty
+          ? 'Un autre occupant du bail est en train de régler ces échéances.'
+          : _reasons[unavailableReason]) ??
       'Le paiement en ligne n’est pas disponible pour le moment.';
 }
 
@@ -108,7 +114,7 @@ class const OnlinePayment({
       amount: Money.fromJson(json, 'amount'),
       installmentIds: Json.strings(json, 'installment_ids'),
       createdAt: Json.date(json, 'created_at'),
-      redirectUrl: redirect == null ? null : Uri.parse(redirect),
+      redirectUrl: redirect == null ? null : Uri.tryParse(redirect),
       confirmedAt: Json.dateOrNull(json, 'confirmed_at'),
     );
   }

@@ -23,9 +23,7 @@ abstract final class RouterManager() {
   static const _parents = {
     RouteName.listing: RouteName.explore,
     RouteName.login: RouteName.explore,
-    RouteName.tenantRent: RouteName.tenantHome,
     RouteName.tenantInstallment: RouteName.tenantRent,
-    RouteName.tenantRequests: RouteName.tenantHome,
     RouteName.tenantNewRequest: RouteName.tenantRequests,
     RouteName.tenantRequest: RouteName.tenantRequests,
     RouteName.tenantDocuments: RouteName.tenantHome,
@@ -48,9 +46,11 @@ abstract final class RouterManager() {
     final tab = AppTab.named(settings.name);
     if (tab != null) {
       final selected = ValueNotifier(tab);
+      final space = AppSpace.of(tab);
       return ShellRoute(
         selected,
-        AppShell(tab: selected, pageFor: _tabPage),
+        space,
+        AppShell(tab: selected, tabs: space.tabs, pageFor: _tabPage),
         settings: settings,
       );
     }
@@ -76,7 +76,8 @@ abstract final class RouterManager() {
   }
 
   /// Revient à la destination si elle est déjà ouverte, sinon repart de sa
-  /// hiérarchie. La racine déjà ouverte garde son état, onglets compris.
+  /// hiérarchie. La racine déjà ouverte garde son état, onglets compris ;
+  /// un onglet d'un autre espace remplace la coquille.
   static void go(NavigatorState navigator, String name, {Object? arguments}) {
     final stack = stackFor(AppLocation(name, arguments));
     final root = stack.first;
@@ -85,7 +86,9 @@ abstract final class RouterManager() {
     var alreadyOpen = false;
     navigator.popUntil((route) {
       if (route is ShellRoute) {
-        if (tab == null) return route.isFirst;
+        if (tab == null || !route.space.tabs.contains(tab)) {
+          return route.isFirst;
+        }
         route.tab.value = tab;
         return rootKept = true;
       }
@@ -136,5 +139,8 @@ abstract final class RouterManager() {
     AppTab.stays => staysTab(),
     AppTab.messages => messagesTab(),
     AppTab.account => accountTab(),
+    AppTab.tenantHome ||
+    AppTab.tenantRent ||
+    AppTab.tenantRequests => tenantPage(tab.route, null)!,
   };
 }

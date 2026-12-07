@@ -41,6 +41,7 @@ class TenantDocumentsViewModel(
             .documents(lease.id)
             .then(
               (documents) => LeaseDocuments(
+                leaseId: lease.id,
                 leaseReference: lease.reference,
                 documents: documents,
               ),

@@ -5,12 +5,13 @@ import 'package:eguardimmo/core/routes/router_manager.dart';
 import 'package:eguardimmo/core/widgets/app_shell.dart';
 import 'package:eguardimmo/features/sebook/screens/explore_screen.dart';
 import 'package:eguardimmo/features/tenant/screens/tenant_home_screen.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fakes.dart';
 import '../helpers/fixtures.dart';
 import '../helpers/harness.dart';
+import '../helpers/tenant_api.dart';
 
 const _id = '01a1e955-004b-709d-9353-b6f2e30e1028';
 const _ref = 'k3m7q9x2v8nb';
@@ -36,9 +37,15 @@ void main() {
           const AppLocation(RouteName.tenantRequest, ResourceArgs(_id)),
         ),
         const [
-          AppLocation(RouteName.tenantHome),
           AppLocation(RouteName.tenantRequests),
           AppLocation(RouteName.tenantRequest, ResourceArgs(_id)),
+        ],
+      );
+      expect(
+        RouterManager.stackFor(const AppLocation(RouteName.tenantDocuments)),
+        const [
+          AppLocation(RouteName.tenantHome),
+          AppLocation(RouteName.tenantDocuments),
         ],
       );
       expect(RouterManager.stackFor(_listing), const [_explore, _listing]);
@@ -62,9 +69,9 @@ void main() {
 
         app.router.pop();
         await tester.pumpAndSettle();
-        expect(app.router.current, const AppLocation(RouteName.tenantRequests));
+        expect(app.router.stack, const [AppLocation(RouteName.tenantRequests)]);
 
-        app.router.pop();
+        await tester.tap(find.text('Accueil'));
         await tester.pumpAndSettle();
         expect(app.router.stack, const [AppLocation(RouteName.tenantHome)]);
       },
@@ -280,6 +287,76 @@ void main() {
       app.router.go(RouteName.explore);
       await tester.pumpAndSettle();
       expect(app.router.stack, const [_explore]);
+    });
+
+    testWidgets(
+      'espace locataire : ses onglets, sans retour sur leurs racines',
+      (tester) async {
+        final app = await pumpApp(
+          tester,
+          handler: tenantApi,
+          location: RouteName.tenantHome,
+        );
+        final bar = find.byType(NavigationBar);
+        for (final label in ['Accueil', 'Loyers', 'Demandes', 'Messages']) {
+          expect(
+            find.descendant(of: bar, matching: find.text(label)),
+            findsOne,
+          );
+        }
+        expect(
+          find.descendant(of: bar, matching: find.text('Explorer')),
+          findsNothing,
+        );
+        final home = tester.element(find.byType(TenantHomeScreen));
+
+        await tester.tap(
+          find.descendant(of: bar, matching: find.text('Loyers')),
+        );
+        await tester.pumpAndSettle();
+        expect(app.router.stack, const [AppLocation(RouteName.tenantRent)]);
+        expect(find.byTooltip('Retour'), findsNothing);
+
+        app.router.go(
+          RouteName.tenantInstallment,
+          arguments: const ResourceArgs(installmentId),
+        );
+        await tester.pumpAndSettle();
+        expect(app.router.stack, const [
+          AppLocation(RouteName.tenantRent),
+          AppLocation(RouteName.tenantInstallment, ResourceArgs(installmentId)),
+        ]);
+        expect(find.byTooltip('Retour'), findsOne);
+
+        app.router.go(RouteName.messages);
+        await tester.pumpAndSettle();
+        expect(app.router.stack, const [AppLocation(RouteName.messages)]);
+        expect(
+          find.descendant(of: bar, matching: find.text('Accueil')),
+          findsOne,
+        );
+
+        await tester.tap(
+          find.descendant(of: bar, matching: find.text('Accueil')),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.element(find.byType(TenantHomeScreen)), same(home));
+      },
+    );
+
+    testWidgets('accueil locataire : « Mes loyers » change d’onglet', (
+      tester,
+    ) async {
+      final app = await pumpApp(
+        tester,
+        handler: tenantApi,
+        location: RouteName.tenantHome,
+        size: const Size(390, 1800),
+      );
+      await tester.tap(find.text('Mes loyers'));
+      await tester.pumpAndSettle();
+      expect(app.router.stack, const [AppLocation(RouteName.tenantRent)]);
+      expect(find.byType(NavigationBar), findsOne);
     });
   });
 }

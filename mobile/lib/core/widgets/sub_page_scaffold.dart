@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../routes/page_routes.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import 'app_icon_button.dart';
 
 /// Page secondaire d'un profil : barre fine (retour, titre, action), puis
-/// contenu. Sans historique, le retour mène à l'accueil du profil.
+/// contenu. Sans historique, le retour mène à l'accueil du profil ; posée
+/// comme onglet de la coquille, elle n'a pas de retour.
 class const SubPageScaffold({
   super.key,
   required final String title,
@@ -18,6 +20,7 @@ class const SubPageScaffold({
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final isTab = ModalRoute.of(context) is ShellRoute;
     return Scaffold(
       bottomNavigationBar: switch (footer) {
         final footer? => DecoratedBox(
@@ -57,18 +60,21 @@ class const SubPageScaffold({
                 height: AppSpacing.headerBarHeight,
                 child: Row(
                   children: [
-                    const SizedBox(width: AppSpacing.xs),
-                    AppIconButton(
-                      icon: Icons.arrow_back_ios_new_rounded,
-                      tooltip: 'Retour',
-                      color: p.link,
-                      onPressed: () => Navigator.canPop(context)
-                          ? Navigator.pop(context)
-                          : Navigator.pushReplacementNamed<Object?, Object?>(
-                              context,
-                              fallbackRoute,
-                            ),
+                    SizedBox(
+                      width: isTab ? AppSpacing.screenGutter : AppSpacing.xs,
                     ),
+                    if (!isTab)
+                      AppIconButton(
+                        icon: Icons.arrow_back_ios_new_rounded,
+                        tooltip: 'Retour',
+                        color: p.link,
+                        onPressed: () => Navigator.canPop(context)
+                            ? Navigator.pop(context)
+                            : Navigator.pushReplacementNamed<Object?, Object?>(
+                                context,
+                                fallbackRoute,
+                              ),
+                      ),
                     Expanded(
                       child: Semantics(
                         header: true,

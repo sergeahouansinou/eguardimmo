@@ -8,10 +8,10 @@ import '../../../core/widgets/sub_page_scaffold.dart';
 import '../../../core/widgets/underline_tabs.dart';
 import '../models/installment.dart';
 import '../models/rent_payment.dart';
-import '../models/rent_receipt.dart';
 import '../viewmodels/installments_viewmodel.dart';
 import '../viewmodels/rent_history_viewmodels.dart';
 import '../widgets/rent_cards.dart';
+import 'documents_screen.dart';
 
 class const RentScreen({super.key}) extends StatefulWidget {
   @override
@@ -19,7 +19,7 @@ class const RentScreen({super.key}) extends StatefulWidget {
 }
 
 class _RentScreenState() extends State<RentScreen> {
-  static const _tabs = ['Échéances', 'Paiements', 'Quittances'];
+  static const _tabs = ['Échéances', 'Paiements'];
   int _tab = 0;
 
   @override
@@ -27,6 +27,14 @@ class _RentScreenState() extends State<RentScreen> {
     return SubPageScaffold(
       title: 'Loyers',
       fallbackRoute: RouteName.tenantHome,
+      action: TextButton(
+        onPressed: () => Navigator.pushNamed<Object?>(
+          context,
+          RouteName.tenantDocuments,
+          arguments: DocumentsScreen.noticesTab,
+        ),
+        child: const Text('Avis et quittances'),
+      ),
       bottom: UnderlineTabs(
         labels: _tabs,
         selectedIndex: _tab,
@@ -34,8 +42,7 @@ class _RentScreenState() extends State<RentScreen> {
       ),
       body: switch (_tab) {
         0 => const _Installments(),
-        1 => const _Payments(),
-        _ => const _Receipts(),
+        _ => const _Payments(),
       },
     );
   }
@@ -70,20 +77,6 @@ class const _Payments() extends StatelessWidget {
       onRefresh: viewModel.load,
       emptyMessage: 'Aucun paiement enregistré pour le moment.',
       itemBuilder: (_, payment) => PaymentCard(payment: payment),
-    );
-  }
-}
-
-class const _Receipts() extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final viewModel = context.watch<ReceiptsViewModel>();
-    return AsyncListView<RentReceipt>(
-      state: viewModel.state,
-      onRefresh: viewModel.load,
-      emptyMessage: 'Aucune quittance émise pour le moment.',
-      footer: 'Le téléchargement des quittances (PDF) n’est pas encore disponible dans l’application.',
-      itemBuilder: (_, receipt) => ReceiptCard(receipt: receipt),
     );
   }
 }

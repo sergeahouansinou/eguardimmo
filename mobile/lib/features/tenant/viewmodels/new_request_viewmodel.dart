@@ -22,7 +22,17 @@ class NewRequestViewModel(
   ReportOption? get option =>
       _option ??
       (state.dataOrNull?.length == 1 ? state.dataOrNull!.first : null);
-  Choice? get unit => _unit;
+
+  /// Un bail à un seul lot : ce lot est le lieu par défaut, sauf si le
+  /// locataire choisit les parties communes.
+  Choice? get unit =>
+      _unit ??
+      (!_commonArea && option?.units.length == 1 ? option!.units.single : null);
+
+  bool get placeChoice =>
+      (option?.units.length ?? 0) +
+          (option?.commonAreaAllowed ?? false ? 1 : 0) >
+      1;
   bool get commonArea => _commonArea;
   Choice? get nature => _nature;
   Urgency? get urgency => _urgency;
@@ -88,7 +98,7 @@ class NewRequestViewModel(
           natureTermId: nature.id,
           title: title.trim(),
           description: description.trim(),
-          unitId: _unit?.id,
+          unitId: unit?.id,
           commonArea: _commonArea,
           urgency: _urgency,
           room: room.trim().isEmpty ? null : room.trim(),

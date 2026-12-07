@@ -51,6 +51,9 @@ class PayRentViewModel(
     return url != null && !redirects.allows(url) ? redirectRefused : null;
   }
 
+  List<OnlinePayment> get inProgress =>
+      state.dataOrNull?.inProgress ?? const [];
+
   List<PayableInstallment> get payable =>
       state.dataOrNull?.installments ?? const [];
 
@@ -122,6 +125,27 @@ class PayRentViewModel(
       _warnIfRefused();
       _syncPolling();
     });
+  }
+
+  void resume(OnlinePayment payment) {
+    _payment = payment;
+    _step = PayStep.result;
+    _statusError = null;
+    _revision++;
+    _warnIfRefused();
+    _syncPolling();
+    notifySafely();
+  }
+
+  Future<void> restart() async {
+    _payment = null;
+    _selected = null;
+    _step = PayStep.select;
+    _statusError = null;
+    _revision++;
+    _syncPolling();
+    notifySafely();
+    await load();
   }
 
   Future<void> refreshStatus() async {

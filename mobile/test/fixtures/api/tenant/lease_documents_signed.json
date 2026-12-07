@@ -1,0 +1,24 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-5200-7000-8000-00000000d000",
+      "kind": "signed_lease",
+      "shared_at": "2026-09-01T08:00:00+00:00",
+      "file": { "name": "bail-signe.pdf", "mime_type": "application/pdf", "size_bytes": 512000 }
+    },
+    {
+      "id": "01a1ef81-5200-7000-8000-00000000d003",
+      "kind": "diagnostic",
+      "shared_at": "2026-09-02T08:00:00+00:00",
+      "file": { "name": "dpe.png", "mime_type": "image/jpeg", "size_bytes": 180000 }
+    },
+    {
+      "id": "01a1ef81-5200-7000-8000-00000000d004",
+      "kind": "letter",
+      "shared_at": "2026-10-02T08:00:00+00:00",
+      "file": { "name": "courrier.docx", "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "size_bytes": 24000 }
+    }
+  ],
+  "links": { "first": null, "last": null, "prev": null, "next": null },
+  "meta": { "path": "https://api.eguardimmo.test/api/v1/tenant/leases/01a1ef81-4fb4-70fa-a070-6b296b02b3e9/documents", "per_page": 100, "next_cursor": null, "prev_cursor": null }
+}

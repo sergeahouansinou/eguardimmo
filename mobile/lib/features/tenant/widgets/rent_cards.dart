@@ -6,7 +6,6 @@ import '../../../core/widgets/register_row.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../models/installment.dart';
 import '../models/rent_payment.dart';
-import '../models/rent_receipt.dart';
 
 PillTone installmentTone(Installment installment) {
   if (installment.status == InstallmentStatus.paid) return PillTone.success;
@@ -72,28 +71,6 @@ class const PaymentCard({super.key, required final RentPayment payment})
         final cancelledOn? => 'Annulé le ${Formatters.dateLong(cancelledOn)}',
         null => null,
       },
-    );
-  }
-}
-
-class const ReceiptCard({super.key, required final RentReceipt receipt})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final start = receipt.periodStart;
-    return RegisterRow(
-      icon: Icons.verified_outlined,
-      iconTone: receipt.isVoid ? PillTone.neutral : PillTone.success,
-      title: 'Quittance ${receipt.number}',
-      amount: receipt.total.text,
-      subtitle: [
-        ?start == null ? null : Formatters.monthYear(start),
-        'émise le ${Formatters.dateLong(receipt.issuedOn)}',
-        receipt.lease.name,
-      ].join(' · '),
-      status: receipt.isVoid
-          ? const StatusPill(label: 'Annulée', tone: PillTone.neutral)
-          : null,
     );
   }
 }

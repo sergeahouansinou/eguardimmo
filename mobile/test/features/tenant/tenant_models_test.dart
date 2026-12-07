@@ -3,6 +3,7 @@ import 'package:eguardimmo/core/utils/cursor_pages.dart';
 import 'package:eguardimmo/core/utils/json_reader.dart';
 import 'package:eguardimmo/features/tenant/models/installment.dart';
 import 'package:eguardimmo/features/tenant/models/lease_document.dart';
+import 'package:eguardimmo/features/tenant/models/online_payment.dart';
 import 'package:eguardimmo/features/tenant/models/rent_payment.dart';
 import 'package:eguardimmo/features/tenant/models/rent_receipt.dart';
 import 'package:eguardimmo/features/tenant/models/report_option.dart';
@@ -162,6 +163,18 @@ void main() {
       page('tenant/receipts_void', RentReceipt.fromJson).single.isVoid,
       isTrue,
     );
+  });
+
+  test('paiement en cours : adresse de paiement mal formée sans plantage', () {
+    final data =
+        apiObject('tenant/online_payment_options_in_progress')['data']!
+            as Map<String, Object?>;
+    final payment = {
+      ...(data['in_progress']! as List<Object?>).single!
+          as Map<String, Object?>,
+      'redirect_url': 'https://[pay.fake.invalid',
+    };
+    expect(OnlinePayment.fromJson(payment).redirectUrl, isNull);
   });
 
   test('baux et documents partagés', () {

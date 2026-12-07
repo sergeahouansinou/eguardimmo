@@ -6,6 +6,25 @@
       "card"
     ],
     "installments": [],
-    "total": null
+    "total": null,
+    "in_progress": [
+      {
+        "id": "01a24d29-b7ad-72a9-ab44-f3ec36f6ef80",
+        "lease_id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+        "status": "pending",
+        "method": "card",
+        "amount": {
+          "amount": 35000,
+          "currency": "EUR"
+        },
+        "installment_ids": [
+          "01a24d18-ded6-715b-955f-c2066e226b42"
+        ],
+        "redirect_url": "https://pay.fake.invalid/checkout/fake_01m96jkdxgwaac10prmzt6h1sq",
+        "failure_code": null,
+        "created_at": "2026-12-06T21:01:49+00:00",
+        "confirmed_at": null
+      }
+    ]
   }
 }

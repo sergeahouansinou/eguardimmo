@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
+import '../../../core/routes/router_manager.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
@@ -161,7 +162,7 @@ class const _Header({
               ),
             TextButton(
               onPressed: () =>
-                  Navigator.pushNamed<Object?>(context, RouteName.tenantRent),
+                  RouterManager.go(Navigator.of(context), RouteName.tenantRent),
               child: const Text('Mes loyers'),
             ),
             TextButton(
@@ -170,6 +171,14 @@ class const _Header({
                 RouteName.tenantNewRequest,
               ),
               child: const Text('Signaler'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pushNamed<Object?>(
+                context,
+                RouteName.newConversation,
+                arguments: ResourceArgs(lease.id),
+              ),
+              child: const Text('Écrire à l’agence'),
             ),
           ],
         ),
@@ -270,7 +279,7 @@ class const _LeaseInstallments({
           title: 'Dernières échéances',
           trailing: TextButton(
             onPressed: () =>
-                Navigator.pushNamed<Object?>(context, RouteName.tenantRent),
+                RouterManager.go(Navigator.of(context), RouteName.tenantRent),
             child: const Text('Tout voir'),
           ),
         ),

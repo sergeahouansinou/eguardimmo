@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import '../routes/app_tab.dart';
 import '../theme/app_palette.dart';
 
-/// Navigation basse des quatre onglets. Un onglet n'est construit qu'à sa
-/// première visite à l'écran, puis garde son état (pile indexée).
+/// Navigation basse des onglets d'un espace. Un onglet n'est construit qu'à
+/// sa première visite à l'écran, puis garde son état (pile indexée).
 class const AppShell({
   super.key,
   required final ValueNotifier<AppTab> tab,
+  required final List<AppTab> tabs,
   required final Widget Function(AppTab tab) pageFor,
 }) extends StatefulWidget {
   @override
@@ -29,9 +30,9 @@ class _AppShellState() extends State<AppShell> {
         final p = context.palette;
         return Scaffold(
           body: IndexedStack(
-            index: selected.index,
+            index: widget.tabs.indexOf(selected),
             children: [
-              for (final tab in AppTab.values)
+              for (final tab in widget.tabs)
                 TickerMode(
                   enabled: tab == selected,
                   child: _visited[tab] ?? const SizedBox.shrink(),
@@ -43,14 +44,14 @@ class _AppShellState() extends State<AppShell> {
               border: Border(top: BorderSide(color: p.border)),
             ),
             child: NavigationBar(
-              selectedIndex: selected.index,
+              selectedIndex: widget.tabs.indexOf(selected),
               backgroundColor: p.navBackground,
               surfaceTintColor: Colors.transparent,
               labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
               onDestinationSelected: (index) =>
-                  widget.tab.value = AppTab.values[index],
+                  widget.tab.value = widget.tabs[index],
               destinations: [
-                for (final tab in AppTab.values)
+                for (final tab in widget.tabs)
                   NavigationDestination(
                     icon: Icon(tab.icon),
                     selectedIcon: Icon(tab.selectedIcon, color: p.link),

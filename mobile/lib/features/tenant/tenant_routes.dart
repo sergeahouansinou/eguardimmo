@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
 import '../../core/routes/app_routes.dart';
+import '../../core/routes/route_args.dart';
 import '../../core/routes/route_pages.dart';
 import '../../core/security/payment_redirect_policy.dart';
 import '../../core/services/file_sharer.dart';
@@ -25,9 +26,9 @@ import 'viewmodels/installment_detail_viewmodel.dart';
 import 'viewmodels/installments_viewmodel.dart';
 import 'viewmodels/new_request_viewmodel.dart';
 import 'viewmodels/pay_rent_viewmodel.dart';
-import 'viewmodels/rent_documents_viewmodel.dart';
 import 'viewmodels/rent_history_viewmodels.dart';
 import 'viewmodels/requests_viewmodel.dart';
+import 'viewmodels/tenant_downloads_viewmodel.dart';
 import 'viewmodels/tenant_leases_viewmodels.dart';
 
 Widget _page({
@@ -35,6 +36,12 @@ Widget _page({
   required Widget child,
 }) => ProfileRouteGate(
   builder: (_) => MultiProvider(providers: providers, child: child),
+);
+
+TenantDownloadsViewModel _downloads(BuildContext c) => TenantDownloadsViewModel(
+  c.read<TenantRentService>(),
+  c.read<TenantLeasesService>(),
+  c.read<FileSharer>(),
 );
 
 Widget? tenantPage(String? name, Object? arguments) => switch (name) {
@@ -91,9 +98,6 @@ Widget? tenantPage(String? name, Object? arguments) => switch (name) {
       ChangeNotifierProvider(
         create: (c) => PaymentsViewModel(c.read<TenantRentService>())..load(),
       ),
-      ChangeNotifierProvider(
-        create: (c) => ReceiptsViewModel(c.read<TenantRentService>())..load(),
-      ),
     ],
     child: const RentScreen(),
   ),
@@ -110,12 +114,7 @@ Widget? tenantPage(String? name, Object? arguments) => switch (name) {
         ChangeNotifierProvider(
           create: (c) => PaymentsViewModel(c.read<TenantRentService>())..load(),
         ),
-        ChangeNotifierProvider(
-          create: (c) => RentDocumentsViewModel(
-            c.read<TenantRentService>(),
-            c.read<FileSharer>(),
-          ),
-        ),
+        ChangeNotifierProvider(create: _downloads),
       ],
       child: const InstallmentScreen(),
     ),
@@ -165,7 +164,9 @@ Widget? tenantPage(String? name, Object? arguments) => switch (name) {
                 ..load(),
         ),
       ],
-      child: const RequestDetailScreen(),
+      child: RequestDetailScreen(
+        initialTab: arguments is ResourceArgs ? arguments.tab : 0,
+      ),
     ),
   ),
   RouteName.tenantDocuments => _page(
@@ -174,8 +175,16 @@ Widget? tenantPage(String? name, Object? arguments) => switch (name) {
         create: (c) =>
             TenantDocumentsViewModel(c.read<TenantLeasesService>())..load(),
       ),
+      ChangeNotifierProvider(
+        create: (c) =>
+            InstallmentsViewModel(c.read<TenantRentService>())..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (c) => ReceiptsViewModel(c.read<TenantRentService>())..load(),
+      ),
+      ChangeNotifierProvider(create: _downloads),
     ],
-    child: const DocumentsScreen(),
+    child: DocumentsScreen(initialTab: arguments is int ? arguments : 0),
   ),
   _ => null,
 };

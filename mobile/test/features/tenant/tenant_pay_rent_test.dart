@@ -113,17 +113,69 @@ void main() {
   testWidgets('payer : paiement déjà en cours annoncé par le serveur', (
     tester,
   ) async {
-    await _openPayment(
+    var cancelled = false;
+    final app = await _openPayment(
       tester,
-      handler: (call) => call.path == '/tenant/online-payments/options'
-          ? apiFixture('tenant/online_payment_options_in_progress')
-          : _payApi(call),
+      handler: (call) {
+        if (call.method == 'POST' && call.path.endsWith('/cancel')) {
+          cancelled = true;
+        }
+        return call.path == '/tenant/online-payments/options' && !cancelled
+            ? apiFixture('tenant/online_payment_options_in_progress')
+            : _payApi(call);
+      },
     );
     expect(
-      find.text('Un paiement en ligne est déjà en cours pour ces échéances.'),
+      find.text(
+        'Un paiement en ligne est déjà en cours pour ces échéances : reprenez-le ou annulez-le.',
+      ),
       findsOneWidget,
     );
     expect(find.text('Continuer'), findsNothing);
+    expect(find.text('Paiement en cours'), findsOneWidget);
+
+    await _tap(tester, 'Reprendre');
+    expect(find.text('En attente de paiement'), findsWidgets);
+    await _tap(tester, 'Ouvrir la page de paiement');
+    expect(app.opener.opened.single.host, 'pay.fake.invalid');
+
+    await _tap(tester, 'Annuler le paiement');
+    expect(app.api.calls.last.path, '/tenant/online-payments/$_payment/cancel');
+    expect(
+      tester.getRect(find.byType(SnackBar)).bottom,
+      lessThanOrEqualTo(
+        tester.getRect(find.text('Faire un nouveau paiement')).top,
+      ),
+    );
+    await _tap(tester, 'Faire un nouveau paiement');
+    expect(find.text('Continuer'), findsOneWidget);
+    expect(find.text('Paiement en cours'), findsNothing);
+    expect(app.api.calls.where((c) => c.method == 'POST'), hasLength(1));
+  });
+
+  testWidgets('payer : colocataire en train de payer, message explicite', (
+    tester,
+  ) async {
+    await _openPayment(
+      tester,
+      handler: (call) => call.path == '/tenant/online-payments/options'
+          ? (() {
+              final body =
+                  apiFixture('tenant/online_payment_options_in_progress')!
+                      as Map<String, Object?>;
+              final data = {...body['data']! as Map<String, Object?>};
+              data['in_progress'] = <Object?>[];
+              return {'data': data};
+            })()
+          : _payApi(call),
+    );
+    expect(
+      find.text(
+        'Un autre occupant du bail est en train de régler ces échéances.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Reprendre'), findsNothing);
   });
 
   testWidgets('payer : refus du serveur affiché, aucun résultat inventé', (
@@ -151,7 +203,7 @@ void main() {
     await _tap(tester, 'Payer $_rest');
     await _tap(tester, 'Annuler le paiement');
     expect(find.text('Paiement annulé'), findsOneWidget);
-    expect(find.text('Voir mes loyers'), findsOneWidget);
+    expect(find.text('Faire un nouveau paiement'), findsOneWidget);
     expect(find.text('Ouvrir la page de paiement'), findsNothing);
   });
 
@@ -162,6 +214,22 @@ void main() {
     );
     await _tap(tester, 'Continuer');
     await _tap(tester, 'Payer $_rest');
+    expect(app.opener.opened, isEmpty);
+    expect(find.text(PayRentViewModel.redirectRefused), findsOneWidget);
+    expect(find.text('Ouvrir la page de paiement'), findsNothing);
+  });
+
+  testWidgets('payer : reprise vers une page hors liste blanche refusée', (
+    tester,
+  ) async {
+    final app = await _openPayment(
+      tester,
+      paymentHosts: {'checkout.example.com'},
+      handler: (call) => call.path == '/tenant/online-payments/options'
+          ? apiFixture('tenant/online_payment_options_in_progress')
+          : _payApi(call),
+    );
+    await _tap(tester, 'Reprendre');
     expect(app.opener.opened, isEmpty);
     expect(find.text(PayRentViewModel.redirectRefused), findsOneWidget);
     expect(find.text('Ouvrir la page de paiement'), findsNothing);

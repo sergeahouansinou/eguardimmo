@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/api_fixtures.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/harness.dart';
+import '../../helpers/profile_harness.dart';
 import '../../helpers/tenant_api.dart';
 
 final _owed = Formatters.money(65000, currency: 'EUR');
@@ -125,9 +126,28 @@ void main() {
     expect(find.textContaining('Payée'), findsNothing);
   });
 
-  testWidgets('loyers : échéances, paiements, quittances et détail', (
+  testWidgets('accueil et bail : « Écrire à l’agence » ouvre un message', (
     tester,
   ) async {
+    final app = await pumpAsProfile(
+      tester,
+      profile: TestProfile.tenant,
+      location: RouteName.tenantHome,
+      size: const Size(390, 1800),
+      handler: (call) => call.path == '/tenant/conversations/options'
+          ? apiFixture('messages/tenant_options')
+          : tenantApi(call),
+    );
+    await _tapText(tester, 'Écrire à l’agence');
+    expect(
+      app.router.current,
+      const AppLocation(RouteName.newConversation, ResourceArgs(tenantLeaseId)),
+    );
+    expect(find.text('Agence Lagune'), findsOneWidget);
+    expect(find.text('Envoyer'), findsOneWidget);
+  });
+
+  testWidgets('loyers : échéances, paiements et détail', (tester) async {
     final app = await _open(tester);
     await _tapText(tester, 'Loyers');
     expect(app.router.current, const AppLocation(RouteName.tenantRent));
@@ -138,9 +158,7 @@ void main() {
     expect(find.text('Enregistré'), findsWidgets);
     expect(find.textContaining('Virement'), findsWidgets);
 
-    await _tapText(tester, 'Quittances');
-    expect(find.text('Quittance QT-2026-0001'), findsOneWidget);
-    expect(find.textContaining('PDF'), findsOneWidget);
+    expect(find.text('Quittances'), findsNothing);
 
     await _tapText(tester, 'Échéances');
     await tester.tap(find.text('Loyer de novembre 2026').first);
@@ -156,17 +174,6 @@ void main() {
     await _tapText(tester, 'Documents');
     expect(find.text('AV-2026-0001 · 16 nov. 2026'), findsOneWidget);
     expect(find.text('Non émise'), findsOneWidget);
-  });
-
-  testWidgets('documents partagés : liste sans téléchargement factice', (
-    tester,
-  ) async {
-    await _open(tester, location: RouteName.tenantDocuments);
-    expect(find.text('Bail BL-2026-76772'), findsOneWidget);
-    expect(find.text('Avenant'), findsOneWidget);
-    expect(find.textContaining('avenant-1.pdf'), findsOneWidget);
-    expect(find.textContaining('pas encore disponible'), findsOneWidget);
-    expect(find.text('Télécharger'), findsNothing);
   });
 
   group('Demandes', () {
@@ -259,11 +266,68 @@ void main() {
       expect(post.body, containsPair('reported_urgency', 'soon'));
       expect(post.headers, contains('Idempotency-Key'));
       expect(
+        post.body,
+        containsPair('unit_id', '01a1ef81-4fa8-7008-9649-57ef36d615d7'),
+      );
+      expect(
         app.router.current,
         const AppLocation(RouteName.tenantRequest, ResourceArgs(requestId)),
       );
       expect(find.text('Demande'), findsOneWidget);
+      expect(find.text('Montrez le problème en photo'), findsOneWidget);
+      expect(find.textContaining('Demande envoyée'), findsOneWidget);
     });
+
+    testWidgets(
+      'signalement à 320 px : lieu unique implicite, aucun débordement',
+      (tester) async {
+        await _open(
+          tester,
+          location: RouteName.tenantNewRequest,
+          size: const Size(320, 2000),
+        );
+        expect(find.text('Quel est le problème ?'), findsOneWidget);
+        expect(find.text('Parties communes'), findsOneWidget);
+        expect(find.text('Dans mon logement'), findsOneWidget);
+        expect(find.text('Résidence Roy - LOT-28755'), findsOneWidget);
+        expect(find.text('0/120'), findsNothing);
+        await _tapText(tester, 'Cuisine');
+        expect(
+          tester
+              .widget<TextField>(find.byType(TextField).at(2))
+              .controller
+              ?.text,
+          'Cuisine',
+        );
+        await _tapText(tester, 'Parties communes');
+        expect(find.text('Pièce (facultatif)'), findsNothing);
+        expect(find.text('Cuisine'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'signalement : envoi à vide depuis le bas, retour à la nature',
+      (tester) async {
+        await _open(
+          tester,
+          location: RouteName.tenantNewRequest,
+          size: const Size(375, 640),
+        );
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, -2000),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Quel est le problème ?').hitTestable(), findsNothing);
+        await _tapText(tester, 'Envoyer la demande');
+        expect(
+          find.text('Quel est le problème ?').hitTestable(),
+          findsOneWidget,
+        );
+        expect(find.text('Choisissez la nature du problème.'), findsOneWidget);
+      },
+    );
 
     testWidgets('signalement : champs obligatoires et refus du serveur', (
       tester,
@@ -275,18 +339,13 @@ void main() {
             ? apiProblem('tenant/problem_too_many_open', status: 422)
             : tenantApi(call),
       );
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Envoyer la demande'),
-            )
-            .onPressed,
-        isNull,
-      );
-      await _tapText(tester, 'Plomberie');
       await _tapText(tester, 'Envoyer la demande');
+      expect(find.text('Choisissez la nature du problème.'), findsOneWidget);
       expect(find.text('Titre obligatoire'), findsOneWidget);
       expect(find.text('Description obligatoire'), findsOneWidget);
+
+      await _tapText(tester, 'Plomberie');
+      expect(find.text('Choisissez la nature du problème.'), findsNothing);
 
       await tester.enterText(find.byType(TextFormField).at(0), 'Fuite');
       await tester.enterText(find.byType(TextFormField).at(1), 'Eau');

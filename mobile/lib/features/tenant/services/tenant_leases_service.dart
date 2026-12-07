@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../core/services/api_client.dart';
 import '../../../core/utils/cursor_pages.dart';
 import '../../../core/utils/json_reader.dart';
@@ -32,5 +34,14 @@ class const TenantLeasesService(final ApiClient _api) {
       'documents du bail',
       LeaseDocument.fromJson,
     ),
+  );
+
+  Future<Uint8List> documentFile(
+    String leaseId,
+    String documentId,
+    String mimeType,
+  ) => _api.download(
+    '/tenant/leases/${PathIds.uuid(leaseId)}/documents/${PathIds.uuid(documentId)}/download',
+    allowedContentTypes: {mimeType},
   );
 }
