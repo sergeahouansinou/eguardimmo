@@ -34,11 +34,15 @@ class CertificatePolicy({
 /// confiance des autorités du système n'entre pas en jeu. Seul le certificat
 /// feuille est visible : l'empreinte épinglée est celle de sa clé publique.
 abstract final class PinnedTransport() {
-  static HttpClient httpClient(CertificatePolicy policy) {
-    final client = HttpClient(context: SecurityContext(withTrustedRoots: false))
-      ..badCertificateCallback = policy.accepts;
-    return client;
-  }
+  /// Sous le KeepAliveTimeout d'Apache (5 s) : au-delà, la première requête
+  /// après une pause réutilise une connexion fermée par le serveur
+  /// (« Connection closed before full header was received »).
+  static const idleTimeout = Duration(seconds: 3);
+
+  static HttpClient httpClient(CertificatePolicy policy) =>
+      HttpClient(context: SecurityContext(withTrustedRoots: false))
+        ..badCertificateCallback = policy.accepts
+        ..idleTimeout = idleTimeout;
 
   /// Dio épinglé quand la configuration l'exige, Dio standard sinon (dev).
   static Dio dio(AppConfig config) {

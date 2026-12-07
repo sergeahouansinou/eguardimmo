@@ -94,7 +94,11 @@ void main() {
       final dio = PinnedTransport.dio(
         config(pins: '${TestCertificates.rsaPin},${TestCertificates.ecPin}'),
       );
-      expect(dio.httpClientAdapter, isA<IOHttpClientAdapter>());
+      final adapter = dio.httpClientAdapter as IOHttpClientAdapter;
+      final client = adapter.createHttpClient!();
+      addTearDown(client.close);
+      expect(client.idleTimeout, PinnedTransport.idleTimeout);
+      expect(PinnedTransport.idleTimeout, lessThan(const Duration(seconds: 5)));
     });
 
     test('dev en debug : Dio standard, épinglage désactivé', () {
