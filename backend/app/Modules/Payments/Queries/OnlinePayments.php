@@ -61,6 +61,21 @@ final readonly class OnlinePayments
     }
 
     /**
+     * @return list<OnlinePayment>
+     */
+    public function succeededWithoutFees(CarbonImmutable $depuis): array
+    {
+        return array_values(AcrossOrganizations::query(OnlinePayment::class)
+            ->where('status', OnlinePaymentStatus::Succeeded->value)
+            ->whereNull('fees_recorded_at')
+            ->where('confirmed_at', '>=', $depuis)
+            ->orderBy('confirmed_at')
+            ->limit(500)
+            ->get()
+            ->all());
+    }
+
+    /**
      * @return array{payment: OnlinePayment, position: TenantStandingData}|null
      */
     public function findForTenant(string $userId, string $id, CarbonImmutable $today): ?array

@@ -12,6 +12,13 @@ return [
     'expire_unknown_after_days' => 7,
     'providers' => [
         'fake' => ['webhook_secret' => env('PAYMENTS_FAKE_WEBHOOK_SECRET')],
-        'stripe' => ['secret_key' => env('PAYMENTS_STRIPE_SECRET_KEY'), 'webhook_secret' => env('PAYMENTS_STRIPE_WEBHOOK_SECRET')],
+        'stripe' => [
+            'secret_key' => env('PAYMENTS_STRIPE_SECRET_KEY'),
+            'publishable_key' => env('PAYMENTS_STRIPE_PUBLISHABLE_KEY'),
+            'webhook_secret' => env('PAYMENTS_STRIPE_WEBHOOK_SECRET'),
+            'onboarding_return_url' => env('PAYMENTS_STRIPE_ONBOARDING_RETURN_URL', 'http://agence.eguardimmo.test:3000/parametres/paiement-en-ligne'),
+            'onboarding_refresh_url' => env('PAYMENTS_STRIPE_ONBOARDING_REFRESH_URL', 'http://agence.eguardimmo.test:3000/parametres/paiement-en-ligne?relancer=1'),
+            'countries' => ['FR', 'BE', 'LU', 'CA'],
+        ],
     ],
 ];

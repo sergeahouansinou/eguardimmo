@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Payments\Actions;
 
 use App\Modules\Identity\Models\User;
+use App\Modules\Organizations\PublicApi\OrganizationDirectory;
 use App\Modules\Payments\Enums\PaymentAccountStatus;
 use App\Modules\Payments\Gateways\PaymentGateway;
 use App\Modules\Payments\Models\PaymentAccount;
@@ -18,16 +19,19 @@ final readonly class OnboardPaymentAccount
         private PaymentGateway $passerelle,
         private CurrentOrganization $contexte,
         private RecordAudit $audit,
+        private OrganizationDirectory $organisations,
     ) {}
 
     /**
-     * Ouvre (ou relit) le compte connecté de l'organisation chez le PSP, qui porte le KYB ; rejouable.
+     * Ouvre (ou relit) le compte connecté de l'organisation chez le PSP, qui porte le KYB ; rejouable, jamais un second compte. L'état
+     * vient ensuite des notifications du PSP, pas du retour navigateur.
      *
      * @return array{account: PaymentAccount, onboarding_url: string|null}
      */
     public function handle(User $user): array
     {
-        $compteDistant = $this->passerelle->onboard($this->contexte->id());
+        $existant = PaymentAccount::query()->where('provider', $this->passerelle->name())->value('provider_account_id');
+        $compteDistant = $this->passerelle->onboard($this->contexte->id(), is_string($existant) ? $existant : null, $this->organisations->country());
 
         return DB::transaction(function () use ($user, $compteDistant): array {
             $compte = PaymentAccount::query()->where('provider', $this->passerelle->name())->lockForUpdate()->first() ?? new PaymentAccount(['provider' => $this->passerelle->name()]);

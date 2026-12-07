@@ -30,6 +30,13 @@ use Money\Money;
  * @property string $provider
  * @property string|null $provider_reference
  * @property string|null $checkout_url
+ * @property string|null $provider_account_id
+ * @property string|null $client_secret
+ * @property string|null $fee_schedule_id
+ * @property Money|null $application_fee
+ * @property Money|null $provider_fee
+ * @property Money|null $net_amount
+ * @property Carbon|null $fees_recorded_at
  * @property string $client_id
  * @property string|null $failure_code
  * @property Carbon|null $confirmed_at
@@ -47,6 +54,8 @@ final class OnlinePayment extends Model
         'provider', 'provider_reference', 'checkout_url', 'client_id', 'failure_code', 'confirmed_at',
     ];
 
+    protected $hidden = ['client_secret'];
+
     protected function casts(): array
     {
         return [
@@ -55,6 +64,11 @@ final class OnlinePayment extends Model
             'method' => OnlinePaymentMethod::class,
             'status' => OnlinePaymentStatus::class,
             'confirmed_at' => 'datetime',
+            'client_secret' => 'encrypted',
+            'application_fee' => MoneyCast::class.':currency',
+            'provider_fee' => MoneyCast::class.':currency',
+            'net_amount' => MoneyCast::class.':currency',
+            'fees_recorded_at' => 'datetime',
         ];
     }
 }

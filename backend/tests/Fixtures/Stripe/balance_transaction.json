@@ -1,0 +1,21 @@
+{
+  "id": "txn_3MtweELkdIwHu7ix0LcGHmXm",
+  "object": "balance_transaction",
+  "amount": 65000,
+  "available_on": 1681430400,
+  "balance_type": "payments",
+  "created": 1680802258,
+  "currency": "eur",
+  "description": null,
+  "exchange_rate": null,
+  "fee": 1108,
+  "fee_details": [
+    {"amount": 1000, "application": null, "currency": "eur", "description": "Stripe processing fees", "type": "stripe_fee"},
+    {"amount": 108, "application": "ca_PlatformEguardimmoTest", "currency": "eur", "description": "eGuardImmo application fee", "type": "application_fee"}
+  ],
+  "net": 63892,
+  "reporting_category": "charge",
+  "source": "ch_3MtweELkdIwHu7ix05lnLAFd",
+  "status": "pending",
+  "type": "charge"
+}

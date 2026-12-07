@@ -56,6 +56,7 @@ final readonly class ApplyOnlinePaymentStatus
                 'status' => $cible,
                 'failure_code' => $cible === OnlinePaymentStatus::Failed ? ($failureCode ?? 'unknown') : $verrouille->failure_code,
                 'confirmed_at' => $cible === OnlinePaymentStatus::Succeeded ? now() : $verrouille->confirmed_at,
+                'client_secret' => $cible->isLive() ? $verrouille->client_secret : null,
             ])->save();
 
             $this->audit->handle('payments.online_payment.'.$cible->value, null, ['method' => $verrouille->method->value, ...($tardif ? ['late' => true] : [])], $verrouille);

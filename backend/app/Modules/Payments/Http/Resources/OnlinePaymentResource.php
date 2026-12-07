@@ -33,6 +33,10 @@ final class OnlinePaymentResource extends JsonResource
             'created_by_user_id' => $this->created_by_user_id,
             'created_at' => $this->created_at->toIso8601String(),
             'confirmed_at' => $this->confirmed_at?->toIso8601String(),
+            'provider_fee' => $this->provider_fee === null ? null : ApiShapes::money($this->provider_fee),
+            'application_fee' => $this->application_fee === null ? null : ApiShapes::money($this->application_fee),
+            'net_amount' => $this->net_amount === null ? null : ApiShapes::money($this->net_amount),
+            'fees_recorded_at' => $this->fees_recorded_at?->toIso8601String(),
         ];
     }
 }

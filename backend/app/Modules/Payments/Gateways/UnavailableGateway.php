@@ -9,6 +9,7 @@ use App\Modules\Payments\Data\CheckoutSessionData;
 use App\Modules\Payments\Data\ConnectedAccountData;
 use App\Modules\Payments\Data\GatewayEventData;
 use App\Modules\Payments\Data\GatewayPaymentStateData;
+use App\Modules\Payments\Data\PaymentFeesData;
 use App\Modules\Payments\Enums\ErrorCode;
 
 /**
@@ -26,7 +27,7 @@ final class UnavailableGateway implements PaymentGateway
         return 'X-Signature';
     }
 
-    public function onboard(string $organizationId): ConnectedAccountData
+    public function onboard(string $organizationId, ?string $existingAccountId, string $country): ConnectedAccountData
     {
         throw ErrorCode::PaymentProviderUnavailable->problem();
     }
@@ -36,9 +37,14 @@ final class UnavailableGateway implements PaymentGateway
         throw ErrorCode::PaymentProviderUnavailable->problem();
     }
 
-    public function cancel(string $providerReference): void {}
+    public function cancel(string $providerReference, ?string $connectedAccountId): void {}
 
-    public function fetch(string $providerReference): ?GatewayPaymentStateData
+    public function fetch(string $providerReference, ?string $connectedAccountId): ?GatewayPaymentStateData
+    {
+        return null;
+    }
+
+    public function fees(string $providerReference, ?string $connectedAccountId): ?PaymentFeesData
     {
         return null;
     }

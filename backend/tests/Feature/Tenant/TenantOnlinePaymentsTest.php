@@ -90,8 +90,8 @@ it('crée une intention au montant du grand livre : forme exacte, page hébergé
     $cree = ($this->payer)(['client_id' => $cle, 'amount' => 1])->assertCreated();
     $vue = $cree->json('data');
 
-    expect(array_keys($vue))->toBe(['id', 'lease_id', 'status', 'method', 'amount', 'installment_ids', 'redirect_url', 'failure_code', 'created_at', 'confirmed_at'])
-        ->and($vue)->toMatchArray(['status' => 'pending', 'method' => 'card', 'amount' => ['amount' => 65000, 'currency' => 'EUR'], 'installment_ids' => [$this->echeance->id], 'failure_code' => null, 'confirmed_at' => null])
+    expect(array_keys($vue))->toBe(['id', 'lease_id', 'status', 'method', 'amount', 'installment_ids', 'presentation', 'redirect_url', 'client_secret', 'publishable_key', 'account', 'failure_code', 'created_at', 'confirmed_at'])
+        ->and($vue)->toMatchArray(['status' => 'pending', 'method' => 'card', 'amount' => ['amount' => 65000, 'currency' => 'EUR'], 'installment_ids' => [$this->echeance->id], 'presentation' => 'redirect', 'client_secret' => null, 'publishable_key' => null, 'account' => null, 'failure_code' => null, 'confirmed_at' => null])
         ->and($vue['redirect_url'])->toStartWith('https://pay.fake.invalid/checkout/fake_')
         ->and(DB::table('payment_accounts')->count())->toBe(1)
         ->and(TenantWriteContext::actions())->toContain('payments.online_payment.created');
@@ -314,7 +314,7 @@ it('réserve le compte de paiement au titulaire et à l\'administrateur avec 2FA
     $intention = ($this->payer)()->assertCreated()->json('data');
     foreach ([$comptable, $gestionnaire, $titulaire] as $membre) {
         $liste = ($this->equipe)($membre)->getJson("/api/v1/org/{$this->org->id}/online-payments")->assertOk();
-        expect($liste->json('data.0.id'))->toBe($intention['id'])->and(array_keys($liste->json('data.0')))->toBe(['id', 'lease_id', 'party_id', 'status', 'method', 'amount', 'installment_ids', 'provider', 'provider_reference', 'failure_code', 'created_by_user_id', 'created_at', 'confirmed_at']);
+        expect($liste->json('data.0.id'))->toBe($intention['id'])->and(array_keys($liste->json('data.0')))->toBe(['id', 'lease_id', 'party_id', 'status', 'method', 'amount', 'installment_ids', 'provider', 'provider_reference', 'failure_code', 'created_by_user_id', 'created_at', 'confirmed_at', 'provider_fee', 'application_fee', 'net_amount', 'fees_recorded_at']);
     }
     ($this->equipe)($titulaire)->getJson("/api/v1/org/{$this->org->id}/online-payments?status=succeeded")->assertOk()->assertJson(['data' => []]);
     ($this->equipe)($titulaire)->getJson("/api/v1/org/{$this->org->id}/online-payments?status=bidon")->assertUnprocessable();

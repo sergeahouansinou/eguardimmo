@@ -17,6 +17,7 @@ enum ErrorCode: string
     case WebhookSignatureInvalid = 'webhook_signature_invalid';
     case IdempotencyKeyReused = 'idempotency_key_reused';
     case PaymentInstallmentsInProgress = 'payment_installments_in_progress';
+    case PaymentCountryUnsupported = 'payment_country_unsupported';
 
     public function problem(?string $detail = null): ApiProblem
     {
@@ -46,6 +47,7 @@ enum ErrorCode: string
             self::WebhookSignatureInvalid => 'Signature invalide',
             self::IdempotencyKeyReused => 'Clé d\'idempotence réutilisée',
             self::PaymentInstallmentsInProgress => 'Paiement déjà en cours',
+            self::PaymentCountryUnsupported => 'Pays non pris en charge',
         };
     }
 
@@ -61,6 +63,7 @@ enum ErrorCode: string
             self::WebhookSignatureInvalid => 'La signature de la notification est absente ou fausse.',
             self::IdempotencyKeyReused => 'Cette clé a déjà servi pour une demande différente.',
             self::PaymentInstallmentsInProgress => 'Une de ces échéances fait déjà l\'objet d\'un paiement en cours ou en cours d\'imputation : attendez son résultat ou annulez-le.',
+            self::PaymentCountryUnsupported => 'Le paiement en ligne n\'est pas encore proposé dans le pays de votre organisation.',
         };
     }
 }

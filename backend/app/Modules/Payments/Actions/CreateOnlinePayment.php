@@ -7,6 +7,7 @@ namespace App\Modules\Payments\Actions;
 use App\Modules\Identity\Models\User;
 use App\Modules\Leases\Data\TenantStandingData;
 use App\Modules\Leases\PublicApi\LeaseDirectory;
+use App\Modules\Organizations\PublicApi\OrganizationDirectory;
 use App\Modules\Payments\Data\CheckoutRequestData;
 use App\Modules\Payments\Enums\ErrorCode;
 use App\Modules\Payments\Enums\OnlinePaymentMethod;
@@ -16,9 +17,11 @@ use App\Modules\Payments\Gateways\PaymentGateway;
 use App\Modules\Payments\Models\OnlinePayment;
 use App\Modules\Payments\Models\PaymentAccount;
 use App\Modules\Payments\Queries\CoveredInstallments;
+use App\Modules\Payments\Support\PlatformFees;
 use App\Modules\Rent\PublicApi\RentLedger;
 use App\Shared\Audit\RecordAudit;
 use App\Shared\Tenancy\CurrentOrganization;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -34,6 +37,8 @@ final readonly class CreateOnlinePayment
         private CoveredInstallments $couvertes,
         private CurrentOrganization $contexte,
         private RecordAudit $audit,
+        private OrganizationDirectory $organisations,
+        private PlatformFees $commissions,
     ) {}
 
     /**
@@ -85,7 +90,8 @@ final readonly class CreateOnlinePayment
 
                     $total = $this->total($position, $ids);
                     $id = Str::uuid7()->toString();
-                    $session = $this->passerelle->createCheckout(new CheckoutRequestData($id, $compte->provider_account_id, (int) $total->getAmount(), $total->getCurrency()->getCode(), $method->value, (string) config('payments.return_url')));
+                    $commission = $this->commissions->for($this->organisations->country(), $total, CarbonImmutable::now());
+                    $session = $this->passerelle->createCheckout(new CheckoutRequestData($id, $compte->provider_account_id, (int) $total->getAmount(), $total->getCurrency()->getCode(), $method->value, (string) config('payments.return_url'), $commission['amount'] ?? 0));
 
                     $paiement = (new OnlinePayment)->forceFill([
                         'id' => $id,
@@ -101,6 +107,10 @@ final readonly class CreateOnlinePayment
                         'provider' => $this->passerelle->name(),
                         'provider_reference' => $session->providerReference,
                         'checkout_url' => $session->redirectUrl,
+                        'provider_account_id' => $compte->provider_account_id,
+                        'client_secret' => $session->clientSecret,
+                        'fee_schedule_id' => $commission['schedule']->id ?? null,
+                        'application_fee' => $commission === null ? null : new Money($commission['amount'], $total->getCurrency()),
                         'client_id' => $clientId,
                     ]);
                     $paiement->save();

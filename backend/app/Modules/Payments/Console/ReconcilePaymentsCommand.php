@@ -17,8 +17,8 @@ final class ReconcilePaymentsCommand extends Command
     public function handle(ReconcilePayments $action): int
     {
         $bilan = $action->handle(CarbonImmutable::now());
-        $this->info("Paiements resynchronisés : {$bilan['synced']} ; confirmations rejouées : {$bilan['replayed']}.");
+        $this->info("Paiements resynchronisés : {$bilan['synced']} ; confirmations rejouées : {$bilan['replayed']} ; frais relus : {$bilan['fees']} ; en échec : {$bilan['failed']}.");
 
-        return self::SUCCESS;
+        return $bilan['failed'] === 0 ? self::SUCCESS : self::FAILURE;
     }
 }

@@ -7,6 +7,7 @@ namespace App\Modules\Payments;
 use App\Modules\Payments\Console\ReconcilePaymentsCommand;
 use App\Modules\Payments\Gateways\FakeGateway;
 use App\Modules\Payments\Gateways\PaymentGateway;
+use App\Modules\Payments\Gateways\StripeGateway;
 use App\Modules\Payments\Gateways\UnavailableGateway;
 use App\Modules\Payments\Http\Middleware\PrivateResponse;
 use App\Modules\Payments\Models\OnlinePayment;
@@ -19,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Stripe\StripeClient;
 
 final class PaymentsServiceProvider extends ServiceProvider
 {
@@ -26,6 +28,13 @@ final class PaymentsServiceProvider extends ServiceProvider
     {
         $this->app->bind(PaymentGateway::class, fn (): PaymentGateway => match ((string) config('payments.gateway')) {
             'fake' => new FakeGateway,
+            'stripe' => new StripeGateway(
+                new StripeClient(['api_key' => (string) config('payments.providers.stripe.secret_key'), 'max_network_retries' => 2]),
+                (string) config('payments.providers.stripe.webhook_secret'),
+                (string) config('payments.providers.stripe.onboarding_return_url'),
+                (string) config('payments.providers.stripe.onboarding_refresh_url'),
+                array_values(array_map(strval(...), (array) config('payments.providers.stripe.countries'))),
+            ),
             default => new UnavailableGateway,
         });
     }
@@ -34,6 +43,10 @@ final class PaymentsServiceProvider extends ServiceProvider
     {
         if (! $this->commandeDeBuild()) {
             PaymentsBoot::assertBootable(config('payments.gateway'), $this->app->isProduction(), config('payments.providers.fake.webhook_secret'), config('payments.return_url'));
+
+            if (config('payments.gateway') === 'stripe') {
+                PaymentsBoot::assertStripe((array) config('payments.providers.stripe'), $this->app->isProduction());
+            }
         }
 
         $this->app->make(Router::class)->aliasMiddleware('payments.private', PrivateResponse::class);

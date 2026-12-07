@@ -1,0 +1,40 @@
+{
+  "id": "acct_1Nv0FGQ9RKHgCVdK",
+  "object": "account",
+  "business_profile": {
+    "annual_revenue": null,
+    "estimated_worker_count": null,
+    "mcc": null,
+    "name": null,
+    "product_description": null,
+    "support_address": null,
+    "support_email": null,
+    "support_phone": null,
+    "support_url": null,
+    "url": null
+  },
+  "business_type": null,
+  "capabilities": {},
+  "charges_enabled": false,
+  "controller": {
+    "fees": {"payer": "account"},
+    "is_controller": true,
+    "losses": {"payments": "stripe"},
+    "requirement_collection": "stripe",
+    "stripe_dashboard": {"type": "full"},
+    "type": "application"
+  },
+  "country": "FR",
+  "created": 1695830751,
+  "default_currency": "eur",
+  "details_submitted": false,
+  "email": null,
+  "external_accounts": {"object": "list", "data": [], "has_more": false, "total_count": 0, "url": "/v1/accounts/acct_1Nv0FGQ9RKHgCVdK/external_accounts"},
+  "future_requirements": {"alternatives": [], "current_deadline": null, "currently_due": [], "disabled_reason": null, "errors": [], "eventually_due": [], "past_due": [], "pending_verification": []},
+  "metadata": {"organization_id": "__ORGANIZATION__"},
+  "payouts_enabled": false,
+  "requirements": {"alternatives": [], "current_deadline": null, "currently_due": ["business_profile.url", "business_type", "external_account", "tos_acceptance.date", "tos_acceptance.ip"], "disabled_reason": "requirements.past_due", "errors": [], "eventually_due": ["business_profile.url", "business_type", "external_account", "tos_acceptance.date", "tos_acceptance.ip"], "past_due": ["external_account", "tos_acceptance.date", "tos_acceptance.ip"], "pending_verification": []},
+  "settings": {"payouts": {"debit_negative_balances": true, "schedule": {"delay_days": 7, "interval": "daily"}, "statement_descriptor": null}},
+  "tos_acceptance": {"date": null, "ip": null, "user_agent": null},
+  "type": "standard"
+}

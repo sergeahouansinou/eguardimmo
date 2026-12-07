@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Modules\Payments\Actions;
 
 use App\Modules\Payments\Enums\ErrorCode;
+use App\Modules\Payments\Enums\OnlinePaymentStatus;
 use App\Modules\Payments\Gateways\PaymentGateway;
+use App\Modules\Payments\Models\OnlinePayment;
 use App\Modules\Payments\Models\PaymentProviderEvent;
 use App\Modules\Payments\Queries\OnlinePayments;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Log;
 
 final readonly class ProcessPaymentWebhook
 {
@@ -16,6 +19,8 @@ final readonly class ProcessPaymentWebhook
         private PaymentGateway $passerelle,
         private OnlinePayments $paiements,
         private ApplyOnlinePaymentStatus $statut,
+        private SyncPaymentAccountStatus $comptes,
+        private RecordOnlinePaymentFees $frais,
     ) {}
 
     /**
@@ -40,14 +45,36 @@ final readonly class ProcessPaymentWebhook
             }
         }
 
+        if ($evenement->accountStatus !== null && $evenement->connectedAccountId !== null) {
+            $this->comptes->handle($fournisseur, $evenement->connectedAccountId, $evenement->accountStatus);
+        }
+
         if ($evenement->status !== null && $evenement->providerReference !== null) {
             $paiement = $this->paiements->byReference($fournisseur, $evenement->providerReference);
 
-            if ($paiement !== null) {
+            if ($paiement !== null && $this->fromPaymentAccount($paiement, $evenement->connectedAccountId)) {
                 $this->statut->handle($paiement, $evenement->status, $evenement->failureCode, $evenement->amount, $evenement->currency);
+
+                if ($evenement->status === OnlinePaymentStatus::Succeeded) {
+                    $this->frais->handle($paiement);
+                }
             }
         }
 
         $trace->forceFill(['processed_at' => now()])->save();
+    }
+
+    /**
+     * Une notification signée par la plateforme mais émise pour un autre compte connecté que celui de l'intention ne la fait jamais avancer.
+     */
+    private function fromPaymentAccount(OnlinePayment $paiement, ?string $compte): bool
+    {
+        if ($paiement->provider_account_id === null || $compte === null || hash_equals($paiement->provider_account_id, $compte)) {
+            return true;
+        }
+
+        Log::critical('Notification de paiement émise par un autre compte connecté : ignorée', ['online_payment_id' => $paiement->id]);
+
+        return false;
     }
 }

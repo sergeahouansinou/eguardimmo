@@ -34,7 +34,7 @@ final readonly class CancelOnlinePayment
                 throw ErrorCode::PaymentNotCancellable->problem();
             }
 
-            $this->passerelle->cancel((string) $courant->provider_reference);
+            $this->passerelle->cancel((string) $courant->provider_reference, $courant->provider_account_id);
             $this->statut->handle($courant, OnlinePaymentStatus::Cancelled);
 
             return OnlinePayment::query()->findOrFail($courant->id);
