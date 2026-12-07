@@ -20,6 +20,6 @@ final class ShowTenantPaymentOptionsController
         $user = $request->user();
         $position = $baux->tenantStanding($user->id, (string) $request->validated('lease'), CarbonImmutable::today()) ?? throw ErrorCode::LeaseNotFound->problem();
 
-        return new TenantPaymentOptionsResource($options->of($position));
+        return new TenantPaymentOptionsResource($options->of($position), $options->inProgress($position));
     }
 }

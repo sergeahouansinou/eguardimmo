@@ -6,11 +6,14 @@ namespace App\Modules\Payments\Queries;
 
 use App\Modules\Leases\Data\TenantStandingData;
 use App\Modules\Payments\Data\PaymentOptionsData;
+use App\Modules\Payments\Enums\OnlinePaymentStatus;
 use App\Modules\Payments\Enums\PaymentAccountStatus;
 use App\Modules\Payments\Gateways\PaymentGateway;
+use App\Modules\Payments\Models\OnlinePayment;
 use App\Modules\Payments\Models\PaymentAccount;
 use App\Modules\Rent\PublicApi\RentLedger;
 use App\Shared\Tenancy\CurrentOrganization;
+use Illuminate\Database\Eloquent\Collection;
 use Money\Money;
 
 final readonly class TenantPaymentOptions
@@ -43,5 +46,18 @@ final readonly class TenantPaymentOptions
 
             return new PaymentOptionsData($echeances === [] ? ($payables === [] ? 'nothing_due' : 'payment_in_progress') : null, $methodes, $echeances, $total);
         });
+    }
+
+    /**
+     * @return Collection<int, OnlinePayment>
+     */
+    public function inProgress(TenantStandingData $position): Collection
+    {
+        return $this->contexte->run($position->organizationId, fn (): Collection => OnlinePayment::query()
+            ->where('lease_id', $position->leaseId)
+            ->where('party_id', $position->partyId)
+            ->whereIn('status', [OnlinePaymentStatus::Pending->value, OnlinePaymentStatus::Processing->value])
+            ->orderByDesc('created_at')
+            ->get());
     }
 }

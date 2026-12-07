@@ -77,6 +77,7 @@ it('annonce les options : indisponible sans compte, puis les échéances payable
         'methods' => ['card'],
         'installments' => [['id' => $this->echeance->id, 'due_date' => $this->echeance->due_date->toDateString(), 'remaining' => ['amount' => 65000, 'currency' => 'EUR']]],
         'total' => ['amount' => 65000, 'currency' => 'EUR'],
+        'in_progress' => [],
     ]);
 
     config(['payments.gateway' => 'none']);
@@ -348,6 +349,29 @@ it('refuse une intention qui reprend une échéance déjà engagée, élargie ou
     T::comme($this, $this->moi['user'])->postJson("/api/v1/tenant/online-payments/{$premiere['id']}/cancel")->assertOk();
     ($this->payer)(['installments' => [$e1->id, $e2->id]])->assertConflict();
     ($this->payer)(['installments' => [$e1->id]])->assertCreated();
+});
+
+it('montre au payeur son intention en cours pour la reprendre ou l\'annuler, jamais au colocataire', function (): void {
+    $coloc = T::colocataire($this->org, $this->moi['lease']);
+    $compteColoc = User::factory()->create();
+    R::rattacher($this->org, $coloc, $compteColoc);
+    $url = "/api/v1/tenant/online-payments/options?lease={$this->moi['lease']->id}";
+    $intention = ($this->creer)();
+
+    $vue = T::comme($this, $this->moi['user'])->getJson($url)->assertOk()->json('data');
+    expect($vue['unavailable_reason'])->toBe('payment_in_progress')
+        ->and($vue['in_progress'])->toHaveCount(1)
+        ->and($vue['in_progress'][0])->toMatchArray([
+            'id' => $intention['id'],
+            'status' => 'pending',
+            'amount' => ['amount' => 65000, 'currency' => 'EUR'],
+            'installment_ids' => [$this->echeance->id],
+            'redirect_url' => $intention['redirect_url'],
+        ])
+        ->and(T::comme($this, $compteColoc)->getJson($url)->assertOk()->json('data.in_progress'))->toBe([]);
+
+    T::comme($this, $this->moi['user'])->postJson("/api/v1/tenant/online-payments/{$intention['id']}/cancel")->assertOk();
+    expect(T::comme($this, $this->moi['user'])->getJson($url)->json('data'))->toMatchArray(['available' => true, 'in_progress' => []]);
 });
 
 it('refuse à un colocataire de payer une échéance que l\'autre est en train de payer', function (): void {
