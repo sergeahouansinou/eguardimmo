@@ -16,6 +16,13 @@ const OUTCOME: SearchOutcome = {
   failed: [],
 };
 
+const ACTIONS = [
+  { id: 'paiement', label: 'Enregistrer un paiement', detail: 'Ouvre la saisie d’un encaissement', href: '/finances/encaissements/nouveau', keywords: ['encaissement', 'loyer'] },
+  { id: 'relance', label: 'Envoyer une relance', href: '/finances/impayes', keywords: ['relancer', 'dette'] },
+];
+
+const withActions = (search: DataSearch): DataSearch => Object.assign(search, { quickActions: ACTIONS });
+
 function renderPalette(search?: DataSearch) {
   const onNavigate = vi.fn();
   const view = render(<CommandPalette pages={PAGES} placeholder="Rechercher" note="Note" open onOpenChange={vi.fn()} onNavigate={onNavigate} search={search} />);
@@ -97,5 +104,99 @@ describe('palette de recherche', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(within(results()).queryByRole('group', { name: 'Locataires' })).toBeNull();
+  });
+
+  it('propose les actions rapides sans saisie, les filtre par libellé ou mot-clé et ouvre leur écran', async () => {
+    const search = withActions(vi.fn<DataSearch>(() => Promise.resolve(OUTCOME)));
+    const { user, onNavigate } = renderPalette(search);
+
+    const actions = within(results()).getByRole('group', { name: 'Actions rapides' });
+    expect(within(actions).getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Enregistrer un paiementOuvre la saisie d’un encaissement',
+      'Envoyer une relance',
+    ]);
+
+    await user.type(input(), 'encaiss');
+    expect(within(within(results()).getByRole('group', { name: 'Actions rapides' })).getAllByRole('option')).toHaveLength(1);
+
+    await user.click(within(results()).getByRole('option', { name: /Enregistrer un paiement/ }));
+    expect(onNavigate).toHaveBeenCalledWith('/finances/encaissements/nouveau');
+  });
+
+  it('n’affiche pas d’action rapide qui ne correspond pas à la saisie ni sans configuration', async () => {
+    const { user, unmount } = renderPalette(withActions(vi.fn<DataSearch>(() => Promise.resolve(OUTCOME))));
+
+    await user.type(input(), 'roux');
+    expect(await within(results()).findByRole('group', { name: 'Locataires' })).toBeTruthy();
+    expect(within(results()).queryByRole('group', { name: 'Actions rapides' })).toBeNull();
+    unmount();
+
+    renderPalette(() => Promise.resolve(OUTCOME));
+    expect(screen.queryByRole('group', { name: 'Actions rapides' })).toBeNull();
+  });
+
+  it('met le meilleur résultat en tête, selon la correspondance du libellé, et l’ouvre avec Entrée', async () => {
+    const search = vi.fn<DataSearch>(() => Promise.resolve({
+      groups: [
+        { id: 'dettes', label: 'Dettes', hits: [{ id: 'd1', label: 'Dette d’Anaïs Roux', href: '/locataires/t1' }] },
+        { id: 'mandants', label: 'Mandants', hits: [{ id: 'm1', label: 'Roux Immobilier', detail: 'Mandant · 2 mandats', href: '/mandants/m1' }] },
+      ],
+      failed: [],
+    }));
+    const { user, onNavigate } = renderPalette(search);
+
+    await user.type(input(), 'roux');
+
+    const best = await within(results()).findByRole('group', { name: 'Meilleur résultat' });
+    expect(within(best).getAllByRole('option').map((option) => option.textContent)).toEqual(['Roux ImmobilierMandant · 2 mandats']);
+    expect(within(results()).getAllByRole('group')[0]).toBe(best);
+    expect(input().getAttribute('aria-activedescendant')).toBe(within(best).getByRole('option').id);
+
+    await user.keyboard('{Enter}');
+    expect(onNavigate).toHaveBeenCalledWith('/mandants/m1');
+  });
+
+  it('ne désigne pas de meilleur résultat quand aucun libellé ne correspond ou hors de « Partout »', async () => {
+    const { user } = renderPalette(() => Promise.resolve({
+      groups: [{ id: 'baux', label: 'Baux', hits: [{ id: 'b1', label: 'Bail BL-2026-97008', detail: 'Patrick Pelletier', href: '/baux/b1' }] }],
+      failed: [],
+    }));
+
+    await user.type(input(), 'Pelletier');
+
+    expect(await within(results()).findByRole('group', { name: 'Baux' })).toBeTruthy();
+    expect(within(results()).queryByRole('group', { name: 'Meilleur résultat' })).toBeNull();
+  });
+
+  it('change de catégorie avec Tab et Maj+Tab, en bouclant sur « Partout »', async () => {
+    const { user } = renderPalette(() => Promise.resolve(OUTCOME));
+    await user.type(input(), 'roux');
+    expect(await within(results()).findByRole('group', { name: 'Locataires' })).toBeTruthy();
+    const pressed = () => screen.getAllByRole('button', { pressed: true }).map((button) => button.textContent);
+
+    expect(pressed()).toEqual(['Partout']);
+    await user.tab();
+    expect(pressed()).toEqual(['Locataires1']);
+    expect(within(results()).queryByRole('group', { name: 'Dettes' })).toBeNull();
+    await user.tab();
+    expect(pressed()).toEqual(['Dettes1']);
+    await user.tab();
+    expect(pressed()).toEqual(['Partout']);
+    await user.tab({ shift: true });
+    expect(pressed()).toEqual(['Dettes1']);
+    expect(document.activeElement).toBe(input());
+  });
+
+  it('rappelle les raccourcis, et Tab seulement quand des catégories sont proposées', async () => {
+    const first = renderPalette();
+    expect(screen.getByText('naviguer')).toBeTruthy();
+    expect(screen.getByText('ouvrir')).toBeTruthy();
+    expect(screen.getByText('fermer')).toBeTruthy();
+    expect(screen.queryByText('changer de catégorie')).toBeNull();
+    first.unmount();
+
+    const { user } = renderPalette(() => Promise.resolve(OUTCOME));
+    await user.type(input(), 'roux');
+    expect(await screen.findByText('changer de catégorie')).toBeTruthy();
   });
 });

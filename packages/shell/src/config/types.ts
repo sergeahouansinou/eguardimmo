@@ -72,7 +72,18 @@ export interface SearchOutcome {
   failed: string[];
 }
 
-export type DataSearch = (query: string) => Promise<SearchOutcome>;
+export interface QuickAction {
+  id: string;
+  label: string;
+  detail?: string;
+  href: string;
+  keywords?: string[];
+}
+
+export interface DataSearch {
+  (query: string): Promise<SearchOutcome>;
+  quickActions?: QuickAction[];
+}
 
 export interface NotificationsConfig {
   allHref: string;

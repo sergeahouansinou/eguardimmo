@@ -1,16 +1,19 @@
 'use client';
 
 import { CornerDownLeft, FileText, Search } from 'lucide-react';
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Dialog, DialogContent, Icon, Kbd, cx } from '@eguardimmo/ui';
-import type { DataSearch, PageResult } from '../config/types';
+import type { DataSearch, PageResult, QuickAction } from '../config/types';
 import { MIN_QUERY_LENGTH, useDataSearch } from './useDataSearch';
 import type { DataSearchState } from './useDataSearch';
 
 const MAX_RESULTS = 8;
 const ALL = 'partout';
 const PAGES = 'pages';
+const BEST = 'meilleur';
+const ACTIONS = 'actions';
+const MAX_ACTIONS = 4;
 
 export const normalizeSearchText = (text: string): string =>
   text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
@@ -35,7 +38,23 @@ interface Section {
   entries: Entry[];
 }
 
-function sectionsOf(query: string, pages: PageResult[], state: DataSearchState): Section[] {
+export function filterActions(query: string, actions: QuickAction[]): QuickAction[] {
+  const needle = normalizeSearchText(query);
+  const matches = needle
+    ? actions.filter((action) => [action.label, action.detail ?? '', ...(action.keywords ?? [])].some((text) => normalizeSearchText(text).includes(needle)))
+    : actions;
+  return matches.slice(0, MAX_ACTIONS);
+}
+
+function matchRank(label: string, needle: string): number {
+  const text = normalizeSearchText(label);
+  if (text === needle) return 4;
+  if (text.startsWith(needle)) return 3;
+  if (text.split(/[\s'’,.\-/]+/).some((word) => word.startsWith(needle))) return 2;
+  return text.includes(needle) ? 1 : 0;
+}
+
+function sectionsOf(query: string, pages: PageResult[], state: DataSearchState, actions: QuickAction[]): Section[] {
   const data = state.status === 'done'
     ? state.outcome.groups.filter((group) => group.hits.length > 0).map((group) => ({
         id: group.id,
@@ -43,8 +62,24 @@ function sectionsOf(query: string, pages: PageResult[], state: DataSearchState):
         entries: group.hits.map((hit) => ({ ...hit, key: `${group.id}:${hit.id}` })),
       }))
     : [];
+  const actionEntries = filterActions(query, actions).map((action) => ({ key: `action:${action.id}`, label: action.label, detail: action.detail, href: action.href }));
+  const actionSections = actionEntries.length > 0 ? [{ id: ACTIONS, label: 'Actions rapides', entries: actionEntries }] : [];
   const pageEntries = filterPages(query, pages).map((page) => ({ key: `page:${page.href}`, label: page.label, href: page.href }));
-  return [...data, ...(pageEntries.length > 0 ? [{ id: PAGES, label: 'Pages', entries: pageEntries }] : [])];
+  return [...data.slice(0, 1), ...actionSections, ...data.slice(1), ...(pageEntries.length > 0 ? [{ id: PAGES, label: 'Pages', entries: pageEntries }] : [])];
+}
+
+function bestSection(query: string, sections: Section[]): Section | null {
+  const needle = normalizeSearchText(query);
+  if (needle.length < MIN_QUERY_LENGTH) return null;
+  let best: { entry: Entry; rank: number } | null = null;
+  for (const section of sections) {
+    if (section.id === PAGES || section.id === ACTIONS) continue;
+    for (const entry of section.entries) {
+      const rank = matchRank(entry.label, needle);
+      if (rank > 0 && (best === null || rank > best.rank)) best = { entry, rank };
+    }
+  }
+  return best === null ? null : { id: BEST, label: 'Meilleur résultat', entries: [{ ...best.entry, key: `${BEST}:${best.entry.key}` }] };
 }
 
 function statusText(query: string, state: DataSearchState): string | null {
@@ -100,14 +135,22 @@ function PaletteBody({ pages, placeholder, note, search, onNavigate }: PaletteBo
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(ALL);
   const [active, setActive] = useState(0);
+  const chipsRef = useRef<HTMLDivElement>(null);
   const state = useDataSearch(search, query);
-  const sections = sectionsOf(query, pages, state);
-  const visible = category === ALL ? sections : sections.filter((section) => section.id === category);
+  const categories = sectionsOf(query, pages, state, search?.quickActions ?? []);
+  const best = category === ALL ? bestSection(query, categories) : null;
+  const visible = category === ALL ? (best ? [best, ...categories] : categories) : categories.filter((section) => section.id === category);
   const entries = visible.flatMap((section) => section.entries);
+  const chips = [{ id: ALL, label: 'Partout', count: entries.length }, ...categories.map((section) => ({ id: section.id, label: section.label, count: section.entries.length }))];
   const current = entries[Math.min(active, entries.length - 1)];
   const optionId = (entry: Entry) => `${listId}-${entry.key}`;
   const status = statusText(query, state);
-  const showCategories = search !== undefined && sections.length > 1;
+  const showCategories = search !== undefined && categories.length > 1;
+
+  useEffect(() => {
+    const pressed = chipsRef.current?.querySelector('[aria-pressed="true"]');
+    if (pressed && typeof pressed.scrollIntoView === 'function') pressed.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [category]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -115,6 +158,12 @@ function PaletteBody({ pages, placeholder, note, search, onNavigate }: PaletteBo
       if (entries.length === 0) return;
       const step = event.key === 'ArrowDown' ? 1 : -1;
       setActive((index) => (index + step + entries.length) % entries.length);
+    }
+    if (event.key === 'Tab' && showCategories) {
+      event.preventDefault();
+      const index = chips.findIndex((chip) => chip.id === category);
+      setCategory(chips[(index + (event.shiftKey ? -1 : 1) + chips.length) % chips.length]?.id ?? ALL);
+      setActive(0);
     }
     if (event.key === 'Enter' && current) {
       event.preventDefault();
@@ -150,11 +199,10 @@ function PaletteBody({ pages, placeholder, note, search, onNavigate }: PaletteBo
           onKeyDown={onKeyDown}
           className="h-12 min-w-0 flex-1 bg-transparent text-body text-fg outline-none placeholder:text-fg-placeholder"
         />
-        <Kbd>Échap</Kbd>
       </div>
       {showCategories ? (
-        <div role="group" aria-label="Catégories" className="flex gap-1 overflow-x-auto border-b border-line px-3 py-2">
-          {[{ id: ALL, label: 'Partout', count: entries.length }, ...sections.map((section) => ({ id: section.id, label: section.label, count: section.entries.length }))].map((chip) => (
+        <div ref={chipsRef} role="group" aria-label="Catégories" className="flex gap-1 overflow-x-auto border-b border-line px-3 py-2">
+          {chips.map((chip) => (
             <button
               key={chip.id}
               type="button"
@@ -214,6 +262,12 @@ function PaletteBody({ pages, placeholder, note, search, onNavigate }: PaletteBo
             </div>
           ))
         )}
+      </div>
+      <div className="hidden flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-caption text-fg-subtle sm:flex">
+        <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd>naviguer</span>
+        <span className="flex items-center gap-1"><Kbd>Entrée</Kbd>ouvrir</span>
+        {showCategories ? <span className="flex items-center gap-1"><Kbd>Tab</Kbd>changer de catégorie</span> : null}
+        <span className="flex items-center gap-1"><Kbd>Échap</Kbd>fermer</span>
       </div>
       <p className="border-t border-line px-4 py-2 text-caption text-fg-subtle">
         {note}

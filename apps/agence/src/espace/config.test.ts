@@ -201,6 +201,13 @@ describe("recherche globale", () => {
     expect(labels).toContain("Locataire, Anaïs Roux");
   });
 
+  it("propose les dettes en cours vers leur fiche d’impayé", () => {
+    const dettes = pages.filter((page) => page.label.startsWith("Dette, "));
+    expect(dettes.length).toBeGreaterThan(0);
+    expect(dettes.every((page) => /^\/finances\/impayes\/[^/]+$/.test(page.href))).toBe(true);
+    expect(dettes.map((page) => page.label)).toEqual(expect.arrayContaining([expect.stringContaining("Roux")]));
+  });
+
   it("exclut locataires archivés et sans bail, sans doublon d'adresse", () => {
     const labels = pages.map((page) => page.label);
     expect(labels).not.toContain("Locataire, Pauline Lefort");

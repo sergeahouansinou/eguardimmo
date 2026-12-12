@@ -9,6 +9,7 @@ import { debtorsSchema, leasesSchema, mandantsSchema, partiesSchema, tenanciesSc
 const PEOPLE_LIMIT = 8;
 const ITEMS_LIMIT = 5;
 const SHARED_TTL_MS = 60_000;
+const GROUP_ORDER = ["locataires", "dettes", "biens", "mandants", "baux", "contacts"];
 
 export class UnexpectedSearchResponseError extends Error {
   constructor() {
@@ -38,6 +39,11 @@ function cached<T>(load: () => Promise<T>, now: () => number): () => Promise<T> 
 const days = (count: number): string => (count > 1 ? `${String(count)} jours` : `${String(count)} jour`);
 const frenchDate = (iso: string): string => iso.split("-").reverse().join("/");
 const unitLabel = (unit: { reference: string; property: { name: string } } | null): string | null => (unit === null ? null : `${unit.reference} · ${unit.property.name}`);
+
+const rankOf = (groupId: string): number => {
+  const index = GROUP_ORDER.indexOf(groupId);
+  return index === -1 ? GROUP_ORDER.length : index;
+};
 
 interface Task {
   label: string;
@@ -128,7 +134,7 @@ export function createAgencySearch(client: ApiClient, organizationId: string, no
     ];
     const settled = await Promise.allSettled(tasks.map((task) => task.run()));
     return {
-      groups: settled.flatMap((result) => (result.status === "fulfilled" ? result.value : [])),
+      groups: settled.flatMap((result) => (result.status === "fulfilled" ? result.value : [])).sort((a, b) => rankOf(a.id) - rankOf(b.id)),
       failed: tasks.filter((_, index) => settled[index]?.status === "rejected").map((task) => task.label),
     };
   };

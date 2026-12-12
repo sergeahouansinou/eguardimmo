@@ -53,14 +53,16 @@ import type {
 import type { NavEntry } from "@eguardimmo/ui";
 import { demoBiens, demoMandants } from "@/features/portefeuille/demoCore";
 import { demoLocataires } from "@/features/portefeuille/demoBaux";
+import { createInitialState } from "@/features/finances/server/seed";
+import { impayes } from "@/features/finances/server/viewsUnpaid";
 import { agenceRoutes as r, bienHref, locataireHref, mandantHref } from "./routes";
 
 export const SPACE_LABEL = "Espace agence sous mandat";
 export const RAIL_STORAGE_KEY = "eg-nav-agence";
 export const SEARCH_PLACEHOLDER = "Rechercher, ex. : Marc Chevalier, Apt 12, Impayés";
-export const SEARCH_NOTE = "La recherche porte sur les pages, les mandants, les lots et les locataires.";
+export const SEARCH_NOTE = "La recherche porte sur les pages, les mandants, les lots, les locataires et les dettes.";
 export const SEARCH_PLACEHOLDER_API = "Rechercher un locataire, un bien, un bail, une dette ou une page";
-export const SEARCH_NOTE_API = "↑ ↓ pour naviguer, Entrée pour ouvrir. Recherche dans les locataires, mandants, contacts, biens, baux, dettes et pages.";
+export const SEARCH_NOTE_API = "Recherche dans les locataires, mandants, contacts, biens, baux, dettes et pages.";
 
 export interface SupportNavigation {
   manageAccess: boolean;
@@ -119,7 +121,7 @@ const accountingEntry: NavEntry = {
     { id: "comptabilite-plan", label: "Plan comptable", href: r.comptabilite },
     { id: "comptabilite-grand-livre", label: "Grand livre", href: r.grandLivre },
     { id: "comptabilite-ecritures", label: "Écritures", href: r.comptabiliteEcritures },
-    { id: "comptabilite-releve", label: "Relevé de bail", href: r.comptabiliteReleve },
+    { id: "comptabilite-releve", label: "Relevé de compte", href: r.comptabiliteReleve },
   ],
 };
 
@@ -420,7 +422,7 @@ export const accountingPages: readonly (readonly [href: string, label: string])[
   [r.comptabilite, "Comptabilité, plan comptable"],
   [r.grandLivre, "Grand livre, écritures par compte et lettrage"],
   [r.comptabiliteEcritures, "Comptabilité, écritures"],
-  [r.comptabiliteReleve, "Comptabilité, relevé de bail"],
+  [r.comptabiliteReleve, "Comptabilité, relevé de compte"],
 ];
 
 export const listingPages: readonly (readonly [href: string, label: string])[] = [
@@ -456,5 +458,6 @@ export function buildSearchPages(options: SearchOptions = { records: true }): Pa
     ...demoMandants.map((mandant) => ({ href: mandantHref(mandant.id), label: `Mandant, ${mandant.name}` })),
     ...demoBiens.map((bien) => ({ href: bienHref(bien.id), label: `Lot, ${bien.name}, ${bien.street}` })),
     ...demoLocataires.filter((locataire) => !locataire.archived && locataire.id !== "chloe-martin").map((locataire) => ({ href: locataireHref(locataire.id), label: `Locataire, ${locataire.name}` })),
+    ...impayes(createInitialState()).rows.map((row) => ({ href: `${r.impayes}/${row.lotId}`, label: `Dette, ${row.tenantName}, ${row.lotLabel}` })),
   ];
 }

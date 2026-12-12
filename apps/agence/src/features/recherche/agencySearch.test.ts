@@ -127,4 +127,12 @@ describe("recherche de l’agence dans les données", () => {
     expect(group(outcome, "dettes")).toHaveLength(1);
     expect(callsTo("GET", orgPath("/recovery/debtors"))).toHaveLength(2);
   });
+
+  it("range les catégories dans l’ordre de la palette : locataires, dettes, biens, mandants, baux, contacts", async () => {
+    const { search } = setup();
+
+    const outcome = await search("Pelletier");
+
+    expect(outcome.groups.map((candidate) => candidate.id)).toEqual(["locataires", "dettes", "biens", "mandants", "baux", "contacts"]);
+  });
 });
