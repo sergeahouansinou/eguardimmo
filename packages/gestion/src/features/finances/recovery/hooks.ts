@@ -2,13 +2,14 @@
 
 import { useAfterHydration } from '@eguardimmo/shell';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ActInput, ActQuery, CaseQuery, CaseStatus, OpenCaseInput, ReceivableIds, TransmitInput, UnpaidQuery } from './model';
-import { useRecoverySource } from './source';
+import type { ActInput, ActQuery, CaseQuery, CaseStatus, Money, OpenCaseInput, ReceivableIds, TransmitInput, UnpaidQuery } from './model';
+import { useOptionalRecoverySource, useRecoverySource } from './source';
 
 export const RECOVERY_ROOT = ['gestion', 'recovery'] as const;
 
 export const recoveryKeys = {
   unpaid: (query: UnpaidQuery) => [...RECOVERY_ROOT, 'unpaid', query] as const,
+  debtors: () => [...RECOVERY_ROOT, 'debtors'] as const,
   cases: (query: CaseQuery) => [...RECOVERY_ROOT, 'cases', query] as const,
   case: (id: string) => [...RECOVERY_ROOT, 'case', id] as const,
   acts: (caseId: string, query: ActQuery) => [...RECOVERY_ROOT, 'acts', caseId, query] as const,
@@ -34,6 +35,27 @@ export const useRecoveryPermissions = () => useRecoverySource().permissions;
 export function useUnpaid(query: UnpaidQuery) {
   const source = useRecoverySource();
   return useRecoveryQuery(recoveryKeys.unpaid(query), () => source.unpaid(query));
+}
+
+export function useDebtors() {
+  const source = useRecoverySource();
+  return useRecoveryQuery(recoveryKeys.debtors(), () => source.debtors());
+}
+
+export type TenantDebts =
+  | { status: 'off' | 'loading' | 'error' }
+  | { status: 'ready'; debtOf: (partyId: string) => Money | null };
+
+export function useTenantDebts(enabled: boolean): TenantDebts {
+  const source = useOptionalRecoverySource();
+  const active = enabled && source !== null;
+  const query = useQuery({ queryKey: recoveryKeys.debtors(), queryFn: () => (source ? source.debtors() : Promise.reject(new Error('Source absente'))), enabled: active, retry: false });
+  const settled = useAfterHydration(query);
+  if (!active) return { status: 'off' };
+  if (settled.isError) return { status: 'error' };
+  if (!settled.data) return { status: 'loading' };
+  const byParty = new Map(settled.data.debtors.map((debtor) => [debtor.partyId, debtor.outstanding]));
+  return { status: 'ready', debtOf: (partyId) => byParty.get(partyId) ?? null };
 }
 
 export function useCases(query: CaseQuery) {

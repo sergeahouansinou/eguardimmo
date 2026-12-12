@@ -39,5 +39,9 @@ export function createSourceContext<S>(name: string, createDefault: () => S) {
     return fallback;
   }
 
-  return { SourceProvider, useSource, name };
+  function useOptionalSource(): S | null {
+    return use(Context);
+  }
+
+  return { SourceProvider, useSource, useOptionalSource, name };
 }

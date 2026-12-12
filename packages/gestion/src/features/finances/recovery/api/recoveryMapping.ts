@@ -1,8 +1,8 @@
 import { isCurrency } from '../../../../format/money';
 import type { Currency } from '../../../../format/money';
-import type { Bundle, CaseItem, CaseSummary, Money, RecoveryAct, RecoveryCase, Transmission, UnpaidItem } from '../model';
+import type { Bundle, CaseItem, CaseSummary, DebtorsSummary, Money, RecoveryAct, RecoveryCase, Transmission, UnpaidItem } from '../model';
 import { unexpectedResponse, unsupported } from './recoveryErrors';
-import type { ApiAct, ApiBundle, ApiCase, ApiCaseSummary, ApiTransmission, ApiUnpaid } from './recoverySchemas';
+import type { ApiAct, ApiBundle, ApiCase, ApiCaseSummary, ApiDebtors, ApiTransmission, ApiUnpaid } from './recoverySchemas';
 
 export function toCurrency(code: string): Currency {
   if (!isCurrency(code)) throw unsupported(`La devise ${code} n’est pas prise en charge par ces écrans.`);
@@ -25,6 +25,24 @@ interface ReceivableFields {
 function checkReceivable(api: ReceivableFields): void {
   if (api.type === 'installment' && (api.installment_id === null || api.period === null)) throw unexpectedResponse('installment');
   if (api.type === 'invoice' && (api.invoice_id === null || api.reference === null || api.issued_on === null)) throw unexpectedResponse('invoice');
+}
+
+export function toDebtors(api: ApiDebtors): DebtorsSummary {
+  return {
+    asOf: api.meta.as_of,
+    total: toMoney(api.meta.total),
+    items: api.meta.items,
+    buckets: api.meta.buckets.map((bucket) => ({ bucket: bucket.bucket, outstanding: toMoney(bucket.outstanding), items: bucket.items })),
+    debtors: api.data.map((debtor) => ({
+      partyId: debtor.party.id,
+      name: debtor.party.name,
+      outstanding: toMoney(debtor.outstanding),
+      items: debtor.items,
+      oldestDueDate: debtor.oldest_due_date,
+      daysOverdue: debtor.days_overdue,
+    })),
+    unassigned: { items: api.meta.unassigned.items, outstanding: toMoney(api.meta.unassigned.outstanding) },
+  };
 }
 
 export function toUnpaid(api: ApiUnpaid): UnpaidItem {

@@ -30,6 +30,8 @@ import {
 } from '@eguardimmo/ui';
 import { Users } from 'lucide-react';
 import { useState } from 'react';
+import { useTenantDebts } from '../finances/recovery/hooks';
+import { moneyText } from '../finances/rent/labels';
 import { useFeatureUnavailable } from './FeatureGate';
 import { InviteTenantDialog } from './InviteTenantDialog';
 import { TenantAvatar, TenantStateBadge, tenantKindLabel } from './TenantParts';
@@ -84,7 +86,11 @@ export function LocatairesPage() {
   const portalOff = useFeatureUnavailable('portal');
   const deletionOff = useFeatureUnavailable('deletion');
   const tabs = portalOff ? allTabs.filter((tab) => tab.id !== 'invitations') : allTabs;
-  const grid = balanceOff ? ROW_GRID_NO_BALANCE : ROW_GRID;
+  const debts = useTenantDebts(balanceOff);
+  const debtOf = (tenant: Tenant) => (debts.status === 'ready' ? debts.debtOf(tenant.id) : null);
+  const showDebt = !balanceOff || debts.status === 'ready';
+  const owes = (tenant: Tenant) => (balanceOff ? (debtOf(tenant)?.amount ?? 0) > 0 : tenant.balance < 0);
+  const grid = showDebt ? ROW_GRID : ROW_GRID_NO_BALANCE;
 
   const [layout, setLayout] = useState('liste');
   const [type, setType] = useState(ALL);
@@ -102,7 +108,7 @@ export function LocatairesPage() {
   const filter = (tenant: Tenant) =>
     (type === ALL || tenant.kind === type) &&
     (unitId === ALL || tenant.unitId === unitId) &&
-    (balance === ALL || (balance === 'du' ? tenant.balance < 0 : tenant.balance === 0));
+    (balance === ALL || (balance === 'du' ? owes(tenant) : !owes(tenant) && (balanceOff || tenant.balance === 0)));
 
   const view = useListView({ items, tabs, searchText, predicate: filter, pageSize });
   const active = items.filter((tenant) => tenant.status !== 'archive');
@@ -154,11 +160,18 @@ export function LocatairesPage() {
     ];
   };
 
+  const debtColumn = (tenant: Tenant): string[] => {
+    if (!balanceOff) return [money(tenant.balance)];
+    if (!showDebt) return [];
+    const debt = debtOf(tenant);
+    return [debt ? moneyText(debt) : ''];
+  };
+
   const exportCsv = () => {
     const rows = items
       .filter((tenant) => tenant.status !== 'archive')
-      .map((tenant) => [tenantNameOf(tenant), tenantKindLabel(tenant.kind), tenant.email, tenant.phone, unitOf(tenant)?.label ?? '', ...(balanceOff ? [] : [money(tenant.balance)])]);
-    downloadCsv('locataires.csv', toCsv(['Locataire', 'Type', 'E-mail', 'Téléphone', 'Bien', ...(balanceOff ? [] : ['Solde'])], rows));
+      .map((tenant) => [tenantNameOf(tenant), tenantKindLabel(tenant.kind), tenant.email, tenant.phone, unitOf(tenant)?.label ?? '', ...debtColumn(tenant)]);
+    downloadCsv('locataires.csv', toCsv(['Locataire', 'Type', 'E-mail', 'Téléphone', 'Bien', ...(balanceOff ? (showDebt ? ['Dette échue'] : []) : ['Solde'])], rows));
     notify({ title: 'Export prêt', description: `${String(rows.length)} locataires exportés dans locataires.csv.` });
   };
 
@@ -174,8 +187,15 @@ export function LocatairesPage() {
     }
   };
 
+  const amountFor = (tenant: Tenant): { text: string; due: boolean } | null => {
+    if (!balanceOff) return { text: money(tenant.balance), due: tenant.balance < 0 };
+    if (!showDebt) return null;
+    const debt = debtOf(tenant);
+    return debt ? { text: moneyText(debt), due: true } : { text: '—', due: false };
+  };
+
   const renderRow = (tenant: Tenant) => (
-    <TenantRow key={tenant.id} tenant={tenant} unit={unitOf(tenant)} actions={actionsFor(tenant)} card={layout === 'cartes'} grid={grid} balanceOff={balanceOff} />
+    <TenantRow key={tenant.id} tenant={tenant} unit={unitOf(tenant)} actions={actionsFor(tenant)} card={layout === 'cartes'} grid={grid} amount={amountFor(tenant)} />
   );
 
   return (
@@ -190,7 +210,7 @@ export function LocatairesPage() {
         }
         actions={
           <>
-            <Button variant="secondary" onClick={exportCsv} disabled={!tenants.data}>Exporter</Button>
+            <Button variant="secondary" onClick={exportCsv} disabled={!tenants.data || debts.status === 'loading'}>Exporter</Button>
             <LinkButton href={locatairesPaths.create}>Ajouter manuellement</LinkButton>
             {portalOff ? null : <Button onClick={() => { setInviteOpen(true); }}>Inviter un locataire</Button>}
           </>
@@ -198,6 +218,7 @@ export function LocatairesPage() {
       />
 
       {tenants.isError ? <LoadError title="Les locataires n’ont pas pu être chargés" /> : null}
+      {debts.status === 'error' ? <Alert tone="warning" title="Les dettes des locataires n’ont pas pu être chargées.">La liste reste à jour ; rechargez la page pour réessayer.</Alert> : null}
       {worst ? (
         <Alert tone="danger" title={`${tenantNameOf(worst)}, ${money(-worst.balance)} de loyer en retard${worst.lateSince ? ` depuis ${String(daysBetween(worst.lateSince, todayIso()))} jours` : ''}.`}>
           <div className="mt-1">
@@ -231,9 +252,9 @@ export function LocatairesPage() {
                   options={[{ value: ALL, label: 'Bien : Tous' }, ...unitList.map((unit) => ({ value: unit.id, label: unitFullLabel(unit) }))]}
                   className="w-48"
                 />
-                {balanceOff ? null : (
+                {showDebt ? (
                   <Select label="Solde" hideLabel placeholder="Solde : Tous" value={balance} onValueChange={(value) => { setBalance(value); view.resetPage(); }} options={balanceOptions} className="w-40" />
-                )}
+                ) : null}
               </div>
               <SegmentedControl
                 label="Affichage"
@@ -255,7 +276,7 @@ export function LocatairesPage() {
               <div aria-hidden="true" className={cx('hidden gap-x-3 border-b border-line pb-1 text-caption text-fg-subtle md:grid', grid)}>
                 <span>Locataire</span>
                 <span>Bien</span>
-                {balanceOff ? null : <span className="text-right">Solde</span>}
+                {showDebt ? <span className="text-right">{balanceOff ? 'Dette' : 'Solde'}</span> : null}
                 <span>État</span>
                 <span />
               </div>
@@ -315,7 +336,7 @@ export function LocatairesPage() {
   );
 }
 
-function TenantRow({ tenant, unit, actions, card, grid, balanceOff }: { tenant: Tenant; unit: Unit | undefined; actions: ActionItem[]; card: boolean; grid: string; balanceOff: boolean }) {
+function TenantRow({ tenant, unit, actions, card, grid, amount }: { tenant: Tenant; unit: Unit | undefined; actions: ActionItem[]; card: boolean; grid: string; amount: { text: string; due: boolean } | null }) {
   const { Link } = useGestionNavigation();
   const name = tenantNameOf(tenant);
   const late = tenant.state === 'retard';
@@ -341,7 +362,7 @@ function TenantRow({ tenant, unit, actions, card, grid, balanceOff }: { tenant: 
       <span className={cx('truncate text-caption text-fg-muted', !card && 'order-3 col-span-2 md:order-none md:col-span-1')}>
         {unit ? unitFullLabel(unit) : 'Aucun bien'}
       </span>
-      {balanceOff ? null : <span className={cx('text-body-strong tabular-nums md:text-right', tenant.balance < 0 ? 'text-fg-danger' : 'text-fg')}>{money(tenant.balance)}</span>}
+      {amount ? <span className={cx('text-body-strong tabular-nums md:text-right', amount.due ? 'text-fg-danger' : 'text-fg')}>{amount.text}</span> : null}
       <span className="justify-self-start"><TenantStateBadge state={tenant.state} /></span>
       <span className="flex items-center justify-end gap-1.5">
         {late ? (

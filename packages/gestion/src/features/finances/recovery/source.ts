@@ -9,6 +9,7 @@ import type {
   CaseQuery,
   CaseStatus,
   CaseSummary,
+  DebtorsSummary,
   OpenCaseInput,
   Page,
   ReceivableIds,
@@ -24,6 +25,7 @@ import type {
 export interface RecoverySource {
   readonly permissions: RecoveryPermissions;
   unpaid: (query: UnpaidQuery) => Promise<UnpaidPageResult>;
+  debtors: () => Promise<DebtorsSummary>;
   cases: (query: CaseQuery) => Promise<Page<CaseSummary>>;
   caseDetail: (id: string) => Promise<RecoveryCase>;
   openCase: (input: OpenCaseInput) => Promise<RecoveryCase>;
@@ -47,3 +49,4 @@ const context = createSourceContext<RecoverySource>('Recouvrement', () => {
 
 export const RecoverySourceProvider = context.SourceProvider;
 export const useRecoverySource = context.useSource;
+export const useOptionalRecoverySource = context.useOptionalSource;

@@ -3,6 +3,7 @@
 import { Badge, Button, Card, Checkbox, EmptyState, Icon, Select, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
 import { FolderPlus, PartyPopper } from 'lucide-react';
 import { useState } from 'react';
+import { DebtorsOverview } from './DebtorsOverview';
 import { OpenCaseDialog } from './OpenCaseDialog';
 import { RecoverySections } from './RecoverySections';
 import { useRecoveryPermissions, useUnpaid } from './hooks';
@@ -30,6 +31,9 @@ export function UnpaidPage() {
   const unpaid = useUnpaid({ after: pages.cursor, leaseId: leaseId === ALL ? undefined : leaseId });
   const rows = unpaid.data?.items ?? [];
   const selection = groupSelection([...selected.values()]);
+  const selectedItems = [...selected.values()];
+  const firstSelected = selectedItems[0];
+  const selectedTotal = firstSelected ? moneyText({ currency: firstSelected.outstanding.currency, amount: selectedItems.reduce((sum, item) => sum + item.outstanding.amount, 0) }) : '';
 
   const toggle = (item: UnpaidItem, checked: boolean) => {
     setSelected((current) => {
@@ -56,6 +60,7 @@ export function UnpaidPage() {
         }
       />
       <RecoverySections current="unpaid" />
+      <DebtorsOverview />
       <Card role="region" aria-label="Impayés" className="gap-3">
         <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <Select
@@ -73,6 +78,18 @@ export function UnpaidPage() {
         {unpaid.isPending && !unpaid.isError ? <ListLoading label="Chargement des impayés" /> : null}
         {unpaid.data && rows.length === 0 ? (
           <EmptyState icon={PartyPopper} title="Aucun impayé" description={leaseId === ALL ? 'Toutes les échéances et factures échues sont soldées.' : 'Aucune créance échue impayée pour ce bail.'} />
+        ) : null}
+        {selected.size > 0 ? (
+          <div role="status" className="flex flex-nowrap items-center justify-between gap-3 overflow-hidden rounded-md bg-action-subtle px-3 py-2 text-body text-action-on-subtle">
+            <span className="flex min-w-0 items-baseline gap-1">
+              <span className="min-w-0 truncate">
+                <span className="hidden sm:inline">{`${String(selected.size)} ${selected.size > 1 ? 'créances sélectionnées' : 'créance sélectionnée'} · `}</span>
+                Total<span className="hidden sm:inline"> sélectionné</span>{' : '}
+              </span>
+              <strong className="shrink-0 tabular-nums">{selectedTotal}</strong>
+            </span>
+            <Button variant="ghost" size="sm" className="shrink-0" onClick={() => { setSelected(new Map()); }}>Désélectionner</Button>
+          </div>
         ) : null}
         {rows.length > 0 ? (
           <Table aria-label="Créances impayées">

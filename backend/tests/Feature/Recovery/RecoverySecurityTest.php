@@ -86,7 +86,7 @@ it('exige un jeton sur chaque route', function (): void {
         $this->json($route['method'], recoveryUrl($route, $s['org'], recoveryUnknownIds()), recoveryBody($route, $s['bail']->id, $s['locataire']->id, $s['ids'][0]))->assertUnauthorized();
     }
 
-    expect(count(recoveryRoutes()))->toBe(15);
+    expect(count(recoveryRoutes()))->toBe(16);
 });
 
 it('lit pour propriétaire, administrateur, gestionnaire et comptable ; écrit pour les trois premiers seulement', function (): void {

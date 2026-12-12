@@ -4,7 +4,7 @@ import type { Bailiff, CaseQuery, UnpaidQuery } from '../model';
 import { recoveryPermissions } from '../permissions';
 import type { RecoveryRole } from '../permissions';
 import type { RecoverySource } from '../source';
-import { toAct, toBundle, toCase, toCaseSummary, toTransmission, toUnpaid } from './recoveryMapping';
+import { toAct, toBundle, toCase, toCaseSummary, toDebtors, toTransmission, toUnpaid } from './recoveryMapping';
 import { actPayload, idsPayload, openCasePayload, optionalReason, validDays } from './recoveryPayloads';
 import {
   apiActPage,
@@ -13,6 +13,7 @@ import {
   apiBundleResponse,
   apiCasePage,
   apiCaseResponse,
+  apiDebtorsResponse,
   apiPartyPage,
   apiTransmissionResponse,
   apiUnpaidPage,
@@ -72,6 +73,7 @@ export function createApiRecoverySource(
       const page = await transport.get(recovery('/unpaid'), apiUnpaidPage, unpaidQuery(query));
       return { items: page.data.map(toUnpaid), nextAfter: page.meta.next_after };
     },
+    debtors: async () => toDebtors(await transport.get(recovery('/debtors'), apiDebtorsResponse)),
     cases: async (query) => {
       const page = await transport.get(recovery('/cases'), apiCasePage, caseQuery(query));
       return { items: page.data.map(toCaseSummary), nextCursor: page.meta.next_cursor };

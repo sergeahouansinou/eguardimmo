@@ -51,7 +51,10 @@ export function renderRecovery(ui: ReactElement, routes: Record<string, MockRout
   return { ...view, ...mock, push };
 }
 
-export const unpaidRoutes = (): Record<string, MockRoute> => ({ [`GET ${recoveryUrl('/unpaid')}`]: { body: api.unpaidAll } });
+export const unpaidRoutes = (debtors: unknown = api.debtors): Record<string, MockRoute> => ({
+  [`GET ${recoveryUrl('/unpaid')}`]: { body: api.unpaidAll },
+  [`GET ${recoveryUrl('/debtors')}`]: { body: debtors },
+});
 
 export const caseRoutes = (detail: unknown = api.caseDetail): Record<string, MockRoute> => ({
   [`GET ${recoveryUrl(`/cases/${api.IDS.case}`)}`]: { body: detail },

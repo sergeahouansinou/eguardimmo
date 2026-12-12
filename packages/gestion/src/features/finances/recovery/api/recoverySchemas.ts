@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { INSTALLMENT_STATUSES } from '../../rent/model';
 import { apiMoneySchema } from '../../rent/api/rentSchemas';
-import { ACT_TYPES, CASE_STATUSES, RECEIVABLE_TYPES, TRANSMISSION_STATES } from '../model';
+import { ACT_TYPES, AGE_BUCKETS, CASE_STATUSES, RECEIVABLE_TYPES, TRANSMISSION_STATES } from '../model';
 
 const id = z.guid();
 const isoDate = z.iso.date();
@@ -126,6 +126,16 @@ const apiPartySchema = z.object({ id, display_name: z.string(), primary_email: z
 
 const cursorMeta = z.object({ per_page: count, next_cursor: z.string().nullable() });
 
+export const apiDebtorsResponse = z.object({
+  data: z.array(z.object({ party: z.object({ id, name: z.string().nullable() }), outstanding: money, items: count, oldest_due_date: isoDate, days_overdue: count })),
+  meta: z.object({
+    as_of: isoDate,
+    total: money,
+    items: count,
+    buckets: z.array(z.object({ bucket: z.enum(AGE_BUCKETS), outstanding: money, items: count })),
+    unassigned: z.object({ items: count, outstanding: money }),
+  }),
+});
 export const apiUnpaidPage = z.object({ data: z.array(apiUnpaidSchema), meta: z.object({ next_after: id.nullable() }) });
 export const apiCasePage = z.object({ data: z.array(apiCaseSummarySchema), meta: cursorMeta });
 export const apiCaseResponse = z.object({ data: apiCaseSchema });
@@ -136,6 +146,7 @@ export const apiTransmissionResponse = z.object({ data: apiTransmissionSchema })
 export const apiPartyPage = z.object({ data: z.array(apiPartySchema), meta: cursorMeta });
 
 export type ApiUnpaid = z.infer<typeof apiUnpaidSchema>;
+export type ApiDebtors = z.infer<typeof apiDebtorsResponse>;
 export type ApiCase = z.infer<typeof apiCaseSchema>;
 export type ApiCaseSummary = z.infer<typeof apiCaseSummarySchema>;
 export type ApiAct = z.infer<typeof apiActSchema>;

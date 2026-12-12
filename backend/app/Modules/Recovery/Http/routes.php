@@ -10,6 +10,7 @@ use App\Modules\Recovery\Http\Controllers\Organization\DownloadBundleController;
 use App\Modules\Recovery\Http\Controllers\Organization\GenerateBundleController;
 use App\Modules\Recovery\Http\Controllers\Organization\ListActsController;
 use App\Modules\Recovery\Http\Controllers\Organization\ListCasesController;
+use App\Modules\Recovery\Http\Controllers\Organization\ListDebtorsController;
 use App\Modules\Recovery\Http\Controllers\Organization\ListUnpaidController;
 use App\Modules\Recovery\Http\Controllers\Organization\OpenCaseController;
 use App\Modules\Recovery\Http\Controllers\Organization\RemoveItemController;
@@ -24,6 +25,7 @@ use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 Route::middleware(['auth:sanctum', 'space:organization'])->prefix('org/{organization}/recovery')->group(function (): void {
     Route::middleware(['organization:owner,admin,manager,accountant', 'entitled:recovery', 'throttle:120,1,recovery-lecture'])->group(function (): void {
         Route::get('/unpaid', ListUnpaidController::class)->name('recovery.unpaid.index');
+        Route::get('/debtors', ListDebtorsController::class)->middleware('throttle:20,1,recovery-debtors')->name('recovery.debtors.index');
         Route::get('/cases', ListCasesController::class)->name('recovery.cases.index');
         Route::get('/cases/{case}', ShowCaseController::class)->whereUuid('case')->name('recovery.cases.show');
         Route::get('/cases/{case}/acts', ListActsController::class)->whereUuid('case')->name('recovery.cases.acts.index');

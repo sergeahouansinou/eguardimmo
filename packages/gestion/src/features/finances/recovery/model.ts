@@ -49,6 +49,27 @@ export interface UnpaidPageResult {
   nextAfter: string | null;
 }
 
+export const AGE_BUCKETS = ['0_30', '31_90', 'over_90'] as const;
+export type AgeBucket = (typeof AGE_BUCKETS)[number];
+
+export interface Debtor {
+  partyId: string;
+  name: string | null;
+  outstanding: Money;
+  items: number;
+  oldestDueDate: string;
+  daysOverdue: number;
+}
+
+export interface DebtorsSummary {
+  asOf: string;
+  total: Money;
+  items: number;
+  buckets: { bucket: AgeBucket; outstanding: Money; items: number }[];
+  debtors: Debtor[];
+  unassigned: { items: number; outstanding: Money };
+}
+
 export interface UnpaidQuery {
   leaseId?: string;
   after?: string | null;
