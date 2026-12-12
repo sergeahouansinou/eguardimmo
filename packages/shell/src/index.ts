@@ -14,8 +14,8 @@ export type {
   PageResult,
   ShellNavigation,
 } from './config/types';
-export { hrefSchema, shellSchema, toneSchema } from './data/schemas';
-export type { ShellCounts, ShellData, ShellNotification, Tone } from './data/schemas';
+export { hrefSchema, shellSchema, subscriptionStatusSchema, toneSchema } from './data/schemas';
+export type { ShellCounts, ShellData, ShellNotification, ShellSubscription, Tone } from './data/schemas';
 export { ShellSourceProvider, useShellSource } from './data/source';
 export type { ShellSource } from './data/source';
 export {

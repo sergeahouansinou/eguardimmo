@@ -47,8 +47,8 @@ export function ForecastPage() {
             </Alert>
           )}
           <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
-            <StatCard label={`Banque au ${formatDateFr(data.opening.asOf)}`} value={money(data.opening.amount)} />
-            <StatCard label={`Position projetée fin ${monthLabel(data.months.at(-1)?.month ?? '')}`} value={data.months.length === 0 ? 'Non calculable' : money(data.months.at(-1)?.closing ?? data.opening.amount)} />
+            <StatCard compact label={`Banque au ${formatDateFr(data.opening.asOf)}`} value={money(data.opening.amount)} />
+            <StatCard compact label={`Position projetée fin ${monthLabel(data.months.at(-1)?.month ?? '')}`} value={data.months.length === 0 ? 'Non calculable' : money(data.months.at(-1)?.closing ?? data.opening.amount)} />
           </div>
           <Card className="gap-3">
             <MonthlyBars

@@ -89,10 +89,10 @@ function Detail({ invoice }: { invoice: Invoice }) {
         </Alert>
       ) : null}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total TTC" value={moneyText(invoice.totalGross)} />
-        <StatCard label="Reste dû" value={invoice.outstanding ? moneyText(invoice.outstanding) : '—'} tone={invoice.outstanding && invoice.outstanding.amount > 0 && invoice.isOverdue ? 'danger' : 'default'} />
-        <StatCard label="Échéance" value={formatDateFr(invoice.dueOn)} />
-        <StatCard label="Émise le" value={formatDateFr(invoice.issuedOn)} />
+        <StatCard compact label="Total TTC" value={moneyText(invoice.totalGross)} />
+        <StatCard compact label="Reste dû" value={invoice.outstanding ? moneyText(invoice.outstanding) : '—'} tone={invoice.outstanding && invoice.outstanding.amount > 0 && invoice.isOverdue ? 'danger' : 'default'} />
+        <StatCard compact label="Échéance" value={formatDateFr(invoice.dueOn)} />
+        <StatCard compact label="Émise le" value={formatDateFr(invoice.issuedOn)} />
       </div>
       <Card className="gap-3">
         <CardHeader><CardTitle as="h2">Informations</CardTitle></CardHeader>

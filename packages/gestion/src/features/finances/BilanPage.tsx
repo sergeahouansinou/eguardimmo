@@ -65,13 +65,13 @@ function BilanContent({ data, Link }: Pick<ScreenProps, 'Link'> & { data: Financ
         <>
           <SegmentedControl label="Régime fiscal" options={REGIMES} value={regime} onValueChange={(value) => { if (isRegime(value)) setRegime(value); }} />
           <section aria-label="Résultat de l’année" className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <StatCard label={`Recettes ${year}`} icon={Banknote} value={money(view.recettes)}>
+            <StatCard compact label={`Recettes ${year}`} icon={Banknote} value={money(view.recettes)}>
               <span className="text-caption text-fg-subtle">loyers hors charges</span>
             </StatCard>
-            <StatCard label={`Charges ${year}`} icon={Receipt} value={money(view.charges)}>
+            <StatCard compact label={`Charges ${year}`} icon={Receipt} value={money(view.charges)}>
               <span className="text-caption text-fg-subtle">{regime === 'micro_foncier' || regime === 'micro_bic' ? 'abattement forfaitaire' : 'travaux, taxes, assurance'}</span>
             </StatCard>
-            <StatCard label="Résultat net" icon={Scale} value={money(view.net)}>
+            <StatCard compact label="Résultat net" icon={Scale} value={money(view.net)}>
               <span className="text-caption text-fg-subtle">avant impôt</span>
             </StatCard>
           </section>

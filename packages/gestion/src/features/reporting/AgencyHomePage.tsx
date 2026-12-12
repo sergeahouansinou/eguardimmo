@@ -55,14 +55,14 @@ function KpiRow() {
       </StatSlot>
       <StatSlot label="Honoraires du mois" query={kpis} failure="Les honoraires du mois n’ont pas pu être chargés">
         {kpis.data ? (
-          <StatCard label="Honoraires du mois" value={moneyText(kpis.data.feesNet)}>
+          <StatCard compact label="Honoraires du mois" value={moneyText(kpis.data.feesNet)}>
             <span className="text-caption text-fg-subtle">{kpis.data.periodClosed ? 'Mois clos en comptabilité' : 'Mois non encore clos'}</span>
           </StatCard>
         ) : null}
       </StatSlot>
       <StatSlot label="Reversements en attente" query={payouts} failure="Les reversements n’ont pas pu être chargés">
         {payouts.data ? (
-          <StatCard label="Reversements en attente" value={moneyText(payouts.data.payableTotal)}>
+          <StatCard compact label="Reversements en attente" value={moneyText(payouts.data.payableTotal)}>
             <span className="text-caption text-fg-subtle">{plural(payouts.data.mandantsWithPayable, 'mandant', 'mandants')}</span>
           </StatCard>
         ) : null}

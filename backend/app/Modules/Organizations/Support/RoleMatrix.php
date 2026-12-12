@@ -31,6 +31,7 @@ final class RoleMatrix
             self::domain('activity_log', ['organizations.activity.index'], [], 'rrr-'),
             self::domain('activity_detail', ['organizations.activity.show'], [], 'rr--'),
             self::domain('activity_export', ['organizations.activity.export'], [], '22--'),
+            self::domain('subscription', ['subscriptions.organization.*'], [], 'rrrr'),
             self::domain('reference_data', ['catalog.*'], [], 'wwrr'),
             self::domain('mandates', ['mandates.*'], ['mandates.documents.*', 'mandates.term-defaults.*'], 'wwwr'),
             self::domain('mandate_documents', ['mandates.documents.*'], [], 'www-'),

@@ -99,16 +99,16 @@ function ExitStats({ lease, exit }: { lease: Lease; exit: LeaseExit }) {
   const money = leaseMoney(lease);
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <StatCard label="Départ" value={formatDateFr(exit.departure)}>
+      <StatCard compact label="Départ" value={formatDateFr(exit.departure)}>
         <span className="text-caption text-fg-subtle">{remaining >= 0 ? `Dans ${String(remaining)} jours` : 'Date dépassée'}</span>
       </StatCard>
-      <StatCard label="Dépôt de garantie" value={money(lease.deposit)}>
+      <StatCard compact label="Dépôt de garantie" value={money(lease.deposit)}>
         <span className="text-caption text-fg-subtle">{lease.depositReceivedOn ? `Détenu depuis le ${formatDateFr(lease.depositReceivedOn)}` : 'Non reçu'}</span>
       </StatCard>
-      <StatCard label="Retenues estimées" value={money(withheld)}>
+      <StatCard compact label="Retenues estimées" value={money(withheld)}>
         <span className="text-caption text-fg-subtle">Réparations imputables</span>
       </StatCard>
-      <StatCard label="À restituer" value={money(toReturn)}>
+      <StatCard compact label="À restituer" value={money(toReturn)}>
         <span className="text-caption text-fg-subtle">{exit.depositReturned ? 'Dépôt restitué' : 'Estimation avant l’état des lieux'}</span>
       </StatCard>
     </div>

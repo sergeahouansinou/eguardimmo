@@ -194,16 +194,16 @@ function LocataireDetail({ index, id }: { index: Portefeuille; id: string }) {
 
         <TabPanel value="apercu" className="flex min-w-0 flex-col gap-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Solde du compte" value={formatEurosSigned(balance).replace("-", "−")} tone={balance < 0 ? "danger" : "default"}>
+            <StatCard compact label="Solde du compte" value={formatEurosSigned(balance).replace("-", "−")} tone={balance < 0 ? "danger" : "default"}>
               <span className="text-caption text-fg-subtle">{unpaid[0] ? `Échéance du ${formatDay(unpaid.at(-1)?.dueIso ?? data.todayIso)}` : "Aucun retard"}</span>
             </StatCard>
-            <StatCard label="Loyer charges comprises" value={bail ? `${formatEuros(calledMinor(bail))} par mois` : "—"}>
+            <StatCard compact label="Loyer charges comprises" value={bail ? `${formatEuros(calledMinor(bail))} par mois` : "—"}>
               <span className="text-caption text-fg-subtle">{bail ? `${formatEuros(bail.rentMinor)} de loyer et ${formatEuros(bail.chargesMinor)} de provisions` : "aucun bail"}</span>
             </StatCard>
-            <StatCard label="Paiements à l'heure" value={punctuality === undefined ? "—" : `${String(punctuality)} %`}>
+            <StatCard compact label="Paiements à l'heure" value={punctuality === undefined ? "—" : `${String(punctuality)} %`}>
               <span className="text-caption text-fg-subtle">{`${String(paid.length)} échéances sur ${String(schedule.length)}`}</span>
             </StatCard>
-            <StatCard label="Fin du bail" value={bail ? formatDay(bail.endIso) : "—"}>
+            <StatCard compact label="Fin du bail" value={bail ? formatDay(bail.endIso) : "—"}>
               <span className="text-caption text-fg-subtle">{bail?.status === "en_cours" ? relativeMonths(data.todayIso, bail.endIso) : "bail terminé"}</span>
             </StatCard>
           </div>

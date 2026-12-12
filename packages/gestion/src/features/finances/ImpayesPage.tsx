@@ -91,13 +91,13 @@ function ImpayesContent({ data, navigate }: Pick<ScreenProps, 'navigate'> & { da
         </Alert>
       ) : null}
       <section aria-label="Chiffres des impayés" className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <StatCard label="Total impayé" tone="danger" icon={TriangleAlert} value={money(sum(all.map((row) => row.reste)))}>
+        <StatCard compact label="Total impayé" tone="danger" icon={TriangleAlert} value={money(sum(all.map((row) => row.reste)))}>
           <span className="text-caption text-fg-subtle">{all.length} dossier{all.length > 1 ? 's' : ''}, {proprietaires.length} propriétaire{proprietaires.length > 1 ? 's' : ''}</span>
         </StatCard>
-        <StatCard label={`Plus de ${String(AGE_MONTH)} jours`} icon={FileText} value={money(sum(old.map((row) => row.reste)))}>
+        <StatCard compact label={`Plus de ${String(AGE_MONTH)} jours`} icon={FileText} value={money(sum(old.map((row) => row.reste)))}>
           <span className="text-caption text-fg-subtle">{old.length === 0 ? 'Aucun locataire' : old.map((row) => `${row.bail.unite}, ${row.bail.locataire}`).join(' ; ')}</span>
         </StatCard>
-        <StatCard label="Relances envoyées ce mois" icon={Mail} value={String(reminders.total)}>
+        <StatCard compact label="Relances envoyées ce mois" icon={Mail} value={String(reminders.total)}>
           <span className="text-caption text-fg-subtle">{reminders.recommandes === 0 ? 'dont aucune lettre recommandée' : `dont ${String(reminders.recommandes)} lettre${reminders.recommandes > 1 ? 's' : ''} recommandée${reminders.recommandes > 1 ? 's' : ''}`}</span>
         </StatCard>
       </section>

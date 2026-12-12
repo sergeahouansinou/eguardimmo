@@ -26,7 +26,7 @@ export function AvailableAcomptesCard({ query, currency }: { query: LeaseAcompte
   const available = query.data?.available ?? 0;
   const caption = query.isError ? 'Indisponible' : !query.data ? 'Chargement' : available > 0 ? 'À imputer sur la prochaine échéance' : 'Aucun crédit à imputer';
   return (
-    <StatCard label="Acomptes disponibles" value={query.data ? leaseMoney({ currency })(available) : '—'}>
+    <StatCard compact label="Acomptes disponibles" value={query.data ? leaseMoney({ currency })(available) : '—'}>
       <span className="text-caption text-fg-subtle">{caption}</span>
     </StatCard>
   );

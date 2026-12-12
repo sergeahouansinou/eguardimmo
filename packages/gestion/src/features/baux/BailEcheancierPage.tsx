@@ -78,16 +78,16 @@ function Schedule({ lease }: { lease: Lease }) {
         }
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="Total appelé" value={money(called)} />
-        <StatCard label="Total reçu" value={money(received)} />
-        <StatCard label="Reste à percevoir" value={money(unpaid)} tone={unpaid > 0 ? 'danger' : 'default'} />
-        <StatCard label="Dettes antérieures" value={money(priorDebt)} tone={priorDebt > 0 ? 'danger' : 'default'}>
+        <StatCard compact label="Total appelé" value={money(called)} />
+        <StatCard compact label="Total reçu" value={money(received)} />
+        <StatCard compact label="Reste à percevoir" value={money(unpaid)} tone={unpaid > 0 ? 'danger' : 'default'} />
+        <StatCard compact label="Dettes antérieures" value={money(priorDebt)} tone={priorDebt > 0 ? 'danger' : 'default'}>
           <span className="text-caption text-fg-subtle">
             {priorDebt === 0 ? 'Aucune dette antérieure' : nextNotice ? `Reportées sur l’avis de ${monthLabel(nextNotice.month).toLowerCase()}` : 'À régulariser'}
           </span>
         </StatCard>
         <AvailableAcomptesCard query={acomptes} currency={lease.currency} />
-        <StatCard label="Dépôt de garantie" value={money(lease.deposit)}>
+        <StatCard compact label="Dépôt de garantie" value={money(lease.deposit)}>
           <span className="text-caption text-fg-subtle">{lease.depositReceivedOn ? 'Détenu, restitué à la sortie' : 'Non reçu'}</span>
         </StatCard>
       </div>

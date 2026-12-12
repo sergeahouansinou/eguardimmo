@@ -47,6 +47,7 @@ function stubApi(extra: Record<string, unknown> = {}) {
       },
     },
     [`/api/v1/org/${ORG}`]: { data: { id: ORG, kind: "individual", name: "Dupont Gestion", country: "FR", two_factor_required: false } },
+    [`/api/v1/org/${ORG}/subscription`]: { data: { plan: { code: "gold", name: "Gold" }, status: "active", trial_ends_at: null, current_period_end: "2027-11-13T00:00:00+00:00" } },
     [`/api/v1/org/${ORG}/conversations/stats`]: { data: { unread: 3, stale: 0 } },
     "/api/v1/notifications/unread-count": { data: { unread: 0 } },
     "/api/v1/notifications": { data: [], meta: { next_cursor: null } },

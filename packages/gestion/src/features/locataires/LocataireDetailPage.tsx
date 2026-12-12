@@ -269,19 +269,19 @@ function TenantSheet({ tenant, detail, unitLabel, tab, onTab }: { tenant: Tenant
             <>
               <div className={balanceOff ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'}>
                 {balanceOff ? null : (
-                  <StatCard label="Solde du compte" tone={tenant.balance < 0 ? 'danger' : 'default'} value={money(tenant.balance)}>
+                  <StatCard compact label="Solde du compte" tone={tenant.balance < 0 ? 'danger' : 'default'} value={money(tenant.balance)}>
                     <span className="text-caption text-fg-subtle">{detail.dueSince && tenant.balance < 0 ? `Échéance du ${formatDateFr(detail.dueSince)}` : 'Compte à jour'}</span>
                   </StatCard>
                 )}
-                <StatCard label="Loyer charges comprises" value={detail.rent > 0 ? `${formatMoney(detail.rent, detail.rentCurrency ?? 'EUR')} par mois` : '—'}>
+                <StatCard compact label="Loyer charges comprises" value={detail.rent > 0 ? `${formatMoney(detail.rent, detail.rentCurrency ?? 'EUR')} par mois` : '—'}>
                   <span className="text-caption text-fg-subtle">{detail.nextNoticeOn ? `Prochain avis le ${formatDateFr(detail.nextNoticeOn)}` : detail.rent > 0 ? 'Bail en cours' : 'Aucun bail en cours'}</span>
                 </StatCard>
                 {balanceOff ? null : (
-                  <StatCard label="Paiements à l'heure" value={rate === null ? '—' : `${String(rate)} %`}>
+                  <StatCard compact label="Paiements à l'heure" value={rate === null ? '—' : `${String(rate)} %`}>
                     <span className="text-caption text-fg-subtle">{rate === null ? 'Pas encore d’échéance' : `${String(detail.onTime.onTime)} échéances sur ${String(detail.onTime.total)}`}</span>
                   </StatCard>
                 )}
-                <StatCard label="Fin du bail" value={detail.leaseEnd ? formatDateFr(detail.leaseEnd) : '—'}>
+                <StatCard compact label="Fin du bail" value={detail.leaseEnd ? formatDateFr(detail.leaseEnd) : '—'}>
                   <span className="text-caption text-fg-subtle">{detail.leaseEnd ? untilLabel(detail.leaseEnd) : 'Aucun bail en cours'}</span>
                 </StatCard>
               </div>

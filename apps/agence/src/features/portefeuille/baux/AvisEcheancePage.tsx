@@ -184,16 +184,16 @@ function AvisEcheance({ index }: { index: Portefeuille }) {
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label={`Avis de ${monthLabel(month).toLowerCase()}`} value={lines.length}>
+        <StatCard compact label={`Avis de ${monthLabel(month).toLowerCase()}`} value={lines.length}>
           <span className="text-caption text-fg-subtle">{plural(lines.length, "bail en cours", "baux en cours")}</span>
         </StatCard>
-        <StatCard label="Envoyés" value={lines.length - pending.length}>
+        <StatCard compact label="Envoyés" value={lines.length - pending.length}>
           <span className="text-caption text-fg-subtle">copie dans l&apos;espace du locataire</span>
         </StatCard>
-        <StatCard label="À émettre" value={pending.length} tone={pending.length > 0 ? "danger" : "default"}>
+        <StatCard compact label="À émettre" value={pending.length} tone={pending.length > 0 ? "danger" : "default"}>
           <span className="text-caption text-fg-subtle">à envoyer aux locataires</span>
         </StatCard>
-        <StatCard label="Montant appelé" value={formatEuros(called)}>
+        <StatCard compact label="Montant appelé" value={formatEuros(called)}>
           <span className="text-caption text-fg-subtle">charges comprises</span>
         </StatCard>
       </div>

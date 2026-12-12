@@ -57,10 +57,10 @@ function Detail({ receipt, crumbs }: { receipt: RentReceipt; crumbs: { label: st
       />
       {receipt.isVoid ? <Alert tone="warning" title="Quittance déclarée nulle">{`${receipt.voidReason ?? 'Un paiement a été annulé.'}${receipt.voidedAt ? ` (le ${formatDateFr(receipt.voidedAt.slice(0, 10))})` : ''}`}</Alert> : null}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Loyer" value={moneyText(receipt.rent)} />
-        <StatCard label="Charges" value={moneyText(receipt.charges)} />
-        <StatCard label="TVA" value={moneyText(receipt.vat)} />
-        <StatCard label="Total" value={moneyText(receipt.total)} />
+        <StatCard compact label="Loyer" value={moneyText(receipt.rent)} />
+        <StatCard compact label="Charges" value={moneyText(receipt.charges)} />
+        <StatCard compact label="TVA" value={moneyText(receipt.vat)} />
+        <StatCard compact label="Total" value={moneyText(receipt.total)} />
       </div>
       <Card className="gap-3">
         <CardHeader><CardTitle as="h2">Informations</CardTitle></CardHeader>

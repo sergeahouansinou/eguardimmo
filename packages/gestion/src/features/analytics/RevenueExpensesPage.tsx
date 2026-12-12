@@ -32,11 +32,11 @@ export function RevenueExpensesPage() {
       {period.period === null || data.data === undefined ? null : (
         <>
           <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
-            <StatCard label="Recettes" value={money(data.data.totals.revenue)} />
-            <StatCard label="Dépenses" value={money(data.data.totals.expenses)} />
-            <StatCard label="Financement" value={money(data.data.totals.financing)} />
-            <StatCard label="Résultat avant financement" value={money(data.data.totals.netBeforeFinancing)} />
-            <StatCard label="Résultat après financement" value={money(data.data.totals.netAfterFinancing)} />
+            <StatCard compact label="Recettes" value={money(data.data.totals.revenue)} />
+            <StatCard compact label="Dépenses" value={money(data.data.totals.expenses)} />
+            <StatCard compact label="Financement" value={money(data.data.totals.financing)} />
+            <StatCard compact label="Résultat avant financement" value={money(data.data.totals.netBeforeFinancing)} />
+            <StatCard compact label="Résultat après financement" value={money(data.data.totals.netAfterFinancing)} />
           </div>
           {data.data.months.length === 0 ? (
             <Alert tone="info" title="Aucune donnée sur la période">Aucun mois n’est couvert par la période choisie.</Alert>

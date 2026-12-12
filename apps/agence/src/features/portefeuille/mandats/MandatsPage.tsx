@@ -215,13 +215,13 @@ function Mandats({ index }: { index: Portefeuille }) {
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard label="Mandats actifs" value={operational.length}>
+        <StatCard compact label="Mandats actifs" value={operational.length}>
           <span className="text-caption text-fg-subtle">{plural(covered, "lot couvert", "lots couverts")}</span>
         </StatCard>
-        <StatCard label="Honoraires" value={rates.size === 1 ? [...rates][0] ?? "—" : "Variables"}>
+        <StatCard compact label="Honoraires" value={rates.size === 1 ? [...rates][0] ?? "—" : "Variables"}>
           <span className="text-caption text-fg-subtle">{rates.size === 1 ? "taux identique sur tous les mandats" : "selon le mandat"}</span>
         </StatCard>
-        <StatCard label="À renouveler" value={renewals.length}>
+        <StatCard compact label="À renouveler" value={renewals.length}>
           <span className="text-caption text-fg-subtle">{renewals.map((line) => line.mandat.number).join(" et ") || "aucune échéance proche"}</span>
         </StatCard>
       </div>

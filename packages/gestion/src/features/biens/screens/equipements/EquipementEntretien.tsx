@@ -25,16 +25,16 @@ export function EquipementEntretien({ id }: { id: string }) {
         return (
           <>
             <StatGrid>
-              <StatCard label="Prochain entretien" value={detail.equipement.nextMaintenanceOn ? formatDate(detail.equipement.nextMaintenanceOn) : '—'}>
+              <StatCard compact label="Prochain entretien" value={detail.equipement.nextMaintenanceOn ? formatDate(detail.equipement.nextMaintenanceOn) : '—'}>
                 <span className="text-caption text-fg-subtle">{detail.equipement.provider ?? 'Aucun prestataire'}</span>
               </StatCard>
-              <StatCard label="Dernier entretien" value={lastDone ? formatDate(lastDone.date) : '—'}>
+              <StatCard compact label="Dernier entretien" value={lastDone ? formatDate(lastDone.date) : '—'}>
                 <span className="text-caption text-fg-subtle">{lastDone ? `${lastDone.title}${lastDone.cost === null ? '' : `, ${formatMoney(lastDone.cost, detail.currency)}`}` : 'Aucun entretien réalisé'}</span>
               </StatCard>
-              <StatCard label="Opérations au plan" value={detail.plan.length}>
+              <StatCard compact label="Opérations au plan" value={detail.plan.length}>
                 <span className="text-caption text-fg-subtle">{`${String(detail.plan.filter((item) => item.status.tone === 'danger' || item.status.tone === 'warning').length)} à surveiller`}</span>
               </StatCard>
-              <StatCard label="Coût d’entretien cumulé" value={formatMoney(detail.cost.maintenance, detail.currency)}>
+              <StatCard compact label="Coût d’entretien cumulé" value={formatMoney(detail.cost.maintenance, detail.currency)}>
                 <span className="text-caption text-fg-subtle">Depuis la mise en service</span>
               </StatCard>
             </StatGrid>

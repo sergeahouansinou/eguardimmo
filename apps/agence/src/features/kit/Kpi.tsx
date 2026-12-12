@@ -16,7 +16,7 @@ export interface KpiProps {
 
 export function Kpi({ label, value, hint, tone }: KpiProps) {
   return (
-    <StatCard label={label} value={value} tone={tone}>
+    <StatCard compact label={label} value={value} tone={tone}>
       {hint ? <span className="text-caption text-fg-subtle">{hint}</span> : null}
     </StatCard>
   );

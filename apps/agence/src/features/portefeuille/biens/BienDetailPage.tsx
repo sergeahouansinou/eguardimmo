@@ -186,16 +186,16 @@ function BienDetail({ index, id }: { index: Portefeuille; id: string }) {
 
         <TabPanel value="resume" className="flex min-w-0 flex-col gap-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Loyer charges comprises" value={bail ? formatEurosExact(calledMinor(bail)) : target === undefined ? "—" : formatEurosExact(target)}>
+            <StatCard compact label="Loyer charges comprises" value={bail ? formatEurosExact(calledMinor(bail)) : target === undefined ? "—" : formatEurosExact(target)}>
               <span className="text-caption text-fg-subtle">{bail ? `${formatEuros(bail.rentMinor)} de loyer et ${formatEuros(bail.chargesMinor)} de provisions` : target === undefined ? "aucun bail en cours" : "loyer visé, aucun bail en cours"}</span>
             </StatCard>
-            <StatCard label={`Encaissé en ${month}`} value={bail ? formatEurosExact(bail.overdueSinceIso ? 0 : calledMinor(bail)) : "—"} tone={bail?.overdueSinceIso ? "danger" : "default"}>
+            <StatCard compact label={`Encaissé en ${month}`} value={bail ? formatEurosExact(bail.overdueSinceIso ? 0 : calledMinor(bail)) : "—"} tone={bail?.overdueSinceIso ? "danger" : "default"}>
               <span className="text-caption text-fg-subtle">{bail?.overdueSinceIso ? "Non réglé" : lastPayment?.paidIso ? `Payé le ${formatDay(lastPayment.paidIso)}` : "—"}</span>
             </StatCard>
-            <StatCard label="Honoraires du mois" value={formatEurosExact(bail && !bail.overdueSinceIso ? fee(calledMinor(bail)) : 0)}>
+            <StatCard compact label="Honoraires du mois" value={formatEurosExact(bail && !bail.overdueSinceIso ? fee(calledMinor(bail)) : 0)}>
               <span className="text-caption text-fg-subtle">{`${formatRate(mandat?.feeBasisPoints ?? 0)} TTC`}</span>
             </StatCard>
-            <StatCard label="Dépôt de garantie" value={bail ? formatEuros(bail.depositMinor) : "—"}>
+            <StatCard compact label="Dépôt de garantie" value={bail ? formatEuros(bail.depositMinor) : "—"}>
               <span className="text-caption text-fg-subtle">{bail ? `Détenu depuis le ${formatDay(bail.startIso)}` : "aucun dépôt détenu"}</span>
             </StatCard>
           </div>

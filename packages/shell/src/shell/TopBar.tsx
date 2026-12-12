@@ -21,6 +21,7 @@ import { AccountMenu } from './AccountMenu';
 import { useNotificationsApi } from '../notifications/api/context';
 import { ApiNotificationsPanel } from '../notifications/api/ApiNotificationsPanel';
 import { NotificationsPanel } from './NotificationsPanel';
+import { PlanBadge } from './PlanBadge';
 
 export interface TopBarProps {
   spaceLabel: string;
@@ -36,6 +37,7 @@ export interface TopBarProps {
   onOpenMenu: () => void;
   onNavigate: (href: string) => void;
   Link: LinkComponent;
+  subscriptionHref?: string | undefined;
 }
 
 export function TopBar({
@@ -52,6 +54,7 @@ export function TopBar({
   onOpenMenu,
   onNavigate,
   Link,
+  subscriptionHref,
 }: TopBarProps) {
   const notificationsApi = useNotificationsApi();
   return (
@@ -84,6 +87,11 @@ export function TopBar({
         <Kbd>⌘K</Kbd>
       </button>
       <div className="ml-auto flex items-center gap-1 md:gap-2">
+        {shell?.workspace.subscription && subscriptionHref ? (
+          <span className="hidden md:contents">
+            <PlanBadge subscription={shell.workspace.subscription} href={subscriptionHref} Link={Link} />
+          </span>
+        ) : null}
         <span className="contents lg:hidden">
           <IconButton label="Rechercher" icon={Search} onClick={onOpenSearch} />
         </span>

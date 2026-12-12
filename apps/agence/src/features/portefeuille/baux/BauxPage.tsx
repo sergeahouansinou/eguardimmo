@@ -231,13 +231,13 @@ function Baux({ index }: { index: Portefeuille }) {
       ) : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard label="Baux en cours" value={current.length}>
+        <StatCard compact label="Baux en cours" value={current.length}>
           <span className="text-caption text-fg-subtle">{`${plural(current.length - furnished, "vide", "vides")}, ${plural(furnished, "meublé", "meublés")}`}</span>
         </StatCard>
-        <StatCard label="Fin dans 90 jours" value={ending.length}>
+        <StatCard compact label="Fin dans 90 jours" value={ending.length}>
           <span className="text-caption text-fg-subtle">{ending.length > 0 ? ending.map((line) => line.bail.number).join(", ") : "aucun bail à renouveler"}</span>
         </StatCard>
-        <StatCard label="Dépôts détenus" value={formatEuros(deposits)}>
+        <StatCard compact label="Dépôts détenus" value={formatEuros(deposits)}>
           <span className="text-caption text-fg-subtle">sur les baux en cours</span>
         </StatCard>
       </div>

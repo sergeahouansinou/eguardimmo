@@ -29,14 +29,14 @@ export function LandlordHomePage() {
         <ArrearsStat />
         <StatSlot label="Lots vacants" query={home} failure="Les lots vacants n’ont pas pu être chargés">
           {data ? (
-            <StatCard label="Lots vacants" icon={DoorOpen} value={String(data.vacantUnits)}>
+            <StatCard compact label="Lots vacants" icon={DoorOpen} value={String(data.vacantUnits)}>
               <span className="text-caption text-fg-subtle"><Link href={reportingPaths.units} className="hover:underline">Voir les biens</Link></span>
             </StatCard>
           ) : null}
         </StatSlot>
         <StatSlot label="Baux arrivant à échéance" query={home} failure="Les baux à échéance n’ont pas pu être chargés">
           {data ? (
-            <StatCard label="Baux arrivant à échéance" icon={FileClock} value={String(data.leasesEnding)}>
+            <StatCard compact label="Baux arrivant à échéance" icon={FileClock} value={String(data.leasesEnding)}>
               <span className="text-caption text-fg-subtle"><Link href={reportingPaths.leases} className="hover:underline">Voir les baux</Link></span>
             </StatCard>
           ) : null}

@@ -58,6 +58,12 @@ describe('SpaceShell', () => {
     expect(screen.getByText('Espace démo')).toBeTruthy();
   });
 
+  it('cale les en-têtes de tableau fixés sous la barre du haut', () => {
+    renderShell();
+    expect(screen.getByRole('main').className).toContain('[--table-sticky-top:3.5rem]');
+    expect(screen.getByRole('banner').className).toContain('h-14');
+  });
+
   it('accepte une navigation statique', () => {
     renderShell({ navigation: testNavigation() });
     expect(screen.getByRole('link', { name: 'Impayés' })).toBeTruthy();
@@ -181,6 +187,55 @@ describe('SpaceShell', () => {
     const { container } = renderShell({}, '/impayes');
     await screen.findByRole('button', { name: 'Notifications, 1 non lues' });
     await expectNoA11yViolations(container);
+  });
+});
+
+describe('SpaceShell et la formule d’abonnement', () => {
+  const withSubscription = (): ReturnType<typeof createTestSource> => {
+    const source = createTestSource();
+    const shell = { ...testShell, workspace: { ...testShell.workspace, subscription: { code: 'silver', name: 'Silver', status: 'active' as const, trialEndsAt: null } } };
+    return { ...source, shell: () => Promise.resolve(shell) };
+  };
+
+  function renderWith(source: ReturnType<typeof createTestSource>, subscriptionHref?: string) {
+    return renderWithSource(
+      <SpaceShell
+        spaceLabel="Espace démo"
+        logoSrc="/logo.png"
+        currentPath="/"
+        linkComponent={TestLink}
+        onNavigate={vi.fn()}
+        railStorageKey="eg-nav-test"
+        navigation={testNavigation}
+        bottomItems={testBottomItems}
+        accountMenu={testAccountMenu}
+        notifications={{ allHref: '/notifications' }}
+        searchPages={testPages}
+        {...(subscriptionHref === undefined ? {} : { subscriptionHref })}
+      >
+        <h1>Contenu</h1>
+      </SpaceShell>,
+      source,
+    );
+  }
+
+  it('affiche la formule dans la barre du haut avec un lien vers l’abonnement', async () => {
+    renderWith(withSubscription(), '/compte/abonnement');
+    const banner = screen.getByRole('banner');
+    const link = await within(banner).findByRole('link', { name: /^Formule Silver/ });
+    expect(link.getAttribute('href')).toBe('/compte/abonnement');
+  });
+
+  it('n’affiche rien sans lien d’abonnement configuré', async () => {
+    renderWith(withSubscription());
+    await screen.findByRole('button', { name: 'Compte, espace de travail Espace test' });
+    expect(screen.queryByRole('link', { name: /^Formule/ })).toBeNull();
+  });
+
+  it('n’invente pas de formule quand le serveur n’en donne pas', async () => {
+    renderWith(createTestSource(), '/compte/abonnement');
+    await screen.findByRole('button', { name: 'Compte, espace de travail Espace test' });
+    expect(screen.queryByRole('link', { name: /^Formule/ })).toBeNull();
   });
 });
 

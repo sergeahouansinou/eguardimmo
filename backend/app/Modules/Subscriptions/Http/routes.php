@@ -8,6 +8,7 @@ use App\Modules\Subscriptions\Http\Controllers\Console\ListSubscriptionsControll
 use App\Modules\Subscriptions\Http\Controllers\Console\ShowOrganizationEntitlementsController;
 use App\Modules\Subscriptions\Http\Controllers\Console\ShowPlanController;
 use App\Modules\Subscriptions\Http\Controllers\Console\UpdatePlanVersionController;
+use App\Modules\Subscriptions\Http\Controllers\Organization\ShowSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'space:operator'])->prefix('console')->group(function (): void {
@@ -23,3 +24,6 @@ Route::middleware(['auth:sanctum', 'space:operator'])->prefix('console')->group(
         Route::patch('/plan-versions/{version}', UpdatePlanVersionController::class)->whereUuid('version')->name('subscriptions.console.versions.update');
     });
 });
+
+Route::get('/org/{organization}/subscription', ShowSubscriptionController::class)->whereUuid('organization')
+    ->middleware(['auth:sanctum', 'space:organization', 'organization', 'throttle:120,1,org-subscription'])->name('subscriptions.organization.show');

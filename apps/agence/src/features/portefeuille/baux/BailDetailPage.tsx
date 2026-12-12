@@ -157,16 +157,16 @@ function BailDetail({ index, id }: { index: Portefeuille; id: string }) {
 
         <TabPanel value="resume" className="flex min-w-0 flex-col gap-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Loyer charges comprises" value={`${formatEuros(calledMinor(bail))} par mois`}>
+            <StatCard compact label="Loyer charges comprises" value={`${formatEuros(calledMinor(bail))} par mois`}>
               <span className="text-caption text-fg-subtle">{`${formatEuros(bail.rentMinor)} de loyer et ${formatEuros(bail.chargesMinor)} de provisions`}</span>
             </StatCard>
-            <StatCard label="Dépôt de garantie" value={formatEuros(bail.depositMinor)}>
+            <StatCard compact label="Dépôt de garantie" value={formatEuros(bail.depositMinor)}>
               <span className="text-caption text-fg-subtle">{bail.depositMinor === 0 ? "aucun dépôt" : "détenu par l'agence"}</span>
             </StatCard>
-            <StatCard label="Prochaine échéance" value={isCurrent ? formatDay(nextDue) : "—"}>
+            <StatCard compact label="Prochaine échéance" value={isCurrent ? formatDay(nextDue) : "—"}>
               <span className="text-caption text-fg-subtle">{isCurrent ? `le ${String(bail.dueDay)} de chaque mois` : "aucune échéance à venir"}</span>
             </StatCard>
-            <StatCard label="Fin du bail" value={formatDay(bail.endIso)}>
+            <StatCard compact label="Fin du bail" value={formatDay(bail.endIso)}>
               <span className="text-caption text-fg-subtle">{isCurrent ? relativeMonths(data.todayIso, bail.endIso) : bail.status === "termine" ? "bail terminé" : "à venir"}</span>
             </StatCard>
           </div>

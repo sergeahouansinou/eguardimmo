@@ -169,16 +169,16 @@ function MandatDetail({ index, id }: { index: Portefeuille; id: string }) {
 
         <TabPanel value="resume" className="flex min-w-0 flex-col gap-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Honoraires" value={api ? feeText(mandat, false) : formatRate(mandat.feeBasisPoints)}>
+            <StatCard compact label="Honoraires" value={api ? feeText(mandat, false) : formatRate(mandat.feeBasisPoints)}>
               <span className="text-caption text-fg-subtle">{api ? (mandat.flatFeeMinor === undefined ? "des loyers encaissés" : "par mois") : "TTC des loyers encaissés"}</span>
             </StatCard>
-            <StatCard label="Reversement" value={payoutText(mandat)}>
+            <StatCard compact label="Reversement" value={payoutText(mandat)}>
               <span className="text-caption text-fg-subtle">{api ? "de chaque mois" : "de chaque mois, par virement"}</span>
             </StatCard>
-            <StatCard label="Échéance" value={formatDay(mandat.endIso)}>
+            <StatCard compact label="Échéance" value={formatDay(mandat.endIso)}>
               <span className="text-caption text-fg-subtle">{relativeMonths(data.todayIso, mandat.endIso)}</span>
             </StatCard>
-            <StatCard label="Loyers gérés" value={api ? UNAVAILABLE : `${formatEuros(calledTotal)} par mois`}>
+            <StatCard compact label="Loyers gérés" value={api ? UNAVAILABLE : `${formatEuros(calledTotal)} par mois`}>
               <span className="text-caption text-fg-subtle">{api ? "les baux ne sont pas encore reliés" : "charges comprises"}</span>
             </StatCard>
           </div>

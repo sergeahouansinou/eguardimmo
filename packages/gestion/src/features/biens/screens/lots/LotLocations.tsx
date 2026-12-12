@@ -34,16 +34,16 @@ export function LotLocations({ id }: { id: string }) {
         return (
           <>
             <StatGrid>
-              <StatCard label="Locataires depuis l’achat" value={stats.tenants}>
+              <StatCard compact label="Locataires depuis l’achat" value={stats.tenants}>
                 <span className="text-caption text-fg-subtle">{`Achat le ${formatDate(data.acquisitionDate)}`}</span>
               </StatCard>
-              <StatCard label="Durée moyenne d’un bail" value={stats.averageLease ?? '—'}>
+              <StatCard compact label="Durée moyenne d’un bail" value={stats.averageLease ?? '—'}>
                 <span className="text-caption text-fg-subtle">Baux terminés</span>
               </StatCard>
-              <StatCard label="Vacance cumulée" value={stats.vacancy}>
+              <StatCard compact label="Vacance cumulée" value={stats.vacancy}>
                 <span className="text-caption text-fg-subtle">{`${String(stats.rate)} % du temps loué`}</span>
               </StatCard>
-              <StatCard label="Loyer hors charges" value={data.rentSteps.at(-1) ? money(data.rentSteps.at(-1)?.rent ?? 0) : '—'}>
+              <StatCard compact label="Loyer hors charges" value={data.rentSteps.at(-1) ? money(data.rentSteps.at(-1)?.rent ?? 0) : '—'}>
                 <span className="text-caption text-fg-subtle">
                   {stats.rentChange ? `${stats.rentChange.percent > 0 ? '+' : ''}${String(stats.rentChange.percent).replace('.', ',')} % depuis ${String(stats.rentChange.since)}` : 'Aucune révision'}
                 </span>

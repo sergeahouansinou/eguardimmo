@@ -78,10 +78,10 @@ function Detail({ installment }: { installment: RentInstallment }) {
         </Alert>
       ) : null}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total appelé" value={moneyText(installment.total)} />
-        <StatCard label="Reste dû" value={installment.outstanding ? moneyText(installment.outstanding) : '—'} tone={installment.outstanding && installment.outstanding.amount > 0 ? 'danger' : 'default'} />
-        <StatCard label="Échéance" value={formatDateFr(installment.dueDate)} />
-        <StatCard label="Avis émis le" value={formatDateFr(installment.issuedOn)} />
+        <StatCard compact label="Total appelé" value={moneyText(installment.total)} />
+        <StatCard compact label="Reste dû" value={installment.outstanding ? moneyText(installment.outstanding) : '—'} tone={installment.outstanding && installment.outstanding.amount > 0 ? 'danger' : 'default'} />
+        <StatCard compact label="Échéance" value={formatDateFr(installment.dueDate)} />
+        <StatCard compact label="Avis émis le" value={formatDateFr(installment.issuedOn)} />
       </div>
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
         <Card className="gap-3">

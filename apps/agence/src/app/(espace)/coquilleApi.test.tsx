@@ -51,6 +51,7 @@ function stubApi(extra: Record<string, unknown> = {}, role = "owner") {
       },
     },
     [`/api/v1/org/${ORG}`]: { data: { id: ORG, kind: "agency", name: "Agence Soleil", country: "FR", currency: "EUR", timezone: "Europe/Paris", two_factor_required: false } },
+    [`/api/v1/org/${ORG}/subscription`]: { data: { plan: { code: "gold", name: "Gold" }, status: "active", trial_ends_at: null, current_period_end: "2027-11-13T00:00:00+00:00" } },
     [`/api/v1/org/${ORG}/conversations/unread`]: { data: { internal: 1, tenant: 1, owner: 1 } },
     "/api/v1/notifications/unread-count": { data: { unread: 0 } },
     "/api/v1/notifications": { data: [], meta: { next_cursor: null } },
@@ -91,6 +92,15 @@ afterEach(() => {
 });
 
 describe("coquille de l'espace agence en mode api", () => {
+  it("affiche la formule servie par le serveur dans la barre du haut, avec un lien vers l'abonnement", async () => {
+    stubApi();
+
+    renderEspace();
+
+    const badge = await within(await screen.findByRole("banner")).findByRole("link", { name: "Formule Gold, changer de formule" });
+    expect(badge.getAttribute("href")).toBe("/compte/abonnement");
+  });
+
   it("affiche l'utilisateur et l'agence du serveur, sans aucune donnée de démonstration", async () => {
     stubApi();
 

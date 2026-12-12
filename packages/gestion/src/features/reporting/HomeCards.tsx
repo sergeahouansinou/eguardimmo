@@ -30,7 +30,7 @@ export function StatSlot({ label, query, failure, children }: { label: string; q
 
 export function RentCollectedStat({ card }: { card: RentCard }) {
   return (
-    <StatCard label={`Loyers encaissés, ${monthLabel(card.month)}`} icon={Wallet} value={moneyText(card.rentCollected)}>
+    <StatCard compact label={`Loyers encaissés, ${monthLabel(card.month)}`} icon={Wallet} value={moneyText(card.rentCollected)}>
       <span className="text-caption text-fg-subtle">{`sur ${moneyText(card.rentCalled)} appelés · ${rateText(card.collectionRateBp)}`}</span>
     </StatCard>
   );
@@ -41,7 +41,7 @@ export function ArrearsStat() {
   return (
     <StatSlot label="Impayés" query={aging} failure="Les impayés n’ont pas pu être chargés">
       {aging.data ? (
-        <StatCard label="Impayés" icon={CircleAlert} tone={aging.data.total.amount > 0 ? 'danger' : 'default'} value={moneyText(aging.data.total)}>
+        <StatCard compact label="Impayés" icon={CircleAlert} tone={aging.data.total.amount > 0 ? 'danger' : 'default'} value={moneyText(aging.data.total)}>
           <span className="text-caption text-fg-subtle">{plural(aging.data.count, 'créance ouverte', 'créances ouvertes')}</span>
         </StatCard>
       ) : null}

@@ -28,16 +28,16 @@ export function ImmeubleInterventions({ id }: { id: string }) {
         return (
           <>
             <StatGrid>
-              <StatCard label="En cours" value={ongoing.length}>
+              <StatCard compact label="En cours" value={ongoing.length}>
                 <span className="text-caption text-fg-subtle">{ongoing.length > 0 ? ongoing.map((item) => `${item.title}, ${item.place}`).join(' ; ') : 'Aucune intervention en cours'}</span>
               </StatCard>
-              <StatCard label={`Interventions en ${String(data.year)}`} value={data.items.length}>
+              <StatCard compact label={`Interventions en ${String(data.year)}`} value={data.items.length}>
                 <span className="text-caption text-fg-subtle">{`${plural(data.items.length - common, 'dans vos lots', 'dans vos lots')}, ${plural(common, 'en parties communes', 'en parties communes')}`}</span>
               </StatCard>
-              <StatCard label={`À votre charge en ${String(data.year)}`} value={formatMoney(ownerCost, data.currency)}>
+              <StatCard compact label={`À votre charge en ${String(data.year)}`} value={formatMoney(ownerCost, data.currency)}>
                 <span className="text-caption text-fg-subtle">{quote ? `Hors ${quote.toLowerCase()}` : 'Coûts constatés'}</span>
               </StatCard>
-              <StatCard label="Délai moyen de clôture" value={data.averageCloseDays === null ? '—' : plural(data.averageCloseDays, 'jour')}>
+              <StatCard compact label="Délai moyen de clôture" value={data.averageCloseDays === null ? '—' : plural(data.averageCloseDays, 'jour')}>
                 <span className="text-caption text-fg-subtle">De la demande à la fin</span>
               </StatCard>
             </StatGrid>

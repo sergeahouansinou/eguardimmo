@@ -228,13 +228,13 @@ function Locataires({ index }: { index: Portefeuille }) {
       ) : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard label="Locataires" value={current.length}>
+        <StatCard compact label="Locataires" value={current.length}>
           <span className="text-caption text-fg-subtle">{plural(counts.preavis, "préavis donné", "préavis donnés")}</span>
         </StatCard>
-        <StatCard label="À jour" value={counts.a_jour}>
+        <StatCard compact label="À jour" value={counts.a_jour}>
           <span className="text-caption text-fg-subtle">loyer du mois encaissé</span>
         </StatCard>
-        <StatCard label="Solde dû" value={formatEuros(owed)} tone={owed > 0 ? "danger" : "default"}>
+        <StatCard compact label="Solde dû" value={formatEuros(owed)} tone={owed > 0 ? "danger" : "default"}>
           <span className="text-caption text-fg-subtle">{plural(overdue.length, "locataire", "locataires")}</span>
         </StatCard>
       </div>

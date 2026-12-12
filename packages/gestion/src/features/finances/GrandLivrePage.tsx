@@ -89,13 +89,13 @@ function Book({ data, echeanceId, locataireId, Link, navigate }: ScreenProps & {
         }
       />
       <section aria-label="Totaux du grand livre" className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <StatCard label="Total débit" icon={BookOpen} value={money(book.totalDebit)}>
+        <StatCard compact label="Total débit" icon={BookOpen} value={money(book.totalDebit)}>
           <span className="text-caption text-fg-subtle">Appels et factures émis</span>
         </StatCard>
-        <StatCard label="Total crédit" value={money(book.totalCredit)}>
+        <StatCard compact label="Total crédit" value={money(book.totalCredit)}>
           <span className="text-caption text-fg-subtle">Règlements et avoirs</span>
         </StatCard>
-        <StatCard label={book.solde > 0 ? 'Solde dû' : 'Solde'} tone={book.solde > 0 ? 'danger' : 'default'} value={money(book.solde)}>
+        <StatCard compact label={book.solde > 0 ? 'Solde dû' : 'Solde'} tone={book.solde > 0 ? 'danger' : 'default'} value={money(book.solde)}>
           <span className="text-caption text-fg-subtle">{book.solde > 0 ? 'Débit moins crédit' : book.solde < 0 ? 'Trop perçu à reporter' : 'Compte soldé'}</span>
         </StatCard>
       </section>

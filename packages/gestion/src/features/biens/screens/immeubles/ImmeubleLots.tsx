@@ -90,16 +90,16 @@ export function ImmeubleLots({ id }: { id: string }) {
         return (
           <>
             <StatGrid>
-              <StatCard label="Vos lots" value={items.length}>
+              <StatCard compact label="Vos lots" value={items.length}>
                 <span className="text-caption text-fg-subtle">{`${plural(housing.length, 'logement')}, ${plural(items.length - housing.length, 'parking')}`}</span>
               </StatCard>
-              <StatCard label="Surface totale" value={area === null ? '—' : formatArea(area)}>
+              <StatCard compact label="Surface totale" value={area === null ? '—' : formatArea(area)}>
                 <span className="text-caption text-fg-subtle">{housingArea === null ? 'Surface non renseignée sur certains lots' : `Hors parking ${formatArea(housingArea)}`}</span>
               </StatCard>
-              <StatCard label="Loyers mensuels" value={rents === null ? '—' : formatMoney(rents, data.currency)}>
+              <StatCard compact label="Loyers mensuels" value={rents === null ? '—' : formatMoney(rents, data.currency)}>
                 <span className="text-caption text-fg-subtle">{rents === null ? 'Non disponible' : 'Charges comprises'}</span>
               </StatCard>
-              <StatCard label="Occupation" value={`${String(occupancy)} %`}>
+              <StatCard compact label="Occupation" value={`${String(occupancy)} %`}>
                 <span className="text-caption text-fg-subtle">
                   {notices.length > 0 ? `${plural(notices.length, 'préavis', 'préavis')}${noticeEnd ? `, départ le ${formatDate(noticeEnd)}` : ''}` : 'Aucun préavis'}
                 </span>

@@ -114,16 +114,16 @@ function RecouvrementContent({ data, dossier, Link, navigate }: ScreenProps & { 
       />
       {exec.error && !modal ? <Alert tone="danger" title="L’opération n’a pas été enregistrée">{exec.error.message}</Alert> : null}
       <section aria-label="Chiffres du dossier" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Dette principale" tone="danger" value={money(totals.dette)}>
+        <StatCard compact label="Dette principale" tone="danger" value={money(totals.dette)}>
           <span className="text-caption text-fg-subtle">{nbCreances} créance{nbCreances > 1 ? 's' : ''} restant à payer</span>
         </StatCard>
-        <StatCard label="Frais engagés" value={money(totals.frais)}>
+        <StatCard compact label="Frais engagés" value={money(totals.frais)}>
           <span className="text-caption text-fg-subtle">Dont {money(totals.fraisRegles)} déjà réglés</span>
         </StatCard>
-        <StatCard label="Total à recouvrer" tone="danger" value={money(totals.totalARecouvrer)}>
+        <StatCard compact label="Total à recouvrer" tone="danger" value={money(totals.totalARecouvrer)}>
           <span className="text-caption text-fg-subtle">Dette et frais facturés</span>
         </StatCard>
-        <StatCard label="Dossier ouvert" value={`${String(totals.jours)} jour${totals.jours > 1 ? 's' : ''}`}>
+        <StatCard compact label="Dossier ouvert" value={`${String(totals.jours)} jour${totals.jours > 1 ? 's' : ''}`}>
           <span className="text-caption text-fg-subtle">Depuis le {formatDate(dossier.ouvertLe)}</span>
         </StatCard>
       </section>

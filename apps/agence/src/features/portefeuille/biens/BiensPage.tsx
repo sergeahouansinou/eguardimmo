@@ -193,16 +193,16 @@ function Biens({ index }: { index: Portefeuille }) {
         }
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Lots sous mandat" value={lines.length}>
+        <StatCard compact label="Lots sous mandat" value={lines.length}>
           <span className="text-caption text-fg-subtle">{`${String(rented)} loués, ${lines.length === rented ? "aucun vacant" : plural(lines.length - rented, "vacant", "vacants")}`}</span>
         </StatCard>
-        <StatCard label="Loyers appelés" value={formatEuros(called)}>
+        <StatCard compact label="Loyers appelés" value={formatEuros(called)}>
           <span className="text-caption text-fg-subtle">charges comprises, par mois</span>
         </StatCard>
-        <StatCard label={`Encaissé en ${monthName(data.todayIso)}`} value={formatEuros(collected)}>
+        <StatCard compact label={`Encaissé en ${monthName(data.todayIso)}`} value={formatEuros(collected)}>
           <span className="text-caption text-fg-subtle">{`${String(called === 0 ? 0 : Math.round((collected / called) * 100))} % des loyers appelés`}</span>
         </StatCard>
-        <StatCard label="Impayés" value={formatEuros(unpaid)} tone="danger">
+        <StatCard compact label="Impayés" value={formatEuros(unpaid)} tone="danger">
           <span className="text-caption text-fg-subtle">{plural(counts.impayes, "lot", "lots")}</span>
         </StatCard>
       </div>

@@ -4,6 +4,7 @@ export const ROLE_MATRIX_ROWS = [
   ['activity_log', 'rrr-'],
   ['activity_detail', 'rr--'],
   ['activity_export', '22--'],
+  ['subscription', 'rrrr'],
   ['reference_data', 'wwrr'],
   ['mandates', 'wwwr'],
   ['mandate_documents', 'www-'],

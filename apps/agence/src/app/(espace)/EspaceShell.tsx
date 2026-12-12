@@ -23,6 +23,7 @@ import {
   helpMenu,
   notifications,
 } from "@/espace/config";
+import { agenceRoutes } from "@/espace/routes";
 import { useModuleAccess } from "@/features/org/access";
 import { useMessagesCount } from "@/features/messagerie/useMessagesCount";
 import { SupportWidgetSlot } from "@/features/support/SupportWidgetSlot";
@@ -89,6 +90,7 @@ export function EspaceShell({ children }: { children: ReactNode }) {
         searchNote={dataSource === "demo" ? SEARCH_NOTE : SEARCH_NOTE_API}
         addMenu={addMenu}
         helpMenu={helpMenu}
+        subscriptionHref={agenceRoutes.compteAbonnement}
       >
         <ApiRouteGate>{children}</ApiRouteGate>
       </SpaceShell>

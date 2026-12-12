@@ -194,13 +194,13 @@ function Mandants({ index }: { index: Portefeuille }) {
       ) : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard label="Mandants" value={data.mandants.length}>
+        <StatCard compact label="Mandants" value={data.mandants.length}>
           <span className="text-caption text-fg-subtle">{`${plural(lots, "lot", "lots")} sous mandat`}</span>
         </StatCard>
-        <StatCard label="Loyers appelés par mois" value={api ? UNAVAILABLE : formatEuros(called)}>
+        <StatCard compact label="Loyers appelés par mois" value={api ? UNAVAILABLE : formatEuros(called)}>
           <span className="text-caption text-fg-subtle">{api ? "les baux ne sont pas encore reliés" : "charges comprises"}</span>
         </StatCard>
-        <StatCard label="Mandats à renouveler" value={renewals.length}>
+        <StatCard compact label="Mandats à renouveler" value={renewals.length}>
           <span className="text-caption text-fg-subtle">{lastRenewal ? `avant le ${formatDay(lastRenewal)}` : "aucune échéance proche"}</span>
         </StatCard>
       </div>

@@ -98,13 +98,13 @@ function PretsContent({ data, Link, navigate }: ScreenProps & { data: FinancesDa
         </Alert>
       ) : null}
       <section aria-label="Synthèse des prêts" className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <StatCard label="Capital restant dû" icon={HandCoins} value={money(sum(live.map((pret) => pret.restantDu)))}>
+        <StatCard compact label="Capital restant dû" icon={HandCoins} value={money(sum(live.map((pret) => pret.restantDu)))}>
           <span className="text-caption text-fg-subtle">sur {money(sum(live.map((pret) => pret.emprunte)))} empruntés</span>
         </StatCard>
-        <StatCard label="Mensualités" value={`${money(sum(live.map((pret) => pret.mensualite)))} par mois`}>
+        <StatCard compact label="Mensualités" value={`${money(sum(live.map((pret) => pret.mensualite)))} par mois`}>
           <span className="text-caption text-fg-subtle">assurance emprunteur comprise</span>
         </StatCard>
-        <StatCard label={`Intérêts payés en ${data.today.slice(0, 4)}`} value={money(sum(live.map((pret) => pret.interetsAnnee)))}>
+        <StatCard compact label={`Intérêts payés en ${data.today.slice(0, 4)}`} value={money(sum(live.map((pret) => pret.interetsAnnee)))}>
           <span className="text-caption text-fg-subtle">déductibles des revenus fonciers</span>
         </StatCard>
       </section>

@@ -25,16 +25,16 @@ function Totals({ data, currency }: { data: ChargesData; currency: Currency }) {
   const fund = Math.round((budget * data.fundPercent) / 100);
   return (
     <StatGrid>
-      <StatCard label={`Budget ${String(data.year)}, votre part`} value={formatMoney(budget, currency)}>
+      <StatCard compact label={`Budget ${String(data.year)}, votre part`} value={formatMoney(budget, currency)}>
         <span className="text-caption text-fg-subtle">{`${formatNumber(data.sharePerMille)} / 1 000 des charges générales`}</span>
       </StatCard>
-      <StatCard label="Récupérable sur vos locataires" value={formatMoney(back, currency)}>
+      <StatCard compact label="Récupérable sur vos locataires" value={formatMoney(back, currency)}>
         <span className="text-caption text-fg-subtle">{budget === 0 ? '—' : `${percent((back / budget) * 100)} du budget`}</span>
       </StatCard>
-      <StatCard label="Non récupérable" value={formatMoney(budget - back, currency)}>
+      <StatCard compact label="Non récupérable" value={formatMoney(budget - back, currency)}>
         <span className="text-caption text-fg-subtle">Syndic, assurance, part du gardien</span>
       </StatCard>
-      <StatCard label="Fonds de travaux" value={formatMoney(fund, currency)}>
+      <StatCard compact label="Fonds de travaux" value={formatMoney(fund, currency)}>
         <span className="text-caption text-fg-subtle">{`${formatNumber(data.fundPercent)} % du budget, loi ALUR`}</span>
       </StatCard>
     </StatGrid>

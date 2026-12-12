@@ -35,16 +35,16 @@ export function LotFinances({ id }: { id: string }) {
         return (
           <>
             <StatGrid>
-              <StatCard label="Loyers encaissés, 12 mois" value={money(collected)}>
+              <StatCard compact label="Loyers encaissés, 12 mois" value={money(collected)}>
                 <span className="text-caption text-fg-subtle">{`sur ${money(called)} appelés, hors charges`}</span>
               </StatCard>
-              <StatCard label="Dépenses non récupérables" value={money(expenses)}>
+              <StatCard compact label="Dépenses non récupérables" value={money(expenses)}>
                 <span className="text-caption text-fg-subtle">Taxe foncière, copropriété, travaux</span>
               </StatCard>
-              <StatCard label="Résultat net" value={money(net, true)}>
+              <StatCard compact label="Résultat net" value={money(net, true)}>
                 <span className="text-caption text-fg-subtle">{yieldRate === null ? 'Prix d’achat non renseigné' : `Rendement net ${String(yieldRate).replace('.', ',')} %`}</span>
               </StatCard>
-              <StatCard label="Reste dû par le locataire" value={money(data.balanceDue)} tone={data.balanceDue > 0 ? 'danger' : 'default'}>
+              <StatCard compact label="Reste dû par le locataire" value={money(data.balanceDue)} tone={data.balanceDue > 0 ? 'danger' : 'default'}>
                 <span className="text-caption text-fg-subtle">{data.balanceNote ?? 'Aucun impayé'}</span>
               </StatCard>
             </StatGrid>

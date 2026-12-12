@@ -40,16 +40,16 @@ export function ImmeubleEquipements({ id }: { id: string }) {
         return (
           <>
             <StatGrid>
-              <StatCard label="Équipements communs" value={items.length}>
+              <StatCard compact label="Équipements communs" value={items.length}>
                 <span className="text-caption text-fg-subtle">Gérés par le syndic</span>
               </StatCard>
-              <StatCard label="Contrôles à venir" value={soon.length}>
+              <StatCard compact label="Contrôles à venir" value={soon.length}>
                 <span className="text-caption text-fg-subtle">{`Dans les ${String(UPCOMING_WINDOW_DAYS)} prochains jours`}</span>
               </StatCard>
-              <StatCard label="Contrats d’entretien" value={formatMoney(contracts, data.currency)}>
+              <StatCard compact label="Contrats d’entretien" value={formatMoney(contracts, data.currency)}>
                 <span className="text-caption text-fg-subtle">Par an, pour l’immeuble</span>
               </StatCard>
-              <StatCard label="Votre part des contrats" value={share === null ? '—' : formatMoney(share, data.currency)}>
+              <StatCard compact label="Votre part des contrats" value={share === null ? '—' : formatMoney(share, data.currency)}>
                 <span className="text-caption text-fg-subtle">{tantiemes ? `${formatNumber(tantiemes.sum)} / ${formatNumber(tantiemes.total)}` : ''}</span>
               </StatCard>
             </StatGrid>

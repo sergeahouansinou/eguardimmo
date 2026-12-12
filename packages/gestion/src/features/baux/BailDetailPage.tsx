@@ -93,18 +93,18 @@ function LeaseSheet({ lease }: { lease: Lease }) {
       ) : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Loyer charges comprises" value={money(lease.rent + lease.charges)}>
+        <StatCard compact label="Loyer charges comprises" value={money(lease.rent + lease.charges)}>
           <span className="text-caption text-fg-subtle">{`${money(lease.rent)} + ${money(lease.charges)} de charges`}</span>
         </StatCard>
         {balanceOff ? null : (
-          <StatCard label="Solde du compte" value={money(lease.balance)} tone={lease.balance < 0 ? 'danger' : 'default'}>
+          <StatCard compact label="Solde du compte" value={money(lease.balance)} tone={lease.balance < 0 ? 'danger' : 'default'}>
             <span className="text-caption text-fg-subtle">{lease.balance < 0 ? 'Loyer en retard' : 'À jour'}</span>
           </StatCard>
         )}
-        <StatCard label="Prochaine révision" value={lease.nextRevision ? formatDateFr(lease.nextRevision) : '—'}>
+        <StatCard compact label="Prochaine révision" value={lease.nextRevision ? formatDateFr(lease.nextRevision) : '—'}>
           <span className="text-caption text-fg-subtle">{lease.nextRevision ? lease.revisionNote || `Indice ${lease.revisionIndex}` : 'Aucune révision prévue'}</span>
         </StatCard>
-        <StatCard label="Fin du bail" value={formatDateFr(lease.end)}>
+        <StatCard compact label="Fin du bail" value={formatDateFr(lease.end)}>
           <span className="text-caption text-fg-subtle">
             {lease.status === 'termine' ? 'Bail terminé' : remaining >= 0 ? `Dans ${String(remaining)} jours` : 'Date dépassée'}
           </span>

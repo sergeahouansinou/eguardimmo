@@ -63,10 +63,10 @@ function Detail({ recoveryCase, crumbs }: { recoveryCase: RecoveryCase; crumbs: 
         </Alert>
       ) : null}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Reste dû" value={moneyText(recoveryCase.outstanding)} tone={recoveryCase.outstanding.amount > 0 ? 'danger' : 'default'} />
-        <StatCard label="Créances" value={String(recoveryCase.itemsCount)} />
-        <StatCard label="Ouvert le" value={formatDateFr(recoveryCase.openedOn)} />
-        <StatCard label="Envois générés" value={String(recoveryCase.bundles.length)} />
+        <StatCard compact label="Reste dû" value={moneyText(recoveryCase.outstanding)} tone={recoveryCase.outstanding.amount > 0 ? 'danger' : 'default'} />
+        <StatCard compact label="Créances" value={String(recoveryCase.itemsCount)} />
+        <StatCard compact label="Ouvert le" value={formatDateFr(recoveryCase.openedOn)} />
+        <StatCard compact label="Envois générés" value={String(recoveryCase.bundles.length)} />
       </div>
       <CaseItemsCard recoveryCase={recoveryCase} />
       <DiligencesCard recoveryCase={recoveryCase} />

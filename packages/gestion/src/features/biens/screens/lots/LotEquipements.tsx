@@ -38,16 +38,16 @@ export function LotEquipements({ id }: { id: string }) {
         return (
           <>
             <StatGrid>
-              <StatCard label="Équipements" value={items.length}>
+              <StatCard compact label="Équipements" value={items.length}>
                 <span className="text-caption text-fg-subtle">Fournis par le bailleur</span>
               </StatCard>
-              <StatCard label="Sous garantie" value={covered.length}>
+              <StatCard compact label="Sous garantie" value={covered.length}>
                 <span className="text-caption text-fg-subtle">{furthest?.warrantyEndsOn ? `Jusqu’en ${furthest.warrantyEndsOn.slice(0, 4)} au plus tard` : 'Aucune garantie en cours'}</span>
               </StatCard>
-              <StatCard label="Prochain entretien" value={next?.nextMaintenanceOn ? formatDate(next.nextMaintenanceOn) : '—'}>
+              <StatCard compact label="Prochain entretien" value={next?.nextMaintenanceOn ? formatDate(next.nextMaintenanceOn) : '—'}>
                 <span className="text-caption text-fg-subtle">{next ? next.name : 'Rien de planifié'}</span>
               </StatCard>
-              <StatCard label="Valeur d’achat" value={formatMoney(total, data.currency)}>
+              <StatCard compact label="Valeur d’achat" value={formatMoney(total, data.currency)}>
                 <span className="text-caption text-fg-subtle">Pose comprise</span>
               </StatCard>
             </StatGrid>

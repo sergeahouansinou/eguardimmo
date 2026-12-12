@@ -111,16 +111,16 @@ function Accueil({ index }: { index: Portefeuille }) {
       ) : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label={`Loyers encaissés, ${month}`} value={formatEuros(collected)}>
+        <StatCard compact label={`Loyers encaissés, ${month}`} value={formatEuros(collected)}>
           <span className="text-caption text-fg-subtle">{`sur ${formatEuros(called)} appelés · ${String(share)} %`}</span>
         </StatCard>
-        <StatCard label="Honoraires du mois" value={formatEurosExact(fees)}>
+        <StatCard compact label="Honoraires du mois" value={formatEurosExact(fees)}>
           <span className="text-caption text-fg-subtle">{`${formatRate(rate)} TTC des loyers encaissés`}</span>
         </StatCard>
-        <StatCard label="Reversements en attente" value={formatEurosExact(payout)}>
+        <StatCard compact label="Reversements en attente" value={formatEurosExact(payout)}>
           <span className="text-caption text-fg-subtle">{`${plural(operational.length, "mandant", "mandants")}, le ${payoutDate}`}</span>
         </StatCard>
-        <StatCard label="Impayés" value={formatEuros(overdueTotal)} tone="danger">
+        <StatCard compact label="Impayés" value={formatEuros(overdueTotal)} tone="danger">
           <span className="text-caption text-fg-subtle">{plural(overdue.length, "locataire", "locataires")}</span>
         </StatCard>
       </div>

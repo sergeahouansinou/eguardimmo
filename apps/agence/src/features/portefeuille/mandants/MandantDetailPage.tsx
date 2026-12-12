@@ -142,10 +142,10 @@ function MandantDetail({ index, id }: { index: Portefeuille; id: string }) {
           {api ? (
             <div className="flex flex-col gap-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <StatCard label="Mandat en cours" value={mandat ? mandat.number : "Aucun"}>
+                <StatCard compact label="Mandat en cours" value={mandat ? mandat.number : "Aucun"}>
                   <span className="text-caption text-fg-subtle">{mandat ? `échéance le ${formatDay(mandat.endIso)}` : "aucun mandat en vigueur"}</span>
                 </StatCard>
-                <StatCard label="Lots sous mandat" value={lots}>
+                <StatCard compact label="Lots sous mandat" value={lots}>
                   <span className="text-caption text-fg-subtle">lots couverts aujourd&apos;hui</span>
                 </StatCard>
               </div>
@@ -153,16 +153,16 @@ function MandantDetail({ index, id }: { index: Portefeuille; id: string }) {
             </div>
           ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label={`Loyers encaissés, ${month}`} value={formatEurosExact(figures.collectedMinor)}>
+            <StatCard compact label={`Loyers encaissés, ${month}`} value={formatEurosExact(figures.collectedMinor)}>
               <span className="text-caption text-fg-subtle">{`sur ${formatEurosExact(figures.calledMinor)} appelés`}</span>
             </StatCard>
-            <StatCard label="Honoraires du mois" value={formatEurosExact(figures.feeMinor)}>
+            <StatCard compact label="Honoraires du mois" value={formatEurosExact(figures.feeMinor)}>
               <span className="text-caption text-fg-subtle">{`${formatRate(mandat?.feeBasisPoints ?? 0)} TTC des loyers encaissés`}</span>
             </StatCard>
-            <StatCard label={`À reverser le ${payoutDate}`} value={formatEurosExact(figures.payoutMinor)}>
+            <StatCard compact label={`À reverser le ${payoutDate}`} value={formatEurosExact(figures.payoutMinor)}>
               <span className="text-caption text-fg-subtle">après honoraires</span>
             </StatCard>
-            <StatCard label="Impayé" value={formatEurosExact(overdue.reduce((sum, bail) => sum - balanceMinor(bail), 0))} tone={overdue.length > 0 ? "danger" : "default"}>
+            <StatCard compact label="Impayé" value={formatEurosExact(overdue.reduce((sum, bail) => sum - balanceMinor(bail), 0))} tone={overdue.length > 0 ? "danger" : "default"}>
               <span className="text-caption text-fg-subtle">
                 {overdue.length === 0 ? "aucun loyer en retard" : overdue.map((bail) => `${index.bien(bail.bienId)?.name ?? "Lot"}, ${plural(overdueDays(bail, data.todayIso), "jour", "jours")}`).join(" · ")}
               </span>
