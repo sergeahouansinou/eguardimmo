@@ -2,6 +2,7 @@ import { helpCenterSchema } from "@eguardimmo/messagerie";
 import { describe, expect, it } from "vitest";
 import { AGENCE_HELP_UPDATED_AT, agenceHelpCenter } from "./aide";
 import { unavailableFamilyOf } from "./capabilities";
+import { agenceRoutes } from "./routes";
 
 const articles = agenceHelpCenter.categories.flatMap((category) => category.articles);
 
@@ -32,5 +33,43 @@ describe("aide de l'agence en mode api", () => {
     for (const forbidden of ["example", "+33", "00 00", "Delmas", "Chevalier"]) expect(text).not.toContain(forbidden);
     expect(agenceHelpCenter.contact).toEqual([]);
     expect(agenceHelpCenter.emergency).toEqual([]);
+  });
+
+  it("présente la catégorie Mandats et mandants avec ses trois questions", () => {
+    const category = agenceHelpCenter.categories.find((candidate) => candidate.id === "mandats");
+    expect(category?.title).toBe("Mandats et mandants");
+    expect(category?.articles.map((article) => article.id)).toEqual(["mandat-creer", "mandat-renouveler", "devis-refuse"]);
+  });
+
+  it("répond aux six questions de la planche, avec un lien vers un écran existant", () => {
+    const expected: Record<string, string> = {
+      "mandat-creer": agenceRoutes.mandatNew,
+      "mandat-renouveler": agenceRoutes.mandats,
+      "devis-refuse": agenceRoutes.devis,
+      "honoraires-calcul": agenceRoutes.honorairesBareme,
+      "conformite-pieces": agenceRoutes.conformite,
+      "reversements-delai": agenceRoutes.reversements,
+    };
+    for (const [id, href] of Object.entries(expected)) {
+      const article = articles.find((candidate) => candidate.id === id);
+      expect(article, id).toBeDefined();
+      expect(article?.question.endsWith("?"), id).toBe(true);
+      expect(article?.answer.trim().length, id).toBeGreaterThan(40);
+      expect(article?.href, id).toBe(href);
+      expect(article?.hrefLabel, id).toBeTruthy();
+    }
+  });
+
+  it("range les nouvelles questions dans les catégories de la planche", () => {
+    const categoryOf = (id: string) => agenceHelpCenter.categories.find((category) => category.articles.some((article) => article.id === id))?.id;
+    expect(categoryOf("honoraires-calcul")).toBe("reversements");
+    expect(categoryOf("reversements-delai")).toBe("reversements");
+    expect(categoryOf("conformite-pieces")).toBe("equipe");
+  });
+
+  it("n'annonce ni signature électronique ni délai chiffré inventé", () => {
+    const text = JSON.stringify(agenceHelpCenter).toLowerCase();
+    expect(text).not.toContain("signature électronique");
+    expect(text).not.toContain("demander un rappel");
   });
 });
