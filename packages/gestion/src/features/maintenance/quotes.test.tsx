@@ -34,6 +34,27 @@ describe('devis de l’agence', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('signale le dépassement du plafond sur la ligne du devis', async () => {
+    renderMaintenance(<QuotesPage />, { [`GET ${list}`]: { body: quotes.quotesPage }, ...supplierRoute });
+    const table = await screen.findByRole('table', { name: 'Devis' });
+    const [, submittedRow, receivedRow] = within(table).getAllByRole('row');
+    if (!submittedRow || !receivedRow) throw new Error('Lignes de devis absentes');
+    expect(within(submittedRow).getByText(/^Dépasse le plafond de 220\s€$/)).toBeTruthy();
+    expect(within(receivedRow).queryByText(/Dépasse le plafond/)).toBeNull();
+  });
+
+  it('soumet au mandant un devis reçu depuis la liste, sans proposer l’action sur un devis déjà soumis', async () => {
+    const user = userEvent.setup();
+    const submit = maintenanceUrl(`/interventions/${quotes.quoteReceived.intervention_id}/quotes/${quotes.quoteReceived.id}/submit`);
+    const { callsTo } = renderMaintenance(<QuotesPage />, { [`GET ${list}`]: { body: quotes.quotesPage }, [`POST ${submit}`]: { body: api.ack(quotes.quoteReceived.id) }, ...supplierRoute });
+    const table = await screen.findByRole('table', { name: 'Devis' });
+    expect(within(table).getAllByRole('button', { name: /Soumettre le devis .* au mandant/ })).toHaveLength(1);
+
+    await user.click(within(table).getByRole('button', { name: `Soumettre le devis ${quotes.quoteReceived.reference} au mandant` }));
+
+    await waitFor(() => { expect(callsTo('POST', submit)).toHaveLength(1); });
+  });
+
   it('rend la liste des devis défilable au clavier', async () => {
     renderMaintenance(<QuotesPage />, { [`GET ${list}`]: { body: quotes.quotesPage }, ...supplierRoute });
 
@@ -143,6 +164,8 @@ describe('devis de l’agence', () => {
   it('sert le comptable en lecture et refuse un compte sans rôle', async () => {
     renderMaintenance(<QuotesPage />, { [`GET ${list}`]: { body: quotes.quotesPage }, ...supplierRoute }, { role: 'accountant' });
     expect(await screen.findByRole('table', { name: 'Devis' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Soumettre le devis/ })).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'Actions' })).toBeNull();
   });
 
   it('n’appelle pas le serveur sans rôle connu', async () => {

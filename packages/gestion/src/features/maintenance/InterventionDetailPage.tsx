@@ -2,10 +2,12 @@
 
 import { Alert, Badge } from '@eguardimmo/ui';
 import { useState } from 'react';
-import { ActionMenu, ListLoading, LoadError, NotFoundPanel, PageHeader } from '../locataires/kit';
+import { ListLoading, LoadError, NotFoundPanel, PageHeader } from '../locataires/kit';
 import type { ActionItem } from '../locataires/kit';
 import { links } from '../locataires/kit/links';
 import { FilesCard } from './cards/FilesCard';
+import { HeaderActions } from './cards/HeaderActions';
+import { KpiStrip } from './cards/KpiStrip';
 import { InvoicesCard } from './cards/InvoicesCard';
 import { QuotesCard } from './cards/QuotesCard';
 import { SummaryCard } from './cards/SummaryCard';
@@ -13,11 +15,11 @@ import { TimelineCard } from './cards/TimelineCard';
 import { VisitsCard } from './cards/VisitsCard';
 import { DialogHost } from './dialogs/DialogHost';
 import type { DialogRequest } from './dialogs/DialogHost';
-import { interventionActions } from './actions';
+import { interventionActions, submittableQuote } from './actions';
 import { useIntervention, useMaintenancePermissions, useNatureTerms } from './hooks';
 import { MaintenanceApiError } from './api/maintenanceErrors';
 import { MaintenanceGate } from './MaintenanceGate';
-import { priorityBadge, statusBadge } from './labels';
+import { interventionSubtitle, priorityBadge, statusBadge } from './labels';
 import { maintenancePaths } from './paths';
 import type { InterventionDetail } from './model';
 
@@ -62,18 +64,19 @@ function Detail({ id }: { id: string }) {
       <PageHeader
         crumbs={crumbs(intervention.reference)}
         title={intervention.title}
-        subtitle={intervention.reference}
+        subtitle={interventionSubtitle(intervention)}
         badges={
           <>
             <Badge tone={statusBadge[intervention.status].tone}>{statusBadge[intervention.status].label}</Badge>
             <Badge tone={priorityBadge[intervention.priority].tone}>{priorityBadge[intervention.priority].label}</Badge>
           </>
         }
-        actions={menu.length > 0 ? <ActionMenu label="Actions sur l’intervention" items={menu} /> : null}
+        actions={<HeaderActions intervention={intervention} menu={menu} quote={submittableQuote(intervention, permissions)} />}
       />
       {intervention.ceilingAmount && intervention.estimatedAmount && intervention.estimatedAmount.amount > intervention.ceilingAmount.amount ? (
         <Alert tone="warning" title="Estimation supérieure au plafond du mandat">L’accord du mandant est requis avant d’engager les travaux.</Alert>
       ) : null}
+      <KpiStrip intervention={intervention} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
           <SummaryCard intervention={intervention} natures={natures.data ?? []} />

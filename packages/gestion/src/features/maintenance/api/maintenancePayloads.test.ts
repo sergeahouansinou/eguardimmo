@@ -107,7 +107,7 @@ describe('autres écritures', () => {
     rejects(() => completePayload({ lockVersion: 1, completedOn: '2026-12-01', note: 'Terminé' }, TODAY), /futur/);
     rejects(() => visitPayload({ scheduledOn: '2026-11-01', slot: 'morning', presenceRequired: false, contactName: '', contactPhone: '' }, TODAY), /passée/);
     rejects(() => visitPayload({ scheduledOn: '2026-11-20', slot: 'morning', presenceRequired: false, contactName: '', contactPhone: 'abc' }, TODAY), /téléphone/);
-    rejects(() => createPayload({ idempotencyKey: 'cle-creation-1', unitId: '', natureTermId: 'n', title: 'Fuite', description: 'Siphon', room: '', availability: '', priority: 'normal' }), /lot/);
+    rejects(() => createPayload({ idempotencyKey: 'cle-creation-1', unitId: '', natureTermId: 'n', title: 'Fuite', description: 'Siphon', room: '', availability: '', priority: 'normal' }), /bien/);
     expect(createPayload({ idempotencyKey: 'cle-creation-1', unitId: 'u', natureTermId: 'n', title: ' Fuite ', description: 'Siphon', room: '', availability: '', priority: 'urgent' })).toMatchObject({ title: 'Fuite', room: null, priority: 'urgent' });
   });
 

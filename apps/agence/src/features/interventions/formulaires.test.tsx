@@ -26,6 +26,22 @@ describe("création d'une intervention", () => {
     await expectNoA11yViolations(container);
   });
 
+  it("propose les trois étapes et compte les champs obligatoires remplis", async () => {
+    renderScreen(<InterventionFormPage />);
+    const stepper = screen.getByRole("navigation", { name: "Aller à une section du formulaire" });
+    expect(within(stepper).getAllByRole("button").map((button) => button.textContent)).toEqual(["1Intervention", "2Accord du mandant", "3Photos"]);
+    expect(screen.getByText("1 champ obligatoire sur 3 remplis")).toBeTruthy();
+    await userEvent.type(screen.getByLabelText("Sujet *"), "Volet roulant bloqué");
+    expect(screen.getByText("2 champs obligatoires sur 3 remplis")).toBeTruthy();
+    await userEvent.click(screen.getByRole("combobox", { name: /Bien/ }));
+    await userEvent.click(await screen.findByRole("option", { name: /Studio 4, Marc Chevalier/ }));
+    expect(screen.getByText("3 champs obligatoires sur 3 remplis")).toBeTruthy();
+    expect(within(stepper).getByRole("button", { name: /Intervention.*renseignée/ })).toBeTruthy();
+    expect(within(stepper).queryByRole("button", { name: /Photos.*renseignée/ })).toBeNull();
+    await userEvent.upload(screen.getByLabelText("Choisir des fichiers"), new File(["x"], "volet.jpg", { type: "image/jpeg" }));
+    expect(within(stepper).getByRole("button", { name: /Photos.*renseignée/ })).toBeTruthy();
+  });
+
   it("crée l'intervention, demande l'accord au-delà du plafond et redirige", async () => {
     const { source } = renderScreen(<InterventionFormPage />);
     await userEvent.type(screen.getByLabelText("Sujet *"), "Volet roulant bloqué");

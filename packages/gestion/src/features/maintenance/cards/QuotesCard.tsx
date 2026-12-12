@@ -3,9 +3,10 @@ import { FilePlus2, Gavel } from 'lucide-react';
 import { ActionMenu, NoRows, SectionCard } from '../../locataires/kit';
 import type { ActionItem } from '../../locataires/kit';
 import { formatDateFr } from '../../locataires/kit/dates';
-import { formatQuantity, formatRate } from '../amounts';
 import { approvalBadge, moneyText, quoteBadge, quoteKindLabel } from '../labels';
 import type { Approval, InterventionDetail, Quote } from '../model';
+import { approvalOfQuote } from '../quoteView';
+import { QuoteDetail } from './QuoteDetail';
 import { useRowAction } from './rowActions';
 
 export function QuotesCard({
@@ -60,11 +61,7 @@ export function QuotesCard({
                 </span>
               </span>
               <span className="text-caption text-fg-subtle">{`Émis le ${formatDateFr(quote.issuedOn)} · ${moneyText(quote.totalNet)} HT · ${moneyText(quote.totalGross)} TTC`}</span>
-              <ul className="text-caption text-fg-muted">
-                {quote.lines.map((line) => (
-                  <li key={line.position}>{`${formatQuantity(line.quantityMilli)} ${line.unit ?? ''} ${line.label} · ${formatRate(line.taxRatePcm)}`.replace(/\s+/g, ' ')}</li>
-                ))}
-              </ul>
+              <QuoteDetail quote={quote} intervention={intervention} approval={approvalOfQuote(intervention.approvals, quote.id)} />
             </li>
           );
         })}

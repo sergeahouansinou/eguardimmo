@@ -46,3 +46,12 @@ export const quotesPage = { data: [quoteSubmitted, quoteReceived], links, meta: 
 export const quotesFirstPage = { data: [quoteSubmitted], links, meta: { ...meta, next_cursor: 'curseur-2' } };
 export const quotesSecondPage = { data: [quoteReceived], links, meta: { ...meta, next_cursor: null } };
 export const quotesEmptyPage = { data: [], links, meta: { ...meta, next_cursor: null } };
+
+export const detailWithReceivedQuote = {
+  data: {
+    ...detail,
+    status: 'quoting',
+    quotes: [{ ...captured, status: 'received' }],
+    approvals: [],
+  },
+};

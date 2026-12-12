@@ -1,4 +1,4 @@
-import type { InterventionDetail, InterventionStatus, MaintenancePermissions } from './model';
+import type { InterventionDetail, InterventionStatus, MaintenancePermissions, Quote } from './model';
 import { isTerminal } from './labels';
 
 const within = (status: InterventionStatus, allowed: readonly InterventionStatus[]): boolean => allowed.includes(status);
@@ -37,4 +37,10 @@ export function interventionActions(intervention: InterventionDetail, permission
     addFile: permissions.write && !isTerminal(status),
     recordInvoice: permissions.finance && within(status, ['in_progress', 'completed', 'invoiced']),
   };
+}
+
+export function submittableQuote(intervention: InterventionDetail, permissions: MaintenancePermissions): Quote | null {
+  if (!permissions.write || isTerminal(intervention.status)) return null;
+  const received = intervention.quotes.filter((quote) => quote.status === 'received');
+  return received.length === 1 ? (received[0] ?? null) : null;
 }

@@ -15,7 +15,7 @@ export function TimelineCard({ intervention, canComment }: { intervention: Inter
   const [visibleToOwner, setVisibleToOwner] = useState(false);
   const events = [...intervention.events].reverse();
   return (
-    <SectionCard id="journal" title="Journal">
+    <SectionCard id="journal" title="Suivi">
       {canComment ? (
         <form
           noValidate

@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { expectNoA11yViolations } from '../../../test/axe';
+import * as quotes from './api/quotes.fixtures';
 import * as api from './api/responses.fixtures';
 import { InterventionDetailPage } from './InterventionDetailPage';
 import { maintenanceUrl, renderMaintenance } from './testing';
@@ -135,5 +136,115 @@ describe('rôles', () => {
     expect(screen.queryByRole('button', { name: `Actions pour le devis ${api.LABELS.quoteReference}` })).toBeNull();
     await user.click(screen.getByRole('button', { name: `Actions pour la facture ${api.LABELS.invoiceNumber}` }));
     expect(screen.getByRole('menuitem', { name: 'Imputer la facture' })).toBeTruthy();
+  });
+});
+
+const writeTarget = { partyId: api.IDS.reporter, partyName: api.LABELS.reporter, leases: [{ id: api.reportedDetail.data.lease_id, label: `Bail ${api.reportedDetail.data.unit.reference}` }], defaultLeaseId: api.reportedDetail.data.lease_id };
+
+describe('en-tête de la fiche', () => {
+  it('décrit le signalement et le mandant dans le sous-titre', async () => {
+    renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, show(api.advancedDetail));
+    expect(await screen.findByText(`INT-2026-0001 · Signalée par ${api.LABELS.reporter} le 18/11/2026 · mandant ${api.LABELS.mandant}`)).toBeTruthy();
+  });
+
+  it('confie « Écrire au locataire » à la capacité de l’application avec le bail de l’intervention', async () => {
+    const calls: unknown[] = [];
+    renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, show(api.reportedDetail), {
+      writeToTenant: (target) => { calls.push(target); return <button type="button">Écrire au locataire</button>; },
+    });
+    expect(await screen.findByRole('button', { name: 'Écrire au locataire' })).toBeTruthy();
+    expect(calls[0]).toEqual(writeTarget);
+  });
+
+  it('retombe sur un lien vers le nouveau message sans capacité de l’application', async () => {
+    renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, show(api.reportedDetail));
+    expect((await screen.findByRole('link', { name: 'Écrire au locataire' })).getAttribute('href')).toBe(`/messages/nouveau?destinataire=${api.IDS.reporter}`);
+  });
+
+  it('n’offre pas d’écrire au locataire sans signalant', async () => {
+    renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, show({ data: { ...api.reportedDetail.data, origin: 'team', reporter: null } }));
+    await screen.findByRole('heading', { level: 1, name: api.LABELS.title });
+    expect(screen.queryByRole('link', { name: 'Écrire au locataire' })).toBeNull();
+  });
+
+  it('soumet l’unique devis reçu depuis l’en-tête', async () => {
+    const user = userEvent.setup();
+    const { callsTo } = renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, {
+      ...show(quotes.detailWithReceivedQuote),
+      [`POST ${at(`/quotes/${api.IDS.quote}/submit`)}`]: { body: api.ack(api.IDS.quote) },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Soumettre le devis' }));
+    await waitFor(() => { expect(callsTo('POST', at(`/quotes/${api.IDS.quote}/submit`))).toHaveLength(1); });
+    expect((await screen.findAllByText('Devis soumis au mandant')).length).toBeGreaterThan(0);
+  });
+
+  it('ne propose pas de soumettre un devis déjà soumis ou à un comptable', async () => {
+    const { unmount } = renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, show(api.advancedDetail));
+    await screen.findByRole('heading', { level: 1, name: api.LABELS.title });
+    expect(screen.queryByRole('button', { name: 'Soumettre le devis' })).toBeNull();
+    unmount();
+    renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, show(quotes.detailWithReceivedQuote), { role: 'accountant' });
+    await screen.findByRole('heading', { level: 1, name: api.LABELS.title });
+    expect(screen.queryByRole('button', { name: 'Soumettre le devis' })).toBeNull();
+  });
+});
+
+describe('chiffres clés et sections de la fiche', () => {
+  it('affiche priorité, échéance, devis reçu et plafond sans accord', async () => {
+    renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, show(api.advancedDetail));
+    const ceiling = await screen.findByRole('region', { name: 'Plafond sans accord' });
+    expect(within(ceiling).getByText(/^500\s€$/)).toBeTruthy();
+    expect(within(ceiling).getByText('accord du mandant requis')).toBeTruthy();
+    const quote = screen.getByRole('region', { name: 'Devis reçu' });
+    expect(within(quote).getByText(/^720\s€ TTC$/)).toBeTruthy();
+    expect(within(quote).getByText('le 17/11/2026')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Priorité' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Échéance' })).toBeTruthy();
+  });
+
+  it('n’affiche ni devis ni plafond quand l’intervention n’en porte pas', async () => {
+    renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, show(api.reportedDetail));
+    await screen.findByRole('region', { name: 'Priorité' });
+    expect(screen.queryByRole('region', { name: 'Devis reçu' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Plafond sans accord' })).toBeNull();
+  });
+
+  it('titre les sections comme la planche', async () => {
+    renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, show(api.advancedDetail));
+    await screen.findByRole('heading', { level: 1, name: api.LABELS.title });
+    expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(['Informations', 'Photos et pièces', 'Suivi', 'Devis et accord du mandant', 'Passages', 'Factures du prestataire']);
+  });
+});
+
+const ledgerValue = (label: string) => screen.getAllByText(label).find((element) => element.tagName === 'SPAN')?.nextSibling?.textContent;
+
+describe('détail d’un devis', () => {
+  it('détaille les lignes, les totaux, le destinataire et le délai de réponse', async () => {
+    renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, show(api.advancedDetail));
+    const table = await screen.findByRole('table', { name: `Détail du devis ${api.LABELS.quoteReference}` });
+    expect(within(table).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Désignation', 'Quantité', 'Prix unitaire HT', 'TVA', 'Total HT']);
+    const [, line] = within(table).getAllByRole('row');
+    expect(line?.textContent.replace(/\s/g, ' ')).toMatch(/^Réparation du siphon1 forfait600 €20 %600 €$/);
+    expect(ledgerValue('Total HT')).toMatch(/^600\s€$/);
+    expect(ledgerValue('TVA')).toMatch(/^120\s€$/);
+    expect(ledgerValue('Total TTC')).toMatch(/^720\s€$/);
+    expect(screen.getByText('Destinataire').nextSibling?.textContent).toBe(api.LABELS.mandant);
+    expect(screen.getByText('Réponse sous').nextSibling?.textContent).toBe('48 h');
+  });
+
+  it('alerte quand le devis dépasse le plafond du mandat', async () => {
+    renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, show(api.advancedDetail));
+    const alert = await screen.findByText(/dépassent de 220\s€ le plafond du mandat/);
+    expect(alert.textContent).toMatch(/^720\s€ dépassent de 220\s€ le plafond du mandat$/);
+    expect(screen.getByText(/fixe à 500\s€ le montant des travaux engageables sans accord/)).toBeTruthy();
+  });
+
+  it('n’alerte pas sous le plafond et n’annonce pas de délai sans demande d’accord', async () => {
+    const under = { data: { ...quotes.detailWithReceivedQuote.data, ceiling_amount: { amount: 100000, currency: 'EUR' } } };
+    renderMaintenance(<InterventionDetailPage id={api.IDS.intervention} />, show(under));
+    await screen.findByRole('table', { name: `Détail du devis ${api.LABELS.quoteReference}` });
+    expect(screen.queryByText(/dépassent de/)).toBeNull();
+    expect(screen.queryByText('Réponse sous')).toBeNull();
+    expect(screen.getByText('Destinataire')).toBeTruthy();
   });
 });

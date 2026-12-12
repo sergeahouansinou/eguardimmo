@@ -10,6 +10,9 @@ import { FileDrop, FormSelect, FormSwitch, FormTextarea, LinkButton, PageFrame, 
 import { WORKS_CEILING_MINOR } from "@/features/shared/agencyDefaults";
 import { LOTS, mandantById } from "@/features/shared/directory";
 import { PHOTO_RULES } from "@/features/shared/files";
+import { FormStepper, StepAnchor } from "../portefeuille/shared/FormStepper";
+import type { FormStep } from "../portefeuille/shared/FormStepper";
+import { RequiredFieldsCount } from "../portefeuille/shared/RequiredFieldsCount";
 import { formatMoney, parseMoney } from "@/features/shared/money";
 import { CONTRACTORS } from "./contractors";
 import { PRIORITY_LABELS } from "./labels";
@@ -48,7 +51,13 @@ export function InterventionFormPage() {
   const form = useSchemaForm<InterventionFormInput, InterventionFormValues>(interventionFormSchema, DEFAULTS);
   const [photos, setPhotos] = useState<readonly File[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
-  const estimated = useWatch({ control: form.control, name: "estimated" });
+  const [subject, lotId, estimated] = useWatch({ control: form.control, name: ["subject", "lotId", "estimated"] });
+  const required = [subject.trim() !== "", lotId !== "", true];
+  const steps: FormStep[] = [
+    { id: "intervention", label: "Intervention", done: required.every(Boolean) },
+    { id: "accord", label: "Accord du mandant", done: estimated.trim() !== "" },
+    { id: "photos", label: "Photos", done: photos.length > 0 },
+  ];
   const estimatedMinor = parseMoney(estimated);
   const needsApproval = estimatedMinor !== null && estimatedMinor > WORKS_CEILING_MINOR;
   const { errors } = form.formState;
@@ -88,93 +97,101 @@ export function InterventionFormPage() {
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
         {formError ? <Alert tone="danger">{formError}</Alert> : null}
+        <FormStepper steps={steps} />
         <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <Card role="region" aria-label="Intervention">
-            <CardHeader>
-              <CardTitle as="h2">Intervention</CardTitle>
-            </CardHeader>
-            <TextField label="Sujet *" placeholder="Fuite sous l'évier" error={errors.subject?.message} {...form.register("subject")} />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormSelect
-                control={form.control}
-                name="lotId"
-                label="Bien *"
-                placeholder="Choisir un bien, ex. Studio 4"
-                options={LOT_OPTIONS}
-                searchable
-                searchPlaceholder="Rechercher un bien"
-              />
-              <FormSelect control={form.control} name="priority" label="Priorité *" placeholder="Choisir une priorité" options={PRIORITY_OPTIONS} />
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <TextField label="Échéance" type="date" placeholder="JJ/MM/AAAA" error={errors.dueOn?.message} {...form.register("dueOn")} />
-              <FormSelect control={form.control} name="contractor" label="Intervenant" placeholder="Choisir un intervenant" options={CONTRACTOR_OPTIONS} />
-            </div>
-            <FormTextarea
-              control={form.control}
-              name="description"
-              label="Description"
-              placeholder="Fuite sous le lavabo de la cuisine, le dessous du meuble est humide."
-            />
-            <FormSwitch control={form.control} name="notifyTenant" label="Prévenir le locataire par e-mail" />
-            <FormSwitch control={form.control} name="notifyMandant" label="Prévenir le mandant" />
-          </Card>
-          <div className="flex min-w-0 flex-col gap-3">
-            <Card role="region" aria-label="Accord du mandant">
+          <StepAnchor id="intervention">
+            <Card role="region" aria-label="Intervention">
               <CardHeader>
-                <CardTitle as="h2">Accord du mandant</CardTitle>
+                <CardTitle as="h2">Intervention</CardTitle>
               </CardHeader>
-              <TextField
-                label="Montant estimé"
-                placeholder="380,00"
-                inputMode="decimal"
-                error={errors.estimated?.message}
-                hint={`Au-delà de ${formatMoney(WORKS_CEILING_MINOR)}, l'accord du mandant est demandé avant l'intervention.`}
-                {...form.register("estimated")}
-              />
-              {needsApproval ? (
-                <Alert tone="warning" title="Accord du mandant demandé">
-                  Ce montant dépasse le plafond de {formatMoney(WORKS_CEILING_MINOR)} : l'intervention attendra l'accord du mandant.
-                </Alert>
-              ) : null}
-            </Card>
-            <Card role="region" aria-label="Photos">
-              <CardHeader>
-                <CardTitle as="h2">Photos</CardTitle>
-              </CardHeader>
-              {photos.length < MAX_PHOTOS ? (
-                <FileDrop
-                  title="Ajouter des photos"
-                  hint="JPG ou PNG, 10 Mo au maximum"
-                  rules={PHOTO_RULES}
-                  file={null}
-                  browseLabel="Choisir des fichiers"
-                  onFileChange={(file) => {
-                    if (file) setPhotos((current) => [...current, file]);
-                  }}
+              <TextField label="Sujet *" placeholder="Fuite sous l'évier" error={errors.subject?.message} {...form.register("subject")} />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <FormSelect
+                  control={form.control}
+                  name="lotId"
+                  label="Bien *"
+                  placeholder="Choisir un bien, ex. Studio 4"
+                  options={LOT_OPTIONS}
+                  searchable
+                  searchPlaceholder="Rechercher un bien"
                 />
-              ) : (
-                <p className="text-caption text-fg-subtle">{MAX_PHOTOS} photos au maximum.</p>
-              )}
-              {photos.length > 0 ? (
-                <ul aria-label="Photos ajoutées" className="flex flex-col gap-1.5">
-                  {photos.map((photo, index) => (
-                    <li key={`${photo.name}-${String(index)}`} className="flex items-center gap-2 rounded-md border border-line px-3 py-1.5">
-                      <span className="min-w-0 flex-1 truncate text-body">{photo.name}</span>
-                      <IconButton
-                        label={`Retirer la photo ${photo.name}`}
-                        icon={X}
-                        onClick={() => {
-                          setPhotos((current) => current.filter((_, position) => position !== index));
-                        }}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+                <FormSelect control={form.control} name="priority" label="Priorité *" placeholder="Choisir une priorité" options={PRIORITY_OPTIONS} />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TextField label="Échéance" type="date" placeholder="JJ/MM/AAAA" error={errors.dueOn?.message} {...form.register("dueOn")} />
+                <FormSelect control={form.control} name="contractor" label="Intervenant" placeholder="Choisir un intervenant" options={CONTRACTOR_OPTIONS} />
+              </div>
+              <FormTextarea
+                control={form.control}
+                name="description"
+                label="Description"
+                placeholder="Fuite sous le lavabo de la cuisine, le dessous du meuble est humide."
+              />
+              <FormSwitch control={form.control} name="notifyTenant" label="Prévenir le locataire par e-mail" />
+              <FormSwitch control={form.control} name="notifyMandant" label="Prévenir le mandant" />
             </Card>
+          </StepAnchor>
+          <div className="flex min-w-0 flex-col gap-3">
+            <StepAnchor id="accord">
+              <Card role="region" aria-label="Accord du mandant">
+                <CardHeader>
+                  <CardTitle as="h2">Accord du mandant</CardTitle>
+                </CardHeader>
+                <TextField
+                  label="Montant estimé"
+                  placeholder="380,00"
+                  inputMode="decimal"
+                  error={errors.estimated?.message}
+                  hint={`Au-delà de ${formatMoney(WORKS_CEILING_MINOR)}, l'accord du mandant est demandé avant l'intervention.`}
+                  {...form.register("estimated")}
+                />
+                {needsApproval ? (
+                  <Alert tone="warning" title="Accord du mandant demandé">
+                    Ce montant dépasse le plafond de {formatMoney(WORKS_CEILING_MINOR)} : l'intervention attendra l'accord du mandant.
+                  </Alert>
+                ) : null}
+              </Card>
+            </StepAnchor>
+            <StepAnchor id="photos">
+              <Card role="region" aria-label="Photos">
+                <CardHeader>
+                  <CardTitle as="h2">Photos</CardTitle>
+                </CardHeader>
+                {photos.length < MAX_PHOTOS ? (
+                  <FileDrop
+                    title="Ajouter des photos"
+                    hint="JPG ou PNG, 10 Mo au maximum"
+                    rules={PHOTO_RULES}
+                    file={null}
+                    browseLabel="Choisir des fichiers"
+                    onFileChange={(file) => {
+                      if (file) setPhotos((current) => [...current, file]);
+                    }}
+                  />
+                ) : (
+                  <p className="text-caption text-fg-subtle">{MAX_PHOTOS} photos au maximum.</p>
+                )}
+                {photos.length > 0 ? (
+                  <ul aria-label="Photos ajoutées" className="flex flex-col gap-1.5">
+                    {photos.map((photo, index) => (
+                      <li key={`${photo.name}-${String(index)}`} className="flex items-center gap-2 rounded-md border border-line px-3 py-1.5">
+                        <span className="min-w-0 flex-1 truncate text-body">{photo.name}</span>
+                        <IconButton
+                          label={`Retirer la photo ${photo.name}`}
+                          icon={X}
+                          onClick={() => {
+                            setPhotos((current) => current.filter((_, position) => position !== index));
+                          }}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </Card>
+            </StepAnchor>
           </div>
         </div>
+        <RequiredFieldsCount fields={required} />
         <div className="flex flex-wrap justify-end gap-2">
           <LinkButton href="/interventions" variant="ghost">
             Annuler

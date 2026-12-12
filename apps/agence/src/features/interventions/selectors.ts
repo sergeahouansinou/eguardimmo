@@ -7,6 +7,23 @@ import type { Devis, Intervention } from "./schemas";
 
 export type TabKey = "ouvertes" | "terminees" | "archivees";
 
+export const DUE_FILTERS = ["all", "overdue", "week", "month", "none"] as const;
+export type DueFilter = (typeof DUE_FILTERS)[number];
+
+const WEEK_DAYS = 7;
+
+export function matchesDue(dueOn: string | null, filter: DueFilter): boolean {
+  if (filter === "all") return true;
+  if (filter === "none") return dueOn === null;
+  if (dueOn === null) return false;
+  if (filter === "overdue") return daysBetween(DEMO_TODAY, dueOn) < 0;
+  if (filter === "week") {
+    const days = daysBetween(DEMO_TODAY, dueOn);
+    return days >= 0 && days <= WEEK_DAYS;
+  }
+  return dueOn.slice(0, 7) === DEMO_TODAY.slice(0, 7);
+}
+
 export function tabOf(intervention: Intervention): TabKey {
   if (intervention.status === "terminee") return "terminees";
   if (intervention.status === "archivee") return "archivees";

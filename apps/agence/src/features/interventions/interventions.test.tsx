@@ -1,12 +1,15 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { expectNoA11yViolations } from "../../../test/axe";
 import { resetNavigation } from "../../../test/navigation";
 import { renderScreen } from "../../../test/render";
 import { createDemoSource } from "../source";
 import { InterventionDetailPage } from "./InterventionDetailPage";
 import { InterventionsPage } from "./InterventionsPage";
+import { interventionSchema } from "./schemas";
+import { matchesDue } from "./selectors";
 
 vi.mock("next/navigation", async () => (await import("../../../test/navigation")).navigationMock());
 
@@ -59,6 +62,50 @@ describe("liste des interventions", () => {
     await userEvent.click(await screen.findByRole("option", { name: "Plomberie Sanvi" }));
     expect(screen.getByText("Aucune intervention")).toBeTruthy();
     expect(screen.getByText("Modifiez la recherche ou les filtres.")).toBeTruthy();
+  });
+
+  it("filtre par échéance : en retard, dans les 7 jours, ce mois-ci et sans échéance", async () => {
+    renderScreen(<InterventionsPage />);
+    await screen.findByRole("rowheader", { name: "Fuite sous l'évier" });
+    const choose = async (name: string) => {
+      await userEvent.click(screen.getByRole("combobox", { name: /Échéance/ }));
+      await userEvent.click(await screen.findByRole("option", { name }));
+    };
+    await choose("Dans les 7 jours");
+    expect(rowSubjects()).toEqual(["Fuite sous l'évier"]);
+    await choose("Ce mois-ci");
+    expect(rowSubjects()).toEqual(["Fuite sous l'évier", "Chauffe-eau à remplacer"]);
+    await choose("En retard");
+    expect(screen.getByText("Modifiez la recherche ou les filtres.")).toBeTruthy();
+    await choose("Sans échéance");
+    expect(screen.getByText("Modifiez la recherche ou les filtres.")).toBeTruthy();
+    await choose("Toutes les échéances");
+    expect(rowSubjects()).toHaveLength(3);
+  });
+
+  it("classe les échéances par rapport au jour de la démo", () => {
+    expect(matchesDue("2026-11-12", "overdue")).toBe(true);
+    expect(matchesDue("2026-11-13", "overdue")).toBe(false);
+    expect(matchesDue("2026-11-13", "week")).toBe(true);
+    expect(matchesDue("2026-11-20", "week")).toBe(true);
+    expect(matchesDue("2026-11-21", "week")).toBe(false);
+    expect(matchesDue("2026-11-30", "month")).toBe(true);
+    expect(matchesDue("2026-12-01", "month")).toBe(false);
+    expect(matchesDue(null, "none")).toBe(true);
+    expect(matchesDue(null, "month")).toBe(false);
+    expect(matchesDue("2026-11-13", "none")).toBe(false);
+  });
+
+  it("affiche vingt-cinq lignes par page", async () => {
+    const source = createDemoSource();
+    const sample = z.array(interventionSchema).parse(await source.interventions.list());
+    const first = sample[0];
+    if (!first) throw new Error("Aucune intervention de démonstration");
+    source.interventions.list = () => Promise.resolve(Array.from({ length: 26 }, (_, index) => ({ ...first, id: `copie-${String(index)}`, subject: `Copie ${String(index)}`, status: "ouverte" as const })));
+    renderScreen(<InterventionsPage />, source);
+    await screen.findByRole("rowheader", { name: "Copie 0" });
+    expect(screen.getAllByRole("rowheader")).toHaveLength(25);
+    expect(screen.getByText("1 à 25 sur 26")).toBeTruthy();
   });
 
   it("affiche le chargement puis l'erreur de la source", async () => {

@@ -1,5 +1,6 @@
 import type { BadgeTone } from '@eguardimmo/ui';
 import { formatMoney } from '../../format/money';
+import { formatDateFr } from '../locataires/kit/dates';
 import type {
   ActorKind,
   AllocationTarget,
@@ -8,6 +9,7 @@ import type {
   ApprovalStatus,
   DeclineReason,
   FileKind,
+  InterventionDetail,
   InterventionStatus,
   Money,
   Origin,
@@ -189,3 +191,10 @@ export const eventText = (kind: string): string => eventLabel[kind] ?? 'Événem
 export const moneyText = (value: Money): string => formatMoney(value.amount, value.currency);
 
 export const isTerminal = (status: InterventionStatus): boolean => status === 'declined' || status === 'cancelled' || status === 'closed';
+
+export function interventionSubtitle(intervention: Pick<InterventionDetail, 'reference' | 'origin' | 'reportedOn' | 'reporter' | 'mandant'>): string {
+  const reporter = intervention.reporter?.name;
+  const origin = intervention.origin === 'tenant' ? `Signalée${reporter ? ` par ${reporter}` : ''} le ${formatDateFr(intervention.reportedOn)}` : `Créée le ${formatDateFr(intervention.reportedOn)}`;
+  const mandant = intervention.mandant?.name;
+  return [intervention.reference, origin, ...(mandant ? [`mandant ${mandant}`] : [])].join(' · ');
+}

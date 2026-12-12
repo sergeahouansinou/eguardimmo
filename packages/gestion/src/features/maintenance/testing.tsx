@@ -4,6 +4,7 @@ import type { ComponentProps, ReactElement } from 'react';
 import { vi } from 'vitest';
 import { ToastProvider, TooltipProvider } from '@eguardimmo/ui';
 import { GestionDataModeProvider, GestionNavigationProvider } from '../locataires';
+import type { GestionNavigation } from '../locataires/kit';
 import { createApiMaintenanceSource } from './api/maintenanceSource';
 import * as api from './api/responses.fixtures';
 import { mockMaintenanceApi, orgPath } from './api/testing';
@@ -27,7 +28,7 @@ export const referenceRoutes = (): Record<string, MockRoute> => ({
 export function renderMaintenance(
   ui: ReactElement,
   routes: Record<string, MockRoute>,
-  { role = 'owner', kind = 'agency', search = '' }: { role?: MaintenanceRole | null; kind?: MaintenanceOrganizationKind | null; search?: string } = {},
+  { role = 'owner', kind = 'agency', search = '', writeToTenant }: { role?: MaintenanceRole | null; kind?: MaintenanceOrganizationKind | null; search?: string; writeToTenant?: GestionNavigation['writeToTenant'] } = {},
 ) {
   const mock = mockMaintenanceApi({ ...referenceRoutes(), ...routes });
   const source = createApiMaintenanceSource({ client: mock.client, organizationId: api.IDS.org, role, kind }, { now: () => new Date('2026-11-16T10:00:00Z'), fetchImpl: mock.fetchImpl });
@@ -38,7 +39,7 @@ export function renderMaintenance(
       <TooltipProvider>
         <ToastProvider>
           <GestionDataModeProvider mode="api">
-            <GestionNavigationProvider value={{ Link: TestLink, push, search: new URLSearchParams(search) }}>
+            <GestionNavigationProvider value={{ Link: TestLink, push, search: new URLSearchParams(search), ...(writeToTenant ? { writeToTenant } : {}) }}>
               <MaintenanceSourceProvider source={source}>{ui}</MaintenanceSourceProvider>
             </GestionNavigationProvider>
           </GestionDataModeProvider>

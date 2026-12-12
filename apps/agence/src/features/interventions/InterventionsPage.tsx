@@ -13,18 +13,28 @@ import { matchesQuery } from "@/lib/text";
 import { CONTRACTORS } from "./contractors";
 import { PRIORITY_LABELS, PRIORITY_TONES, STATUS_LABELS, STATUS_TONES } from "./labels";
 import { useDevisList, useInterventions } from "./queries";
-import { interventionStats, ownerLabel, sortInterventions, tabOf } from "./selectors";
-import type { TabKey } from "./selectors";
+import { DUE_FILTERS, interventionStats, matchesDue, ownerLabel, sortInterventions, tabOf } from "./selectors";
+import type { DueFilter, TabKey } from "./selectors";
 import { PRIORITIES } from "./schemas";
 import type { Devis, Intervention } from "./schemas";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 25;
 
 const ALL = "all";
 
 const MANDANT_OPTIONS = [{ value: ALL, label: "Tous les mandants" }, ...MANDANTS.map((mandant) => ({ value: mandant.id, label: mandant.name }))];
 const PRIORITY_OPTIONS = [{ value: ALL, label: "Toutes les priorités" }, ...PRIORITIES.map((value) => ({ value, label: PRIORITY_LABELS[value] }))];
 const CONTRACTOR_OPTIONS = [{ value: ALL, label: "Tous les intervenants" }, ...CONTRACTORS.map((item) => ({ value: item.name, label: item.name }))];
+
+const DUE_LABELS: Record<DueFilter, string> = {
+  all: "Toutes les échéances",
+  overdue: "En retard",
+  week: "Dans les 7 jours",
+  month: "Ce mois-ci",
+  none: "Sans échéance",
+};
+const DUE_OPTIONS = DUE_FILTERS.map((value) => ({ value, label: DUE_LABELS[value] }));
+const isDueFilter = (value: string): value is DueFilter => DUE_FILTERS.some((candidate) => candidate === value);
 
 const EMPTY_TEXT: Record<TabKey, string> = {
   ouvertes: "Aucune intervention ouverte pour le moment.",
@@ -64,6 +74,7 @@ function InterventionsContent({ items, devis }: { items: readonly Intervention[]
   const [mandant, setMandant] = useState(ALL);
   const [priority, setPriority] = useState(ALL);
   const [contractor, setContractor] = useState(ALL);
+  const [due, setDue] = useState<DueFilter>("all");
 
   const stats = interventionStats(items, devis);
   const counts = { ouvertes: 0, terminees: 0, archivees: 0 };
@@ -78,6 +89,7 @@ function InterventionsContent({ items, devis }: { items: readonly Intervention[]
         (mandant === ALL || item.mandantId === mandant) &&
         (priority === ALL || item.priority === priority) &&
         (contractor === ALL || item.contractor === contractor) &&
+        matchesDue(item.dueOn, due) &&
         matchesQuery(search, item.subject, item.propertyLabel, ownerLabel(item)),
     ),
   );
@@ -145,6 +157,18 @@ function InterventionsContent({ items, devis }: { items: readonly Intervention[]
                 }}
               />
               <Select
+                label="Échéance"
+                hideLabel
+                placeholder="Échéance"
+                options={DUE_OPTIONS}
+                value={due}
+                className="w-full sm:w-48"
+                onValueChange={(next) => {
+                  if (isDueFilter(next)) setDue(next);
+                  pagination.setPage(1);
+                }}
+              />
+              <Select
                 label="Intervenant"
                 hideLabel
                 placeholder="Intervenant"
@@ -162,7 +186,7 @@ function InterventionsContent({ items, devis }: { items: readonly Intervention[]
               rows={pagination.slice}
               getRowId={(row) => row.id}
               empty={
-                <EmptyState icon={Wrench} title="Aucune intervention" description={search || mandant !== ALL || priority !== ALL || contractor !== ALL ? "Modifiez la recherche ou les filtres." : EMPTY_TEXT[tab]} />
+                <EmptyState icon={Wrench} title="Aucune intervention" description={search || mandant !== ALL || priority !== ALL || contractor !== ALL || due !== "all" ? "Modifiez la recherche ou les filtres." : EMPTY_TEXT[tab]} />
               }
               columns={[
                 {

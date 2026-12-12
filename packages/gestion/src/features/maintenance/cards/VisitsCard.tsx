@@ -23,7 +23,7 @@ export function VisitsCard({ intervention, canAdd, canWrite, onAdd }: { interven
   return (
     <SectionCard
       id="visites"
-      title="Visites"
+      title="Passages"
       aside={canAdd ? <Button variant="secondary" size="sm" onClick={onAdd}><CalendarPlus aria-hidden className="size-4" />Proposer une visite</Button> : undefined}
     >
       {intervention.visits.length === 0 ? <NoRows>Aucune visite planifiée.</NoRows> : null}

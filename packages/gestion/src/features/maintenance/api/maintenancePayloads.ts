@@ -82,7 +82,7 @@ const checkBodyKey = (key: string): string => {
 };
 
 export function createPayload(input: CreateInput): Record<string, unknown> {
-  if (input.unitId === '') throw invalidInput('Choisissez le lot concerné.');
+  if (input.unitId === '') throw invalidInput('Choisissez le bien concerné.');
   if (input.natureTermId === '') throw invalidInput('Choisissez la nature de l’intervention.');
   return {
     unit_id: input.unitId,

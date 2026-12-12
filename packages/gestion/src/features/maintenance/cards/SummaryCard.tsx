@@ -8,7 +8,7 @@ export function SummaryCard({ intervention, natures }: { intervention: Intervent
   const nature = natures.find((term) => term.id === intervention.natureTermId)?.label ?? '—';
   const lot = intervention.unit ? `${intervention.unit.reference}${intervention.unit.propertyName ? ` · ${intervention.unit.propertyName}` : ''}` : '—';
   return (
-    <SectionCard id="synthese" title="Synthèse">
+    <SectionCard id="synthese" title="Informations">
       <p className="text-body text-fg">{intervention.description}</p>
       <DescriptionList
         termWidth="150px"

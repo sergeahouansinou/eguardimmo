@@ -7,13 +7,15 @@ import { formatMoney } from '../../format/money';
 import { LinkButton, ListLoading, PageHeader, useGestionNavigation } from '../locataires/kit';
 import { formatDateFr } from '../locataires/kit/dates';
 import { links } from '../locataires/kit/links';
-import { useQuotes, useSupplierChoices } from './hooks';
-import { approvalBadge, quoteBadge, quoteKindLabel, statusBadge } from './labels';
+import { useRowAction } from './cards/rowActions';
+import { useMaintenancePermissions, useQuotes, useSupplierChoices } from './hooks';
+import { approvalBadge, moneyText, quoteBadge, quoteKindLabel, statusBadge } from './labels';
 import { MaintenanceGate } from './MaintenanceGate';
 import { QUOTE_STATUSES } from './model';
 import type { QuoteSummary } from './model';
 import { maintenancePaths } from './paths';
 import { ALL, buildQuoteQuery, interventionFilterFrom } from './quoteFilters';
+import { ceilingExcess } from './quoteView';
 
 const statusOptions = [{ value: ALL, label: 'Tous les statuts' }, ...QUOTE_STATUSES.map((status) => ({ value: status, label: quoteBadge[status].label }))];
 const crumbs = [{ label: 'Accueil', href: links.home }, { label: 'Interventions', href: maintenancePaths.interventions }, { label: 'Devis' }];
@@ -119,6 +121,7 @@ function NextPageError({ message, onRetry }: { message: string; onRetry: () => v
 }
 
 function QuotesTable({ rows, supplierNames }: { rows: readonly QuoteSummary[]; supplierNames: ReadonlyMap<string, string> }) {
+  const canSubmit = useMaintenancePermissions().write;
   return (
     <Table aria-label="Devis" scrollLabel="Devis, défilement horizontal">
       <TableHead>
@@ -130,17 +133,20 @@ function QuotesTable({ rows, supplierNames }: { rows: readonly QuoteSummary[]; s
           <TableHeaderCell numeric>Total TTC</TableHeaderCell>
           <TableHeaderCell>Statut</TableHeaderCell>
           <TableHeaderCell>Accord du mandant</TableHeaderCell>
+          {canSubmit ? <TableHeaderCell>Actions</TableHeaderCell> : null}
         </TableRow>
       </TableHead>
       <TableBody>
-        {rows.map((row) => <QuoteRow key={row.id} row={row} supplierName={row.supplierPartyId === null ? undefined : supplierNames.get(row.supplierPartyId)} />)}
+        {rows.map((row) => <QuoteRow key={row.id} row={row} supplierName={row.supplierPartyId === null ? undefined : supplierNames.get(row.supplierPartyId)} canSubmit={canSubmit} />)}
       </TableBody>
     </Table>
   );
 }
 
-function QuoteRow({ row, supplierName }: { row: QuoteSummary; supplierName: string | undefined }) {
+function QuoteRow({ row, supplierName, canSubmit }: { row: QuoteSummary; supplierName: string | undefined; canSubmit: boolean }) {
   const { Link } = useGestionNavigation();
+  const run = useRowAction();
+  const excess = row.approval ? ceilingExcess(row.totalGross, row.approval.ceilingAmount) : null;
   const badge = quoteBadge[row.status];
   return (
     <TableRow>
@@ -165,11 +171,21 @@ function QuoteRow({ row, supplierName }: { row: QuoteSummary; supplierName: stri
           <span className="flex flex-col gap-0.5">
             <Badge tone={approvalBadge[row.approval.status].tone}>{approvalBadge[row.approval.status].label}</Badge>
             <span className="text-caption text-fg-subtle">{`Plafond ${formatMoney(row.approval.ceilingAmount.amount, row.approval.ceilingAmount.currency)} · avant le ${formatDateFr(row.approval.decideBefore)}`}</span>
+            {excess ? <span className="text-caption text-fg-danger">{`Dépasse le plafond de ${moneyText(excess)}`}</span> : null}
           </span>
         ) : (
           '—'
         )}
       </TableCell>
+      {canSubmit ? (
+        <TableCell>
+          {row.status === 'received' ? (
+            <Button variant="secondary" size="sm" aria-label={`Soumettre le devis ${row.reference} au mandant`} onClick={() => { run('Devis soumis au mandant', (source) => source.submitQuote(row.interventionId, row.id)); }}>
+              Soumettre au mandant
+            </Button>
+          ) : null}
+        </TableCell>
+      ) : null}
     </TableRow>
   );
 }

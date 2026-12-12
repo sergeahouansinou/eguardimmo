@@ -27,7 +27,7 @@ export function FilesCard({ intervention, canAdd, canWrite, onAdd }: { intervent
   return (
     <SectionCard
       id="pieces"
-      title="Pièces"
+      title="Photos et pièces"
       aside={canAdd ? <Button variant="secondary" size="sm" onClick={onAdd}><Paperclip aria-hidden className="size-4" />Ajouter une pièce</Button> : undefined}
     >
       {intervention.files.length === 0 ? <NoRows>Aucune pièce.</NoRows> : null}
