@@ -68,12 +68,12 @@ describe('balance âgée des locataires', () => {
     await show();
 
     expect(bodyRows()).toEqual([
-      `${ROLAND.name}Bail ${ROLAND.lease} · ${ROLAND.where} · Mandant : ${ROLAND.mandant}2 020 €700 €820 €500 €—10/11/2026RC-2026-0001 · OuvertAppel téléphonique le 16/11/2026`,
-      `${PHILIPPE.name}Bail ${PHILIPPE.lease} · ${PHILIPPE.where}120 €—120 €———Aucun dossier`,
+      `${ROLAND.name}Bail ${ROLAND.lease} · ${ROLAND.where} · Mandant : ${ROLAND.mandant}2 020 €700 €820 €500 €—10/11/2026RC-2026-0001 · OuvertAppel téléphonique le 16/11/2026Voir le dossier de ${ROLAND.name}, bail ${ROLAND.lease}`,
+      `${PHILIPPE.name}Bail ${PHILIPPE.lease} · ${PHILIPPE.where}120 €—120 €———Aucun dossierOuvrir un dossier de ${PHILIPPE.name}, bail ${PHILIPPE.lease}`,
       'Total2 140 €700 €940 €500 €0 €',
     ]);
     const links = within(table()).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([`/locataires/${ROLAND.id}`, `/finances/recouvrement/${ROLAND.caseId}`, `/locataires/${PHILIPPE.id}`]);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([`/locataires/${ROLAND.id}`, `/finances/recouvrement/${ROLAND.caseId}`, `/finances/recouvrement/${ROLAND.caseId}`, `/locataires/${PHILIPPE.id}`, '/finances/impayes']);
   });
 
   it('regroupe par mandant avec un sous-total, les lignes sans mandant en dernier', async () => {
@@ -138,6 +138,130 @@ describe('balance âgée des locataires', () => {
     expect(lines[0]).toContain('Locataire;Bail;Lot;Immeuble;Mandant;Dette totale;0 à 30 j;31 à 60 j;61 à 90 j;Plus de 90 j;Dernier paiement;Suivi');
     expect(lines.slice(1)).toEqual([`${PHILIPPE.name};${PHILIPPE.lease};LOT-94362;${PHILIPPE.property};;120 €;0 €;120 €;0 €;0 €;—;`]);
     expect(await screen.findByText('1 ligne dans balance-agee-2026-11-16.csv.')).toBeTruthy();
+  });
+
+  it('affiche la date d’arrêté de la balance en lecture seule', async () => {
+    await show();
+
+    const field = screen.getByDisplayValue<HTMLInputElement>('Arrêté au 16/11/2026');
+    expect(field.readOnly).toBe(true);
+  });
+
+  const choose = async (filter: RegExp, option: string) => {
+    await userEvent.click(screen.getByRole('combobox', { name: filter }));
+    await userEvent.click(await screen.findByRole('option', { name: option }));
+  };
+  const names = () => within(table()).getAllByRole('row').slice(1, -1).map((row) => within(row).getAllByRole('link')[0]?.textContent);
+
+  it.each([
+    ['0 à 30 jours', [ROLAND.name]],
+    ['31 à 60 jours', [ROLAND.name, PHILIPPE.name]],
+    ['61 à 90 jours', [ROLAND.name]],
+  ])('filtre par tranche : %s', async (option, expected) => {
+    await show();
+
+    await choose(/^Tranche/, option);
+
+    expect(names()).toEqual(expected);
+  });
+
+  it('sans dette dans la tranche choisie, annonce qu’aucune ligne ne correspond', async () => {
+    await show();
+
+    await choose(/^Tranche/, 'Plus de 90 jours');
+
+    expect(screen.getByText('Aucune ligne ne correspond aux filtres.')).toBeTruthy();
+    expect(screen.queryByRole('table', { name: 'Balance âgée des locataires' })).toBeNull();
+  });
+
+  it('filtre par mandant, y compris les baux sans mandant, et recalcule le total', async () => {
+    await show();
+
+    await choose(/^Mandant/, ROLAND.mandant);
+    expect(names()).toEqual([ROLAND.name]);
+    expect(bodyRows().at(-1)).toBe('Total2 020 €700 €820 €500 €0 €');
+
+    await choose(/^Mandant/, 'Sans mandant');
+    expect(names()).toEqual([PHILIPPE.name]);
+    expect(bodyRows().at(-1)).toBe('Total120 €0 €120 €0 €0 €');
+  });
+
+  it('filtre par immeuble', async () => {
+    await show();
+
+    await choose(/^Immeuble/, PHILIPPE.property);
+
+    expect(bodyRows()).toHaveLength(2);
+    expect(bodyRows()[0]).toContain(PHILIPPE.name);
+    expect(bodyRows()[1]).toBe('Total120 €0 €120 €0 €0 €');
+  });
+
+  it('filtre par montant minimum sur la dette totale, borne comprise', async () => {
+    await show();
+    const field = screen.getByPlaceholderText('Montant minimum, ex. 500');
+
+    await userEvent.type(field, '500');
+    expect(bodyRows()).toHaveLength(2);
+    expect(bodyRows()[0]).toContain(ROLAND.name);
+
+    await userEvent.clear(field);
+    await userEvent.type(field, '2020');
+    expect(bodyRows()[0]).toContain(ROLAND.name);
+
+    await userEvent.clear(field);
+    await userEvent.type(field, '2020,01');
+    expect(screen.getByText('Aucune ligne ne correspond aux filtres.')).toBeTruthy();
+  });
+
+  it('signale un montant minimum invalide sans masquer la balance', async () => {
+    await show();
+
+    await userEvent.type(screen.getByPlaceholderText('Montant minimum, ex. 500'), 'abc');
+
+    expect(screen.getByText('Saisissez un montant, ex. 500 ou 450,50')).toBeTruthy();
+    expect(bodyRows()).toHaveLength(3);
+  });
+
+  it('combine les filtres et exporte seulement les lignes retenues', async () => {
+    const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:csv');
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    await show();
+
+    await choose(/^Tranche/, '31 à 60 jours');
+    await userEvent.type(screen.getByPlaceholderText('Montant minimum, ex. 500'), '1000');
+    await userEvent.click(screen.getByRole('button', { name: 'Exporter la balance' }));
+
+    const blob = createObjectURL.mock.calls[0]?.[0];
+    if (!blob) throw new Error('Aucun fichier exporté');
+    const lines = (await blob.text()).split(/\r?\n/).filter(Boolean);
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toContain(ROLAND.name);
+  });
+
+  it('propose pour chaque bail le dossier existant ou l’ouverture d’un dossier', async () => {
+    await show();
+
+    const [first, second] = within(table()).getAllByRole('row').slice(1, 3);
+    if (!first || !second) throw new Error('Lignes de la balance absentes');
+    const open = within(first).getByRole('link', { name: `Voir le dossier de ${ROLAND.name}, bail ${ROLAND.lease}` });
+    const create = within(second).getByRole('link', { name: `Ouvrir un dossier de ${PHILIPPE.name}, bail ${PHILIPPE.lease}` });
+    expect(open.getAttribute('href')).toBe(`/finances/recouvrement/${ROLAND.caseId}`);
+    expect(create.getAttribute('href')).toBe('/finances/impayes');
+  });
+
+  it('imprime une feuille limitée à la balance, sans filtres ni colonne d’actions', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    const { container } = await show();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Imprimer' }));
+
+    expect(print).toHaveBeenCalledTimes(1);
+    const sheet = container.querySelector('[data-print-area]');
+    expect(sheet?.contains(table())).toBe(true);
+    expect(norm(sheet?.textContent)).toContain('situation arrêtée le 16/11/2026');
+    expect(screen.getByRole('columnheader', { name: 'Actions' }).className).toContain('print:hidden');
+    expect(screen.getByPlaceholderText('Locataire, bien, mandant…').closest('.print\\:hidden')).not.toBeNull();
+    print.mockRestore();
   });
 
   it('propose de relancer les débiteurs depuis la balance', async () => {

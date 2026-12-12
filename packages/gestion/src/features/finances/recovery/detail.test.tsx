@@ -54,8 +54,8 @@ describe('détail d’un dossier', () => {
     expect(rows[0]).toContain('450 €');
     expect(rows[2]).toContain('Retirée le 16/11/2026');
     expect(rows[2]).toContain('—');
-    const acts = within(await screen.findByRole('table', { name: 'Carnet des diligences' }));
-    expect(acts.getAllByRole('row').slice(1).map((row) => norm(row.textContent))).toEqual(
+    const acts = within(await screen.findByRole('list', { name: 'Carnet des diligences' }));
+    expect(acts.getAllByRole('listitem').map((row) => norm(row.textContent))).toEqual(
       expect.arrayContaining([expect.stringContaining('Appel téléphonique'), expect.stringContaining('Transmission des pièces'), expect.stringContaining('Destinataire : Étude Martin')]),
     );
     expect(acts.getAllByText('Automatique')).toHaveLength(4);
@@ -155,6 +155,50 @@ describe('détail d’un dossier', () => {
     await waitFor(() => { expect(callsTo('POST', `${casePath}/acts`)).toHaveLength(1); });
     expect(callsTo('POST', `${casePath}/acts`)[0]?.body).toEqual({ type: 'reminder', performed_on: '2026-11-10', note: 'Le locataire promet un virement', reference: null });
     expect(await screen.findByText('Diligence ajoutée')).toBeTruthy();
+  });
+
+  it('présente la carte Dossier avec le locataire, le bail et le statut', async () => {
+    renderRecovery(<CaseDetailPage id={api.IDS.case} />, caseRoutes());
+
+    const card = await screen.findByRole('region', { name: 'Dossier' });
+    expect(norm(card.textContent)).toContain('LocataireCélina Barre');
+    expect(norm(card.textContent)).toContain('BailBL-2026-29637');
+    expect(norm(card.textContent)).toContain('StatutOuvert');
+    expect(within(card).getByRole('link', { name: 'Célina Barre' }).getAttribute('href')).toBe(`/locataires/${api.IDS.party}`);
+    expect(norm(card.textContent)).not.toContain('Motif');
+  });
+
+  it('indique la date et le motif de clôture dans la carte Dossier', async () => {
+    renderRecovery(<CaseDetailPage id={api.IDS.case} />, caseRoutes({ data: { ...api.statusClosed.data, status_reason: 'Réglé à l’amiable', closed_on: '2026-11-20' } }));
+
+    const card = await screen.findByRole('region', { name: 'Dossier' });
+    expect(norm(card.textContent)).toContain('Clos le20/11/2026');
+    expect(norm(card.textContent)).toContain('MotifRéglé à l’amiable');
+  });
+
+  it('range la chronologie du plus récent au plus ancien avec une icône par acte', async () => {
+    renderRecovery(<CaseDetailPage id={api.IDS.case} />, caseRoutes());
+
+    const timeline = within(await screen.findByRole('list', { name: 'Carnet des diligences' }));
+    const items = timeline.getAllByRole('listitem').map((item) => norm(item.textContent));
+    expect(items[0]).toContain('Révocation du lien');
+    expect(items[0]).toContain('16/11/2026 · EP-2026-0001');
+    expect(items.at(-1)).toContain('Appel téléphonique');
+    expect(items.at(-1)).toContain('10/11/2026 · Le locataire promet un virement');
+  });
+
+  it.each([
+    ['Préparer la mise en demeure', 'formal_notice'],
+    ['Proposer un plan de paiement', 'payment_plan'],
+  ])('« %s » ouvre la diligence préremplie avec le bon acte', async (button, type) => {
+    const { callsTo } = renderRecovery(<CaseDetailPage id={api.IDS.case} />, withRoutes({ [`POST ${casePath}/acts`]: { status: 201, body: api.actCall } }));
+    await userEvent.click(await screen.findByRole('button', { name: button }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText('Date de l’acte'), { target: { value: '2026-11-10' } });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Ajouter au carnet' }));
+
+    await waitFor(() => { expect(callsTo('POST', `${casePath}/acts`)).toHaveLength(1); });
+    expect(callsTo('POST', `${casePath}/acts`)[0]?.body).toEqual({ type, performed_on: '2026-11-10', note: null, reference: null });
   });
 
   it('affiche le refus de validation du serveur dans la fenêtre sans la fermer', async () => {
@@ -324,10 +368,11 @@ describe('droits et états', () => {
 
     const names = buttonNames();
     expect(names).toContain('Télécharger le ZIP');
-    for (const forbidden of ['Ajouter des créances', 'Ajouter une diligence', 'Générer un envoi de pièces', 'Transmettre au commissaire de justice', 'Passer en plan de paiement', 'Clore le dossier', 'Déclarer irrécouvrable']) {
+    for (const forbidden of ['Ajouter des créances', 'Ajouter une diligence', 'Générer un envoi de pièces', 'Transmettre au commissaire de justice', 'Passer en plan de paiement', 'Clore le dossier', 'Déclarer irrécouvrable', 'Préparer la mise en demeure', 'Proposer un plan de paiement']) {
       expect(names).not.toContain(forbidden);
     }
     expect(names.filter((name) => /^(Retirer|Révoquer|Renvoyer)/.test(name))).toEqual([]);
+    expect(screen.queryByRole('region', { name: 'Actions possibles' })).toBeNull();
   });
 
   it('laisse le propriétaire, l’administrateur et le gestionnaire écrire', async () => {
@@ -346,6 +391,7 @@ describe('droits et états', () => {
     await screen.findByRole('table', { name: 'Créances du dossier' });
     expect(screen.queryByRole('button', { name: 'Ajouter des créances' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Générer un envoi de pièces' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Actions possibles' })).toBeNull();
   });
 
   it('affiche « introuvable » pour un dossier d’une autre organisation', async () => {

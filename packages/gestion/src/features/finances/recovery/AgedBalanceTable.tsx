@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
+import { Badge, Button, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
 import { Fragment } from 'react';
 import { BUCKET_SHORT } from './AgedBalanceKpis';
 import { sumRows } from './agedBalanceView';
@@ -16,7 +16,7 @@ import { locatairesPaths } from '../../locataires/paths';
 import { biensPaths } from '../../biens/paths';
 import { reportingPaths } from '../../reporting/paths';
 
-const COLUMNS = 8;
+const COLUMNS = 9;
 const FOCUS = 'hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 const cell = (value: Money): string => (value.amount === 0 ? '—' : moneyText(value));
@@ -44,6 +44,19 @@ function FollowUp({ row }: { row: AgedBalanceRow }) {
   );
 }
 
+function RowAction({ row }: { row: AgedBalanceRow }) {
+  const { Link } = useGestionNavigation();
+  const href = row.followUp ? recoveryPaths.case(row.followUp.caseId) : recoveryPaths.unpaid;
+  return (
+    <Button variant="ghost" size="sm" asChild>
+      <Link href={href}>
+        {row.followUp ? 'Voir le dossier ' : 'Ouvrir un dossier '}
+        <span className="sr-only">{`de ${row.name ?? 'locataire inconnu'}, bail ${row.leaseReference}`}</span>
+      </Link>
+    </Button>
+  );
+}
+
 function BalanceRow({ row }: { row: AgedBalanceRow }) {
   const { Link } = useGestionNavigation();
   const where = [row.unit ? `${row.unit.reference} · ${row.unit.propertyName}` : null, row.mandant ? `Mandant : ${row.mandant.name ?? 'inconnu'}` : null].filter((part) => part !== null);
@@ -61,6 +74,7 @@ function BalanceRow({ row }: { row: AgedBalanceRow }) {
       ))}
       <TableCell>{formatDateFr(row.lastPaymentOn)}</TableCell>
       <TableCell><FollowUp row={row} /></TableCell>
+      <TableCell className="print:hidden"><RowAction row={row} /></TableCell>
     </TableRow>
   );
 }
@@ -75,6 +89,7 @@ function TotalRow({ label, rows, strong }: { label: string; rows: readonly AgedB
         <TableCell numeric strong key={bucket}>{moneyText(buckets[bucket])}</TableCell>
       ))}
       <TableCell colSpan={2} />
+      <TableCell className="print:hidden" />
     </TableRow>
   );
 }
@@ -92,6 +107,7 @@ export function AgedBalanceTable({ groups, by, rows }: { groups: readonly Balanc
           ))}
           <TableHeaderCell>Dernier paiement</TableHeaderCell>
           <TableHeaderCell>Suivi</TableHeaderCell>
+          <TableHeaderCell className="print:hidden">Actions</TableHeaderCell>
         </TableRow>
       </TableHead>
       <TableBody>

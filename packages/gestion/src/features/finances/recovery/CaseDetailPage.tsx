@@ -2,6 +2,8 @@
 
 import { Alert, Badge, StatCard } from '@eguardimmo/ui';
 import { BundlesCard } from './BundlesCard';
+import { CaseActionsCard } from './CaseActionsCard';
+import { CaseFileCard } from './CaseFileCard';
 import { CaseItemsCard } from './CaseItemsCard';
 import { CaseStatusControls } from './CaseStatusControls';
 import { DiligencesCard } from './DiligencesCard';
@@ -69,7 +71,13 @@ function Detail({ recoveryCase, crumbs }: { recoveryCase: RecoveryCase; crumbs: 
         <StatCard compact label="Envois générés" value={String(recoveryCase.bundles.length)} />
       </div>
       <CaseItemsCard recoveryCase={recoveryCase} />
-      <DiligencesCard recoveryCase={recoveryCase} />
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <DiligencesCard recoveryCase={recoveryCase} />
+        <div className="flex min-w-0 flex-col gap-3">
+          <CaseFileCard recoveryCase={recoveryCase} />
+          <CaseActionsCard recoveryCase={recoveryCase} />
+        </div>
+      </div>
       <BundlesCard recoveryCase={recoveryCase} />
     </>
   );

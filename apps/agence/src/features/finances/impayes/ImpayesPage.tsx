@@ -1,13 +1,14 @@
 "use client";
 
 import { Badge, Button, Chip, EmptyState, Icon, Pagination, Select, Tab, TabList, TabPanel, Tabs } from "@eguardimmo/ui";
-import { CircleCheck, Download, BellRing } from "lucide-react";
+import { CircleCheck, Download, BellRing, Hourglass } from "lucide-react";
 import { useState } from "react";
 import { QueryState } from "@/components/ui/QueryState";
 import { SearchField } from "@/components/ui/SearchField";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { DataTable, Kpi, KpiGrid, LinkButton, PageFrame, useNotify, usePagination } from "@/features/kit";
 import type { Column } from "@/features/kit";
+import { agenceRoutes } from "@/espace/routes";
 import { DEMO_TODAY, formatDate, periodOf } from "@/features/shared/dates";
 import { formatMoney, formatMoneyExact } from "@/features/shared/money";
 import { downloadCsv, toCsv } from "@/lib/csv";
@@ -23,6 +24,27 @@ type TabId = (typeof TAB_IDS)[number];
 
 function isTabId(value: string): value is TabId {
   return TAB_IDS.some((id) => id === value);
+}
+
+const AGE_FILTERS = ["toutes", "recent", "moyen", "ancien"] as const;
+type AgeFilter = (typeof AGE_FILTERS)[number];
+
+const AGE_OPTIONS: readonly { value: AgeFilter; label: string }[] = [
+  { value: "toutes", label: "Toutes les anciennetés" },
+  { value: "recent", label: "Moins de 10 jours" },
+  { value: "moyen", label: "10 à 20 jours" },
+  { value: "ancien", label: "Plus de 20 jours" },
+];
+
+function isAgeFilter(value: string): value is AgeFilter {
+  return AGE_FILTERS.some((filter) => filter === value);
+}
+
+function inAge(row: UnpaidRow, age: AgeFilter): boolean {
+  if (age === "recent") return row.overdueDays < 10;
+  if (age === "moyen") return row.overdueDays >= 10 && row.overdueDays <= 20;
+  if (age === "ancien") return row.overdueDays > 20;
+  return true;
 }
 
 function inTab(row: UnpaidRow, tab: TabId): boolean {
@@ -45,15 +67,17 @@ function Impayes({ data }: { data: Impayes }) {
   const [tab, setTab] = useState<TabId>("tous");
   const [search, setSearch] = useState("");
   const [mandant, setMandant] = useState("tous");
+  const [age, setAge] = useState<AgeFilter>("toutes");
   const [urgentOnly, setUrgentOnly] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [reminderOpen, setReminderOpen] = useState(false);
 
   const filtered = data.rows.filter(
-    (row) => inTab(row, tab) && (mandant === "tous" || row.mandantId === mandant) && (!urgentOnly || row.nextStep.urgent) && matchesQuery(search, row.tenantName, row.lotLabel),
+    (row) => inTab(row, tab) && inAge(row, age) && (mandant === "tous" || row.mandantId === mandant) && (!urgentOnly || row.nextStep.urgent) && matchesQuery(search, row.tenantName, row.lotLabel),
   );
   const pagination = usePagination(filtered, 20);
   const chosen = data.rows.filter((row) => selected.has(row.lotId));
+  const chosenTotal = chosen.reduce((sum, row) => sum + row.remainingMinor, 0);
 
   const columns: Column<UnpaidRow>[] = [
     {
@@ -118,6 +142,10 @@ function Impayes({ data }: { data: Impayes }) {
       description="Loyers et charges non réglés, classés par ancienneté. Chaque relance envoyée est tracée dans le dossier."
       actions={
         <>
+          <LinkButton href={agenceRoutes.balanceAgee}>
+            <Icon icon={Hourglass} />
+            Balance âgée
+          </LinkButton>
           <Button variant="secondary" onClick={exportCsv}>
             <Icon icon={Download} />
             Exporter
@@ -156,11 +184,26 @@ function Impayes({ data }: { data: Impayes }) {
           <FilterBar>
             <SearchField label="Rechercher un locataire ou un lot" placeholder="Locataire, lot" value={search} onChange={(event) => { setSearch(event.target.value); }} />
             <Select label="Mandant" hideLabel placeholder="Mandant : Tous" options={[{ value: "tous", label: "Tous les mandants" }, ...data.mandants]} value={mandant} onValueChange={setMandant} />
+            <Select label="Ancienneté" hideLabel placeholder="Ancienneté : Toutes" options={AGE_OPTIONS} value={age} onValueChange={(value) => { if (isAgeFilter(value)) setAge(value); }} />
             <Chip pressed={urgentOnly} onClick={() => { setUrgentOnly((current) => !current); }}>
               Mise en demeure à envoyer
             </Chip>
           </FilterBar>
           <TabPanel value={tab} className="flex flex-col gap-3">
+            {chosen.length > 0 ? (
+              <div role="status" className="flex flex-nowrap items-center justify-between gap-3 overflow-hidden rounded-md bg-action-subtle px-3 py-2 text-body text-action-on-subtle">
+                <span className="flex min-w-0 items-baseline gap-1">
+                  <span className="min-w-0 truncate">
+                    <span className="hidden sm:inline">{`${plural(chosen.length, "sélectionné", "sélectionnés")} · `}</span>
+                    Total<span className="hidden sm:inline"> sélectionné</span>{" : "}
+                  </span>
+                  <strong className="shrink-0 tabular-nums">{formatMoneyExact(chosenTotal)}</strong>
+                </span>
+                <Button variant="ghost" size="sm" className="shrink-0" onClick={() => { setSelected(new Set()); }}>
+                  Désélectionner
+                </Button>
+              </div>
+            ) : null}
             <DataTable
               caption="Liste des impayés"
               rows={pagination.slice}

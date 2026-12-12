@@ -17,7 +17,10 @@ let consoleErrors: MockInstance;
 beforeEach(() => {
   consoleErrors = vi.spyOn(console, 'error');
 });
+const originalCreate = URL.createObjectURL.bind(URL);
+const originalRevoke = URL.revokeObjectURL.bind(URL);
 afterEach(() => {
+  Object.assign(URL, { createObjectURL: originalCreate, revokeObjectURL: originalRevoke });
   const invalidNesting = consoleErrors.mock.calls.flat().map(String).filter((message) => /cannot be a descendant|cannot contain a nested/.test(message));
   consoleErrors.mockRestore();
   expect(invalidNesting).toEqual([]);
@@ -223,6 +226,99 @@ describe('liste des impayés', () => {
     await userEvent.click(await screen.findByRole('option', { name: new RegExp(LEASE_REFERENCE) }));
 
     await waitFor(() => { expect(callsTo('GET', unpaidPath).at(-1)?.search.get('lease')).toBe(api.IDS.lease); });
+  });
+
+  it('filtre par ancienneté selon les tranches du grand livre', async () => {
+    renderRecovery(<UnpaidPage />, unpaidRoutes());
+    await screen.findByRole('table', { name: 'Créances impayées' });
+    const ages = () => rowsOf(screen.getByRole('table', { name: 'Créances impayées' })).map((row) => norm(row.textContent));
+
+    await userEvent.click(screen.getByRole('combobox', { name: /^Ancienneté/ }));
+    await userEvent.click(await screen.findByRole('option', { name: '31 à 90 jours' }));
+    expect(ages()).toHaveLength(2);
+    expect(ages()[0]).toContain('72 jours');
+    expect(ages()[1]).toContain('42 jours');
+
+    await userEvent.click(screen.getByRole('combobox', { name: /^Ancienneté/ }));
+    await userEvent.click(await screen.findByRole('option', { name: '0 à 30 jours' }));
+    expect(ages()).toHaveLength(1);
+    expect(ages()[0]).toContain('11 jours');
+
+    await userEvent.click(screen.getByRole('combobox', { name: /^Ancienneté/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Plus de 90 jours' }));
+    expect(screen.queryByRole('table', { name: 'Créances impayées' })).toBeNull();
+    expect(screen.getByText('Aucune créance de cette page ne correspond aux filtres.')).toBeTruthy();
+  });
+
+  it('filtre par montant minimum sur le reste dû, bornes comprises', async () => {
+    renderRecovery(<UnpaidPage />, unpaidRoutes());
+    await screen.findByRole('table', { name: 'Créances impayées' });
+    const field = screen.getByPlaceholderText('Montant minimum, ex. 500');
+    const lines = () => rowsOf(screen.getByRole('table', { name: 'Créances impayées' })).map((row) => norm(row.textContent));
+
+    await userEvent.type(field, '500');
+    expect(lines()).toHaveLength(2);
+    expect(lines().join(' ')).not.toContain('72 jours');
+
+    await userEvent.clear(field);
+    await userEvent.type(field, '450');
+    expect(lines()).toHaveLength(3);
+
+    await userEvent.clear(field);
+    await userEvent.type(field, '450,01');
+    expect(lines()).toHaveLength(2);
+  });
+
+  it('signale un montant minimum invalide sans masquer la liste', async () => {
+    renderRecovery(<UnpaidPage />, unpaidRoutes());
+    await screen.findByRole('table', { name: 'Créances impayées' });
+
+    await userEvent.type(screen.getByPlaceholderText('Montant minimum, ex. 500'), 'abc');
+
+    expect(screen.getByText('Saisissez un montant, ex. 500 ou 450,50')).toBeTruthy();
+    expect(rowsOf(screen.getByRole('table', { name: 'Créances impayées' }))).toHaveLength(3);
+  });
+
+  it('exporte en CSV les lignes affichées, filtres appliqués', async () => {
+    const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:csv');
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    renderRecovery(<UnpaidPage />, unpaidRoutes());
+    await screen.findByRole('table', { name: 'Créances impayées' });
+
+    await userEvent.type(screen.getByPlaceholderText('Montant minimum, ex. 500'), '500');
+    await userEvent.click(screen.getByRole('button', { name: 'Exporter les impayés' }));
+
+    const blob = createObjectURL.mock.calls[0]?.[0];
+    if (!blob) throw new Error('Aucun fichier exporté');
+    const lines = (await blob.text()).split(/\r?\n/).filter(Boolean).map(norm);
+    expect(lines[0]).toContain('Locataire;Bail;Créance;Échéance;Ancienneté (jours);Total;Reste dû;Dossier');
+    expect(lines.slice(1)).toEqual([
+      `Célina Barre;${LEASE_REFERENCE};Octobre 2026;05/10/2026;42;700 €;700 €;`,
+      `Célina Barre;${LEASE_REFERENCE};Novembre 2026;05/11/2026;11;700 €;700 €;`,
+    ]);
+    expect(await screen.findByText('2 lignes dans impayes.csv.')).toBeTruthy();
+  });
+
+  it('exporte le total appelé et le reste dû séparément, sans filtre', async () => {
+    const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:csv');
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    renderRecovery(<UnpaidPage />, unpaidRoutes());
+    await screen.findByRole('table', { name: 'Créances impayées' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Exporter les impayés' }));
+
+    const blob = createObjectURL.mock.calls[0]?.[0];
+    if (!blob) throw new Error('Aucun fichier exporté');
+    const lines = (await blob.text()).split(/\r?\n/).filter(Boolean).map(norm);
+    expect(lines).toHaveLength(4);
+    expect(lines[1]).toBe(`Célina Barre;${LEASE_REFERENCE};Septembre 2026;05/09/2026;72;700 €;450 €;`);
+  });
+
+  it('désactive l’export quand aucune créance n’est affichée', async () => {
+    renderRecovery(<UnpaidPage />, { [`GET ${unpaidPath}`]: { body: { data: [], meta: { next_after: null } } } });
+    await screen.findByText('Aucun impayé');
+
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Exporter les impayés' }).disabled).toBe(true);
   });
 
   it('affiche les montants en francs CFA sans décimale', async () => {

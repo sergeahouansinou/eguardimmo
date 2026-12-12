@@ -4,6 +4,7 @@ import { Alert, Button, Dialog, DialogClose, DialogContent, Select, Textarea, Te
 import { useAddAct } from './hooks';
 import { actLabel } from './labels';
 import { MANUAL_ACT_TYPES } from './model';
+import type { ManualActType } from './model';
 import { actFormSchema } from './schemas';
 import { errorMessage, useNotify } from '../../locataires/kit';
 import { useZodForm } from '../../locataires/kit/useZodForm';
@@ -11,21 +12,21 @@ import { todayIso } from '../../locataires/kit/dates';
 
 const typeOptions = MANUAL_ACT_TYPES.map((type) => ({ value: type, label: actLabel[type] }));
 
-export function ActDialog({ caseId, open, onClose }: { caseId: string; open: boolean; onClose: () => void }) {
+export function ActDialog({ caseId, open, onClose, initialType = 'reminder' }: { caseId: string; open: boolean; onClose: () => void; initialType?: ManualActType }) {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent title="Ajouter une diligence" description="L’acte est ajouté au carnet du dossier, daté du jour où il a eu lieu." className="max-w-[520px]">
-        {open ? <ActForm caseId={caseId} onClose={onClose} /> : null}
+        {open ? <ActForm caseId={caseId} initialType={initialType} onClose={onClose} /> : null}
       </DialogContent>
     </Dialog>
   );
 }
 
-function ActForm({ caseId, onClose }: { caseId: string; onClose: () => void }) {
+function ActForm({ caseId, initialType, onClose }: { caseId: string; initialType: ManualActType; onClose: () => void }) {
   const notify = useNotify();
   const add = useAddAct();
   const today = todayIso();
-  const form = useZodForm(actFormSchema, { type: 'reminder', performedOn: today, note: '', reference: '' });
+  const form = useZodForm(actFormSchema, { type: initialType, performedOn: today, note: '', reference: '' });
   const failure = add.error ? errorMessage(add.error) : null;
 
   const submit = () => {
