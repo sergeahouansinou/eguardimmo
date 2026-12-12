@@ -2,14 +2,25 @@
 
 import { Lock } from 'lucide-react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Button, Card, CardHeader, CardTitle, Icon, Switch } from '@eguardimmo/ui';
 import { FailureNotice, Loading } from '../../account/parts';
 import { useRequiredNotificationsApi } from './context';
 import type { NotificationChannel, NotificationSpace, PreferenceChange, PreferenceType } from './model';
 import { useNotificationPreferences, useSaveNotificationPreferences } from './queries';
 
+export interface PreferencesFrameState {
+  dirty: boolean;
+  saving: boolean;
+  submit: () => void;
+  cancel: () => void;
+}
+
+export type PreferencesFrame = (content: ReactNode, state: PreferencesFrameState | null) => ReactNode;
+
 export interface NotificationPreferencesPanelProps {
   audience: NotificationSpace;
+  frame?: PreferencesFrame;
 }
 
 const FORM_LABELS: Readonly<Record<NotificationSpace, string>> = {
@@ -45,7 +56,7 @@ function changesOf(types: PreferenceType[], draft: ReadonlyMap<string, boolean>)
   return changes;
 }
 
-function PreferencesForm({ types, audience }: { types: PreferenceType[]; audience: NotificationSpace }) {
+function PreferencesForm({ types, audience, frame }: { types: PreferenceType[]; audience: NotificationSpace; frame?: PreferencesFrame }) {
   const api = useRequiredNotificationsApi();
   const save = useSaveNotificationPreferences(api);
   const [draft, setDraft] = useState<ReadonlyMap<string, boolean>>(new Map());
@@ -66,16 +77,14 @@ function PreferencesForm({ types, audience }: { types: PreferenceType[]; audienc
     });
   };
 
-  return (
-    <form
-      noValidate
-      aria-label={FORM_LABELS[audience]}
-      onSubmit={(event) => {
-        event.preventDefault();
-        submit();
-      }}
-      className="flex min-w-0 flex-col gap-3"
-    >
+  const cancel = () => {
+    setDraft(new Map());
+    setSaved(false);
+    save.reset();
+  };
+
+  const groups = (
+    <>
       {groupsOf(types).map(({ group, types: entries }) => (
         <Card key={group} role="region" aria-label={group}>
           <CardHeader>
@@ -120,42 +129,64 @@ function PreferencesForm({ types, audience }: { types: PreferenceType[]; audienc
         </Card>
       ))}
       {save.isError ? <FailureNotice title="Les préférences n’ont pas pu être enregistrées" error={save.error} /> : null}
+    </>
+  );
+  const status = (
+    <span role="status" className="text-caption text-fg-subtle">
+      {saved ? 'Préférences enregistrées.' : ''}
+    </span>
+  );
+
+  if (frame) {
+    return frame(
+      <div aria-label={FORM_LABELS[audience]} role="group" className="flex min-w-0 flex-col gap-3">
+        {groups}
+        {status}
+      </div>,
+      { dirty: changes.length > 0, saving: save.isPending, submit, cancel },
+    );
+  }
+
+  return (
+    <form
+      noValidate
+      aria-label={FORM_LABELS[audience]}
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+      className="flex min-w-0 flex-col gap-3"
+    >
+      {groups}
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" disabled={changes.length === 0} loading={save.isPending}>
           Enregistrer
         </Button>
-        <Button
-          variant="ghost"
-          disabled={changes.length === 0 || save.isPending}
-          onClick={() => {
-            setDraft(new Map());
-            setSaved(false);
-            save.reset();
-          }}
-        >
+        <Button variant="ghost" disabled={changes.length === 0 || save.isPending} onClick={cancel}>
           Annuler
         </Button>
-        <span role="status" className="text-caption text-fg-subtle">
-          {saved ? 'Préférences enregistrées.' : ''}
-        </span>
+        {status}
       </div>
     </form>
   );
 }
 
-export function NotificationPreferencesPanel({ audience }: NotificationPreferencesPanelProps) {
+export function NotificationPreferencesPanel({ audience, frame }: NotificationPreferencesPanelProps) {
   const api = useRequiredNotificationsApi();
   const query = useNotificationPreferences(api);
+  const framed = (content: ReactNode) => (frame ? frame(content, null) : content);
   if (query.data === undefined) {
-    return query.isError ? (
-      <FailureNotice title="Les préférences n’ont pas pu être chargées" error={query.error} onRetry={() => void query.refetch()} />
-    ) : (
-      <Loading label="Chargement des préférences" rows={4} />
+    return framed(
+      query.isError ? (
+        <FailureNotice title="Les préférences n’ont pas pu être chargées" error={query.error} onRetry={() => void query.refetch()} />
+      ) : (
+        <Loading label="Chargement des préférences" rows={4} />
+      ),
     );
   }
   const types = query.data.filter((type) => type.audience === audience || type.audience === 'account');
   if (types.length === 0) {
-    return <p className="text-body text-fg-muted">Aucune notification ne vous concerne pour l’instant.</p>;
+    return framed(<p className="text-body text-fg-muted">Aucune notification ne vous concerne pour l’instant.</p>);
   }
-  return <PreferencesForm types={types} audience={audience} />;
+  return <PreferencesForm types={types} audience={audience} frame={frame} />;
 }

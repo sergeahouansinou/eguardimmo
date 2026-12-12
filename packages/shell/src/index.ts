@@ -58,5 +58,7 @@ export { ApiNotificationsPage } from './notifications/api/ApiNotificationsPage';
 export type { ApiNotificationsPageProps } from './notifications/api/ApiNotificationsPage';
 export { NotificationPreferencesPage } from './notifications/api/PreferencesPage';
 export type { NotificationPreferencesPageProps } from './notifications/api/PreferencesPage';
+export { NotificationPreferencesPanel } from './notifications/api/PreferencesPanel';
+export type { NotificationPreferencesPanelProps, PreferencesFrame, PreferencesFrameState } from './notifications/api/PreferencesPanel';
 export { csvCell, csvDocument, csvLine } from './lib/csv';
 export type { CsvCell } from './lib/csv';

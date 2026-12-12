@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./account/fixtures": "./src/account/responses.fixtures.ts"
+    "./account/fixtures": "./src/account/responses.fixtures.ts",
+    "./notifications/fixtures": "./src/notifications/api/preferences.fixtures.ts"
   },
   "scripts": {
     "lint": "eslint .",

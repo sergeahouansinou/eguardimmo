@@ -199,4 +199,34 @@ describe('préférences de notification en mode API', () => {
     await waitFor(() => { expect(screen.getAllByRole('switch').length).toBeGreaterThan(0); });
     await expectNoA11yViolations(container);
   });
+
+  it('délègue le formulaire et les actions au cadre fourni, sans second formulaire', async () => {
+    const api = stubApi({ [GET]: { body: preferencesStaff }, [PUT]: { body: preferencesStaffSaved } });
+
+    const { container, user } = renderWithApi(
+      <NotificationPreferencesPanel
+        audience="staff"
+        frame={(content, state) => (
+          <section aria-label="Cadre">
+            {content}
+            <button type="button" disabled={!state?.dirty} onClick={state?.submit}>
+              Valider le cadre
+            </button>
+          </section>
+        )}
+      />,
+      ORGANIZATION_ID,
+    );
+
+    expect(screen.getByRole('button', { name: 'Valider le cadre' }).hasAttribute('disabled')).toBe(true);
+    await user.click(await screen.findByRole('switch', { name: 'Loyer en retard, E-mail' }));
+    expect(container.querySelector('form')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Enregistrer' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Valider le cadre' }));
+
+    expect(await screen.findByText('Préférences enregistrées.')).toBeTruthy();
+    expect(api.callsTo('PUT', '/api/v1/notifications/preferences')[0]?.body).toEqual({
+      preferences: [{ type: 'rent.overdue', channel: 'email', enabled: false }],
+    });
+  });
 });
