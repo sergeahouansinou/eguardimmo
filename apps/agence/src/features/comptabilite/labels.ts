@@ -57,3 +57,14 @@ const SOURCE_LABELS: Readonly<Record<string, string>> = {
 export const accountRoleLabel = (role: string): string => ACCOUNT_ROLE_LABELS[role] ?? role;
 export const sourceLabel = (type: string): string => SOURCE_LABELS[type] ?? type;
 export const SIDE_LABELS = { debit: "Débit", credit: "Crédit" } as const;
+
+const CLASS_LABELS: Readonly<Record<string, string>> = {
+  "1": "Classe 1, trésorerie",
+  "2": "Classe 2, comptes de tiers",
+  "3": "Classe 3, dettes",
+  "4": "Classe 4, produits",
+  "5": "Classe 5, charges",
+};
+
+export const OTHER_CLASS = "autres";
+export const classLabel = (key: string): string => CLASS_LABELS[key] ?? (key === OTHER_CLASS ? "Autres comptes" : `Classe ${key}`);

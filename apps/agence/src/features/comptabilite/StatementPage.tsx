@@ -1,23 +1,28 @@
 "use client";
 
-import { Alert, Button, Select, TextField } from "@eguardimmo/ui";
+import { Alert, Button, Chip, Icon, Select, TextField } from "@eguardimmo/ui";
+import { Download } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { PageFrame } from "@/features/kit";
 import { LoadingPanel, QueryFailure } from "@/features/org/QueryBoundary";
 import { todayIso } from "@/features/org/today";
+import { downloadCsv, toCsv } from "@/lib/csv";
 import { useLeaseOptions, useStatement } from "./hooks";
 import { comptabilitePaths } from "./paths";
 import type { StatementInput } from "./schemas";
 import { StatementResult } from "./StatementResult";
-import { currencyChoices, defaultPeriod, validateStatement } from "./statementForm";
+import { currencyChoices, defaultPeriod, periodPresets, validateStatement } from "./statementForm";
 import type { StatementFormErrors } from "./statementForm";
+import { statementCsvRows } from "./statementView";
 
 export function StatementPage() {
   const requestedLease = useSearchParams().get("bail") ?? "";
   const leases = useLeaseOptions();
-  const [period] = useState(() => defaultPeriod(todayIso()));
+  const [today] = useState(todayIso);
+  const period = defaultPeriod(today);
+  const presets = periodPresets(today);
   const [lease, setLease] = useState(requestedLease);
   const [currency, setCurrency] = useState("");
   const [from, setFrom] = useState(period.from);
@@ -29,6 +34,12 @@ export function StatementPage() {
   const effectiveCurrency = currency === "" ? (chosen?.currency ?? "EUR") : currency;
   const automatic = submitted === null && requestedLease !== "" && chosen !== undefined ? { lease: chosen.id, currency: chosen.currency, from: period.from, to: period.to } : null;
   const statement = useStatement(submitted ?? automatic);
+
+  const exportCsv = () => {
+    if (statement.data === undefined) return;
+    const reference = leases.data?.find((option) => option.id === statement.data?.leaseId)?.reference ?? statement.data.leaseId;
+    downloadCsv(`releve-${reference}-${statement.data.from}-${statement.data.to}.csv`, toCsv(["Date", "Journal", "Pièce", "Libellé", "Débit", "Crédit", "Solde"], statementCsvRows(statement.data)));
+  };
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -43,9 +54,15 @@ export function StatementPage() {
 
   return (
     <PageFrame
-      crumbs={[{ label: "Finances" }, { label: "Comptabilité", href: comptabilitePaths.accounts }, { label: "Relevé de bail" }]}
-      title="Relevé de bail"
-      description="Compte locataire d’un bail entre deux dates : appels, règlements et solde cumulé."
+      crumbs={[{ label: "Finances" }, { label: "Comptabilité", href: comptabilitePaths.accounts }, { label: "Relevé de compte" }]}
+      title="Relevé de compte"
+      description="Le compte d’un bail ligne à ligne : appels, paiements, régularisations et solde progressif."
+      actions={
+        <Button variant="secondary" onClick={exportCsv} disabled={statement.data === undefined}>
+          <Icon icon={Download} />
+          Excel (CSV)
+        </Button>
+      }
     >
       {leases.isError ? <QueryFailure error={leases.error} label="La liste des baux" onRetry={leases.refetch} /> : null}
       <form onSubmit={submit} noValidate aria-label="Critères du relevé" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
@@ -70,6 +87,20 @@ export function StatementPage() {
           Afficher le relevé
         </Button>
       </form>
+      <div role="group" aria-label="Périodes prédéfinies" className="flex flex-wrap gap-2">
+        {presets.map((preset) => (
+          <Chip
+            key={preset.id}
+            pressed={from === preset.from && to === preset.to}
+            onClick={() => {
+              setFrom(preset.from);
+              setTo(preset.to);
+            }}
+          >
+            {preset.label}
+          </Chip>
+        ))}
+      </div>
       {submitted === null && automatic === null ? (
         <Alert tone="info">Choisissez un bail et une période pour afficher le relevé.</Alert>
       ) : statement.isError ? (

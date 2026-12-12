@@ -8,9 +8,11 @@ import { entryHref } from "./paths";
 import type { EntrySummary } from "./schemas";
 
 const COLUMNS: readonly Column<EntrySummary>[] = [
+  { id: "date", header: "Date", cell: (entry) => formatDate(entry.date) },
+  { id: "journal", header: "Journal", cell: (entry) => <Badge>{JOURNAL_LABELS[entry.journal]}</Badge> },
   {
     id: "reference",
-    header: "Référence",
+    header: "Pièce",
     role: "title",
     cell: (entry) => (
       <Link href={entryHref(entry.id)} className="inline-flex min-h-11 items-center text-action-on-subtle underline underline-offset-2">
@@ -19,8 +21,6 @@ const COLUMNS: readonly Column<EntrySummary>[] = [
       </Link>
     ),
   },
-  { id: "date", header: "Date", cell: (entry) => formatDate(entry.date) },
-  { id: "journal", header: "Journal", cell: (entry) => <Badge>{JOURNAL_LABELS[entry.journal]}</Badge> },
   { id: "label", header: "Libellé", cell: (entry) => entry.label },
   { id: "source", header: "Origine", cell: (entry) => sourceLabel(entry.sourceType) },
   {

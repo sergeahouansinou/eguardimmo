@@ -31,13 +31,14 @@ beforeEach(() => {
 describe("plan comptable", () => {
   it("affiche les comptes de démonstration avec leur solde dans le sens normal", async () => {
     const { container } = withSource(<AccountsPage />);
-    expect(await screen.findByRole("heading", { name: "Comptabilité" })).toBeTruthy();
-    const table = await screen.findByRole("table", { name: "Plan comptable" });
-    const creances = within(table).getByRole("row", { name: /Créances locataires/ });
-    expect(within(creances).getByText("450,00 €")).toBeTruthy();
-    expect(within(table).getByRole("row", { name: /Honoraires/ })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Plan comptable" })).toBeTruthy();
+    const tiers = await screen.findByRole("table", { name: "Plan comptable, Classe 2, comptes de tiers" });
+    const creances = within(tiers).getByRole("row", { name: /Créances locataires/ });
+    expect(within(creances).getByText((text) => text.replace(/[\u00a0\u202f]/g, " ") === "450,00 € D")).toBeTruthy();
+    expect(within(screen.getByRole("table", { name: "Plan comptable, Classe 4, produits" })).getByRole("row", { name: /Honoraires/ })).toBeTruthy();
     expect(screen.getByText("Lecture seule")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Écritures" }).getAttribute("href")).toBe("/finances/comptabilite/ecritures");
+    expect(screen.getByRole("link", { name: "Relevé de compte" }).getAttribute("href")).toBe("/finances/comptabilite/releve");
     await expectNoA11yViolations(container);
   });
 
@@ -165,10 +166,10 @@ describe("relevé de bail", () => {
     await pickLease(user, /Anaïs Roux/);
     await user.click(screen.getByRole("button", { name: "Afficher le relevé" }));
     const table = await screen.findByRole("table", { name: "Mouvements du compte locataire" });
-    expect(within(table).getAllByRole("row")).toHaveLength(6);
+    expect(within(table).getAllByRole("row")).toHaveLength(7);
     expect(screen.getByText("Reste dû par le locataire")).toBeTruthy();
-    const summary = screen.getByRole("region", { name: /Relevé du/ });
-    expect(within(summary).getByText("Solde de clôture").nextElementSibling?.textContent.replace(/\s/g, " ")).toBe("+450,00 €");
+    const solde = screen.getByRole("region", { name: "Solde" });
+    expect(solde.textContent.replace(/[\u00a0\u202f]/g, " ")).toBe("Solde+450,00 €à jour au 13/11/2026");
   });
 
   it("refuse un formulaire incomplet ou une période inversée", async () => {

@@ -1,6 +1,7 @@
 import { formatMoney } from "@/features/org/format";
 import type { Money } from "@/features/org/schemas";
 import { matchesQuery } from "@/lib/text";
+import { csvAmountOrBlank } from "./csv";
 import type { Ledger, LedgerGroup, LedgerLine } from "./ledgerSchemas";
 import type { Journal } from "./schemas";
 
@@ -103,7 +104,6 @@ export function summarizeSelection(ledger: Ledger, selected: ReadonlySet<string>
 }
 
 export function ledgerCsvRows(ledger: Ledger, groups: readonly LedgerGroup[]): string[][] {
-  const amount = (money: Money): string => (money.amount === 0 ? "" : (money.amount / 10 ** (money.currency === "XOF" ? 0 : 2)).toFixed(money.currency === "XOF" ? 0 : 2).replace(".", ","));
   return groups.flatMap((group) =>
     group.lines.map((line) => [
       group.party?.name ?? "",
@@ -111,8 +111,8 @@ export function ledgerCsvRows(ledger: Ledger, groups: readonly LedgerGroup[]): s
       line.journal,
       line.reference,
       line.label,
-      amount(line.debit),
-      amount(line.credit),
+      csvAmountOrBlank(line.debit),
+      csvAmountOrBlank(line.credit),
       balanceText(line.balance, ledger.account.normalSide),
       line.match?.code ?? "",
     ]),

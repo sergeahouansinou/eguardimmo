@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { addMonths, yearMonth } from "@/lib/dates";
+import { addMonths, parseDay, yearMonth } from "@/lib/dates";
 import type { LeaseOption, StatementInput } from "./schemas";
 
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Saisissez une date valide.");
@@ -34,4 +34,21 @@ export function defaultPeriod(today: string): { from: string; to: string } {
 export function currencyChoices(lease: LeaseOption | undefined): string[] {
   const base = ["EUR", "XOF"];
   return lease === undefined || base.includes(lease.currency) ? base : [...base, lease.currency];
+}
+
+export interface PeriodPreset {
+  id: string;
+  label: string;
+  from: string;
+  to: string;
+}
+
+export function periodPresets(today: string): PeriodPreset[] {
+  const { year } = parseDay(today);
+  return [
+    { id: "month", label: "Ce mois-ci", from: `${yearMonth(today)}-01`, to: today },
+    { id: "quarter", label: "3 derniers mois", ...defaultPeriod(today) },
+    { id: "twelve", label: "12 derniers mois", from: `${yearMonth(addMonths(today, -11))}-01`, to: today },
+    { id: "year", label: "Année en cours", from: `${String(year)}-01-01`, to: today },
+  ];
 }

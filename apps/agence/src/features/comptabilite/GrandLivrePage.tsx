@@ -1,14 +1,16 @@
 "use client";
 
 import { Alert, Button, Checkbox, ConfirmDialog, EmptyState, Icon, Pagination, Select, TextField } from "@eguardimmo/ui";
-import { BookOpen, Download, ScrollText } from "lucide-react";
+import { BookOpen, Download, ListTree, Scale, ScrollText } from "lucide-react";
 import { useState } from "react";
 import { SearchField } from "@/components/ui/SearchField";
+import { agenceRoutes } from "@/espace/routes";
 import { Kpi, KpiGrid, LinkButton, PageFrame, useNotify } from "@/features/kit";
 import { formatMoney } from "@/features/org/format";
 import { LoadingPanel, QueryFailure } from "@/features/org/QueryBoundary";
 import { todayIso } from "@/features/org/today";
 import { downloadCsv, toCsv } from "@/lib/csv";
+import { trackedBalances } from "./accountsView";
 import { useAccounts, useLedger, useMatchLines, useUnmatch } from "./hooks";
 import { JOURNAL_LABELS } from "./labels";
 import { LedgerGroupTable } from "./LedgerGroupTable";
@@ -62,6 +64,7 @@ export function GrandLivrePage() {
   };
 
   const data = ledger.data;
+  const tracked = accounts.data === undefined ? [] : trackedBalances(accounts.data, currency);
   const groups = data === undefined ? [] : filterLedger(data, filters);
   const shown = pageGroups(groups, page);
   const summary = data === undefined ? null : summarizeSelection(data, selected);
@@ -123,6 +126,14 @@ export function GrandLivrePage() {
       description="Toutes les écritures d’un compte, tiers par tiers, avec le solde au fil des écritures. Lettrez un règlement avec l’appel qu’il solde."
       actions={
         <>
+          <LinkButton href={agenceRoutes.balanceAgee} variant="secondary">
+            <Icon icon={Scale} />
+            Balance âgée
+          </LinkButton>
+          <LinkButton href={comptabilitePaths.accounts} variant="secondary">
+            <Icon icon={ListTree} />
+            Plan comptable
+          </LinkButton>
           <LinkButton href={comptabilitePaths.entries} variant="secondary">
             <Icon icon={ScrollText} />
             Écritures
@@ -135,6 +146,13 @@ export function GrandLivrePage() {
       }
     >
       {accounts.isError ? <QueryFailure error={accounts.error} label="Le plan comptable" onRetry={accounts.refetch} /> : null}
+      {tracked.length > 0 ? (
+        <KpiGrid columns={3}>
+          {tracked.map((item) => (
+            <Kpi key={item.role} label={item.label} value={balanceText(item.value, item.normalSide)} hint={item.hint} />
+          ))}
+        </KpiGrid>
+      ) : null}
       <form aria-label="Critères du grand livre" noValidate onSubmit={(event) => { event.preventDefault(); }} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <Select
           label="Compte"
