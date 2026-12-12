@@ -60,3 +60,18 @@ export function toFormValues(filters: ActivityFilters): FilterFormValues {
   const lastDay = filters.to !== null && isCalendarDate(filters.to) ? addDays(filters.to, -1) : (filters.to ?? '');
   return { from: filters.from ?? '', to: lastDay, actor: filters.actorId ?? '', type: filters.type ?? '', subjectType: filters.subjectType ?? '', subjectId: filters.subjectId ?? '' };
 }
+
+export const ALL_PERIOD = 'all';
+
+export const PERIOD_PRESETS: readonly { value: string; label: string; days: number }[] = [
+  { value: '7', label: '7 derniers jours', days: 7 },
+  { value: '30', label: '30 derniers jours', days: 30 },
+  { value: '90', label: '90 derniers jours', days: 90 },
+];
+
+export const presetRange = (days: number, today: string): { from: string; to: string } => ({ from: addDays(today, 1 - days), to: today });
+
+export function presetOf(from: string, to: string, today: string): string {
+  if (from === '' && to === '') return ALL_PERIOD;
+  return PERIOD_PRESETS.find((preset) => from === presetRange(preset.days, today).from && to === today)?.value ?? '';
+}

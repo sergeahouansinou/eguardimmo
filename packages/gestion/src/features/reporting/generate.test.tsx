@@ -19,23 +19,49 @@ afterEach(() => {
 });
 
 const mandantBox = (name: string) => screen.findByRole('checkbox', { name }, SLOW);
-const generateButton = () => screen.getByRole('button', { name: 'Générer les comptes rendus' });
+const generateButton = () => screen.getByRole('button', { name: /^Générer / });
 
 describe('génération par lot', () => {
   it('propose le mois écoulé et les mandants du serveur, sans rien sélectionner', async () => {
     const { container } = renderReporting(<GeneratePage />, {});
     await mandantBox('Awa Diallo');
-    expect(screen.getByLabelText<HTMLInputElement>('Début').value).toBe('2026-10-01');
-    expect(screen.getByLabelText<HTMLInputElement>('Fin').value).toBe('2026-10-31');
+    expect(screen.getByLabelText<HTMLInputElement>('Du').value).toBe('2026-10-01');
+    expect(screen.getByLabelText<HTMLInputElement>('Au').value).toBe('2026-10-31');
     expect((generateButton() as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText('0 sélectionné sur 50 au plus')).toBeTruthy();
     await expectNoA11yViolations(container);
   });
 
+  it('présente les étapes, le récapitulatif et les libellés de la planche', async () => {
+    renderReporting(<GeneratePage />, {});
+    await mandantBox('Awa Diallo');
+    const steps = screen.getByRole('list', { name: 'Étapes de la génération' });
+    expect(within(steps).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Période—', '2Mandants—', '3Contenu—', '4Diffusion—', '5Récapitulatif']);
+    expect(within(steps).getByText('Mandants').closest('li')?.getAttribute('aria-current')).toBe('step');
+    const recap = screen.getByRole('region', { name: 'Récapitulatif' });
+    expect(within(recap).getByText('Documents').nextElementSibling?.textContent).toBe('0');
+    await userEvent.click(await mandantBox('Awa Diallo'));
+    expect(within(steps).getByText('Récapitulatif').closest('li')?.getAttribute('aria-current')).toBe('step');
+    expect(within(recap).getByText('Documents').nextElementSibling?.textContent).toBe('1');
+    expect(within(recap).getByText('Période').nextElementSibling?.textContent).toBe('Octobre 2026');
+    expect(screen.getByRole('checkbox', { name: 'Loyers encaissés par lot' })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: 'Travaux et interventions' })).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Diffusion' })).getByRole('switch', { name: 'Prévenir par e-mail' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Générer 1 compte rendu' })).toBeTruthy();
+  });
+
+  it('Annuler revient à la liste sans appeler le serveur', async () => {
+    const { push, callsTo } = renderReporting(<GeneratePage />, {});
+    await mandantBox('Awa Diallo');
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(push).toHaveBeenCalledWith('/comptes-rendus');
+    expect(callsTo('POST', reportingUrl('/management-reports'))).toHaveLength(0);
+  });
+
   it('reprend la période et les mandants du lien « Générer maintenant »', async () => {
     renderReporting(<GeneratePage />, {}, { search: `du=2026-09-01&au=2026-09-30&mandants=${api.IDS.mandantA}` });
     expect(((await mandantBox('Awa Diallo')) as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByLabelText<HTMLInputElement>('Début').value).toBe('2026-09-01');
+    expect(screen.getByLabelText<HTMLInputElement>('Du').value).toBe('2026-09-01');
     expect((generateButton() as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -64,7 +90,7 @@ describe('génération par lot', () => {
     const { callsTo } = renderReporting(<GeneratePage />, { [CREATE]: { status: 201, body: api.createdOne } });
     const user = userEvent.setup();
     await user.click(await mandantBox('Awa Diallo'));
-    await user.click(screen.getByRole('button', { name: 'Créer des brouillons' }));
+    await user.click(screen.getByRole('button', { name: 'Enregistrer le brouillon' }));
     await waitFor(() => { expect(callsTo('POST', reportingUrl('/management-reports'))).toHaveLength(1); }, SLOW);
     expect((callsTo('POST', reportingUrl('/management-reports'))[0]?.body as { mode: string }).mode).toBe('draft');
   });

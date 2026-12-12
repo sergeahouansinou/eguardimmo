@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, Badge, Card } from '@eguardimmo/ui';
+import { Alert, Badge, Card, Tab, TabList, TabPanel, Tabs } from '@eguardimmo/ui';
 import { useState } from 'react';
 import { useCursorPages } from '../finances/rent/CursorPager';
 import { PageHeader, useGestionNavigation } from '../locataires/kit';
@@ -14,9 +14,11 @@ import { ActivityFiltersForm } from './ActivityFiltersForm';
 import { ExportActivity } from './ExportActivity';
 import { SUBJECT_ID_PARAM, SUBJECT_TYPE_PARAM, activityPaths } from './activityPaths';
 import { useActivityRetry } from './hooks';
-import { subjectTypeLabel } from './labels';
-import { EMPTY_FILTERS } from './model';
+import { journalTabs, subjectTypeLabel } from './labels';
+import { ACTIVITY_TYPES, EMPTY_FILTERS } from './model';
 import type { ActivityFilters } from './model';
+
+const ALL_TABS = 'all';
 
 interface Entity {
   type: string;
@@ -64,6 +66,11 @@ function JournalBody({ full, canExport, entity }: { full: boolean; canExport: bo
   const [applied, setApplied] = useState<ActivityFilters>(EMPTY_FILTERS);
   const effective: ActivityFilters = entity === null ? applied : { ...applied, subjectType: entity.type, subjectId: entity.id };
   const hasFilter = Object.values(effective).some((value) => value !== null);
+  const tab = applied.type ?? ALL_TABS;
+  const chooseTab = (value: string) => {
+    setApplied({ ...applied, type: ACTIVITY_TYPES.find((candidate) => candidate === value) ?? null });
+    pages.reset();
+  };
 
   return (
     <Card role="region" aria-label="Journal" className="gap-3">
@@ -75,14 +82,25 @@ function JournalBody({ full, canExport, entity }: { full: boolean; canExport: bo
         </div>
         {canExport ? <ExportActivity filters={effective} /> : null}
       </div>
-      <ActivityFiltersForm applied={applied} showActor={full} showSubject={full && entity === null} onApply={(next) => { setApplied(next); pages.reset(); }} />
-      <ActivityEntryList
-        filters={effective}
-        pages={pages}
-        canOpenDetail={full}
-        label="Entrées du journal"
-        emptyMessage={hasFilter ? 'Aucune entrée ne correspond à ces filtres.' : 'Le journal est vide pour le moment.'}
-      />
+      <Tabs value={tab} defaultValue={ALL_TABS} onValueChange={chooseTab}>
+        {full && entity === null ? (
+          <TabList aria-label="Types d’activité">
+            {journalTabs.map((item) => (
+              <Tab key={item.value} value={item.value}>{item.label}</Tab>
+            ))}
+          </TabList>
+        ) : null}
+        <TabPanel value={tab} className="flex min-w-0 flex-col gap-3">
+          <ActivityFiltersForm applied={applied} showActor={full} showSubject={full && entity === null} onApply={(next) => { setApplied(next); pages.reset(); }} />
+          <ActivityEntryList
+            filters={effective}
+            pages={pages}
+            canOpenDetail={full}
+            label="Entrées du journal"
+            emptyMessage={hasFilter ? 'Aucune entrée ne correspond à ces filtres.' : 'Le journal est vide pour le moment.'}
+          />
+        </TabPanel>
+      </Tabs>
     </Card>
   );
 }

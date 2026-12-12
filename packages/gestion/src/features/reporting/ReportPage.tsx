@@ -5,7 +5,7 @@ import { Download, FileDown, RefreshCw, Send, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { PublishDialog } from './PublishDialog';
 import { RectifyDialog } from './RectifyDialog';
-import { ReportInfoCard, ReportLinesCard, ReportTotalsCard } from './ReportBody';
+import { ReportArrearsCard, ReportInfoCard, ReportKpis, ReportLinesCard, ReportTotalsCard } from './ReportBody';
 import { ReportSettings } from './ReportSettings';
 import { useDiscardReport, useGenerateReport, useLinesCsv, usePartyNames, useReport, useReportPdf, useReportingPermissions, useUnscheduleReport } from './hooks';
 import { dayTime, periodText, statusBadge } from './labels';
@@ -94,7 +94,7 @@ function ReportView({ report }: { report: Report }) {
       <PageHeader
         crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Comptes rendus', href: reportingPaths.reports }, { label: name }]}
         title={`Compte rendu, ${periodText(report.period)}`}
-        subtitle={`${name}${report.number === null ? '' : ` · ${report.number}`}`}
+        subtitle={editable ? `${name} · aperçu avant publication dans son espace propriétaire.` : `${name}${report.number === null ? '' : ` · ${report.number}`}`}
         badges={<Badge tone={badge.tone}>{badge.label}</Badge>}
         actions={
           <>
@@ -106,7 +106,7 @@ function ReportView({ report }: { report: Report }) {
               </Button>
             ) : null}
             {hasNumbers && permissions.export ? <Button variant="secondary" loading={csv.isPending} onClick={() => { void downloadCsv(); }}><Icon icon={FileDown} />Exporter les lignes (CSV)</Button> : null}
-            {report.status === 'generated' && permissions.publish ? <Button onClick={() => { setDialog('publish'); }}><Icon icon={Send} />Publier</Button> : null}
+            {report.status === 'generated' && permissions.publish ? <Button onClick={() => { setDialog('publish'); }}><Icon icon={Send} />Publier le compte rendu</Button> : null}
             {report.status === 'published' && permissions.publish ? <Button variant="secondary" onClick={() => { setDialog('rectify'); }}>Rectifier</Button> : null}
             {editable ? <Button variant="ghost" onClick={() => { setDialog('discard'); }}><Icon icon={Trash2} />Écarter</Button> : null}
           </>
@@ -121,9 +121,11 @@ function ReportView({ report }: { report: Report }) {
       {report.status === 'superseded' ? <Alert tone="info" title="Compte rendu remplacé">Un compte rendu rectificatif l’a remplacé ; celui-ci reste consultable tel que le mandant l’a reçu.</Alert> : null}
       {report.status === 'discarded' ? <Alert tone="info" title="Compte rendu écarté">Ce brouillon a été abandonné ; la période peut être générée à nouveau.</Alert> : null}
       {!permissions.publish && report.status === 'generated' ? <p className="text-caption text-fg-subtle">Votre rôle permet de préparer le compte rendu ; la publication est réservée aux propriétaires, administrateurs et gestionnaires.</p> : null}
+      {hasNumbers ? <ReportKpis report={report} /> : null}
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
           <ReportTotalsCard report={report} />
+          <ReportArrearsCard report={report} />
           <ReportLinesCard report={report} />
         </div>
         <div className="flex min-w-0 flex-col gap-3">

@@ -215,4 +215,5 @@ export interface ReportingPermissions {
   agency: boolean;
   publish: boolean;
   export: boolean;
+  createMandate: boolean;
 }

@@ -11,6 +11,15 @@ export const typeBadge: Record<ActivityType, { label: string; tone: BadgeTone }>
   autre: { label: 'Autre', tone: 'neutral' },
 };
 
+export const journalTabs: readonly { value: ActivityType | 'all'; label: string }[] = [
+  { value: 'all', label: 'Tout' },
+  { value: 'paiement', label: 'Argent' },
+  { value: 'droits', label: 'Droits' },
+  { value: 'securite', label: 'Connexions et sécurité' },
+  { value: 'document', label: 'Documents' },
+  { value: 'export', label: 'Exports' },
+];
+
 export const actorKindLabel: Record<ActorKind, string> = {
   member: 'Membre de l’équipe',
   tenant: 'Locataire',

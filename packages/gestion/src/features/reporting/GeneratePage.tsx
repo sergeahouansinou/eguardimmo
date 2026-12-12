@@ -5,13 +5,13 @@ import { useState } from 'react';
 import { GenerationResults } from './GenerationResults';
 import { BATCH_MAX } from './api/reportingPayloads';
 import { useCreateReports, useMandants } from './hooks';
-import { periodKindLabel, plural, sectionLabel } from './labels';
+import { periodKindLabel, periodText, plural, sectionLabel } from './labels';
 import { PERIOD_KINDS, SECTIONS } from './model';
 import type { CreateOutcome, CreateReportsInput, MandantOption, PeriodKind, Section } from './model';
 import { reportingPaths } from './paths';
 import { ActionError, AgencyGate, ReportingSections } from './parts';
 import { useAttemptKey } from '../finances/ownerfunds/attemptKey';
-import { ListLoading, LoadError, NoRows, PageHeader, noticeAfterNavigation, useGestionNavigation } from '../locataires/kit';
+import { DescriptionList, ListLoading, LoadError, NoRows, PageHeader, Steps, noticeAfterNavigation, useGestionNavigation } from '../locataires/kit';
 import { addDays, addMonths, todayIso } from '../locataires/kit/dates';
 import { links } from '../locataires/kit/links';
 
@@ -22,6 +22,8 @@ function defaultPeriod(): { start: string; end: string } {
   return { start: addMonths(monthStart, -1), end: addDays(monthStart, -1) };
 }
 
+const STEPS = ['Période', 'Mandants', 'Contenu', 'Diffusion', 'Récapitulatif'] as const;
+
 const isKind = (value: string): value is PeriodKind => (PERIOD_KINDS as readonly string[]).includes(value);
 
 export function GeneratePage() {
@@ -30,7 +32,7 @@ export function GeneratePage() {
       <PageHeader
         crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Comptes rendus', href: reportingPaths.reports }, { label: 'Générer' }]}
         title="Générer les comptes rendus"
-        subtitle="Un compte rendu par mandant : les chiffres sont calculés par le serveur à partir du grand livre, rien n’est publié avant votre validation."
+        subtitle="Un compte rendu de gestion par mandant, pour la période choisie. Rien n’est envoyé avant votre validation."
       />
       <ReportingSections current="generate" />
       <GenerationForm />
@@ -57,6 +59,9 @@ function GenerationForm() {
   const options: MandantOption[] = mandants.data ?? [];
   const known = new Set(options.map((mandant) => mandant.partyId));
   const selectedIds = [...chosen].filter((id) => known.has(id));
+  const periodReady = start !== '' && end !== '' && start <= end;
+  const step = !periodReady ? 0 : selectedIds.length === 0 ? 1 : sections.size === 0 ? 2 : STEPS.length - 1;
+  const blocked = selectedIds.length === 0 || sections.size === 0;
 
   const toggle = <T,>(current: ReadonlySet<T>, value: T, apply: (next: Set<T>) => void) => {
     const next = new Set(current);
@@ -100,6 +105,7 @@ function GenerationForm() {
         event.preventDefault();
       }}
     >
+      <Steps steps={STEPS} current={step} label="Étapes de la génération" />
       <Card role="region" aria-label="Période" className="gap-3">
         <h2 className="text-block-title text-fg">Période</h2>
         <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-3">
@@ -110,8 +116,8 @@ function GenerationForm() {
             value={kind}
             onValueChange={(value) => { if (isKind(value)) setKind(value); }}
           />
-          <TextField label="Début" type="date" placeholder="AAAA-MM-JJ" value={start} onChange={(event) => { setStart(event.target.value); }} />
-          <TextField label="Fin" type="date" placeholder="AAAA-MM-JJ" value={end} onChange={(event) => { setEnd(event.target.value); }} hint="La période doit être terminée et couvrir 12 mois au plus." />
+          <TextField label="Du" type="date" placeholder="AAAA-MM-JJ" value={start} onChange={(event) => { setStart(event.target.value); }} />
+          <TextField label="Au" type="date" placeholder="AAAA-MM-JJ" value={end} onChange={(event) => { setEnd(event.target.value); }} hint="La période doit être terminée et couvrir 12 mois au plus." />
         </div>
       </Card>
       <Card role="region" aria-label="Mandants" className="gap-3">
@@ -140,8 +146,8 @@ function GenerationForm() {
           </ul>
         ) : null}
       </Card>
-      <Card role="region" aria-label="Contenu et options" className="gap-3">
-        <h2 className="text-block-title text-fg">Contenu et options</h2>
+      <Card role="region" aria-label="Contenu" className="gap-3">
+        <h2 className="text-block-title text-fg">Contenu</h2>
         <fieldset className="grid min-w-0 grid-cols-1 gap-1.5 border-0 p-0 sm:grid-cols-2">
           <legend className="mb-1 p-0 text-caption text-fg-muted">Sections du compte rendu</legend>
           {SECTIONS.map((section) => (
@@ -151,15 +157,36 @@ function GenerationForm() {
         <div className="flex max-w-md flex-col gap-2">
           <Switch label="Papier à en-tête" checked={letterhead} onCheckedChange={setLetterhead} />
           <Switch label="Détail des relances" checked={reminderDetail} onCheckedChange={setReminderDetail} />
-          <Switch label="Prévenir les mandants à la publication" checked={notifyMandants} onCheckedChange={setNotifyMandants} />
         </div>
         <p className="text-caption text-fg-subtle">L’assemblage des quittances jointes n’est pas encore disponible : seule la liste des quittances est incluse.</p>
       </Card>
+      <Card role="region" aria-label="Diffusion" className="gap-3">
+        <h2 className="text-block-title text-fg">Diffusion</h2>
+        <div className="flex max-w-md flex-col gap-2">
+          <Switch label="Prévenir par e-mail" checked={notifyMandants} onCheckedChange={setNotifyMandants} />
+        </div>
+        <p className="text-caption text-fg-subtle">Rien n’est publié à la génération : vous publiez maintenant ou planifiez la publication depuis chaque compte rendu.</p>
+      </Card>
+      <Card role="region" aria-label="Récapitulatif" className="gap-3">
+        <h2 className="text-block-title text-fg">Récapitulatif</h2>
+        <DescriptionList
+          termWidth="140px"
+          items={[
+            { term: 'Période', detail: periodReady ? periodText({ start, end }) : '—' },
+            { term: 'Documents', detail: String(selectedIds.length) },
+            { term: 'Sections', detail: String(sections.size) },
+            { term: 'Prévenir par e-mail', detail: notifyMandants ? 'Oui' : 'Non' },
+          ]}
+        />
+      </Card>
       {sections.size === 0 ? <Alert tone="warning" title="Aucune section choisie">Choisissez au moins une section du compte rendu.</Alert> : null}
       {failure === null ? null : <ActionError title="Comptes rendus non créés" error={failure} />}
-      <div className="flex flex-wrap gap-2">
-        <Button loading={create.isPending} disabled={selectedIds.length === 0 || sections.size === 0} onClick={() => { void submit(true); }}>Générer les comptes rendus</Button>
-        <Button variant="secondary" loading={create.isPending} disabled={selectedIds.length === 0 || sections.size === 0} onClick={() => { void submit(false); }}>Créer des brouillons</Button>
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variant="ghost" onClick={() => { push(reportingPaths.reports); }}>Annuler</Button>
+        <Button variant="secondary" loading={create.isPending} disabled={blocked} onClick={() => { void submit(false); }}>Enregistrer le brouillon</Button>
+        <Button loading={create.isPending} disabled={blocked} onClick={() => { void submit(true); }}>
+          {selectedIds.length === 0 ? 'Générer les comptes rendus' : `Générer ${plural(selectedIds.length, 'compte rendu', 'comptes rendus')}`}
+        </Button>
       </div>
       {results === null ? null : <GenerationResults results={results} names={new Map(options.map((mandant) => [mandant.partyId, mandant.name]))} />}
     </form>

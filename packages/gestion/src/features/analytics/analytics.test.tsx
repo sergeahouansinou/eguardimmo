@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../test/axe';
+import { norm } from '../../../test/lots';
 import { saveBlob } from '../finances/rent/download';
 import { AnalyticsHubPage } from './AnalyticsHubPage';
 import { ForecastPage } from './ForecastPage';
@@ -42,6 +43,41 @@ describe('hub de l’analytique', () => {
     expect(hrefs).toContain('/analytique/revenus-depenses');
     expect(hrefs).not.toContain('/analytique/rentabilite');
     expect(hrefs).not.toContain('/analytique/previsionnel');
+  });
+
+  it('affiche les indicateurs des 12 derniers mois lus sur les mêmes endpoints que les écrans de détail', async () => {
+    const { calls, container } = renderAnalytics(<AnalyticsHubPage />, { [revenue]: { body: api.revenueExpenses }, [occupancy]: { body: api.occupancy } }, { kind: 'agency' });
+    const cards = await screen.findByRole('region', { name: 'Indicateurs du portefeuille' }, SLOW);
+    const value = (name: string) => within(within(cards).getByRole('region', { name })).getByText(/^[\d\s\u00a0\u202f,]+[€%]$/).textContent;
+    await waitFor(() => { expect(within(cards).getByRole('region', { name: 'Loyers encaissés' })).toBeTruthy(); }, SLOW);
+    expect(norm(value('Loyers encaissés'))).toBe('1 600 €');
+    expect(norm(value('Dépenses'))).toBe('300 €');
+    expect(within(cards).getByText('19 % des loyers')).toBeTruthy();
+    expect(norm(value('Taux d’occupation'))).toBe('0,00 %');
+    expect(within(cards).getByText('0 lots occupés · 0 en préavis · 1 vacants')).toBeTruthy();
+    const call = calls.find((entry) => entry.path.endsWith('/revenue-expenses'));
+    expect(call?.search.get('from')).toBe('2025-12-01');
+    expect(call?.search.get('to')).toBe('2026-11-30');
+    expect(screen.getByRole('combobox', { name: /Période/ }).textContent).toContain('12 derniers mois');
+    await expectNoA11yViolations(container);
+  });
+
+  it('recharge les indicateurs sur les 6 derniers mois', async () => {
+    const { calls } = renderAnalytics(<AnalyticsHubPage />, { [revenue]: { body: api.revenueExpenses }, [occupancy]: { body: api.occupancy } }, { kind: 'agency' });
+    await screen.findByRole('region', { name: 'Loyers encaissés' }, SLOW);
+    await userEvent.click(screen.getByRole('combobox', { name: /Période/ }));
+    await userEvent.click(await screen.findByRole('option', { name: '6 derniers mois' }));
+    await waitFor(() => { expect(calls.some((entry) => entry.path.endsWith('/occupancy') && entry.search.get('from') === '2026-06-01' && entry.search.get('to') === '2026-11-30')).toBe(true); }, SLOW);
+    expect(calls.some((entry) => entry.path.endsWith('/revenue-expenses') && entry.search.get('from') === '2026-06-01')).toBe(true);
+    expect(screen.getByRole('combobox', { name: /Période/ }).textContent).toContain('6 derniers mois');
+  });
+
+  it('une panne des indicateurs est signalée sans masquer les liens du hub', async () => {
+    renderAnalytics(<AnalyticsHubPage />, { [revenue]: problem(500, 'server_error'), [occupancy]: { body: api.occupancy } });
+    expect(await screen.findByText(/Impossible de charger les revenus et dépenses/, {}, SLOW)).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Taux d’occupation' })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Loyers encaissés' })).toBeNull();
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toContain('/analytique/revenus-depenses');
   });
 
   it('remplace la rentabilité par un message pour une agence, sans appel serveur', () => {

@@ -6,6 +6,7 @@ import type { LucideIcon } from 'lucide-react';
 import { PageHeader, useGestionNavigation } from '../locataires/kit';
 import { links } from '../locataires/kit/links';
 import { useOrgInfoSource } from '../orgapi/source';
+import { AnalyticsKpis } from './AnalyticsKpis';
 import { analyticsPaths } from './paths';
 
 interface Entry {
@@ -29,6 +30,7 @@ export function AnalyticsHubPage() {
   return (
     <>
       <PageHeader crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Analytique' }]} title="Analytique" subtitle="Des chiffres calculés par le serveur à partir de votre grand livre et de vos baux." />
+      <AnalyticsKpis />
       <ul className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
         {ENTRIES.filter((entry) => !entry.landlordOnly || kind !== 'agency').map((entry) => (
           <li key={entry.href}>

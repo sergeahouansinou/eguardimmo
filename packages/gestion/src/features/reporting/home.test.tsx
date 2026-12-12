@@ -43,17 +43,55 @@ describe('accueil agence', () => {
     expect(rows).toHaveLength(4);
     expect(norm(rows[0]?.textContent)).toContain('500 €');
     expect(await screen.findByText('2 comptes rendus à générer', undefined, SLOW)).toBeTruthy();
-    expect(screen.getByText('1 mandat à renouveler')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Mandats à renouveler' })).toBeTruthy();
     expect(screen.getByText('3 pièces de conformité à renouveler')).toBeTruthy();
   });
 
   it('propose la génération aux rôles de gestion et la masque à un organisation sans type agence', async () => {
     const first = renderReporting(<AgencyHomePage />, homeRoutes());
     expect(await screen.findByRole('link', { name: /Générer les comptes rendus/ }, SLOW)).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Nouveau mandat/ }).getAttribute('href')).toBe('/mandats/nouveau');
     first.unmount();
     renderReporting(<AgencyHomePage />, homeRoutes(), { kind: 'individual' });
     await screen.findByText('Bonjour Marc', undefined, SLOW);
     expect(screen.queryByRole('link', { name: /Générer les comptes rendus/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Nouveau mandat/ })).toBeNull();
+  });
+
+  it('masque « Nouveau mandat » à un comptable, qui n’a que la lecture des mandats', async () => {
+    renderReporting(<AgencyHomePage />, homeRoutes(), { role: 'accountant' });
+    await screen.findByText('Bonjour Marc', undefined, SLOW);
+    expect(screen.queryByRole('link', { name: /Nouveau mandat/ })).toBeNull();
+  });
+
+  it('liste chaque mandat à renouveler avec son échéance et un lien vers sa fiche', async () => {
+    const second = '01a1ee5a-0bb7-73fa-a273-ea6cbd9ac099';
+    const alerts = {
+      data: {
+        ...api.alerts.data,
+        mandates_to_renew: {
+          count: 2,
+          next: [...api.alerts.data.mandates_to_renew.next, { id: second, reference: 'MG-2026-0002', ends_on: '2027-01-31' }],
+        },
+      },
+    };
+    renderReporting(<AgencyHomePage />, { ...homeRoutes(), [`GET ${reportingUrl('/home/agency-alerts')}`]: { body: alerts } });
+    const card = (await screen.findByRole('heading', { name: 'Mandats à renouveler' }, SLOW)).closest('section');
+    if (!card) throw new Error('carte introuvable');
+    const rows = await within(card).findAllByRole('listitem', undefined, SLOW);
+    expect(rows).toHaveLength(2);
+    expect(norm(rows[0]?.textContent)).toContain('Mandat MG-2026-0001');
+    expect(norm(rows[0]?.textContent)).toContain('Expire le 20/12/2026');
+    expect(norm(rows[1]?.textContent)).toContain('Expire le 31/01/2027');
+    expect(within(card).getByRole('link', { name: 'Voir le mandat MG-2026-0001' }).getAttribute('href')).toBe(`/mandats/${api.IDS.mandate}`);
+    expect(within(card).getByRole('link', { name: 'Voir le mandat MG-2026-0002' }).getAttribute('href')).toBe(`/mandats/${second}`);
+    expect(within(card).getByRole('link', { name: 'Tout voir, 2' }).getAttribute('href')).toBe('/mandats?etat=a_renouveler');
+  });
+
+  it('signale l’absence de mandat à renouveler', async () => {
+    const alerts = { data: { ...api.alerts.data, mandates_to_renew: { count: 0, next: [] } } };
+    renderReporting(<AgencyHomePage />, { ...homeRoutes(), [`GET ${reportingUrl('/home/agency-alerts')}`]: { body: alerts } });
+    expect(await screen.findByText('Aucun mandat n’arrive à échéance.', undefined, SLOW)).toBeTruthy();
   });
 
   it('une carte en erreur n’empêche pas les autres de s’afficher', async () => {

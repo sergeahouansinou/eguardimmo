@@ -1,19 +1,26 @@
 'use client';
 
-import { Alert, Badge, Button, Card, EmptyState, Select, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
-import { ScrollText } from 'lucide-react';
+import { Alert, Badge, Button, Card, EmptyState, Icon, Select, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
+import { Download, ScrollText } from 'lucide-react';
 import { useState } from 'react';
-import { useMandants, usePartyNames, useReports } from './hooks';
+import { netToPayout } from './figures';
+import { useMandants, usePartyNames, useReportingPermissions, useReports } from './hooks';
 import { dayTime, moneyText, periodText, plural, statusBadge } from './labels';
 import { REPORT_STATUSES } from './model';
-import type { Report, ReportStatus } from './model';
+import type { Money, Report, ReportStatus } from './model';
 import { reportingPaths } from './paths';
 import { AgencyGate, ReportingSections } from './parts';
 import { CursorPager, useCursorPages } from '../finances/rent/CursorPager';
-import { LinkButton, ListLoading, LoadError, PageHeader, useGestionNavigation } from '../locataires/kit';
+import { formatAmountInput } from '../../format/money';
+import { LinkButton, ListLoading, LoadError, PageHeader, useGestionNavigation, useNotify } from '../locataires/kit';
+import { downloadCsv, toCsv } from '../locataires/kit/csv';
 import { links } from '../locataires/kit/links';
 
 const ALL = 'all';
+
+const EXPORT_HEADERS = ['Mandant', 'Période', 'État', 'Loyers encaissés', 'Honoraires', 'Net à reverser', 'Dernier envoi'];
+
+const csvAmount = (value: Money | null): string => (value === null ? '' : formatAmountInput(value.amount, value.currency));
 
 const statusOptions = [{ value: ALL, label: 'Tous les états' }, ...REPORT_STATUSES.map((status) => ({ value: status, label: statusBadge[status].label }))];
 
@@ -40,6 +47,20 @@ function ReportsCard() {
   const reports = useReports({ cursor: pages.cursor, status: status === ALL ? undefined : status, mandantId: mandantId === ALL ? undefined : mandantId });
   const rows = reports.data?.items ?? [];
   const names = usePartyNames(rows.map((row) => row.mandantId));
+  const permissions = useReportingPermissions();
+  const notify = useNotify();
+
+  const exportRows = () => {
+    const table = rows.map((report) => [
+      names(report.mandantId, report.mandantName),
+      periodText(report.period),
+      statusBadge[report.status].label,
+      ...[report.totals.collected, report.totals.fees, netToPayout(report.totals)].map(csvAmount),
+      publicationText(report),
+    ]);
+    downloadCsv('comptes-rendus.csv', toCsv(EXPORT_HEADERS, table));
+    notify({ title: 'Export prêt', description: `${plural(table.length, 'compte rendu exporté', 'comptes rendus exportés')} dans comptes-rendus.csv.` });
+  };
 
   return (
     <Card role="region" aria-label="Liste des comptes rendus" className="gap-3">
@@ -66,6 +87,12 @@ function ReportsCard() {
             pages.reset();
           }}
         />
+        {permissions.export ? (
+          <Button variant="secondary" disabled={rows.length === 0} onClick={exportRows}>
+            <Icon icon={Download} />
+            Exporter
+          </Button>
+        ) : null}
       </div>
       {reports.isError ? <LoadError title={reports.error?.message ?? 'Les comptes rendus n’ont pas pu être chargés'} /> : null}
       {reports.isPending && !reports.isError ? <ListLoading label="Chargement des comptes rendus" /> : null}
@@ -81,8 +108,8 @@ function ReportsCard() {
               <TableHeaderCell>État</TableHeaderCell>
               <TableHeaderCell numeric>Loyers encaissés</TableHeaderCell>
               <TableHeaderCell numeric>Honoraires</TableHeaderCell>
-              <TableHeaderCell numeric>Reversé</TableHeaderCell>
-              <TableHeaderCell>Publication</TableHeaderCell>
+              <TableHeaderCell numeric>Net à reverser</TableHeaderCell>
+              <TableHeaderCell>Dernier envoi</TableHeaderCell>
               <TableHeaderCell><span className="sr-only">Action</span></TableHeaderCell>
             </TableRow>
           </TableHead>
@@ -122,7 +149,8 @@ function publicationText(report: Report): string {
 function ReportRow({ report, name }: { report: Report; name: string }) {
   const { Link } = useGestionNavigation();
   const badge = statusBadge[report.status];
-  const money = (value: Report['totals']['collected']) => (value === null ? '—' : moneyText(value));
+  const money = (value: Money | null) => (value === null ? '—' : moneyText(value));
+  const netText = money(netToPayout(report.totals));
   return (
     <TableRow>
       <TableCell strong>
@@ -133,7 +161,7 @@ function ReportRow({ report, name }: { report: Report; name: string }) {
       <TableCell><Badge tone={badge.tone}>{badge.label}</Badge></TableCell>
       <TableCell numeric>{money(report.totals.collected)}</TableCell>
       <TableCell numeric>{money(report.totals.fees)}</TableCell>
-      <TableCell numeric>{money(report.totals.payout)}</TableCell>
+      <TableCell numeric>{netText}</TableCell>
       <TableCell>{publicationText(report)}</TableCell>
       <TableCell>
         <Button variant="ghost" size="sm" asChild>

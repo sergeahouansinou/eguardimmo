@@ -137,8 +137,11 @@ const detail = {
   mandates: [{ id: IDS.mandate, reference: 'MG-2026-0001', status: 'active', fee_kind: 'percentage', fee_basis_points: 700, fee_flat_amount: null, unit_ids: [IDS.unit] }],
 };
 
+export const arrearsLine = { position: 5, kind: 'arrears', date: '2026-10-31', unit_id: IDS.unit, lease_id: IDS.lease, mandate_id: IDS.mandate, label: 'Reste dû, bail BAIL-1', amount: eur(45000), direction: 'credit' };
+
 export const reportDraftDetail = { data: reportDraft };
 export const reportGeneratedDetail = { data: { ...reportGenerated, ...detail } };
+export const reportArrearsDetail = { data: { ...reportGenerated, ...detail, lines: [...lines, arrearsLine] } };
 export const reportPublishedDetail = { data: { ...reportPublished, ...detail } };
 export const reportScheduledDetail = { data: { ...reportGenerated, ...detail, scheduled_for: '2026-12-20T10:00:00+00:00' } };
 export const reportRectifiedDetail = {
@@ -152,6 +155,10 @@ export const reportsPage = {
     next_cursor: null,
     due: { period: { start: '2026-10-01', end: '2026-10-31' }, mandants: [{ party_id: IDS.mandantA, name: 'Awa Diallo' }] },
   },
+};
+export const reportsPageUnpaid = {
+  data: [report({ totals: totals({ works: eur(1000), adjustments: eur(500), payout: eur(0), closing_balance: eur(63620) }) })],
+  meta: { per_page: 25, next_cursor: null, due: { period: { start: '2026-10-01', end: '2026-10-31' }, mandants: [] } },
 };
 export const reportsPageNext = { data: [reportPublished], meta: { per_page: 25, next_cursor: null } };
 export const reportsPageFirst = { data: [reportGenerated], meta: { per_page: 25, next_cursor: 'curseur-2', due: { period: { start: '2026-10-01', end: '2026-10-31' }, mandants: [] } } };

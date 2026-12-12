@@ -31,7 +31,7 @@ export function ExportActivity({ filters }: { filters: ActivityFilters }) {
     <>
       <Button variant="secondary" onClick={() => { setOpen(true); }}>
         <Icon icon={Download} />
-        Exporter en CSV
+        Exporter
       </Button>
       <ConfirmAction
         open={open}

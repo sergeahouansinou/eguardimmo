@@ -8,6 +8,7 @@ export const reportingPaths = {
   mandant: (id: string) => `/mandants/${encodeURIComponent(id)}`,
   mandate: (id: string) => `/mandats/${encodeURIComponent(id)}`,
   mandates: '/mandats',
+  mandateNew: '/mandats/nouveau',
   arrears: '/finances/impayes',
   conformity: '/conformite',
   leases: '/baux',

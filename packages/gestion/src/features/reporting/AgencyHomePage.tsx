@@ -1,7 +1,7 @@
 'use client';
 
 import { Badge, Button, Icon, StatCard, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
-import { Handshake, Landmark, ScrollText, ShieldCheck } from 'lucide-react';
+import { Handshake, Landmark, Plus, ScrollText, ShieldCheck } from 'lucide-react';
 import { useShellData } from '@eguardimmo/shell';
 import { AgingPanel, ArrearsStat, RentCollectedStat, StatSlot } from './HomeCards';
 import { useAgencyAlerts, useAgencyKpis, useAgencyPayouts, usePartyNames, useReportingPermissions } from './hooks';
@@ -25,18 +25,31 @@ export function AgencyHomePage() {
           <p className="mt-0.5 text-body text-fg-muted">{shell.data?.workspace.name ?? ' '}</p>
         </div>
         {permissions.agency ? (
-          <Button variant="secondary" asChild>
-            <Link href={reportingPaths.generate}>
-              <Icon icon={ScrollText} />
-              Générer les comptes rendus
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" asChild>
+              <Link href={reportingPaths.generate}>
+                <Icon icon={ScrollText} />
+                Générer les comptes rendus
+              </Link>
+            </Button>
+            {permissions.createMandate ? (
+              <Button asChild>
+                <Link href={reportingPaths.mandateNew}>
+                  <Icon icon={Plus} />
+                  Nouveau mandat
+                </Link>
+              </Button>
+            ) : null}
+          </div>
         ) : null}
       </div>
       <KpiRow />
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <PayoutsPanel />
-        <AlertsPanel />
+        <div className="flex min-w-0 flex-col gap-3">
+          <AlertsPanel />
+          <MandatesPanel />
+        </div>
       </div>
       <SectionCard id="accueil-impayes" title="Impayés par ancienneté">
         <AgingPanel />
@@ -119,6 +132,39 @@ function PayoutsPanel() {
   );
 }
 
+function MandatesPanel() {
+  const { Link } = useGestionNavigation();
+  const alerts = useAgencyAlerts();
+  return (
+    <SectionCard
+      id="accueil-mandats-a-renouveler"
+      title="Mandats à renouveler"
+      aside={alerts.data ? <Button variant="link" asChild><Link href={`${reportingPaths.mandates}?etat=a_renouveler`}>{`Tout voir, ${String(alerts.data.mandatesToRenew.count)}`}</Link></Button> : undefined}
+    >
+      <CardState query={alerts} loading="Chargement des mandats à renouveler" failure="Les mandats à renouveler n’ont pas pu être chargés">
+        {alerts.data ? (
+          alerts.data.mandatesToRenew.next.length === 0 ? (
+            <NoRows>Aucun mandat n’arrive à échéance.</NoRows>
+          ) : (
+            <ul>
+              {alerts.data.mandatesToRenew.next.map((mandate) => (
+                <ItemRow
+                  key={mandate.id}
+                  icon={Handshake}
+                  tone="warning"
+                  title={<Link href={reportingPaths.mandate(mandate.id)} className="hover:underline">{`Mandat ${mandate.reference}`}</Link>}
+                  detail={`Expire le ${formatDateFr(mandate.endsOn)}`}
+                  trailing={<Button variant="link" asChild><Link href={reportingPaths.mandate(mandate.id)} aria-label={`Voir le mandat ${mandate.reference}`}>Voir</Link></Button>}
+                />
+              ))}
+            </ul>
+          )
+        ) : null}
+      </CardState>
+    </SectionCard>
+  );
+}
+
 function AlertsPanel() {
   const { Link } = useGestionNavigation();
   const alerts = useAgencyAlerts();
@@ -137,12 +183,6 @@ function AlertsPanel() {
                   ? periodText(alerts.data.reportsDue.period)
                   : `${periodText(alerts.data.reportsDue.period)} · ${alerts.data.reportsDue.mandantIds.map((id) => names(id)).join(', ')}${alerts.data.reportsDue.count > alerts.data.reportsDue.mandantIds.length ? '…' : ''}`
               }
-            />
-            <ItemRow
-              icon={Handshake}
-              tone={alerts.data.mandatesToRenew.count > 0 ? 'warning' : 'success'}
-              title={<Link href={`${reportingPaths.mandates}?etat=a_renouveler`} className="hover:underline">{plural(alerts.data.mandatesToRenew.count, 'mandat à renouveler', 'mandats à renouveler')}</Link>}
-              detail={alerts.data.mandatesToRenew.next.length === 0 ? 'Aucun mandat n’arrive à échéance.' : `Prochain : ${alerts.data.mandatesToRenew.next[0]?.reference ?? ''}, le ${formatDateFr(alerts.data.mandatesToRenew.next[0]?.endsOn)}`}
             />
             <ItemRow
               icon={ShieldCheck}

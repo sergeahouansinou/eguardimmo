@@ -1,8 +1,9 @@
 'use client';
 
-import { Badge, Card, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
+import { Badge, Card, StatCard, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
 import { DescriptionList, LedgerLines, NoRows, useGestionNavigation } from '../locataires/kit';
 import { formatDateFr } from '../locataires/kit/dates';
+import { arrearsLines, arrearsTotal, netToPayout } from './figures';
 import { dayTime, lineKindLabel, moneyText, periodKindLabel, periodText, plural, rateText, sectionLabel } from './labels';
 import type { Money, Report } from './model';
 import { reportingPaths } from './paths';
@@ -96,6 +97,52 @@ export function ReportLinesCard({ report }: { report: Report }) {
         </Table>
       )}
       <p className="text-caption text-fg-subtle">{`Sections incluses : ${report.sections.map((section) => sectionLabel[section]).join(', ')}.`}</p>
+    </Card>
+  );
+}
+
+export function ReportKpis({ report }: { report: Report }) {
+  const owed = arrearsTotal(report);
+  return (
+    <div className="grid min-w-0 grid-cols-2 gap-2 lg:grid-cols-4">
+      <StatCard compact label="Loyers encaissés" value={money(report.totals.collected)} />
+      <StatCard compact label="Honoraires TTC" value={money(report.totals.fees)} />
+      <StatCard compact label="Net à reverser" value={money(netToPayout(report.totals))} />
+      <StatCard compact label="Reste dû" value={money(owed)} tone={owed !== null && owed.amount > 0 ? 'danger' : 'default'} />
+    </div>
+  );
+}
+
+export function ReportArrearsCard({ report }: { report: Report }) {
+  const lines = arrearsLines(report);
+  if (lines.length === 0) return null;
+  const units = new Map(report.units.map((unit) => [unit.id, unit]));
+  return (
+    <Card role="region" aria-label="Impayés du compte rendu" className="gap-3">
+      <h2 className="text-block-title text-fg">{`Impayés au ${formatDateFr(report.period.end)}`}</h2>
+      <Table scrollLabel="Impayés du compte rendu, défilement horizontal">
+        <TableHead>
+          <TableRow>
+            <TableHeaderCell>Lot</TableHeaderCell>
+            <TableHeaderCell>Locataire</TableHeaderCell>
+            <TableHeaderCell>Détail</TableHeaderCell>
+            <TableHeaderCell numeric>Reste dû</TableHeaderCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {lines.map((line) => {
+            const unit = line.unitId === null ? undefined : units.get(line.unitId);
+            return (
+              <TableRow key={line.position}>
+                <TableCell strong>{unit?.reference ?? '—'}</TableCell>
+                <TableCell>{unit === undefined || unit.tenants.length === 0 ? '—' : unit.tenants.join(', ')}</TableCell>
+                <TableCell>{line.label}</TableCell>
+                <TableCell numeric>{moneyText(line.amount)}</TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
     </Card>
   );
 }

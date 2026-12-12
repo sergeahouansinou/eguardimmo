@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../test/axe';
 import { saveBlob } from '../finances/rent/download';
 import { ActivityJournalPage } from './ActivityJournalPage';
@@ -62,7 +62,7 @@ describe('journal d’activité (propriétaire et administrateur)', () => {
   it('propose les membres comme auteurs et filtre par auteur', async () => {
     const { calls } = renderActivity(<ActivityJournalPage />, { [list]: { body: api.page([api.row]) } });
     await loaded();
-    await userEvent.click(screen.getByRole('combobox', { name: /Auteur/ }));
+    await userEvent.click(screen.getByRole('combobox', { name: /Collaborateur/ }));
     await userEvent.click(await screen.findByRole('option', { name: 'Alex Dupont' }));
     await userEvent.click(screen.getByRole('button', { name: 'Appliquer les filtres' }));
     await waitFor(() => { expect(calls.some((call) => call.search.get('actor') === '0198a0a0-0000-7000-8000-0000000000a2')).toBe(true); }, SLOW);
@@ -133,6 +133,68 @@ describe('journal d’activité (propriétaire et administrateur)', () => {
   });
 });
 
+describe('onglets et période rapide', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-03-20T10:00:00Z'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const lastList = (calls: { path: string; search: URLSearchParams }[]) => calls.filter((call) => call.path === activityUrl()).at(-1)?.search;
+
+  it('un onglet filtre par le type existant, revient à la première page et se répercute sur le sélecteur', async () => {
+    const { calls } = renderActivity(<ActivityJournalPage />, { [list]: { body: api.page([api.row], 'suite') } });
+    await loaded();
+    await userEvent.click(screen.getByRole('button', { name: 'Suivant' }));
+    await waitFor(() => { expect(calls.some((call) => call.search.get('cursor') === 'suite')).toBe(true); }, SLOW);
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Argent' }));
+    await waitFor(() => { expect(lastList(calls)?.get('type')).toBe('paiement'); }, SLOW);
+    expect(lastList(calls)?.get('cursor')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Argent' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('combobox', { name: /Type d’action/ }).textContent).toContain('Paiement');
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Connexions et sécurité' }));
+    await waitFor(() => { expect(lastList(calls)?.get('type')).toBe('securite'); }, SLOW);
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Tout' }));
+    await waitFor(() => { expect(lastList(calls)?.get('type')).toBeNull(); }, SLOW);
+  });
+
+  it('propose les onglets du journal complet mais pas l’historique d’une fiche', async () => {
+    const full = renderActivity(<ActivityJournalPage />, { [list]: { body: api.page([api.row]) } });
+    await loaded();
+    expect(within(screen.getByRole('tablist', { name: 'Types d’activité' })).getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Tout', 'Argent', 'Droits', 'Connexions et sécurité', 'Documents', 'Exports']);
+    full.unmount();
+    renderActivity(<ActivityJournalPage />, { [list]: { body: api.page([api.historyRow]) } }, { role: 'admin', search: `entite=lease&entite_id=${api.IDS.lease}` });
+    await loaded();
+    expect(screen.queryByRole('tablist')).toBeNull();
+  });
+
+  it('« 7 derniers jours » applique la période dans le fuseau de l’organisation, la fin étant exclusive côté serveur', async () => {
+    const { calls } = renderActivity(<ActivityJournalPage />, { [list]: { body: api.page([api.row]) } });
+    await loaded();
+    await userEvent.click(screen.getByRole('combobox', { name: /Période/ }));
+    await userEvent.click(await screen.findByRole('option', { name: '7 derniers jours' }));
+
+    await waitFor(() => { expect(lastList(calls)?.get('from')).toBe('2026-03-14'); }, SLOW);
+    expect(lastList(calls)?.get('to')).toBe('2026-03-21');
+    expect(screen.getByLabelText<HTMLInputElement>('Du (inclus)').value).toBe('2026-03-14');
+    expect(screen.getByLabelText<HTMLInputElement>('Au (inclus)').value).toBe('2026-03-20');
+    expect(screen.getByRole('combobox', { name: /Période/ }).textContent).toContain('7 derniers jours');
+
+    fireEvent.change(screen.getByLabelText('Du (inclus)'), { target: { value: '2026-03-01' } });
+    expect(screen.getByRole('combobox', { name: /Période/ }).textContent).toContain('Personnalisée');
+
+    await userEvent.click(screen.getByRole('combobox', { name: /Période/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Toute la période' }));
+    await waitFor(() => { expect(lastList(calls)?.get('from')).toBeNull(); }, SLOW);
+    expect(lastList(calls)?.get('to')).toBeNull();
+  });
+});
+
 describe('détail d’une entrée', () => {
   const detailUrl = `GET ${activityUrl(`/${api.IDS.entry}`)}`;
 
@@ -168,7 +230,7 @@ describe('export CSV', () => {
 
   async function openExport() {
     await loaded();
-    await userEvent.click(screen.getByRole('button', { name: 'Exporter en CSV' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Exporter' }));
     return screen.findByRole('dialog', { name: 'Exporter le journal d’activité' });
   }
 
@@ -249,8 +311,8 @@ describe('selon le rôle', () => {
     expect(entries.textContent).toContain('Modification de bail');
     expect(entries.textContent).not.toContain('Origine');
     expect(screen.queryByRole('button', { name: /Détails/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Exporter en CSV' })).toBeNull();
-    expect(screen.queryByRole('combobox', { name: /Auteur/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Exporter' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: /Collaborateur/ })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Voir tout le journal' })).toBeNull();
     expect(calls.find((call) => call.path === activityUrl())?.search.get('subject_type')).toBe('lease');
     expect(calls.find((call) => call.path === activityUrl())?.search.get('subject_id')).toBe(api.IDS.lease);
@@ -268,7 +330,7 @@ describe('selon le rôle', () => {
     expect(screen.getByText('Historique : Bail')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Voir tout le journal' }).getAttribute('href')).toBe('/journal');
     expect(screen.queryByRole('combobox', { name: /Type d’élément/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Exporter en CSV' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Exporter' })).toBeTruthy();
     expect(calls.find((call) => call.path === activityUrl())?.search.get('subject_id')).toBe(api.IDS.lease);
   });
 });

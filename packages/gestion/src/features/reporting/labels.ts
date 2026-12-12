@@ -18,11 +18,11 @@ export const statusBadge: Record<ReportStatus, { label: string; tone: BadgeTone 
 export const periodKindLabel: Record<PeriodKind, string> = { monthly: 'Mensuel', quarterly: 'Trimestriel', custom: 'Personnalisé' };
 
 export const sectionLabel: Record<Section, string> = {
-  rent: 'Loyers et charges par lot',
+  rent: 'Loyers encaissés par lot',
   fees: 'Honoraires et TVA',
-  payout: 'Compte du mandant et reversements',
+  payout: 'Reversement et compte',
   arrears: 'Impayés en cours',
-  works: 'Travaux imputés',
+  works: 'Travaux et interventions',
   receipts: 'Liste des quittances',
 };
 

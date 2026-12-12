@@ -38,7 +38,7 @@ afterEach(() => {
 describe('compte rendu généré : lecture', () => {
   it('affiche les totaux et les lignes du serveur et les actions du propriétaire', async () => {
     const { container } = renderGenerated();
-    await button('Publier');
+    await button('Publier le compte rendu');
     const body = await waitFor(() => {
       const text = norm(container.textContent);
       expect(text).toContain('Loyer octobre');
@@ -67,17 +67,56 @@ describe('compte rendu généré : lecture', () => {
   });
 });
 
+describe('aperçu : indicateurs et impayés', () => {
+  const kpi = (name: string) => within(screen.getByRole('region', { name })).getByText(/€/).textContent;
+
+  it('affiche les quatre indicateurs calculés à partir des totaux, avec le reste dû des lignes d’impayés', async () => {
+    const { container } = renderReporting(<ReportPage id={generatedId} />, { [get(generatedId)]: { body: api.reportArrearsDetail } });
+    await button('Publier le compte rendu');
+    expect(norm(kpi('Loyers encaissés'))).toBe('700 €');
+    expect(norm(kpi('Honoraires TTC'))).toBe('58,80 €');
+    expect(norm(kpi('Net à reverser'))).toBe('641,20 €');
+    expect(norm(kpi('Reste dû'))).toBe('450 €');
+    expect(screen.getByText(/aperçu avant publication dans son espace propriétaire/)).toBeTruthy();
+    await expectNoA11yViolations(container);
+  });
+
+  it('liste les impayés au dernier jour de la période avec le lot et le locataire', async () => {
+    renderReporting(<ReportPage id={generatedId} />, { [get(generatedId)]: { body: api.reportArrearsDetail } });
+    const card = await screen.findByRole('region', { name: 'Impayés du compte rendu' }, SLOW);
+    expect(within(card).getByText('Impayés au 31/10/2026')).toBeTruthy();
+    const row = norm(within(card).getAllByRole('row')[1]?.textContent);
+    expect(row).toContain('Apt 12');
+    expect(row).toContain('Jean Martin');
+    expect(row).toContain('Reste dû, bail BAIL-1');
+    expect(row).toContain('450 €');
+  });
+
+  it('sans ligne d’impayé : reste dû à zéro et aucune section Impayés', async () => {
+    renderGenerated();
+    await button('Publier le compte rendu');
+    expect(norm(kpi('Reste dû'))).toBe('0 €');
+    expect(screen.queryByRole('region', { name: 'Impayés du compte rendu' })).toBeNull();
+  });
+
+  it('un brouillon n’affiche aucun indicateur', async () => {
+    renderReporting(<ReportPage id={api.IDS.reportDraft} />, { [get(api.IDS.reportDraft)]: { body: api.reportDraftDetail } });
+    await screen.findByText('Aucun chiffre : générez le compte rendu pour les faire calculer par le serveur.', undefined, SLOW);
+    expect(screen.queryByRole('region', { name: 'Net à reverser' })).toBeNull();
+  });
+});
+
 describe('droits par rôle', () => {
   it('le comptable exporte mais ne publie pas', async () => {
     renderGenerated({}, 'accountant');
     await button('Exporter les lignes (CSV)');
-    expect(screen.queryByRole('button', { name: 'Publier' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Publier le compte rendu' })).toBeNull();
     expect(screen.getByText(/la publication est réservée aux propriétaires, administrateurs et gestionnaires/)).toBeTruthy();
   });
 
   it('le gestionnaire publie mais n’exporte pas', async () => {
     renderGenerated({}, 'manager');
-    await button('Publier');
+    await button('Publier le compte rendu');
     expect(screen.queryByRole('button', { name: 'Exporter les lignes (CSV)' })).toBeNull();
   });
 
@@ -95,7 +134,7 @@ describe('publication', () => {
   it('publie maintenant et recharge le compte rendu', async () => {
     const { callsTo } = renderGenerated({ [post(generatedId, '/publish')]: { body: api.reportPublishedDetail } });
     const user = userEvent.setup();
-    await user.click(await button('Publier'));
+    await user.click(await button('Publier le compte rendu'));
     const modal = within(await dialog());
     expect(modal.getByText('Publication définitive')).toBeTruthy();
     await user.click(modal.getByRole('button', { name: 'Publier' }));
@@ -107,7 +146,7 @@ describe('publication', () => {
   it('planifie la publication à la date choisie', async () => {
     const { callsTo } = renderGenerated({ [post(generatedId, '/publish')]: { body: api.reportScheduledDetail } });
     const user = userEvent.setup();
-    await user.click(await button('Publier'));
+    await user.click(await button('Publier le compte rendu'));
     const modal = within(await dialog());
     await user.click(modal.getByRole('radio', { name: 'Planifier la publication' }));
     fireEvent.change(modal.getByLabelText('Date et heure de publication'), { target: { value: '2026-12-20T10:00' } });
@@ -119,7 +158,7 @@ describe('publication', () => {
   it('refuse une date passée sans appeler le serveur', async () => {
     const { callsTo } = renderGenerated();
     const user = userEvent.setup();
-    await user.click(await button('Publier'));
+    await user.click(await button('Publier le compte rendu'));
     const modal = within(await dialog());
     await user.click(modal.getByRole('radio', { name: 'Planifier la publication' }));
     fireEvent.change(modal.getByLabelText('Date et heure de publication'), { target: { value: '2026-11-01T10:00' } });
@@ -131,7 +170,7 @@ describe('publication', () => {
   it('une période non close est expliquée en français', async () => {
     renderGenerated({ [post(generatedId, '/publish')]: { status: 422, body: api.problem('report_period_not_closed', 'x') } });
     const user = userEvent.setup();
-    await user.click(await button('Publier'));
+    await user.click(await button('Publier le compte rendu'));
     const modal = within(await dialog());
     await user.click(modal.getByRole('button', { name: 'Publier' }));
     expect(await modal.findByText('Un compte rendu ne se publie que lorsque tous les mois de sa période sont clos en comptabilité : clôturez les mois concernés, puis publiez.')).toBeTruthy();
@@ -140,7 +179,7 @@ describe('publication', () => {
   it('un papier à en-tête incomplet bloque la publication avec son message', async () => {
     renderGenerated({ [post(generatedId, '/publish')]: { status: 422, body: api.problem('report_issuer_incomplete', 'x') } });
     const user = userEvent.setup();
-    await user.click(await button('Publier'));
+    await user.click(await button('Publier le compte rendu'));
     const modal = within(await dialog());
     await user.click(modal.getByRole('button', { name: 'Publier' }));
     expect(await modal.findByText('Renseignez l’identité légale de l’agence (raison sociale, adresse, SIREN) avant de générer un compte rendu.')).toBeTruthy();
