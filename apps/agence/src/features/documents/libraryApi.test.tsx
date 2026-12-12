@@ -125,7 +125,7 @@ describe("Documents de l'agence en mode api", () => {
     renderWith(<DocumentAjoutPage />);
 
     await userEvent.upload(await screen.findByLabelText("Fichier *"), new File(["%PDF-1.4"], "Facade.pdf", { type: "application/pdf" }));
-    await userEvent.click(screen.getByRole("combobox", { name: /^Nature/ }));
+    await userEvent.click(screen.getByRole("combobox", { name: /^Catégorie/ }));
     await userEvent.click(await screen.findByRole("option", { name: "Autre" }));
     await userEvent.click(screen.getByRole("button", { name: "Déposer le document" }));
 

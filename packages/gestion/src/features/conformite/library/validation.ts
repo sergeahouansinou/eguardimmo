@@ -12,10 +12,10 @@ export interface LibraryFormValues {
   displayName: string;
   retentionUntil: string;
   hasExpiry: boolean;
-  file: File | null;
+  files: File[];
 }
 
-export const EMPTY_LIBRARY_FORM: LibraryFormValues = { kind: '', subjectType: 'none', targetId: '', displayName: '', retentionUntil: '', hasExpiry: false, file: null };
+export const EMPTY_LIBRARY_FORM: LibraryFormValues = { kind: '', subjectType: 'none', targetId: '', displayName: '', retentionUntil: '', hasExpiry: false, files: [] };
 
 export type LibraryFormErrors = Partial<Record<'kind' | 'subject' | 'displayName' | 'retentionUntil' | 'file' | 'expiry', string>>;
 
@@ -24,7 +24,7 @@ export const REQUIRED_SUBJECT: Readonly<Partial<Record<LibraryKind, OptionalSubj
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)));
 
 export const displayNameSchema = z.string().trim().max(120, '120 caractères au maximum.');
-export const kindSchema = z.enum(LIBRARY_KINDS, 'Choisissez la nature du document.');
+export const kindSchema = z.enum(LIBRARY_KINDS, 'Choisissez la catégorie du document.');
 
 export function effectiveSubjectType(form: Pick<LibraryFormValues, 'kind' | 'subjectType'>): OptionalSubjectType {
   return (form.kind === '' ? undefined : REQUIRED_SUBJECT[form.kind]) ?? form.subjectType;
@@ -39,10 +39,10 @@ export function subjectOf(form: LibraryFormValues, organizationId: string | null
 
 export function validateLibraryForm(form: LibraryFormValues, organizationId: string | null, today: string): LibraryFormErrors {
   const errors: LibraryFormErrors = {};
-  if (!kindSchema.safeParse(form.kind).success) errors.kind = 'Choisissez la nature du document.';
+  if (!kindSchema.safeParse(form.kind).success) errors.kind = 'Choisissez la catégorie du document.';
   const name = displayNameSchema.safeParse(form.displayName);
   if (!name.success) errors.displayName = name.error.issues[0]?.message ?? 'Nom invalide.';
-  if (form.file === null) errors.file = 'Choisissez le fichier à déposer.';
+  if (form.files.length === 0) errors.file = 'Choisissez le fichier à déposer.';
   const type = effectiveSubjectType(form);
   if (type !== 'none' && subjectOf(form, organizationId) === null) errors.subject = type === 'organization' ? 'Aucune agence n’est sélectionnée.' : 'Choisissez l’objet concerné.';
   if (form.retentionUntil !== '') {
@@ -53,8 +53,21 @@ export function validateLibraryForm(form: LibraryFormValues, organizationId: str
   return errors;
 }
 
-export function toNewDocument(form: LibraryFormValues, organizationId: string | null): NewLibraryDocument | null {
+export function toNewDocuments(form: LibraryFormValues, organizationId: string | null): NewLibraryDocument[] {
   const kind = kindSchema.safeParse(form.kind);
-  if (!kind.success || form.file === null) return null;
-  return { file: form.file, kind: kind.data, subject: subjectOf(form, organizationId), displayName: form.displayName, retentionUntil: form.retentionUntil };
+  if (!kind.success) return [];
+  const subject = subjectOf(form, organizationId);
+  const displayName = form.files.length === 1 ? form.displayName : '';
+  return form.files.map((file) => ({ file, kind: kind.data, subject, displayName, retentionUntil: form.retentionUntil }));
+}
+
+export function requiredProgress(form: LibraryFormValues): { filled: number; total: number } {
+  const type = effectiveSubjectType(form);
+  const needsTarget = type === 'unit' || type === 'lease' || type === 'mandate';
+  const fields = [form.files.length > 0, form.kind !== '', ...(needsTarget ? [form.targetId !== ''] : [])];
+  return { filled: fields.filter(Boolean).length, total: fields.length };
+}
+
+export function requiredProgressLabel({ filled, total }: { filled: number; total: number }): string {
+  return `${String(filled)} ${filled > 1 ? 'champs obligatoires' : 'champ obligatoire'} sur ${String(total)} ${total > 1 ? 'remplis' : 'rempli'}`;
 }

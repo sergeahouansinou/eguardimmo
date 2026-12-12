@@ -10,9 +10,11 @@ import { useSubjectChoices } from '../useSubjects';
 import { libraryFailure } from './formErrors';
 import type { LibraryFailure } from './formErrors';
 import { useFileLibraryDocument, useLibraryPermissions } from './hooks';
+import type { LibraryEntry } from './model';
 import { LibraryFormFields } from './LibraryFormFields';
+import { LibrarySectionNav } from './LibrarySectionNav';
 import { issuedDocumentLinks, libraryPaths } from './paths';
-import { EMPTY_LIBRARY_FORM, toNewDocument, validateLibraryForm } from './validation';
+import { EMPTY_LIBRARY_FORM, requiredProgress, requiredProgressLabel, toNewDocuments, validateLibraryForm } from './validation';
 import type { LibraryFormValues } from './validation';
 
 const NO_FAILURE: LibraryFailure = { fields: {}, general: null };
@@ -25,6 +27,8 @@ export function LibraryAddPage({ mandateOptions = [] }: { mandateOptions?: reado
   const [form, setForm] = useState<LibraryFormValues>(EMPTY_LIBRARY_FORM);
   const [submitted, setSubmitted] = useState(false);
   const [failure, setFailure] = useState<LibraryFailure>(NO_FAILURE);
+  const [multiple, setMultiple] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const local = validateLibraryForm(form, choices.organizationId, todayIso());
   const errors = submitted ? { ...failure.fields, ...local } : failure.fields;
@@ -33,18 +37,43 @@ export function LibraryAddPage({ mandateOptions = [] }: { mandateOptions?: reado
     setFailure(NO_FAILURE);
   };
 
+  const changeMultiple = (next: boolean) => {
+    setMultiple(next);
+    if (!next && form.files.length > 1) update({ files: form.files.slice(0, 1) });
+  };
+
   const submit = async () => {
     setSubmitted(true);
     setFailure(NO_FAILURE);
-    const document = toNewDocument(form, choices.organizationId);
-    if (Object.keys(local).length > 0 || document === null) return;
-    try {
-      const created = await file.mutateAsync(document);
-      noticeAfterNavigation({ title: 'Document déposé', description: `« ${created.file.name} » est dans la bibliothèque ; l’analyse antivirus est en cours.` });
-      push(libraryPaths.documents);
-    } catch (error) {
-      setFailure(libraryFailure(error));
+    const documents = toNewDocuments(form, choices.organizationId);
+    if (Object.keys(local).length > 0 || documents.length === 0) return;
+    const filed: LibraryEntry[] = [];
+    setSubmitting(true);
+    for (const document of documents) {
+      try {
+        filed.push(await file.mutateAsync(document));
+      } catch (error) {
+        const failed = libraryFailure(error);
+        const remaining = form.files.slice(filed.length);
+        setForm((current) => ({ ...current, files: remaining }));
+        setSubmitting(false);
+        if (documents.length === 1) {
+          setFailure(failed);
+          return;
+        }
+        const reason = failed.general ?? Object.values(failed.fields).join(' ');
+        setFailure({ fields: {}, general: `${String(filed.length)} sur ${String(documents.length)} déposés. « ${document.file.name} » n’a pas été déposé : ${reason}` });
+        return;
+      }
     }
+    setSubmitting(false);
+    const [first] = filed;
+    noticeAfterNavigation(
+      filed.length === 1 && first
+        ? { title: 'Document déposé', description: `« ${first.file.name} » est dans la bibliothèque ; l’analyse antivirus est en cours.` }
+        : { title: 'Documents déposés', description: `${String(filed.length)} documents sont dans la bibliothèque ; l’analyse antivirus est en cours.` },
+    );
+    push(libraryPaths.documents);
   };
 
   return (
@@ -56,9 +85,10 @@ export function LibraryAddPage({ mandateOptions = [] }: { mandateOptions?: reado
       />
       {permissions.write ? null : <Alert tone="warning" title="Dépôt réservé">Votre rôle ne permet pas de déposer un document.</Alert>}
       {failure.general ? <Alert tone="danger" title="Le document n’a pas été déposé">{failure.general}</Alert> : null}
+      <LibrarySectionNav />
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
-          <LibraryFormFields form={form} errors={errors} options={{ units: choices.unitOptions, leases: choices.leaseOptions, mandates: mandateOptions }} onChange={update} />
+          <LibraryFormFields form={form} errors={errors} options={{ units: choices.unitOptions, leases: choices.leaseOptions, mandates: mandateOptions }} multiple={multiple} onMultiple={changeMultiple} onChange={update} />
         </div>
         <Card role="region" aria-labelledby="library-elsewhere-title" className="gap-2 px-4 py-3">
           <CardTitle as="h2" id="library-elsewhere-title">Pièces produites ailleurs</CardTitle>
@@ -72,9 +102,12 @@ export function LibraryAddPage({ mandateOptions = [] }: { mandateOptions?: reado
           </ul>
         </Card>
       </div>
-      <div className="flex flex-wrap justify-end gap-2">
-        <LinkButton href={libraryPaths.documents}>Annuler</LinkButton>
-        <Button type="submit" variant="primary" loading={file.isPending} disabled={!permissions.write || form.hasExpiry}>Déposer le document</Button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p role="status" className="text-caption text-fg-subtle">{requiredProgressLabel(requiredProgress(form))}</p>
+        <div className="flex flex-wrap justify-end gap-2">
+          <LinkButton href={libraryPaths.documents}>Annuler</LinkButton>
+          <Button type="submit" variant="primary" loading={submitting} disabled={!permissions.write || form.hasExpiry}>Déposer le document</Button>
+        </div>
       </div>
     </form>
   );

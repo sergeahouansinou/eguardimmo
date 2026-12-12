@@ -15,7 +15,7 @@ export function LibraryPage({ mandateLabelOf }: { mandateLabelOf?: (mandateId: s
       <PageHeader
         crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Documents' }]}
         title="Documents"
-        subtitle="Mandats, baux, diagnostics et photos déposés par l’agence, puis justificatifs de conformité."
+        subtitle="Chaque document est rattaché à un mandat, un bail, un bien ou à l’agence."
         actions={
           <>
             <LinkButton href={libraryPaths.certificates} icon={BadgeCheck}>Conformité</LinkButton>
@@ -23,10 +23,7 @@ export function LibraryPage({ mandateLabelOf }: { mandateLabelOf?: (mandateId: s
           </>
         }
       />
-      <section aria-labelledby="library-title" className="flex flex-col gap-2">
-        <h2 id="library-title" className="text-block-title text-fg">Bibliothèque</h2>
-        <LibraryList {...(mandateLabelOf ? { mandateLabelOf } : {})} />
-      </section>
+      <LibraryList {...(mandateLabelOf ? { mandateLabelOf } : {})} />
       <section aria-labelledby="conformity-files-title" className="flex flex-col gap-2">
         <h2 id="conformity-files-title" className="text-block-title text-fg">Justificatifs de conformité</h2>
         <ConformiteJustificatifs embedded />

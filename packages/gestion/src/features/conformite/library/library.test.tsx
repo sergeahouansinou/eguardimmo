@@ -23,7 +23,7 @@ const rowOf = (name: string): HTMLElement => {
 };
 
 describe('liste de la bibliothèque', () => {
-  it('affiche nature, objet, état d’analyse et ne propose le téléchargement qu’aux fichiers sains', async () => {
+  it('affiche catégorie, objet, état d’analyse et ne propose le téléchargement qu’aux fichiers sains', async () => {
     const { container } = renderLibrary(<LibraryPage mandateLabelOf={() => 'Mandat M-2026-0012'} />, list());
 
     await screen.findByRole('table', { name: 'Documents de la bibliothèque' });
@@ -61,12 +61,12 @@ describe('liste de la bibliothèque', () => {
     });
     await screen.findByRole('table', { name: 'Documents de la bibliothèque' });
 
-    await userEvent.click(screen.getByRole('combobox', { name: /^Nature/ }));
+    await userEvent.click(screen.getByRole('combobox', { name: /^Catégorie/ }));
     await userEvent.click(await screen.findByRole('option', { name: 'Bail' }));
     expect(await screen.findByText('Aucun document dans la bibliothèque')).toBeTruthy();
     expect(Object.fromEntries(callsTo('GET', libraryUrl()).at(-1)?.search ?? [])).toMatchObject({ kind: 'lease' });
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Archivés' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Archives' }));
     const row = await screen.findByText('Ancien règlement.pdf');
     expect(row).toBeTruthy();
     expect(Object.fromEntries(callsTo('GET', libraryUrl()).at(-1)?.search ?? [])).toMatchObject({ kind: 'lease', archived: '1' });
@@ -139,6 +139,99 @@ describe('liste de la bibliothèque', () => {
   });
 });
 
+const headers = (): string[] => within(screen.getByRole('table', { name: 'Documents de la bibliothèque' })).getAllByRole('columnheader').map((header) => header.textContent);
+const cellsOf = (name: string): string[] => within(rowOf(name)).getAllByRole('cell').map((cell) => cell.textContent);
+
+describe('colonnes de la liste', () => {
+  it('suit la planche : Fichier, Rattaché à, Catégorie, analyse, Taille, Date', async () => {
+    renderLibrary(<LibraryPage mandateLabelOf={() => 'Mandat M-2026-0012'} />, list());
+    await screen.findByRole('table', { name: 'Documents de la bibliothèque' });
+
+    expect(headers()).toEqual(['Fichier', 'Rattaché à', 'Catégorie', 'Analyse antivirus', 'Taille', 'Date']);
+    const [file, subject, kind, scan, size, date] = cellsOf('Mandat de gestion M-2026-0012.pdf');
+    expect(file).toContain('Mandat de gestion M-2026-0012.pdf');
+    expect(file).not.toContain('47 Ko');
+    expect(subject).toBe('Mandat M-2026-0012');
+    expect(kind).toBe('Mandat');
+    expect(scan).toContain('Analysé, sain');
+    expect(size).toBe('47 Ko');
+    expect(date).toBe('18/11/2026');
+  });
+
+  it('nomme l’agence et l’absence d’objet dans Rattaché à', async () => {
+    renderLibrary(<LibraryPage />, list());
+    await screen.findByRole('table', { name: 'Documents de la bibliothèque' });
+
+    expect(cellsOf('Façade.jpg')[1]).toBe('Agence');
+    expect(cellsOf('Diagnostic gaz.pdf')[1]).toBe('Aucun objet');
+  });
+});
+
+describe('recherche et filtre Rattaché à', () => {
+  const table = () => screen.queryByRole('table', { name: 'Documents de la bibliothèque' });
+
+  it('cherche dans le nom du fichier sans nouvel appel réseau', async () => {
+    const { callsTo } = renderLibrary(<LibraryPage />, list());
+    await screen.findByRole('table', { name: 'Documents de la bibliothèque' });
+    const before = callsTo('GET', libraryUrl()).length;
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher un document' }), 'GAZ');
+
+    expect(screen.getByText('Diagnostic gaz.pdf')).toBeTruthy();
+    expect(screen.queryByText('Façade.jpg')).toBeNull();
+    expect(screen.queryByText('Mandat de gestion M-2026-0012.pdf')).toBeNull();
+    expect(callsTo('GET', libraryUrl())).toHaveLength(before);
+  });
+
+  it('cherche aussi dans l’objet de rattachement', async () => {
+    renderLibrary(<LibraryPage mandateLabelOf={() => 'Mandat Famille Dupont'} />, list());
+    await screen.findByRole('table', { name: 'Documents de la bibliothèque' });
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher un document' }), 'famille dupont');
+
+    expect(screen.getByText('Mandat de gestion M-2026-0012.pdf')).toBeTruthy();
+    expect(screen.queryByText('Diagnostic gaz.pdf')).toBeNull();
+  });
+
+  it('filtre par objet de rattachement', async () => {
+    renderLibrary(<LibraryPage />, list());
+    await screen.findByRole('table', { name: 'Documents de la bibliothèque' });
+
+    await userEvent.click(screen.getByRole('combobox', { name: /^Rattaché à/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Agence' }));
+    expect(screen.getByText('Façade.jpg')).toBeTruthy();
+    expect(screen.queryByText('Diagnostic gaz.pdf')).toBeNull();
+
+    await userEvent.click(screen.getByRole('combobox', { name: /^Rattaché à/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Aucun objet' }));
+    expect(screen.getByText('Diagnostic gaz.pdf')).toBeTruthy();
+    expect(screen.queryByText('Façade.jpg')).toBeNull();
+  });
+
+  it('signale l’absence de résultat et rétablit la liste au clic sur Réinitialiser', async () => {
+    renderLibrary(<LibraryPage />, list());
+    await screen.findByRole('table', { name: 'Documents de la bibliothèque' });
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher un document' }), 'introuvable');
+    expect(await screen.findByText('Aucun document ne correspond')).toBeTruthy();
+    expect(table()).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Réinitialiser les filtres' }));
+    expect(await screen.findByRole('table', { name: 'Documents de la bibliothèque' })).toBeTruthy();
+    expect(screen.getByRole<HTMLInputElement>('searchbox', { name: 'Rechercher un document' }).value).toBe('');
+  });
+
+  it('prévient que la recherche ne porte que sur les documents chargés quand il en reste', async () => {
+    renderLibrary(<LibraryPage />, { [`GET ${libraryUrl()}`]: { body: api.libraryFirstPage } });
+    await screen.findByText('Diagnostic gaz.pdf');
+    expect(screen.queryByText(/portent sur les documents déjà chargés/)).toBeNull();
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher un document' }), 'gaz');
+
+    expect(screen.getByText(/portent sur les documents déjà chargés/)).toBeTruthy();
+  });
+});
+
 describe('archivage et restauration', () => {
   const archivePath = libraryUrl(`/${api.IDS.mandateEntry}/archive`);
 
@@ -192,7 +285,7 @@ describe('archivage et restauration', () => {
       [`DELETE ${restorePath}`]: { body: { data: { ...api.archivedEntry, archived_at: null, lock_version: 3 } } },
     });
     await screen.findByRole('table', { name: 'Documents de la bibliothèque' });
-    await userEvent.click(screen.getByRole('radio', { name: 'Archivés' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Archives' }));
     await screen.findByText('Ancien règlement.pdf');
 
     await userEvent.click(screen.getByRole('button', { name: 'Restaurer Ancien règlement.pdf' }));
@@ -206,7 +299,7 @@ describe('page Documents composée', () => {
   it('conserve la liste des justificatifs de conformité sous la bibliothèque', async () => {
     renderLibrary(<LibraryPage />, list());
     expect(await screen.findByRole('heading', { level: 1, name: 'Documents' })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: 'Bibliothèque' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Liste des documents' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Justificatifs de conformité' })).toBeTruthy();
     expect(await screen.findByText('Aucun justificatif de conformité')).toBeTruthy();
   });

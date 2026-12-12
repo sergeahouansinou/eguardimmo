@@ -11,7 +11,7 @@ export const libraryKindLabel: Record<LibraryKind, string> = {
 
 export const librarySubjectLabel: Record<LibrarySubjectType, string> = {
   organization: 'Agence',
-  unit: 'Lot',
+  unit: 'Bien',
   party: 'Tiers',
   equipment: 'Équipement',
   lease: 'Bail',

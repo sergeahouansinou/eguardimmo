@@ -3,7 +3,7 @@ import type { LibraryFormErrors } from './validation';
 
 const FIELDS: Readonly<Record<string, { target: keyof LibraryFormErrors; message?: string }>> = {
   file: { target: 'file' },
-  kind: { target: 'kind', message: 'Choisissez la nature du document.' },
+  kind: { target: 'kind', message: 'Choisissez la catégorie du document.' },
   subject: { target: 'subject' },
   subject_type: { target: 'subject', message: 'L’objet concerné est invalide.' },
   subject_id: { target: 'subject', message: 'Choisissez l’objet concerné.' },

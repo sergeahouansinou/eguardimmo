@@ -1,22 +1,43 @@
 import { describe, expect, it } from 'vitest';
 import { libraryFailure } from './formErrors';
-import { EMPTY_LIBRARY_FORM, subjectOf, toNewDocument, validateLibraryForm } from './validation';
+import { EMPTY_LIBRARY_FORM, requiredProgress, requiredProgressLabel, subjectOf, toNewDocuments, validateLibraryForm } from './validation';
 import type { LibraryFormValues } from './validation';
 import { ConformiteApiError } from '../api/conformiteErrors';
 
 const ORG = 'org-1';
 const TODAY = '2026-11-20';
 const file = new File(['x'], 'a.pdf', { type: 'application/pdf' });
-const valid = (patch: Partial<LibraryFormValues> = {}): LibraryFormValues => ({ ...EMPTY_LIBRARY_FORM, kind: 'other', file, ...patch });
+const valid = (patch: Partial<LibraryFormValues> = {}): LibraryFormValues => ({ ...EMPTY_LIBRARY_FORM, kind: 'other', files: [file], ...patch });
 
 describe('validation du dépôt dans la bibliothèque', () => {
   it('accepte un dépôt minimal sans objet', () => {
     expect(validateLibraryForm(valid(), ORG, TODAY)).toEqual({});
-    expect(toNewDocument(valid(), ORG)).toMatchObject({ kind: 'other', subject: null, displayName: '', retentionUntil: '' });
+    expect(toNewDocuments(valid(), ORG)).toMatchObject([{ kind: 'other', subject: null, displayName: '', retentionUntil: '' }]);
   });
 
-  it('exige fichier et nature', () => {
-    expect(validateLibraryForm({ ...EMPTY_LIBRARY_FORM }, ORG, TODAY)).toEqual({ kind: 'Choisissez la nature du document.', file: 'Choisissez le fichier à déposer.' });
+  it('exige fichier et catégorie', () => {
+    expect(validateLibraryForm({ ...EMPTY_LIBRARY_FORM }, ORG, TODAY)).toEqual({ kind: 'Choisissez la catégorie du document.', file: 'Choisissez le fichier à déposer.' });
+  });
+
+  it('prépare un dépôt par fichier, avec les mêmes rattachement et date de conservation', () => {
+    const second = new File(['y'], 'b.pdf', { type: 'application/pdf' });
+    const documents = toNewDocuments(valid({ kind: 'lease', targetId: 'l1', retentionUntil: '2030-01-01', displayName: 'Ignoré', files: [file, second] }), ORG);
+    expect(documents.map((document) => document.file.name)).toEqual(['a.pdf', 'b.pdf']);
+    expect(documents).toEqual([
+      { file, kind: 'lease', subject: { type: 'lease', id: 'l1' }, displayName: '', retentionUntil: '2030-01-01' },
+      { file: second, kind: 'lease', subject: { type: 'lease', id: 'l1' }, displayName: '', retentionUntil: '2030-01-01' },
+    ]);
+    expect(toNewDocuments(valid({ kind: '' }), ORG)).toEqual([]);
+  });
+
+  it('compte les champs obligatoires remplis selon la catégorie', () => {
+    expect(requiredProgress(EMPTY_LIBRARY_FORM)).toEqual({ filled: 0, total: 2 });
+    expect(requiredProgress(valid())).toEqual({ filled: 2, total: 2 });
+    expect(requiredProgress(valid({ kind: 'mandate' }))).toEqual({ filled: 2, total: 3 });
+    expect(requiredProgress(valid({ kind: 'mandate', targetId: 'm1' }))).toEqual({ filled: 3, total: 3 });
+    expect(requiredProgress(valid({ subjectType: 'organization' }))).toEqual({ filled: 2, total: 2 });
+    expect(requiredProgressLabel({ filled: 1, total: 2 })).toBe('1 champ obligatoire sur 2 remplis');
+    expect(requiredProgressLabel({ filled: 2, total: 3 })).toBe('2 champs obligatoires sur 3 remplis');
   });
 
   it('impose le mandat à un mandat et le bail à un bail, sans choix de type', () => {
