@@ -28,11 +28,10 @@ const ACTION_LABEL: Record<ItemAction, string> = {
   return: 'Retour bancaire',
 };
 
-export function BatchItemsTable({ batch, names, onAction }: { batch: PayoutBatch; names: PartyNames; onAction: (action: ItemAction, item: PayoutItem) => void }) {
+export function BatchItemsTable({ batch, items, label, names, onAction }: { batch: PayoutBatch; items: readonly PayoutItem[]; label: string; names: PartyNames; onAction: (action: ItemAction, item: PayoutItem) => void }) {
   const permissions = useOwnerFundsPermissions();
-  const items = batch.items ?? [];
   return (
-    <Table aria-label="Mandants du lot">
+    <Table aria-label={label}>
       <TableHead>
         <TableRow>
           <TableHeaderCell>Mandant</TableHeaderCell>

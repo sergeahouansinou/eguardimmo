@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, Badge, Button, Card, EmptyState, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
+import { Alert, Badge, Button, Card, EmptyState, StatCard, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
 import { Landmark } from 'lucide-react';
 import { useState } from 'react';
 import { TransferDialog } from './TransferDialog';
@@ -56,6 +56,11 @@ function CoverageCard() {
         <Alert tone="danger" title="Écart de cantonnement">
           Les fonds du compte de tiers ne couvrent pas les sommes dues. Les reversements, les prélèvements d’honoraires et la clôture du mois sont bloqués jusqu’à un apport sur le compte de tiers ; les encaissements restent comptabilisés.
         </Alert>
+      ) : null}
+      {data ? (
+        <StatCard label="Fonds détenus" value={moneyText(data.trustBank)}>
+          <span className="text-caption text-fg-subtle">Sur le compte de tiers</span>
+        </StatCard>
       ) : null}
       {data ? (
         <LedgerLines

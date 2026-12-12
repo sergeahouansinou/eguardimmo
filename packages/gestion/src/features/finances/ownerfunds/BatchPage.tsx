@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, Badge, Button, Card, Icon } from '@eguardimmo/ui';
+import { Alert, Badge, Button, Card, Icon, StatCard } from '@eguardimmo/ui';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { BatchItemsTable } from './BatchItemsTable';
@@ -10,9 +10,10 @@ import type { ExecuteTarget } from './ExecuteDialog';
 import { OwnerFundsApiError } from './api/ownerFundsErrors';
 import { useAttemptKey } from './attemptKey';
 import { useBatch, useCancelBatch, useExportBatch, useFailItem, useOwnerFundsPermissions, usePartyNames, useReturnItem, useToggleItem, useValidateBatch } from './hooks';
-import { batchBadge, plural } from './labels';
+import { batchBadge, moneyText, plural } from './labels';
 import type { PayoutBatch, PayoutItem } from './model';
 import { ownerFundsPaths } from './paths';
+import { sumMoney } from './totals';
 import { ActionError, ConfirmAction, OwnerFundsGate, OwnerFundsSections, ReasonDialog, RoleNotice } from './parts';
 import { saveBlob } from '../rent/download';
 import { ListLoading, LoadError, NotFoundPanel, PageHeader, useGestionNavigation, useNotify } from '../../locataires/kit';
@@ -61,7 +62,12 @@ function BatchContent({ id }: { id: string }) {
   }
   if (!batch) return <ListLoading label="Chargement du lot" />;
 
-  const included = (batch.items ?? []).filter((item) => item.status === 'included').length;
+  const allItems = batch.items ?? [];
+  const included = allItems.filter((item) => item.status === 'included').length;
+  const transfers = allItems.filter((item) => item.status !== 'excluded');
+  const notIncluded = allItems.filter((item) => item.status === 'excluded');
+  const totalToPay = sumMoney(transfers.map((item) => item.netAmount));
+  const agencyFees = sumMoney(transfers.map((item) => item.feesSettled));
 
   const onAction = (action: ItemAction, item: PayoutItem) => {
     if (action === 'include' || action === 'exclude') {
@@ -91,22 +97,43 @@ function BatchContent({ id }: { id: string }) {
     <>
       <PageHeader
         crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Reversements', href: ownerFundsPaths.payouts }, { label: batch.number ?? 'Lot en préparation' }]}
-        title={batch.number ?? 'Lot en préparation'}
-        subtitle={batch.validatedAt ? `Validé le ${formatDateFr(batch.validatedAt)}.` : 'Brouillon : le serveur relit chaque compte à la validation.'}
+        title={batch.number ? `Lot de virements ${batch.number}` : 'Lot de virements en préparation'}
+        subtitle={`${plural(transfers.length, 'virement', 'virements')}${totalToPay ? ` · ${moneyText(totalToPay)}` : ''}. ${batch.validatedAt ? `Validé le ${formatDateFr(batch.validatedAt)}.` : 'Brouillon : le serveur relit chaque compte à la validation.'}`}
         badges={<Badge tone={batchBadge[batch.status].tone}>{batchBadge[batch.status].label}</Badge>}
         actions={<BatchActions batch={batch} onValidate={() => { setDialog({ kind: 'validate' }); }} onCancel={() => { setDialog({ kind: 'cancel' }); }} onExport={() => { void download(); }} exporting={exportCsv.isPending} />}
       />
       <OwnerFundsSections current="payouts" />
+      {batch.status === 'draft' ? (
+        <Alert tone="warning" title="Un lot dont un virement est exécuté ne peut plus être annulé">
+          Relisez les mandants et les montants avant de valider : le serveur relit chaque compte à la validation.
+        </Alert>
+      ) : null}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <StatCard label="Virements" value={String(transfers.length)} />
+        <StatCard label="Total à virer" value={totalToPay ? moneyText(totalToPay) : '—'}>
+          <span className="text-caption text-fg-subtle">Aux mandants</span>
+        </StatCard>
+        <StatCard label="Honoraires de l’agence" value={agencyFees ? moneyText(agencyFees) : '—'}>
+          <span className="text-caption text-fg-subtle">Réglés par ce lot</span>
+        </StatCard>
+      </div>
       {batch.secondApproverRequired && batch.status === 'validated' ? (
         <Alert tone="info" title="Second approbateur requis">Chaque virement doit être exécuté par une autre personne que celle qui a validé ce lot.</Alert>
       ) : null}
       {batch.status === 'cancelled' && batch.cancelReason ? <Alert tone="warning" title="Lot annulé">{batch.cancelReason}</Alert> : null}
       {failure === null ? null : <ActionError title="Action non effectuée" error={failure} />}
       <Card role="region" aria-label="Mandants du lot" className="gap-3">
-        <h2 className="text-block-title text-fg">{`Mandants du lot (${String(batch.items?.length ?? 0)})`}</h2>
-        <BatchItemsTable batch={batch} names={names} onAction={onAction} />
+        <h2 className="text-block-title text-fg">{`Mandants du lot (${String(transfers.length)})`}</h2>
+        <BatchItemsTable batch={batch} items={transfers} label="Mandants du lot" names={names} onAction={onAction} />
         {!permissions.sensitive ? <RoleNotice>La validation, l’exécution des virements, l’annulation et l’export sont réservés au propriétaire, à l’administrateur et au comptable, avec double authentification.</RoleNotice> : null}
       </Card>
+
+      {notIncluded.length > 0 ? (
+        <Card role="region" aria-label="Non inclus dans ce lot" className="gap-3">
+          <h2 className="text-block-title text-fg">{`Non inclus dans ce lot (${String(notIncluded.length)})`}</h2>
+          <BatchItemsTable batch={batch} items={notIncluded} label="Mandants non inclus dans ce lot" names={names} onAction={onAction} />
+        </Card>
+      ) : null}
 
       <ConfirmAction
         open={dialog?.kind === 'validate'}
@@ -166,10 +193,14 @@ function BatchContent({ id }: { id: string }) {
 
 function BatchActions({ batch, onValidate, onCancel, onExport, exporting }: { batch: PayoutBatch; onValidate: () => void; onCancel: () => void; onExport: () => void; exporting: boolean }) {
   const permissions = useOwnerFundsPermissions();
+  const { Link } = useGestionNavigation();
   const live = batch.status === 'draft' || batch.status === 'validated';
   const exportable = batch.status === 'validated' || batch.status === 'executed';
   return (
     <>
+      <Button variant="ghost" asChild>
+        <Link href={ownerFundsPaths.payouts}>Retour aux reversements</Link>
+      </Button>
       {permissions.export && exportable ? (
         <Button variant="secondary" loading={exporting} onClick={onExport}>
           <Icon icon={Download} />

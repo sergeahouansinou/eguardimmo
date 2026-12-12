@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../test/axe';
 import { norm } from '../../../../test/lots';
 import * as api from './api/responses.fixtures';
@@ -17,7 +17,37 @@ const holdsUrl = ownerFundsUrl('/holds');
 const feesRoutes = (page: unknown = api.feesPage) => ({ [`GET ${feesUrl}`]: { body: page } });
 const rowsOf = (table: HTMLElement) => within(table).getAllByRole('row').slice(1).map((row) => norm(row.textContent));
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-16T10:00:00Z'));
+});
+
+afterEach(() => { vi.useRealTimers(); });
+
 describe('honoraires', () => {
+  it('ventile les honoraires affichés en HT, TVA et TTC et renvoie vers le compte du mandant', async () => {
+    renderOwnerFunds(<FeesPage />, feesRoutes());
+    const table = await screen.findByRole('table', { name: 'Honoraires de gestion' }, SLOW);
+    await waitFor(() => { expect(within(table).getByRole('link', { name: 'Awa Diallo' })).toBeTruthy(); }, SLOW);
+    const breakdown = norm(screen.getByRole('region', { name: 'Ventilation des honoraires affichés' }).textContent);
+    expect(breakdown).toContain('Honoraires HT146 €');
+    expect(breakdown).toContain('TVA29,20 €');
+    expect(breakdown).toContain('Honoraires TTC175,20 €');
+    expect(within(table).getByRole('link', { name: 'Compte de Awa Diallo' }).getAttribute('href')).toBe(ownerFundsPaths.mandant(api.IDS.mandantA));
+  });
+
+  it('les onglets de période filtrent par mois courant et précédent côté serveur', async () => {
+    const { callsTo } = renderOwnerFunds(<FeesPage />, feesRoutes());
+    await screen.findByRole('table', { name: 'Honoraires de gestion' }, SLOW);
+    expect(screen.getByRole('radio', { name: 'Tous les mois' }).getAttribute('aria-checked')).toBe('true');
+    await userEvent.click(screen.getByRole('radio', { name: 'Novembre 2026' }));
+    await waitFor(() => { expect(callsTo('GET', feesUrl).some((call) => call.search.get('month') === '2026-11')).toBe(true); });
+    expect(screen.getByLabelText<HTMLInputElement>('Mois').value).toBe('2026-11');
+    await userEvent.click(screen.getByRole('radio', { name: 'Octobre 2026' }));
+    await waitFor(() => { expect(callsTo('GET', feesUrl).some((call) => call.search.get('month') === '2026-10')).toBe(true); });
+    expect(screen.getByRole('radio', { name: 'Octobre 2026' }).getAttribute('aria-checked')).toBe('true');
+  });
+
   it('affiche les relevés calculés par le serveur sans rien recalculer', async () => {
     const { container } = renderOwnerFunds(<FeesPage />, feesRoutes());
     const table = await screen.findByRole('table', { name: 'Honoraires de gestion' }, SLOW);
@@ -66,8 +96,10 @@ describe('honoraires', () => {
 });
 
 describe('compte d’un mandant', () => {
-  const accountRoutes = (account: unknown = api.account) => ({
+  const accountRoutes = (account: unknown = api.account, batch: { data: { id: string } } | null = null) => ({
     [`GET ${accountUrl}`]: { body: account },
+    [`GET ${ownerFundsUrl('/batches')}`]: { body: batch ? { ...api.batchesPage, data: [batch.data] } : api.batchesEmpty },
+    ...(batch ? { [`GET ${ownerFundsUrl(`/batches/${batch.data.id}`)}`]: { body: batch } } : {}),
     [`GET ${holdsUrl}`]: { body: api.holdsEmpty },
     [`GET ${feesUrl}`]: { body: api.feesPage },
   });
@@ -83,8 +115,32 @@ describe('compte d’un mandant', () => {
     expect(text).toContain('1 068 €');
     expect(text).toContain('IBAN •••• 4321');
     expect(container.textContent).not.toMatch(/FR76/);
-    await waitFor(() => { expect(screen.getByRole('heading', { name: 'Compte de Awa Diallo' })).toBeTruthy(); }, SLOW);
+    await waitFor(() => { expect(screen.getByRole('heading', { name: 'Reversement, Awa Diallo' })).toBeTruthy(); }, SLOW);
     await expectNoA11yViolations(container);
+  });
+
+  it('résume le compte en cartes : dû, honoraires, net reversible', async () => {
+    renderOwnerFunds(<MandantAccountPage id={api.IDS.mandantA} />, accountRoutes());
+    expect(norm((await screen.findByRole('region', { name: 'Dû au mandant' }, SLOW)).textContent)).toContain('1 200 €');
+    expect(norm(screen.getByRole('region', { name: 'Honoraires dus' }).textContent)).toContain('96 €');
+    expect(norm(screen.getByRole('region', { name: 'Net reversible' }).textContent)).toContain('1 068 €');
+    expect(screen.queryByRole('link', { name: /lot/ })).toBeNull();
+  });
+
+  it('un mandant exclu à la main du lot en préparation propose « Inclure dans le lot »', async () => {
+    renderOwnerFunds(<MandantAccountPage id={api.IDS.mandantB} />, {
+      ...accountRoutes({ data: { ...api.evaluationB, exclusion_reason: null } }, api.batchDraftManualExclusion),
+      [`GET ${ownerFundsUrl(`/mandants/${api.IDS.mandantB}/account`)}`]: { body: { data: api.evaluationB } },
+    });
+    const link = await screen.findByRole('link', { name: 'Inclure dans le lot' }, SLOW);
+    expect(link.getAttribute('href')).toBe(ownerFundsPaths.batch(api.IDS.batchDraft));
+  });
+
+  it('un mandant déjà inclus renvoie vers le lot en préparation', async () => {
+    renderOwnerFunds(<MandantAccountPage id={api.IDS.mandantA} />, accountRoutes(api.account, api.batchDraft));
+    const link = await screen.findByRole('link', { name: 'Voir le lot en préparation' }, SLOW);
+    expect(link.getAttribute('href')).toBe(ownerFundsPaths.batch(api.IDS.batchDraft));
+    expect(screen.queryByRole('link', { name: 'Inclure dans le lot' })).toBeNull();
   });
 
   it('un mandant non reversible affiche son motif', async () => {

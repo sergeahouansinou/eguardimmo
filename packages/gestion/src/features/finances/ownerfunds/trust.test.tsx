@@ -38,6 +38,13 @@ describe('fonds de tiers : cantonnement', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('met en tête les fonds détenus sur le compte de tiers', async () => {
+    renderOwnerFunds(<TrustPage />, trustRoutes());
+    const headline = await screen.findByRole('region', { name: 'Fonds détenus' }, SLOW);
+    expect(norm(headline.textContent)).toContain('9 000 €');
+    expect(norm(headline.textContent)).toContain('Sur le compte de tiers');
+  });
+
   it('un écart de cantonnement est signalé et bloque le prélèvement', async () => {
     renderOwnerFunds(<TrustPage />, trustRoutes(api.coverageGap));
     expect(await screen.findByText('Écart de cantonnement', { selector: 'strong' }, SLOW)).toBeTruthy();

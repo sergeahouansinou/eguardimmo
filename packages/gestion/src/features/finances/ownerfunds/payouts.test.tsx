@@ -32,6 +32,33 @@ describe('aperçu des reversements', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('calcule les cartes sur les mandants sélectionnés et signale les loyers non encaissés', async () => {
+    renderOwnerFunds(<PayoutsPage />, payoutsRoutes());
+    await screen.findByRole('table', { name: 'Net à reverser par mandant' });
+    const toPay = screen.getByRole('region', { name: 'À reverser' });
+    expect(norm(toPay.textContent)).toContain('1 068 €');
+    expect(norm(toPay.textContent)).toContain('1 mandant sélectionné');
+    expect(norm(screen.getByRole('region', { name: 'Honoraires retenus' }).textContent)).toContain('96 €');
+    expect(norm(screen.getByRole('region', { name: 'Loyers appelés non encaissés' }).textContent)).toContain('900 €');
+    expect(screen.getByRole('link', { name: 'Voir les impayés' }).getAttribute('href')).toBe('/finances/impayes');
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Inclure SCI Les Tilleuls dans le lot' }));
+    expect(norm(screen.getByRole('region', { name: 'À reverser' }).textContent)).toContain('1 804 €');
+    expect(norm(screen.getByRole('region', { name: 'Honoraires retenus' }).textContent)).toContain('160 €');
+  });
+
+  it('filtre l’aperçu par statut sans toucher à la sélection', async () => {
+    renderOwnerFunds(<PayoutsPage />, payoutsRoutes());
+    const table = await screen.findByRole('table', { name: 'Net à reverser par mandant' });
+    expect(rowsOf(table)).toHaveLength(2);
+    await userEvent.click(screen.getByRole('radio', { name: 'Non reversibles' }));
+    expect(rowsOf(screen.getByRole('table', { name: 'Net à reverser par mandant' }))).toHaveLength(1);
+    expect(norm(rowsOf(screen.getByRole('table', { name: 'Net à reverser par mandant' }))[0]?.textContent)).toContain('Aucun compte de paiement valide');
+    await userEvent.click(screen.getByRole('radio', { name: 'Reversibles' }));
+    expect(norm(rowsOf(screen.getByRole('table', { name: 'Net à reverser par mandant' }))[0]?.textContent)).toContain('Reversible');
+    expect(norm(screen.getByRole('region', { name: 'À reverser' }).textContent)).toContain('1 068 €');
+  });
+
   it('ne montre jamais un IBAN complet', async () => {
     const { container } = renderOwnerFunds(<PayoutsPage />, payoutsRoutes());
     await screen.findByRole('table', { name: 'Net à reverser par mandant' });
@@ -40,7 +67,7 @@ describe('aperçu des reversements', () => {
 
   it('présélectionne les mandants reversibles et prépare le lot avec leurs identifiants et une clé', async () => {
     const { callsTo, push } = renderOwnerFunds(<PayoutsPage />, { ...payoutsRoutes(), [`POST ${ownerFundsUrl('/batches')}`]: { status: 201, body: api.batchDraft } });
-    const prepare = await screen.findByRole('button', { name: 'Préparer un lot (1 mandant)' });
+    const prepare = await screen.findByRole('button', { name: 'Préparer le lot de virements' });
 
     await userEvent.click(prepare);
 
@@ -53,7 +80,7 @@ describe('aperçu des reversements', () => {
   it('permet d’ajouter un mandant exclu au lot : le serveur reste juge', async () => {
     const { callsTo } = renderOwnerFunds(<PayoutsPage />, { ...payoutsRoutes(), [`POST ${ownerFundsUrl('/batches')}`]: { status: 201, body: api.batchDraft } });
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Inclure SCI Les Tilleuls dans le lot' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Préparer un lot (2 mandants)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Préparer le lot de virements' }));
 
     await waitFor(() => { expect(callsTo('POST', ownerFundsUrl('/batches'))).toHaveLength(1); });
     expect((callsTo('POST', ownerFundsUrl('/batches'))[0]?.body as { mandant_ids: string[] }).mandant_ids).toEqual([api.IDS.mandantA, api.IDS.mandantB]);
@@ -61,7 +88,7 @@ describe('aperçu des reversements', () => {
 
   it('affiche l’erreur du serveur et reste sur la page', async () => {
     const { push } = renderOwnerFunds(<PayoutsPage />, { ...payoutsRoutes(), [`POST ${ownerFundsUrl('/batches')}`]: { status: 409, body: api.problemNotValidatable } });
-    await userEvent.click(await screen.findByRole('button', { name: 'Préparer un lot (1 mandant)' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Préparer le lot de virements' }));
 
     expect(await screen.findByText('Lot non préparé')).toBeTruthy();
     expect(push).not.toHaveBeenCalled();
@@ -91,7 +118,7 @@ describe('aperçu des reversements', () => {
   it('un gestionnaire prépare un lot comme les autres rôles', async () => {
     renderOwnerFunds(<PayoutsPage />, payoutsRoutes(), { role: 'manager' });
     await screen.findByRole('table', { name: 'Net à reverser par mandant' });
-    expect(screen.getByRole('button', { name: 'Préparer un lot (1 mandant)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Préparer le lot de virements' })).toBeTruthy();
   });
 
   it('une organisation autonome voit un message, sans appel réseau', () => {

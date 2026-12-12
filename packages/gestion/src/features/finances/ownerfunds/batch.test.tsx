@@ -39,18 +39,39 @@ describe('lot de reversements : lecture', () => {
     const rows = within(table).getAllByRole('row').slice(1).map((row) => norm(row.textContent));
     expect(rows[0]).toContain('1 068 €');
     expect(rows[0]).toContain('IBAN •••• 4321');
-    expect(rows[1]).toContain('SCI Les Tilleuls');
-    expect(rows[1]).toContain('Aucun compte de paiement valide');
-    expect(screen.getByText('Lot en préparation', { selector: 'h1' })).toBeTruthy();
+    expect(rows).toHaveLength(1);
+    const excluded = within(screen.getByRole('table', { name: 'Mandants non inclus dans ce lot' }));
+    expect(excluded.getByText('SCI Les Tilleuls')).toBeTruthy();
+    expect(excluded.getByText('Aucun compte de paiement valide')).toBeTruthy();
+    expect(screen.getByText('Lot de virements en préparation', { selector: 'h1' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Valider le lot' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Exporter/ })).toBeNull();
     await expectNoA11yViolations(container);
   });
 
+  it('résume le lot : virements, total à virer, honoraires, alerte et retour', async () => {
+    renderOwnerFunds(<BatchPage />, batchRoutes(api.batchDraft), { search: lot(draftId) });
+    await waitForTable();
+    expect(screen.getByText('1 virement · 1 068 €. Brouillon : le serveur relit chaque compte à la validation.')).toBeTruthy();
+    expect(norm(screen.getByRole('region', { name: 'Virements' }).textContent)).toContain('1');
+    expect(norm(screen.getByRole('region', { name: 'Total à virer' }).textContent)).toContain('1 068 €');
+    expect(norm(screen.getByRole('region', { name: 'Honoraires de l’agence' }).textContent)).toContain('96 €');
+    expect(screen.getByText('Un lot dont un virement est exécuté ne peut plus être annulé')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Retour aux reversements' }).getAttribute('href')).toBe(ownerFundsPaths.payouts);
+    expect(screen.getByRole('region', { name: 'Non inclus dans ce lot' })).toBeTruthy();
+  });
+
+  it('un lot validé n’affiche plus l’alerte du brouillon ni de section « non inclus »', async () => {
+    renderOwnerFunds(<BatchPage />, batchRoutes(api.batchValidated), { search: lot(validatedId) });
+    await screen.findByText('Second approbateur requis', {}, SLOW);
+    expect(screen.queryByText('Un lot dont un virement est exécuté ne peut plus être annulé')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Non inclus dans ce lot' })).toBeNull();
+  });
+
   it('un lot validé annonce le second approbateur requis', async () => {
     renderOwnerFunds(<BatchPage />, batchRoutes(api.batchValidated), { search: lot(validatedId) });
     expect(await screen.findByText('Second approbateur requis', {}, SLOW)).toBeTruthy();
-    expect(screen.getByText('RV-2026-0001', { selector: 'h1' })).toBeTruthy();
+    expect(screen.getByText('Lot de virements RV-2026-0001', { selector: 'h1' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Exporter en CSV/ })).toBeTruthy();
   });
 

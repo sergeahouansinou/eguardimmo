@@ -67,7 +67,7 @@ export function SimulationForm({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Select label="Type d’honoraires *" placeholder="Choisir un type" options={KIND_OPTIONS} value={draft.kind} onValueChange={(value) => { onChange({ kind: value === 'flat' ? 'flat' : 'percentage' }); }} error={errors.kind} />
           {draft.kind === 'percentage' ? (
-            <TextField label="Taux, % *" placeholder="Ex. 7,5" inputMode="decimal" autoComplete="off" value={draft.rate} error={errors.rate} onChange={(event) => { onChange({ rate: event.target.value }); }} />
+            <TextField label={`Honoraires de gestion, % ${draft.taxMode === 'incl_tax' ? 'TTC' : 'HT'} *`} placeholder="Ex. 7,5" inputMode="decimal" autoComplete="off" value={draft.rate} error={errors.rate} onChange={(event) => { onChange({ rate: event.target.value }); }} />
           ) : (
             <TextField label="Forfait mensuel *" placeholder={currencyHint(currency)} inputMode="decimal" autoComplete="off" value={draft.flat} error={errors.flat} onChange={(event) => { onChange({ flat: event.target.value }); }} />
           )}

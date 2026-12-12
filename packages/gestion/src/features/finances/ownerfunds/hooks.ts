@@ -52,9 +52,9 @@ export function useBatches(cursor: string | null) {
   return useOwnerFundsQuery(ownerFundsKeys.batches(cursor), () => source.batches(cursor));
 }
 
-export function useBatch(id: string) {
+export function useBatch(id: string, enabled = true) {
   const source = useOwnerFundsSource();
-  return useOwnerFundsQuery(ownerFundsKeys.batch(id), () => source.batch(id));
+  return useOwnerFundsQuery(ownerFundsKeys.batch(id), () => source.batch(id), enabled);
 }
 
 export function useHolds(query: HoldQuery) {

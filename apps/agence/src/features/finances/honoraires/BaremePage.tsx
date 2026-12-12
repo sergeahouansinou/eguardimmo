@@ -167,7 +167,7 @@ function BaremeForm({ entries, requested }: { entries: Baremes; requested: strin
             <SectionCard title="Prestations annexes">
               <div className="flex flex-col gap-3 px-4 pb-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <TextField label="Mise en location, % d'un mois de loyer" placeholder="50" inputMode="decimal" autoComplete="off" error={formState.errors.letting?.message} {...register("letting")} />
+                  <TextField label="Relocation, % d'un mois de loyer" placeholder="50" inputMode="decimal" autoComplete="off" error={formState.errors.letting?.message} {...register("letting")} />
                   <TextField label="Suivi de travaux, % TTC" placeholder="5,00" inputMode="decimal" autoComplete="off" error={formState.errors.works?.message} {...register("works")} />
                 </div>
                 <TextField label="Entrée en vigueur *" placeholder="JJ/MM/AAAA" type="date" min={DEMO_TODAY} error={formState.errors.effectiveFrom?.message} {...register("effectiveFrom")} />

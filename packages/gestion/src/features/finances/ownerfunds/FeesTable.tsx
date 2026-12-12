@@ -6,8 +6,9 @@ import { useFees, usePartyNames } from './hooks';
 import { feeKindLabel, moneyText, rateText } from './labels';
 import type { FeeStatement } from './model';
 import { ownerFundsPaths } from './paths';
+import { sumMoney } from './totals';
 import { CursorPager, useCursorPages } from '../rent/CursorPager';
-import { ListLoading, LoadError, useGestionNavigation } from '../../locataires/kit';
+import { LedgerLines, ListLoading, LoadError, useGestionNavigation } from '../../locataires/kit';
 import { monthLabel } from '../../locataires/kit/dates';
 
 export function FeesTable({ month, mandantId, showMandant = true }: { month?: string; mandantId?: string; showMandant?: boolean }) {
@@ -37,6 +38,7 @@ export function FeesTable({ month, mandantId, showMandant = true }: { month?: st
               <TableHeaderCell numeric>Total TTC</TableHeaderCell>
               <TableHeaderCell numeric>Reporté</TableHeaderCell>
               <TableHeaderCell>Facture</TableHeaderCell>
+              <TableHeaderCell><span className="sr-only">Actions</span></TableHeaderCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -46,6 +48,7 @@ export function FeesTable({ month, mandantId, showMandant = true }: { month?: st
           </TableBody>
         </Table>
       ) : null}
+      {rows.length > 0 ? <FeesBreakdown rows={rows} /> : null}
       <CursorPager pages={pages} nextCursor={fees.data?.nextCursor ?? null} label="Pagination des honoraires" />
     </>
   );
@@ -83,6 +86,30 @@ function FeeRow({ fee, name, showMandant }: { fee: FeeStatement; name: string; s
           'Pas encore facturée'
         )}
       </TableCell>
+      <TableCell>
+        <Link href={ownerFundsPaths.mandant(fee.mandantId)} className="text-action-on-subtle underline-offset-2 hover:underline">
+          Compte{' '}<span className="sr-only">{`de ${name}`}</span>
+        </Link>
+      </TableCell>
     </TableRow>
+  );
+}
+
+function FeesBreakdown({ rows }: { rows: readonly FeeStatement[] }) {
+  const net = sumMoney(rows.map((fee) => fee.feeNet));
+  const tax = sumMoney(rows.map((fee) => fee.taxAmount));
+  const total = sumMoney(rows.map((fee) => fee.feeTotal));
+  if (!net || !tax || !total) return null;
+  return (
+    <section aria-label="Ventilation des honoraires affichés" className="flex flex-col gap-1">
+      <h2 className="text-body-strong text-fg">Ventilation des honoraires affichés</h2>
+      <LedgerLines
+        lines={[
+          { label: 'Honoraires HT', value: moneyText(net) },
+          { label: 'TVA', value: moneyText(tax) },
+        ]}
+        total={{ label: 'Honoraires TTC', value: moneyText(total) }}
+      />
+    </section>
   );
 }

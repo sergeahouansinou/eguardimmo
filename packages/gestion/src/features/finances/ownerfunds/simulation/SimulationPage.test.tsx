@@ -30,9 +30,9 @@ describe('simulation du barème', () => {
   it('préremplit le barème du mandat choisi, simule et affiche mois par mois avec totaux', async () => {
     const { container, callsTo } = renderOwnerFunds(<SimulationPage />, routes());
     await chooseMandate(/M-2026-0001/);
-    expect(screen.getByLabelText<HTMLInputElement>('Taux, % *').value).toBe('8');
-    await userEvent.clear(screen.getByLabelText('Taux, % *'));
-    await userEvent.type(screen.getByLabelText('Taux, % *'), '7,5');
+    expect(screen.getByLabelText<HTMLInputElement>('Honoraires de gestion, % HT *').value).toBe('8');
+    await userEvent.clear(screen.getByLabelText('Honoraires de gestion, % HT *'));
+    await userEvent.type(screen.getByLabelText('Honoraires de gestion, % HT *'), '7,5');
     await userEvent.type(screen.getByLabelText('Minimum mensuel'), '50');
     await userEvent.click(screen.getByRole('button', { name: 'Simuler le barème' }));
 
@@ -58,6 +58,15 @@ describe('simulation du barème', () => {
     expect(norm(totals.getByText('Honoraires simulés TTC').nextElementSibling?.textContent)).toBe('276 €');
     expect(norm(totals.getByText('Écart TTC').nextElementSibling?.textContent)).toBe('+7,20 €');
     await expectNoA11yViolations(container);
+  });
+
+  it('le libellé du taux suit le mode de taxe du barème', async () => {
+    renderOwnerFunds(<SimulationPage />, routes());
+    await chooseMandate(/M-2026-0001/);
+    expect(screen.getByLabelText('Honoraires de gestion, % HT *')).toBeTruthy();
+    await userEvent.click(screen.getByRole('combobox', { name: /Mode de taxe/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Toutes taxes comprises' }));
+    expect(screen.getByLabelText('Honoraires de gestion, % TTC *')).toBeTruthy();
   });
 
   it('préremplit un forfait en francs CFA sans décimale et l’envoie en entier', async () => {

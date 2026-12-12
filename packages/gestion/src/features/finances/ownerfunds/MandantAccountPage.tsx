@@ -1,12 +1,12 @@
 'use client';
 
-import { Alert, Badge, Button, Card } from '@eguardimmo/ui';
+import { Alert, Badge, Button, Card, StatCard } from '@eguardimmo/ui';
 import { useState } from 'react';
 import { FeesTable } from './FeesTable';
 import { HoldsCard } from './HoldsCard';
 import { PlaceHoldDialog } from './PlaceHoldDialog';
 import { OwnerFundsApiError } from './api/ownerFundsErrors';
-import { useMandantAccount, useOwnerFundsPermissions, usePartyNames } from './hooks';
+import { useBatch, useBatches, useMandantAccount, useOwnerFundsPermissions, usePartyNames } from './hooks';
 import { exclusionLabel, moneyText } from './labels';
 import { ownerFundsPaths } from './paths';
 import { OwnerFundsGate, OwnerFundsSections } from './parts';
@@ -28,6 +28,11 @@ function MandantAccountContent({ id }: { id: string }) {
   const names = usePartyNames([id]);
   const name = names(id);
   const [holding, setHolding] = useState(false);
+  const batches = useBatches(null);
+  const draftId = batches.data?.items.find((batch) => batch.status === 'draft')?.id ?? '';
+  const draft = useBatch(draftId, draftId !== '');
+  const draftItem = draft.data?.items?.find((item) => item.mandantId === id);
+  const draftLabel = draftItem?.status === 'included' ? 'Voir le lot en préparation' : draftItem?.status === 'excluded' && draftItem.exclusionReason === 'manual' ? 'Inclure dans le lot' : null;
 
   if (account.isError) {
     if (account.error instanceof OwnerFundsApiError && account.error.kind === 'not_found') {
@@ -42,7 +47,7 @@ function MandantAccountContent({ id }: { id: string }) {
     <>
       <PageHeader
         crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Reversements', href: ownerFundsPaths.payouts }, { label: name }]}
-        title={`Compte de ${name}`}
+        title={`Reversement, ${name}`}
         subtitle="Fonds détenus pour ce mandant, calculés par le serveur à partir du grand livre."
         badges={data?.fullHold ? <Badge tone="warning">Blocage total</Badge> : undefined}
         actions={
@@ -50,12 +55,24 @@ function MandantAccountContent({ id }: { id: string }) {
             <Button variant="secondary" asChild>
               <Link href={ownerFundsPaths.requestsOf(id)}>Changements d’IBAN</Link>
             </Button>
+            {permissions.prepare && draft.data && draftLabel ? (
+              <Button asChild>
+                <Link href={ownerFundsPaths.batch(draft.data.id)}>{draftLabel}</Link>
+              </Button>
+            ) : null}
             {permissions.prepare && data ? <Button variant="secondary" onClick={() => { setHolding(true); }}>Poser une retenue</Button> : null}
           </>
         }
       />
       <OwnerFundsSections current="payouts" />
       {!data ? <ListLoading label="Chargement du compte du mandant" /> : null}
+      {data ? (
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <StatCard label="Dû au mandant" value={moneyText(data.payable)} />
+          <StatCard label="Honoraires dus" value={moneyText(data.feesDue)} />
+          <StatCard label="Net reversible" value={moneyText(data.netPayable)} />
+        </div>
+      ) : null}
       {data ? (
         <Card role="region" aria-label="Compte du mandant" className="gap-3">
           <h2 className="text-block-title text-fg">Compte du mandant</h2>

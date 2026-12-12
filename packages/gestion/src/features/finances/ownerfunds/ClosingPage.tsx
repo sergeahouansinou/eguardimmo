@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, Button, Card, EmptyState, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextField } from '@eguardimmo/ui';
+import { Alert, Badge, Button, Card, EmptyState, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextField } from '@eguardimmo/ui';
 import { CalendarCheck } from 'lucide-react';
 import { useState } from 'react';
 import { CLOSING_WARNING_MESSAGES } from './api/ownerFundsErrors';
@@ -42,6 +42,7 @@ function ClosingCard() {
   const suggested = latest ? addMonths(`${latest}-01`, 1).slice(0, 7) : addMonths(`${todayIso().slice(0, 7)}-01`, -1).slice(0, 7);
   const month = chosen ?? suggested;
   const valid = MONTH_PATTERN.test(month);
+  const closedPeriod = rows.find((period) => period.month === month);
 
   return (
     <>
@@ -57,6 +58,12 @@ function ClosingCard() {
           ) : null}
         </Alert>
       ) : null}
+      <Card role="region" aria-label="Statut du mois" className="gap-2">
+        <h2 className="flex items-center gap-2 text-block-title text-fg">
+          {`Clôture de ${valid ? monthLabel(month) : 'ce mois'}`}
+          {periods.data && valid ? <Badge tone={closedPeriod ? 'success' : 'warning'}>{closedPeriod ? `Clos le ${formatDateFr(closedPeriod.closedAt)}` : 'Ouvert'}</Badge> : null}
+        </h2>
+      </Card>
       {permissions.sensitive ? (
         <Card role="region" aria-label="Clôturer un mois" className="gap-3">
           <h2 className="text-block-title text-fg">Clôturer un mois</h2>
@@ -65,7 +72,7 @@ function ClosingCard() {
           </p>
           <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <TextField label="Mois à clôturer" type="month" placeholder="AAAA-MM" value={month} onChange={(event) => { setChosen(event.target.value); }} error={valid ? undefined : 'Choisissez un mois.'} />
-            <Button disabled={!valid || periods.isPending} onClick={() => { setConfirming(true); }}>Clôturer ce mois</Button>
+            <Button disabled={!valid || periods.isPending || closedPeriod !== undefined} onClick={() => { setConfirming(true); }}>{valid ? `Verrouiller ${monthLabel(month).toLowerCase()}` : 'Verrouiller le mois'}</Button>
           </div>
         </Card>
       ) : (
@@ -97,9 +104,9 @@ function ClosingCard() {
       </Card>
       <ConfirmAction
         open={confirming}
-        title={`Clôturer ${valid ? monthLabel(month) : 'ce mois'} ?`}
+        title={`Verrouiller ${valid ? monthLabel(month) : 'ce mois'} ?`}
         description="Cette clôture est définitive : plus aucune écriture ne pourra être passée dans ce mois. Une erreur découverte après coup se corrige par une écriture rectificative dans le mois ouvert."
-        confirmLabel="Clôturer le mois"
+        confirmLabel="Verrouiller le mois"
         failureTitle="Mois non clos"
         tone="danger"
         onClose={() => { setConfirming(false); }}
