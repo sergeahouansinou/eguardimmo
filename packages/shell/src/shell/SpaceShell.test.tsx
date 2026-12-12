@@ -69,6 +69,26 @@ describe('SpaceShell', () => {
     expect(screen.getByRole('link', { name: 'Impayés' })).toBeTruthy();
   });
 
+  it('épingle un menu dans la barre latérale et le retrouve au rendu suivant', async () => {
+    const first = renderShell();
+    await userEvent.click(screen.getByRole('button', { name: 'Épingler Impayés' }));
+    expect(window.localStorage.getItem('eg-nav-test:epingles')).toBe('["impayes"]');
+    expect(screen.getByRole('button', { name: 'Épinglés' })).toBeTruthy();
+    first.unmount();
+
+    renderShell();
+    const side = screen.getByRole('navigation', { name: 'Navigation principale' });
+    const group = within(side).getByRole('button', { name: 'Épinglés' }).parentElement;
+    if (!group) throw new Error('Groupe des épingles absent');
+    expect(within(group).getByRole('link', { name: 'Impayés' }).getAttribute('href')).toBe('/impayes');
+  });
+
+  it('propose le filtre du menu dans la barre latérale', async () => {
+    renderShell();
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Aller à un menu' }), 'impa');
+    expect(within(screen.getByRole('list', { name: 'Menus trouvés' })).getByRole('link', { name: /Impayés/ })).toBeTruthy();
+  });
+
   it('replie la barre latérale et mémorise le choix sous la clé de l’application', async () => {
     renderShell();
     await userEvent.click(screen.getByRole('button', { name: 'Replier la barre latérale' }));

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 const CHANGE_EVENT = 'eg-stored-value';
 
@@ -40,4 +40,35 @@ export function useStoredValue<T extends string>(
     [key],
   );
   return [value, setValue];
+}
+
+function parseList(raw: string | null): string[] {
+  if (raw === null) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function useStoredList(key: string, allowed: readonly string[], max: number): [string[], (values: string[]) => void] {
+  const raw = useSyncExternalStore(subscribe, () => read(key), () => null);
+  const allowedKey = allowed.join('\n');
+  const values = useMemo(() => {
+    const known = new Set(allowedKey.split('\n'));
+    return [...new Set(parseList(raw))].filter((value) => known.has(value)).slice(0, max);
+  }, [raw, allowedKey, max]);
+  const setValues = useCallback(
+    (next: string[]) => {
+      try {
+        window.localStorage.setItem(key, JSON.stringify([...new Set(next)].slice(0, max)));
+      } catch {
+        return;
+      }
+      window.dispatchEvent(new Event(CHANGE_EVENT));
+    },
+    [key, max],
+  );
+  return [values, setValues];
 }

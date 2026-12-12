@@ -16,7 +16,7 @@ import type {
   PageResult,
 } from '../config/types';
 import { useShellData } from '../data/queries';
-import { useStoredValue } from '../lib/storedValue';
+import { useStoredList, useStoredValue } from '../lib/storedValue';
 import { CommandPalette } from './CommandPalette';
 import { MoreSheet } from './MoreSheet';
 import { TopBar } from './TopBar';
@@ -43,6 +43,7 @@ export interface SpaceShellProps {
 
 const NO_ADD_MENU: AddMenuGroup[] = [];
 const NO_HELP_MENU: HelpMenuItem[] = [];
+const MAX_PINS = 8;
 
 export function SpaceShell({
   spaceLabel,
@@ -68,6 +69,8 @@ export function SpaceShell({
   const [searchOpen, setSearchOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const navigation = resolveNavigation(navigationSource, shell.data?.counts);
+  const pinnable = navigation.sections.flatMap((section) => section.entries.flatMap((entry) => (entry.children?.length ? entry.children.map((child) => child.id) : [entry.id])));
+  const [pinned, setPinned] = useStoredList(`${railStorageKey}:epingles`, pinnable, MAX_PINS);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -113,6 +116,9 @@ export function SpaceShell({
             currentPath={currentPath}
             collapsed={rail === 'collapsed'}
             linkComponent={Link}
+            filterable
+            pinned={pinned}
+            onPinnedChange={setPinned}
           />
         </div>
         <main id="contenu" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-3 px-4 pt-4 pb-32 outline-none [--table-sticky-top:3.5rem] md:px-6 md:pb-24">

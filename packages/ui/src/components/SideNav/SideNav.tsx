@@ -8,6 +8,10 @@ import { Popover, PopoverContent, PopoverTrigger } from '../Popover/Popover';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { activeChildHref, isEntryActive } from './types';
 import { Anchor } from './Anchor';
+import { NavFilter, NavResults } from './NavFilter';
+import { indexLinks, matchLinks, pinnedEntries } from './navIndex';
+import { PinToggle } from './PinToggle';
+import type { PinControl } from './PinToggle';
 import type { LinkComponent, NavEntry, NavSection } from './types';
 
 const navFocus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nav-active';
@@ -28,7 +32,12 @@ export interface SideNavProps {
   collapsed?: boolean;
   linkComponent?: LinkComponent;
   className?: string;
+  filterable?: boolean;
+  pinned?: readonly string[];
+  onPinnedChange?: (ids: string[]) => void;
 }
+
+const NO_PINS: readonly string[] = [];
 
 export function SideNav({
   label,
@@ -38,16 +47,30 @@ export function SideNav({
   collapsed = false,
   linkComponent: Link = Anchor,
   className,
+  filterable = false,
+  pinned = NO_PINS,
+  onPinnedChange,
 }: SideNavProps) {
+  const [query, setQuery] = useState('');
+  const index = indexLinks(sections, footer);
+  const pinnedList = pinnedEntries(index, pinned);
+  const pins: PinControl | null = onPinnedChange
+    ? {
+        isPinned: (id) => pinned.includes(id),
+        toggle: (id) => { onPinnedChange(pinned.includes(id) ? pinned.filter((candidate) => candidate !== id) : [...pinned, id]); },
+      }
+    : null;
+  const pinnedSection: NavSection[] = pinnedList.length > 0 ? [{ id: 'epingles', label: 'Épinglés', entries: pinnedList }] : [];
+
   if (collapsed) {
     return (
       <nav
         aria-label={label}
         className={cx('flex w-[72px] shrink-0 flex-col items-center gap-0.5 overflow-y-auto bg-nav py-3', className)}
       >
-        {sections.map((section, index) => (
+        {[...pinnedSection, ...sections].map((section, position) => (
           <ul key={section.id} aria-label={section.label} className="flex w-full flex-col items-center gap-0.5">
-            {index > 0 ? <li aria-hidden="true" className="my-2 h-px w-8 bg-nav-fg/15" /> : null}
+            {position > 0 ? <li aria-hidden="true" className="my-2 h-px w-8 bg-nav-fg/15" /> : null}
             {section.entries.map((entry) => (
               <li key={entry.id}>
                 <RailEntry entry={entry} currentPath={currentPath} Link={Link} />
@@ -73,9 +96,19 @@ export function SideNav({
       aria-label={label}
       className={cx('flex w-[232px] shrink-0 flex-col gap-3.5 overflow-y-auto bg-nav px-2 py-3 text-nav-fg', className)}
     >
-      {sections.map((section) => (
-        <NavGroup key={section.id} section={section} currentPath={currentPath} Link={Link} />
-      ))}
+      {filterable ? <NavFilter query={query} onQueryChange={setQuery} /> : null}
+      {query.trim() !== '' ? (
+        <NavResults results={matchLinks(index, query)} currentPath={currentPath} Link={Link} onPick={() => { setQuery(''); }} />
+      ) : (
+        <>
+          {pinnedSection.map((section) => (
+            <NavGroup key={section.id} section={section} currentPath={currentPath} Link={Link} pins={pins} pinnedGroup />
+          ))}
+          {sections.map((section) => (
+            <NavGroup key={section.id} section={section} currentPath={currentPath} Link={Link} pins={pins} />
+          ))}
+        </>
+      )}
       {footer.length > 0 ? (
         <ul className="mt-auto flex flex-col gap-0.5">
           {footer.map((entry) => (
@@ -93,9 +126,11 @@ interface EntryProps {
   entry: NavEntry;
   currentPath: string;
   Link: LinkComponent;
+  pins?: PinControl | null;
+  pinnedGroup?: boolean;
 }
 
-function NavGroup({ section, currentPath, Link }: { section: NavSection; currentPath: string; Link: LinkComponent }) {
+function NavGroup({ section, currentPath, Link, pins = null, pinnedGroup = false }: { section: NavSection; currentPath: string; Link: LinkComponent; pins?: PinControl | null; pinnedGroup?: boolean }) {
   const [open, setOpen] = useState(true);
   const listId = `nav-${section.id}`;
   return (
@@ -110,20 +145,30 @@ function NavGroup({ section, currentPath, Link }: { section: NavSection; current
           navFocus,
         )}
       >
-        {section.label}
-        <Icon icon={open ? ChevronDown : ChevronRight} size={14} />
+        <span className="min-w-0 truncate">{section.label}</span>
+        <span className="flex shrink-0 items-center gap-1.5">
+          {open ? null : <span className="tracking-normal normal-case font-medium">{groupSummary(section)}</span>}
+          <Icon icon={open ? ChevronDown : ChevronRight} size={14} />
+        </span>
       </button>
       {open ? (
         <ul id={listId} className="flex flex-col gap-0.5">
           {section.entries.map((entry) => (
             <li key={entry.id}>
-              <ExpandedEntry entry={entry} currentPath={currentPath} Link={Link} />
+              <ExpandedEntry entry={entry} currentPath={currentPath} Link={Link} pins={pins} pinnedGroup={pinnedGroup} />
             </li>
           ))}
         </ul>
       ) : null}
     </div>
   );
+}
+
+function groupSummary(section: NavSection): string {
+  const pending = section.entries.reduce((sum, entry) => sum + (entry.count ?? 0), 0);
+  if (pending > 0) return `${String(pending)} à traiter`;
+  const items = section.entries.length;
+  return items > 1 ? `${String(items)} menus` : '1 menu';
 }
 
 function CountPill({ value }: { value: number }) {
@@ -134,7 +179,7 @@ function CountPill({ value }: { value: number }) {
   );
 }
 
-function ExpandedEntry({ entry, currentPath, Link }: EntryProps) {
+function ExpandedEntry({ entry, currentPath, Link, pins = null, pinnedGroup = false }: EntryProps) {
   const active = isEntryActive(entry, currentPath);
   const [open, setOpen] = useState(active);
   const children = entry.children ?? [];
@@ -142,18 +187,26 @@ function ExpandedEntry({ entry, currentPath, Link }: EntryProps) {
 
   if (children.length === 0) {
     return (
-      <Link
-        href={entry.href}
-        aria-current={active ? 'page' : undefined}
-        className={cx(
-          itemBase,
-          active ? cx('bg-nav-active-bg text-nav-active', activeBar) : 'text-nav-fg hover:bg-nav-fg/10',
-        )}
-      >
-        <Icon icon={entry.icon} className={cx('size-[18px]', active ? 'text-nav-active' : 'text-nav-muted')} />
-        <span className="min-w-0 flex-1 truncate">{entry.label}</span>
-        {entry.count ? <CountPill value={entry.count} /> : null}
-      </Link>
+      <div className="group/item relative">
+        <Link
+          href={entry.href}
+          aria-current={active ? 'page' : undefined}
+          className={cx(
+            itemBase,
+            pinnedGroup && 'pr-9',
+            active ? cx('bg-nav-active-bg text-nav-active', activeBar) : 'text-nav-fg hover:bg-nav-fg/10',
+          )}
+        >
+          <Icon icon={entry.icon} className={cx('size-[18px]', active ? 'text-nav-active' : 'text-nav-muted')} />
+          <span className="min-w-0 flex-1 truncate">{entry.label}</span>
+          {entry.count ? (
+            <span className={cx(pins && 'group-hover/item:invisible group-focus-within/item:invisible')}>
+              <CountPill value={entry.count} />
+            </span>
+          ) : null}
+        </Link>
+        {pins ? <PinToggle id={entry.id} label={entry.label} pins={pins} always={pinnedGroup} /> : null}
+      </div>
     );
   }
 
@@ -177,7 +230,7 @@ function ExpandedEntry({ entry, currentPath, Link }: EntryProps) {
           {children.map((child) => {
             const childActive = child.href === activeChild;
             return (
-              <li key={child.id}>
+              <li key={child.id} className="group/item relative">
                 <Link
                   href={child.href}
                   aria-current={childActive ? 'page' : undefined}
@@ -191,6 +244,7 @@ function ExpandedEntry({ entry, currentPath, Link }: EntryProps) {
                 >
                   {child.label}
                 </Link>
+                {pins ? <PinToggle id={child.id} label={child.label} pins={pins} /> : null}
               </li>
             );
           })}

@@ -4,6 +4,7 @@ import { Check, ChevronDown, Search } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { cx } from '../../lib/cx';
+import { fold } from '../../lib/fold';
 import { Icon } from '../Icon/Icon';
 import { Popover, PopoverContent, PopoverTrigger } from '../Popover/Popover';
 
@@ -30,9 +31,6 @@ export interface SelectProps {
   className?: string;
   triggerClassName?: string;
 }
-
-const fold = (text: string) =>
-  text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function Select({
   label,

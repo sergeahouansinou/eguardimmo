@@ -5,13 +5,14 @@ import { focusRing } from '../../lib/focus';
 import { Icon } from '../Icon/Icon';
 import { Tooltip } from '../Tooltip/Tooltip';
 
-export type IconButtonVariant = 'ghost' | 'secondary' | 'danger';
+export type IconButtonVariant = 'ghost' | 'secondary' | 'danger' | 'nav';
 export type IconButtonSize = 'xs' | 'sm' | 'lg';
 
 const variantClasses: Record<IconButtonVariant, string> = {
   ghost: 'border-transparent text-fg-muted hover:bg-muted',
   secondary: 'border-line bg-surface text-fg-muted hover:bg-muted',
   danger: 'border-transparent text-fg-danger hover:bg-danger',
+  nav: 'border-transparent text-nav-muted hover:bg-nav-fg/10 hover:text-nav-fg',
 };
 
 const sizeClasses: Record<IconButtonSize, string> = {
