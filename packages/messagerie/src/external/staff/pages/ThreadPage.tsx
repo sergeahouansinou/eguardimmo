@@ -10,6 +10,7 @@ import { MuteDialog } from '../components/MuteDialog';
 import { StaffHeader } from '../components/parts';
 import { RedactDialog } from '../components/RedactDialog';
 import { StaffReplyForm } from '../components/ReplyForm';
+import { StaffThreadContext } from '../components/ThreadContext';
 import { ThreadToolbar } from '../components/ThreadToolbar';
 import { useStaffConfig } from '../context';
 import { staffKindCopy } from '../copy';
@@ -20,7 +21,7 @@ import { useNow } from '../../components/parts';
 const CLOCK_MS = 30_000;
 
 function ThreadBody({ thread }: { thread: StaffThreadDetail }) {
-  const { routes, navigate, capabilities, useProof } = useStaffConfig();
+  const { routes, navigate, capabilities, useProof, organizationKind } = useStaffConfig();
   const copy = staffKindCopy[thread.kind];
   const proof = useProof();
   const mark = useStaffMarkThread();
@@ -50,6 +51,21 @@ function ThreadBody({ thread }: { thread: StaffThreadDetail }) {
   const partyName = thread.party.name ?? 'La personne';
   const reference = thread.lease ?? thread.mandate;
   const referenceLabel = `${thread.lease ? staffKindCopy.tenant.referenceLabel : staffKindCopy.owner.referenceLabel} ${reference?.reference ?? ''}`.trim();
+
+  const conversation = (
+    <div className="flex max-w-3xl min-w-0 flex-col gap-3">
+      <StaffMessageLog
+        thread={thread}
+        now={now}
+        administer={capabilities.administer}
+        loadingEarlier={earlier.isPending}
+        onLoadEarlier={() => { setFailure(null); earlier.mutate(undefined, { onError: fail }); }}
+        onRedact={setToRedact}
+        onDownload={(attachment) => { setFailure(null); download.mutate(attachment, { onError: fail }); }}
+      />
+      <StaffReplyForm threadId={thread.id} closed={thread.status === 'closed'} kind={thread.kind} />
+    </div>
+  );
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -87,18 +103,14 @@ function ThreadBody({ thread }: { thread: StaffThreadDetail }) {
         </Alert>
       ) : null}
       {failure ? <Alert tone="danger" title="Action impossible">{failure}</Alert> : null}
-      <div className="flex max-w-3xl min-w-0 flex-col gap-3">
-        <StaffMessageLog
-          thread={thread}
-          now={now}
-          administer={capabilities.administer}
-          loadingEarlier={earlier.isPending}
-          onLoadEarlier={() => { setFailure(null); earlier.mutate(undefined, { onError: fail }); }}
-          onRedact={setToRedact}
-          onDownload={(attachment) => { setFailure(null); download.mutate(attachment, { onError: fail }); }}
-        />
-        <StaffReplyForm threadId={thread.id} closed={thread.status === 'closed'} />
-      </div>
+      {organizationKind === 'agency' ? (
+        <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
+          <StaffThreadContext thread={thread} className="lg:col-start-2 lg:row-start-1 lg:self-start" />
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1">{conversation}</div>
+        </div>
+      ) : (
+        conversation
+      )}
       <RedactDialog threadId={thread.id} message={toRedact} proof={proof} now={now} onClose={() => { setToRedact(null); }} />
       <MuteDialog threadId={thread.id} partyLabel={partyName} open={muting} proof={proof} onClose={() => { setMuting(false); }} />
       <ConfirmDialog

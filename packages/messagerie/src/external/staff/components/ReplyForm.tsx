@@ -9,9 +9,13 @@ import { replyInputSchema } from '../../../data/inputs';
 import { fingerprintOf, useSendIntent } from '../../clientId';
 import { NoticeNotAFormalAct } from '../../components/parts';
 import { staffSendFailureMessage } from '../api/errors';
+import { useStaffConfig } from '../context';
+import { staffKindCopy } from '../copy';
+import type { StaffKind } from '../model';
 import { useStaffPostMessage } from '../queries';
 
-export function StaffReplyForm({ threadId, closed }: { threadId: string; closed: boolean }) {
+export function StaffReplyForm({ threadId, closed, kind }: { threadId: string; closed: boolean; kind: StaffKind }) {
+  const { organizationKind } = useStaffConfig();
   const post = useStaffPostMessage(threadId);
   const attachments = useAttachments();
   const intent = useSendIntent();
@@ -62,7 +66,7 @@ export function StaffReplyForm({ threadId, closed }: { threadId: string; closed:
         ref={bodyRef}
         label="Votre réponse"
         hideLabel
-        placeholder="Écrivez votre réponse"
+        placeholder={organizationKind === 'agency' ? staffKindCopy[kind].replyPlaceholder : 'Écrivez votre réponse'}
         value={body}
         rows={3}
         disabled={post.isPending}

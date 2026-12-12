@@ -34,6 +34,7 @@ export interface MessagerieProfile {
     subjectPlaceholder: string;
     bodyPlaceholder: string;
     lockSingleRecipient: boolean;
+    requiredMarks?: boolean;
   };
   campaigns: {
     enabled: boolean;
@@ -179,6 +180,7 @@ export const agenceProfile: MessagerieProfile = {
     subjectPlaceholder: 'Ex. Devis plomberie, Studio 4',
     bodyPlaceholder: 'Ex. Bonjour Marc, le devis de 380 € TTC est joint pour votre accord.',
     lockSingleRecipient: false,
+    requiredMarks: true,
   },
   campaigns: {
     enabled: true,

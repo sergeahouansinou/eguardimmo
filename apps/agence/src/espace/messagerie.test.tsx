@@ -59,8 +59,8 @@ describe("messagerie de l'espace agence", () => {
 
     await userEvent.click(await screen.findByRole("combobox", { name: /Destinataire/ }));
     await userEvent.click(firstOf(await screen.findAllByRole("option")));
-    await userEvent.type(screen.getByRole("textbox", { name: "Sujet" }), "Devis plomberie");
-    await userEvent.type(screen.getByRole("textbox", { name: "Message" }), "Le devis est joint pour accord.");
+    await userEvent.type(screen.getByRole("textbox", { name: "Sujet *" }), "Devis plomberie");
+    await userEvent.type(screen.getByRole("textbox", { name: "Message *" }), "Le devis est joint pour accord.");
     await userEvent.click(screen.getByRole("button", { name: "Envoyer" }));
 
     expect(await screen.findByRole("heading", { level: 1, name: "Devis plomberie" })).toBeTruthy();

@@ -137,6 +137,63 @@ describe('boîte des conversations externes côté agence', () => {
     expect(within(nav).getByRole('link', { name: /Locataires/ })).toBeTruthy();
   });
 
+  describe('aperçu de l’agence', () => {
+    it('affiche les messages non lus des locataires et des mandants, les conversations à répondre et le compte de l’onglet Tous', async () => {
+      const source = fakeStaffSource({
+        listThreads: () => Promise.resolve(page()),
+        unread: () => Promise.resolve({ internal: 5, tenant: 3, owner: 1 }),
+      });
+      renderStaff(<StaffInboxPage kind="tenant" />, { source });
+
+      const unread = await screen.findByRole('region', { name: 'Messages non lus' });
+      await waitFor(() => { expect(unread.textContent).toContain('4'); });
+      expect(unread.textContent).toContain('dont 3 locataires');
+      const awaitingCard = screen.getByRole('region', { name: 'À répondre' });
+      expect(awaitingCard.textContent).toContain('1');
+      expect(awaitingCard.textContent).toContain('parmi les locataires');
+      expect(screen.getByRole('tab', { name: /^Tous/ }).textContent).toContain('2');
+    });
+
+    it('nomme les mandants dans la section des mandants et au singulier pour un seul locataire', async () => {
+      const source = fakeStaffSource({
+        listThreads: () => Promise.resolve(page()),
+        unread: () => Promise.resolve({ internal: 0, tenant: 1, owner: 2 }),
+      });
+      renderStaff(<StaffInboxPage kind="owner" />, { source });
+
+      const unread = await screen.findByRole('region', { name: 'Messages non lus' });
+      await waitFor(() => { expect(unread.textContent).toContain('3'); });
+      expect(unread.textContent).toContain('dont 1 locataire');
+      expect(unread.textContent).not.toContain('locataires');
+      expect(screen.getByRole('region', { name: 'À répondre' }).textContent).toContain('parmi les mandants');
+    });
+
+    it('garde les indicateurs hors de la recherche', async () => {
+      const source = fakeStaffSource({
+        listThreads: (query) => Promise.resolve({ ...page(query.search === '' ? [awaiting] : []), counts: query.search === '' ? counts : { ...counts, awaiting: 0 } }),
+      });
+      renderStaff(<StaffInboxPage kind="tenant" />, { source });
+      const user = userEvent.setup();
+      const card = await screen.findByRole('region', { name: 'À répondre' });
+      await waitFor(() => { expect(card.textContent).toContain('1'); });
+
+      await user.type(await screen.findByRole('searchbox', { name: 'Rechercher une conversation' }), 'volet');
+      await screen.findByText('Aucune conversation ne correspond à votre recherche');
+
+      expect(screen.getByRole('region', { name: 'À répondre' }).textContent).toContain('1');
+    });
+
+    it('ne change rien pour un cabinet individuel : ni indicateurs ni compte sur Tous', async () => {
+      const source = fakeStaffSource({ listThreads: () => Promise.resolve(page()) });
+      renderStaff(<StaffInboxPage kind="tenant" />, { source, organizationKind: 'individual' });
+
+      await screen.findByRole('list', { name: 'Conversations' });
+      expect(screen.queryByRole('region', { name: 'Messages non lus' })).toBeNull();
+      expect(screen.queryByRole('region', { name: 'À répondre' })).toBeNull();
+      expect(screen.getByRole('tab', { name: 'Tous' })).toBeTruthy();
+    });
+  });
+
   describe('interrogation périodique', () => {
     it('rafraîchit la boîte toutes les 30 secondes et le compteur toutes les 60 secondes', async () => {
       vi.useFakeTimers({ shouldAdvanceTime: true });

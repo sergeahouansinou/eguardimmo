@@ -9,6 +9,7 @@ import type { SupportTicketSummary } from '../model';
 import { useSupportTickets } from '../queries';
 import { isTicketUnread } from '../unread';
 import { TicketRow } from './TicketRow';
+import { TicketTable } from './TicketTable';
 
 type BoardTab = 'all' | 'unread' | 'resolved';
 
@@ -24,7 +25,9 @@ const EMPTY: Record<BoardTab, { title: string; hint?: string }> = {
   resolved: { title: 'Aucune demande résolue' },
 };
 
-export function TicketBoard() {
+export type BoardLayout = 'list' | 'table';
+
+export function TicketBoard({ layout = 'list' }: { layout?: BoardLayout }) {
   const { seen } = useSupportConfig();
   const tickets = useSupportTickets();
   const [tab, setTab] = useState<BoardTab>('all');
@@ -36,6 +39,8 @@ export function TicketBoard() {
       <LoadingBlock label="Chargement de vos demandes" />
     );
   }
+
+  if (layout === 'table') return <TicketTable tickets={tickets.data} />;
 
   const unreadOf = (ticket: SupportTicketSummary) => isTicketUnread(ticket, seen);
   const unread = tickets.data.filter(unreadOf).length;

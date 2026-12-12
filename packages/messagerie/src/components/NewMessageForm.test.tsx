@@ -69,10 +69,37 @@ describe('NewMessageForm', () => {
     await userEvent.click(await screen.findByRole('combobox', { name: /Rattaché à/ }));
     await userEvent.click(await screen.findByRole('option', { name: /Mandat M-2025-0142/ }));
 
-    await userEvent.type(screen.getByRole('textbox', { name: 'Sujet' }), 'Devis plomberie');
-    await userEvent.type(screen.getByRole('textbox', { name: 'Message' }), 'Le devis est joint.');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Sujet *' }), 'Devis plomberie');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Message *' }), 'Le devis est joint.');
     await userEvent.click(screen.getByRole('button', { name: 'Envoyer' }));
     await waitFor(() => { expect(navigate).toHaveBeenCalledOnce(); });
+  });
+
+  it('agence : marque les champs obligatoires et compte ceux qui sont remplis', async () => {
+    renderMessagerie(<NewMessageForm />, { space: 'agence' });
+    await screen.findByRole('combobox', { name: /Destinataire \*/ });
+    expect(screen.getByText('0 champ obligatoire sur 3 rempli')).toBeTruthy();
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Sujet *' }), '   ');
+    expect(screen.getByText('0 champ obligatoire sur 3 rempli')).toBeTruthy();
+    await userEvent.type(screen.getByRole('textbox', { name: 'Sujet *' }), 'Devis plomberie');
+    expect(screen.getByText('1 champ obligatoire sur 3 rempli')).toBeTruthy();
+
+    await userEvent.click(screen.getByRole('combobox', { name: /Destinataire \*/ }));
+    await userEvent.click(await screen.findByRole('option', { name: /Marc Chevalier/ }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Message *' }), '   ');
+    expect(screen.getByText('2 champs obligatoires sur 3 remplis')).toBeTruthy();
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Message *' }), 'Le devis est joint.');
+    expect(screen.getByText('3 champs obligatoires sur 3 remplis')).toBeTruthy();
+  });
+
+  it('locataire : ni astérisque ni compteur de champs obligatoires', async () => {
+    renderMessagerie(<NewMessageForm />);
+    await screen.findByRole('textbox', { name: 'Destinataire' });
+    expect(screen.getByRole('textbox', { name: 'Sujet' })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeTruthy();
+    expect(screen.queryByText(/champs? obligatoires?/)).toBeNull();
   });
 
   it('affiche l’erreur de la source sans rediriger', async () => {

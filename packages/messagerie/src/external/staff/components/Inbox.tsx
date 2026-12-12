@@ -4,13 +4,14 @@ import { useEffect, useState } from 'react';
 import { Alert, Button, Tab, TabList, TabPanel, Tabs, TextField } from '@eguardimmo/ui';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '../../../components/parts';
 import { staffErrorMessage } from '../api/errors';
+import { useStaffConfig } from '../context';
 import { staffKindCopy, staffTabLabels } from '../copy';
-import { STAFF_TABS } from '../model';
+import { STAFF_PAGE_SIZE, STAFF_TABS } from '../model';
 import type { StaffKind, StaffTab, StaffThreadSummary } from '../model';
 import { useStaffMarkThread, useStaffThreads } from '../queries';
+import { StaffInboxStats } from './InboxStats';
 import { StaffThreadRow } from './ThreadRow';
 
-const PAGE_SIZE = 25;
 const SEARCH_DELAY_MS = 350;
 
 function isTab(value: string): value is StaffTab {
@@ -19,12 +20,13 @@ function isTab(value: string): value is StaffTab {
 
 export function StaffInbox({ kind }: { kind: StaffKind }) {
   const copy = staffKindCopy[kind];
+  const overview = useStaffConfig().organizationKind === 'agency';
   const [tab, setTab] = useState<StaffTab>('all');
   const [input, setInput] = useState('');
   const [search, setSearch] = useState('');
   const [failure, setFailure] = useState<string | null>(null);
   const mark = useStaffMarkThread();
-  const threads = useStaffThreads({ kind, tab, search, perPage: PAGE_SIZE });
+  const threads = useStaffThreads({ kind, tab, search, perPage: STAFF_PAGE_SIZE });
   const counts = threads.data?.pages[0]?.counts;
 
   useEffect(() => {
@@ -78,10 +80,11 @@ export function StaffInbox({ kind }: { kind: StaffKind }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
+      {overview ? <StaffInboxStats kind={kind} /> : null}
       <Tabs value={tab} defaultValue={tab} onValueChange={(value) => { if (isTab(value)) setTab(value); }}>
         <TabList aria-label="Filtrer les conversations">
           {STAFF_TABS.map((id) => (
-            <Tab key={id} value={id} {...(counts && id !== 'all' ? { count: counts[id] } : {})}>
+            <Tab key={id} value={id} {...(counts && (overview || id !== 'all') ? { count: counts[id] } : {})}>
               {staffTabLabels[id]}
             </Tab>
           ))}

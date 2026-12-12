@@ -8,6 +8,7 @@ export type StaffThreadStatus = 'open' | 'closed';
 export type OrganizationKind = 'agency' | 'individual';
 
 export const STAFF_TABS: readonly StaffTab[] = ['all', 'awaiting', 'unread', 'sent', 'archived'];
+export const STAFF_PAGE_SIZE = 25;
 export const MIN_REASON_LENGTH = 5;
 export const MAX_MUTE_DAYS = 30;
 

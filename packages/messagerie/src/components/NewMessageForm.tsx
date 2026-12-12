@@ -46,6 +46,9 @@ export function NewMessageForm({ initialRecipientId = '' }: NewMessageFormProps)
   const recipientId = single?.id ?? chosenId;
   const recipient = list.find((candidate) => candidate.id === recipientId);
   const linkOptions = recipient?.linkOptions ?? [];
+  const marked = compose.requiredMarks === true;
+  const star = marked ? ' *' : '';
+  const filled = [recipientId !== '', subject.trim() !== '', body.trim() !== ''].filter(Boolean).length;
   const clearError = (key: string) => {
     if (errors[key]) setErrors({ ...errors, [key]: undefined });
   };
@@ -84,10 +87,10 @@ export function NewMessageForm({ initialRecipientId = '' }: NewMessageFormProps)
       }}
     >
       {single ? (
-        <TextField label={compose.recipientLabel} placeholder={single.name} value={single.name} readOnly />
+        <TextField label={`${compose.recipientLabel}${star}`} placeholder={single.name} value={single.name} readOnly />
       ) : (
         <Select
-          label={compose.recipientLabel}
+          label={`${compose.recipientLabel}${star}`}
           placeholder={compose.recipientPlaceholder}
           searchable
           searchPlaceholder="Rechercher par nom"
@@ -123,7 +126,7 @@ export function NewMessageForm({ initialRecipientId = '' }: NewMessageFormProps)
         </p>
       ) : null}
       <TextField
-        label="Sujet"
+        label={`Sujet${star}`}
         placeholder={compose.subjectPlaceholder}
         value={subject}
         maxLength={140}
@@ -136,7 +139,7 @@ export function NewMessageForm({ initialRecipientId = '' }: NewMessageFormProps)
       <div className="flex flex-col gap-1.5">
       <Textarea
         ref={bodyRef}
-        label="Message"
+        label={`Message${star}`}
         placeholder={compose.bodyPlaceholder}
         rows={7}
         value={body}
@@ -153,6 +156,11 @@ export function NewMessageForm({ initialRecipientId = '' }: NewMessageFormProps)
         <AttachmentList files={attachments.files} onRemove={attachments.remove} />
       </div>
       {failure ? <Alert tone="danger" title="Envoi impossible">{failure}</Alert> : null}
+      {marked ? (
+        <p aria-live="polite" className="text-caption text-fg-muted">
+          {`${String(filled)} champ${filled > 1 ? 's' : ''} obligatoire${filled > 1 ? 's' : ''} sur 3 rempli${filled > 1 ? 's' : ''}`}
+        </p>
+      ) : null}
       <div className="flex flex-wrap justify-end gap-2">
         <Button
           variant="secondary"

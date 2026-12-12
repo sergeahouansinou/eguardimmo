@@ -11,6 +11,12 @@ export const statusLabel: Record<SupportTicketStatus, string> = {
   resolved: 'Résolue',
 };
 
+export const boardStatusLabel: Record<SupportTicketStatus, string> = {
+  open: 'En attente',
+  waiting: 'Réponse reçue',
+  resolved: 'Clôturé',
+};
+
 export const categoryLabel: Record<SupportCategory, string> = {
   messaging: 'Messagerie',
   billing: 'Facturation',

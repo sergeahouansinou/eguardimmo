@@ -30,6 +30,39 @@ describe('fil externe côté agence', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('agence : montre le contexte du fil et un exemple de réponse concret', async () => {
+    const source = fakeStaffSource({ getThread: () => Promise.resolve(staffDetailOf({}, twoMessages)) });
+    renderStaff(<StaffThreadPage threadId={THREAD_ID} />, { source });
+
+    const context = await screen.findByRole('region', { name: 'Contexte' });
+    const terms = Array.from(context.querySelectorAll('dt'), (node) => node.textContent);
+    const values = Array.from(context.querySelectorAll('dd'), (node) => node.textContent);
+    expect(terms).toEqual(['Locataire', 'Bail']);
+    expect(values).toEqual(['Awa Koffi', 'BAIL-2026-001']);
+    expect(screen.getByRole('textbox', { name: 'Votre réponse' }).getAttribute('placeholder')).toBe('Ex. Le plombier passe lundi 16 novembre.');
+  });
+
+  it('agence : le contexte d’un mandant donne son mandat et un exemple adapté', async () => {
+    const source = fakeStaffSource({
+      getThread: () => Promise.resolve(staffDetailOf({ kind: 'owner', party: { id: OTHER_STAFF_ID, name: 'Marc Chevalier' }, lease: null, mandate: { id: THREAD_ID, reference: 'M-2025-0142' } }, twoMessages)),
+    });
+    renderStaff(<StaffThreadPage threadId={THREAD_ID} />, { source });
+
+    const context = await screen.findByRole('region', { name: 'Contexte' });
+    expect(Array.from(context.querySelectorAll('dt'), (node) => node.textContent)).toEqual(['Mandant', 'Mandat']);
+    expect(Array.from(context.querySelectorAll('dd'), (node) => node.textContent)).toEqual(['Marc Chevalier', 'M-2025-0142']);
+    expect(screen.getByRole('textbox', { name: 'Votre réponse' }).getAttribute('placeholder')).toBe('Ex. Le reversement de novembre est prévu le 5 décembre.');
+  });
+
+  it('cabinet individuel : aucun bloc de contexte et le champ de réponse reste inchangé', async () => {
+    const source = fakeStaffSource({ getThread: () => Promise.resolve(staffDetailOf({}, twoMessages)) });
+    renderStaff(<StaffThreadPage threadId={THREAD_ID} />, { source, organizationKind: 'individual' });
+
+    await screen.findByRole('log');
+    expect(screen.queryByRole('region', { name: 'Contexte' })).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Votre réponse' }).getAttribute('placeholder')).toBe('Écrivez votre réponse');
+  });
+
   it('laisse la pastille de mandat et le sous-titre se couper quand la référence est très longue', async () => {
     const longReference = 'MANDAT-GESTION-2026-0001-AVENANT-SIGNE-PAR-LE-MANDANT-EN-PRESENCE-DU-GERANT';
     const source = fakeStaffSource({

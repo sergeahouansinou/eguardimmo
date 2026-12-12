@@ -9,6 +9,7 @@ export interface StaffKindCopy {
   emptyTitle: string;
   emptyHint: string;
   composeSubject: string;
+  replyPlaceholder: string;
 }
 
 export const staffKindCopy: Record<StaffKind, StaffKindCopy> = {
@@ -21,6 +22,7 @@ export const staffKindCopy: Record<StaffKind, StaffKindCopy> = {
     emptyTitle: 'Aucune conversation avec un locataire',
     emptyHint: 'Ouvrez la fiche d’un locataire ou d’un bail et utilisez « Écrire ». La personne doit avoir un compte rattaché à sa fiche.',
     composeSubject: 'Ex. Votre quittance de novembre',
+    replyPlaceholder: 'Ex. Le plombier passe lundi 16 novembre.',
   },
   owner: {
     section: 'Mandants',
@@ -31,6 +33,7 @@ export const staffKindCopy: Record<StaffKind, StaffKindCopy> = {
     emptyTitle: 'Aucune conversation avec un mandant',
     emptyHint: 'Ouvrez la fiche d’un mandant ou d’un mandat et utilisez « Écrire ». Le mandant doit avoir un accès actif à son espace.',
     composeSubject: 'Ex. Votre reversement de décembre',
+    replyPlaceholder: 'Ex. Le reversement de novembre est prévu le 5 décembre.',
   },
 };
 

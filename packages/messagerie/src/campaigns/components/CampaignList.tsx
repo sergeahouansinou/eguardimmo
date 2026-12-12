@@ -31,7 +31,7 @@ export function CampaignList({ items, filtered, hasMore, loadingMore, onLoadMore
           <span>Envoi</span>
           <span>Lus</span>
           <span>État</span>
-          <span />
+          <span>Actions</span>
         </div>
         <ul aria-label="Campagnes">
           {items.map((campaign) => (

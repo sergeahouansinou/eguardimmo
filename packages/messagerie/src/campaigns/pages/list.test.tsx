@@ -25,7 +25,10 @@ describe('liste des campagnes', () => {
     expect(rows).toHaveLength(2);
     expect(within(list).getByRole('link', { name: 'Reprendre Coupure d’eau lundi' }).getAttribute('href')).toBe(`/campagnes/${CAMPAIGN_ID}/modifier`);
     expect(within(list).getByRole('link', { name: 'Voir le suivi de Assemblée générale' }).getAttribute('href')).toBe(`/campagnes/${SECOND_CAMPAIGN_ID}`);
-    expect(screen.getByText('50 %')).toBeTruthy();
+    const readRate = screen.getByRole('region', { name: 'Taux de lecture moyen' });
+    expect(readRate.textContent).toContain('50 %');
+    expect(readRate.textContent).toContain('4 lus sur 8 envois');
+    expect(screen.getByText('Actions').textContent).toBe('Actions');
     expect(screen.getByRole('tab', { name: /Brouillons/ }).textContent).toContain('1');
     expect(screen.getByRole('link', { name: 'Nouvelle campagne' }).getAttribute('href')).toBe('/campagnes/nouvelle');
     await expectNoA11yViolations(container);
