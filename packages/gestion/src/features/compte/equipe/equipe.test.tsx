@@ -10,12 +10,27 @@ import { ApiError } from '@eguardimmo/api';
 import { demoTeam } from './demo';
 import { SCOPE_UNSUPPORTED_MESSAGE } from './errors';
 import { SeatLimitError, TeamRuleError } from './rules';
+import type { Member } from './schemas';
 import { EquipeSourceProvider, createDemoEquipeSource, resetEquipeDemo } from './source';
 
 beforeEach(() => {
   resetEquipeDemo();
   dismissFlash();
   navigate.mockClear();
+});
+
+const extraMember = (index: number): Member => ({
+  id: `membre-${String(index)}`,
+  firstName: `Prenom${String(index)}`,
+  lastName: 'Test',
+  email: `prenom${String(index)}.test@example.com`,
+  role: 'comptable',
+  scope: { type: 'all' },
+  twoFactor: 'activee',
+  lastLogin: null,
+  online: false,
+  status: 'actif',
+  self: false,
 });
 
 const cappedTeam = { ...demoTeam, seatLimit: 3 };
@@ -50,21 +65,61 @@ describe('EquipePage', () => {
     expect(within(rowOf('Awa Diallo')).getByText("Aujourd'hui, 08:42")).toBeTruthy();
     expect(within(rowOf('Marc Chevalier')).getByText('En ligne')).toBeTruthy();
     expect(screen.getByText('1 à 4 sur 4')).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'Portefeuille' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: /Lignes par page/ }).textContent).toContain('25');
     expect(screen.getByRole('region', { name: 'Rôles' })).toBeTruthy();
     expect(screen.getByText("Tout le compte, y compris l'abonnement")).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'Double authentification exigée' }).getAttribute('aria-checked')).toBe('true');
     expect(screen.getByText('Exigée pour tous les membres.')).toBeTruthy();
     expect(screen.getByRole('link', { name: "Journal d'activité" }).getAttribute('href')).toBe('/journal');
-    expect(screen.getByRole('link', { name: 'Inviter un membre' }).getAttribute('href')).toBe('/equipe/inviter');
+    expect(screen.getByRole('link', { name: 'Inviter un collaborateur' }).getAttribute('href')).toBe('/equipe/inviter');
     expect(within(rowOf('Awa Diallo')).getByRole('link', { name: /Modifier/ }).getAttribute('href')).toBe('/compte');
     await expectNoA11yViolations(container);
   });
+
+  it('pagine les membres selon les lignes par page', async () => {
+    const extra = Array.from({ length: 8 }, (_, index) => extraMember(index));
+    const source = createDemoEquipeSource({ ...demoTeam, members: [...demoTeam.members, ...extra] });
+    renderScreen(
+      <EquipeSourceProvider source={source}>
+        <EquipePage {...screenProps} />
+      </EquipeSourceProvider>,
+    );
+    await screen.findByText('awa.diallo@example.com');
+    expect(screen.getByText('1 à 12 sur 12')).toBeTruthy();
+    await userEvent.click(screen.getByRole('combobox', { name: /Lignes par page/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Lignes par page 10' }));
+    expect(screen.getByText('1 à 10 sur 12')).toBeTruthy();
+    expect(screen.queryByText('prenom7.test@example.com')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Page suivante' }));
+    expect(screen.getByText('11 à 12 sur 12')).toBeTruthy();
+    expect(screen.getByText('prenom7.test@example.com')).toBeTruthy();
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher un membre' }), 'awa');
+    expect(screen.getByText('1 à 1 sur 1')).toBeTruthy();
+    expect(screen.getByText('awa.diallo@example.com')).toBeTruthy();
+  });
+
+  it('revient à la première page quand on change le nombre de lignes par page', async () => {
+    const extra = Array.from({ length: 26 }, (_, index) => extraMember(index));
+    const source = createDemoEquipeSource({ ...demoTeam, members: [...demoTeam.members, ...extra] });
+    renderScreen(
+      <EquipeSourceProvider source={source}>
+        <EquipePage {...screenProps} />
+      </EquipeSourceProvider>,
+    );
+    await screen.findByText('awa.diallo@example.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+    expect(screen.getByText('26 à 30 sur 30')).toBeTruthy();
+    await userEvent.click(screen.getByRole('combobox', { name: /Lignes par page/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Lignes par page 10' }));
+    expect(screen.getByText('1 à 10 sur 30')).toBeTruthy();
+  }, 20000);
 
   it('masque le lien vers le journal quand l’espace n’en a pas', async () => {
     renderScreen(<EquipePage {...screenProps} journal={false} />);
     await screen.findByText('awa.diallo@example.com');
     expect(screen.queryByRole('link', { name: "Journal d'activité" })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Inviter un membre' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Inviter un collaborateur' })).toBeTruthy();
   });
 
   it('filtre par onglet, par recherche et par rôle', async () => {
@@ -306,7 +361,7 @@ describe('EquipeInvitePage', () => {
     expect(screen.getByPlaceholderText('Ex. : fatou.ndiaye@example.com')).toBeTruthy();
     expect(screen.getByPlaceholderText('Ex. : Bonjour Fatou, voici ton accès pour suivre les loyers.')).toBeTruthy();
     expect(screen.getByText("L'invitation est envoyée à cette adresse.")).toBeTruthy();
-    expect(screen.getByText('Le membre reçoit un lien valable 7 jours pour créer son accès.')).toBeTruthy();
+    expect(screen.getByText('Le collaborateur reçoit un lien valable 7 jours pour créer son accès.')).toBeTruthy();
     expect(screen.getByRole<HTMLInputElement>('radio', { name: /Comptable/ }).checked).toBe(true);
     const rights = await screen.findByRole('region', { name: 'Droits du rôle' });
     expect(within(rights).getByText('Loyers, encaissements, dépenses')).toBeTruthy();
@@ -317,6 +372,37 @@ describe('EquipeInvitePage', () => {
     expect(screen.getByText('Double authentification exigée à la connexion.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Annuler' }).getAttribute('href')).toBe('/equipe');
     await expectNoA11yViolations(container);
+  });
+
+  it('compte les champs obligatoires remplis au fil de la saisie', async () => {
+    const source = await freeSeatSource();
+    renderScreen(
+      <EquipeSourceProvider source={source}>
+        <EquipeInvitePage {...screenProps} />
+      </EquipeSourceProvider>,
+    );
+    expect(await screen.findByText('1 champ obligatoire sur 4 rempli')).toBeTruthy();
+    await userEvent.type(screen.getByLabelText('Prénom *'), 'Ibrahim');
+    expect(screen.getByText('2 champs obligatoires sur 4 remplis')).toBeTruthy();
+    await userEvent.type(screen.getByLabelText('Nom *'), 'Yao');
+    await userEvent.type(screen.getByLabelText('E-mail *'), 'ibrahim.yao@example.com');
+    expect(screen.getByText('4 champs obligatoires sur 4 remplis')).toBeTruthy();
+    await userEvent.clear(screen.getByLabelText('Nom *'));
+    await userEvent.type(screen.getByLabelText('Nom *'), '   ');
+    expect(screen.getByText('3 champs obligatoires sur 4 remplis')).toBeTruthy();
+    expect(screen.queryByText(/Brouillon/)).toBeNull();
+  });
+
+  it('décrit les rôles Gestionnaire et Comptable comme la maquette', async () => {
+    const source = await freeSeatSource();
+    renderScreen(
+      <EquipeSourceProvider source={source}>
+        <EquipeInvitePage {...screenProps} />
+      </EquipeSourceProvider>,
+    );
+    expect(await screen.findByText('Mandants, biens, locataires, baux et encaissements')).toBeTruthy();
+    expect(screen.getByText('Finances, reversements et honoraires')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Inviter un collaborateur' })).toBeTruthy();
   });
 
   it("n'offre plus de périmètre par bien et l'explique", async () => {

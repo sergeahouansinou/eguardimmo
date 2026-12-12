@@ -4,6 +4,8 @@ export const DOMAIN_LABELS: Record<string, string> = {
   activity_detail: 'Journal d’activité : détail d’une entrée',
   activity_export: 'Journal d’activité : export',
   subscription: 'Abonnement : consultation',
+  subscription_invoices: 'Abonnement : factures',
+  subscription_billing: 'Abonnement : paiement, changement et résiliation',
   reference_data: 'Référentiels',
   mandates: 'Mandats, mandants et barème',
   mandate_documents: 'Pièces partagées au mandant',

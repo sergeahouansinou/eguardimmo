@@ -6,6 +6,7 @@ export const identityResponseSchema = z.object({
     name: z.string().min(1),
     email: z.string().min(1),
     email_verified_at: z.string().nullable(),
+    phone: z.string().nullable().optional(),
     last_login_at: z.string().nullable(),
     previous_login_at: z.string().nullable(),
   }),

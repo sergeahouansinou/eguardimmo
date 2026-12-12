@@ -40,6 +40,7 @@ function IdentityCard({ client, timeZone }: AccountPanelProps) {
                 </Badge>
               </span>
             </FactRow>
+            <FactRow label="Téléphone">{identity.data.phone ?? 'Non renseigné'}</FactRow>
             <FactRow label="Dernière connexion">{formatDateTime(identity.data.lastLoginAt, timeZone)}</FactRow>
             <FactRow label="Connexion précédente">{formatDateTime(identity.data.previousLoginAt, timeZone)}</FactRow>
           </dl>

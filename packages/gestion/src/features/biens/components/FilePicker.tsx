@@ -18,6 +18,7 @@ export interface FilePickerProps {
   hint: string;
   accept: readonly string[];
   multiple?: boolean;
+  maxBytes?: number;
   buttonLabel?: string;
   onPick: (files: PickedFile[]) => void;
 }
@@ -27,19 +28,19 @@ function isAccepted(file: File, accept: readonly string[]): boolean {
   return accept.some((rule) => (rule.startsWith('.') ? name.endsWith(rule) : file.type === rule));
 }
 
-export function validateFiles(files: readonly File[], accept: readonly string[]): { accepted: PickedFile[]; errors: string[] } {
+export function validateFiles(files: readonly File[], accept: readonly string[], maxBytes = MAX_UPLOAD_BYTES): { accepted: PickedFile[]; errors: string[] } {
   const accepted: PickedFile[] = [];
   const errors: string[] = [];
   for (const file of files) {
     if (!isAccepted(file, accept)) errors.push(`« ${file.name} » : format non accepté.`);
     else if (file.size === 0) errors.push(`« ${file.name} » : le fichier est vide.`);
-    else if (file.size > MAX_UPLOAD_BYTES) errors.push(`« ${file.name} » : ${formatBytes(file.size)}, 10 Mo au maximum.`);
+    else if (file.size > maxBytes) errors.push(`« ${file.name} » : ${formatBytes(file.size)}, ${String(maxBytes / (1024 * 1024))} Mo au maximum.`);
     else accepted.push({ name: file.name, sizeBytes: file.size, file });
   }
   return { accepted, errors };
 }
 
-export function FilePicker({ label, hint, accept, multiple = false, buttonLabel, onPick }: FilePickerProps) {
+export function FilePicker({ label, hint, accept, multiple = false, maxBytes, buttonLabel, onPick }: FilePickerProps) {
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -48,7 +49,7 @@ export function FilePicker({ label, hint, accept, multiple = false, buttonLabel,
   const receive = (list: FileList | null) => {
     const files = Array.from(list ?? []);
     if (files.length === 0) return;
-    const result = validateFiles(multiple ? files : files.slice(0, 1), accept);
+    const result = validateFiles(multiple ? files : files.slice(0, 1), accept, maxBytes);
     setErrors(result.errors);
     if (result.accepted.length > 0) onPick(result.accepted);
   };

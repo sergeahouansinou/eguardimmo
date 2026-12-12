@@ -5,7 +5,7 @@ import { countryName } from '../lib/country';
 import { formatArea } from '../lib/amount';
 import { LOT_TYPE_LABELS, SITE_TYPE_LABELS } from '../lib/labels';
 import { externalPaths } from '../paths';
-import type { Badge } from '../schemas/common';
+import type { Badge, Photo } from '../schemas/common';
 import type { ImmeubleDetail, ImmeubleRow } from '../schemas/immeubles';
 import type { LeaseData, LotDetail, LotRow, LotStatus, LotType, Period } from '../schemas/lots';
 import { unexpectedResponse } from './apiErrors';
@@ -110,7 +110,9 @@ function statusOf(occupancy: ApiOccupancy | undefined): LotStatus | null {
   return occupancy.lease?.phase === 'notice' ? 'preavis' : null;
 }
 
-export function toLotRow(unit: ApiUnit, occupancy?: ApiOccupancy): LotRow {
+export type PhotoUrl = (unitId: string, photoId: string) => string;
+
+export function toLotRow(unit: ApiUnit, occupancy?: ApiOccupancy, photoUrl?: PhotoUrl): LotRow {
   return {
     id: unit.id,
     name: unit.reference,
@@ -129,13 +131,15 @@ export function toLotRow(unit: ApiUnit, occupancy?: ApiOccupancy): LotRow {
     leaseEnd: occupancy?.lease?.end_date ?? null,
     leaseNote: null,
     archived: unit.archived_at !== null,
+    photoCount: unit.photo_count,
+    coverUrl: unit.cover_photo_id === null || photoUrl === undefined ? null : photoUrl(unit.id, unit.cover_photo_id),
   };
 }
 
 const yesNo = (value: unknown): string | null => (flagOf(value) === null ? null : value === true ? 'Oui' : 'Non');
 
-export function toLotDetail(unit: ApiUnit, property: ApiProperty, occupancy: ApiOccupancy | undefined): NonNullable<LotDetail> {
-  const row = toLotRow(unit, occupancy);
+export function toLotDetail(unit: ApiUnit, property: ApiProperty, occupancy: ApiOccupancy | undefined, photos: readonly Photo[] = [], photoUrl?: PhotoUrl): NonNullable<LotDetail> {
+  const row = toLotRow(unit, occupancy, photoUrl);
   const rooms = roomsOf(unit);
   const year = integerOf(characteristic(unit, 'construction_year'));
   const rows = [
@@ -156,8 +160,8 @@ export function toLotDetail(unit: ApiUnit, property: ApiProperty, occupancy: Api
     lot: row,
     subtitle: [`${property.address.line1}, ${property.address.postal_code} ${property.address.city}`, row.floor === null ? 'Étage non renseigné' : `Étage ${row.floor}`, LOT_TYPE_LABELS[row.type]].join(' · '),
     badges: row.archived ? [{ label: 'Archivé', tone: 'neutral' }] : [tenantBadge, ...(row.status === 'preavis' ? [{ label: 'Préavis', tone: 'warning' as const }] : [])],
-    photoCount: 0,
-    photos: [],
+    photoCount: photos.length,
+    photos: [...photos],
     brief: {
       habitableArea: row.surface,
       carrezArea: null,

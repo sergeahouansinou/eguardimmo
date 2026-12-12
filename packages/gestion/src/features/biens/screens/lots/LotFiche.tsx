@@ -1,6 +1,6 @@
 'use client';
 
-import { FilePenLine, Pencil, Wrench } from 'lucide-react';
+import { CreditCard, FilePenLine, Pencil, Wrench } from 'lucide-react';
 import { Badge, Button, Icon } from '@eguardimmo/ui';
 import type { ReactNode } from 'react';
 import { FicheSkeleton } from '../../components/FicheHeader';
@@ -8,7 +8,8 @@ import { FicheTabs } from '../../components/FicheTabs';
 import { NotFoundPanel } from '../../components/NotFoundPanel';
 import { PageHeader } from '../../components/PageHeader';
 import { ErrorPanel } from '../../components/QueryState';
-import { useBiensEnvironment } from '../../environment';
+import { useBiensEnvironment, useMandat } from '../../environment';
+import { leaseIdOf } from '../../lib/leases';
 import { LOT_TABS, biensPaths, externalPaths } from '../../paths';
 import { useLot, useLotLease } from '../../queries';
 
@@ -16,9 +17,13 @@ export function LotFiche({ id, children }: { id: string; children: ReactNode }) 
   const { Link } = useBiensEnvironment();
   const query = useLot(id);
   const lease = useLotLease(id);
+  const mandat = useMandat();
   if (query.isError) return <ErrorPanel title="La fiche du lot n’a pas pu être chargée" onRetry={query.refetch} />;
   if (query.data === undefined) return <FicheSkeleton label="Chargement de la fiche du lot" />;
   const lot = query.data;
+  const tabs = mandat ? LOT_TABS.map((tab) => (tab.id === '' ? { ...tab, label: 'Résumé' } : tab)) : LOT_TABS;
+  const leaseData = lease.data ?? null;
+  const leaseId = leaseData ? leaseIdOf(leaseData.leaseHref) : null;
   if (lot === null) return <NotFoundPanel title="Ce lot est introuvable" backHref={biensPaths.lots} backLabel="Retour aux biens" />;
   return (
     <>
@@ -38,6 +43,22 @@ export function LotFiche({ id, children }: { id: string; children: ReactNode }) 
         subtitle={lot.subtitle}
         actions={
           <>
+            {mandat?.writeToTenant && leaseData && leaseId !== null
+              ? mandat.writeToTenant({
+                  partyId: leaseData.tenant.id,
+                  partyName: leaseData.tenant.name,
+                  leases: [{ id: leaseId, label: `Bail ${lot.lot.name}` }],
+                  defaultLeaseId: leaseId,
+                })
+              : null}
+            {mandat && lot.lot.tenant ? (
+              <Button variant="secondary" asChild>
+                <Link href={externalPaths.collectRent}>
+                  <Icon icon={CreditCard} />
+                  Enregistrer un paiement
+                </Link>
+              </Button>
+            ) : null}
             <Button variant="secondary" asChild>
               <Link href={lot.lot.tenant ? (lease.data?.leaseHref ?? externalPaths.leases) : externalPaths.newLease(lot.lot.id)}>
                 {lot.lot.tenant ? <Icon icon={FilePenLine} /> : null}
@@ -62,7 +83,7 @@ export function LotFiche({ id, children }: { id: string; children: ReactNode }) 
       <FicheTabs
         label={`Sections du lot ${lot.lot.name}`}
         basePath={biensPaths.lot(id)}
-        tabs={LOT_TABS}
+        tabs={tabs}
         counts={{
           ...(lot.counts.diagnostics === null ? {} : { diagnostics: lot.counts.diagnostics }),
           ...(lot.counts.locations === null ? {} : { locations: lot.counts.locations }),

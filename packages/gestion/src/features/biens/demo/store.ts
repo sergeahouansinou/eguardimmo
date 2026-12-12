@@ -3,6 +3,7 @@ import type { BiensSource } from '../source';
 import * as equipementsWrites from './mutations-equipements';
 import * as immeublesWrites from './mutations-immeubles';
 import * as lotsWrites from './mutations-lots';
+import * as photosWrites from './mutations-photos';
 import * as recordsWrites from './mutations-records';
 import {
   buildDocuments,
@@ -120,6 +121,9 @@ export function createDemoBiensSource(options: DemoBiensOptions = {}): BiensSour
     importLots: (rows) => settle(() => lotsWrites.importLots(state, rows)),
     addDiagnostic: (lotId, input) => write(lotsWrites.addDiagnostic, lotId, input),
     orderDiagnostics: (lotId, ids) => write(lotsWrites.orderDiagnostics, lotId, ids),
+    addLotPhotos: (lotId, files) => write(photosWrites.addLotPhotos, lotId, files),
+    setLotPhotoCover: (lotId, photoId) => write(photosWrites.setLotPhotoCover, lotId, photoId),
+    deleteLotPhoto: (lotId, photoId) => write(photosWrites.deleteLotPhoto, lotId, photoId),
 
     createImmeuble: (values) => settle(() => immeublesWrites.createImmeuble(state, values)),
     updateImmeuble: (id, values) => write(immeublesWrites.updateImmeuble, id, values),

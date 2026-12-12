@@ -3,6 +3,7 @@ export interface AccountIdentity {
   name: string;
   email: string;
   emailVerifiedAt: string | null;
+  phone: string | null;
   lastLoginAt: string | null;
   previousLoginAt: string | null;
 }

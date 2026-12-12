@@ -7,13 +7,19 @@ import * as api from './api/responses.fixtures';
 import { ExpenseDetailPage } from './ExpenseDetailPage';
 import { ExpensesPage } from './ExpensesPage';
 import { saveBlob } from '../rent/download';
-import { PROOF_ROUTE, chargesUrl, problem, renderCharges, twice } from './testing';
+import { PROOF_ROUTE, chargesUrl, orgUrl, problem, renderCharges, twice } from './testing';
 
 vi.mock('../rent/download', () => ({ saveBlob: vi.fn() }));
 
 const SLOW = { timeout: 4000 };
 const listUrl = chargesUrl('/expenses');
 const detailUrl = (id: string) => chargesUrl(`/expenses/${id}`);
+
+function nth(items: readonly HTMLElement[], index: number): HTMLElement {
+  const item = items[index];
+  if (!item) throw new Error(`Élément ${String(index)} absent`);
+  return item;
+}
 
 async function listTable() {
   const found = await screen.findByRole('table', { name: 'Dépenses' }, SLOW);
@@ -46,6 +52,70 @@ describe('liste des dépenses', () => {
     await userEvent.click(await screen.findByRole('option', { name: 'Annulée' }));
 
     await waitFor(() => { expect(calls.some((call) => call.search.get('status') === 'cancelled' && call.search.get('cursor') === null)).toBe(true); }, SLOW);
+  });
+
+  it('filtre par onglet « À valider » côté serveur et repasse à toutes', async () => {
+    const { callsTo } = renderCharges(<ExpensesPage />, { [`GET ${listUrl}`]: { body: api.page([api.expense, api.expensePending]) } });
+    await listTable();
+    const lastQuery = () => Object.fromEntries(callsTo('GET', listUrl).at(-1)?.search ?? []);
+    expect(screen.getAllByRole('tab').map((item) => item.textContent)).toEqual(['Toutes', 'À valider']);
+    expect(screen.getByRole('tab', { name: 'Toutes' }).getAttribute('aria-selected')).toBe('true');
+
+    await userEvent.click(screen.getByRole('tab', { name: 'À valider' }));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25', status: 'pending_approval' }); }, SLOW);
+    expect(screen.getByRole('tab', { name: 'À valider' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('combobox', { name: /Statut/ }).textContent).toContain('En attente de validation');
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Toutes' }));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25' }); }, SLOW);
+
+    await userEvent.click(screen.getByRole('combobox', { name: /Statut/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Annulée' }));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25', status: 'cancelled' }); }, SLOW);
+    expect(screen.getAllByRole('tab').every((item) => item.getAttribute('aria-selected') === 'false')).toBe(true);
+  });
+
+  it('affiche Date, Mandant et Refacturable, avec le nom du mandant lu côté serveur', async () => {
+    const { calls } = renderCharges(<ExpensesPage />, { [`GET ${listUrl}`]: { body: api.page([api.expense, api.expensePending]) } });
+    const table = await listTable();
+    await waitFor(() => { expect(within(table).getByText('Entreprise Dubois')).toBeTruthy(); }, SLOW);
+
+    expect(within(table).getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Date', 'Fournisseur', 'Bien et mandant', 'Catégorie', 'Montant TTC', 'Refacturable', 'Règlement', 'État', 'Actions']);
+    const rows = within(table).getAllByRole('row');
+    const recorded = nth(rows, 1);
+    const pending = nth(rows, 2);
+    expect(within(recorded).getAllByRole('cell')[2]?.textContent).toBe('Résidence des Lilas');
+    expect(within(pending).getAllByRole('cell')[2]?.textContent).toBe('Résidence des LilasEntreprise Dubois');
+    expect(calls.some((call) => call.path === orgUrl('/mandates/mandants'))).toBe(true);
+  });
+
+  it('signale un mandant que l’annuaire ne donne pas, sans inventer de nom', async () => {
+    renderCharges(<ExpensesPage />, { [`GET ${listUrl}`]: { body: api.page([api.expensePending]) }, [`GET ${orgUrl('/mandates/mandants')}`]: problem(403, 'forbidden') });
+    const table = await listTable();
+    await waitFor(() => { expect(within(table).getByText('Mandant non listé')).toBeTruthy(); }, SLOW);
+  });
+
+  it('ouvre la fiche depuis le menu d’actions, et propose la validation à qui peut la faire', async () => {
+    const accountant = renderCharges(<ExpensesPage />, { [`GET ${listUrl}`]: { body: api.page([api.expense, api.expensePending]) } });
+    let table = await listTable();
+    await userEvent.click(nth(within(table).getAllByRole('button', { name: /^Actions pour la dépense du/ }), 0));
+    const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent);
+    expect(items).toEqual(['Voir la dépense']);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Voir la dépense' }));
+    expect(accountant.push).toHaveBeenCalledWith(`/finances/depenses/${api.IDS.expense}`);
+    accountant.unmount();
+
+    const second = renderCharges(<ExpensesPage />, { [`GET ${listUrl}`]: { body: api.page([api.expense, api.expensePending]) } });
+    table = await listTable();
+    await userEvent.click(nth(within(table).getAllByRole('button', { name: /^Actions pour la dépense du/ }), 1));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Ouvrir pour valider' }));
+    expect(second.push).toHaveBeenCalledWith(`/finances/depenses/${api.IDS.expenseTrust}`);
+    second.unmount();
+
+    renderCharges(<ExpensesPage />, { [`GET ${listUrl}`]: { body: api.page([api.expense, api.expensePending]) } }, { role: 'manager' });
+    table = await listTable();
+    await userEvent.click(nth(within(table).getAllByRole('button', { name: /^Actions pour la dépense du/ }), 1));
+    expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual(['Voir la dépense']);
   });
 
   it('explique l’absence de dépense et l’échec de chargement', async () => {

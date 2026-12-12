@@ -59,7 +59,7 @@ function ContactsContent() {
       <PageHeader
         crumbs={[{ label: 'Accueil', href: directoryPaths.home }, { label: 'Contacts' }]}
         title="Contacts"
-        subtitle="Artisans, syndics, assureurs et interlocuteurs de votre organisation."
+        subtitle="Artisans, syndics, notaires, assureurs et garants, rattachés aux biens qu’ils suivent."
         actions={
           permissions.write ? (
             <>
@@ -74,7 +74,7 @@ function ContactsContent() {
       />
       <Card role="region" aria-label="Liste des contacts" className="gap-3">
         <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {propertyId === ALL ? <SearchInput label="Rechercher un contact" placeholder="Nom, e-mail, téléphone…" value={search} onValueChange={change(setSearch)} /> : null}
+          {propertyId === ALL ? <SearchInput label="Rechercher un contact" placeholder="Nom, société, e-mail…" value={search} onValueChange={change(setSearch)} /> : null}
           <Select
             label="Catégorie"
             placeholder="Toutes les catégories"
@@ -120,11 +120,12 @@ function ContactsTable({ query, pages }: { query: ContactQuery; pages: Pages }) 
       <Table aria-label="Contacts" scrollLabel="Contacts, défilement horizontal">
         <TableHead>
           <TableRow>
-            <TableHeaderCell>Nom</TableHeaderCell>
+            <TableHeaderCell>Contact</TableHeaderCell>
             <TableHeaderCell>Type</TableHeaderCell>
-            <TableHeaderCell>E-mail</TableHeaderCell>
             <TableHeaderCell>Téléphone</TableHeaderCell>
+            <TableHeaderCell>E-mail</TableHeaderCell>
             <TableHeaderCell>Statut</TableHeaderCell>
+            <TableHeaderCell>Actions</TableHeaderCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -134,10 +135,13 @@ function ContactsTable({ query, pages }: { query: ContactQuery; pages: Pages }) 
                 <Link href={directoryPaths.contact(contact.id)} className="font-medium text-action-on-subtle underline-offset-2 hover:underline">{contact.displayName}</Link>
               </TableCell>
               <TableCell>{kindLabel[contact.kind]}</TableCell>
-              <TableCell>{contact.primaryEmail ?? '—'}</TableCell>
               <TableCell>{contact.primaryPhone ?? '—'}</TableCell>
+              <TableCell>{contact.primaryEmail ?? '—'}</TableCell>
               <TableCell>
                 {contact.anonymized || contact.archivedAt !== null ? <ContactBadges anonymized={contact.anonymized} archived={contact.archivedAt !== null} /> : <Badge tone="success">Actif</Badge>}
+              </TableCell>
+              <TableCell>
+                <Link href={directoryPaths.contact(contact.id)} aria-label={`Ouvrir la fiche de ${contact.displayName}`} className="text-action-on-subtle underline-offset-2 hover:underline">Ouvrir</Link>
               </TableCell>
             </TableRow>
           ))}

@@ -72,7 +72,7 @@ export function EquipementOverview({ id }: { id: string }) {
         const entries = logItems(detail);
         return (
           <>
-            <PhotosPanel photos={detail.photos} count={detail.photoCount} pending={addPhotos.isPending} onAdd={(names) => { addPhotos.execute({ names }); }} />
+            <PhotosPanel photos={detail.photos} count={detail.photoCount} pending={addPhotos.isPending} onAdd={(files) => { addPhotos.execute({ names: files.map((file) => file.name) }); }} />
             <TwoColumns>
               <Panel
                 title="Identification"

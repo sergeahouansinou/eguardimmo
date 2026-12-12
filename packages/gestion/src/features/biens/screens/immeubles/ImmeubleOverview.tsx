@@ -136,7 +136,7 @@ export function ImmeubleOverview({ id }: { id: string }) {
         detail === null ? null : (
           <>
             <WhenAvailable feature="photos">
-              <PhotosPanel photos={detail.photos} count={detail.photoCount} pending={addPhotos.isPending} onAdd={(names) => { addPhotos.execute({ names }); }} />
+              <PhotosPanel photos={detail.photos} count={detail.photoCount} pending={addPhotos.isPending} onAdd={(files) => { addPhotos.execute({ names: files.map((file) => file.name) }); }} />
             </WhenAvailable>
             <TwoColumns>
               <Panel title="En bref">

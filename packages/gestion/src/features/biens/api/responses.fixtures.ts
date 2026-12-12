@@ -60,11 +60,17 @@ export const unitSummary = {
   custom_fields: {},
   lock_version: 7,
   archived_at: null,
+  photo_count: 2,
+  cover_photo_id: '01a2696b-3741-7017-80b9-28ff18797cd3',
 };
-export const unitNotice = { ...unitSummary, id: IDS.unitNotice, reference: 'A13', floor: 0, surface_hundredths: 4000, characteristics: { rooms: 2 }, lock_version: 2 };
-export const unitVacant = { ...unitSummary, id: IDS.unitVacant, reference: 'P03', unit_type: parkingType, floor: -1, surface_hundredths: null, characteristics: {}, lock_version: 1 };
-export const unitArchived = { ...unitSummary, id: IDS.unitArchived, reference: 'Z99', unit_type: unitType('custom_loft', 'Loft', 'residential', IDS.termCustom), archived_at: '2026-02-01T09:00:00+00:00', lock_version: 3 };
+export const unitNotice = { ...unitSummary, id: IDS.unitNotice, reference: 'A13', floor: 0, surface_hundredths: 4000, characteristics: { rooms: 2 }, lock_version: 2, photo_count: 0, cover_photo_id: null };
+export const unitVacant = { ...unitSummary, id: IDS.unitVacant, reference: 'P03', unit_type: parkingType, floor: -1, surface_hundredths: null, characteristics: {}, lock_version: 1, photo_count: 0, cover_photo_id: null };
+export const unitArchived = { ...unitSummary, id: IDS.unitArchived, reference: 'Z99', unit_type: unitType('custom_loft', 'Loft', 'residential', IDS.termCustom), archived_at: '2026-02-01T09:00:00+00:00', lock_version: 3, photo_count: 0, cover_photo_id: null };
 export const unitDetail = { ...unitSummary, tags: [] };
+
+export const unitPhotoSecond = { id: '01a2696b-2f10-7a42-9c3e-5d1b6e0f4a21', caption: null, is_cover: false, position: 0, content_type: 'image/png', size_bytes: 1048576 };
+export const unitPhotoCover = { id: '01a2696b-3741-7017-80b9-28ff18797cd3', caption: 'Salon', is_cover: true, position: 1, content_type: 'image/jpeg', size_bytes: 245812 };
+export const unitPhotosResponse = { data: [unitPhotoSecond, unitPhotoCover] };
 
 export const unitTreeResponse = { data: { ...unitSummary, annexes: [{ ...unitVacant, id: IDS.annex, parent_unit_id: IDS.unit, annexes: [] }] } };
 

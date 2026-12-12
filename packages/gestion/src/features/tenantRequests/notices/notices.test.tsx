@@ -37,6 +37,19 @@ describe('demandes de congé : liste', () => {
     expect(screen.getByText('1 demande sans accusé de réception dans le délai')).toBeTruthy();
   });
 
+  it('nomme les colonnes comme la planche et ouvre la demande depuis la colonne Actions', async () => {
+    renderNotices('list', { [`GET ${listUrl}`]: { body: cursorPage([noticeRow, noticeLate]) } });
+    const table = await screen.findByRole('table', { name: 'Demandes de congé' });
+    expect(screen.getByText('Les congés donnés par les locataires, avec la date de départ et l’état des lieux de sortie.')).toBeTruthy();
+    expect(within(table).getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Locataire', 'Bail', 'Motif', 'Départ souhaité', 'Déposée le', 'État', 'Actions']);
+    const open = await within(table).findByRole('link', { name: 'Ouvrir la demande de congé de Marc Chevalier' });
+    expect(open.getAttribute('href')).toBe(`/baux/conges/${NOTICE_IDS.acknowledged}`);
+    expect(within(table).getByRole('link', { name: 'Ouvrir la demande de congé de Awa Diallo' }).getAttribute('href')).toBe(`/baux/conges/${NOTICE_IDS.submitted}`);
+    const row = open.closest('tr');
+    expect(within(row as HTMLElement).getByText('28/02/2027')).toBeTruthy();
+    expect(within(row as HTMLElement).getByText('16/11/2026')).toBeTruthy();
+  });
+
   it('filtre par statut côté serveur', async () => {
     const user = userEvent.setup();
     const { callsTo } = renderNotices('list', { [`GET ${listUrl}`]: (call) => ({ body: cursorPage(call.search.get('status') === 'closed' ? [noticeClosed] : [noticeRow]) }) });
@@ -45,6 +58,34 @@ describe('demandes de congé : liste', () => {
     await user.click(await screen.findByRole('option', { name: 'Clôturée' }));
     await waitFor(() => { expect(callsTo('GET', listUrl).some((call) => call.search.get('status') === 'closed')).toBe(true); });
     expect(await within(screen.getByRole('table', { name: 'Demandes de congé' })).findByText('Clôturée')).toBeTruthy();
+  });
+
+  it('les onglets En cours, À valider et Terminés filtrent par étape et restent cohérents avec la liste Statut', async () => {
+    const user = userEvent.setup();
+    const { callsTo } = renderNotices('list', { [`GET ${listUrl}`]: (call) => ({ body: cursorPage(call.search.get('status') === 'closed' ? [noticeClosed] : [noticeRow]) }) });
+    await screen.findByRole('table', { name: 'Demandes de congé' });
+    const selected = () => screen.getAllByRole('tab').filter((tab) => tab.getAttribute('aria-selected') === 'true').map((tab) => tab.textContent);
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['En cours', 'À valider', 'Terminés']);
+    expect(selected()).toEqual([]);
+    const lastStatus = () => callsTo('GET', listUrl).at(-1)?.search.get('status');
+
+    await user.click(screen.getByRole('tab', { name: 'À valider' }));
+    await waitFor(() => { expect(lastStatus()).toBe('submitted'); });
+    expect(selected()).toEqual(['À valider']);
+    expect(within(screen.getByRole('combobox', { name: /Statut/ })).getByText('Accusé attendu')).toBeTruthy();
+
+    await user.click(screen.getByRole('tab', { name: 'En cours' }));
+    await waitFor(() => { expect(lastStatus()).toBe('acknowledged'); });
+    expect(within(screen.getByRole('combobox', { name: /Statut/ })).getByText('Accusé de réception posé')).toBeTruthy();
+
+    await user.click(screen.getByRole('tab', { name: 'Terminés' }));
+    await waitFor(() => { expect(lastStatus()).toBe('closed'); });
+    expect(await within(screen.getByRole('table', { name: 'Demandes de congé' })).findByText('Clôturée')).toBeTruthy();
+
+    await user.click(screen.getByRole('combobox', { name: /Statut/ }));
+    await user.click(await screen.findByRole('option', { name: 'Retirée par le locataire' }));
+    await waitFor(() => { expect(lastStatus()).toBe('withdrawn'); });
+    expect(selected()).toEqual([]);
   });
 
   it('refuse proprement le comptable, sans appeler le serveur', async () => {

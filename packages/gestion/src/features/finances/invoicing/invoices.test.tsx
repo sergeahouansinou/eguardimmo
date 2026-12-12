@@ -30,13 +30,16 @@ describe('liste des factures et avoirs', () => {
 
     const table = await screen.findByRole('table', { name: 'Factures et avoirs' });
     await within(table).findAllByText('SCI Les Tilleuls');
+    expect(within(table).getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Numéro', 'Mandant', 'Date', 'Échéance', 'HT', 'TTC', 'Reste dû', 'État', 'Actions']);
     const [draft, overdue, partial, paid, credit] = [0, 1, 2, 3, 4].map((index) => norm(rowAt(table, index).textContent));
     expect(draft).toContain('Brouillon');
     expect(draft).toContain('0 €');
     expect(overdue).toContain('FA-2026-0001');
     expect(overdue).toContain('16/11/2026');
     expect(overdue).toContain('05/11/2026');
+    expect(overdue).toContain('100 €');
     expect(overdue).toContain('120 €');
+    expect(screen.getByRole('heading', { name: 'Factures', level: 1 })).toBeTruthy();
     expect(overdue).toContain('En retard');
     expect(partial).toContain('70 €');
     expect(partial).toContain('Partiellement réglée');
@@ -61,6 +64,38 @@ describe('liste des factures et avoirs', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher un numéro' }), 'FA-2026');
 
     await waitFor(() => { expect(Object.fromEntries(callsTo('GET', listPath).at(-1)?.search ?? [])).toEqual({ per_page: '25', kind: 'credit_note', status: 'paid', year: '2026', overdue: '1', search: 'FA-2026' }); });
+  });
+
+  it('filtre par onglet de statut côté serveur et garde l’onglet cohérent avec les autres filtres', async () => {
+    const { callsTo } = renderInvoicing(<InvoicesPage />, listRoutes);
+    await screen.findByRole('table', { name: 'Factures et avoirs' });
+    const lastQuery = () => Object.fromEntries(callsTo('GET', listPath).at(-1)?.search ?? []);
+    const tab = (name: string) => screen.getByRole('tab', { name });
+    expect(screen.getAllByRole('tab').map((item) => item.textContent)).toEqual(['Toutes', 'Brouillons', 'Envoyées', 'En retard', 'Réglées']);
+    expect(tab('Toutes').getAttribute('aria-selected')).toBe('true');
+
+    await userEvent.click(tab('Brouillons'));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25', status: 'draft' }); });
+    expect(tab('Brouillons').getAttribute('aria-selected')).toBe('true');
+
+    await userEvent.click(tab('Envoyées'));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25', status: 'issued' }); });
+
+    await userEvent.click(tab('En retard'));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25', overdue: '1' }); });
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'En retard seulement' }).checked).toBe(true);
+
+    await userEvent.click(tab('Réglées'));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25', status: 'paid' }); });
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'En retard seulement' }).checked).toBe(false);
+
+    await userEvent.click(tab('Toutes'));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25' }); });
+
+    await userEvent.click(screen.getByRole('combobox', { name: /^Statut/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Annulée' }));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25', status: 'cancelled' }); });
+    expect(screen.getAllByRole('tab').every((item) => item.getAttribute('aria-selected') === 'false')).toBe(true);
   });
 
   it('reprend le destinataire depuis l’adresse', async () => {

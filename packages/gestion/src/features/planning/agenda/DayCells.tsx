@@ -17,7 +17,7 @@ export interface DayCellsProps {
   onOpenDay: (day: string) => void;
 }
 
-function ItemLink({ item, view, hiddenOnWide }: { item: AgendaItem; view: AgendaView; hiddenOnWide: boolean }) {
+export function ItemLink({ item, view, hiddenOnWide }: { item: AgendaItem; view: AgendaView; hiddenOnWide: boolean }) {
   const { Link } = useGestionNavigation();
   return (
     <li className={cx(hiddenOnWide && 'md:hidden')}>

@@ -8,11 +8,12 @@ export interface JournalFooterProps {
   page: number;
   pageSize: number;
   total: number;
+  navLabel?: string;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 }
 
-export function JournalFooter({ page, pageSize, total, onPageChange, onPageSizeChange }: JournalFooterProps) {
+export function JournalFooter({ page, pageSize, total, navLabel = 'Pagination du journal', onPageChange, onPageSizeChange }: JournalFooterProps) {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const first = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const last = Math.min(page * pageSize, total);
@@ -29,7 +30,7 @@ export function JournalFooter({ page, pageSize, total, onPageChange, onPageSizeC
           options={PAGE_SIZES.map((size) => ({ value: String(size), label: `Lignes par page ${String(size)}` }))}
           onValueChange={(value) => { onPageSizeChange(Number(value)); }}
         />
-        <nav aria-label="Pagination du journal" className="flex items-center gap-1">
+        <nav aria-label={navLabel} className="flex items-center gap-1">
           <IconButton label="Page précédente" icon={ChevronLeft} disabled={page <= 1} onClick={() => { onPageChange(page - 1); }} />
           {pageNumbers(page, pageCount).map((entry, index) =>
             entry === null ? (

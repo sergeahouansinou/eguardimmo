@@ -47,6 +47,8 @@ export const lotRowSchema = z.object({
   leaseEnd: isoDate.nullable(),
   leaseNote: z.string().nullable(),
   archived: z.boolean(),
+  photoCount: count.optional(),
+  coverUrl: z.string().nullable().optional(),
 });
 export type LotRow = z.infer<typeof lotRowSchema>;
 

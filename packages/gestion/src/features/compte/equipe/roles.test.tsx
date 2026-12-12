@@ -46,8 +46,38 @@ describe('page Rôles et droits branchée sur GET /roles', () => {
     expect(screen.getByText(/Votre rôle : Gestionnaire/)).toBeTruthy();
     expect(screen.getByText(/n'est pas appliqué/)).toBeTruthy();
     expect(screen.getByRole('list', { name: 'Légende des niveaux' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Inviter un membre/ }).getAttribute('href')).toBe('/equipe/inviter');
+    expect(screen.getByRole('link', { name: /Inviter un collaborateur/ }).getAttribute('href')).toBe('/equipe/inviter');
     await expectNoA11yViolations(container);
+  });
+
+  it('résume les droits par domaine de la maquette sans masquer le détail', async () => {
+    const { source } = apiSource(() => reply(200, rolesResponse('owner')));
+    renderRoles(source);
+
+    const summary = await screen.findByRole('table', { name: 'Résumé des droits par domaine et par rôle' });
+    const cells = (label: string) => {
+      const row = within(summary).getByText(label).closest('tr');
+      if (row === null) throw new Error(`ligne introuvable : ${label}`);
+      return within(row).getAllByRole('cell').slice(1).map((cell) => cell.textContent);
+    };
+    expect(within(summary).getAllByRole('row').slice(1).map((row) => (within(row).getAllByRole('cell')[0]?.textContent ?? '').replace(/(\d+ droits détaillés plus bas|Détaillé plus bas)$/, ''))).toEqual([
+      'Mandants et mandats',
+      'Biens, locataires et baux',
+      'Encaissements et impayés',
+      'Reversements et honoraires',
+      'Comptes rendus aux mandants',
+      'Messages et campagnes',
+      'Interventions et devis',
+      'Documents',
+      'Équipe et réglages',
+      'Abonnement et facturation',
+      'Autres droits',
+    ]);
+    expect(cells('Documents')).toEqual(['Modifier', 'Modifier', 'Modifier', 'Lecture']);
+    expect(cells('Reversements et honoraires')).toEqual(['Modifier, 2FAvarie selon le droit', 'Modifier, 2FAvarie selon le droit', 'Préparationvarie selon le droit', 'Modifier, 2FAvarie selon le droit']);
+    expect(cells('Abonnement et facturation')[2]).toBe('Lecturevarie selon le droit');
+    expect(screen.getByRole('table', { name: 'Matrice des droits par rôle' })).toBeTruthy();
+    expect(screen.queryByText('Conformité')).toBeNull();
   });
 
   it('annonce le chargement avant la réponse du serveur', async () => {

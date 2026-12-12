@@ -13,6 +13,13 @@ describe('calendrier', () => {
     expect(viewRange('jour', '2026-11-21')).toEqual({ from: '2026-11-21', to: '2026-11-22' });
   });
 
+  it('la liste couvre exactement le mois de la date, sans les semaines voisines', () => {
+    expect(viewRange('liste', '2026-11-15')).toEqual({ from: '2026-11-01', to: '2026-12-01' });
+    expect(viewRange('liste', '2026-12-31')).toEqual({ from: '2026-12-01', to: '2027-01-01' });
+    expect(periodLabel('liste', '2026-11-15')).toBe('Novembre 2026');
+    expect(shiftAnchor('liste', '2026-01-31', 1)).toBe('2026-02-01');
+  });
+
   it('chaque mois de 2026 à 2028 reste dans la fenêtre serveur de 62 jours', () => {
     for (let month = 0; month < 36; month += 1) {
       const anchor = addMonthsIso('2026-01-01', month);

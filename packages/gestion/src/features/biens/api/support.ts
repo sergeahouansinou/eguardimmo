@@ -22,5 +22,6 @@ export const readRoutes = (): Record<string, MockRoute> => ({
   [`GET ${org('/properties')}`]: (call) =>
     call.search.get('cursor') === 'p2' ? { body: api.pageOf('/properties', [api.propertyArchivedSummary]) } : { body: api.pageOf('/properties', [api.propertySummary, api.propertyBjSummary], 'p2') },
   [`GET ${org(`/units/${api.IDS.unit}`)}`]: { body: api.detail(api.unitDetail) },
+  [`GET ${org(`/units/${api.IDS.unit}/photos`)}`]: { body: api.unitPhotosResponse },
   [`GET ${org('/catalog/vocabularies/unit_type/terms')}`]: { body: api.unitTypeTerms },
 });

@@ -5,6 +5,8 @@ import { currencyOfCountry, toCurrency } from './apiMapping';
 import * as api from './responses.fixtures';
 import { org, readRoutes, setup } from './support';
 
+const COVER_BASE = `https://api.test/api/v1/org/${api.IDS.org}`;
+
 describe('lots', () => {
   it('charge toutes les pages par curseur et conforme au schéma de l’écran', async () => {
     const { source, callsTo } = setup(readRoutes());
@@ -24,6 +26,15 @@ describe('lots', () => {
     expect(second).toMatchObject({ floor: '0', surface: 40, rooms: 2 });
     expect(archived).toMatchObject({ type: 'autre', archived: true, tenant: null, status: null });
     expect(parking).toMatchObject({ type: 'parking', surface: null, rooms: null, floor: '-1' });
+  });
+
+  it('expose le nombre de photos et l’adresse de la couverture, jamais une photo sans couverture', async () => {
+    const { source } = setup(readRoutes());
+    const [first, second, , parking] = lotsSchema.parse(await source.lots()).items;
+    expect(first?.photoCount).toBe(2);
+    expect(first?.coverUrl).toBe(`${COVER_BASE}/units/${api.IDS.unit}/photos/01a2696b-3741-7017-80b9-28ff18797cd3/file`);
+    expect(second).toMatchObject({ photoCount: 0, coverUrl: null });
+    expect(parking).toMatchObject({ photoCount: 0, coverUrl: null });
   });
 
   it('croise l’occupation des lots non archivés avec le service des baux', async () => {
@@ -90,7 +101,28 @@ describe('fiche d’un lot', () => {
     expect(detail?.counts).toEqual({ diagnostics: null, locations: null, equipements: null, documents: null });
     expect(detail?.values).toMatchObject({ name: 'A12', type: 'appartement', immeubleId: api.IDS.property, address: '12 rue des Lilas', complement: 'Bâtiment B', postalCode: '75011', city: 'Paris', surface: 54.35, rooms: 3, floor: '3', elevator: true, rent: null, charges: null });
     expect(detail?.caracteristiques[0]?.rows.map((row) => row.label)).toEqual(['Type', 'Immeuble', 'Étage', 'Surface', 'Pièces', 'Année de construction', 'Ascenseur']);
-    expect(detail?.photos).toEqual([]);
+    expect(detail?.photoCount).toBe(2);
+    expect(detail?.photos).toEqual([
+      { id: api.unitPhotoCover.id, label: 'Salon', cover: true, url: `${COVER_BASE}/units/${api.IDS.unit}/photos/${api.unitPhotoCover.id}/file` },
+      { id: api.unitPhotoSecond.id, label: 'Photo 1', cover: false, url: `${COVER_BASE}/units/${api.IDS.unit}/photos/${api.unitPhotoSecond.id}/file` },
+    ]);
+    expect(detail?.lot.coverUrl).toBe(`${COVER_BASE}/units/${api.IDS.unit}/photos/${api.unitPhotoCover.id}/file`);
+  });
+
+  it('ne lit pas les photos d’un lot qui n’en a aucune', async () => {
+    const routes = readRoutes();
+    routes[`GET ${org(`/units/${api.IDS.unitNotice}`)}`] = { body: api.detail({ ...api.unitNotice, tags: [] }) };
+    const { source, callsTo } = setup(routes);
+    const detail = lotDetailSchema.parse(await source.lot(api.IDS.unitNotice));
+    expect(detail).toMatchObject({ photoCount: 0, photos: [] });
+    expect(callsTo('GET', org(`/units/${api.IDS.unitNotice}/photos`))).toHaveLength(0);
+  });
+
+  it('remonte l’échec de lecture des photos au lieu d’afficher une fiche sans photo', async () => {
+    const routes = readRoutes();
+    routes[`GET ${org(`/units/${api.IDS.unit}/photos`)}`] = { status: 500, body: api.problem(500, 'server_error', 'Erreur', 'Erreur serveur.') };
+    const { source } = setup(routes);
+    await expect(source.lot(api.IDS.unit)).rejects.toBeDefined();
   });
 
   it('renvoie null sans appeler le serveur quand l’identifiant n’est pas un UUID', async () => {

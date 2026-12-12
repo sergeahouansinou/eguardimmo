@@ -6,6 +6,7 @@ export interface RecordedCall {
   path: string;
   search: URLSearchParams;
   body: unknown;
+  form: FormData | null;
 }
 
 export interface MockReply {
@@ -26,6 +27,7 @@ export function mockApi(routes: Record<string, MockRoute>) {
       path: url.pathname,
       search: url.searchParams,
       body: typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : null,
+      form: init?.body instanceof FormData ? init.body : null,
     };
     calls.push(call);
     const route = routes[`${call.method} ${call.path}`];

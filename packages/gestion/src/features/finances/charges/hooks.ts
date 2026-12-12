@@ -16,6 +16,7 @@ export const chargesKeys = {
   exercise: (id: string) => [...CHARGES_ROOT, 'exercise', id] as const,
   statement: (id: string) => [...CHARGES_ROOT, 'statement', id] as const,
   properties: () => [...CHOICES_ROOT, 'properties'] as const,
+  mandants: () => [...CHOICES_ROOT, 'mandants'] as const,
   units: (propertyId: string) => [...CHOICES_ROOT, 'units', propertyId] as const,
   sourceExpenses: (propertyId: string) => [...CHARGES_ROOT, 'source-expenses', propertyId] as const,
   terms: (vocabulary: string) => [...CHOICES_ROOT, 'terms', vocabulary] as const,
@@ -93,6 +94,11 @@ const CHOICE_STALE_MS = 120_000;
 export function usePropertyChoices() {
   const source = useChargesSource();
   return useChargesQuery(chargesKeys.properties(), () => source.properties(), { staleTime: CHOICE_STALE_MS });
+}
+
+export function useMandantChoices() {
+  const source = useChargesSource();
+  return useChargesQuery(chargesKeys.mandants(), () => source.mandants(), { staleTime: CHOICE_STALE_MS });
 }
 
 export function useUnitChoices(propertyId: string | null) {

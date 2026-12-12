@@ -2,6 +2,10 @@ export { CandidatDossierPage, CandidatInvitePage, CandidatsPage } from './gatedP
 export { LocataireDetailPage } from './LocataireDetailPage';
 export { LocataireFormPage } from './LocataireFormPage';
 export { LocatairesPage } from './LocatairesPage';
+export { ANY as DEBT_FILTER_ANY, TenantDebtFilters } from './TenantDebtFilters';
+export type { DebtFilterState } from './TenantDebtFilters';
+export { TENURE_FILTERS, matchesAge, matchesAmount, matchesTenure, summarizeDebts } from './debtView';
+export type { DebtLine, DebtSummary } from './debtView';
 export { demoCandidateIds, demoTenantIds } from './demo';
 export { LocatairesSourceProvider, createDemoLocatairesSource, useLocatairesSource } from './source';
 export type { LocatairesSource } from './source';

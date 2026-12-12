@@ -16,6 +16,7 @@ export interface BiensErrorOptions {
   status?: number;
   code?: string;
   fieldErrors?: Readonly<Record<string, readonly string[]>>;
+  partial?: boolean;
   cause?: unknown;
 }
 
@@ -24,6 +25,7 @@ export class BiensError extends Error {
   readonly status: number | null;
   readonly code: string;
   readonly fieldErrors: Readonly<Record<string, readonly string[]>>;
+  readonly partial: boolean;
 
   constructor(message: string, options: BiensErrorOptions = {}) {
     super(message, { cause: options.cause });
@@ -32,6 +34,7 @@ export class BiensError extends Error {
     this.status = options.status ?? null;
     this.code = options.code ?? this.kind;
     this.fieldErrors = options.fieldErrors ?? {};
+    this.partial = options.partial ?? false;
   }
 }
 
@@ -43,5 +46,7 @@ export class BiensStaleVersionError extends BiensError {
     this.name = 'BiensStaleVersionError';
   }
 }
+
+export const isPartialWrite = (error: unknown): error is BiensError => error instanceof BiensError && error.partial;
 
 export const isStaleVersion = (error: unknown): error is BiensError => error instanceof BiensError && error.kind === 'stale_version';

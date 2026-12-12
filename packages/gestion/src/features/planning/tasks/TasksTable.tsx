@@ -67,11 +67,11 @@ export function TasksTable({ query, pages, permissions, filtered, selection, onS
               </TableHeaderCell>
             ) : null}
             <TableHeaderCell>Tâche</TableHeaderCell>
-            <TableHeaderCell>Échéance</TableHeaderCell>
-            <TableHeaderCell>Responsable</TableHeaderCell>
             <TableHeaderCell>Lié à</TableHeaderCell>
-            <TableHeaderCell>Statut</TableHeaderCell>
-            <TableHeaderCell>Action</TableHeaderCell>
+            <TableHeaderCell>Échéance</TableHeaderCell>
+            <TableHeaderCell>Assignée à</TableHeaderCell>
+            <TableHeaderCell>État</TableHeaderCell>
+            <TableHeaderCell>Actions</TableHeaderCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -110,20 +110,20 @@ function TaskRow({ task, permissions, choices, selected, completing, onToggle, o
         <Link href={taskPaths.detail(task.id)} className="text-action-on-subtle underline-offset-2 hover:underline [overflow-wrap:anywhere]">{task.title}</Link>
       </TableCell>
       <TableCell>
-        {formatDateFr(task.dueOn)}
-        {task.isOverdue ? <Badge tone="danger" className="ml-2">En retard</Badge> : null}
-      </TableCell>
-      <TableCell>
-        {choices.assigneeLabel(task)}
-        {task.assigneeActive === false ? <Badge tone="warning" className="ml-2">Inactif</Badge> : null}
-      </TableCell>
-      <TableCell>
         <span className="flex flex-col gap-0.5">
           {task.propertyId === null ? null : <Link href={taskPaths.property(task.propertyId)} className={linkClass}>{choices.propertyName(task.propertyId)}</Link>}
           {task.unitId === null ? null : <Link href={taskPaths.unit(task.unitId)} className={linkClass}>Lot</Link>}
           {task.leaseId === null ? null : <Link href={taskPaths.lease(task.leaseId)} className={linkClass}>{choices.leaseLabel(task.leaseId)}</Link>}
           {task.propertyId === null && task.unitId === null && task.leaseId === null ? '—' : null}
         </span>
+      </TableCell>
+      <TableCell>
+        {formatDateFr(task.dueOn)}
+        {task.isOverdue ? <Badge tone="danger" className="ml-2">En retard</Badge> : null}
+      </TableCell>
+      <TableCell>
+        {choices.assigneeLabel(task)}
+        {task.assigneeActive === false ? <Badge tone="warning" className="ml-2">Inactif</Badge> : null}
       </TableCell>
       <TableCell><Badge tone={status.tone}>{status.label}</Badge></TableCell>
       <TableCell>

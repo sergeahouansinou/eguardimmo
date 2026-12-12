@@ -36,6 +36,16 @@ describe('liste des contacts', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('propose une colonne Actions qui ouvre la fiche de chaque contact', async () => {
+    renderDirectory(<ContactsPage />, { [list]: { body: cursorPageFixture(rows) } });
+    const found = await table();
+    expect(within(found).getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Contact', 'Type', 'Téléphone', 'E-mail', 'Statut', 'Actions']);
+    expect(screen.getByText('Artisans, syndics, notaires, assureurs et garants, rattachés aux biens qu’ils suivent.')).toBeTruthy();
+    expect(screen.getByRole('searchbox', { name: 'Rechercher un contact' }).getAttribute('placeholder')).toBe('Nom, société, e-mail…');
+    expect(within(found).getByRole('link', { name: 'Ouvrir la fiche de Plomberie Sanvi' }).getAttribute('href')).toBe(`/contacts/${FIXTURE_PARTY}`);
+    expect(within(found).getByRole('link', { name: 'Ouvrir la fiche de Camille Dubois' }).getAttribute('href')).toBe(`/contacts/${FIXTURE_OTHER_PARTY}`);
+  });
+
   it('transmet recherche, catégorie, type et statut au serveur et revient à la première page', async () => {
     const { calls } = renderDirectory(<ContactsPage />, { [list]: { body: cursorPageFixture(rows, 'suite') } });
     await table();

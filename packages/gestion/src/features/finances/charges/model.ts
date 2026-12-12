@@ -242,6 +242,11 @@ export interface PropertyChoice {
   name: string;
 }
 
+export interface MandantChoice {
+  partyId: string;
+  name: string;
+}
+
 export interface UnitChoice {
   id: string;
   reference: string;

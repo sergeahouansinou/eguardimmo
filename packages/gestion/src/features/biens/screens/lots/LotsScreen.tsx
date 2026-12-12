@@ -1,14 +1,14 @@
 'use client';
 
 import { Archive, ArchiveRestore, Copy, FilePlus, FileText, Gauge, Globe, GlobeLock, Home, Pencil, Search, Trash2 } from 'lucide-react';
-import { Badge, Button, Chip, ConfirmDialog, Count, EmptyState, Icon, Select, Tab, TabList, TabPanel, Tabs, TextField } from '@eguardimmo/ui';
+import { Badge, Button, Chip, ConfirmDialog, Count, EmptyState, Icon, SegmentedControl, Select, Tab, TabList, TabPanel, Tabs, TextField } from '@eguardimmo/ui';
 import { useState } from 'react';
 import { DataTable } from '../../components/DataTable';
 import type { Column } from '../../components/DataTable';
 import { PageHeader } from '../../components/PageHeader';
 import { QueryBoundary, SkeletonRows } from '../../components/QueryState';
 import { RowActions } from '../../components/RowActions';
-import { useBiensEnvironment } from '../../environment';
+import { useBiensEnvironment, useMandat } from '../../environment';
 import { useFeatureUnavailable } from '../../FeatureGate';
 import { useCommand } from '../../hooks/useCommand';
 import { useListState } from '../../hooks/useListState';
@@ -22,9 +22,12 @@ import { useImmeubles, useLots } from '../../queries';
 import { LOT_TYPES } from '../../schemas/lots';
 import type { LotRow, LotsData } from '../../schemas/lots';
 import { formatMoney } from '../../../../format/money';
+import { LotsGallery } from './LotsGallery';
 import { LotsImportDialog } from './LotsImportDialog';
+import { LotsKpis } from './LotsKpis';
 
 type View = 'lots' | 'archives';
+type Layout = 'liste' | 'galerie';
 type Availability = 'loue' | 'libre' | 'travaux';
 
 const AVAILABILITY: { id: Availability; label: string }[] = [
@@ -49,6 +52,7 @@ export function LotsScreen() {
   const lots = useLots();
   const immeubles = useImmeubles();
   const [view, setView] = useState<View>('lots');
+  const [layout, setLayout] = useState<Layout>('liste');
   const [search, setSearch] = useState('');
   const [immeuble, setImmeuble] = useState('');
   const [type, setType] = useState('');
@@ -59,6 +63,7 @@ export function LotsScreen() {
   const [archiving, setArchiving] = useState<LotRow[] | null>(null);
   const [removing, setRemoving] = useState<LotRow | null>(null);
   const list = useListState({ key: 'name', direction: 'asc' });
+  const mandat = useMandat() !== null;
   const noListing = useFeatureUnavailable('annonces');
   const noImport = useFeatureUnavailable('import');
   const noDuplicate = useFeatureUnavailable('duplication');
@@ -88,6 +93,16 @@ export function LotsScreen() {
     list.restart();
     setSelected([]);
   };
+
+  const filtered = (lots.data?.items ?? []).filter(
+    (lot) =>
+      lot.archived === (view === 'archives') &&
+      matches(search, lot.name, lot.immeubleName, lot.tenant?.name) &&
+      (immeuble === '' || lot.immeubleId === immeuble) &&
+      (type === '' || lot.type === type) &&
+      (listing === '' || lot.listing === listing) &&
+      (availability.length === 0 || availability.includes(availabilityOf(lot))),
+  );
 
   const columns = (currency: LotsData['currency']): Column<LotRow>[] => [
     {
@@ -179,15 +194,24 @@ export function LotsScreen() {
   return (
     <>
       <PageHeader
-        crumbs={[{ label: 'Accueil', href: '/' }, { label: 'Biens' }]}
-        title="Biens"
+        crumbs={[{ label: 'Accueil', href: '/' }, { label: mandat ? 'Biens sous mandat' : 'Biens' }]}
+        title={mandat ? 'Biens sous mandat' : 'Biens'}
         subtitle={
-          lots.data && immeubles.data
-            ? `${plural(lots.data.items.filter((lot) => !lot.archived).length, 'lot')} dans ${plural(immeubles.data.items.filter((item) => !item.archived).length, 'immeuble')}. Un lot loué porte un bail actif.`
-            : 'Vos lots et leurs immeubles.'
+          mandat
+            ? lots.data
+              ? `${plural(lots.data.items.filter((lot) => !lot.archived).length, 'lot')} sous mandat. Passez en vue Galerie pour ouvrir un bien depuis sa photo.`
+              : 'Les lots que l’agence gère pour ses mandants.'
+            : lots.data && immeubles.data
+              ? `${plural(lots.data.items.filter((lot) => !lot.archived).length, 'lot')} dans ${plural(immeubles.data.items.filter((item) => !item.archived).length, 'immeuble')}. Un lot loué porte un bail actif.`
+              : 'Vos lots et leurs immeubles.'
         }
         actions={
           <>
+            {mandat ? (
+              <Button variant="secondary" disabled={!lots.data} onClick={() => { if (lots.data) downloadFile('biens-sous-mandat.csv', lotsToCsv(filtered, lots.data.currency)); }}>
+                Exporter
+              </Button>
+            ) : null}
             {noImport ? null : (
               <Button variant="secondary" onClick={() => { setImporting(true); }}>
                 Importer
@@ -197,7 +221,7 @@ export function LotsScreen() {
               <Link href={biensPaths.newImmeuble}>Ajouter un immeuble</Link>
             </Button>
             <Button asChild>
-              <Link href={biensPaths.newLot}>Ajouter un lot</Link>
+              <Link href={biensPaths.newLot}>{mandat ? 'Ajouter un bien' : 'Ajouter un lot'}</Link>
             </Button>
           </>
         }
@@ -206,20 +230,30 @@ export function LotsScreen() {
         {(data) => {
           const active = data.items.filter((lot) => !lot.archived);
           const archived = data.items.filter((lot) => lot.archived);
-          const pool = view === 'lots' ? active : archived;
-          const filtered = pool.filter(
-            (lot) =>
-              matches(search, lot.name, lot.immeubleName, lot.tenant?.name) &&
-              (immeuble === '' || lot.immeubleId === immeuble) &&
-              (type === '' || lot.type === type) &&
-              (listing === '' || lot.listing === listing) &&
-              (availability.length === 0 || availability.includes(availabilityOf(lot))),
-          );
           const chosen = data.items.filter((lot) => selected.includes(lot.id));
           const immeubleOptions = [...new Map(data.items.map((lot) => [lot.immeubleId, lot.immeubleName])).entries()].map(([value, label]) => ({ value, label }));
           const hasFilters = search !== '' || immeuble !== '' || type !== '' || listing !== '' || availability.length > 0;
+          const emptyState = (
+
+            <EmptyState
+              icon={Home}
+              title={hasFilters ? 'Aucun lot ne correspond' : view === 'lots' ? 'Aucun lot pour le moment' : 'Aucun lot archivé'}
+              description={hasFilters ? 'Modifiez ou retirez des filtres pour élargir la recherche.' : 'Ajoutez votre premier lot pour suivre ses loyers et ses diagnostics.'}
+            >
+              {hasFilters ? (
+                <Button variant="secondary" onClick={() => { setSearch(''); setImmeuble(''); setType(''); setListing(''); setAvailability([]); restart(); }}>
+                  Réinitialiser les filtres
+                </Button>
+              ) : view === 'lots' ? (
+                <Button asChild>
+                  <Link href={biensPaths.newLot}>{mandat ? 'Ajouter un bien' : 'Ajouter un lot'}</Link>
+                </Button>
+              ) : null}
+            </EmptyState>
+          );
           return (
             <>
+              {mandat ? <LotsKpis lots={active} currency={data.currency} /> : null}
               <Tabs
                 value={view}
                 defaultValue="lots"
@@ -253,6 +287,12 @@ export function LotsScreen() {
                 <Select label="Immeuble" hideLabel placeholder="Immeuble : tous" options={[{ value: '', label: 'Tous les immeubles' }, ...immeubleOptions]} value={immeuble} onValueChange={(next) => { setImmeuble(next); restart(); }} className="w-44" />
                 <Select label="Type" hideLabel placeholder="Type : tous" options={[{ value: '', label: 'Tous les types' }, ...LOT_TYPES.map((entry) => ({ value: entry, label: LOT_TYPE_LABELS[entry] }))]} value={type} onValueChange={(next) => { setType(next); restart(); }} className="w-40" />
                 {noListing ? null : <Select label="Annonce" hideLabel placeholder="Annonce : toutes" options={[{ value: '', label: 'Toutes les annonces' }, { value: 'en_ligne', label: 'En ligne' }, { value: 'hors_ligne', label: 'Hors ligne' }]} value={listing} onValueChange={(next) => { setListing(next); restart(); }} className="w-44" />}
+                <SegmentedControl
+                  label="Affichage des biens"
+                  options={[{ value: 'liste', label: 'Liste' }, { value: 'galerie', label: 'Galerie' }]}
+                  value={layout}
+                  onValueChange={(next) => { setLayout(next === 'galerie' ? 'galerie' : 'liste'); }}
+                />
                 <div role="group" aria-label="Filtrer par disponibilité" className="flex gap-1.5">
                   {AVAILABILITY.filter((item) => item.id !== 'travaux' || !noWorks).map((item) => (
                     <Chip
@@ -292,6 +332,7 @@ export function LotsScreen() {
                   </Button>
                 </div>
               ) : null}
+              {layout === 'galerie' && filtered.length > 0 ? <LotsGallery lots={filtered} currency={data.currency} /> : (
               <DataTable
                 label={view === 'lots' ? 'Liste des lots' : 'Lots archivés'}
                 rows={filtered}
@@ -301,24 +342,9 @@ export function LotsScreen() {
                 selected={selected}
                 onSelectedChange={setSelected}
                 rowLabel={(row) => row.name}
-                empty={
-                  <EmptyState
-                    icon={Home}
-                    title={hasFilters ? 'Aucun lot ne correspond' : view === 'lots' ? 'Aucun lot pour le moment' : 'Aucun lot archivé'}
-                    description={hasFilters ? 'Modifiez ou retirez des filtres pour élargir la recherche.' : 'Ajoutez votre premier lot pour suivre ses loyers et ses diagnostics.'}
-                  >
-                    {hasFilters ? (
-                      <Button variant="secondary" onClick={() => { setSearch(''); setImmeuble(''); setType(''); setListing(''); setAvailability([]); restart(); }}>
-                        Réinitialiser les filtres
-                      </Button>
-                    ) : view === 'lots' ? (
-                      <Button asChild>
-                        <Link href={biensPaths.newLot}>Ajouter un lot</Link>
-                      </Button>
-                    ) : null}
-                  </EmptyState>
-                }
+                empty={emptyState}
               />
+              )}
               <LotsImportDialog open={importing} onOpenChange={setImporting} currency={data.currency} />
               </TabPanel>
               </Tabs>

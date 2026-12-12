@@ -139,6 +139,7 @@ export const apiStatementResponse = z.object({ data: apiStatementSchema });
 export const apiExpenseFileResponse = z.object({ data: z.object({ id, expense_id: id, stored_file_id: id }) });
 
 export const apiPropertyPage = z.object({ data: z.array(z.object({ id, name: z.string(), archived_at: timestamp.nullable() })), meta: cursorMeta });
+export const apiMandantPage = z.object({ data: z.array(z.object({ party_id: id, display_name: z.string() })) });
 export const apiUnitPage = z.object({ data: z.array(z.object({ id, reference: z.string(), surface_hundredths: z.number().int().nullable() })), meta: cursorMeta });
 export const apiTerms = z.object({
   data: z.array(

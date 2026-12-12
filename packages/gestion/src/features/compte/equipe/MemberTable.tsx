@@ -95,7 +95,7 @@ export function MemberTable({ Link, rows, members, onAction }: MemberTableProps)
         <tr>
           <Th>Membre</Th>
           <Th>Rôle</Th>
-          <Th>Biens</Th>
+          <Th>Portefeuille</Th>
           <Th>Double auth.</Th>
           <Th>Dernière connexion</Th>
           <Th>État</Th>

@@ -15,8 +15,8 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const ROLE_SUMMARIES: Record<Role, string> = {
   titulaire: "Tout le compte, y compris l'abonnement",
   administrateur: 'Mêmes droits que le titulaire, clôture comprise',
-  gestionnaire: 'Biens, locataires, baux, loyers ; prépare les reversements',
-  comptable: 'Finances, banque et reversements ; le reste en lecture',
+  gestionnaire: 'Mandants, biens, locataires, baux et encaissements',
+  comptable: 'Finances, reversements et honoraires',
 };
 
 export const scopeSchema = z.object({ type: z.literal('all') });

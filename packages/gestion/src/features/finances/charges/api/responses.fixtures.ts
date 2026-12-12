@@ -157,6 +157,7 @@ export const terms = {
 export const rubrics = {
   data: [{ id: '01934f6e-0000-7000-8000-0000000001a1', vocabulary: 'charge_rubric', key: 'cleaning', labels: { fr: 'Entretien des parties communes' }, semantic_key: null, parent_id: null, position: 1, metadata: {}, platform: true, system: true, archived: false, hidden: false, overridden: false }],
 };
+export const mandants = { data: [{ party_id: IDS.mandant, display_name: 'Entreprise Dubois' }] };
 export const properties = page([{ id: IDS.property, name: 'Résidence des Lilas', type: 'building', address: {}, active_units_count: 2, archived_at: null }]);
 export const units = page([
   { id: IDS.unitA, property: { id: IDS.property, name: 'Résidence des Lilas' }, reference: 'Apt 12', surface_hundredths: 6420 },

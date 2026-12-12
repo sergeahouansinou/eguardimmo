@@ -11,6 +11,7 @@ export const meResponse = {
     name: 'Jeanne Martin',
     email: 'jeanne@exemple.fr',
     email_verified_at: '2026-11-17T12:06:58+00:00',
+    phone: '+33612345678',
     last_login_at: '2026-11-14T18:30:00+00:00',
     previous_login_at: '2026-11-10T09:00:00+00:00',
   },

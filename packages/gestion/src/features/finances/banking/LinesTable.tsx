@@ -53,7 +53,7 @@ export function LinesTable({ lines, state, selected, writable, onToggle, onActio
                     <>
                       {isAcceptable(line) ? <IconButton label={`Valider la proposition pour la ligne du ${formatDateFr(line.bookingDate)}`} icon={Check} onClick={() => { onAction('accept', line); }} /> : null}
                       <IconButton label={`Pointer la ligne du ${formatDateFr(line.bookingDate)} avec des écritures`} icon={Link2} onClick={() => { onAction('match', line); }} />
-                      <IconButton label={`Créer l’écriture depuis la ligne du ${formatDateFr(line.bookingDate)}`} icon={FilePlus} onClick={() => { onAction('settle', line); }} />
+                      <IconButton label={line.direction === 'debit' ? `Créer une écriture de frais bancaires pour la ligne du ${formatDateFr(line.bookingDate)}` : `Créer l’écriture depuis la ligne du ${formatDateFr(line.bookingDate)}`} icon={FilePlus} onClick={() => { onAction('settle', line); }} />
                       <IconButton label={`Ignorer la ligne du ${formatDateFr(line.bookingDate)}`} icon={EyeOff} onClick={() => { onAction('ignore', line); }} />
                     </>
                   ) : null}

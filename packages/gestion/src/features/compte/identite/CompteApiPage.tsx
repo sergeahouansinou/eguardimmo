@@ -1,15 +1,16 @@
 'use client';
 
 import { AccountIdentityPanel, AccountSecurityPanel, useOrganizationSession } from '@eguardimmo/shell';
+import { AgencyRulesCard } from './AgencyRulesCard';
 
-function useSessionClient() {
+function useSession() {
   const session = useOrganizationSession();
   if (session === null) throw new Error('OrganizationGate manquant autour des écrans du compte.');
-  return session.client;
+  return session;
 }
 
 export function CompteApiPage() {
-  const client = useSessionClient();
+  const { client } = useSession();
   return (
     <>
       <header className="flex flex-col gap-1">
@@ -22,13 +23,14 @@ export function CompteApiPage() {
 }
 
 export function SecuriteApiPage() {
-  const client = useSessionClient();
+  const { client, organization } = useSession();
   return (
     <>
       <header className="flex flex-col gap-1">
         <h1 className="text-page-title">Connexion et sécurité</h1>
         <p className="text-body text-fg-muted">Mot de passe, double authentification et appareils sont communs à tous vos espaces eGuardImmo.</p>
       </header>
+      {organization.kind === 'agency' ? <AgencyRulesCard /> : null}
       <AccountSecurityPanel client={client} />
     </>
   );

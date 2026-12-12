@@ -15,6 +15,7 @@ import {
   apiExpenseResponse,
   apiKeyList,
   apiKeyResponse,
+  apiMandantPage,
   apiOrganizationCurrency,
   apiPropertyPage,
   apiStatementResponse,
@@ -37,6 +38,8 @@ export interface ApiChargesSourceDependencies {
 const PAGE_SIZE = 25;
 const CHOICE_PAGE_SIZE = 100;
 const MAX_CHOICE_PAGES = 10;
+const MANDANT_PAGE = 100;
+const MANDANT_PAGES_MAX = 20;
 const FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const;
 const segment = (id: string): string => encodeURIComponent(id);
 const charges = (path: string): string => `/charges${path}`;
@@ -110,6 +113,18 @@ export function createApiChargesSource({ client, organizationId, role, kind }: A
     shareStatementFile: async (statementId, fileId, visible) =>
       toStatement((await transport.patch(charges(`/statements/${segment(statementId)}/files/${segment(fileId)}`), apiStatementResponse, { tenant_visible: visible })).data),
     properties: () => collect('/properties', apiPropertyPage, {}, (page) => page.data.filter((property) => property.archived_at === null).map((property) => ({ id: property.id, name: property.name }))),
+    mandants: async () => {
+      const all: { partyId: string; name: string }[] = [];
+      let after: string | undefined;
+      for (let page = 0; page < MANDANT_PAGES_MAX; page += 1) {
+        const { data } = await transport.get('/mandates/mandants', apiMandantPage, { limit: MANDANT_PAGE, after });
+        all.push(...data.map((mandant) => ({ partyId: mandant.party_id, name: mandant.display_name })));
+        const last = data.at(-1);
+        if (data.length < MANDANT_PAGE || last === undefined) return all;
+        after = last.party_id;
+      }
+      return all;
+    },
     units: (propertyId) => collect('/units', apiUnitPage, { property: propertyId }, (page) => page.data.map((unit) => ({ id: unit.id, reference: unit.reference, surfaceHundredths: unit.surface_hundredths }))),
     terms: async (vocabulary) => (await transport.get(`/catalog/vocabularies/${vocabulary}/terms`, apiTerms)).data.filter((term) => !term.archived && !term.hidden).map(toTerm),
     currency: async () => {

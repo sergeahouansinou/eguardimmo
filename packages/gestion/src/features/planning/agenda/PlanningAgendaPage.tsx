@@ -12,6 +12,7 @@ import { useOrgInfoSource } from '../../orgapi/source';
 import { todayIn, zoneLabel } from '../../orgapi/zone';
 import { agendaPaths } from '../agendaPaths';
 import { PLANNING_ROOT } from '../hooks';
+import { AgendaList } from './AgendaList';
 import { AgendaToolbar } from './AgendaToolbar';
 import { DayCells } from './DayCells';
 import { isAgendaView, isIsoDate, periodLabel, rangeDays, shiftAnchor, viewRange } from './calendar';
@@ -34,8 +35,8 @@ export function PlanningAgendaPage() {
       <PageHeader
         crumbs={CRUMBS}
         title="Agenda"
-        subtitle="Visites, rendez-vous, échéances, tâches, interventions et certificats à renouveler."
-        actions={permission.write ? <LinkButton href={agendaPaths.newEvent} variant="primary" icon={Plus}>Nouvel événement</LinkButton> : null}
+        subtitle="Visites, états des lieux, interventions et relances, au même endroit."
+        actions={permission.write ? <LinkButton href={agendaPaths.newEvent} variant="primary" icon={Plus}>Nouveau rendez-vous</LinkButton> : null}
       />
       {timezone.data === undefined ? (
         <QueryState query={timezone} label="Chargement de l’agenda" title="Impossible de charger l’agenda" onRetry={() => { void client.invalidateQueries({ queryKey: ORG_ROOT }); }} />
@@ -108,7 +109,11 @@ function AgendaBody({ timeZone, canWrite }: { timeZone: string; canWrite: boolea
           <Button variant="ghost" size="sm" onClick={() => { setState((current) => ({ ...current, view: 'mois' })); }}>Retour au mois</Button>
         </div>
       ) : null}
-      <DayCells view={state.view} days={days} items={groupByDay(data.items, days)} today={today} anchor={state.anchor} onOpenDay={openDay} />
+      {state.view === 'liste' ? (
+        <AgendaList days={days} items={groupByDay(data.items, days)} loading={loading || failed} />
+      ) : (
+        <DayCells view={state.view} days={days} items={groupByDay(data.items, days)} today={today} anchor={state.anchor} onOpenDay={openDay} />
+      )}
     </Card>
   );
 }

@@ -5,7 +5,7 @@ import type { ClientQuery } from '@eguardimmo/shell';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ZodType } from 'zod';
 import { BIENS_ROOT, OCCUPANCY_ROOTS } from '../queryRoots';
-import { isStaleVersion } from './errors';
+import { isPartialWrite, isStaleVersion } from './errors';
 import { documentsSchema } from './schemas/common';
 import type { DocumentsData, Owner } from './schemas/common';
 import { equipementDetailSchema, equipementIntervSchema, equipementsSchema } from './schemas/equipements';
@@ -173,6 +173,6 @@ export function useBiensAction<Args, Result>(run: (source: BiensSource, args: Ar
   return useMutation({
     mutationFn: (args: Args) => run(source, args),
     onSuccess: refresh,
-    onError: (error) => (isStaleVersion(error) ? refresh() : undefined),
+    onError: (error) => (isStaleVersion(error) || isPartialWrite(error) ? refresh() : undefined),
   });
 }

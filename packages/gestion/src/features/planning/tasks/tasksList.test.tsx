@@ -30,6 +30,17 @@ describe('liste des tâches', () => {
     expect(screen.getByRole('link', { name: /Nouvelle tâche/ }).getAttribute('href')).toBe('/taches/nouvelle');
   });
 
+  it('nomme les colonnes comme la planche : assignée à, lié à, état, actions', async () => {
+    renderTasks(<PlanningTasksPage />, route(api.task));
+    await screen.findByRole('link', { name: 'Relancer le syndic' }, SLOW);
+
+    const headers = screen.getAllByRole('columnheader').map((header) => header.textContent);
+    expect(headers).toEqual(['Sélectionner toutes les tâches ouvertes de la page', 'Tâche', 'Lié à', 'Échéance', 'Assignée à', 'État', 'Actions']);
+    expect(screen.getByText('Ce qu’il reste à faire, par personne et par échéance. Les relances et rapprochements en attente y arrivent seuls.')).toBeTruthy();
+    expect(within(screen.getByRole('link', { name: 'Relancer le syndic' }).closest('tr') as HTMLElement).getByText('À faire')).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: /^Lié à/ })).toBeTruthy();
+  });
+
   it('n’a aucune violation d’accessibilité', async () => {
     const { container } = renderTasks(<PlanningTasksPage />, route(api.task, { ...api.cancelledTask, title: 'Archiver le dossier' }));
     await screen.findByRole('link', { name: 'Relancer le syndic' }, SLOW);
@@ -47,8 +58,52 @@ describe('liste des tâches', () => {
     await waitFor(() => { expect(calls.at(-1)?.search.get('assignee')).toBe('me'); });
     await userEvent.click(screen.getByRole('checkbox', { name: 'En retard seulement' }));
     await waitFor(() => { expect(calls.at(-1)?.search.get('overdue')).toBe('true'); });
-    await pick(/^Bien/, 'Résidence des Lilas');
+    await pick(/^Lié à/, 'Résidence des Lilas');
     await waitFor(() => { expect(calls.at(-1)?.search.get('property')).toBe(api.IDS.property); });
+  });
+
+  it('les onglets pilotent les filtres envoyés au serveur et les listes déroulantes', async () => {
+    const { calls } = renderTasks(<PlanningTasksPage />, route(api.task));
+    await screen.findByRole('link', { name: 'Relancer le syndic' }, SLOW);
+    const selected = () => screen.getAllByRole('tab').filter((tab) => tab.getAttribute('aria-selected') === 'true').map((tab) => tab.textContent);
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Mes tâches', 'Toute l’équipe', 'En retard', 'Terminées']);
+    expect(selected()).toEqual(['Toute l’équipe']);
+    expect(calls.at(-1)?.search.get('assignee')).toBeNull();
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Mes tâches' }));
+    await waitFor(() => { expect(calls.at(-1)?.search.get('assignee')).toBe('me'); });
+    expect(calls.at(-1)?.search.get('status')).toBe('open');
+    expect(calls.at(-1)?.search.get('overdue')).toBeNull();
+    expect(within(screen.getByRole('combobox', { name: /^Responsable/ })).getByText('Mes tâches')).toBeTruthy();
+    expect(selected()).toEqual(['Mes tâches']);
+
+    await userEvent.click(screen.getByRole('tab', { name: 'En retard' }));
+    await waitFor(() => { expect(calls.at(-1)?.search.get('overdue')).toBe('true'); });
+    expect(calls.at(-1)?.search.get('status')).toBe('open');
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'En retard seulement' }).checked).toBe(true);
+    expect(selected()).toEqual(['En retard']);
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Terminées' }));
+    await waitFor(() => { expect(calls.at(-1)?.search.get('status')).toBe('done'); });
+    expect(calls.at(-1)?.search.get('overdue')).toBeNull();
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'En retard seulement' }).checked).toBe(false);
+    expect(within(screen.getByRole('combobox', { name: /^Statut/ })).getByText('Terminées')).toBeTruthy();
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Toute l’équipe' }));
+    await waitFor(() => { expect(calls.at(-1)?.search.get('status')).toBe('open'); });
+    expect(calls.at(-1)?.search.get('assignee')).toBeNull();
+    expect(selected()).toEqual(['Toute l’équipe']);
+  });
+
+  it('suit les listes déroulantes : aucun onglet n’est sélectionné pour un statut sans onglet', async () => {
+    renderTasks(<PlanningTasksPage />, route(api.task));
+    await screen.findByRole('link', { name: 'Relancer le syndic' }, SLOW);
+
+    await pick(/^Statut/, 'Annulées');
+    await waitFor(() => { expect(screen.getAllByRole('tab').every((tab) => tab.getAttribute('aria-selected') === 'false')).toBe(true); });
+    await pick(/^Responsable/, 'Mes tâches');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'En retard seulement' }));
+    await waitFor(() => { expect(screen.getByRole('tab', { name: 'En retard' }).getAttribute('aria-selected')).toBe('false'); });
   });
 
   it('pagine par curseur', async () => {

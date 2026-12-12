@@ -90,10 +90,11 @@ describe('fonctions sans route serveur', () => {
   it('couvrent exactement les méthodes de l’interface qui ne sont pas reliées', () => {
     const { source } = setup({});
     const demo = createDemoBiensSource({ latencyMs: 0 });
-    const reliees = ['lots', 'lot', 'lotOccupation', 'lotLease', 'immeubles', 'immeuble', 'createLot', 'updateLot', 'setLotsArchived', 'createImmeuble', 'updateImmeuble', 'setImmeubleArchived', 'unavailableInApiMode'];
+    const reliees = ['lots', 'lot', 'lotOccupation', 'lotLease', 'immeubles', 'immeuble', 'createLot', 'updateLot', 'setLotsArchived', 'addLotPhotos', 'setLotPhotoCover', 'deleteLotPhoto', 'createImmeuble', 'updateImmeuble', 'setImmeubleArchived', 'unavailableInApiMode'];
     const methodes = Object.keys(demo).filter((name) => !reliees.includes(name)).sort();
     expect(Object.keys(args).sort()).toEqual(methodes);
-    expect(source.unavailableInApiMode).toEqual(BIENS_FEATURES);
+    expect(source.unavailableInApiMode).toEqual(BIENS_FEATURES.filter((feature) => feature !== 'lotPhotos'));
+    expect(source.unavailableInApiMode).toContain('photos');
     const complet: BiensSource = source;
     expect(Object.keys(complet).length).toBeGreaterThan(methodes.length);
   });

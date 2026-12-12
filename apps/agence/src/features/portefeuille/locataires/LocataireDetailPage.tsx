@@ -21,6 +21,7 @@ import { Home, MessageSquare, BellRing, Banknote } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { z } from "zod";
+import { ActionAlert } from "@/components/ui/ActionAlert";
 import { EditDialog } from "@/components/ui/EditDialog";
 import { KeyValueList } from "@/components/ui/KeyValueList";
 import { ListRow } from "@/components/ui/ListRow";
@@ -36,7 +37,7 @@ import { formatEuros, formatEurosExact, formatEurosSigned } from "@/lib/money";
 import { eventsFor, locataireDocuments } from "../detailItems";
 import { bailPill, locatairePill, plural } from "../labels";
 import { usePatchEntity, usePortefeuille } from "../queries";
-import { balanceMinor, buildSchedule, calledMinor } from "../selectors";
+import { balanceMinor, buildSchedule, calledMinor, overdueDays } from "../selectors";
 import type { Portefeuille } from "../selectors";
 import { DocumentList } from "../shared/DocumentList";
 import { EventList } from "../shared/EventList";
@@ -66,6 +67,7 @@ function LocataireDetail({ index, id }: { index: Portefeuille; id: string }) {
   const tenant = index.locataire(id);
   const [tab, setTab] = useState<TabValue>("apercu");
   const [editing, setEditing] = useState(false);
+  const [allEvents, setAllEvents] = useState(false);
   const patch = usePatchEntity();
   const toast = useToast();
   if (!tenant) {
@@ -183,6 +185,12 @@ function LocataireDetail({ index, id }: { index: Portefeuille; id: string }) {
         }
       />
 
+      {bail && balance < 0 ? (
+        <ActionAlert tone="danger" title={`Dette de ${formatEurosExact(-balance)} depuis ${plural(overdueDays(bail, data.todayIso), "jour", "jours")}`}>
+          {bail.overdueSinceIso ? `Échéance du ${formatDay(bail.overdueSinceIso)} impayée` : "Échéance impayée"}
+        </ActionAlert>
+      ) : null}
+
       <Tabs value={tab} defaultValue="apercu" onValueChange={(next) => { setTab(next as TabValue); }}>
         <TabList aria-label="Sections de la fiche locataire">
           <Tab value="apercu">Vue d&apos;ensemble</Tab>
@@ -226,8 +234,17 @@ function LocataireDetail({ index, id }: { index: Portefeuille; id: string }) {
                 <p className="text-caption text-fg-subtle">{`${plural(schedule.length, "échéance", "échéances")} · ${plural(paid.length, "payée", "payées")}${unpaid.length > 0 ? `, ${plural(unpaid.length, "impayée", "impayées")}, ${formatEuros(-balance)}` : ""}`}</p>
                 {paymentsTable(3)}
               </SectionCard>
-              <SectionCard title="Dernières activités">
-                <EventList events={events} limit={3} empty="Aucune activité récente." />
+              <SectionCard
+                title="Dernières activités"
+                action={
+                  events.length > 3 ? (
+                    <Button variant="link" aria-expanded={allEvents} onClick={() => { setAllEvents((value) => !value); }}>
+                      {allEvents ? "Réduire" : `Tout voir, ${String(events.length)}`}
+                    </Button>
+                  ) : undefined
+                }
+              >
+                <EventList events={events} {...(allEvents ? {} : { limit: 3 })} empty="Aucune activité récente." />
               </SectionCard>
               <SectionCard title="Derniers messages" action={<Button variant="link" onClick={() => { setTab("messages"); }}>{`Tout voir, ${String(messages.length)}`}</Button>}>
                 {messageList(2)}

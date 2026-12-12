@@ -20,13 +20,15 @@ export function SummariesTable({ items, mandantNames }: { items: readonly TaxSum
           {mandantNames === null ? null : <TableHeaderCell>Mandant</TableHeaderCell>}
           <TableHeaderCell>Année</TableHeaderCell>
           <TableHeaderCell>État</TableHeaderCell>
-          <TableHeaderCell numeric>Ligne 263, revenu foncier</TableHeaderCell>
+          <TableHeaderCell numeric>Revenus bruts</TableHeaderCell>
+          <TableHeaderCell numeric>Revenu net</TableHeaderCell>
           <TableHeaderCell>Créée le</TableHeaderCell>
           <TableHeaderCell>Publiée le</TableHeaderCell>
         </TableRow>
       </TableHead>
       <TableBody>
         {items.map((summary) => {
+          const gross = summary.totals.find((total) => total.code === '215');
           const net = summary.totals.find((total) => total.code === '263');
           return (
             <TableRow key={summary.id}>
@@ -37,6 +39,7 @@ export function SummariesTable({ items, mandantNames }: { items: readonly TaxSum
               <TableCell>
                 <Badge tone={summaryStatusTone[summary.status]}>{summaryStatusLabel[summary.status]}</Badge>
               </TableCell>
+              <TableCell numeric>{gross === undefined ? 'Non renseignés' : formatMoney(gross.amount.amount, gross.amount.currency)}</TableCell>
               <TableCell numeric>{net === undefined ? 'Non renseignée' : formatMoney(net.amount.amount, net.amount.currency)}</TableCell>
               <TableCell>{summary.createdAt === null ? 'Inconnue' : formatDateTimeFr(summary.createdAt, zone)}</TableCell>
               <TableCell>{summary.publishedAt === null ? 'Non publiée' : formatDateTimeFr(summary.publishedAt, zone)}</TableCell>

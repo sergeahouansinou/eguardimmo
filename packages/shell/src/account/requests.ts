@@ -24,6 +24,7 @@ export async function fetchIdentity(client: ApiClient): Promise<AccountIdentity>
     name: data.name,
     email: data.email,
     emailVerifiedAt: data.email_verified_at,
+    phone: data.phone ?? null,
     lastLoginAt: data.last_login_at,
     previousLoginAt: data.previous_login_at,
   };

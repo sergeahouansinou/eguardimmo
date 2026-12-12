@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, Badge, Card, Select, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
+import { Alert, Badge, Card, Select, Tab, TabList, TabPanel, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs } from '@eguardimmo/ui';
 import { useState } from 'react';
 import { CursorPager, useCursorPages } from '../../finances/rent/CursorPager';
 import { ListLoading, LoadError, NoRows, PageHeader, useGestionNavigation } from '../../locataires/kit';
@@ -14,6 +14,11 @@ import { NOTICE_STATUSES, isLate, noticeStatusBadge, reasonLabel } from './model
 import type { NoticeQuery } from './model';
 
 const ALL = '';
+const STATUS_TABS = [
+  { status: 'acknowledged', label: 'En cours' },
+  { status: 'submitted', label: 'À valider' },
+  { status: 'closed', label: 'Terminés' },
+] as const;
 const CRUMBS = [{ label: 'Baux', href: '/baux' }, { label: 'Demandes de congé' }];
 
 export function NoticesPage() {
@@ -30,26 +35,37 @@ function NoticesContent() {
   const pages = useCursorPages();
   const [status, setStatus] = useState(ALL);
   const query: NoticeQuery = { cursor: pages.cursor, status: NOTICE_STATUSES.find((value) => value === status) ?? null, leaseId };
+  const activeTab = STATUS_TABS.find((tab) => tab.status === status)?.status ?? ALL;
+  const chooseStatus = (value: string) => { setStatus(value); pages.reset(); };
 
   return (
     <>
       <PageHeader
         crumbs={[{ label: 'Accueil', href: links.home }, ...CRUMBS]}
         title="Demandes de congé"
-        subtitle="Le locataire demande, l’agence acte : accusez réception à la date de remise, puis enregistrez le congé sur le bail."
+        subtitle="Les congés donnés par les locataires, avec la date de départ et l’état des lieux de sortie."
       />
       <LateAlert />
       <Card role="region" aria-label="Liste des demandes de congé" className="gap-3">
-        <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <Select
-            label="Statut"
-            placeholder="Tous les statuts"
-            options={[{ value: ALL, label: 'Tous les statuts' }, ...NOTICE_STATUSES.map((value) => ({ value, label: noticeStatusBadge[value].label }))]}
-            value={status}
-            onValueChange={(value) => { setStatus(value); pages.reset(); }}
-          />
-        </div>
-        <NoticesTable query={query} pages={pages} />
+        <Tabs value={activeTab} onValueChange={chooseStatus} defaultValue={ALL}>
+          <TabList aria-label="Filtrer les demandes de congé par étape">
+            {STATUS_TABS.map((tab) => (
+              <Tab key={tab.status} value={tab.status}>{tab.label}</Tab>
+            ))}
+          </TabList>
+          <TabPanel value={activeTab} className="flex flex-col gap-3 pt-1">
+            <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <Select
+                label="Statut"
+                placeholder="Tous les statuts"
+                options={[{ value: ALL, label: 'Tous les statuts' }, ...NOTICE_STATUSES.map((value) => ({ value, label: noticeStatusBadge[value].label }))]}
+                value={status}
+                onValueChange={chooseStatus}
+              />
+            </div>
+            <NoticesTable query={query} pages={pages} />
+          </TabPanel>
+        </Tabs>
       </Card>
     </>
   );
@@ -86,16 +102,18 @@ function NoticesTable({ query, pages }: { query: NoticeQuery; pages: ReturnType<
             <TableHeaderCell>Motif</TableHeaderCell>
             <TableHeaderCell>Départ souhaité</TableHeaderCell>
             <TableHeaderCell>Déposée le</TableHeaderCell>
-            <TableHeaderCell>Statut</TableHeaderCell>
+            <TableHeaderCell>État</TableHeaderCell>
+            <TableHeaderCell>Actions</TableHeaderCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {notices.data.items.map((notice) => {
             const badge = noticeStatusBadge[notice.status];
+            const tenant = labels.tenantOf(notice.leaseId, notice.partyId);
             return (
               <TableRow key={notice.id}>
                 <TableCell>
-                  <Link href={tenantRequestsPaths.notice(notice.id)} className="font-medium text-action-on-subtle underline-offset-2 hover:underline">{labels.tenantOf(notice.leaseId, notice.partyId)}</Link>
+                  <Link href={tenantRequestsPaths.notice(notice.id)} className="font-medium text-action-on-subtle underline-offset-2 hover:underline">{tenant}</Link>
                 </TableCell>
                 <TableCell>{labels.referenceOf(notice.leaseId)}</TableCell>
                 <TableCell>{reasonLabel(notice.reasonKey)}</TableCell>
@@ -106,6 +124,9 @@ function NoticesTable({ query, pages }: { query: NoticeQuery; pages: ReturnType<
                     <Badge tone={badge.tone}>{badge.label}</Badge>
                     {isLate(notice) ? <Badge tone="danger">En retard</Badge> : null}
                   </span>
+                </TableCell>
+                <TableCell>
+                  <Link href={tenantRequestsPaths.notice(notice.id)} aria-label={`Ouvrir la demande de congé de ${tenant}`} className="text-action-on-subtle underline-offset-2 hover:underline">Ouvrir</Link>
                 </TableCell>
               </TableRow>
             );

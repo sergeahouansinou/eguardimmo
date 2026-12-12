@@ -22,6 +22,12 @@ interface Draft {
   message: string;
 }
 
+export function requiredFieldsMessage(draft: Pick<Draft, 'firstName' | 'lastName' | 'email' | 'role'>): string {
+  const filled = [draft.firstName, draft.lastName, draft.email, draft.role].filter((value) => value.trim() !== '').length;
+  const total = 4;
+  return `${String(filled)} ${filled > 1 ? 'champs obligatoires' : 'champ obligatoire'} sur ${String(total)} ${filled > 1 ? 'remplis' : 'rempli'}`;
+}
+
 const INITIAL: Draft = { firstName: '', lastName: '', email: '', role: 'comptable', message: '' };
 
 function RoleChoices({ value, onChange }: { value: InvitableRole; onChange: (role: InvitableRole) => void }) {
@@ -160,7 +166,10 @@ function InviteForm({ Link, navigate, team }: ScreenProps & { team: TeamData }) 
           {team.twoFactorRequired ? <Alert tone="warning">Double authentification exigée à la connexion.</Alert> : null}
         </aside>
       </div>
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <span className="mr-auto text-caption text-fg-subtle" aria-live="polite">
+          {requiredFieldsMessage(draft)}
+        </span>
         <Button variant="ghost" asChild>
           <Link href="/equipe">Annuler</Link>
         </Button>
@@ -179,9 +188,9 @@ export function EquipeInvitePage(props: ScreenProps) {
     <>
       <PageHeader
         Link={props.Link}
-        crumbs={[{ label: 'Équipe', href: '/equipe' }, { label: 'Inviter un membre' }]}
-        title="Inviter un membre"
-        description="Le membre reçoit un lien valable 7 jours pour créer son accès."
+        crumbs={[{ label: 'Équipe', href: '/equipe' }, { label: 'Inviter un collaborateur' }]}
+        title="Inviter un collaborateur"
+        description="Le collaborateur reçoit un lien valable 7 jours pour créer son accès."
       />
       <QueryState query={query} errorTitle="L'équipe n'a pas pu être chargée" loadingLabel="Chargement de l'équipe">
         {(team) => <InviteForm {...props} team={team} />}

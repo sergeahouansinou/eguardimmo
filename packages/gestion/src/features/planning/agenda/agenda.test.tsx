@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../test/axe';
@@ -40,6 +40,7 @@ describe('agenda', () => {
     });
     const { container } = open(source);
     expect(await screen.findByRole('heading', { level: 2, name: 'Novembre 2026' })).toBeTruthy();
+    expect(screen.getByText('Visites, états des lieux, interventions et relances, au même endroit.')).toBeTruthy();
     const visit = await screen.findByRole('link', { name: /Visite appartement 12/ });
     expect(visit.getAttribute('href')).toBe('/agenda/0198a0a0-0000-7000-8000-0000000000e1');
     expect(visit.textContent).toContain('14:00');
@@ -86,6 +87,39 @@ describe('agenda', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Décembre 2026' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Aujourd’hui' }));
     expect(screen.getByRole('heading', { level: 2, name: 'Novembre 2026' })).toBeTruthy();
+  });
+
+  it('affiche la vue Liste : événements du mois classés par date, avec leur fiche, et recharge le mois seul', async () => {
+    const user = userEvent.setup();
+    vi.mocked(useCertificates).mockReturnValue(page([certificateFixture()]));
+    const later = occurrence({ occurrenceOn: '2026-11-25', startsAt: '2026-11-25T08:00:00Z', startTime: '09:00', title: 'Signature du bail' });
+    const source = planningStub({
+      occurrences: vi.fn(() => Promise.resolve([later, occurrence()])),
+      tasks: vi.fn(() => Promise.resolve({ items: [planningTask()], nextCursor: null })),
+    });
+    open(source);
+    await screen.findByRole('link', { name: /Visite appartement 12/ });
+    await user.click(screen.getByRole('radio', { name: 'Liste' }));
+    expect(screen.getByRole('radio', { name: 'Liste' }).getAttribute('aria-checked')).toBe('true');
+    await waitFor(() => { expect(source.occurrences).toHaveBeenCalledWith('2026-11-01', '2026-12-01'); });
+    expect(source.tasks).toHaveBeenCalledWith({ status: 'open', dueFrom: '2026-11-01', dueTo: '2026-12-01', perPage: 100 });
+    const list = await screen.findByRole('list', { name: 'Événements de la période' });
+    const days = within(list).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
+    expect(days).toEqual(['Samedi 21 novembre 2026', 'Lundi 23 novembre 2026', 'Mercredi 25 novembre 2026', 'Lundi 30 novembre 2026']);
+    expect(within(list).getByRole('link', { name: /Visite appartement 12/ }).getAttribute('href')).toBe('/agenda/0198a0a0-0000-7000-8000-0000000000e1');
+    expect(within(list).getByRole('link', { name: /Signature du bail/ }).textContent).toContain('09:00');
+    expect(within(list).getByRole('link', { name: /Relancer le locataire/ }).textContent).toContain('Tâche');
+    expect(within(list).queryByText('Rien de prévu')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Période suivante' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Décembre 2026' })).toBeTruthy();
+    await waitFor(() => { expect(source.occurrences).toHaveBeenCalledWith('2026-12-01', '2027-01-01'); });
+  });
+
+  it('ouvre la vue Liste depuis l’adresse et annonce une période sans événement', async () => {
+    open(planningStub(), { search: 'vue=liste&date=2026-11-10' });
+    expect(await screen.findByText('Rien de prévu sur cette période.')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Liste' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByRole('list', { name: 'Événements de la période' })).toBeNull();
   });
 
   it('ouvre le détail d’un jour depuis la grille et propose d’y ajouter un événement', async () => {
@@ -142,12 +176,12 @@ describe('agenda', () => {
 
   it('réserve la création aux rôles qui peuvent écrire et le réglage du fuseau aux administrateurs', async () => {
     const owner = open();
-    expect((await screen.findByRole('link', { name: 'Nouvel événement' })).getAttribute('href')).toBe('/agenda/nouveau');
+    expect((await screen.findByRole('link', { name: 'Nouveau rendez-vous' })).getAttribute('href')).toBe('/agenda/nouveau');
     expect(screen.getByRole('link', { name: 'Modifier le fuseau horaire' }).getAttribute('href')).toBe('/reglages/fuseau-horaire');
     owner.unmount();
     open(planningStub(), { info: orgInfoStub({ role: 'accountant' }) });
     await screen.findByRole('heading', { level: 2, name: 'Novembre 2026' });
-    expect(screen.queryByRole('link', { name: 'Nouvel événement' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Nouveau rendez-vous' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Modifier le fuseau horaire' })).toBeNull();
   });
 

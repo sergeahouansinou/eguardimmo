@@ -1,7 +1,7 @@
 'use client';
 
 import { Alert, Button, Card, Icon, Select, Tab, TabList, TabPanel, Tabs, TextField } from '@eguardimmo/ui';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AcceptDialog, AcceptSummary, RestoreDialog, UndoDialog } from './LineDialogs';
 import { IgnoreDialog } from './IgnoreDialog';
@@ -40,8 +40,8 @@ function LinesContent() {
     <>
       <PageHeader
         crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Banque' }, { label: 'Pointage' }]}
-        title="Pointage bancaire"
-        subtitle="Rapprochez chaque ligne du relevé avec un encaissement, une facture ou une écriture. Rien n’est validé sans votre accord."
+        title="Banque et rapprochement"
+        subtitle="Rapprochez le relevé bancaire des écritures. Les montants identiques sont proposés d’office, vous n’avez qu’à valider."
         actions={<LinkButton href={bankingPaths.import} variant="primary">Importer un relevé</LinkButton>}
       />
       <BankingSections current="lines" />
@@ -106,6 +106,7 @@ function LinesWorkspace({ accounts }: { accounts: readonly BankAccount[] }) {
   const dialogLine = (action: Exclude<LineAction, 'accept'>): BankLine | null => (dialog?.action === action ? dialog.line : null);
   const closeDialog = () => { setDialog(null); };
   const chosen = items.filter((line) => selected.includes(line.id) && isAcceptable(line));
+  const automatic = items.filter(isAcceptable).slice(0, MAX_ACCEPT);
 
   return (
     <>
@@ -128,10 +129,16 @@ function LinesWorkspace({ accounts }: { accounts: readonly BankAccount[] }) {
         {summary === null ? null : <AcceptSummary result={summary} onDismiss={() => { setSummary(null); }} />}
         {state === 'unmatched' && writable ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Button variant="secondary" size="sm" onClick={() => { setPolling(true); void refresh(); }}>
-              <Icon icon={RefreshCw} />
-              Actualiser les propositions
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" size="sm" onClick={() => { setPolling(true); void refresh(); }}>
+                <Icon icon={RefreshCw} />
+                Actualiser les propositions
+              </Button>
+              <Button variant="secondary" size="sm" disabled={automatic.length === 0} onClick={() => { setAccepting(automatic); }}>
+                <Icon icon={Sparkles} />
+                Rapprocher automatiquement
+              </Button>
+            </div>
             <Button variant="primary" size="sm" disabled={chosen.length === 0} onClick={() => { setAccepting(chosen); }}>
               {chosen.length === 0 ? 'Valider les propositions choisies' : `Valider ${String(chosen.length)} proposition${chosen.length > 1 ? 's' : ''}`}
             </Button>

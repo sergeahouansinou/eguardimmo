@@ -35,6 +35,7 @@ export const twice = (first: MockRoute, then: MockRoute): MockRoute => {
 export const choiceRoutes = (): Record<string, MockRoute> => ({
   [`GET ${orgUrl('/properties')}`]: { body: api.properties },
   [`GET ${orgUrl('/units')}`]: { body: api.units },
+  [`GET ${orgUrl('/mandates/mandants')}`]: { body: api.mandants },
   [`GET ${orgUrl('/catalog/vocabularies/expense_category/terms')}`]: { body: api.terms },
   [`GET ${orgUrl('/catalog/vocabularies/charge_rubric/terms')}`]: { body: api.rubrics },
   [`GET ${chargesUrl(`/properties/${api.IDS.property}/charge-keys`)}`]: { body: { data: [api.key] } },

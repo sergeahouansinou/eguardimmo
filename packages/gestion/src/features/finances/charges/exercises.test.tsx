@@ -1,6 +1,6 @@
 import { screen, waitFor, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../test/axe';
 import { norm } from '../../../../test/lots';
 import * as api from './api/responses.fixtures';
@@ -32,8 +32,72 @@ describe('liste des exercices', () => {
     expect(text).toContain('01/01/2025 au 01/01/2026 (exclu)');
     expect(text).toContain('Brouillon');
     expect(text).toContain('Émis');
-    expect(screen.getByRole('link', { name: 'Nouvel exercice' }).getAttribute('href')).toBe('/finances/charges/nouveau');
+    expect(screen.getByRole('link', { name: 'Nouvelle régularisation' }).getAttribute('href')).toBe('/finances/charges/nouveau');
     await expectNoA11yViolations(container);
+  });
+
+  it('filtre par onglet de statut côté serveur et laisse le menu Statut cohérent', async () => {
+    const { callsTo } = renderCharges(<ExercisesPage />, { [`GET ${exercisesUrl}`]: { body: api.page([api.exercise]) } });
+    await screen.findByRole('table', { name: 'Exercices de charges' }, SLOW);
+    const lastQuery = () => Object.fromEntries(callsTo('GET', exercisesUrl).at(-1)?.search ?? []);
+    const tab = (name: string) => screen.getByRole('tab', { name });
+    expect(screen.getAllByRole('tab').map((item) => item.textContent)).toEqual(['Toutes', 'Brouillons', 'Envoyées']);
+    expect(tab('Toutes').getAttribute('aria-selected')).toBe('true');
+
+    await userEvent.click(tab('Brouillons'));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25', status: 'draft' }); }, SLOW);
+    expect(tab('Brouillons').getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('combobox', { name: /Statut/ }).textContent).toContain('Brouillon');
+
+    await userEvent.click(tab('Envoyées'));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25', status: 'issued' }); }, SLOW);
+
+    await userEvent.click(tab('Toutes'));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25' }); }, SLOW);
+
+    await userEvent.click(screen.getByRole('combobox', { name: /Statut/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Écarté' }));
+    await waitFor(() => { expect(lastQuery()).toEqual({ per_page: '25', status: 'discarded' }); }, SLOW);
+    expect(screen.getAllByRole('tab').every((item) => item.getAttribute('aria-selected') === 'false')).toBe(true);
+  });
+
+  describe('export CSV de la page', () => {
+    const blobs: Blob[] = [];
+    afterEach(() => {
+      blobs.length = 0;
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+    const stubDownload = () => {
+      vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn((blob: Blob) => { blobs.push(blob); return 'blob:csv'; }), revokeObjectURL: vi.fn() }));
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    };
+    const issued = { ...api.exercise, id: '01934f6e-0000-7000-8000-000000000102', status: 'issued', issued_at: '2026-11-16T10:00:00+00:00' };
+
+    it('exporte les exercices affichés, avec bien et statut lisibles', async () => {
+      stubDownload();
+      renderCharges(<ExercisesPage />, { [`GET ${exercisesUrl}`]: { body: api.page([api.exercise, issued]) } });
+      await screen.findByRole('table', { name: 'Exercices de charges' }, SLOW);
+      await userEvent.click(screen.getByRole('button', { name: 'Exporter la page en CSV' }));
+
+      const lines = (await blobs[0]?.text())?.replace('\ufeff', '').trim().split('\r\n');
+      expect(lines).toEqual([
+        'Début de période;Fin de période (exclue);Bien;Statut;Émis le',
+        '2025-01-01;2026-01-01;Résidence des Lilas;Brouillon;',
+        '2025-01-01;2026-01-01;Résidence des Lilas;Émis;2026-11-16T10:00:00+00:00',
+      ]);
+    });
+
+    it('masque l’export au gestionnaire et sans exercice', async () => {
+      const manager = renderCharges(<ExercisesPage />, { [`GET ${exercisesUrl}`]: { body: api.page([api.exercise]) } }, { role: 'manager' });
+      await screen.findByRole('table', { name: 'Exercices de charges' }, SLOW);
+      expect(screen.queryByRole('button', { name: 'Exporter la page en CSV' })).toBeNull();
+      manager.unmount();
+
+      renderCharges(<ExercisesPage />, { [`GET ${exercisesUrl}`]: { body: api.page([]) } });
+      await screen.findByText(/Aucun exercice\. Créez le premier/, {}, SLOW);
+      expect(screen.queryByRole('button', { name: 'Exporter la page en CSV' })).toBeNull();
+    });
   });
 
   it('explique l’absence d’exercice et l’échec du chargement', async () => {

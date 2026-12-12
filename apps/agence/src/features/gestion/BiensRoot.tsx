@@ -1,6 +1,8 @@
 "use client";
 
 import { BiensRoot as GestionBiensRoot } from "@eguardimmo/gestion/biens";
+import type { BiensEnvironment } from "@eguardimmo/gestion/biens";
+import { StaffWriteButton } from "@eguardimmo/messagerie";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo } from "react";
@@ -10,8 +12,25 @@ import { dataSource } from "@/lib/env";
 function GestionBiens({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const environment = useMemo(
-    () => ({ Link, pathname, push: (href: string) => { router.push(href); } }),
+  const environment = useMemo<BiensEnvironment>(
+    () => ({
+      Link,
+      pathname,
+      push: (href: string) => { router.push(href); },
+      mandat: {
+        writeToTenant: (target) => (
+          <StaffWriteButton
+            target={{
+              kind: "tenant",
+              partyId: target.partyId,
+              partyName: target.partyName,
+              links: target.leases,
+              ...(target.defaultLeaseId ? { defaultLinkId: target.defaultLeaseId } : {}),
+            }}
+          />
+        ),
+      },
+    }),
     [pathname, router],
   );
   return (

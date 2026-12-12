@@ -8,8 +8,10 @@ import type { BiensSource } from '../source';
 import type { ImmeubleRow } from '../schemas/immeubles';
 import type { LotRow, LotType } from '../schemas/lots';
 import { unsupported } from './apiErrors';
+import type { PhotoUrl } from './apiMapping';
 import { KEY_BY_TYPE, currencyOfCountry, toCurrency, toImmeubleDetail, toImmeubleRow, toLeaseData, toLotDetail, toLotRow, toLotType } from './apiMapping';
 import { buildOccupation } from './apiOccupation';
+import { deleteUnitPhoto, fetchUnitPhotos, setUnitPhotoCover, toPhotoTiles, uploadUnitPhotos } from './apiPhotos';
 import { createPropertyPayload, createUnitPayload, isServerId, ownershipPayload, updatePropertyPayload, updateUnitPayload } from './apiPayloads';
 import type { OwnershipInput, TypeChoice } from './apiPayloads';
 import {
@@ -89,6 +91,7 @@ const unavailable = (feature: BiensFeature) => (): Promise<never> => Promise.rej
 
 export function createApiBiensSource({ client, organizationId }: ApiBiensSourceOptions, { now = () => new Date() }: ApiBiensSourceDependencies = {}): ApiBiensSource {
   const transport = createTransport(client, organizationId);
+  const photoUrl: PhotoUrl = (unitId, photoId) => client.url(`/api/v1/org/${encodeURIComponent(organizationId ?? '')}/units/${encodeURIComponent(unitId)}/photos/${encodeURIComponent(photoId)}/file`);
   const context: ApiContext = { transport, units: new Map(), properties: new Map(), today: () => todayIso(now()) };
   let typeTerms: Promise<TypeTerm[]> | null = null;
 
@@ -147,7 +150,7 @@ export function createApiBiensSource({ client, organizationId }: ApiBiensSourceO
 
   const lotRows = async (units: readonly ApiUnit[]): Promise<LotRow[]> => {
     const occupancy = await fetchOccupancy(context, units.filter((unit) => unit.archived_at === null).map((unit) => unit.id));
-    return units.map((unit) => toLotRow(unit, occupancy.get(unit.id)));
+    return units.map((unit) => toLotRow(unit, occupancy.get(unit.id), photoUrl));
   };
 
   const requireUnitId = (id: string): void => {
@@ -205,7 +208,7 @@ export function createApiBiensSource({ client, organizationId }: ApiBiensSourceO
 
   return {
     ...unavailableMethods,
-    unavailableInApiMode: BIENS_FEATURES,
+    unavailableInApiMode: BIENS_FEATURES.filter((feature) => feature !== 'lotPhotos'),
 
     lots: async () => {
       const units = await fetchAllUnits(context);
@@ -216,8 +219,12 @@ export function createApiBiensSource({ client, organizationId }: ApiBiensSourceO
       if (!isServerId(id)) return null;
       const unit = await orNull(() => fetchUnit(context, id));
       if (unit === null) return null;
-      const [property, occupancy] = await Promise.all([fetchProperty(context, unit.property.id), unit.archived_at === null ? fetchOccupancy(context, [id]) : Promise.resolve(new Map<string, ApiOccupancy>())]);
-      return toLotDetail(unit, property, occupancy.get(id));
+      const [property, occupancy, photos] = await Promise.all([
+        fetchProperty(context, unit.property.id),
+        unit.archived_at === null ? fetchOccupancy(context, [id]) : Promise.resolve(new Map<string, ApiOccupancy>()),
+        unit.photo_count === 0 ? Promise.resolve([]) : fetchUnitPhotos(transport, id),
+      ]);
+      return toLotDetail(unit, property, occupancy.get(id), toPhotoTiles(id, photos, photoUrl), photoUrl);
     },
     lotOccupation: async (id) => {
       requireUnitId(id);
@@ -264,6 +271,19 @@ export function createApiBiensSource({ client, organizationId }: ApiBiensSourceO
       if (ids.length === 1) throw reason;
       const message = reason instanceof Error ? reason.message : 'erreur inconnue';
       throw new BiensError(`${String(failed.length)} bien(s) sur ${String(ids.length)} n’ont pas pu être ${archived ? 'archivés' : 'restaurés'} : ${message}`, { kind: reason instanceof BiensError ? reason.kind : 'conflict', cause: reason });
+    },
+
+    addLotPhotos: async (id, files) => {
+      requireUnitId(id);
+      await uploadUnitPhotos(transport, id, files);
+    },
+    setLotPhotoCover: async (id, photoId) => {
+      requireUnitId(id);
+      await setUnitPhotoCover(transport, id, photoId);
+    },
+    deleteLotPhoto: async (id, photoId) => {
+      requireUnitId(id);
+      await deleteUnitPhoto(transport, id, photoId);
     },
 
     createImmeuble: async (values) => {

@@ -1,14 +1,17 @@
 'use client';
 
-import { Badge, Button, StatCard, Tab, TabList, TabPanel, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs } from '@eguardimmo/ui';
+import { Alert, Badge, Button, StatCard, Tab, TabList, TabPanel, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs } from '@eguardimmo/ui';
 import type { Tone } from '@eguardimmo/shell';
 import { CircleAlert, CircleCheck, Clock, FileText, FilePenLine, Info, Mail, MessageSquare, Pencil, Send, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { TenantAvatar, TenantStateBadge, tenantKindLabel } from './TenantParts';
 import { FeatureUnavailable, useFeatureUnavailable } from './FeatureGate';
+import { useTenantDebts } from '../finances/recovery/hooks';
 import { LeaseBalances } from '../finances/rent/LeaseBalances';
+import { debtLineOf } from './debtView';
 import { useTenant, useTenantDetail, useUnits } from './hooks';
+import { useDebtDays } from './useDebtDays';
 import { DescriptionList, ItemRow, LinkButton, ListLoading, LoadError, NotFoundPanel, PageHeader, SectionCard, useGestionNavigation } from './kit';
 import { daysBetween, formatDateFr, todayIso } from './kit/dates';
 import { links } from './kit/links';
@@ -82,6 +85,13 @@ function TenantSheet({ tenant, detail, unitLabel, tab, onTab }: { tenant: Tenant
   const messagesOff = useFeatureUnavailable('messages');
   const extrasOff = useFeatureUnavailable('identityExtras');
   const name = tenantNameOf(tenant);
+  const debts = useTenantDebts(balanceOff);
+  const debtDays = useDebtDays(balanceOff);
+  const debt = debtLineOf(
+    tenant,
+    { balanceOff, debt: debts.status === 'ready' ? debts.debtOf(tenant.id) : null, daysOverdue: debtDays?.get(tenant.id), fallbackSince: detail.dueSince },
+    todayIso(),
+  );
   const rate = detail.onTime.total > 0 ? Math.round((detail.onTime.onTime / detail.onTime.total) * 100) : null;
   const unpaid = detail.payments.filter((payment) => payment.status === 'impaye').length;
 
@@ -153,6 +163,7 @@ function TenantSheet({ tenant, detail, unitLabel, tab, onTab }: { tenant: Tenant
         items={[
           { term: 'Mobile', detail: tenant.phone || '—' },
           { term: 'E-mail', detail: tenant.email || '—' },
+          { term: 'Logement', detail: unitLabel ?? '—' },
           { term: 'Adresse', detail: tenant.address || '—' },
           ...(extrasOff ? [] : [{ term: 'Profession', detail: tenant.profession || '—' }]),
           { term: 'Banque', detail: tenant.ibanLast4 ? `IBAN •••• ${tenant.ibanLast4}` : '—' },
@@ -255,6 +266,17 @@ function TenantSheet({ tenant, detail, unitLabel, tab, onTab }: { tenant: Tenant
           </>
         }
       />
+
+      {debt ? (
+        <Alert tone="danger" title={`Dette de ${formatMoney(debt.amount, debt.currency)}${debt.days === null ? '' : ` depuis ${String(debt.days)} jour${debt.days > 1 ? 's' : ''}`}`}>
+          {detail.dueSince ? <p>{`Échéance du ${formatDateFr(detail.dueSince)} impayée`}</p> : null}
+          {navigation.tenantAccount ? (
+            <div className="mt-1">
+              <Button variant="secondary" size="sm" onClick={() => { onTab('compte'); }}>Voir le compte</Button>
+            </div>
+          ) : null}
+        </Alert>
+      ) : null}
 
       <Tabs value={tab} onValueChange={onTab} defaultValue="apercu">
         <TabList aria-label="Sections de la fiche locataire">

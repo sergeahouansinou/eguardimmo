@@ -5,6 +5,8 @@ export const ROLE_MATRIX_ROWS = [
   ['activity_detail', 'rr--'],
   ['activity_export', '22--'],
   ['subscription', 'rrrr'],
+  ['subscription_invoices', 'rr--'],
+  ['subscription_billing', '22--'],
   ['reference_data', 'wwrr'],
   ['mandates', 'wwwr'],
   ['mandate_documents', 'www-'],

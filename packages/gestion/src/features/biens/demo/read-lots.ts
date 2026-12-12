@@ -103,13 +103,18 @@ export function buildLotDetail(state: DemoState, id: string): LotDetail | null {
   const record = state.lots.find((item) => item.row.id === id);
   if (!record) return null;
   const rich = { ...genericRich(state, record), ...record.rich };
+  const removed = new Set(record.removedPhotoIds ?? []);
+  const photos = [...rich.photoLabels, ...record.photoNames]
+    .map((label, index) => ({ id: `${slugify(label) || 'photo'}-${String(index + 1)}`, label, url: null }))
+    .filter((photo) => !removed.has(photo.id));
+  const coverId = photos.find((photo) => photo.id === record.coverPhotoId)?.id ?? photos[0]?.id;
   return {
     currency: CURRENCY,
     lot: lotRow(state, record),
     subtitle: rich.subtitle,
     badges: rich.badges,
-    photoCount: Math.max(rich.photoCount, rich.photoLabels.length) + record.photoNames.length,
-    photos: [...rich.photoLabels, ...record.photoNames].map((label, index) => ({ id: `${slugify(label) || 'photo'}-${String(index + 1)}`, label, cover: index === 0 })),
+    photoCount: Math.max(rich.photoCount, rich.photoLabels.length) + record.photoNames.length - removed.size,
+    photos: photos.map((photo) => ({ ...photo, cover: photo.id === coverId })),
     brief: { ...rich.brief, habitableArea: record.row.surface, rentCc: record.row.rent },
     counts: lotCounts(state, record),
     caracteristiques: rich.caracteristiques,

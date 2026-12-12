@@ -16,6 +16,7 @@ import type {
   ExpenseQuery,
   ItemInput,
   KeyInput,
+  MandantChoice,
   Page,
   PlanInput,
   PropertyChoice,
@@ -53,6 +54,7 @@ export interface ChargesSource {
   recordPlan: (id: string, input: PlanInput, key: string) => Promise<Statement>;
   shareStatementFile: (statementId: string, fileId: string, visible: boolean) => Promise<Statement>;
   properties: () => Promise<PropertyChoice[]>;
+  mandants: () => Promise<MandantChoice[]>;
   units: (propertyId: string) => Promise<UnitChoice[]>;
   terms: (vocabulary: 'expense_category' | 'charge_rubric') => Promise<Term[]>;
   currency: () => Promise<Currency>;

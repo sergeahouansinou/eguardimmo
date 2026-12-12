@@ -54,8 +54,22 @@ export const apiUnitSummarySchema = z.object({
   custom_fields: z.record(z.string(), z.unknown()),
   lock_version: z.number().int().positive(),
   archived_at: timestamp.nullable(),
+  photo_count: z.number().int().nonnegative(),
+  cover_photo_id: id.nullable(),
 });
 export type ApiUnit = z.infer<typeof apiUnitSummarySchema>;
+
+export const apiUnitPhotoSchema = z.object({
+  id,
+  caption: z.string().nullable(),
+  is_cover: z.boolean(),
+  position: z.number().int().nonnegative(),
+  content_type: z.string(),
+  size_bytes: z.number().int().nonnegative(),
+});
+export type ApiUnitPhoto = z.infer<typeof apiUnitPhotoSchema>;
+export const apiUnitPhotoResponseSchema = z.object({ data: apiUnitPhotoSchema });
+export const apiUnitPhotosResponseSchema = z.object({ data: z.array(apiUnitPhotoSchema) });
 
 export const apiUnitSchema = apiUnitSummarySchema.extend({ tags: z.array(apiTagSchema) });
 export const apiUnitResponseSchema = z.object({ data: apiUnitSchema });

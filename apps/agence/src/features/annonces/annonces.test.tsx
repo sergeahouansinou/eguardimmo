@@ -16,6 +16,9 @@ import type { AnnoncesSource } from "./source";
 
 vi.mock("next/navigation", async () => (await import("../../../test/navigation")).navigationMock());
 
+const download = vi.hoisted(() => vi.fn<(name: string, content: string) => void>());
+vi.mock("@/lib/csv", async (original) => ({ ...(await original<typeof import("@/lib/csv")>()), downloadCsv: download }));
+
 function withSource(ui: React.ReactElement, source: AnnoncesSource = createDemoAnnonces()) {
   return renderOrg(<AnnoncesSourceProvider source={source}>{ui}</AnnoncesSourceProvider>);
 }
@@ -45,7 +48,21 @@ async function cancel(user: ReturnType<typeof userEvent.setup>) {
 
 beforeEach(() => {
   resetNavigation();
+  download.mockClear();
 });
+
+async function pickOption(user: ReturnType<typeof userEvent.setup>, field: RegExp, option: string) {
+  await user.click(await screen.findByRole("combobox", { name: field }));
+  await user.click(await screen.findByRole("option", { name: option }));
+}
+
+async function loadEverything(user: ReturnType<typeof userEvent.setup>) {
+  await screen.findByRole("table", { name: "Annonces de l’agence" });
+  await user.click(screen.getByRole("button", { name: "Afficher plus d’annonces" }));
+  await waitFor(() => {
+    expect(screen.queryByRole("button", { name: "Afficher plus d’annonces" })).toBeNull();
+  });
+}
 
 describe("liste des annonces", () => {
   it("liste, filtre par statut et charge la suite", async () => {
@@ -61,11 +78,73 @@ describe("liste des annonces", () => {
     await waitFor(() => {
       expect(within(screen.getByRole("table", { name: "Annonces de l’agence" })).getByText("Studio rue Mazagran")).toBeTruthy();
     });
-    await user.click(screen.getByRole("radio", { name: "Publiées" }));
+    await user.click(screen.getByRole("tab", { name: /Publiées/ }));
     await waitFor(() => {
       expect(within(screen.getByRole("table", { name: "Annonces de l’agence" })).queryByText("Studio rue Mazagran")).toBeNull();
     });
     expect(within(screen.getByRole("table", { name: "Annonces de l’agence" })).getByText("Studio lumineux près du canal Saint-Martin")).toBeTruthy();
+  });
+
+  it("recherche, filtre par type de location, ville et loyer puis réinitialise", async () => {
+    const user = userEvent.setup();
+    withSource(<AnnoncesPage />);
+    await loadEverything(user);
+    const rows = () => within(screen.getByRole("table", { name: "Annonces de l’agence" })).getAllByRole("row").length - 1;
+    expect(rows()).toBe(5);
+    expect(screen.getByText("5 résultats")).toBeTruthy();
+    expect(screen.getByRole("searchbox", { name: "Rechercher une annonce" }).getAttribute("placeholder")).toBe("Titre, ville, référence…");
+
+    await user.type(screen.getByRole("searchbox", { name: "Rechercher une annonce" }), "bordeaux");
+    expect(rows()).toBe(1);
+    expect(screen.getByText("1 résultat")).toBeTruthy();
+    await user.clear(screen.getByRole("searchbox", { name: "Rechercher une annonce" }));
+
+    await pickOption(user, /Type de location/, "Longue durée");
+    expect(rows()).toBe(2);
+    await pickOption(user, /Ville ou quartier/, "Lyon");
+    expect(rows()).toBe(1);
+    expect(screen.getByText("T3 familial avec balcon")).toBeTruthy();
+    await pickOption(user, /Loyer/, "Plus de 1 000");
+    expect(await screen.findByText("Aucune annonce ne correspond")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Réinitialiser les filtres" }));
+    expect(rows()).toBe(5);
+  });
+
+  it("affiche les compteurs de statut une fois toutes les annonces chargées", async () => {
+    const user = userEvent.setup();
+    withSource(<AnnoncesPage />);
+    await screen.findByRole("table", { name: "Annonces de l’agence" });
+    expect(screen.getByRole("tab", { name: "Publiées" })).toBeTruthy();
+    await loadEverything(user);
+    expect(screen.getByRole("tab", { name: /^Toutes\s*5$/ })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /^Publiées\s*2$/ })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /^Brouillons\s*2$/ })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /^Archivées\s*1$/ })).toBeTruthy();
+  });
+
+  it("signale les brouillons à compléter d’après les éléments manquants", async () => {
+    const user = userEvent.setup();
+    withSource(<AnnoncesPage />);
+    const kpi = await screen.findByRole("region", { name: "Brouillons à compléter" });
+    expect(kpi.textContent).toContain("2");
+    expect(kpi.textContent).toContain("Manque : le prix, la ville, la capacité d’accueil (annonces chargées)");
+    await loadEverything(user);
+    expect(screen.getByRole("region", { name: "Brouillons à compléter" }).textContent).not.toContain("annonces chargées");
+  });
+
+  it("exporte en CSV les annonces affichées après filtrage", async () => {
+    const user = userEvent.setup();
+    withSource(<AnnoncesPage />);
+    await loadEverything(user);
+    await user.type(screen.getByRole("searchbox", { name: "Rechercher une annonce" }), "T3 familial");
+    await user.click(screen.getByRole("button", { name: "Exporter" }));
+    expect(download).toHaveBeenCalledTimes(1);
+    const [name, content] = download.mock.calls[0] ?? [];
+    expect(name).toBe("annonces.csv");
+    const lines = (content ?? "").split(/\r?\n/).filter((line) => line !== "");
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toContain("T3 familial avec balcon");
+    expect(lines[1]).toContain("980.00");
   });
 
   it("annonce l’absence d’annonce, l’accès refusé et une panne non vérifiable", async () => {

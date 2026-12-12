@@ -12,6 +12,7 @@ import { MemberTable } from './MemberTable';
 import type { MemberAction } from './MemberTable';
 import { RolesCard, SecurityCard } from './RoleCards';
 import { fullName, seatsUsed } from './rules';
+import { JournalFooter } from '../journal/JournalFooter';
 import { ROLES, ROLE_LABELS } from './schemas';
 import type { Member, TeamData } from './schemas';
 import { useTeam, useTeamActions } from './source';
@@ -42,6 +43,8 @@ function TeamContent({ Link, team }: { Link: ScreenProps['Link']; team: TeamData
   const [tab, setTab] = useState<TabId>('tous');
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,6 +55,10 @@ function TeamContent({ Link, team }: { Link: ScreenProps['Link']; team: TeamData
     if (roleFilter !== 'all' && member.role !== roleFilter) return false;
     return needle === '' || fold(`${fullName(member)} ${member.email}`).includes(needle);
   });
+
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const pageRows = rows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const run = async (task: () => Promise<unknown>, message: string) => {
     setError(null);
@@ -79,7 +86,7 @@ function TeamContent({ Link, team }: { Link: ScreenProps['Link']; team: TeamData
       <Alert tone="info">{seatsMessage(team)}</Alert>
       {error ? <Alert tone="danger" title="Opération impossible">{error}</Alert> : null}
       <Card role="region" aria-label="Liste des membres" className="px-4 py-3">
-        <Tabs value={tab} defaultValue="tous" onValueChange={(value) => { setTab(TAB_IDS.find((id) => id === value) ?? 'tous'); }}>
+        <Tabs value={tab} defaultValue="tous" onValueChange={(value) => { setTab(TAB_IDS.find((id) => id === value) ?? 'tous'); setPage(1); }}>
           <TabList aria-label="Filtrer les membres par état">
             {TAB_IDS.map((id) => (
               <Tab key={id} value={id} count={countFor(id)}>
@@ -95,20 +102,25 @@ function TeamContent({ Link, team }: { Link: ScreenProps['Link']; team: TeamData
               placeholder="Nom, e-mail"
               className="sm:w-60"
               value={search}
-              onChange={(event) => { setSearch(event.target.value); }}
+              onChange={(event) => { setSearch(event.target.value); setPage(1); }}
             />
-            <Select label="Filtrer par rôle" hideLabel placeholder="Rôle : Tous" className="w-full sm:w-[180px]" options={roleOptions} value={roleFilter} onValueChange={setRoleFilter} />
+            <Select label="Filtrer par rôle" hideLabel placeholder="Rôle : Tous" className="w-full sm:w-[180px]" options={roleOptions} value={roleFilter} onValueChange={(value) => { setRoleFilter(value); setPage(1); }} />
           </div>
           <TabPanel value={tab}>
             {rows.length === 0 ? (
               <EmptyBlock title="Aucun membre ne correspond">Modifiez la recherche ou le filtre de rôle.</EmptyBlock>
             ) : (
-              <MemberTable Link={Link} rows={rows} members={team.members} onAction={onAction} />
+              <MemberTable Link={Link} rows={pageRows} members={team.members} onAction={onAction} />
             )}
           </TabPanel>
-          <div className="border-t border-line pt-2 text-caption text-fg-subtle" aria-live="polite">
-            {`${rows.length === 0 ? '0' : '1'} à ${String(rows.length)} sur ${String(rows.length)}`}
-          </div>
+          <JournalFooter
+            page={currentPage}
+            pageSize={pageSize}
+            total={rows.length}
+            navLabel="Pagination des membres"
+            onPageChange={setPage}
+            onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+          />
         </Tabs>
       </Card>
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -157,7 +169,7 @@ export function EquipePage({ Link, journal = true }: ScreenProps & { journal?: b
             <Button asChild>
               <Link href="/equipe/inviter">
                 <Icon icon={UserPlus} />
-                Inviter un membre
+                Inviter un collaborateur
               </Link>
             </Button>
           </>

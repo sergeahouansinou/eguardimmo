@@ -1,13 +1,22 @@
 'use client';
 
 import type { SelectOption } from '@eguardimmo/ui';
-import { usePropertyChoices, useTerms } from '../hooks';
+import { useMandantChoices, usePropertyChoices, useTerms } from '../hooks';
 
 export function usePropertyLabels() {
   const properties = usePropertyChoices();
   const options: SelectOption[] = (properties.data ?? []).map((property) => ({ value: property.id, label: property.name }));
   const nameOf = (id: string): string => properties.data?.find((property) => property.id === id)?.name ?? (properties.isPending ? '…' : 'Bien non listé');
   return { query: properties, options, nameOf };
+}
+
+export function useMandantLabels() {
+  const mandants = useMandantChoices();
+  const nameOf = (id: string | null): string => {
+    if (id === null) return '—';
+    return mandants.data?.find((mandant) => mandant.partyId === id)?.name ?? (mandants.isPending ? '…' : 'Mandant non listé');
+  };
+  return { query: mandants, nameOf };
 }
 
 export function useTermLabels(vocabulary: 'expense_category' | 'charge_rubric') {

@@ -22,7 +22,7 @@ describe('LocatairesPage', () => {
     const { container } = renderLot(<LocatairesPage />);
     expect(await screen.findByRole('link', { name: 'Koffi Adjovi' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: /À suivre/ }).textContent).toContain('4');
-    expect(screen.getByRole('tab', { name: /Archivés/ }).textContent).toContain('3');
+    expect(screen.getByRole('tab', { name: /Anciens locataires/ }).textContent).toContain('3');
     expect(norm(document.body.textContent)).toContain('850 € de loyer en retard');
     expect(screen.getByRole('link', { name: 'Ibrahim Yao' })).toBeTruthy();
     await expectNoA11yViolations(container);
@@ -79,12 +79,93 @@ describe('LocatairesPage', () => {
   });
 });
 
+const listed = (): string[] =>
+  within(screen.getByRole('region', { name: 'Liste des locataires' }))
+    .getAllByRole('listitem')
+    .map((item) => item.querySelector('a')?.textContent ?? '')
+    .sort();
+
+describe('LocatairesPage, planche Locataires', () => {
+  it('affiche la dette en cours, son ancienneté et le lien vers la balance âgée', async () => {
+    renderLot(<LocatairesPage />);
+    await screen.findByRole('link', { name: 'Koffi Adjovi' });
+    const kpi = screen.getByRole('region', { name: 'Dettes en cours' });
+    expect(norm(kpi.textContent)).toContain('1 120 €');
+    expect(norm(kpi.textContent)).toContain('3 locataires, la plus ancienne : 12 jours');
+    expect(within(kpi).getByRole('link', { name: 'Localiser les dettes' }).getAttribute('href')).toBe('/finances/impayes/balance-agee');
+  });
+
+  it('propose Relancer les débiteurs et Ajouter un locataire', async () => {
+    renderLot(<LocatairesPage />);
+    await screen.findByRole('link', { name: 'Koffi Adjovi' });
+    expect(screen.getByRole('link', { name: 'Relancer les débiteurs' }).getAttribute('href')).toBe('/finances/impayes');
+    expect(screen.getByRole('link', { name: 'Ajouter un locataire' }).getAttribute('href')).toBe('/locataires/nouveau');
+    expect(screen.queryByRole('link', { name: 'Ajouter manuellement' })).toBeNull();
+  });
+
+  it('ajoute les onglets En dette et Préavis et renomme Archivés en Anciens locataires', async () => {
+    renderLot(<LocatairesPage />);
+    await screen.findByRole('link', { name: 'Koffi Adjovi' });
+    expect(screen.getByRole('tab', { name: /En dette/ }).textContent).toContain('3');
+    expect(screen.getByRole('tab', { name: /Préavis/ }).textContent).toContain('2');
+    expect(screen.queryByRole('tab', { name: /Archivés/ })).toBeNull();
+    await userEvent.click(screen.getByRole('tab', { name: /En dette/ }));
+    expect(listed()).toEqual(['Clarisse Hounkpatin', 'Ibrahim Yao', 'Koffi Adjovi']);
+    await userEvent.click(screen.getByRole('tab', { name: /Préavis/ }));
+    expect(listed()).toEqual(['Ibrahim Yao', 'Yann Le Gall']);
+  });
+
+  it('filtre par entrée dans les lieux', async () => {
+    renderLot(<LocatairesPage />);
+    await userEvent.click(await screen.findByRole('tab', { name: /Tous/ }));
+    await userEvent.click(screen.getByRole('combobox', { name: /Entrée dans les lieux/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Depuis plus de 3 ans' }));
+    expect(screen.getByRole('link', { name: 'Koffi Adjovi' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Ibrahim Yao' })).toBeNull();
+    await userEvent.click(screen.getByRole('combobox', { name: /Entrée dans les lieux/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Depuis moins d’un an' }));
+    expect(screen.getByRole('link', { name: 'Mariam Sy' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Koffi Adjovi' })).toBeNull();
+  });
+
+  it('filtre par ancienneté de la dette', async () => {
+    renderLot(<LocatairesPage />);
+    await userEvent.click(await screen.findByRole('tab', { name: /Tous/ }));
+    await userEvent.click(screen.getByRole('combobox', { name: /Ancienneté de la dette/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Plus de 90 jours' }));
+    expect(screen.getByText('Aucun locataire ne correspond à ces filtres.')).toBeTruthy();
+    await userEvent.click(screen.getByRole('combobox', { name: /Ancienneté de la dette/ }));
+    await userEvent.click(await screen.findByRole('option', { name: '0 à 30 jours' }));
+    expect(listed()).toEqual(['Clarisse Hounkpatin', 'Ibrahim Yao', 'Koffi Adjovi']);
+  });
+
+  it('filtre par montant dû et signale une saisie invalide', async () => {
+    renderLot(<LocatairesPage />);
+    await userEvent.click(await screen.findByRole('tab', { name: /Tous/ }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Dette d’au moins' }), '500');
+    expect(listed()).toEqual(['Koffi Adjovi']);
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Dette d’au moins' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Dette d’au plus' }), '100');
+    expect(listed()).toEqual(['Ibrahim Yao']);
+    await userEvent.type(screen.getByRole('textbox', { name: 'Dette d’au plus' }), 'x');
+    expect(screen.getByText('Montant invalide, ex. 1 250')).toBeTruthy();
+  });
+
+  it('fixe l’en-tête des colonnes sous la barre de navigation au défilement', async () => {
+    const { container } = renderLot(<LocatairesPage />);
+    await screen.findByRole('link', { name: 'Koffi Adjovi' });
+    const header = container.querySelector('div[aria-hidden="true"].border-b');
+    expect(header?.className).toContain('md:sticky');
+    expect(header?.className).toContain('md:top-[var(--table-sticky-top,0px)]');
+  });
+});
+
 describe('LocatairesPage, tableau', () => {
   it('affiche les en-têtes de colonnes en vue liste et les masque en vue cartes', async () => {
     const { container } = renderLot(<LocatairesPage />);
     await screen.findByRole('link', { name: 'Koffi Adjovi' });
     const header = () => container.querySelector('div[aria-hidden="true"].border-b')?.textContent ?? null;
-    expect(header()).toBe('LocataireBienSoldeÉtat');
+    expect(header()).toBe('LocataireLogementSoldeSituation');
     await userEvent.click(screen.getByRole('radio', { name: 'Cartes' }));
     expect(header()).toBeNull();
   });
@@ -133,6 +214,30 @@ describe('LocataireFormPage', () => {
   it('signale un locataire introuvable', async () => {
     renderLot(<LocataireFormPage id="inconnu" />);
     expect(await screen.findByText('Ce locataire n’existe pas')).toBeTruthy();
+  });
+});
+
+describe('LocataireDetailPage, dette', () => {
+  it('affiche le bandeau de dette, la ligne Logement et ouvre le compte', async () => {
+    const tenantAccount = vi.fn(() => <p>Compte de l’application</p>);
+    renderLot(<LocataireDetailPage id="koffi-adjovi" />, { tenantAccount });
+    const banner = await screen.findByRole('alert');
+    expect(norm(banner.textContent)).toContain('Dette de 850 € depuis 12 jours');
+    expect(norm(banner.textContent)).toContain('Échéance du 01/11/2026 impayée');
+    expect(norm(screen.getByText('Logement').parentElement?.textContent)).toContain('Apt A1, Les Tilleuls');
+    await userEvent.click(within(banner).getByRole('button', { name: 'Voir le compte' }));
+    expect(screen.getByRole('tab', { name: 'Compte et dette' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByText('Compte de l’application')).toBeTruthy();
+  });
+
+  it('n’offre pas Voir le compte sans onglet fourni et n’affiche aucun bandeau pour un compte à jour', async () => {
+    const first = renderLot(<LocataireDetailPage id="koffi-adjovi" />);
+    expect(norm((await screen.findByRole('alert')).textContent)).toContain('Dette de 850 €');
+    expect(screen.queryByRole('button', { name: 'Voir le compte' })).toBeNull();
+    first.unmount();
+    renderLot(<LocataireDetailPage id="marc-dossou" />);
+    await screen.findByRole('heading', { name: /Marc Dossou/ });
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
 

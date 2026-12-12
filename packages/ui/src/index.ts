@@ -75,6 +75,8 @@ export { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } fro
 export { SegmentedControl } from './components/SegmentedControl/SegmentedControl';
 export type { SegmentedControlProps, SegmentedOption } from './components/SegmentedControl/SegmentedControl';
 export { ConfirmDialog } from './components/ConfirmDialog/ConfirmDialog';
+export { ExportDialog } from './components/ExportDialog/ExportDialog';
+export type { ExportChoice, ExportColumn, ExportDialogProps, ExportFormat, ExportScope } from './components/ExportDialog/ExportDialog';
 export type { ConfirmDialogProps } from './components/ConfirmDialog/ConfirmDialog';
 export { Chip } from './components/Chip/Chip';
 export type { ChipProps } from './components/Chip/Chip';

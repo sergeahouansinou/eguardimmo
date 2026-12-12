@@ -23,6 +23,7 @@ describe('Mon compte en mode API : identité', () => {
     expect(await within(identity).findByText('Jeanne Martin')).toBeTruthy();
     expect(within(identity).getByText('jeanne@exemple.fr')).toBeTruthy();
     expect(within(identity).getByText('Vérifiée')).toBeTruthy();
+    expect(within(identity).getByText('Téléphone').closest('div')?.textContent).toContain('+33612345678');
     expect(within(identity).getByText('14 novembre 2026 à 18:30')).toBeTruthy();
     expect(within(identity).getByText('10 novembre 2026 à 09:00')).toBeTruthy();
     const spaces = screen.getByRole('region', { name: 'Mes espaces' });
@@ -46,6 +47,24 @@ describe('Mon compte en mode API : identité', () => {
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
     expect(within(identity).queryAllByRole('textbox')).toHaveLength(0);
     expect(api.calls.some((call) => call.method !== 'GET')).toBe(false);
+  });
+
+  it('indique un téléphone non renseigné, y compris quand le serveur ne l’envoie pas', async () => {
+    const withoutPhone = Object.fromEntries(Object.entries(meResponse.data).filter(([key]) => key !== 'phone'));
+    stubApi({
+      'GET /api/v1/me': { body: { data: { ...meResponse.data, phone: null } } },
+      'GET /api/v1/me/profiles': { body: noProfilesResponse },
+    });
+
+    const { unmount } = renderPanel();
+    const identity = await screen.findByRole('region', { name: 'Identité' });
+    expect((await within(identity).findByText('Téléphone')).closest('div')?.textContent).toContain('Non renseigné');
+    unmount();
+
+    stubApi({ 'GET /api/v1/me': { body: { data: withoutPhone } }, 'GET /api/v1/me/profiles': { body: noProfilesResponse } });
+    renderPanel();
+    const again = await screen.findByRole('region', { name: 'Identité' });
+    expect((await within(again).findByText('Téléphone')).closest('div')?.textContent).toContain('Non renseigné');
   });
 
   it('signale une adresse non vérifiée et une première connexion sans précédente', async () => {

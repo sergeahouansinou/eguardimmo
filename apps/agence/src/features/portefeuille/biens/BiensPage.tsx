@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Chip, Icon, Select, StatCard, Tab, TabList, TabPanel, Tabs } from "@eguardimmo/ui";
+import { Button, Icon, Select, StatCard, Tab, TabList, TabPanel, Tabs } from "@eguardimmo/ui";
 import { CreditCard, Eye, Mail, Download, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -15,21 +15,12 @@ import { agenceRoutes, bienHref, locataireHref, mandantHref } from "@/espace/rou
 import { downloadCsv, toCsv } from "@/lib/csv";
 import { monthName } from "@/lib/dates";
 import { formatEuros, formatEurosExact } from "@/lib/money";
-import { matchesQuery } from "@/lib/text";
 import { bienPill, plural } from "../labels";
 import { usePortefeuille } from "../queries";
-import { balanceMinor, bailSituation, calledMinor, collectedMinor, isOperational, mandatState } from "../selectors";
+import { calledMinor, collectedMinor } from "../selectors";
 import type { Portefeuille } from "../selectors";
-import type { Bail, Bien, Locataire, Mandant } from "../schemas";
-
-interface BienLine {
-  bien: Bien;
-  bail: Bail | undefined;
-  tenant: Locataire | undefined;
-  mandant: Mandant | undefined;
-}
-
-type Segment = "tous" | "payes" | "impayes" | "preavis";
+import { NO_FILTERS, buildLines, debtMinor, filterLines, filterOptions, lettingLabel, segmentCounts, toSegment } from "./biensLines";
+import type { BienFilters, BienLine } from "./biensLines";
 
 export function BiensPage() {
   const query = usePortefeuille();
@@ -42,58 +33,31 @@ export function BiensPage() {
 
 function Biens({ index }: { index: Portefeuille }) {
   const { data } = index;
-  const [segment, setSegment] = useState<Segment>("tous");
-  const [search, setSearch] = useState("");
-  const [mandantId, setMandantId] = useState("tous");
-  const [city, setCity] = useState("toutes");
-  const [overdueOnly, setOverdueOnly] = useState(false);
-  const [noticeOnly, setNoticeOnly] = useState(false);
+  const [filters, setFilters] = useState<BienFilters>(NO_FILTERS);
+  const change = (patch: Partial<BienFilters>) => { setFilters((current) => ({ ...current, ...patch })); };
 
-  const lines = useMemo<BienLine[]>(
-    () =>
-      data.biens
-        .filter((bien) => {
-          const mandat = index.mandat(bien.mandatId);
-          return mandat !== undefined && isOperational(mandatState(mandat, data.todayIso));
-        })
-        .map((bien) => {
-          const bail = index.currentBail(bien.id);
-          return { bien, bail, tenant: bail ? index.locataire(bail.locataireId) : undefined, mandant: index.mandantOfBien(bien) };
-        }),
-    [data, index],
-  );
-  const situationOf = (line: BienLine) => (line.bail ? bailSituation(line.bail) : "a_jour");
-  const counts = {
-    tous: lines.length,
-    payes: lines.filter((line) => situationOf(line) !== "impaye").length,
-    impayes: lines.filter((line) => situationOf(line) === "impaye").length,
-    preavis: lines.filter((line) => situationOf(line) === "preavis").length,
-  };
+  const lines = useMemo<BienLine[]>(() => buildLines(index), [index]);
+  const counts = segmentCounts(lines, data.todayIso);
   const called = lines.reduce((sum, line) => sum + (line.bail ? calledMinor(line.bail) : 0), 0);
   const collected = lines.reduce((sum, line) => sum + (line.bail ? collectedMinor(line.bail) : 0), 0);
-  const unpaid = lines.reduce((sum, line) => sum - (line.bail ? balanceMinor(line.bail) : 0), 0);
+  const debt = lines.reduce((sum, line) => sum + debtMinor(line), 0);
   const rented = lines.filter((line) => line.bail).length;
   const mandantCount = new Set(lines.map((line) => line.mandant?.id)).size;
 
-  const mandantOptions = [{ value: "tous", label: "Tous" }, ...data.mandants.filter((item) => lines.some((line) => line.mandant?.id === item.id)).map((item) => ({ value: item.id, label: item.name }))];
-  const cityOptions = [{ value: "toutes", label: "Toutes" }, ...[...new Set(lines.map((line) => line.bien.city))].sort().map((name) => ({ value: name, label: name }))];
+  const options = filterOptions(lines);
+  const mandantOptions = [{ value: "tous", label: "Tous" }, ...options.mandants];
+  const tenantOptions = [{ value: "tous", label: "Tous" }, ...options.tenants];
+  const cityOptions = [{ value: "toutes", label: "Toutes" }, ...options.cities.map((name) => ({ value: name, label: name }))];
+  const kindOptions = [{ value: "tous", label: "Tous" }, ...options.kinds.map((name) => ({ value: name, label: name }))];
+  const lettingOptions = [{ value: "tous", label: "Tous" }, { value: "vide", label: "Vide" }, { value: "meuble", label: "Meublé" }];
+  const debtOptions = [{ value: "tous", label: "Toutes" }, { value: "avec", label: "Avec une dette" }, { value: "sans", label: "Sans dette" }];
 
-  const filtered = lines.filter((line) => {
-    const situation = situationOf(line);
-    if (segment === "payes" && situation === "impaye") return false;
-    if (segment === "impayes" && situation !== "impaye") return false;
-    if (segment === "preavis" && situation !== "preavis") return false;
-    if (overdueOnly && situation !== "impaye") return false;
-    if (noticeOnly && situation !== "preavis") return false;
-    if (mandantId !== "tous" && line.mandant?.id !== mandantId) return false;
-    if (city !== "toutes" && line.bien.city !== city) return false;
-    return matchesQuery(search, line.bien.name, line.bien.street, line.bien.city, line.tenant?.name ?? "", line.mandant?.name ?? "");
-  });
+  const filtered = filterLines(lines, filters, data.todayIso);
 
   const columns: DataColumn<BienLine>[] = [
     {
       id: "lot",
-      header: "Lot",
+      header: "Bien",
       strong: true,
       cell: ({ bien }) => (
         <>
@@ -104,7 +68,17 @@ function Biens({ index }: { index: Portefeuille }) {
         </>
       ),
     },
-    { id: "address", header: "Adresse", cell: ({ bien }) => `${bien.street}, ${bien.postalCode} ${bien.city}` },
+    {
+      id: "address",
+      header: "Adresse",
+      cell: ({ bien }) => (
+        <>
+          {bien.street}
+          <span className="block text-caption text-fg-subtle">{`${bien.postalCode} ${bien.city}`}</span>
+        </>
+      ),
+    },
+    { id: "letting", header: "Location", cell: ({ bail }) => lettingLabel(bail) },
     {
       id: "mandant",
       header: "Mandant",
@@ -129,7 +103,8 @@ function Biens({ index }: { index: Portefeuille }) {
           "—"
         ),
     },
-    { id: "rent", header: "Loyer charges comprises", numeric: true, cell: ({ bail }) => (bail ? formatEurosExact(calledMinor(bail)) : "—") },
+    { id: "rent", header: "Loyer CC", numeric: true, cell: ({ bail }) => (bail ? formatEurosExact(calledMinor(bail)) : "—") },
+    { id: "debt", header: "Dette", numeric: true, cell: (line) => (debtMinor(line) > 0 ? formatEurosExact(debtMinor(line)) : "—") },
     { id: "state", header: "État", cell: ({ bail }) => <PillBadge pill={bienPill(bail, data.todayIso)} /> },
     {
       id: "action",
@@ -158,14 +133,16 @@ function Biens({ index }: { index: Portefeuille }) {
     downloadCsv(
       "biens-sous-mandat.csv",
       toCsv(
-        ["Lot", "Type", "Adresse", "Mandant", "Locataire", "Loyer charges comprises (€)", "État"],
+        ["Bien", "Type", "Adresse", "Location", "Mandant", "Locataire", "Loyer charges comprises (€)", "Dette (€)", "État"],
         filtered.map((line) => [
           line.bien.name,
           line.bien.kind,
           `${line.bien.street}, ${line.bien.postalCode} ${line.bien.city}`,
+          lettingLabel(line.bail),
           line.mandant?.name ?? "",
           line.tenant?.name ?? "",
           line.bail ? (calledMinor(line.bail) / 100).toFixed(2) : "",
+          (debtMinor(line) / 100).toFixed(2),
           bienPill(line.bail, data.todayIso).label,
         ]),
       ),
@@ -176,7 +153,7 @@ function Biens({ index }: { index: Portefeuille }) {
     <>
       <PageHeader
         title="Biens sous mandat"
-        description={`${plural(rented, "lot loué", "lots loués")}, rattachés à ${plural(mandantCount, "mandant", "mandants")}. Un lot appartient toujours à un seul mandat.`}
+        description={`${plural(lines.length, "lot rattaché", "lots rattachés")} à ${plural(mandantCount, "mandant", "mandants")}. Un lot appartient toujours à un seul mandat.`}
         actions={
           <>
             <Button variant="secondary" onClick={exportCsv}>
@@ -202,31 +179,34 @@ function Biens({ index }: { index: Portefeuille }) {
         <StatCard compact label={`Encaissé en ${monthName(data.todayIso)}`} value={formatEuros(collected)}>
           <span className="text-caption text-fg-subtle">{`${String(called === 0 ? 0 : Math.round((collected / called) * 100))} % des loyers appelés`}</span>
         </StatCard>
-        <StatCard compact label="Impayés" value={formatEuros(unpaid)} tone="danger">
-          <span className="text-caption text-fg-subtle">{plural(counts.impayes, "lot", "lots")}</span>
+        <StatCard compact label="Dettes locataires" value={formatEuros(debt)} tone="danger">
+          <span className="text-caption text-fg-subtle">{plural(counts.dette, "lot concerné", "lots concernés")}</span>
         </StatCard>
       </div>
-      <Tabs value={segment} defaultValue="tous" onValueChange={(next) => { setSegment(next as Segment); }}>
+      <Tabs value={filters.segment} defaultValue="tous" onValueChange={(next) => { change({ segment: toSegment(next) }); }}>
         <TabList aria-label="Segments de biens">
           <Tab value="tous" count={counts.tous}>Tous</Tab>
-          <Tab value="payes" count={counts.payes}>Payés</Tab>
-          <Tab value="impayes" count={counts.impayes}>Impayés</Tab>
+          <Tab value="dette" count={counts.dette}>En dette</Tab>
           <Tab value="preavis" count={counts.preavis}>Préavis</Tab>
+          <Tab value="vacants" count={counts.vacants}>Vacants</Tab>
+          <Tab value="renouveler" count={counts.renouveler}>Mandat à renouveler</Tab>
         </TabList>
-        <TabPanel value={segment} className="flex min-w-0 flex-col gap-3">
+        <TabPanel value={filters.segment} className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-end gap-2">
-            <SearchField label="Rechercher un lot" placeholder="Lot, adresse, locataire, ex. : Apt 12" value={search} onChange={(event) => { setSearch(event.target.value); }} className="w-full sm:w-72" />
-            <Select label="Mandant" placeholder="Tous" options={mandantOptions} value={mandantId} onValueChange={setMandantId} className="w-48" />
-            <Select label="Ville" placeholder="Toutes" options={cityOptions} value={city} onValueChange={setCity} className="w-44" />
-            <Chip pressed={overdueOnly} onClick={() => { setOverdueOnly((current) => !current); }}>Impayé</Chip>
-            <Chip pressed={noticeOnly} onClick={() => { setNoticeOnly((current) => !current); }}>Préavis donné</Chip>
+            <SearchField label="Rechercher un lot" placeholder="Lot, adresse, locataire, référence…" value={filters.search} onChange={(event) => { change({ search: event.target.value }); }} className="w-full sm:w-72" />
+            <Select label="Type de location" placeholder="Tous" options={lettingOptions} value={filters.letting} onValueChange={(next) => { change({ letting: next === "vide" || next === "meuble" ? next : "tous" }); }} className="w-40" />
+            <Select label="Type de bien" placeholder="Tous" options={kindOptions} value={filters.kind} onValueChange={(next) => { change({ kind: next }); }} className="w-40" />
+            <Select label="Ville ou quartier" placeholder="Toutes" options={cityOptions} value={filters.city} onValueChange={(next) => { change({ city: next }); }} className="w-48" />
+            <Select label="Mandant" placeholder="Tous" options={mandantOptions} value={filters.mandantId} onValueChange={(next) => { change({ mandantId: next }); }} className="w-48" />
+            <Select label="Locataire" placeholder="Tous" options={tenantOptions} value={filters.tenantId} onValueChange={(next) => { change({ tenantId: next }); }} className="w-48" />
+            <Select label="Dette" placeholder="Toutes" options={debtOptions} value={filters.debt} onValueChange={(next) => { change({ debt: next === "avec" || next === "sans" ? next : "tous" }); }} className="w-44" />
           </div>
           <DataList
             label="Liste des biens sous mandat"
             rows={filtered}
             columns={columns}
             rowKey={(line) => line.bien.id}
-            resetKey={`${segment}|${search}|${mandantId}|${city}|${String(overdueOnly)}|${String(noticeOnly)}`}
+            resetKey={JSON.stringify(filters)}
             emptyTitle="Aucun lot ne correspond"
             emptyDescription="Modifiez la recherche ou retirez un filtre."
           />

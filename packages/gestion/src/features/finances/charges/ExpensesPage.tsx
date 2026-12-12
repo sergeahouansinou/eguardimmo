@@ -1,7 +1,7 @@
 'use client';
 
-import { Badge, Button, Card, Icon, Select, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextField } from '@eguardimmo/ui';
-import { Download, Plus } from 'lucide-react';
+import { Badge, Button, Card, Icon, Select, Tab, TabList, TabPanel, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs, TextField } from '@eguardimmo/ui';
+import { CheckCircle2, Download, Eye, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { CursorPager, useCursorPages } from '../rent/CursorPager';
 import { ExportExpensesDialog } from './ExportDialog';
@@ -10,13 +10,18 @@ import { expenseStatusBadge, moneyText, settlementLabel } from './labels';
 import { EXPENSE_SETTLEMENTS, EXPENSE_STATUSES } from './model';
 import type { ExpenseQuery } from './model';
 import { ChargesGate, ChargesSections } from './parts/ChargesGate';
-import { usePropertyLabels, useTermLabels } from './parts/choices';
+import { useMandantLabels, usePropertyLabels, useTermLabels } from './parts/choices';
 import { chargesPaths } from './paths';
-import { LinkButton, ListLoading, LoadError, NoRows, PageHeader, useGestionNavigation } from '../../locataires/kit';
+import { canApprove } from './permissions';
+import { ActionMenu, LinkButton, ListLoading, LoadError, NoRows, PageHeader, useGestionNavigation } from '../../locataires/kit';
 import { formatDateFr } from '../../locataires/kit/dates';
 import { links } from '../../locataires/kit/links';
 
 const ALL = '';
+const statusTabs: readonly { id: string; label: string; status: string }[] = [
+  { id: 'toutes', label: 'Toutes', status: ALL },
+  { id: 'a-valider', label: 'À valider', status: 'pending_approval' },
+];
 
 export function ExpensesPage() {
   return (
@@ -37,6 +42,7 @@ function ExpensesContent() {
   const [exporting, setExporting] = useState(false);
   const properties = usePropertyLabels();
 
+  const activeTab = statusTabs.find((tab) => tab.status === status)?.id ?? '';
   const filter = <T,>(setter: (value: T) => void) => (value: T) => {
     setter(value);
     pages.reset();
@@ -47,7 +53,7 @@ function ExpensesContent() {
       <PageHeader
         crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Dépenses' }]}
         title="Dépenses"
-        subtitle="Factures et relevés de l’immeuble : ce sont elles qui nourrissent la régularisation annuelle des charges."
+        subtitle="Factures des fournisseurs payées pour le compte des mandants, avec la part à refacturer aux locataires."
         actions={
           <>
             {permissions.export ? (
@@ -62,25 +68,34 @@ function ExpensesContent() {
       />
       <ChargesSections current="expenses" />
       <Card role="region" aria-label="Liste des dépenses" className="gap-3">
-        <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 lg:grid-cols-5">
-          <Select label="Bien" placeholder="Tous les biens" options={[{ value: ALL, label: 'Tous les biens' }, ...properties.options]} value={propertyId} onValueChange={filter(setPropertyId)} searchable />
-          <Select label="Statut" placeholder="Tous les statuts" options={[{ value: ALL, label: 'Tous les statuts' }, ...EXPENSE_STATUSES.map((value) => ({ value, label: expenseStatusBadge[value].label }))]} value={status} onValueChange={filter(setStatus)} />
-          <Select label="Règlement" placeholder="Tous les règlements" options={[{ value: ALL, label: 'Tous les règlements' }, ...EXPENSE_SETTLEMENTS.map((value) => ({ value, label: settlementLabel[value] }))]} value={settlement} onValueChange={filter(setSettlement)} />
-          <TextField label="Pièce à partir du" type="date" placeholder="AAAA-MM-JJ" value={from} onChange={(event) => { filter(setFrom)(event.target.value); }} />
-          <TextField label="Pièce avant le" type="date" placeholder="AAAA-MM-JJ" value={to} onChange={(event) => { filter(setTo)(event.target.value); }} />
-        </div>
-        <ExpensesTable
-          query={{
-            cursor: pages.cursor,
-            propertyId: propertyId === ALL ? null : propertyId,
-            status: EXPENSE_STATUSES.find((value) => value === status) ?? null,
-            settlement: EXPENSE_SETTLEMENTS.find((value) => value === settlement) ?? null,
-            from: from === '' ? null : from,
-            to: to === '' ? null : to,
-          }}
-          pages={pages}
-          propertyName={properties.nameOf}
-        />
+        <Tabs value={activeTab} defaultValue="toutes" onValueChange={(id) => { filter(setStatus)(statusTabs.find((tab) => tab.id === id)?.status ?? ALL); }}>
+          <TabList aria-label="Statut des dépenses">
+            {statusTabs.map((tab) => (
+              <Tab key={tab.id} value={tab.id}>{tab.label}</Tab>
+            ))}
+          </TabList>
+          <TabPanel value={activeTab} className="flex flex-col gap-3 pt-1">
+            <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 lg:grid-cols-5">
+              <Select label="Bien" placeholder="Tous les biens" options={[{ value: ALL, label: 'Tous les biens' }, ...properties.options]} value={propertyId} onValueChange={filter(setPropertyId)} searchable />
+              <Select label="Statut" placeholder="Tous les statuts" options={[{ value: ALL, label: 'Tous les statuts' }, ...EXPENSE_STATUSES.map((value) => ({ value, label: expenseStatusBadge[value].label }))]} value={status} onValueChange={filter(setStatus)} />
+              <Select label="Règlement" placeholder="Tous les règlements" options={[{ value: ALL, label: 'Tous les règlements' }, ...EXPENSE_SETTLEMENTS.map((value) => ({ value, label: settlementLabel[value] }))]} value={settlement} onValueChange={filter(setSettlement)} />
+              <TextField label="Pièce à partir du" type="date" placeholder="AAAA-MM-JJ" value={from} onChange={(event) => { filter(setFrom)(event.target.value); }} />
+              <TextField label="Pièce avant le" type="date" placeholder="AAAA-MM-JJ" value={to} onChange={(event) => { filter(setTo)(event.target.value); }} />
+            </div>
+            <ExpensesTable
+              query={{
+                cursor: pages.cursor,
+                propertyId: propertyId === ALL ? null : propertyId,
+                status: EXPENSE_STATUSES.find((value) => value === status) ?? null,
+                settlement: EXPENSE_SETTLEMENTS.find((value) => value === settlement) ?? null,
+                from: from === '' ? null : from,
+                to: to === '' ? null : to,
+              }}
+              pages={pages}
+              propertyName={properties.nameOf}
+            />
+          </TabPanel>
+        </Tabs>
       </Card>
       <ExportExpensesDialog open={exporting} onClose={() => { setExporting(false); }} />
     </>
@@ -91,6 +106,9 @@ function ExpensesTable({ query, pages, propertyName }: { query: ExpenseQuery; pa
   const { Link } = useGestionNavigation();
   const expenses = useExpenses(query);
   const categories = useTermLabels('expense_category');
+  const mandants = useMandantLabels();
+  const permissions = useChargesPermissions();
+  const { push } = useGestionNavigation();
 
   if (expenses.isPending) return <ListLoading label="Chargement des dépenses" />;
   if (expenses.isError || expenses.data === undefined) return <LoadError title="Impossible de charger les dépenses" />;
@@ -101,14 +119,15 @@ function ExpensesTable({ query, pages, propertyName }: { query: ExpenseQuery; pa
       <Table aria-label="Dépenses">
         <TableHead>
           <TableRow>
-            <TableHeaderCell>Pièce</TableHeaderCell>
+            <TableHeaderCell>Date</TableHeaderCell>
             <TableHeaderCell>Fournisseur</TableHeaderCell>
-            <TableHeaderCell>Bien</TableHeaderCell>
+            <TableHeaderCell>Bien et mandant</TableHeaderCell>
             <TableHeaderCell>Catégorie</TableHeaderCell>
             <TableHeaderCell numeric>Montant TTC</TableHeaderCell>
-            <TableHeaderCell numeric>Récupérable</TableHeaderCell>
+            <TableHeaderCell numeric>Refacturable</TableHeaderCell>
             <TableHeaderCell>Règlement</TableHeaderCell>
-            <TableHeaderCell>Statut</TableHeaderCell>
+            <TableHeaderCell>État</TableHeaderCell>
+            <TableHeaderCell>Actions</TableHeaderCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -120,12 +139,24 @@ function ExpensesTable({ query, pages, propertyName }: { query: ExpenseQuery; pa
                   <Link href={chargesPaths.expense(expense.id)} className="font-medium text-action-on-subtle underline-offset-2 hover:underline">{formatDateFr(expense.documentOn)}</Link>
                 </TableCell>
                 <TableCell>{expense.payeeLabel ?? expense.reference ?? '—'}</TableCell>
-                <TableCell>{propertyName(expense.propertyId)}</TableCell>
+                <TableCell>
+                  {propertyName(expense.propertyId)}
+                  {expense.mandantPartyId === null ? null : <span className="block text-caption text-fg-subtle">{mandants.nameOf(expense.mandantPartyId)}</span>}
+                </TableCell>
                 <TableCell>{categories.labelOf(expense.categoryTermId)}</TableCell>
                 <TableCell numeric>{moneyText(expense.totalGross)}</TableCell>
                 <TableCell numeric>{moneyText(expense.recoverableAmount)}</TableCell>
                 <TableCell>{settlementLabel[expense.settlement]}</TableCell>
                 <TableCell><Badge tone={badge.tone}>{badge.label}</Badge></TableCell>
+                <TableCell>
+                  <ActionMenu
+                    label={`Actions pour la dépense du ${formatDateFr(expense.documentOn)}`}
+                    items={[
+                      { id: 'view', label: 'Voir la dépense', icon: Eye, onSelect: () => { push(chargesPaths.expense(expense.id)); } },
+                      ...(expense.status === 'pending_approval' && canApprove(permissions) ? [{ id: 'approve', label: 'Ouvrir pour valider', icon: CheckCircle2, onSelect: () => { push(chargesPaths.expense(expense.id)); } }] : []),
+                    ]}
+                  />
+                </TableCell>
               </TableRow>
             );
           })}

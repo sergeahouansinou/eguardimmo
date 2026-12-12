@@ -26,7 +26,13 @@ export const factRowSchema = z.object({
 });
 export type FactRow = z.infer<typeof factRowSchema>;
 
-export const photoSchema = z.object({ id: idSchema, label: z.string().min(1), cover: z.boolean() });
+export const photoSchema = z.object({ id: idSchema, label: z.string().min(1), cover: z.boolean(), url: z.string().nullable().optional() });
+
+export type Photo = z.infer<typeof photoSchema>;
+
+export const PHOTO_MAX_BYTES = 8 * 1024 * 1024;
+export const PHOTO_MAX_PER_LOT = 12;
+export const PHOTO_ACCEPT = ['image/jpeg', 'image/png', 'image/webp', '.jpg', '.jpeg', '.png', '.webp'] as const;
 
 export const ownerKindSchema = z.enum(['lot', 'immeuble', 'equipement']);
 export type OwnerKind = z.infer<typeof ownerKindSchema>;

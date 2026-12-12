@@ -21,6 +21,8 @@ describe('relevés fiscaux des mandants (agence)', () => {
     const table = await screen.findByRole('table', {}, SLOW);
     await waitFor(() => { expect(table.textContent).toContain('Entreprise Dubois'); }, SLOW);
     expect(table.textContent).toMatch(/4\s100\s€/);
+    expect(within(table).getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Mandant', 'Année', 'État', 'Revenus bruts', 'Revenu net', 'Créée le', 'Publiée le']);
+    expect(table.textContent).toMatch(/12\s000\s€/);
     expect(calls.some((call) => call.path.includes('/tax/summaries') || call.path.includes('rental-income'))).toBe(false);
     await expectNoA11yViolations(container);
   });
@@ -30,6 +32,34 @@ describe('relevés fiscaux des mandants (agence)', () => {
     await userEvent.click(await screen.findByRole('combobox', { name: /Mandant/ }, SLOW));
     await userEvent.click(await screen.findByRole('option', { name: 'Famille Kouassi' }));
     await waitFor(() => { expect(calls.some((call) => call.search.get('mandant') === api.IDS.mandantTwo)).toBe(true); }, SLOW);
+  });
+
+  it('titre la page « Fiscalité des mandants »', async () => {
+    renderTax(<TaxPage />, base, agency);
+    expect(await screen.findByRole('heading', { name: 'Fiscalité des mandants', level: 1 }, SLOW)).toBeTruthy();
+  });
+
+  it('filtre par exercice côté serveur, puis revient à tous les exercices', async () => {
+    const { callsTo } = renderTax(<TaxPage />, base, agency);
+    await screen.findByRole('table', {}, SLOW);
+    expect(callsTo('GET', taxUrl('/mandant-statements'))[0]?.search.get('income_year')).toBeNull();
+
+    await userEvent.click(screen.getByRole('combobox', { name: /Exercice/ }));
+    expect((await screen.findAllByRole('option')).map((option) => option.textContent)).toEqual(['Tous les exercices', 'Revenus 2025', 'Revenus 2024', 'Revenus 2023', 'Revenus 2022', 'Revenus 2021']);
+    await userEvent.click(screen.getByRole('option', { name: 'Revenus 2024' }));
+    await waitFor(() => { expect(callsTo('GET', taxUrl('/mandant-statements')).at(-1)?.search.get('income_year')).toBe('2024'); }, SLOW);
+
+    await userEvent.click(screen.getByRole('combobox', { name: /Exercice/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Tous les exercices' }));
+    await waitFor(() => { expect(callsTo('GET', taxUrl('/mandant-statements')).at(-1)?.search.get('income_year')).toBeNull(); }, SLOW);
+  });
+
+  it('dit qu’aucun relevé ne correspond au filtre, sans proposer de générer', async () => {
+    renderTax(<TaxPage />, { ...base, [list]: (call) => ({ body: api.page(call.search.get('income_year') === '2024' ? [] : [api.statementListRow]) }) }, agency);
+    await userEvent.click(await screen.findByRole('combobox', { name: /Exercice/ }, SLOW));
+    await userEvent.click(await screen.findByRole('option', { name: 'Revenus 2024' }));
+    expect(await screen.findByText('Aucun relevé pour ces filtres', {}, SLOW)).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Générer les relevés' })).toHaveLength(1);
   });
 
   it('propose l’état vide', async () => {

@@ -5,6 +5,7 @@ import { UserPlus, Users } from 'lucide-react';
 import { DataTable, EmptyBlock, PageHeader, QueryState, Td, Th } from '../../outils/kit';
 import type { ScreenProps } from '../../outils/kit';
 import { LevelBadge } from './LevelBadge';
+import { groupRights } from './roleGroups';
 import type { AccessLevel, RoleMatrix } from './roles';
 import { ROLES, ROLE_LABELS } from './schemas';
 import { useRoles } from './source';
@@ -58,6 +59,45 @@ function Matrix({ matrix }: { matrix: RoleMatrix }) {
   );
 }
 
+function Summary({ matrix }: { matrix: RoleMatrix }) {
+  const rows = groupRights(matrix.domains);
+  if (rows.length === 0) return null;
+  return (
+    <Card role="region" aria-label="Résumé des droits par domaine" className="min-w-0 px-4 py-3">
+      <DataTable caption="Résumé des droits par domaine et par rôle">
+        <thead>
+          <tr>
+            <Th>Domaine</Th>
+            {ROLES.map((role) => (
+              <Th key={role}>{ROLE_LABELS[role]}</Th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <Td strong className="py-1.5">
+                <span className="flex min-w-40 flex-col whitespace-normal [overflow-wrap:anywhere]">
+                  {row.label}
+                  <span className="text-caption font-normal text-fg-subtle">{row.domainCount > 1 ? `${String(row.domainCount)} droits détaillés plus bas` : 'Détaillé plus bas'}</span>
+                </span>
+              </Td>
+              {ROLES.map((role) => (
+                <Td key={role}>
+                  <span className="flex flex-col items-start gap-0.5">
+                    <LevelBadge level={row.levels[role].level} />
+                    {row.levels[role].partial ? <span className="text-caption font-normal text-fg-subtle">varie selon le droit</span> : null}
+                  </span>
+                </Td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </DataTable>
+    </Card>
+  );
+}
+
 export function EquipeRolesPage({ Link }: ScreenProps) {
   const query = useRoles();
   return (
@@ -78,7 +118,7 @@ export function EquipeRolesPage({ Link }: ScreenProps) {
             <Button asChild>
               <Link href="/equipe/inviter">
                 <Icon icon={UserPlus} />
-                Inviter un membre
+                Inviter un collaborateur
               </Link>
             </Button>
           </>
@@ -90,6 +130,7 @@ export function EquipeRolesPage({ Link }: ScreenProps) {
             <Alert tone="info">
               Votre rôle : {ROLE_LABELS[matrix.currentRole]}. Le périmètre limité à certains biens n'est pas appliqué : chaque membre voit tous les biens, dans la limite des droits de son rôle.
             </Alert>
+            <Summary matrix={matrix} />
             <Card role="region" aria-label="Matrice des droits" className="min-w-0 px-4 py-3">
               <Matrix matrix={matrix} />
             </Card>

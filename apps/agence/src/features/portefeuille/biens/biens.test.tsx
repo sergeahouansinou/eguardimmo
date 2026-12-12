@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "../../../../test/axe";
 import { resetNavigation } from "../../../../test/navigation";
 import { parsePortefeuille } from "../source";
-import { failingSource, renderPortefeuille } from "../testing";
+import { failingSource, pickOption, renderPortefeuille } from "../testing";
 import { BienDetailPage } from "./BienDetailPage";
 import { BiensPage } from "./BiensPage";
 
@@ -24,13 +24,60 @@ describe("liste des biens", () => {
     await expectNoA11yViolations(container);
   });
 
-  it("filtre les impayés", async () => {
+  it("filtre les biens en dette", async () => {
     const user = userEvent.setup();
     renderPortefeuille(<BiensPage />);
-    await user.click(await screen.findByRole("tab", { name: /Impayés/ }));
+    await user.click(await screen.findByRole("tab", { name: /En dette/ }));
     const table = screen.getByRole("table", { name: "Liste des biens sous mandat" });
     expect(within(table).getByText("Studio 4")).toBeTruthy();
     expect(within(table).queryByText("Apt 12")).toBeNull();
+  });
+
+  it("présente les segments, les dettes locataires et les colonnes de la planche", async () => {
+    renderPortefeuille(<BiensPage />);
+    const table = await screen.findByRole("table", { name: "Liste des biens sous mandat" });
+    expect(screen.getByRole("tab", { name: /^En dette\s*3$/ })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /^Préavis\s*1$/ })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /^Vacants\s*0$/ })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /^Mandat à renouveler\s*4$/ })).toBeTruthy();
+    const debt = screen.getByRole("region", { name: "Dettes locataires" });
+    expect(debt.textContent).toMatch(/1\s260\s€/);
+    expect(debt.textContent).toContain("3 lots concernés");
+    expect(screen.queryByRole("region", { name: "Impayés" })).toBeNull();
+    expect(within(table).getAllByRole("columnheader").map((header) => header.textContent)).toEqual(["Bien", "Adresse", "Location", "Mandant", "Locataire", "Loyer CC", "Dette", "État", "Action"]);
+    const studio = within(table).getByText("Studio 4").closest("tr");
+    expect(studio?.textContent).toContain("Meublé");
+    expect(studio?.textContent).toMatch(/450,00\s€450,00\s€/);
+    expect(screen.getByRole("searchbox", { name: "Rechercher un lot" }).getAttribute("placeholder")).toBe("Lot, adresse, locataire, référence…");
+  });
+
+  it("filtre par type de location et par dette", async () => {
+    const user = userEvent.setup();
+    renderPortefeuille(<BiensPage />);
+    const table = await screen.findByRole("table", { name: "Liste des biens sous mandat" });
+    await pickOption(user, /Type de location/, "Meublé");
+    expect(within(table).getByText("Studio 4")).toBeTruthy();
+    expect(within(table).queryByText("Apt 12")).toBeNull();
+    await pickOption(user, /Type de location/, "Tous");
+    await pickOption(user, /Dette/, "Sans dette");
+    expect(within(table).getByText("Apt 12")).toBeTruthy();
+    expect(within(table).queryByText("Studio 4")).toBeNull();
+  });
+
+  it("isole les mandats à renouveler", async () => {
+    const user = userEvent.setup();
+    renderPortefeuille(<BiensPage />);
+    await user.click(await screen.findByRole("tab", { name: /Mandat à renouveler/ }));
+    const table = screen.getByRole("table", { name: "Liste des biens sous mandat" });
+    expect(within(table).getByText("Maison Les Pins")).toBeTruthy();
+    expect(within(table).queryByText("Studio 4")).toBeNull();
+  });
+
+  it("signale l'absence de vacants", async () => {
+    const user = userEvent.setup();
+    renderPortefeuille(<BiensPage />);
+    await user.click(await screen.findByRole("tab", { name: /Vacants/ }));
+    expect(screen.getByText("Aucun lot ne correspond")).toBeTruthy();
   });
 
   it("recherche et signale l'absence de résultat", async () => {

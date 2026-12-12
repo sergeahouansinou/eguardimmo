@@ -3,6 +3,7 @@ import { render } from '@testing-library/react';
 import type { ComponentProps, ReactElement } from 'react';
 import { vi } from 'vitest';
 import { createDemoBiensSource } from '../demo/store';
+import type { MandatEnvironment } from '../environment';
 import { BiensProviders } from '../provider';
 import type { BiensSource } from '../source';
 
@@ -13,6 +14,7 @@ function TestLink({ children, ...props }: ComponentProps<'a'> & { href: string }
 export interface RenderOptions {
   source?: BiensSource;
   pathname?: string;
+  mandat?: MandatEnvironment;
 }
 
 export function renderBiens(ui: ReactElement, options: RenderOptions = {}) {
@@ -21,7 +23,7 @@ export function renderBiens(ui: ReactElement, options: RenderOptions = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const view = render(
     <QueryClientProvider client={client}>
-      <BiensProviders source={source} environment={{ Link: TestLink, pathname: options.pathname ?? '/biens', push }}>
+      <BiensProviders source={source} environment={{ Link: TestLink, pathname: options.pathname ?? '/biens', push, ...(options.mandat ? { mandat: options.mandat } : {}) }}>
         {ui}
       </BiensProviders>
     </QueryClientProvider>,

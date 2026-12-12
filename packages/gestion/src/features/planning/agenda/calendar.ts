@@ -1,6 +1,6 @@
 import { MAX_RANGE_DAYS } from '../model';
 
-export const AGENDA_VIEWS = ['mois', 'semaine', 'jour'] as const;
+export const AGENDA_VIEWS = ['mois', 'semaine', 'jour', 'liste'] as const;
 export type AgendaView = (typeof AGENDA_VIEWS)[number];
 
 export interface DateRange {
@@ -54,8 +54,9 @@ export function viewRange(view: AgendaView, anchor: string): DateRange {
     const from = startOfWeek(anchor);
     return { from, to: addDaysIso(from, 7) };
   }
-  const from = startOfWeek(startOfMonth(anchor));
   const monthEnd = addMonthsIso(startOfMonth(anchor), 1);
+  if (view === 'liste') return { from: startOfMonth(anchor), to: monthEnd };
+  const from = startOfWeek(startOfMonth(anchor));
   const to = addDaysIso(startOfWeek(addDaysIso(monthEnd, -1)), 7);
   return { from, to };
 }
@@ -92,7 +93,7 @@ export const dayNumber = (iso: string): string => label(iso, { day: 'numeric' })
 
 export function periodLabel(view: AgendaView, anchor: string): string {
   if (view === 'jour') return fullDayLabel(anchor);
-  if (view === 'mois') return capitalized(label(anchor, { month: 'long', year: 'numeric' }));
+  if (view === 'mois' || view === 'liste') return capitalized(label(anchor, { month: 'long', year: 'numeric' }));
   const { from, to } = viewRange(view, anchor);
   const last = addDaysIso(to, -1);
   const sameMonth = from.slice(0, 7) === last.slice(0, 7);

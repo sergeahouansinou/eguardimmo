@@ -57,6 +57,8 @@ export interface LotRecord {
   rentExcl: number;
   charges: number;
   photoNames: string[];
+  coverPhotoId?: string;
+  removedPhotoIds?: string[];
   rich: Partial<LotRichDetail> | null;
 }
 

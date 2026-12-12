@@ -3,9 +3,9 @@ import { TASK_STATUSES } from '../model';
 import type { TaskStatus } from '../model';
 
 export const taskStatusBadge: Record<TaskStatus, { label: string; tone: BadgeTone }> = {
-  open: { label: 'Ouverte', tone: 'info' },
-  done: { label: 'Terminée', tone: 'success' },
-  cancelled: { label: 'Annulée', tone: 'neutral' },
+  open: { label: 'À faire', tone: 'info' },
+  done: { label: 'Terminé', tone: 'success' },
+  cancelled: { label: 'Annulé', tone: 'neutral' },
 };
 
 export const STATUS_FILTERS = [
@@ -21,3 +21,25 @@ export const statusOfFilter = (filter: StatusFilter): TaskStatus | null => TASK_
 
 export const INACTIVE_ASSIGNEE = 'Ancien membre (inactif)';
 export const UNKNOWN_ASSIGNEE = 'Autre membre';
+
+export const TASK_TABS = [
+  { value: 'mine', label: 'Mes tâches' },
+  { value: 'team', label: 'Toute l’équipe' },
+  { value: 'late', label: 'En retard' },
+  { value: 'done', label: 'Terminées' },
+] as const;
+
+export type TaskTab = (typeof TASK_TABS)[number]['value'];
+
+export interface TaskTabFilters {
+  status: StatusFilter;
+  assignee: string;
+  overdue: boolean;
+}
+
+export function activeTaskTab({ status, assignee, overdue }: TaskTabFilters): TaskTab | '' {
+  if (status === 'open' && overdue) return 'late';
+  if (status === 'done' && !overdue) return 'done';
+  if (status === 'open' && !overdue) return assignee === 'me' ? 'mine' : 'team';
+  return '';
+}

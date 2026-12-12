@@ -29,8 +29,8 @@ export const sourceLabel: Record<StatementSource, string> = {
 };
 
 export const lineStateLabel: Record<LineState, string> = {
-  unmatched: 'À pointer',
-  matched: 'Pointées',
+  unmatched: 'À rapprocher',
+  matched: 'Rapprochées',
   ignored: 'Ignorées',
 };
 

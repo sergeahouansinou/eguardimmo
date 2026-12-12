@@ -7,7 +7,7 @@ import type { AgendaView } from './calendar';
 import { SOURCE_LABELS } from './labels';
 import type { AgendaSource } from './labels';
 
-const VIEW_LABELS: Readonly<Record<AgendaView, string>> = { mois: 'Mois', semaine: 'Semaine', jour: 'Jour' };
+const VIEW_LABELS: Readonly<Record<AgendaView, string>> = { mois: 'Mois', semaine: 'Semaine', jour: 'Jour', liste: 'Liste' };
 const SOURCES = Object.keys(SOURCE_LABELS) as AgendaSource[];
 
 export interface AgendaToolbarProps {

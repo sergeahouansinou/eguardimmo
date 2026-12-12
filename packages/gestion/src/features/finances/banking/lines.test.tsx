@@ -49,6 +49,12 @@ describe('pointage : lecture', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('titre la page « Banque et rapprochement » et renvoie aux états de rapprochement', async () => {
+    renderBanking(<LinesPage />, unmatched(api.lineLoyer));
+    expect(await screen.findByRole('heading', { name: 'Banque et rapprochement', level: 1 }, SLOW)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'États de rapprochement' }).getAttribute('href')).toBe('/finances/banque/etats');
+  });
+
   it('interroge les lignes du compte avec les filtres et la pagination par curseur', async () => {
     const { calls } = renderBanking(<LinesPage />, { [`GET ${linesUrl}`]: { body: page([api.lineLoyer], 'suite') } });
     await screen.findByText('VIR LOYER MARS MARTIN', {}, SLOW);
@@ -103,6 +109,27 @@ describe('pointage : acceptation des propositions', () => {
     const call = callsTo('POST', acceptUrl)[0];
     expect(call?.body).toEqual({ suggestion_ids: [api.IDS.suggestionA, api.IDS.suggestionB] });
     expect(call?.headers.get('Idempotency-Key')).toMatch(/^ui-/);
+  });
+
+  it('rapproche automatiquement les propositions fiables de la page, après confirmation, sans les faibles', async () => {
+    const { callsTo } = renderBanking(<LinesPage />, { ...unmatched(api.lineLoyer, api.lineNom, api.lineFaible), [`POST ${acceptUrl}`]: acceptOk });
+    await screen.findByText('VIR LOYER MARS MARTIN', {}, SLOW);
+    await userEvent.click(screen.getByRole('button', { name: 'Rapprocher automatiquement' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Valider 2 propositions ?')).toBeTruthy();
+    expect(callsTo('POST', acceptUrl)).toHaveLength(0);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Valider les propositions' }));
+
+    await waitFor(() => { expect(callsTo('POST', acceptUrl)).toHaveLength(1); }, SLOW);
+    const call = callsTo('POST', acceptUrl)[0];
+    expect(call?.body).toEqual({ suggestion_ids: [api.IDS.suggestionA, api.IDS.suggestionB] });
+    expect(call?.headers.get('Idempotency-Key')).toMatch(/^ui-/);
+  });
+
+  it('désactive le rapprochement automatique sans proposition fiable', async () => {
+    renderBanking(<LinesPage />, unmatched(api.lineFaible, api.lineFrais));
+    await screen.findByText('PRLV ASSURANCE', {}, SLOW);
+    expect(screen.getByRole('button', { name: 'Rapprocher automatiquement' }).hasAttribute('disabled')).toBe(true);
   });
 
   it('valide une proposition seule après confirmation explicite', async () => {
@@ -170,7 +197,7 @@ describe('pointage : création depuis une ligne', () => {
 
   it('crée les frais bancaires d’une ligne au débit', async () => {
     const { callsTo } = renderBanking(<LinesPage />, { ...unmatched(api.lineFrais), [`POST ${settleUrl(api.IDS.lineD)}`]: { status: 201, body: { data: api.match } } });
-    await userEvent.click(await screen.findByRole('button', { name: /Créer l’écriture depuis la ligne du 12\/03\/2026/ }, SLOW));
+    await userEvent.click(await screen.findByRole('button', { name: /Créer une écriture de frais bancaires pour la ligne du 12\/03\/2026/ }, SLOW));
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Créer et pointer' }));
     await waitFor(() => { expect(callsTo('POST', settleUrl(api.IDS.lineD))).toHaveLength(1); }, SLOW);
     expect(callsTo('POST', settleUrl(api.IDS.lineD))[0]?.body).toEqual({ action: 'bank_charges', lock_version: 1 });
@@ -195,7 +222,7 @@ describe('pointage : création depuis une ligne', () => {
 
   it('signale une ligne modifiée entre-temps (409)', async () => {
     renderBanking(<LinesPage />, { ...unmatched(api.lineFrais), [`POST ${settleUrl(api.IDS.lineD)}`]: problem(409, 'bank_line_stale') });
-    await userEvent.click(await screen.findByRole('button', { name: /Créer l’écriture depuis la ligne du 12\/03\/2026/ }, SLOW));
+    await userEvent.click(await screen.findByRole('button', { name: /Créer une écriture de frais bancaires pour la ligne du 12\/03\/2026/ }, SLOW));
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Créer et pointer' }));
     expect(await screen.findByText(/Cette ligne a changé depuis votre lecture/, {}, SLOW)).toBeTruthy();
   });
@@ -306,7 +333,7 @@ describe('pointage : manuel, ignorer, restaurer, défaire', () => {
       [`GET ${linesUrl}`]: byState({ matched: [api.lineMatched] }),
       [`POST ${undoUrl}`]: { body: { data: { ...api.match, undone_at: '2026-04-06T10:00:00+00:00', undo_reason: 'Erreur' } } },
     });
-    await userEvent.click(await screen.findByRole('tab', { name: 'Pointées' }, SLOW));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Rapprochées' }, SLOW));
     await userEvent.click(await screen.findByRole('button', { name: /Défaire le pointage de la ligne du 15\/03\/2026/ }, SLOW));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Défaire le pointage' }));
@@ -321,7 +348,7 @@ describe('pointage : manuel, ignorer, restaurer, défaire', () => {
   it('traduit le pointage verrouillé par un état validé', async () => {
     const undoUrl = bankingUrl(`/matches/${api.IDS.match}/undo`);
     renderBanking(<LinesPage />, { [`GET ${linesUrl}`]: byState({ matched: [api.lineMatched] }), [`POST ${undoUrl}`]: problem(409, 'bank_match_locked') });
-    await userEvent.click(await screen.findByRole('tab', { name: 'Pointées' }, SLOW));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Rapprochées' }, SLOW));
     await userEvent.click(await screen.findByRole('button', { name: /Défaire le pointage de la ligne du 15\/03\/2026/ }, SLOW));
     const dialog = await screen.findByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText(/^Motif/), { target: { value: 'Mauvais locataire' } });

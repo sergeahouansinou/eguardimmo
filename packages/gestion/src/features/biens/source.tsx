@@ -69,6 +69,9 @@ export interface BiensSource {
   importLots: (rows: LotImportRow[]) => Promise<{ created: number }>;
   addDiagnostic: (lotId: string, input: DiagnosticInput) => Promise<void>;
   orderDiagnostics: (lotId: string, ids: string[]) => Promise<void>;
+  addLotPhotos: (lotId: string, files: File[]) => Promise<void>;
+  setLotPhotoCover: (lotId: string, photoId: string) => Promise<void>;
+  deleteLotPhoto: (lotId: string, photoId: string) => Promise<void>;
 
   createImmeuble: (values: ImmeubleValues) => Promise<{ id: string }>;
   updateImmeuble: (id: string, values: ImmeubleValues) => Promise<void>;
