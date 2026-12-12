@@ -45,7 +45,7 @@ export function CertificatesPage() {
       <PageHeader
         crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Conformité' }]}
         title="Conformité"
-        subtitle="Diagnostics, assurances et pièces à échéance, avec leur état de validité."
+        subtitle="Pièces qui autorisent l’agence à gérer des biens ou attestent leur conformité, avec leurs échéances."
         actions={
           <>
             <LinkButton href={conformitePaths.documents} icon={FileCheck}>Documents</LinkButton>
@@ -70,9 +70,11 @@ export function CertificatesPage() {
             <TableHead>
               <TableRow>
                 <TableHeaderCell>Pièce</TableHeaderCell>
+                <TableHeaderCell>Référence</TableHeaderCell>
                 <TableHeaderCell>Concerne</TableHeaderCell>
                 <TableHeaderCell>Émise le</TableHeaderCell>
                 <TableHeaderCell>Échéance</TableHeaderCell>
+                <TableHeaderCell>Reste</TableHeaderCell>
                 <TableHeaderCell>État</TableHeaderCell>
                 <TableHeaderCell><span className="sr-only">Actions</span></TableHeaderCell>
               </TableRow>
@@ -97,19 +99,13 @@ function CertificateRow({ certificate, subjectLabel, canWrite, onDownload, onRen
   return (
     <TableRow>
       <TableCell strong>
-        <Link href={conformitePaths.certificate(certificate.id)} className="flex flex-col text-action-on-subtle underline-offset-2 hover:underline">
-          <span>{certificate.type.label}</span>
-          {certificate.reference ? <span className="text-caption font-normal text-fg-subtle">{certificate.reference}</span> : null}
-        </Link>
+        <Link href={conformitePaths.certificate(certificate.id)} className="text-action-on-subtle underline-offset-2 hover:underline">{certificate.type.label}</Link>
       </TableCell>
+      <TableCell>{certificate.reference ?? '—'}</TableCell>
       <TableCell>{subjectLabel}</TableCell>
       <TableCell>{formatDateFr(certificate.issuedOn)}</TableCell>
-      <TableCell>
-        <span className="flex flex-col">
-          <span>{expiryText(certificate.expiresOn)}</span>
-          {certificate.expiresOn ? <span className="text-caption text-fg-subtle">{remainingLabel(certificate, todayIso())}</span> : null}
-        </span>
-      </TableCell>
+      <TableCell>{expiryText(certificate.expiresOn)}</TableCell>
+      <TableCell>{certificate.expiresOn ? remainingLabel(certificate, todayIso()) : '—'}</TableCell>
       <TableCell>
         <span className="flex flex-wrap items-center gap-1">
           <StateBadge state={certificate.state} />

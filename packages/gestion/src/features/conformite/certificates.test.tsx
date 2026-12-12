@@ -54,6 +54,19 @@ describe('liste de conformité', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('présente les colonnes Référence et Reste de la planche', async () => {
+    renderConformite(<CertificatesPage />, priorityRoutes);
+    const table = await screen.findByRole('table', { name: 'Pièces de conformité' });
+    expect(within(table).getAllByRole('columnheader').map((cell) => norm(cell.textContent))).toEqual(['Pièce', 'Référence', 'Concerne', 'Émise le', 'Échéance', 'Reste', 'État', 'Actions']);
+    const gas = within(table).getAllByRole('row').map((row) => within(row).queryAllByRole('cell').map((cell) => norm(cell.textContent))).find((cells) => cells[0] === 'Diagnostic gaz');
+    expect(gas?.[1]).toBe('GAZ-2024');
+    expect(gas?.[4]).toBe('01/10/2026');
+    expect(gas?.[5]).toBe('Échue depuis 46 j');
+    const noExpiry = within(table).getAllByRole('row').map((row) => within(row).queryAllByRole('cell').map((cell) => norm(cell.textContent))).find((cells) => cells[0] === 'Diagnostic amiante');
+    expect(noExpiry?.[4]).toBe('Sans échéance');
+    expect(noExpiry?.[5]).toBe('—');
+  });
+
   it('met les échéances à traiter en alerte avec un lien vers chaque pièce', async () => {
     renderConformite(<CertificatesPage />, priorityRoutes);
 

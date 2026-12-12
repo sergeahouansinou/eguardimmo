@@ -5,7 +5,7 @@ import { Download, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { ConformiteApiError } from './api/conformiteErrors';
 import { canRenew } from './CertificateActions';
-import { useCertificate, useConformitePermissions } from './hooks';
+import { useCertificate, useCertificateTypes, useConformitePermissions } from './hooks';
 import { expiryText, fieldLabel, remainingLabel } from './labels';
 import type { Certificate } from './model';
 import { conformitePaths } from './paths';
@@ -14,7 +14,7 @@ import { StateBadge } from './StateBadge';
 import { useCertificateDownload } from './useCertificateDownload';
 import { useSubjectChoices } from './useSubjects';
 import { DescriptionList, ListLoading, LoadError, NotFoundPanel, PageHeader, useGestionNavigation } from '../locataires/kit';
-import { formatDateFr, todayIso } from '../locataires/kit/dates';
+import { addDays, formatDateFr, todayIso } from '../locataires/kit/dates';
 import { links } from '../locataires/kit/links';
 
 const CRUMBS = [{ label: 'Accueil', href: links.home }, { label: 'Conformité', href: conformitePaths.certificates }];
@@ -61,6 +61,8 @@ function Detail({ certificate }: { certificate: Certificate }) {
   const choices = useSubjectChoices();
   const download = useCertificateDownload();
   const [renewing, setRenewing] = useState(false);
+  const types = useCertificateTypes();
+  const reminderDays = types.data?.find((type) => type.id === certificate.type.id)?.reminderDays ?? 0;
   const values = Object.entries(certificate.values);
   const title = certificate.reference ? `${certificate.type.label}, ${certificate.reference}` : certificate.type.label;
   return (
@@ -71,8 +73,8 @@ function Detail({ certificate }: { certificate: Certificate }) {
         badges={<StateBadge state={certificate.state} />}
         actions={
           <>
-            {certificate.storedFileId !== null ? <Button variant="secondary" onClick={() => { void download(certificate); }}><Icon icon={Download} />Télécharger le justificatif</Button> : null}
-            {permissions.write && canRenew(certificate) ? <Button onClick={() => { setRenewing(true); }}><Icon icon={RefreshCw} />Renouveler</Button> : null}
+            {certificate.storedFileId !== null ? <Button variant="secondary" onClick={() => { void download(certificate); }}><Icon icon={Download} />Télécharger</Button> : null}
+            {permissions.write && canRenew(certificate) ? <Button onClick={() => { setRenewing(true); }}><Icon icon={RefreshCw} />{`Renouveler « ${certificate.type.label} »`}</Button> : null}
           </>
         }
       />
@@ -104,6 +106,14 @@ function Detail({ certificate }: { certificate: Certificate }) {
           />
         </CardContent>
       </Card>
+      {certificate.expiresOn !== null && reminderDays > 0 && certificate.replacedById === null ? (
+        <Card className="gap-3">
+          <CardHeader><CardTitle as="h2">Renouvellement</CardTitle></CardHeader>
+          <CardContent>
+            <p className="text-body text-fg-muted">{`Renouvellement conseillé ${String(reminderDays)} jours avant l’échéance, soit à partir du ${formatDateFr(addDays(certificate.expiresOn, -reminderDays))}.`}</p>
+          </CardContent>
+        </Card>
+      ) : null}
       {certificate.replacesId !== null ? (
         <Card className="gap-3">
           <CardHeader><CardTitle as="h2">Historique</CardTitle></CardHeader>

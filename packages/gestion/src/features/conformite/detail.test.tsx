@@ -6,7 +6,7 @@ import { norm } from '../../../test/lots';
 import * as api from './api/responses.fixtures';
 import { CertificateDetailPage } from './CertificateDetailPage';
 import { DocumentsPage } from './DocumentsPage';
-import { certificatesUrl, documentsUrl, listRoutes, renderConformite } from './testing';
+import { certificatesUrl, documentsUrl, listRoutes, renderConformite, typesUrl } from './testing';
 
 let clicks: MockInstance<() => void>;
 beforeEach(() => {
@@ -42,7 +42,7 @@ describe('détail d’une pièce', () => {
   it('alerte sur une pièce expirée et propose de la renouveler', async () => {
     renderConformite(<CertificateDetailPage id={api.IDS.expired} />, { [`GET ${certificatePath(api.IDS.expired)}`]: { body: api.certificateExpired } });
     expect(await screen.findByText('Pièce expirée')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Renouveler' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Renouveler «/ })).toBeTruthy();
     expect(screen.getByText('Expirée')).toBeTruthy();
   });
 
@@ -56,7 +56,7 @@ describe('détail d’une pièce', () => {
     renderConformite(<CertificateDetailPage id={api.IDS.boiler} />, { [`GET ${certificatePath(api.IDS.boiler)}`]: { body: api.certificateBoilerReplaced } });
     expect(await screen.findByText('Pièce renouvelée')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Voir la pièce à jour' }).getAttribute('href')).toBe(`/conformite/${api.IDS.renewed}`);
-    expect(screen.queryByRole('button', { name: 'Renouveler' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Renouveler «/ })).toBeNull();
   });
 
   it('renvoie vers la pièce remplacée dans l’historique', async () => {
@@ -67,7 +67,7 @@ describe('détail d’une pièce', () => {
   it('masque le renouvellement au comptable', async () => {
     renderConformite(<CertificateDetailPage id={api.IDS.expired} />, { [`GET ${certificatePath(api.IDS.expired)}`]: { body: api.certificateExpired } }, { role: 'accountant' });
     await screen.findByText('Pièce expirée');
-    expect(screen.queryByRole('button', { name: 'Renouveler' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Renouveler «/ })).toBeNull();
   });
 
   it('télécharge le justificatif', async () => {
@@ -75,7 +75,7 @@ describe('détail d’une pièce', () => {
       [`GET ${certificatePath(api.IDS.dpe)}`]: { body: api.certificateDpe },
       [`GET ${downloadPath}`]: { file: { content: api.PDF_BYTES, type: 'application/pdf' } },
     });
-    await userEvent.click(await screen.findByRole('button', { name: 'Télécharger le justificatif' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Télécharger' }));
     await waitFor(() => { expect(callsTo('GET', downloadPath)).toHaveLength(1); });
     await waitFor(() => { expect(clicks).toHaveBeenCalledTimes(1); });
   });
@@ -86,11 +86,30 @@ describe('détail d’une pièce', () => {
       [`GET ${certificatePath(api.IDS.expired)}`]: { body: api.certificateExpired },
       [`POST ${renewPath}`]: { status: 201, body: api.certificateRenewed },
     });
-    await userEvent.click(await screen.findByRole('button', { name: 'Renouveler' }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Renouveler «/ }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByLabelText(/^Émise le/), '2026-11-16');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Renouveler la pièce' }));
     await waitFor(() => { expect(callsTo('POST', renewPath)).toHaveLength(1); });
+  });
+
+  it('propose le renouvellement conseillé selon le délai de rappel du type de pièce', async () => {
+    renderConformite(<CertificateDetailPage id={api.IDS.boiler} />, { [`GET ${certificatePath(api.IDS.boiler)}`]: { body: api.certificateBoiler } });
+    expect(await screen.findByRole('heading', { level: 2, name: 'Renouvellement' })).toBeTruthy();
+    expect(screen.getByText('Renouvellement conseillé 30 jours avant l’échéance, soit à partir du 31/10/2026.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Renouveler « Entretien de la chaudière »' })).toBeTruthy();
+  });
+
+  it('n’affiche pas la section Renouvellement sans échéance, sans délai de rappel ou pour une pièce remplacée', async () => {
+    const noExpiry = renderConformite(<CertificateDetailPage id={api.IDS.noExpiry} />, { [`GET ${certificatePath(api.IDS.noExpiry)}`]: { body: api.certificateNoExpiry } });
+    await screen.findByRole('heading', { level: 1, name: /Diagnostic amiante/ });
+    expect(screen.queryByRole('heading', { name: 'Renouvellement' })).toBeNull();
+    noExpiry.unmount();
+    const { callsTo } = renderConformite(<CertificateDetailPage id={api.IDS.boiler} />, { [`GET ${certificatePath(api.IDS.boiler)}`]: { body: api.certificateBoilerReplaced } });
+    await screen.findByText('Pièce renouvelée');
+    await waitFor(() => { expect(callsTo('GET', typesUrl)).toHaveLength(1); });
+    await new Promise((resolve) => { setTimeout(resolve, 100); });
+    expect(screen.queryByRole('heading', { name: 'Renouvellement' })).toBeNull();
   });
 
   it('signale une pièce introuvable (404)', async () => {
