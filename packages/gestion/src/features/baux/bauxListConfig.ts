@@ -1,13 +1,16 @@
-import { isRunningLease } from './leaseRules';
+import { hasDebt, isRunningLease, needsRevision } from './leaseRules';
 import type { Lease } from './schemas';
 import type { ListTab } from '../locataires/kit/useListView';
 
-export const tabs: ListTab<Lease>[] = [
-  { id: 'actifs', label: 'Actifs', match: isRunningLease },
-  { id: 'a_venir', label: 'À venir', match: (lease) => !lease.archived && lease.status === 'a_venir' },
-  { id: 'termines', label: 'Terminés', match: (lease) => !lease.archived && lease.status === 'termine' },
-  { id: 'brouillons', label: 'Brouillons', match: (lease) => !lease.archived && lease.status === 'brouillon' },
-  { id: 'archives', label: 'Archivés', match: (lease) => lease.archived },
+export const buildTabs = (today: string, balanceOff: boolean): ListTab<Lease>[] => [
+  { id: 'actifs', label: 'En cours', match: isRunningLease },
+  ...(balanceOff ? [] : [{ id: 'retard', label: 'Loyer en retard', match: hasDebt }]),
+  { id: 'preavis', label: 'Préavis', match: (lease: Lease) => !lease.archived && lease.status === 'preavis' },
+  { id: 'a_reviser', label: 'À réviser', match: (lease: Lease) => needsRevision(lease, today) },
+  { id: 'termines', label: 'Terminés', match: (lease: Lease) => !lease.archived && lease.status === 'termine' },
+  { id: 'a_venir', label: 'À venir', match: (lease: Lease) => !lease.archived && lease.status === 'a_venir' },
+  { id: 'brouillons', label: 'Brouillons', match: (lease: Lease) => !lease.archived && lease.status === 'brouillon' },
+  { id: 'archives', label: 'Archivés', match: (lease: Lease) => lease.archived },
 ];
 
 export const SORTS = [
@@ -28,4 +31,3 @@ export const BALANCES = [
   { value: 'impayes', label: 'Impayés' },
   { value: 'a_jour', label: 'À jour' },
 ];
-export const SOON_DAYS = 60;

@@ -111,6 +111,8 @@ function BailForm({ index }: { index: Portefeuille }) {
   const charges = parseDecimal(values.charges);
   const called = rent !== null && charges !== null ? toMinor(values.rent) + toMinor(values.charges) : null;
   const end = isoDayOrNull(values.startIso) ? bailEndIso(values.startIso, values.kind) : undefined;
+  const requiredValues = [values.bienId, values.locataireId, values.startIso, values.rent, values.charges, values.deposit];
+  const filledCount = requiredValues.filter((value) => value.trim() !== "").length;
   const depositCap = bailKindOf(values.kind).furnished ? "2 mois" : "1 mois";
 
   const save = (draft: boolean) =>
@@ -197,7 +199,7 @@ function BailForm({ index }: { index: Portefeuille }) {
           <FormSection title="Loyer et charges">
             <FieldRow>
               <TextField label="Loyer hors charges, € *" placeholder="620" inputMode="decimal" {...register("rent")} {...(errors.rent?.message ? { error: errors.rent.message } : {})} />
-              <TextField label="Provisions sur charges, € *" placeholder="60" inputMode="decimal" {...register("charges")} {...(errors.charges?.message ? { error: errors.charges.message } : {})} />
+              <TextField label="Provisions pour charges, € *" placeholder="60" inputMode="decimal" {...register("charges")} {...(errors.charges?.message ? { error: errors.charges.message } : {})} />
             </FieldRow>
             <FieldRow>
               <TextField
@@ -251,6 +253,7 @@ function BailForm({ index }: { index: Portefeuille }) {
         </aside>
       </div>
 
+      <p className="text-right text-caption text-fg-subtle">{`${String(filledCount)} ${filledCount > 1 ? "champs obligatoires" : "champ obligatoire"} sur ${String(requiredValues.length)} ${filledCount > 1 ? "remplis" : "rempli"}`}</p>
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="ghost" asChild>
           <Link href={agenceRoutes.baux}>Annuler</Link>

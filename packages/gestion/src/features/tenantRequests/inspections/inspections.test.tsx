@@ -7,7 +7,7 @@ import { IDS, cursorPage, leaseSummary } from '../testing/fixtures';
 import { orgUrl, problem, renderTenantRequests } from '../testing/render';
 import type { MockRoute } from '../testing/render';
 import { createApiInspectionsSource } from './api';
-import { INSPECTION_IDS, inspectionEntry, inspectionExit } from './fixtures';
+import { INSPECTION_IDS, inspectionEntry, inspectionExit, inspectionPublished } from './fixtures';
 import { InspectionFormPage } from './InspectionFormPage';
 import { InspectionsPage } from './InspectionsPage';
 import { InspectionsSourceProvider } from './source';
@@ -40,6 +40,58 @@ describe('états des lieux : liste', () => {
     expect(within(table).getAllByText('L’agence')).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'Nouvel état des lieux' }).getAttribute('href')).toBe(`/baux/etats-des-lieux/nouveau?bail=${IDS.lease}`);
     await expectNoA11yViolations(container);
+  });
+
+  it('présente les colonnes Date et État de la planche', async () => {
+    renderPage('list', { [`GET ${leaseInspections}`]: { body: cursorPage([inspectionEntry]) } }, { search });
+    const table = await screen.findByRole('table', { name: 'États des lieux du bail' }, SLOW);
+    expect(within(table).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Type', 'Date', 'Réalisé par', 'Signataires', 'État']);
+  });
+
+  it('sépare les brouillons des états des lieux publiés avec leurs compteurs', async () => {
+    const user = userEvent.setup();
+    renderPage('list', { [`GET ${leaseInspections}`]: { body: cursorPage([inspectionEntry, inspectionExit, inspectionPublished]) } }, { search });
+    await screen.findByRole('table', { name: 'États des lieux du bail' }, SLOW);
+    expect(screen.getByRole('tab', { name: /^Tous/ }).textContent).toContain('3');
+    expect(screen.getByRole('tab', { name: /^Brouillons/ }).textContent).toContain('2');
+    expect(screen.getByRole('tab', { name: /^Publiés/ }).textContent).toContain('1');
+    await user.click(screen.getByRole('tab', { name: /^Publiés/ }));
+    const table = screen.getByRole('table', { name: 'États des lieux du bail' });
+    expect(within(table).getAllByRole('row')).toHaveLength(2);
+    expect(within(table).getByText('Publié')).toBeTruthy();
+    await user.click(screen.getByRole('tab', { name: /^Brouillons/ }));
+    expect(within(screen.getByRole('table', { name: 'États des lieux du bail' })).getAllByRole('row')).toHaveLength(3);
+  });
+
+  it('recherche dans les lignes chargées par type, date ou signataire', async () => {
+    const user = userEvent.setup();
+    renderPage('list', { [`GET ${leaseInspections}`]: { body: cursorPage([inspectionEntry, inspectionExit]) } }, { search });
+    await screen.findByRole('table', { name: 'États des lieux du bail' }, SLOW);
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un état des lieux' }), 'sophie');
+    const table = screen.getByRole('table', { name: 'États des lieux du bail' });
+    expect(within(table).getAllByRole('row')).toHaveLength(2);
+    expect(within(table).getByRole('link', { name: 'Entrée' })).toBeTruthy();
+    await user.clear(screen.getByRole('searchbox', { name: 'Rechercher un état des lieux' }));
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un état des lieux' }), '10/11/2026');
+    expect(within(screen.getByRole('table', { name: 'États des lieux du bail' })).getByRole('link', { name: 'Sortie' })).toBeTruthy();
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un état des lieux' }), '9');
+    expect(await screen.findByText('Aucun état des lieux ne correspond à ces filtres.')).toBeTruthy();
+  });
+
+  it('exporte en CSV les lignes affichées', async () => {
+    const user = userEvent.setup();
+    const exported: Blob[] = [];
+    URL.createObjectURL = (blob: Blob) => { exported.push(blob); return 'blob:export'; };
+    URL.revokeObjectURL = () => undefined;
+    renderPage('list', { [`GET ${leaseInspections}`]: { body: cursorPage([inspectionEntry, inspectionExit]) } }, { search });
+    await screen.findByRole('table', { name: 'États des lieux du bail' }, SLOW);
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un état des lieux' }), 'entrée');
+    await user.click(screen.getByRole('button', { name: 'Exporter' }));
+    expect(exported).toHaveLength(1);
+    const text = await (exported[0]?.text() ?? Promise.resolve(''));
+    expect(text).toContain('Type;Date;Réalisé par;Signataires;État');
+    expect(text).toContain('Entrée;03/01/2026;L’agence;Awa Diallo, Sophie Martin;Brouillon');
+    expect(text).not.toContain('Sortie');
   });
 
   it('demande de choisir un bail et navigue vers ses états des lieux', async () => {

@@ -17,7 +17,7 @@ describe('limites de plan, baux et états des lieux', () => {
   it('affiche la limite de baux avec le lien vers l’abonnement et ne redirige pas', async () => {
     const { sources, push } = renderLot(<BailFormPage />, { search: 'bien=apt-b3' });
     sources.baux.createLease = () => Promise.reject(quotaReached('leases', 30, 30));
-    await userEvent.click(await screen.findByRole('button', { name: 'Enregistrer en brouillon' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Enregistrer le brouillon' }));
     expect(await screen.findByText(/Limite de votre plan atteinte : 30 baux sur 30\./)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Voir mon abonnement' }).getAttribute('href')).toBe('/compte/abonnement');
     expect(push).not.toHaveBeenCalled();

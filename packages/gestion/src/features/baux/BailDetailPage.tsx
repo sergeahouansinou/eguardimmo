@@ -1,8 +1,9 @@
 'use client';
 
-import { BellRing, CalendarClock, CircleAlert, FilePlus, FileText, LogOut, Pencil } from 'lucide-react';
+import { Banknote, BellRing, CalendarClock, FilePlus, FileText, LogOut, Pencil } from 'lucide-react';
 import { Alert, Badge, Card, StatCard, Tab, TabList, TabPanel, Tabs } from '@eguardimmo/ui';
 import { Fragment, useState } from 'react';
+import { LeaseExitPanel, LeaseNextActions } from './BailPanels';
 import { LatestInstallments, LeaseParties, LeasePreview } from './BailResume';
 import { LeaseStatusBadge, leasePeriod, useLeaseLookups } from './BauxParts';
 import { FeatureUnavailable, useFeatureUnavailable } from './FeatureGate';
@@ -38,6 +39,7 @@ function LeaseSheet({ lease }: { lease: Lease }) {
   const apiMode = useGestionDataMode() === 'api';
   const rentBalance = balanceOff && apiMode;
   const edlOff = useFeatureUnavailable('edl');
+  const scheduleOff = useFeatureUnavailable('schedule');
 
   const exit = exits.data?.find((entry) => entry.leaseId === lease.id);
   const unitEdls = (edls.data ?? []).filter((edl) => edl.unitId === lease.unitId && !edl.archived);
@@ -52,14 +54,14 @@ function LeaseSheet({ lease }: { lease: Lease }) {
     <>
       <PageHeader
         crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Baux', href: bauxPaths.list }, { label: lease.reference }]}
-        title={`Bail ${lease.reference}`}
+        title={`${lookups.unitShort(lease.unitId)}, ${lookups.tenantsOf(lease)}`}
         badges={
           <>
             <LeaseStatusBadge status={lease.status} />
             {unpaidCount > 0 ? <Badge tone="danger">{`${String(unpaidCount)} échéance${unpaidCount > 1 ? 's' : ''} impayée${unpaidCount > 1 ? 's' : ''}`}</Badge> : null}
           </>
         }
-        subtitle={`${lookups.unitLabel(lease.unitId)}, ${lookups.tenantsOf(lease)}`}
+        subtitle={`Bail ${lease.reference} · ${lookups.unitLabel(lease.unitId)} · ${lease.legalNote} · du ${formatDateFr(lease.start)} au ${formatDateFr(lease.end)}`}
         actions={
           <>
             {writeToTenant
@@ -71,6 +73,7 @@ function LeaseSheet({ lease }: { lease: Lease }) {
               : null}
             {lease.status !== 'termine' && amountEntry ? <LinkButton href={bauxPaths.edit(lease.id)} icon={Pencil}>Modifier</LinkButton> : null}
             {lease.status !== 'brouillon' ? <LinkButton href={bauxPaths.schedule(lease.id)} icon={CalendarClock}>Échéancier</LinkButton> : null}
+            {canExit ? <LinkButton href={links.newPayment({ locataire: lease.tenantIds[0] })} icon={Banknote}>Enregistrer un paiement</LinkButton> : null}
             {canExit ? <LinkButton href={nextNotice ? courriersPaths.notice(noticeIdOf(lease.id, nextNotice.month)) : courriersPaths.notices} icon={FilePlus}>Émettre l’avis d’échéance</LinkButton> : null}
             {canExit || lease.status === 'termine' ? <LinkButton href={bauxPaths.exit(lease.id)} icon={LogOut}>{lease.status === 'termine' ? 'Voir la sortie' : 'Préavis et sortie'}</LinkButton> : null}
           </>
@@ -94,10 +97,10 @@ function LeaseSheet({ lease }: { lease: Lease }) {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard compact label="Loyer charges comprises" value={money(lease.rent + lease.charges)}>
-          <span className="text-caption text-fg-subtle">{`${money(lease.rent)} + ${money(lease.charges)} de charges`}</span>
+          <span className="text-caption text-fg-subtle">{`${money(lease.rent)} de loyer et ${money(lease.charges)} de provisions`}</span>
         </StatCard>
         {balanceOff ? null : (
-          <StatCard compact label="Solde du compte" value={money(lease.balance)} tone={lease.balance < 0 ? 'danger' : 'default'}>
+          <StatCard compact label="Reste dû" value={money(Math.max(0, -lease.balance))} tone={lease.balance < 0 ? 'danger' : 'default'}>
             <span className="text-caption text-fg-subtle">{lease.balance < 0 ? 'Loyer en retard' : 'À jour'}</span>
           </StatCard>
         )}
@@ -118,13 +121,15 @@ function LeaseSheet({ lease }: { lease: Lease }) {
         <Tabs value={tab} onValueChange={setTab} defaultValue="resume">
           <TabList aria-label="Sections du bail">
             <Tab value="resume">Résumé</Tab>
+            <Tab value="echeances" count={scheduleOff || !installments.data ? undefined : installments.data.filter((row) => row.state !== 'a_emettre').length}>Échéances</Tab>
             <Tab value="documents" count={extrasOff ? undefined : (extras.data?.documents.length ?? 0)}>Documents</Tab>
             <Tab value="edl" count={edlOff ? undefined : unitEdls.length}>États des lieux</Tab>
             <Tab value="historique" count={extrasOff ? undefined : (extras.data?.history.length ?? 0)}>Historique</Tab>
+            <Tab value="sortie">Sortie</Tab>
           </TabList>
           <TabPanel value={tab} className="pt-2">
-            {extrasOff ? null : extras.isError ? <LoadError title="Le détail du bail n’a pas pu être chargé" /> : null}
-            {extrasOff ? null : extras.isPending ? <ListLoading label="Chargement du bail" /> : null}
+            {extrasOff || tab === 'echeances' || tab === 'sortie' ? null : extras.isError ? <LoadError title="Le détail du bail n’a pas pu être chargé" /> : null}
+            {extrasOff || tab === 'echeances' || tab === 'sortie' ? null : extras.isPending ? <ListLoading label="Chargement du bail" /> : null}
             {(extras.data ?? extrasOff) && tab === 'resume' ? (
               <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                 <SectionCard id="bail-conditions" title="Conditions">
@@ -147,6 +152,8 @@ function LeaseSheet({ lease }: { lease: Lease }) {
                       { term: 'Période', detail: leasePeriod(lease) },
                       { term: 'Durée', detail: `${String(lease.durationMonths)} mois, ${lease.legalNote}` },
                       { term: 'Reconduction', detail: lease.tacitNote },
+                      { term: 'Loyer hors charges', detail: money(lease.rent) },
+                      { term: 'Provisions pour charges', detail: money(lease.charges) },
                       { term: 'Dépôt de garantie', detail: `${money(lease.deposit)}${balanceOff ? '' : lease.depositReceivedOn ? `, reçu le ${formatDateFr(lease.depositReceivedOn)}` : ', non reçu'}` },
                     ]}
                   />
@@ -164,21 +171,7 @@ function LeaseSheet({ lease }: { lease: Lease }) {
                     ]}
                   />
                 </SectionCard>
-                {extras.data ? (
-                  <SectionCard id="bail-actions" title="Actions à venir">
-                    {extras.data.actions.length === 0 ? (
-                      <NoRows>Aucune action en attente.</NoRows>
-                    ) : (
-                      <ul>
-                        {extras.data.actions.map((action) => (
-                          <ItemRow key={action.id} icon={CircleAlert} tone={action.tone} title={action.title} detail={action.detail} badge={action.badge} />
-                        ))}
-                      </ul>
-                    )}
-                  </SectionCard>
-                ) : (
-                  <FeatureUnavailable feature="extras" />
-                )}
+                {extras.data ? <LeaseNextActions actions={extras.data.actions} /> : <FeatureUnavailable feature="extras" />}
                 <LeaseParties lease={lease} />
                 {installments.data ? <LatestInstallments lease={lease} installments={installments.data} /> : null}
                 {extras.data ? (
@@ -194,6 +187,11 @@ function LeaseSheet({ lease }: { lease: Lease }) {
                 )}
               </div>
             ) : null}
+            {tab === 'echeances' && scheduleOff ? <FeatureUnavailable feature="schedule" /> : null}
+            {tab === 'echeances' && !scheduleOff && installments.isError ? <LoadError title="L’échéancier n’a pas pu être chargé" /> : null}
+            {tab === 'echeances' && !scheduleOff && installments.isPending ? <ListLoading label="Chargement des échéances" /> : null}
+            {tab === 'echeances' && installments.data ? <LatestInstallments lease={lease} installments={installments.data} all /> : null}
+            {tab === 'sortie' ? <LeaseExitPanel lease={lease} exit={exit} canExit={canExit} /> : null}
             {extrasOff && (tab === 'documents' || tab === 'historique') ? <FeatureUnavailable feature="extras" /> : null}
             {extras.data && tab === 'documents' ? (
               <SectionCard

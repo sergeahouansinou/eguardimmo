@@ -65,7 +65,7 @@ describe('Archivage des baux : liste', () => {
     await waitFor(async () => { expect((await leasesOf(sources.baux)).find((lease) => lease.id === 'apt-a1-2020')?.archived).toBe(true); });
     await waitFor(() => { expect(screen.getByRole('tab', { name: /Terminés/ }).textContent).toContain('1'); });
     expect(screen.getByRole('tab', { name: /Archivés/ }).textContent).toContain('1');
-    expect(screen.getByRole('tab', { name: /Actifs/ }).textContent).toContain('9');
+    expect(screen.getByRole('tab', { name: /En cours/ }).textContent).toContain('9');
     expect(norm(document.body.textContent)).toContain('9 baux en cours');
 
     await userEvent.click(screen.getByRole('tab', { name: /Archivés/ }));

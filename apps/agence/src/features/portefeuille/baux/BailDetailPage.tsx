@@ -21,7 +21,7 @@ import { formatEuros, formatEurosExact } from "@/lib/money";
 import { bailActions, bailDocuments, eventsFor } from "../detailItems";
 import { PAYMENT_MODE_LABELS, bailKindLabel, bailPill } from "../labels";
 import { usePatchEntity, usePortefeuille } from "../queries";
-import { buildSchedule, calledMinor, nextPayoutIso } from "../selectors";
+import { balanceMinor, buildSchedule, calledMinor, nextPayoutIso } from "../selectors";
 import type { Portefeuille } from "../selectors";
 import { DocumentList } from "../shared/DocumentList";
 import { EventList } from "../shared/EventList";
@@ -89,9 +89,9 @@ function BailDetail({ index, id }: { index: Portefeuille; id: string }) {
     <>
       <PageHeader
         crumbs={[{ label: "Baux", href: agenceRoutes.baux }, { label: bail.number }]}
-        title={`Bail ${bail.number}`}
+        title={`${bien?.name ?? "Lot inconnu"}, ${tenant?.name ?? "locataire inconnu"}`}
         badges={<PillBadge pill={bailPill(bail)} />}
-        description={`${tenant?.name ?? "Locataire inconnu"} · ${bien ? `${bien.name}, ${bien.street}` : "lot inconnu"} · du ${formatDay(bail.startIso)} au ${formatDay(bail.endIso)}`}
+        description={`Bail ${bail.number} · ${bien ? `${bien.street}, ${bien.postalCode} ${bien.city}` : "lot inconnu"} · du ${formatDay(bail.startIso)} au ${formatDay(bail.endIso)}`}
         actions={
           <>
             <Button variant="secondary" onClick={() => { setEditing(true); }}>
@@ -156,12 +156,15 @@ function BailDetail({ index, id }: { index: Portefeuille; id: string }) {
         </TabList>
 
         <TabPanel value="resume" className="flex min-w-0 flex-col gap-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <StatCard compact label="Loyer charges comprises" value={`${formatEuros(calledMinor(bail))} par mois`}>
               <span className="text-caption text-fg-subtle">{`${formatEuros(bail.rentMinor)} de loyer et ${formatEuros(bail.chargesMinor)} de provisions`}</span>
             </StatCard>
             <StatCard compact label="Dépôt de garantie" value={formatEuros(bail.depositMinor)}>
               <span className="text-caption text-fg-subtle">{bail.depositMinor === 0 ? "aucun dépôt" : "détenu par l'agence"}</span>
+            </StatCard>
+            <StatCard compact label="Reste dû" value={isCurrent ? formatEuros(Math.max(0, -balanceMinor(bail))) : "—"} tone={isCurrent && balanceMinor(bail) < 0 ? "danger" : "default"}>
+              <span className="text-caption text-fg-subtle">{isCurrent ? (balanceMinor(bail) < 0 ? "loyer en retard" : "à jour") : "aucune échéance appelée"}</span>
             </StatCard>
             <StatCard compact label="Prochaine échéance" value={isCurrent ? formatDay(nextDue) : "—"}>
               <span className="text-caption text-fg-subtle">{isCurrent ? `le ${String(bail.dueDay)} de chaque mois` : "aucune échéance à venir"}</span>

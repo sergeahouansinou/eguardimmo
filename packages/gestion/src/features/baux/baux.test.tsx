@@ -29,14 +29,14 @@ describe('BauxPage', () => {
     expect(screen.getByRole('tab', { name: /À venir/ }).textContent).toContain('1');
     expect(screen.getByRole('tab', { name: /Terminés/ }).textContent).toContain('2');
     expect(screen.getByRole('tab', { name: /Brouillons/ }).textContent).toContain('1');
-    expect(norm(document.body.textContent)).toContain('9 baux en cours, 8 890 € appelés par mois, charges comprises. 1 se termine dans moins de 60 jours.');
+    expect(norm(document.body.textContent)).toContain('9 baux en cours. Révisions, fins de bail et dettes au même endroit.');
     await expectNoA11yViolations(container);
   });
 
   it('présente type, charges, dépôt, fin et solde de chaque bail', async () => {
     renderLot(<BauxPage />);
     const table = await screen.findByRole('table', { name: 'Baux' });
-    expect(within(table).getAllByRole('columnheader').map((cell) => norm(cell.textContent))).toEqual(['Tout sélectionner', 'Bien', 'Locataire', 'Type', 'Loyer', 'Charges', 'Dépôt', 'Fin', 'Solde', 'État', 'Actions']);
+    expect(within(table).getAllByRole('columnheader').map((cell) => norm(cell.textContent))).toEqual(['Tout sélectionner', 'Bien', 'Locataire', 'Location', 'Loyer', 'Charges', 'Dépôt', 'Fin', 'Solde', 'État', 'Actions']);
     const first = norm(at(dataRows(table), 0).textContent);
     expect(first).toContain('Studio 2e');
     expect(first).toContain('Meublé');
@@ -171,7 +171,7 @@ describe('BailFormPage', () => {
   });
 
   async function fillUntilConditions(unitName: RegExp, tenantName: string) {
-    await userEvent.click(await screen.findByRole('combobox', { name: /Bien loué/ }));
+    await userEvent.click(await screen.findByRole('combobox', { name: /^Lot/ }));
     await userEvent.click(await screen.findByRole('option', { name: unitName }));
     await userEvent.click(screen.getByRole('button', { name: 'Suivant' }));
     await userEvent.click(await screen.findByRole('checkbox', { name: tenantName }));
@@ -181,9 +181,9 @@ describe('BailFormPage', () => {
   it('crée un bail en quatre étapes et rattache le locataire au bien', async () => {
     const { sources, push } = renderLot(<BailFormPage />);
     await fillUntilConditions(/Apt B3/, 'Mariam Sy (invité)');
-    await userEvent.type(await screen.findByLabelText('Début du bail *'), '2027-12-01');
+    await userEvent.type(await screen.findByLabelText('Date de début *'), '2027-12-01');
     await userEvent.type(screen.getByLabelText('Loyer hors charges (€) *'), '780');
-    await userEvent.type(screen.getByLabelText('Charges (€) *'), '70');
+    await userEvent.type(screen.getByLabelText('Provisions pour charges (€) *'), '70');
     await userEvent.type(screen.getByLabelText('Dépôt de garantie (€) *'), '780');
     await userEvent.click(screen.getByRole('button', { name: 'Suivant' }));
     expect(await screen.findByRole('heading', { name: 'Étape 4, Récapitulatif' })).toBeTruthy();
@@ -199,9 +199,9 @@ describe('BailFormPage', () => {
   it('refuse un dépôt supérieur au maximum légal', async () => {
     renderLot(<BailFormPage />);
     await fillUntilConditions(/Apt B3/, 'Mariam Sy (invité)');
-    await userEvent.type(await screen.findByLabelText('Début du bail *'), '2027-01-01');
+    await userEvent.type(await screen.findByLabelText('Date de début *'), '2027-01-01');
     await userEvent.type(screen.getByLabelText('Loyer hors charges (€) *'), '780');
-    await userEvent.type(screen.getByLabelText('Charges (€) *'), '70');
+    await userEvent.type(screen.getByLabelText('Provisions pour charges (€) *'), '70');
     await userEvent.type(screen.getByLabelText('Dépôt de garantie (€) *'), '1500');
     await userEvent.click(screen.getByRole('button', { name: 'Suivant' }));
     expect(await screen.findByText('Le dépôt ne peut pas dépasser 1 mois de loyer hors charges')).toBeTruthy();
@@ -211,9 +211,9 @@ describe('BailFormPage', () => {
   it('refuse un bail qui chevauche un bail en cours', async () => {
     const { sources, push } = renderLot(<BailFormPage />);
     await fillUntilConditions(/Apt A1/, 'Mariam Sy (invité)');
-    await userEvent.type(await screen.findByLabelText('Début du bail *'), '2027-01-01');
+    await userEvent.type(await screen.findByLabelText('Date de début *'), '2027-01-01');
     await userEvent.type(screen.getByLabelText('Loyer hors charges (€) *'), '780');
-    await userEvent.type(screen.getByLabelText('Charges (€) *'), '70');
+    await userEvent.type(screen.getByLabelText('Provisions pour charges (€) *'), '70');
     await userEvent.type(screen.getByLabelText('Dépôt de garantie (€) *'), '780');
     await userEvent.click(screen.getByRole('button', { name: 'Suivant' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Créer le bail' }));
@@ -225,9 +225,9 @@ describe('BailFormPage', () => {
   it('refuse un bail qui chevauche un bail à venir', async () => {
     const { sources, push } = renderLot(<BailFormPage />);
     await fillUntilConditions(/Apt B3/, 'Mariam Sy (invité)');
-    await userEvent.type(await screen.findByLabelText('Début du bail *'), '2026-12-01');
+    await userEvent.type(await screen.findByLabelText('Date de début *'), '2026-12-01');
     await userEvent.type(screen.getByLabelText('Loyer hors charges (€) *'), '780');
-    await userEvent.type(screen.getByLabelText('Charges (€) *'), '70');
+    await userEvent.type(screen.getByLabelText('Provisions pour charges (€) *'), '70');
     await userEvent.type(screen.getByLabelText('Dépôt de garantie (€) *'), '780');
     await userEvent.click(screen.getByRole('button', { name: 'Suivant' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Créer le bail' }));
@@ -238,9 +238,9 @@ describe('BailFormPage', () => {
 
   it('enregistre un brouillon avec le seul bien', async () => {
     const { sources, push } = renderLot(<BailFormPage />);
-    await userEvent.click(await screen.findByRole('combobox', { name: /Bien loué/ }));
+    await userEvent.click(await screen.findByRole('combobox', { name: /^Lot/ }));
     await userEvent.click(await screen.findByRole('option', { name: /Villa RDC/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer en brouillon' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer le brouillon' }));
     await waitFor(() => { expect(push).toHaveBeenCalledWith('/baux/villa-rdc-2'); });
     expect((await leasesOf(sources.baux)).find((lease) => lease.id === 'villa-rdc-2')?.status).toBe('brouillon');
   });
@@ -288,7 +288,8 @@ describe('BailFormPage', () => {
 describe('BailDetailPage', () => {
   it('affiche le résumé, l’impayé et les onglets du bail de Koffi Adjovi', async () => {
     const { container } = renderLot(<BailDetailPage id="apt-a1" />);
-    expect(await screen.findByRole('heading', { name: /Bail BL-2023-0007/ })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Apt A1, Koffi Adjovi' })).toBeTruthy();
+    expect(screen.getByText(/^Bail BL-2023-0007 ·/)).toBeTruthy();
     expect(norm(document.body.textContent)).toContain('850 € d’impayé sur ce bail.');
     expect(await screen.findByText('Relancer l’impayé de novembre')).toBeTruthy();
     await userEvent.click(screen.getByRole('tab', { name: /Documents/ }));
@@ -309,7 +310,7 @@ describe('BailDetailPage', () => {
 
   it('n’ajoute aucune action d’écriture sans slot fourni', async () => {
     renderLot(<BailDetailPage id="apt-a1" />);
-    await screen.findByRole('heading', { name: /Bail BL-2023-0007/ });
+    await screen.findByRole('heading', { name: 'Apt A1, Koffi Adjovi' });
     expect(screen.queryByRole('button', { name: /Écrire/ })).toBeNull();
   });
 

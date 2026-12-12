@@ -85,7 +85,7 @@ describe('liste des baux en mode API', () => {
     const { container } = renderApi(<BauxPage />, source);
 
     const table = await screen.findByRole('table', { name: 'Baux' });
-    expect(within(table).getAllByRole('columnheader').map((cell) => norm(cell.textContent))).toEqual(['Tout sélectionner', 'Bien', 'Locataire', 'Type', 'Loyer', 'Charges', 'Dépôt', 'Fin', 'État', 'Actions']);
+    expect(within(table).getAllByRole('columnheader').map((cell) => norm(cell.textContent))).toEqual(['Tout sélectionner', 'Bien', 'Locataire', 'Location', 'Loyer', 'Charges', 'Dépôt', 'Fin', 'État', 'Actions']);
     const rows = within(table).getAllByRole('row').slice(1);
     expect(rows.map((row) => /BL-\d{4}-\d{4}/.exec(norm(row.textContent))?.[0])).toEqual(['BL-2026-0001', 'BL-2026-0002']);
     expect(norm(rows[0]?.textContent)).toContain('850 €');
@@ -94,6 +94,19 @@ describe('liste des baux en mode API', () => {
     expect(screen.queryByRole('combobox', { name: 'Solde' })).toBeNull();
     expect(document.body.textContent).not.toContain('BL-2023-0007');
     await expectNoA11yViolations(container);
+  });
+
+  it('n’affiche ni la dette ni l’onglet du loyer en retard tant que le solde n’est pas relié au serveur', async () => {
+    const { source } = apiSource(listRoutes());
+    renderApi(<BauxPage />, source);
+
+    await screen.findByRole('table', { name: 'Baux' });
+    expect(screen.getByRole('region', { name: 'Baux en cours' }).textContent).toContain('2');
+    expect(screen.getByRole('region', { name: 'Révisions de loyer à faire' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Fins de bail sous 6 mois' })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Baux avec dette' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: /Loyer en retard/ })).toBeNull();
+    expect(screen.getByRole('tab', { name: /Préavis/ }).textContent).toContain('1');
   });
 
   it('signale une erreur du serveur au lieu d’afficher une liste vide', async () => {
@@ -184,7 +197,7 @@ describe('actions de la liste des baux en mode API', () => {
     expect(norm(hidden?.textContent)).toContain('Non affichable');
     if (!hidden) throw new Error('ligne non affichable absente');
     expect(within(hidden).queryByRole('checkbox')).toBeNull();
-    expect(norm(document.body.textContent)).toContain('1 baux en cours, 910 € appelés par mois');
+    expect(norm(document.body.textContent)).toContain('1 vide, 0 meublé, 910 € par mois');
   });
 });
 
@@ -207,7 +220,7 @@ describe('bail hors euro en mode API', () => {
     expect(text).toContain('300 000 F CFA');
     expect(text).not.toContain('Non affichable');
     expect(text).not.toContain('€');
-    expect(norm(document.body.textContent)).toContain('2 baux en cours, 910 € · 175 000 F CFA appelés par mois');
+    expect(norm(document.body.textContent)).toContain('2 vides, 0 meublé, 910 € · 175 000 F CFA par mois');
   });
 
   it('n’affiche aucun montant quand aucun bail n’est en cours', async () => {
@@ -227,10 +240,10 @@ describe('bail hors euro en mode API', () => {
     const { source } = apiSource(routes());
     renderApi(<BailDetailPage id={api.IDS.leaseDraft} />, source);
 
-    await screen.findByRole('heading', { name: 'Bail BL-2026-0020' });
+    await screen.findByText(/^Bail BL-2026-0020 ·/);
     const text = norm(document.body.textContent);
     expect(text).toContain('175 000 F CFA');
-    expect(text).toContain('150 000 F CFA + 25 000 F CFA de charges');
+    expect(text).toContain('150 000 F CFA de loyer et 25 000 F CFA de provisions');
     expect(text).toContain('Ce bail est tenu en XOF');
     expect(screen.queryByRole('link', { name: 'Modifier' })).toBeNull();
   });
@@ -280,12 +293,12 @@ describe('fiche d’un bail en mode API', () => {
     const { source } = apiSource(listRoutes());
     renderApi(<BailDetailPage id={api.IDS.lease} />, source);
 
-    expect(await screen.findByRole('heading', { name: 'Bail BL-2026-0001' })).toBeTruthy();
+    expect(await screen.findByText(/^Bail BL-2026-0001 ·/)).toBeTruthy();
     const text = norm(document.body.textContent);
     expect(text).toContain('Loyer charges comprises');
     expect(text).toContain('910 €');
     expect(text).toContain('Bientôt disponible');
-    expect(text).not.toContain('Solde du compte');
+    expect(text).not.toContain('Reste dû');
     expect(text).not.toContain('non reçu');
   });
 
@@ -298,14 +311,14 @@ describe('fiche d’un bail en mode API', () => {
     expect(norm(balance.textContent)).toContain('Solde au grand livre-300 €');
     expect(norm(balance.textContent)).toContain('En retard300 €');
     expect(rentMock.calls.some((call) => call.path === org(`/rent/leases/${api.IDS.lease}/balance`))).toBe(true);
-    expect(norm(document.body.textContent)).not.toContain('Solde du compte');
+    expect(norm(document.body.textContent)).not.toContain('Reste dû');
   });
 
   it('calcule la prochaine révision depuis le loyer indexé du bail', async () => {
     const { source } = apiSource(listRoutes());
     renderApi(<BailDetailPage id={api.IDS.lease} />, source);
 
-    await screen.findByRole('heading', { name: 'Bail BL-2026-0001' });
+    await screen.findByText(/^Bail BL-2026-0001 ·/);
     const text = norm(document.body.textContent);
     expect(text).toContain('01/01/2027');
     expect(text).not.toContain('Aucune révision prévue');

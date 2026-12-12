@@ -21,6 +21,7 @@ import { matchesQuery } from "@/lib/text";
 import { bailKindLabel, bailPill, plural } from "../labels";
 import { usePortefeuille } from "../queries";
 import { balanceMinor, calledMinor } from "../selectors";
+import { REVISION_WINDOW_DAYS, endsWithinSixMonths, hasDebt, needsRevision } from "./bailRules";
 import type { Portefeuille } from "../selectors";
 import type { Bail, BailStatus, Bien, Locataire, Mandant } from "../schemas";
 
@@ -31,8 +32,9 @@ interface BailLine {
   mandant: Mandant | undefined;
 }
 
-type Segment = "en_cours" | "a_venir" | "termine" | "brouillon";
-const SEGMENTS: readonly Segment[] = ["en_cours", "a_venir", "termine", "brouillon"];
+type Segment = "en_cours" | "retard" | "preavis" | "a_reviser" | "termine" | "a_venir" | "brouillon";
+const SEGMENTS: readonly Segment[] = ["en_cours", "retard", "preavis", "a_reviser", "termine", "a_venir", "brouillon"];
+const SEGMENT_LABELS: Record<Segment, string> = { en_cours: "En cours", retard: "Loyer en retard", preavis: "Préavis", a_reviser: "À réviser", termine: "Terminés", a_venir: "À venir", brouillon: "Brouillons" };
 const END_SOON_DAYS = 90;
 
 const KIND_OPTIONS = [
@@ -43,6 +45,9 @@ const KIND_OPTIONS = [
 
 const EMPTY_MESSAGES: Record<Segment, { title: string; description: string }> = {
   en_cours: { title: "Aucun bail en cours", description: "Modifiez la recherche ou retirez un filtre." },
+  retard: { title: "Aucun loyer en retard", description: "Les baux dont une échéance reste impayée apparaissent ici." },
+  preavis: { title: "Aucun préavis", description: "Les baux dont le locataire a donné congé apparaissent ici." },
+  a_reviser: { title: "Aucune révision à faire", description: `Les loyers à réviser dans les ${String(REVISION_WINDOW_DAYS)} jours apparaissent ici.` },
   a_venir: { title: "Aucun bail à venir", description: "Les baux dont l'entrée est future apparaissent ici." },
   termine: { title: "Aucun bail terminé", description: "Les baux échus ou résiliés apparaissent ici." },
   brouillon: { title: "Aucun brouillon", description: "Enregistrez un bail en brouillon pour le terminer plus tard." },
@@ -65,7 +70,6 @@ function Baux({ index }: { index: Portefeuille }) {
   const [search, setSearch] = useState("");
   const [mandantId, setMandantId] = useState("tous");
   const [kind, setKind] = useState("tous");
-  const [noticeOnly, setNoticeOnly] = useState(false);
   const [endingOnly, setEndingOnly] = useState(false);
 
   const all: BailLine[] = data.baux.map((bail) => {
@@ -74,24 +78,38 @@ function Baux({ index }: { index: Portefeuille }) {
   });
   const byStatus = (status: BailStatus) => all.filter((line) => line.bail.status === status);
   const current = byStatus("en_cours");
+  const inSegment: Record<Segment, (line: BailLine) => boolean> = {
+    en_cours: (line) => line.bail.status === "en_cours",
+    retard: (line) => hasDebt(line.bail),
+    preavis: (line) => line.bail.status === "en_cours" && line.bail.noticeGiven,
+    a_reviser: (line) => needsRevision(line.bail, data.todayIso),
+    termine: (line) => line.bail.status === "termine",
+    a_venir: (line) => line.bail.status === "a_venir",
+    brouillon: (line) => line.bail.status === "brouillon",
+  };
   const counts: Record<Segment, number> = {
     en_cours: current.length,
-    a_venir: byStatus("a_venir").length,
-    termine: byStatus("termine").length,
-    brouillon: byStatus("brouillon").length,
+    retard: all.filter(inSegment.retard).length,
+    preavis: all.filter(inSegment.preavis).length,
+    a_reviser: all.filter(inSegment.a_reviser).length,
+    termine: all.filter(inSegment.termine).length,
+    a_venir: all.filter(inSegment.a_venir).length,
+    brouillon: all.filter(inSegment.brouillon).length,
   };
   const isEndingSoon = (bail: Bail) => daysBetween(data.todayIso, bail.endIso) <= END_SOON_DAYS;
   const notices = current.filter((line) => line.bail.noticeGiven);
-  const ending = current.filter((line) => isEndingSoon(line.bail));
   const furnished = current.filter((line) => line.bail.furnished).length;
   const deposits = current.reduce((sum, line) => sum + line.bail.depositMinor, 0);
+  const revisions = all.filter(inSegment.a_reviser);
+  const endingSoon = all.filter((line) => endsWithinSixMonths(line.bail, data.todayIso));
+  const indebted = all.filter(inSegment.retard);
+  const debtMinor = indebted.reduce((sum, line) => sum - balanceMinor(line.bail), 0);
   const mandantOptions = [
     { value: "tous", label: "Tous" },
     ...data.mandants.filter((item) => all.some((line) => line.mandant?.id === item.id)).map((item) => ({ value: item.id, label: item.name })),
   ];
 
-  const filtered = byStatus(segment).filter((line) => {
-    if (noticeOnly && !line.bail.noticeGiven) return false;
+  const filtered = all.filter(inSegment[segment]).filter((line) => {
     if (endingOnly && !isEndingSoon(line.bail)) return false;
     if (kind === "vide" && line.bail.furnished) return false;
     if (kind === "meuble" && !line.bail.furnished) return false;
@@ -137,7 +155,7 @@ function Baux({ index }: { index: Portefeuille }) {
           "—"
         ),
     },
-    { id: "kind", header: "Type", cell: ({ bail }) => bailKindLabel(bail) },
+    { id: "kind", header: "Location", cell: ({ bail }) => bailKindLabel(bail) },
     { id: "rent", header: "Loyer charges comprises", numeric: true, cell: ({ bail }) => formatEurosExact(calledMinor(bail)) },
     { id: "end", header: "Fin", cell: ({ bail }) => formatDay(bail.endIso) },
     {
@@ -196,7 +214,7 @@ function Baux({ index }: { index: Portefeuille }) {
     <>
       <PageHeader
         title="Baux"
-        description={`${plural(current.length, "bail en cours", "baux en cours")}, un bail par lot et par locataire.`}
+        description={`${plural(current.length, "bail en cours", "baux en cours")}. Révisions, fins de bail et dettes au même endroit.`}
         actions={
           <>
             <Button variant="secondary" onClick={exportCsv}>
@@ -221,7 +239,7 @@ function Baux({ index }: { index: Portefeuille }) {
           tone="warning"
           title={plural(notices.length, "préavis donné", "préavis donnés")}
           action={
-            <Button variant="secondary" size="sm" onClick={() => { setSegment("en_cours"); setNoticeOnly(true); }}>
+            <Button variant="secondary" size="sm" onClick={() => { setSegment("preavis"); }}>
               Voir les préavis
             </Button>
           }
@@ -230,31 +248,37 @@ function Baux({ index }: { index: Portefeuille }) {
         </ActionAlert>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard compact label="Baux en cours" value={current.length}>
           <span className="text-caption text-fg-subtle">{`${plural(current.length - furnished, "vide", "vides")}, ${plural(furnished, "meublé", "meublés")}`}</span>
+          <span className="text-caption text-fg-subtle">{`${formatEuros(deposits)} de dépôts détenus`}</span>
         </StatCard>
-        <StatCard compact label="Fin dans 90 jours" value={ending.length}>
-          <span className="text-caption text-fg-subtle">{ending.length > 0 ? ending.map((line) => line.bail.number).join(", ") : "aucun bail à renouveler"}</span>
+        <StatCard compact label="Révisions de loyer à faire" value={revisions.length}>
+          {revisions.length > 0 ? (
+            <Button variant="link" size="sm" onClick={() => { setSegment("a_reviser"); }}>Réviser</Button>
+          ) : (
+            <span className="text-caption text-fg-subtle">{`aucune dans les ${String(REVISION_WINDOW_DAYS)} jours`}</span>
+          )}
         </StatCard>
-        <StatCard compact label="Dépôts détenus" value={formatEuros(deposits)}>
-          <span className="text-caption text-fg-subtle">sur les baux en cours</span>
+        <StatCard compact label="Fins de bail sous 6 mois" value={endingSoon.length}>
+          <span className="text-caption text-fg-subtle">{endingSoon.length > 0 ? endingSoon.map((line) => line.tenant?.name ?? line.bail.number).join(", ") : "aucune échéance proche"}</span>
+        </StatCard>
+        <StatCard compact label="Baux avec dette" value={indebted.length} tone={indebted.length > 0 ? "danger" : "default"}>
+          <span className="text-caption text-fg-subtle">{indebted.length > 0 ? `${formatEuros(debtMinor)} au total` : "aucune dette"}</span>
         </StatCard>
       </div>
 
       <Tabs value={segment} defaultValue="en_cours" onValueChange={(next) => { setSegment(next as Segment); }}>
         <TabList aria-label="Statuts de bail">
-          <Tab value="en_cours" count={counts.en_cours}>En cours</Tab>
-          <Tab value="a_venir" count={counts.a_venir}>À venir</Tab>
-          <Tab value="termine" count={counts.termine}>Terminés</Tab>
-          <Tab value="brouillon" count={counts.brouillon}>Brouillons</Tab>
+          {SEGMENTS.map((id) => (
+            <Tab key={id} value={id} count={counts[id]}>{SEGMENT_LABELS[id]}</Tab>
+          ))}
         </TabList>
         <TabPanel value={segment} className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-end gap-2">
             <SearchField label="Rechercher un bail" placeholder="Numéro, locataire, lot, ex. : B-2026-004" value={search} onChange={(event) => { setSearch(event.target.value); }} className="w-full sm:w-72" />
             <Select label="Mandant" placeholder="Tous" options={mandantOptions} value={mandantId} onValueChange={setMandantId} className="w-48" />
             <Select label="Type" placeholder="Tous" options={KIND_OPTIONS} value={kind} onValueChange={setKind} className="w-44" />
-            <Chip pressed={noticeOnly} onClick={() => { setNoticeOnly((value) => !value); }}>Préavis donné</Chip>
             <Chip pressed={endingOnly} onClick={() => { setEndingOnly((value) => !value); }}>Fin sous 90 jours</Chip>
           </div>
           <DataList
@@ -262,7 +286,7 @@ function Baux({ index }: { index: Portefeuille }) {
             rows={filtered}
             columns={columns}
             rowKey={(line) => line.bail.id}
-            resetKey={`${segment}|${search}|${mandantId}|${kind}|${String(noticeOnly)}|${String(endingOnly)}`}
+            resetKey={`${segment}|${search}|${mandantId}|${kind}|${String(endingOnly)}`}
             emptyTitle={EMPTY_MESSAGES[segment].title}
             emptyDescription={EMPTY_MESSAGES[segment].description}
           />

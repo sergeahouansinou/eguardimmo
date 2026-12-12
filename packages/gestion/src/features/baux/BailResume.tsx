@@ -46,7 +46,7 @@ export function LeaseParties({ lease }: { lease: Lease }) {
   );
 }
 
-export function LatestInstallments({ lease, installments }: { lease: Lease; installments: readonly Installment[] }) {
+export function LatestInstallments({ lease, installments, all = false }: { lease: Lease; installments: readonly Installment[]; all?: boolean }) {
   const issued = installments.filter((row) => row.state !== 'a_emettre').sort((a, b) => b.month.localeCompare(a.month));
   const paid = issued.filter((row) => row.state === 'paye').length;
   const late = issued.filter((row) => row.lateSettled).length;
@@ -54,9 +54,9 @@ export function LatestInstallments({ lease, installments }: { lease: Lease; inst
   const money = leaseMoney(lease);
   return (
     <SectionCard
-      id="bail-echeances"
-      title="Dernières échéances"
-      aside={<LinkButton href={bauxPaths.schedule(lease.id)} size="sm" variant="ghost">{`Tout voir, ${String(issued.length)}`}</LinkButton>}
+      id={all ? 'bail-echeances-liste' : 'bail-echeances'}
+      title={all ? 'Échéances du bail' : 'Dernières échéances'}
+      aside={<LinkButton href={bauxPaths.schedule(lease.id)} size="sm" variant="ghost">{all ? 'Ouvrir l’échéancier' : `Tout voir, ${String(issued.length)}`}</LinkButton>}
     >
       {issued.length === 0 ? (
         <NoRows>Aucune échéance émise pour le moment.</NoRows>
@@ -67,7 +67,7 @@ export function LatestInstallments({ lease, installments }: { lease: Lease; inst
             <span>{`${String(late)} réglée${late > 1 ? 's' : ''} en retard`}</span>
             <span>{`${String(unpaid)} impayée${unpaid > 1 ? 's' : ''}`}</span>
           </p>
-          <Table aria-label="Dernières échéances">
+          <Table aria-label={all ? 'Échéances du bail' : 'Dernières échéances'}>
             <TableHead>
               <TableRow>
                 <TableHeaderCell>Échéance</TableHeaderCell>
@@ -78,7 +78,7 @@ export function LatestInstallments({ lease, installments }: { lease: Lease; inst
               </TableRow>
             </TableHead>
             <TableBody>
-              {issued.slice(0, 3).map((row) => (
+              {(all ? issued : issued.slice(0, 3)).map((row) => (
                 <TableRow key={row.id}>
                   <TableCell strong>{formatDateFr(row.due)}</TableCell>
                   <TableCell numeric>{money(row.called)}</TableCell>

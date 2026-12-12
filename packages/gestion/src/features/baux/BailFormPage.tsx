@@ -7,6 +7,7 @@ import { LeaseGate } from './LeaseGate';
 import { useCreateLease, useLeases, useUpdateLease } from './hooks';
 import { PlanLimitAlert } from '../orgapi/PlanLimitAlert';
 import { isPlanLimitError } from '../orgapi/planLimit';
+import { requiredProgress, progressLabel } from './leaseFormProgress';
 import { acceptsAmountEntry, entryRefusal } from './leaseRules';
 import { bauxPaths } from './paths';
 import { PAYMENT_METHODS, leaseInputSchema, paymentMethodLabel } from './schemas';
@@ -123,6 +124,7 @@ function LeaseForm({ lease, initial }: { lease?: Lease; initial: Values }) {
   const start = form.values.start;
   const durationMonths = Number(form.values.durationMonths);
   const end = start !== '' && durationMonths > 0 ? addDays(addMonths(start, durationMonths), -1) : null;
+  const lastEnd = sameUnit.reduce<string | null>((latest, other) => (latest === null || other.end > latest ? other.end : latest), null);
   const conflict = end ? sameUnit.find((other) => other.end >= start && other.start <= end) : undefined;
 
   const goNext = () => {
@@ -187,8 +189,8 @@ function LeaseForm({ lease, initial }: { lease?: Lease; initial: Values }) {
             {step === 0 ? (
               <>
                 <Select
-                  label="Bien loué *"
-                  placeholder="Choisir un bien"
+                  label="Lot *"
+                  placeholder="Choisir un lot, ex. : Apt 6"
                   searchable
                   value={form.values.unitId}
                   error={form.error('unitId')}
@@ -196,11 +198,16 @@ function LeaseForm({ lease, initial }: { lease?: Lease; initial: Values }) {
                   options={unitList.map((entry) => ({ value: entry.id, label: `${unitFullLabel(entry)}${entry.vacant ? ' (libre)' : ''}` }))}
                 />
                 <RadioGroup
-                  label="Type de location"
+                  label="Type de bail"
                   value={form.values.furnished ? 'meuble' : 'vide'}
                   onValueChange={(value) => { form.setValue('furnished', value === 'meuble'); form.setValue('durationMonths', value === 'meuble' ? '12' : '36'); }}
                   options={[{ value: 'vide', label: 'Location vide, 3 ans' }, { value: 'meuble', label: 'Location meublée, 1 an' }]}
                 />
+                {unit && lastEnd ? (
+                  <Alert tone="warning" title={`${unit.label} est occupé jusqu’au ${formatDateFr(lastEnd)}`}>
+                    Le nouveau bail ne peut commencer qu’après l’état des lieux de sortie.
+                  </Alert>
+                ) : null}
               </>
             ) : null}
             {step === 1 ? (
@@ -226,7 +233,7 @@ function LeaseForm({ lease, initial }: { lease?: Lease; initial: Values }) {
             {step === 2 ? (
               <>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <TextField label="Début du bail *" type="date" placeholder="jj/mm/aaaa" {...bind('start')} />
+                  <TextField label="Date de début *" type="date" placeholder="jj/mm/aaaa" {...bind('start')} />
                   <Select
                     label="Durée *"
                     placeholder="Choisir une durée"
@@ -238,7 +245,7 @@ function LeaseForm({ lease, initial }: { lease?: Lease; initial: Values }) {
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <TextField label="Loyer hors charges (€) *" inputMode="decimal" placeholder="Ex. 850" {...bind('rent')} />
-                  <TextField label="Charges (€) *" inputMode="decimal" placeholder="Ex. 80" {...bind('charges')} />
+                  <TextField label="Provisions pour charges (€) *" inputMode="decimal" placeholder="Ex. 80" {...bind('charges')} />
                   <TextField label="Dépôt de garantie (€) *" inputMode="decimal" placeholder="Ex. 850" hint={form.values.furnished ? 'Maximum 2 mois de loyer' : 'Maximum 1 mois de loyer'} {...bind('deposit')} />
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -279,13 +286,14 @@ function LeaseForm({ lease, initial }: { lease?: Lease; initial: Values }) {
             <Card className="gap-2" role="group" aria-labelledby="bf-recap">
               <CardTitle as="h2" id="bf-recap">Récapitulatif</CardTitle>
               <DescriptionList
-                termWidth="90px"
+                termWidth="110px"
                 items={[
                   { term: 'Bien', detail: unit ? unit.label : '—' },
                   { term: 'Locataire', detail: selectedNames.join(', ') || '—' },
                   { term: 'Début', detail: start === '' ? '—' : formatDateFr(start) },
                   { term: 'Loyer', detail: rentMinor > 0 ? money(rentMinor) : '—' },
-                  { term: 'Charges', detail: chargesMinor > 0 ? money(chargesMinor) : '—' },
+                  { term: 'Provisions', detail: chargesMinor > 0 ? money(chargesMinor) : '—' },
+                  { term: 'Loyer charges comprises', detail: rentMinor > 0 ? money(rentMinor + chargesMinor) : '—' },
                 ]}
               />
               {step < 2 ? <p className="text-caption text-fg-subtle">Les conditions se règlent à l’étape suivante.</p> : null}
@@ -299,11 +307,12 @@ function LeaseForm({ lease, initial }: { lease?: Lease; initial: Values }) {
         </div>
       ) : null}
 
+      <p className="text-caption text-fg-subtle">{progressLabel(requiredProgress(form.values))}</p>
       <div className="flex flex-wrap justify-between gap-2">
         <Button variant="ghost" onClick={() => { push(lease ? bauxPaths.detail(lease.id) : bauxPaths.list); }}>Annuler</Button>
         <div className="flex flex-wrap justify-end gap-2">
           {step > 0 ? <Button variant="secondary" onClick={() => { setStep((current) => current - 1); }}>Précédent</Button> : null}
-          {lease && lease.status !== 'brouillon' ? null : <Button variant="secondary" loading={pending} onClick={() => { void save(true); }}>Enregistrer en brouillon</Button>}
+          {lease && lease.status !== 'brouillon' ? null : <Button variant="secondary" loading={pending} onClick={() => { void save(true); }}>Enregistrer le brouillon</Button>}
           {step < STEPS.length - 1 ? <Button type="submit">Suivant</Button> : <Button type="submit" loading={pending}>{editing ? 'Enregistrer le bail' : 'Créer le bail'}</Button>}
         </div>
       </div>

@@ -44,8 +44,72 @@ describe('assurances : liste', () => {
     expect(within(table).getAllByRole('button', { name: /^Accepter l’attestation de/ })).toHaveLength(1);
     expect(within(table).getAllByRole('button', { name: /^Refuser l’attestation de/ })).toHaveLength(1);
     expect(within(table).getAllByRole('button', { name: /^Voir l’attestation de/ })).toHaveLength(3);
-    expect(within(table).getAllByRole('button', { name: /^Relancer le bail de/ })).toHaveLength(1);
+    expect(within(table).getAllByRole('button', { name: /^Réclamer l’attestation de/ })).toHaveLength(1);
     await expectNoA11yViolations(container);
+  });
+
+  it('présente les colonnes Bien, Échéance et État avec le bien du bail', async () => {
+    renderInsurance('page', listRoute([submissionPending]));
+    const table = await screen.findByRole('table', { name: 'Dépôts d’attestation d’assurance' }, SLOW);
+    expect(within(table).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Locataire', 'Bien', 'Assureur', 'Échéance', 'Déposée le', 'État', 'Actions']);
+    expect(await within(table).findByText('A12, Résidence des Lilas', {}, SLOW)).toBeTruthy();
+    const row = within(table).getAllByRole('row')[1];
+    expect(row?.textContent).toContain('31/10/2027');
+  });
+
+  it('isole les dépôts à traiter des acceptés avec leurs compteurs', async () => {
+    const user = userEvent.setup();
+    renderInsurance('page', listRoute());
+    await screen.findByRole('table', { name: 'Dépôts d’attestation d’assurance' }, SLOW);
+    expect(screen.getByRole('tab', { name: /^À traiter/ }).textContent).toContain('2');
+    expect(screen.getByRole('tab', { name: /^Toutes/ }).textContent).toContain('3');
+    await user.click(screen.getByRole('tab', { name: /^À traiter/ }));
+    const table = screen.getByRole('table', { name: 'Dépôts d’attestation d’assurance' });
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
+    expect(within(table).queryByText('Acceptée')).toBeNull();
+  });
+
+  it('recherche dans les lignes chargées par locataire, assureur ou bail', async () => {
+    const user = userEvent.setup();
+    renderInsurance('page', listRoute());
+    const table = await screen.findByRole('table', { name: 'Dépôts d’attestation d’assurance' }, SLOW);
+    await within(table).findAllByText('Marc Chevalier', {}, SLOW);
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un dépôt' }), 'chevalier');
+    expect(within(screen.getByRole('table', { name: 'Dépôts d’attestation d’assurance' })).getAllByRole('row')).toHaveLength(2);
+    await user.clear(screen.getByRole('searchbox', { name: 'Rechercher un dépôt' }));
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un dépôt' }), 'inconnu');
+    expect(await screen.findByText('Aucun dépôt ne correspond à ces filtres.')).toBeTruthy();
+  });
+
+  it('recherche aussi par assureur et par numéro de police', async () => {
+    const user = userEvent.setup();
+    renderInsurance('page', listRoute([submissionPending, submissionRejected]));
+    await screen.findByRole('table', { name: 'Dépôts d’attestation d’assurance' }, SLOW);
+    const box = screen.getByRole('searchbox', { name: 'Rechercher un dépôt' });
+    await user.type(box, 'maif');
+    expect(within(screen.getByRole('table', { name: 'Dépôts d’attestation d’assurance' })).getAllByRole('row')).toHaveLength(3);
+    await user.clear(box);
+    await user.type(box, 'macif');
+    expect(await screen.findByText('Aucun dépôt ne correspond à ces filtres.')).toBeTruthy();
+    await user.clear(box);
+    await user.type(box, 'pol-884201');
+    expect(within(screen.getByRole('table', { name: 'Dépôts d’attestation d’assurance' })).getAllByRole('row')).toHaveLength(3);
+  });
+
+  it('exporte en CSV les dépôts affichés', async () => {
+    const user = userEvent.setup();
+    const exported: Blob[] = [];
+    URL.createObjectURL = (blob: Blob) => { exported.push(blob); return 'blob:export'; };
+    URL.revokeObjectURL = () => undefined;
+    renderInsurance('page', listRoute([submissionPending, submissionRejected]));
+    const table = await screen.findByRole('table', { name: 'Dépôts d’attestation d’assurance' }, SLOW);
+    await within(table).findByText('Marc Chevalier', {}, SLOW);
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un dépôt' }), 'chevalier');
+    await user.click(screen.getByRole('button', { name: 'Exporter' }));
+    const text = await (exported[0]?.text() ?? Promise.resolve(''));
+    expect(text).toContain('Locataire;Bien;Bail;Assureur;Police;Échéance;Déposée le;État');
+    expect(text).toContain('Marc Chevalier;A12, Résidence des Lilas;BL-2026-0042;MAIF;POL-884201;31/10/2027;16/11/2026;Refusée, Document illisible');
+    expect(text).not.toContain('Awa Diallo');
   });
 
   it('filtre par statut côté serveur', async () => {
@@ -122,7 +186,7 @@ describe('assurances : liste', () => {
   it('relance le bail d’un dépôt refusé et traduit le 429', async () => {
     const user = userEvent.setup();
     const { callsTo } = renderInsurance('page', { ...listRoute([submissionRejected]), [`POST ${reminderUrl}`]: problem(429, 'insurance_reminder_too_soon', 'English detail') });
-    await user.click(await screen.findByRole('button', { name: /^Relancer le bail de Marc Chevalier/ }, SLOW));
+    await user.click(await screen.findByRole('button', { name: /^Réclamer l’attestation de Marc Chevalier/ }, SLOW));
     const dialog = await screen.findByRole('dialog', { name: 'Relancer les locataires de ce bail ?' });
     expect(within(dialog).getByText(/n’est pas une mise en demeure/)).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'Envoyer la relance' }));

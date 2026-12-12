@@ -22,9 +22,38 @@ describe("liste des baux", () => {
     const table = screen.getByRole("table", { name: "Liste des baux" });
     expect(within(table).getByText("B-2024-018")).toBeTruthy();
     expect(within(table).queryByText("B-2021-011")).toBeNull();
-    expect(screen.getByText("13 850 €")).toBeTruthy();
+    expect(screen.getByText("13 850 € de dépôts détenus")).toBeTruthy();
     expect(screen.getByText("10 vides, 4 meublés")).toBeTruthy();
     await expectNoA11yViolations(container);
+  });
+
+  it("calcule les indicateurs de révision, de fin de bail et de dette", async () => {
+    renderPortefeuille(<BauxPage />);
+    expect(await screen.findByText("14 baux en cours. Révisions, fins de bail et dettes au même endroit.")).toBeTruthy();
+    const kpis = (screen.getByText("Baux en cours").closest("div")?.textContent ?? "").replace(/\s/g, " ");
+    expect(kpis).toContain("Révisions de loyer à faire2Réviser");
+    expect(kpis).toContain("Fins de bail sous 6 mois4Anaïs Roux, Louis Petit, Sarah Mensah, Léa Vidal");
+    expect(kpis).toContain("Baux avec dette31 260 € au total");
+  });
+
+  it("filtre les onglets Loyer en retard, Préavis et À réviser", async () => {
+    const user = userEvent.setup();
+    renderPortefeuille(<BauxPage />);
+    const rows = () => within(screen.getByRole("table", { name: "Liste des baux" })).getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell")[0]?.textContent ?? "");
+    await user.click(await screen.findByRole("tab", { name: /Loyer en retard/ }));
+    expect(rows().map((text) => text.slice(0, 10)).sort()).toEqual(["B-2026-004", "B-2026-007", "B-2026-010"]);
+    await user.click(screen.getByRole("tab", { name: /Préavis/ }));
+    expect(rows().map((text) => text.slice(0, 10))).toEqual(["B-2024-003"]);
+    await user.click(screen.getByRole("tab", { name: /À réviser/ }));
+    expect(rows().map((text) => text.slice(0, 10)).sort()).toEqual(["B-2024-031", "B-2026-001"]);
+  });
+
+  it("ouvre l'onglet À réviser depuis l'indicateur", async () => {
+    const user = userEvent.setup();
+    renderPortefeuille(<BauxPage />);
+    await user.click(await screen.findByRole("button", { name: "Réviser" }));
+    expect(screen.getByRole("tab", { name: /À réviser/ }).getAttribute("aria-selected")).toBe("true");
+    expect(within(screen.getByRole("table", { name: "Liste des baux" })).getByText("B-2024-031")).toBeTruthy();
   });
 
   it("alerte sur les préavis et filtre au clic", async () => {
@@ -90,12 +119,22 @@ describe("liste des baux", () => {
 describe("fiche bail", () => {
   it("présente les conditions et les montants du bail", async () => {
     const { container } = renderPortefeuille(<BailDetailPage id="b-2024-018" />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Bail B-2024-018" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Apt 12, Thomas Girard" })).toBeTruthy();
+    expect(screen.getByText(/^Bail B-2024-018 · 14 rue de la République/)).toBeTruthy();
     expect(screen.getByText("700 € par mois")).toBeTruthy();
     expect(screen.getByText("Conditions du bail")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Émettre l'avis d'échéance" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Enregistrer un paiement" }).getAttribute("href")).toBe("/finances/encaissements/nouveau");
     await expectNoA11yViolations(container);
+  });
+
+  it("indique le reste dû d'un bail en retard et à jour sinon", async () => {
+    const late = renderPortefeuille(<BailDetailPage id="b-2026-007" />);
+    const lateCard = (await screen.findByText("Reste dû")).closest("div")?.textContent.replace(/\s/g, " ");
+    expect(lateCard).toContain("Reste dû450 €loyer en retard");
+    late.unmount();
+    renderPortefeuille(<BailDetailPage id="b-2024-018" />);
+    expect((await screen.findByText("Reste dû")).closest("div")?.textContent.replace(/\s/g, " ")).toContain("Reste dû0 €à jour");
   });
 
   it("alerte sur un impayé et liste les échéances", async () => {
@@ -167,6 +206,17 @@ describe("nouveau bail", () => {
     await user.type(screen.getByRole("textbox", { name: /Provisions/ }), "60");
     await user.type(screen.getByRole("textbox", { name: /Dépôt de garantie/ }), deposit);
   }
+
+  it("compte les champs obligatoires remplis", async () => {
+    const user = userEvent.setup();
+    resetNavigation("bien=apt-12&locataire=chloe-martin");
+    renderPortefeuille(<BailFormPage />);
+    expect(await screen.findByText("2 champs obligatoires sur 6 remplis")).toBeTruthy();
+    await user.type(screen.getByLabelText(/Date de début/), "2027-09-01");
+    expect(screen.getByText("3 champs obligatoires sur 6 remplis")).toBeTruthy();
+    await user.type(screen.getByRole("textbox", { name: /Provisions pour charges/ }), "60");
+    expect(screen.getByText("4 champs obligatoires sur 6 remplis")).toBeTruthy();
+  });
 
   it("signale les champs obligatoires", async () => {
     const user = userEvent.setup();

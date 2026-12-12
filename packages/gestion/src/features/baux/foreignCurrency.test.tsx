@@ -53,7 +53,8 @@ describe('liste des baux à deux devises', () => {
   it('totalise chaque devise séparément', async () => {
     renderLot(<BauxPage />);
     await screen.findByRole('table', { name: 'Baux' });
-    expect(page()).toContain('9 baux en cours, 7 340 € · 285 000 F CFA appelés par mois, charges comprises.');
+    expect(page()).toContain('9 baux en cours. Révisions, fins de bail et dettes au même endroit.');
+    expect(page()).toContain('7 340 € · 285 000 F CFA par mois');
     expect(page()).toContain('175 000 F CFA');
   });
 
@@ -86,7 +87,7 @@ describe('écrans d’un bail XOF', () => {
     const { container } = renderLot(<BailDetailPage id="apt-a1" />);
     await screen.findByRole('table', { name: 'Dernières échéances' });
     expect(page()).toContain('175 000 F CFA d’impayé sur ce bail.');
-    expect(page()).toContain('150 000 F CFA + 25 000 F CFA de charges');
+    expect(page()).toContain('150 000 F CFA de loyer et 25 000 F CFA de provisions');
     expect(page()).toContain('300 000 F CFA');
     expect(page()).not.toContain('€ de charges');
     expect(page()).toContain(REFUSAL);

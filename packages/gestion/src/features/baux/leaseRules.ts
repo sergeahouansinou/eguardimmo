@@ -1,4 +1,5 @@
 import { CURRENCIES, formatMoney } from '../../format/money';
+import { addDays, addMonths } from '../locataires/kit/dates';
 import type { Lease } from './schemas';
 
 export const acceptsAmountEntry = (lease: Pick<Lease, 'currency' | 'unsupported'>): boolean => lease.unsupported === undefined && lease.currency === 'EUR';
@@ -25,6 +26,24 @@ export function findOverlap(all: readonly Lease[], fields: Pick<Lease, 'unitId' 
 }
 
 export const isRunningLease = (lease: Pick<Lease, 'status' | 'archived'>): boolean => !lease.archived && (lease.status === 'en_cours' || lease.status === 'preavis');
+
+export const REVISION_WINDOW_DAYS = 60;
+export const END_WINDOW_MONTHS = 6;
+
+export const needsRevision = (lease: Pick<Lease, 'status' | 'archived' | 'nextRevision' | 'unsupported'>, today: string): boolean =>
+  isRunningLease(lease) && lease.unsupported === undefined && lease.nextRevision !== null && lease.nextRevision <= addDays(today, REVISION_WINDOW_DAYS);
+
+export const endsWithinSixMonths = (lease: Pick<Lease, 'status' | 'archived' | 'end' | 'unsupported'>, today: string): boolean =>
+  isRunningLease(lease) && lease.unsupported === undefined && lease.end >= today && lease.end <= addMonths(today, END_WINDOW_MONTHS);
+
+export const hasDebt = (lease: Pick<Lease, 'status' | 'archived' | 'balance'>): boolean => isRunningLease(lease) && lease.balance < 0;
+
+export function debtTotal(leases: readonly Pick<Lease, 'currency' | 'balance'>[]): string {
+  return CURRENCIES.flatMap((currency) => {
+    const same = leases.filter((lease) => lease.currency === currency);
+    return same.length === 0 ? [] : [formatMoney(-same.reduce((sum, lease) => sum + lease.balance, 0), currency)];
+  }).join(' · ');
+}
 
 export const isArchivable = (lease: Pick<Lease, 'status'>): boolean => lease.status === 'termine' || lease.status === 'brouillon';
 

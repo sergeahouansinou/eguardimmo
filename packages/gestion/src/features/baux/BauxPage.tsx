@@ -30,8 +30,9 @@ import { useFeatureUnavailable } from './FeatureGate';
 import { LeaseImportDialog } from './LeaseImportDialog';
 import { LeaseRow } from './LeaseRow';
 import { useArchiveLease, useDeleteLease, useDuplicateLease, useExits, useLeases, useRenewLease } from './hooks';
-import { ALL, BALANCES, SORTS, SOON_DAYS, TYPES, WINDOWS, tabs } from './bauxListConfig';
-import { acceptsAmountEntry, calledPerMonth, compareRentDescending, isArchivable, isRunningLease, leaseMoney } from './leaseRules';
+import { ALL, BALANCES, SORTS, TYPES, WINDOWS, buildTabs } from './bauxListConfig';
+import { BauxKpis } from './BauxKpis';
+import { acceptsAmountEntry, compareRentDescending, isArchivable, isRunningLease, leaseMoney } from './leaseRules';
 import { bauxPaths } from './paths';
 import { courriersPaths } from '../courriers/paths';
 import type { Lease } from './schemas';
@@ -70,6 +71,7 @@ export function BauxPage() {
 
   const items = leases.data ?? [];
   const today = todayIso();
+  const tabs = buildTabs(today, balanceOff);
   const endingWithin = (lease: Lease, days: number) => lease.status !== 'termine' && lease.status !== 'brouillon' && lease.end >= today && daysBetween(today, lease.end) <= days;
   const searchText = (lease: Lease) => `${lease.reference} ${lookups.unitLabel(lease.unitId)} ${lookups.tenantsOf(lease)}`;
   const buildings = [...new Set(items.map((lease) => lookups.unitBuilding(lease.unitId)).filter((entry) => entry !== ''))].sort((a, b) => a.localeCompare(b, 'fr'));
@@ -95,7 +97,6 @@ export function BauxPage() {
   const exportable = view.filtered.filter((lease) => lease.unsupported === undefined).sort(compare);
 
   const active = items.filter((lease) => isRunningLease(lease) && lease.unsupported === undefined);
-  const endingSoon = active.filter((lease) => endingWithin(lease, SOON_DAYS)).length;
   const departureOf = (lease: Lease) => exits.data?.find((entry) => entry.leaseId === lease.id)?.departure ?? lease.end;
   const notices = items.filter((lease) => !lease.archived && lease.status === 'preavis').sort((a, b) => departureOf(a).localeCompare(departureOf(b)));
   const nextNotice = notices[0];
@@ -223,7 +224,7 @@ export function BauxPage() {
             ? ' '
             : active.length === 0
               ? 'Aucun bail en cours.'
-              : `${String(active.length)} baux en cours, ${calledPerMonth(active)} appelés par mois, charges comprises.${endingSoon > 0 ? ` ${String(endingSoon)} ${endingSoon > 1 ? 'se terminent' : 'se termine'} dans moins de ${String(SOON_DAYS)} jours.` : ''}`
+              : `${String(active.length)} ${active.length > 1 ? 'baux en cours' : 'bail en cours'}. Révisions, fins de bail et dettes au même endroit.`
         }
         actions={
           <>
@@ -242,6 +243,8 @@ export function BauxPage() {
           <div className="mt-1"><LinkButton href={bauxPaths.exit(nextNotice.id)} size="sm">Ouvrir</LinkButton></div>
         </Alert>
       ) : null}
+
+      {leases.data ? <BauxKpis leases={items} today={today} balanceOff={balanceOff} onSeeRevisions={() => { view.setTab('a_reviser'); setSelected([]); }} /> : null}
 
       <Card role="region" aria-label="Liste des baux" className="gap-3">
         <Tabs value={view.tab} onValueChange={(value) => { view.setTab(value); setSelected([]); }} defaultValue="actifs">
@@ -319,7 +322,7 @@ export function BauxPage() {
                     <TableHeaderCell className="w-8"><Checkbox label="Tout sélectionner" hideLabel checked={allSelected} onChange={toggleAll} /></TableHeaderCell>
                     <TableHeaderCell>Bien</TableHeaderCell>
                     <TableHeaderCell>Locataire</TableHeaderCell>
-                    <TableHeaderCell>Type</TableHeaderCell>
+                    <TableHeaderCell>Location</TableHeaderCell>
                     <TableHeaderCell numeric>Loyer</TableHeaderCell>
                     <TableHeaderCell numeric>Charges</TableHeaderCell>
                     <TableHeaderCell numeric>Dépôt</TableHeaderCell>
