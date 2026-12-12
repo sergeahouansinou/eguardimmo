@@ -15,6 +15,7 @@ export const agenceRoutes = {
   encaissements: "/finances/encaissements",
   encaissementNew: "/finances/encaissements/nouveau",
   impayes: "/finances/impayes",
+  balanceAgee: "/finances/impayes/balance-agee",
   reversements: "/finances/reversements",
   reversementLot: "/finances/reversements/lot",
   reversementsIban: "/finances/reversements/demandes-iban",

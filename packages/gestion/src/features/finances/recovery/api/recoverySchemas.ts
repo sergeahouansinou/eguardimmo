@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { INSTALLMENT_STATUSES } from '../../rent/model';
 import { apiMoneySchema } from '../../rent/api/rentSchemas';
-import { ACT_TYPES, AGE_BUCKETS, CASE_STATUSES, RECEIVABLE_TYPES, TRANSMISSION_STATES } from '../model';
+import { ACT_TYPES, AGE_BUCKETS, AGING_BUCKETS, CASE_STATUSES, RECEIVABLE_TYPES, TRANSMISSION_STATES } from '../model';
 
 const id = z.guid();
 const isoDate = z.iso.date();
@@ -136,6 +136,30 @@ export const apiDebtorsResponse = z.object({
     unassigned: z.object({ items: count, outstanding: money }),
   }),
 });
+export const apiAgedBalanceResponse = z.object({
+  data: z.array(
+    z.object({
+      party: z.object({ id, name: z.string().nullable() }),
+      lease: z.object({ id, reference: z.string() }),
+      unit: z.object({ id, reference: z.string(), property: z.object({ id, name: z.string() }) }).nullable(),
+      mandant: z.object({ party_id: id, name: z.string().nullable() }).nullable(),
+      outstanding: money,
+      buckets: z.object({ '0_30': money, '31_60': money, '61_90': money, over_90: money }),
+      items: count,
+      oldest_due_date: isoDate,
+      days_overdue: count,
+      last_payment_on: isoDate.nullable(),
+      case: z.object({ id, number: z.string(), status: z.enum(CASE_STATUSES), last_act: z.object({ type: z.enum(ACT_TYPES), performed_on: isoDate }).nullable() }).nullable(),
+    }),
+  ),
+  meta: z.object({
+    as_of: isoDate,
+    total: money,
+    items: count,
+    buckets: z.array(z.object({ bucket: z.enum(AGING_BUCKETS), outstanding: money, items: count })),
+    unassigned: z.object({ items: count, outstanding: money }),
+  }),
+});
 export const apiUnpaidPage = z.object({ data: z.array(apiUnpaidSchema), meta: z.object({ next_after: id.nullable() }) });
 export const apiCasePage = z.object({ data: z.array(apiCaseSummarySchema), meta: cursorMeta });
 export const apiCaseResponse = z.object({ data: apiCaseSchema });
@@ -147,6 +171,7 @@ export const apiPartyPage = z.object({ data: z.array(apiPartySchema), meta: curs
 
 export type ApiUnpaid = z.infer<typeof apiUnpaidSchema>;
 export type ApiDebtors = z.infer<typeof apiDebtorsResponse>;
+export type ApiAgedBalance = z.infer<typeof apiAgedBalanceResponse>;
 export type ApiCase = z.infer<typeof apiCaseSchema>;
 export type ApiCaseSummary = z.infer<typeof apiCaseSummarySchema>;
 export type ApiAct = z.infer<typeof apiActSchema>;

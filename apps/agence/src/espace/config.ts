@@ -318,6 +318,7 @@ export const deliveredPages: readonly (readonly [href: string, label: string])[]
   [r.encaissements, "Encaissements"],
   [r.encaissementNew, "Nouvel encaissement, saisir un paiement"],
   [r.impayes, "Impayés"],
+  [r.balanceAgee, "Balance âgée des locataires, dette par ancienneté"],
   [r.reversements, "Reversements"],
   [r.reversementLot, "Lot de virements"],
   [r.honoraires, "Honoraires"],

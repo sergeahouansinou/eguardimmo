@@ -22,6 +22,7 @@ Amendement accepté (2026-11-19, ADR 0034) : nouveau module Charges (famille Ges
 Amendement accepté (2026-11-19, ADR 0035) : nouveau module Banking (famille Gestion : comptes bancaires suivis de l'organisation, relevés CSV et camt.053, pointage, états de rapprochement ; ne détient pas les fonds, n'initie aucun paiement) ; Banking → Accounting (`BankBook`, `Ledger`, `LedgerReader`, `LedgerAggregates`), Rent (`RentCollections`, `RentLedger`), Invoicing (`InvoiceSettlements`, `InvoiceLedger`), Parties (`PartyDirectory`, `PartyBankAccounts`), Documents (`DocumentStore`), Organizations (`MembershipDirectory`, `OrganizationDirectory`) et Identity (modèle `User`, preuve 2FA par les middlewares `two-factor` et `reauthenticated:two-factor`) ; OwnerFunds → Banking (`BankReconciliationStatus`) ; « rapprochement » retiré de la ligne du module Payments (réservé aux PSP). Le motif de clôture Banking est lu par `OwnerFunds\Actions\CloseAccountingMonth`.
 Amendement accepté (2026-11-20, ADR 0036) : Inspections → Leases (`LeaseDirectory::tenantStanding`, `visibleToTenant`, `find`, `findMany`), Parties (`PartyLinks`), Documents (`DocumentStore`) et Organizations (`MembershipDirectory`) ; Payments → Leases (`tenantStanding`), Rent (`RentLedger::payableInstallments`, `isRecorded`) et Organizations (`MembershipDirectory`) ; Leases → Documents (`Certificates::record`, `IssuedDocuments`) ; Inspections, Payments, Leases, Parties ⇢ nouveaux événements ⇢ Notifications ; Payments ⇢ `PaymentConfirmed` ⇢ Rent ; Parties ⇢ `PartyAnonymized` ⇢ Inspections, Leases ; Documents ⇢ `CertificateDeadlineReached` (sujet `lease`) ⇢ Notifications. Aucun module n'appelle Inspections ni Payments. Aucun cycle.
 Amendement proposé (2026-12-07, ADR 0043) : Payments → Organizations (`OrganizationDirectory`, pays du siège pour ouvrir le compte connecté et choisir le barème de commission). Aucun cycle.
+Amendement accepté (2026-12-12) : Recovery → Mandates (`MandateDirectory::coveringUnits`) et Properties (`UnitDirectory::findMany`), lecture seule, pour la balance âgée regroupée par mandant et par immeuble.
 
 ## Contexte
 
@@ -81,6 +82,7 @@ Notation : `A → B` = A appelle la PublicApi de B ; `A ⇢ évt ⇢ B` = B éco
 - Leases ⇢ BailSigné ⇢ Rent (`LeaseSigned`)
 - Payments ⇢ PaiementConfirmé ⇢ Rent, Bookings, Subscriptions
 - Recovery → Rent (`RentLedger`), Invoicing (`InvoiceLedger`), Organizations (`OrganizationDirectory`) : lecture seule (ADR 0023, ADR 0028)
+- Recovery → Mandates (`MandateDirectory::coveringUnits`), Properties (`UnitDirectory::findMany`) : lecture seule, balance âgée (amendement du 2026-12-12)
 - Invoicing → Organizations (`MembershipDirectory`, `OrganizationDirectory`), Leases (`LeaseDirectory`, `LeaseParticipants`), Mandates (`MandateDirectory`), Catalog (`TermDirectory`) : lecture seule (ADR 0028)
 - Invoicing ⇢ `InvoiceOverdue` ⇢ Notifications (ADR 0028)
 - Rent ⇢ AvisImpayé ⇢ Recovery (`InstallmentOverdue`, ADR 0026)

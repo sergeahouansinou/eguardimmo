@@ -9,6 +9,7 @@ use App\Modules\Accounting\Enums\AccountRole;
 use App\Modules\Accounting\Enums\ItemType;
 use App\Modules\Accounting\Queries\Balances;
 use App\Modules\Accounting\Queries\EntryTotals;
+use App\Modules\Accounting\Queries\LastPayments;
 use App\Modules\Accounting\Support\LedgerSettings;
 use Carbon\CarbonImmutable;
 use Money\Currency;
@@ -23,6 +24,7 @@ final readonly class LedgerReader
         private Balances $soldes,
         private LedgerSettings $reglages,
         private EntryTotals $totaux,
+        private LastPayments $derniersPaiements,
     ) {}
 
     /**
@@ -143,5 +145,17 @@ final readonly class LedgerReader
     public function entryDebitTotals(array $entryIds): array
     {
         return $this->totaux->debits($entryIds);
+    }
+
+    /**
+     * Date du dernier encaissement imputé au compte locataire de chaque bail, contrepassations écartées ; un bail
+     * sans encaissement est absent du résultat.
+     *
+     * @param  list<string>  $leaseIds
+     * @return array<string, string> Y-m-d par identifiant de bail
+     */
+    public function lastPayments(array $leaseIds, Currency $currency, CarbonImmutable $asOf): array
+    {
+        return $this->derniersPaiements->of($leaseIds, $currency, $asOf);
     }
 }

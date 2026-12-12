@@ -10,6 +10,7 @@ export const RECOVERY_ROOT = ['gestion', 'recovery'] as const;
 export const recoveryKeys = {
   unpaid: (query: UnpaidQuery) => [...RECOVERY_ROOT, 'unpaid', query] as const,
   debtors: () => [...RECOVERY_ROOT, 'debtors'] as const,
+  agedBalance: () => [...RECOVERY_ROOT, 'aged-balance'] as const,
   cases: (query: CaseQuery) => [...RECOVERY_ROOT, 'cases', query] as const,
   case: (id: string) => [...RECOVERY_ROOT, 'case', id] as const,
   acts: (caseId: string, query: ActQuery) => [...RECOVERY_ROOT, 'acts', caseId, query] as const,
@@ -40,6 +41,11 @@ export function useUnpaid(query: UnpaidQuery) {
 export function useDebtors() {
   const source = useRecoverySource();
   return useRecoveryQuery(recoveryKeys.debtors(), () => source.debtors());
+}
+
+export function useAgedBalance() {
+  const source = useRecoverySource();
+  return useRecoveryQuery(recoveryKeys.agedBalance(), () => source.agedBalance());
 }
 
 export type TenantDebts =

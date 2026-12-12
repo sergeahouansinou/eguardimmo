@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 use App\Modules\Mandates\Models\Mandate;
 use App\Modules\Mandates\Models\MandateUnit;
+use Carbon\CarbonImmutable;
 use Tests\Feature\Mandates\MandatesContext as M;
 use Tests\Feature\Mandates\MandatesSecurityContext as X;
 
 beforeEach(function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-11-16 10:00:00'));
     M::semer();
     $this->org = M::organisation();
     $this->autre = M::organisation();

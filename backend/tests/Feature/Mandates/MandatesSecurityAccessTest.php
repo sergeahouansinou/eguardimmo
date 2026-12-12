@@ -7,10 +7,12 @@ use App\Modules\Organizations\Enums\MemberRole;
 use App\Modules\Organizations\Enums\MemberStatus;
 use App\Modules\Organizations\Enums\OrganizationKind;
 use App\Modules\Organizations\Models\OrganizationMember;
+use Carbon\CarbonImmutable;
 use Tests\Feature\Mandates\MandatesContext as M;
 use Tests\Feature\Mandates\MandatesSecurityContext as X;
 
 beforeEach(function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-11-16 10:00:00'));
     M::semer();
     $this->org = M::organisation();
     $this->lot = M::lot($this->org);

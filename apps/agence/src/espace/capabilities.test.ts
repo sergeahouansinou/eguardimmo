@@ -105,6 +105,7 @@ describe("table des familles sans source API de l'agence", () => {
     "/finances/impayes/",
     "/finances/impayes?lease=12",
     "/finances/impayes/12",
+    "/finances/impayes/balance-agee",
     "/finances/encaissements",
     "/finances/encaissements/",
     "/finances/encaissements?bail=12",
@@ -199,8 +200,8 @@ describe("table des familles sans source API de l'agence", () => {
   it("ne laisse aucune famille propre à l'agence servir ses données de démonstration", () => {
     const served = pageFiles().filter((page) => unavailableFamilyOf(page.route) === null).map((page) => page.route);
 
-    for (const route of served.filter((candidate) => candidate !== "/")) expect(route).toMatch(/^\/(comptes-rendus|biens|locataires|baux|interventions|mandants|mandats|equipe|messages|campagnes|annonces|aide|notifications|support|agenda|taches|contacts|journal|compte(?=$)|compte\/securite|compte\/notifications|reglages(?=$|\/acces-support$|\/finances$|\/fuseau-horaire$|\/champs$|\/demandes-rgpd$)|finances\/impayes(?=$|\/x$)|finances\/comptabilite|finances\/encaissements(?=$|\/nouveau$)|finances\/banque|finances\/paiements-en-ligne|finances\/loyers|finances\/factures|finances\/reversements|finances\/honoraires|finances\/fonds|finances\/cloture|finances\/fiscalite|analytique(?=$|\/revenus-depenses$|\/occupation$)|finances\/depenses|finances\/charges|finances\/recouvrement|conformite|documents(?=$|\/ajout$)|devis$)(\/|$)/);
-    expect(served.filter((route) => route.startsWith("/finances/impayes")).sort()).toEqual(["/finances/impayes", "/finances/impayes/x"]);
+    for (const route of served.filter((candidate) => candidate !== "/")) expect(route).toMatch(/^\/(comptes-rendus|biens|locataires|baux|interventions|mandants|mandats|equipe|messages|campagnes|annonces|aide|notifications|support|agenda|taches|contacts|journal|compte(?=$)|compte\/securite|compte\/notifications|reglages(?=$|\/acces-support$|\/finances$|\/fuseau-horaire$|\/champs$|\/demandes-rgpd$)|finances\/impayes(?=$|\/x$|\/balance-agee$)|finances\/comptabilite|finances\/encaissements(?=$|\/nouveau$)|finances\/banque|finances\/paiements-en-ligne|finances\/loyers|finances\/factures|finances\/reversements|finances\/honoraires|finances\/fonds|finances\/cloture|finances\/fiscalite|analytique(?=$|\/revenus-depenses$|\/occupation$)|finances\/depenses|finances\/charges|finances\/recouvrement|conformite|documents(?=$|\/ajout$)|devis$)(\/|$)/);
+    expect(served.filter((route) => route.startsWith("/finances/impayes")).sort()).toEqual(["/finances/impayes", "/finances/impayes/balance-agee", "/finances/impayes/x"]);
     expect(served.filter((route) => route.startsWith("/finances/encaissements")).sort()).toEqual(["/finances/encaissements", "/finances/encaissements/nouveau"]);
     expect(served.filter((route) => route.startsWith("/reglages")).sort()).toEqual(["/reglages", "/reglages/acces-support", "/reglages/champs", "/reglages/demandes-rgpd", "/reglages/finances", "/reglages/fuseau-horaire"]);
     expect(served.filter((route) => route.startsWith("/support")).sort()).toEqual(["/support", "/support/nouvelle", "/support/x"]);

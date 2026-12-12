@@ -70,6 +70,34 @@ export interface DebtorsSummary {
   unassigned: { items: number; outstanding: Money };
 }
 
+export const AGING_BUCKETS = ['0_30', '31_60', '61_90', 'over_90'] as const;
+export type AgingBucket = (typeof AGING_BUCKETS)[number];
+
+export interface AgedBalanceRow {
+  partyId: string;
+  name: string | null;
+  leaseId: string;
+  leaseReference: string;
+  unit: { id: string; reference: string; propertyId: string; propertyName: string } | null;
+  mandant: { partyId: string; name: string | null } | null;
+  outstanding: Money;
+  buckets: Record<AgingBucket, Money>;
+  items: number;
+  oldestDueDate: string;
+  daysOverdue: number;
+  lastPaymentOn: string | null;
+  followUp: { caseId: string; number: string; status: CaseStatus; lastAct: { type: ActType; performedOn: string } | null } | null;
+}
+
+export interface AgedBalance {
+  asOf: string;
+  total: Money;
+  items: number;
+  buckets: { bucket: AgingBucket; outstanding: Money; items: number }[];
+  rows: AgedBalanceRow[];
+  unassigned: { items: number; outstanding: Money };
+}
+
 export interface UnpaidQuery {
   leaseId?: string;
   after?: string | null;

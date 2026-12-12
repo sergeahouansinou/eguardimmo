@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 use App\Modules\Mandates\Models\Mandate;
 use App\Modules\Organizations\Enums\MemberRole;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Tests\Feature\Mandates\MandatesContext as M;
 use Tests\Feature\Mandates\MandatesSecurityContext as X;
 
 beforeEach(function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-11-16 10:00:00'));
     M::semer();
     $this->org = M::organisation();
     $this->lot = M::lot($this->org);

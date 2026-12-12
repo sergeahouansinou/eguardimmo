@@ -1,8 +1,8 @@
 import { isCurrency } from '../../../../format/money';
 import type { Currency } from '../../../../format/money';
-import type { Bundle, CaseItem, CaseSummary, DebtorsSummary, Money, RecoveryAct, RecoveryCase, Transmission, UnpaidItem } from '../model';
+import type { AgedBalance, Bundle, CaseItem, CaseSummary, DebtorsSummary, Money, RecoveryAct, RecoveryCase, Transmission, UnpaidItem } from '../model';
 import { unexpectedResponse, unsupported } from './recoveryErrors';
-import type { ApiAct, ApiBundle, ApiCase, ApiCaseSummary, ApiDebtors, ApiTransmission, ApiUnpaid } from './recoverySchemas';
+import type { ApiAct, ApiAgedBalance, ApiBundle, ApiCase, ApiCaseSummary, ApiDebtors, ApiTransmission, ApiUnpaid } from './recoverySchemas';
 
 export function toCurrency(code: string): Currency {
   if (!isCurrency(code)) throw unsupported(`La devise ${code} n’est pas prise en charge par ces écrans.`);
@@ -40,6 +40,36 @@ export function toDebtors(api: ApiDebtors): DebtorsSummary {
       items: debtor.items,
       oldestDueDate: debtor.oldest_due_date,
       daysOverdue: debtor.days_overdue,
+    })),
+    unassigned: { items: api.meta.unassigned.items, outstanding: toMoney(api.meta.unassigned.outstanding) },
+  };
+}
+
+export function toAgedBalance(api: ApiAgedBalance): AgedBalance {
+  return {
+    asOf: api.meta.as_of,
+    total: toMoney(api.meta.total),
+    items: api.meta.items,
+    buckets: api.meta.buckets.map((bucket) => ({ bucket: bucket.bucket, outstanding: toMoney(bucket.outstanding), items: bucket.items })),
+    rows: api.data.map((row) => ({
+      partyId: row.party.id,
+      name: row.party.name,
+      leaseId: row.lease.id,
+      leaseReference: row.lease.reference,
+      unit: row.unit === null ? null : { id: row.unit.id, reference: row.unit.reference, propertyId: row.unit.property.id, propertyName: row.unit.property.name },
+      mandant: row.mandant === null ? null : { partyId: row.mandant.party_id, name: row.mandant.name },
+      outstanding: toMoney(row.outstanding),
+      buckets: {
+        '0_30': toMoney(row.buckets['0_30']),
+        '31_60': toMoney(row.buckets['31_60']),
+        '61_90': toMoney(row.buckets['61_90']),
+        over_90: toMoney(row.buckets.over_90),
+      },
+      items: row.items,
+      oldestDueDate: row.oldest_due_date,
+      daysOverdue: row.days_overdue,
+      lastPaymentOn: row.last_payment_on,
+      followUp: row.case === null ? null : { caseId: row.case.id, number: row.case.number, status: row.case.status, lastAct: row.case.last_act === null ? null : { type: row.case.last_act.type, performedOn: row.case.last_act.performed_on } },
     })),
     unassigned: { items: api.meta.unassigned.items, outstanding: toMoney(api.meta.unassigned.outstanding) },
   };

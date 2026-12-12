@@ -1,4 +1,5 @@
 export { UnpaidPage as ImpayesRecouvrementPage } from './UnpaidPage';
+export { AgedBalancePage as BalanceAgeePage } from './AgedBalancePage';
 export { CasesPage as DossiersRecouvrementPage } from './CasesPage';
 export { CaseDetailPage as DossierRecouvrementPage } from './CaseDetailPage';
 export { RecoverySourceProvider, useRecoverySource } from './source';

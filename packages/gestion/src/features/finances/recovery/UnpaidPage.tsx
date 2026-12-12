@@ -1,7 +1,7 @@
 'use client';
 
 import { Badge, Button, Card, Checkbox, EmptyState, Icon, Select, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
-import { FolderPlus, PartyPopper } from 'lucide-react';
+import { FolderPlus, Hourglass, PartyPopper } from 'lucide-react';
 import { useState } from 'react';
 import { DebtorsOverview } from './DebtorsOverview';
 import { OpenCaseDialog } from './OpenCaseDialog';
@@ -14,7 +14,7 @@ import { groupSelection } from './selection';
 import { CursorPager, useCursorPages } from '../rent/CursorPager';
 import { moneyText } from '../rent/labels';
 import { useLeaseChoices } from '../rent/useLeaseChoices';
-import { ListLoading, LoadError, PageHeader, useGestionNavigation } from '../../locataires/kit';
+import { LinkButton, ListLoading, LoadError, PageHeader, useGestionNavigation } from '../../locataires/kit';
 import { formatDateFr } from '../../locataires/kit/dates';
 import { links } from '../../locataires/kit/links';
 
@@ -51,12 +51,17 @@ export function UnpaidPage() {
         title="Impayés"
         subtitle="Échéances et factures échues non soldées, reste dû lu au grand livre. Sélectionnez des créances d’un même locataire pour ouvrir un dossier de recouvrement."
         actions={
-          permissions.write ? (
-            <Button variant="primary" disabled={selected.size === 0} onClick={() => { setConfirming(true); }}>
-              <Icon icon={FolderPlus} />
-              {selected.size > 0 ? `Ouvrir un dossier (${String(selected.size)})` : 'Ouvrir un dossier'}
-            </Button>
-          ) : null
+          <>
+            <LinkButton href={recoveryPaths.agedBalance} icon={Hourglass}>
+              Balance âgée
+            </LinkButton>
+            {permissions.write ? (
+              <Button variant="primary" disabled={selected.size === 0} onClick={() => { setConfirming(true); }}>
+                <Icon icon={FolderPlus} />
+                {selected.size > 0 ? `Ouvrir un dossier (${String(selected.size)})` : 'Ouvrir un dossier'}
+              </Button>
+            ) : null}
+          </>
         }
       />
       <RecoverySections current="unpaid" />

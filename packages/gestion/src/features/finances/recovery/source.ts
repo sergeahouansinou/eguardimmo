@@ -3,6 +3,7 @@
 import { MissingSourceError, createSourceContext } from '../../locataires/kit/sourceContext';
 import type {
   ActInput,
+  AgedBalance,
   ActQuery,
   Bailiff,
   Bundle,
@@ -26,6 +27,7 @@ export interface RecoverySource {
   readonly permissions: RecoveryPermissions;
   unpaid: (query: UnpaidQuery) => Promise<UnpaidPageResult>;
   debtors: () => Promise<DebtorsSummary>;
+  agedBalance: () => Promise<AgedBalance>;
   cases: (query: CaseQuery) => Promise<Page<CaseSummary>>;
   caseDetail: (id: string) => Promise<RecoveryCase>;
   openCase: (input: OpenCaseInput) => Promise<RecoveryCase>;

@@ -58,6 +58,7 @@ import {
   FacturationFactureFormPage,
   FacturationFacturesPage,
   IdentiteLegalePage,
+  BalanceAgeePage,
   ImpayesRecouvrementPage,
   InvitationLocatairePage,
   LocataireDetailPage,
@@ -140,6 +141,7 @@ export const LoyersQuittancesScreen = bindLot(QuittancesLoyerPage);
 export const LoyerQuittanceDetailScreen = bindLot(QuittanceLoyerDetailPage);
 
 export const ImpayesRecouvrementScreen = bindLot(ImpayesRecouvrementPage);
+export const BalanceAgeeScreen = bindLot(BalanceAgeePage);
 export const DossiersRecouvrementScreen = bindLot(DossiersRecouvrementPage);
 export const DossierRecouvrementScreen = bindLot(DossierRecouvrementPage);
 

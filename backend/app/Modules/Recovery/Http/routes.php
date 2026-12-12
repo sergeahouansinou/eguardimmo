@@ -16,6 +16,7 @@ use App\Modules\Recovery\Http\Controllers\Organization\OpenCaseController;
 use App\Modules\Recovery\Http\Controllers\Organization\RemoveItemController;
 use App\Modules\Recovery\Http\Controllers\Organization\ResendTransmissionController;
 use App\Modules\Recovery\Http\Controllers\Organization\RevokeTransmissionController;
+use App\Modules\Recovery\Http\Controllers\Organization\ShowAgedBalanceController;
 use App\Modules\Recovery\Http\Controllers\Organization\ShowBundleController;
 use App\Modules\Recovery\Http\Controllers\Organization\ShowCaseController;
 use App\Modules\Recovery\Http\Controllers\Organization\TransmitBundleController;
@@ -26,6 +27,7 @@ Route::middleware(['auth:sanctum', 'space:organization'])->prefix('org/{organiza
     Route::middleware(['organization:owner,admin,manager,accountant', 'entitled:recovery', 'throttle:120,1,recovery-lecture'])->group(function (): void {
         Route::get('/unpaid', ListUnpaidController::class)->name('recovery.unpaid.index');
         Route::get('/debtors', ListDebtorsController::class)->middleware('throttle:20,1,recovery-debtors')->name('recovery.debtors.index');
+        Route::get('/aged-balance', ShowAgedBalanceController::class)->middleware('throttle:20,1,recovery-aged-balance')->name('recovery.agedBalance.show');
         Route::get('/cases', ListCasesController::class)->name('recovery.cases.index');
         Route::get('/cases/{case}', ShowCaseController::class)->whereUuid('case')->name('recovery.cases.show');
         Route::get('/cases/{case}/acts', ListActsController::class)->whereUuid('case')->name('recovery.cases.acts.index');
