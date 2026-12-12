@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "../providers";
+import { debtorsResponse, leasesResponse, mandantsEmptyResponse, partiesResponse, tenanciesResponse, unitsResponse } from "@/features/recherche/responses.fixtures";
 import { EspaceShell } from "./EspaceShell";
 
 const ORG = "01934f6e-0000-7000-8000-00000000000b";
@@ -24,8 +25,10 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+const navigation = vi.hoisted(() => ({ push: vi.fn() }));
+
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
+  useRouter: () => ({ push: navigation.push, replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => state.pathname,
 }));
@@ -252,7 +255,41 @@ describe("coquille de l'espace agence en mode api", () => {
     for (const text of FORBIDDEN) expect(document.body.textContent).not.toContain(text);
   });
 
-  it("recherche seulement parmi les pages, sans mandant, lot ni locataire de démonstration", async () => {
+  it("cherche dans les locataires, dettes, biens et baux de l’agence, puis ouvre la fiche choisie", async () => {
+    stubApi({
+      [`/api/v1/org/${ORG}/parties`]: partiesResponse,
+      [`/api/v1/org/${ORG}/leases/tenancies`]: tenanciesResponse,
+      [`/api/v1/org/${ORG}/mandates/mandants`]: mandantsEmptyResponse,
+      [`/api/v1/org/${ORG}/recovery/debtors`]: debtorsResponse,
+      [`/api/v1/org/${ORG}/units`]: unitsResponse,
+      [`/api/v1/org/${ORG}/leases`]: leasesResponse,
+    });
+
+    renderEspace();
+
+    await screen.findByRole("button", { name: ACCOUNT });
+    const [search] = screen.getAllByRole("button", { name: "Rechercher" });
+    if (!search) throw new Error("Bouton de recherche introuvable");
+    await userEvent.click(search);
+    const input = await screen.findByRole("combobox", { name: "Rechercher dans l’espace" });
+    expect(input.getAttribute("placeholder")).toBe("Rechercher un locataire, un bien, un bail, une dette ou une page");
+    await userEvent.type(input, "Pelletier");
+
+    const results = screen.getByRole("listbox", { name: "Résultats" });
+    const locataires = await within(results).findByRole("group", { name: "Locataires" });
+    expect(within(locataires).getByRole("option").textContent).toContain("Patrick Pelletier");
+    expect(within(within(results).getByRole("group", { name: "Dettes" })).getByRole("option").textContent).toContain("72 jours de retard");
+    expect(within(results).getByRole("group", { name: "Biens" })).toBeTruthy();
+    expect(within(results).getByRole("group", { name: "Baux" })).toBeTruthy();
+    for (const text of FORBIDDEN) expect(document.body.textContent).not.toContain(text);
+
+    await userEvent.click(screen.getByRole("button", { name: /^Dettes/ }));
+    expect(within(results).queryByRole("group", { name: "Locataires" })).toBeNull();
+    await userEvent.keyboard("{Enter}");
+    expect(navigation.push).toHaveBeenCalledWith("/locataires/01a26932-44d9-72d6-afdd-9c12eaa41585");
+  });
+
+  it("propose toujours les pages, même quand la recherche dans les données échoue", async () => {
     stubApi();
 
     renderEspace();
@@ -261,15 +298,11 @@ describe("coquille de l'espace agence en mode api", () => {
     const [search] = screen.getAllByRole("button", { name: "Rechercher" });
     if (!search) throw new Error("Bouton de recherche introuvable");
     await userEvent.click(search);
-    const input = await screen.findByRole("combobox", { name: "Rechercher une page" });
-    expect(input.getAttribute("placeholder")).toBe("Rechercher une page, ex. : Impayés");
-    await userEvent.type(input, "Marc Chevalier");
-    expect(screen.queryAllByRole("option")).toHaveLength(0);
-    await userEvent.clear(input);
-    await userEvent.type(input, "lieux");
-    const labels = within(screen.getByRole("listbox", { name: "Pages" })).getAllByRole("option").map((option) => option.textContent);
-    expect(labels.some((label) => label.includes("États des lieux"))).toBe(true);
-    expect(labels.some((label) => /^(Mandant|Lot|Locataire), /.test(label))).toBe(false);
+    await userEvent.type(await screen.findByRole("combobox", { name: "Rechercher dans l’espace" }), "lieux");
+
+    expect(await screen.findByText(/Recherche indisponible pour : Dettes, Locataires et mandants, Biens, Baux\./)).toBeTruthy();
+    const pages = within(screen.getByRole("listbox", { name: "Résultats" })).getByRole("group", { name: "Pages" });
+    expect(within(pages).getAllByRole("option").some((option) => option.textContent.includes("États des lieux"))).toBe(true);
   });
 
   it("signale l'échec du chargement du compte au lieu d'afficher un compte de démonstration", async () => {

@@ -59,8 +59,8 @@ export const SPACE_LABEL = "Espace agence sous mandat";
 export const RAIL_STORAGE_KEY = "eg-nav-agence";
 export const SEARCH_PLACEHOLDER = "Rechercher, ex. : Marc Chevalier, Apt 12, Impayés";
 export const SEARCH_NOTE = "La recherche porte sur les pages, les mandants, les lots et les locataires.";
-export const SEARCH_PLACEHOLDER_API = "Rechercher une page, ex. : Impayés";
-export const SEARCH_NOTE_API = "La recherche porte sur les pages. Mandants, biens et locataires s’y ajouteront avec leurs écrans.";
+export const SEARCH_PLACEHOLDER_API = "Rechercher un locataire, un bien, un bail, une dette ou une page";
+export const SEARCH_NOTE_API = "↑ ↓ pour naviguer, Entrée pour ouvrir. Recherche dans les locataires, mandants, contacts, biens, baux, dettes et pages.";
 
 export interface SupportNavigation {
   manageAccess: boolean;

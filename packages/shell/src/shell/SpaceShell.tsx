@@ -10,6 +10,7 @@ import type {
   AccountMenuConfig,
   AddMenuGroup,
   BottomItem,
+  DataSearch,
   HelpMenuItem,
   NavigationSource,
   NotificationsConfig,
@@ -37,6 +38,7 @@ export interface SpaceShellProps {
   helpMenu?: HelpMenuItem[];
   searchPlaceholder?: string;
   searchNote?: string;
+  search?: DataSearch;
   subscriptionHref?: string;
   children: ReactNode;
 }
@@ -61,6 +63,7 @@ export function SpaceShell({
   helpMenu = NO_HELP_MENU,
   searchPlaceholder = 'Rechercher une page',
   searchNote = 'La recherche porte sur les pages.',
+  search,
   subscriptionHref,
   children,
 }: SpaceShellProps) {
@@ -147,6 +150,7 @@ export function SpaceShell({
         open={searchOpen}
         onOpenChange={setSearchOpen}
         onNavigate={onNavigate}
+        search={search}
       />
       <MoreSheet
         open={moreOpen}

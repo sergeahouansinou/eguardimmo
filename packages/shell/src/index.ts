@@ -1,6 +1,6 @@
 export { SpaceShell } from './shell/SpaceShell';
 export type { SpaceShellProps } from './shell/SpaceShell';
-export { filterPages } from './shell/CommandPalette';
+export { filterPages, normalizeSearchText } from './shell/CommandPalette';
 export { resolveNavigation } from './config/types';
 export type {
   AccountMenuConfig,
@@ -11,7 +11,11 @@ export type {
   HelpMenuItem,
   NavigationSource,
   NotificationsConfig,
+  DataSearch,
   PageResult,
+  SearchGroup,
+  SearchHit,
+  SearchOutcome,
   ShellNavigation,
 } from './config/types';
 export { hrefSchema, shellSchema, subscriptionStatusSchema, toneSchema } from './data/schemas';

@@ -53,6 +53,27 @@ export interface PageResult {
   label: string;
 }
 
+export interface SearchHit {
+  id: string;
+  label: string;
+  detail?: string;
+  meta?: string;
+  href: string;
+}
+
+export interface SearchGroup {
+  id: string;
+  label: string;
+  hits: SearchHit[];
+}
+
+export interface SearchOutcome {
+  groups: SearchGroup[];
+  failed: string[];
+}
+
+export type DataSearch = (query: string) => Promise<SearchOutcome>;
+
 export interface NotificationsConfig {
   allHref: string;
   settingsHref?: string;

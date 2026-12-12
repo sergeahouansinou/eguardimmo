@@ -25,6 +25,7 @@ import {
 } from "@/espace/config";
 import { agenceRoutes } from "@/espace/routes";
 import { useModuleAccess } from "@/features/org/access";
+import { useAgencySearch } from "@/features/recherche/useAgencySearch";
 import { useMessagesCount } from "@/features/messagerie/useMessagesCount";
 import { SupportWidgetSlot } from "@/features/support/SupportWidgetSlot";
 import { useSupportBadges } from "@/features/support/useSupportBadges";
@@ -43,6 +44,7 @@ export function EspaceShell({ children }: { children: ReactNode }) {
     [requestPermissions.manage, requestPermissions.readPayments],
   );
   const access = useModuleAccess();
+  const search = useAgencySearch();
   const searchPages = useMemo(
     () => buildSearchPages({ records: dataSource === "demo", banking, accounting: access.accounting, listings: access.listings, settingsAdmin: access.settings, ...(tenantRequests ? { tenantRequests } : {}) }),
     [banking, tenantRequests, access.accounting, access.listings, access.settings],
@@ -88,6 +90,7 @@ export function EspaceShell({ children }: { children: ReactNode }) {
         searchPages={searchPages}
         searchPlaceholder={dataSource === "demo" ? SEARCH_PLACEHOLDER : SEARCH_PLACEHOLDER_API}
         searchNote={dataSource === "demo" ? SEARCH_NOTE : SEARCH_NOTE_API}
+        search={search}
         addMenu={addMenu}
         helpMenu={helpMenu}
         subscriptionHref={agenceRoutes.compteAbonnement}
