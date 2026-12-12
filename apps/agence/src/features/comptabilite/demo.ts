@@ -24,6 +24,10 @@ function newestFirst(entries: readonly EntryDetail[]): EntryDetail[] {
   return [...entries].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 }
 
+function ledgerUnavailable(): OrgApiError {
+  return new OrgApiError("unavailable", "Le grand livre n’est disponible qu’avec les données réelles de l’agence.");
+}
+
 export function createDemoComptabilite(): ComptabiliteSource {
   const entries = buildDemoEntries();
   const ordered = newestFirst(entries);
@@ -64,6 +68,9 @@ export function createDemoComptabilite(): ComptabiliteSource {
       const closing = lines.length === 0 ? opening : (lines[lines.length - 1]?.balance.amount ?? opening);
       return Promise.resolve({ leaseId: input.lease, from: input.from, to: input.to, opening: { amount: opening, currency: "EUR" }, closing: { amount: closing, currency: "EUR" }, lines });
     },
+    ledger: () => Promise.reject(ledgerUnavailable()),
+    matchLines: () => Promise.reject(ledgerUnavailable()),
+    unmatch: () => Promise.reject(ledgerUnavailable()),
   };
 }
 

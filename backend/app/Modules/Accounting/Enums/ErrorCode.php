@@ -18,6 +18,12 @@ enum ErrorCode: string
     case PeriodClosed = 'accounting_period_closed';
     case PeriodNotClosable = 'accounting_period_not_closable';
     case PeriodOrder = 'accounting_period_order';
+    case AccountNotFound = 'account_not_found';
+    case MatchNotFound = 'ledger_match_not_found';
+    case MatchLineNotFound = 'ledger_match_line_not_found';
+    case MatchInvalid = 'ledger_match_invalid';
+    case MatchUnbalanced = 'ledger_match_unbalanced';
+    case MatchLineTaken = 'ledger_match_line_taken';
 
     public function problem(?string $detail = null): ApiProblem
     {
@@ -27,9 +33,9 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::EntryNotFound => 404,
-            self::EntryUnbalanced, self::EntryInvalid, self::StatementTooLong => 422,
-            self::IdempotencyKeyReused, self::EntryAlreadyReversed, self::EntryIsReversal, self::PeriodClosed, self::PeriodNotClosable, self::PeriodOrder => 409,
+            self::EntryNotFound, self::AccountNotFound, self::MatchNotFound, self::MatchLineNotFound => 404,
+            self::EntryUnbalanced, self::EntryInvalid, self::StatementTooLong, self::MatchInvalid, self::MatchUnbalanced => 422,
+            self::IdempotencyKeyReused, self::EntryAlreadyReversed, self::EntryIsReversal, self::PeriodClosed, self::PeriodNotClosable, self::PeriodOrder, self::MatchLineTaken => 409,
         };
     }
 
@@ -46,6 +52,12 @@ enum ErrorCode: string
             self::PeriodClosed => 'Période comptable close',
             self::PeriodNotClosable => 'Clôture impossible',
             self::PeriodOrder => 'Clôture hors ordre',
+            self::AccountNotFound => 'Compte introuvable',
+            self::MatchNotFound => 'Lettrage introuvable',
+            self::MatchLineNotFound => 'Ligne introuvable',
+            self::MatchInvalid => 'Lettrage invalide',
+            self::MatchUnbalanced => 'Lettrage déséquilibré',
+            self::MatchLineTaken => 'Ligne déjà lettrée',
         };
     }
 
@@ -62,6 +74,12 @@ enum ErrorCode: string
             self::PeriodClosed => 'Cette date appartient à un mois clos : passez une écriture rectificative dans le mois ouvert.',
             self::PeriodNotClosable => 'Ce mois ne peut pas être clos : des contrôles bloquants échouent.',
             self::PeriodOrder => 'Seul le plus ancien mois ouvert peut être clos.',
+            self::AccountNotFound => 'Ce compte n\'existe pas ou n\'appartient pas à votre organisation.',
+            self::MatchNotFound => 'Ce lettrage n\'existe pas ou n\'appartient pas à votre organisation.',
+            self::MatchLineNotFound => 'Une des lignes n\'existe pas ou n\'appartient pas à votre organisation.',
+            self::MatchInvalid => 'Un lettrage porte sur au moins deux lignes du même compte, de la même partie et de la même devise.',
+            self::MatchUnbalanced => 'Le total des débits doit égaler le total des crédits pour lettrer ces lignes.',
+            self::MatchLineTaken => 'Une des lignes est déjà lettrée : délettrez-la d\'abord.',
         };
     }
 }

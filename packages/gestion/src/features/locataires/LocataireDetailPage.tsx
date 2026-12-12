@@ -261,6 +261,7 @@ function TenantSheet({ tenant, detail, unitLabel, tab, onTab }: { tenant: Tenant
           <Tab value="apercu">Vue d’ensemble</Tab>
           <Tab value="baux" count={detail.leases.length}>Baux</Tab>
           <Tab value="paiements" count={balanceOff ? undefined : detail.paymentsCount}>Paiements</Tab>
+          {navigation.tenantAccount ? <Tab value="compte">Compte et dette</Tab> : null}
           <Tab value="documents" count={documentsOff ? undefined : detail.documentsCount}>Documents</Tab>
           <Tab value="messages" count={messagesOff ? undefined : detail.messagesCount}>Messages</Tab>
         </TabList>
@@ -308,6 +309,7 @@ function TenantSheet({ tenant, detail, unitLabel, tab, onTab }: { tenant: Tenant
             </>
           ) : null}
           {tab === 'paiements' ? paymentsSection : null}
+          {tab === 'compte' && navigation.tenantAccount ? navigation.tenantAccount({ partyId: tenant.id, partyName: name }) : null}
           {tab === 'documents' ? documentsSection : null}
           {tab === 'messages' ? messagesSection : null}
         </TabPanel>

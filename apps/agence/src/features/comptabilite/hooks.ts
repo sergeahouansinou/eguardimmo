@@ -1,7 +1,8 @@
 "use client";
 
-import { orgKey, useOrgInfinite, useOrgQuery } from "@/features/org/queries";
+import { orgKey, useOrgInfinite, useOrgMutation, useOrgQuery } from "@/features/org/queries";
 import { useComptabiliteSource } from "./ComptabiliteSourceProvider";
+import type { LedgerInput } from "./ledgerSchemas";
 import type { EntryFilters, StatementInput } from "./schemas";
 
 const MODULE = "comptabilite";
@@ -36,4 +37,26 @@ export function useStatement(input: StatementInput | null) {
     },
     input !== null,
   );
+}
+
+export function useLedger(input: LedgerInput | null) {
+  const source = useComptabiliteSource();
+  return useOrgQuery(
+    orgKey(MODULE, "grand-livre", input),
+    () => {
+      if (input === null) return Promise.reject(new Error("Grand livre sans critères."));
+      return source.ledger(input);
+    },
+    input !== null,
+  );
+}
+
+export function useMatchLines() {
+  const source = useComptabiliteSource();
+  return useOrgMutation(MODULE, (lineIds: readonly string[]) => source.matchLines(lineIds));
+}
+
+export function useUnmatch() {
+  const source = useComptabiliteSource();
+  return useOrgMutation(MODULE, (matchId: string) => source.unmatch(matchId));
 }

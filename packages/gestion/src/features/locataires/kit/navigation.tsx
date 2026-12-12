@@ -11,11 +11,17 @@ export interface WriteToTenantTarget {
   defaultLeaseId?: string;
 }
 
+export interface TenantAccountTarget {
+  partyId: string;
+  partyName: string;
+}
+
 export interface GestionNavigation {
   Link: LinkComponent;
   push: (href: string) => void;
   search: URLSearchParams;
   writeToTenant?: (target: WriteToTenantTarget) => ReactNode;
+  tenantAccount?: (target: TenantAccountTarget) => ReactNode;
 }
 
 const NavigationContext = createContext<GestionNavigation | null>(null);

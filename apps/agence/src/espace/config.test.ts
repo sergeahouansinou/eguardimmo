@@ -355,11 +355,11 @@ describe("navigation de la comptabilité, des annonces et des réglages avancés
     expect(entries({ rent: true }).find((entry) => entry.id === "reglages")?.children).toBeUndefined();
   });
 
-  it("place la comptabilité après les honoraires, avec ses trois écrans", () => {
+  it("place la comptabilité après les honoraires, avec ses quatre écrans", () => {
     const finances = buildNavigation(undefined, { rent: true, accounting: true }).sections.find((section) => section.id === "finances")?.entries ?? [];
     const ids = finances.map((entry) => entry.id);
     expect(ids.indexOf("comptabilite")).toBe(ids.indexOf("honoraires") + 1);
-    expect(finances.find((entry) => entry.id === "comptabilite")?.children?.map((child) => child.href)).toEqual(["/finances/comptabilite", "/finances/comptabilite/ecritures", "/finances/comptabilite/releve"]);
+    expect(finances.find((entry) => entry.id === "comptabilite")?.children?.map((child) => child.href)).toEqual(["/finances/comptabilite", "/finances/comptabilite/grand-livre", "/finances/comptabilite/ecritures", "/finances/comptabilite/releve"]);
   });
 
   it("expose les annonces au suivi et les réglages avancés sous Réglages", () => {

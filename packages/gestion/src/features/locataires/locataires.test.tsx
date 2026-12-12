@@ -154,6 +154,22 @@ describe('LocataireDetailPage', () => {
     expect(writeToTenant).toHaveBeenCalledWith(expect.objectContaining({ partyId: 'koffi-adjovi', partyName: 'Koffi Adjovi', leases: expect.arrayContaining([expect.objectContaining({ id: 'apt-a1' })]) as unknown }));
   });
 
+  it('ajoute l’onglet « Compte et dette » fourni par l’application, avec le tiers du locataire', async () => {
+    const tenantAccount = vi.fn(() => <p>Compte de l’application</p>);
+    renderLot(<LocataireDetailPage id="koffi-adjovi" />, { tenantAccount });
+    await screen.findByRole('heading', { name: /Koffi Adjovi/ });
+    expect(tenantAccount).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('tab', { name: 'Compte et dette' }));
+    expect(screen.getByText('Compte de l’application')).toBeTruthy();
+    expect(tenantAccount).toHaveBeenCalledWith({ partyId: 'koffi-adjovi', partyName: 'Koffi Adjovi' });
+  });
+
+  it('n’affiche pas l’onglet « Compte et dette » sans action fournie', async () => {
+    renderLot(<LocataireDetailPage id="koffi-adjovi" />);
+    await screen.findByRole('heading', { name: /Koffi Adjovi/ });
+    expect(screen.queryByRole('tab', { name: 'Compte et dette' })).toBeNull();
+  });
+
   it('garde le lien « Écrire » sans action fournie', async () => {
     renderLot(<LocataireDetailPage id="koffi-adjovi" />);
     expect((await screen.findByRole('link', { name: 'Écrire' })).getAttribute('href')).toContain('/messages/nouveau');

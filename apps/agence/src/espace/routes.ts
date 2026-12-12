@@ -101,6 +101,7 @@ export const agenceRoutes = {
   comptabilite: "/finances/comptabilite",
   comptabiliteEcritures: "/finances/comptabilite/ecritures",
   comptabiliteReleve: "/finances/comptabilite/releve",
+  grandLivre: "/finances/comptabilite/grand-livre",
   annonces: "/annonces",
   annonceNew: "/annonces/nouvelle",
   reglagesChamps: "/reglages/champs",

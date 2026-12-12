@@ -117,6 +117,7 @@ const accountingEntry: NavEntry = {
   icon: BookOpen,
   children: [
     { id: "comptabilite-plan", label: "Plan comptable", href: r.comptabilite },
+    { id: "comptabilite-grand-livre", label: "Grand livre", href: r.grandLivre },
     { id: "comptabilite-ecritures", label: "Écritures", href: r.comptabiliteEcritures },
     { id: "comptabilite-releve", label: "Relevé de bail", href: r.comptabiliteReleve },
   ],
@@ -417,6 +418,7 @@ export const apiOnlyPages: readonly (readonly [href: string, label: string])[] =
 
 export const accountingPages: readonly (readonly [href: string, label: string])[] = [
   [r.comptabilite, "Comptabilité, plan comptable"],
+  [r.grandLivre, "Grand livre, écritures par compte et lettrage"],
   [r.comptabiliteEcritures, "Comptabilité, écritures"],
   [r.comptabiliteReleve, "Comptabilité, relevé de bail"],
 ];

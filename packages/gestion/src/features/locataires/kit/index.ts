@@ -6,7 +6,7 @@ export { LinkButton, PageHeader } from './PageHeader';
 export { SearchInput } from './SearchInput';
 export { Steps } from './Steps';
 export { GestionNavigationProvider, useGestionNavigation } from './navigation';
-export type { GestionNavigation, WriteToTenantTarget } from './navigation';
+export type { GestionNavigation, TenantAccountTarget, WriteToTenantTarget } from './navigation';
 export { PendingNotice, errorMessage, noticeAfterNavigation, useNotify } from './notify';
 export { ListLoading, LoadError, NoRows, NotFoundPanel } from './states';
 export { FileDrop } from './FileDrop';

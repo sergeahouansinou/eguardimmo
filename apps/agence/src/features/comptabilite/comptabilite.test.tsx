@@ -21,7 +21,7 @@ function withSource(ui: React.ReactElement, source: ComptabiliteSource = createD
 
 function failing(error: Error): ComptabiliteSource {
   const reject = () => Promise.reject(error);
-  return { accounts: reject, entries: reject, entry: reject, leases: reject, statement: reject };
+  return { accounts: reject, entries: reject, entry: reject, leases: reject, statement: reject, ledger: reject, matchLines: reject, unmatch: reject };
 }
 
 beforeEach(() => {

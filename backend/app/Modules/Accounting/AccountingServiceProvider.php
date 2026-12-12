@@ -9,6 +9,8 @@ use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Models\AccountingPeriod;
 use App\Modules\Accounting\Models\JournalEntry;
 use App\Modules\Accounting\Models\JournalLine;
+use App\Modules\Accounting\Models\LedgerMatch;
+use App\Modules\Accounting\Models\LedgerMatchLine;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +23,8 @@ final class AccountingServiceProvider extends ServiceProvider
             'accounting_period' => AccountingPeriod::class,
             'journal_entry' => JournalEntry::class,
             'journal_line' => JournalLine::class,
+            'ledger_match' => LedgerMatch::class,
+            'ledger_match_line' => LedgerMatchLine::class,
         ]);
 
         if ($this->app->runningInConsole()) {

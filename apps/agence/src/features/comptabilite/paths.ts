@@ -2,6 +2,7 @@ export const comptabilitePaths = {
   accounts: "/finances/comptabilite",
   entries: "/finances/comptabilite/ecritures",
   statement: "/finances/comptabilite/releve",
+  ledger: "/finances/comptabilite/grand-livre",
 } as const;
 
 export function entryHref(id: string): string {
