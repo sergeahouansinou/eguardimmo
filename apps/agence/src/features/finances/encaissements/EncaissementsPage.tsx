@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Chip, EmptyState, Icon, Pagination, Select, Tab, TabList, TabPanel, Tabs } from "@eguardimmo/ui";
-import { Inbox, Download, Plus } from "lucide-react";
+import { Inbox, Download, Plus, Upload } from "lucide-react";
 import { useState } from "react";
 import { QueryState } from "@/components/ui/QueryState";
 import { SearchField } from "@/components/ui/SearchField";
@@ -18,6 +18,7 @@ import { useEncaissements } from "../hooks";
 import type { Encaissements, PaymentRow } from "../schemas";
 import { PaymentStatusBadge } from "../ui/StatusBadges";
 import { FilterBar } from "../ui/FilterBar";
+import { AMOUNT_OPTIONS, inAmountBracket } from "./amountFilter";
 import { PaymentDialog } from "./PaymentDialog";
 
 const TAB_IDS = ["recus", "a_rapprocher", "rejetes"] as const;
@@ -51,6 +52,7 @@ function Encaissements({ data, period, onPeriodChange }: { data: Encaissements; 
   const [search, setSearch] = useState("");
   const [mode, setMode] = useState("tous");
   const [mandant, setMandant] = useState("tous");
+  const [amount, setAmount] = useState("tous");
   const [toReconcile, setToReconcile] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -61,6 +63,7 @@ function Encaissements({ data, period, onPeriodChange }: { data: Encaissements; 
       (!toReconcile || row.status === "a_rapprocher") &&
       (mode === "tous" || row.mode === mode) &&
       (mandant === "tous" || row.mandantId === mandant) &&
+      inAmountBracket(row.amountMinor, amount) &&
       matchesQuery(search, row.tenantName, row.lotLabel),
   );
   const pagination = usePagination(filtered, 15);
@@ -128,6 +131,10 @@ function Encaissements({ data, period, onPeriodChange }: { data: Encaissements; 
             <Icon icon={Download} />
             Exporter
           </Button>
+          <LinkButton href="/finances/banque/import">
+            <Icon icon={Upload} />
+            Importer un relevé
+          </LinkButton>
           <LinkButton href="/finances/encaissements/nouveau" variant="primary">
             <Icon icon={Plus} />
             Saisir un paiement
@@ -164,6 +171,7 @@ function Encaissements({ data, period, onPeriodChange }: { data: Encaissements; 
             <Select label="Période" hideLabel placeholder="Période" options={data.periods} value={period} onValueChange={onPeriodChange} />
             <Select label="Mode de paiement" hideLabel placeholder="Mode : Tous" options={MODE_OPTIONS} value={mode} onValueChange={setMode} />
             <Select label="Mandant" hideLabel placeholder="Mandant : Tous" options={[{ value: "tous", label: "Tous les mandants" }, ...data.mandants]} value={mandant} onValueChange={setMandant} />
+            <Select label="Montant" hideLabel placeholder="Montant : Tous" options={AMOUNT_OPTIONS} value={amount} onValueChange={setAmount} />
             <Chip pressed={toReconcile} onClick={() => { setToReconcile((current) => !current); }}>
               À rapprocher
             </Chip>

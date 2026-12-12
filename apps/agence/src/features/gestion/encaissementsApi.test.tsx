@@ -129,7 +129,7 @@ describe("encaissements de l'agence en mode api", () => {
 
     const table = await screen.findByRole("table", { name: "Paiements de loyer" });
     expect(within(table).getByText("VIR-4521")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Enregistrer un paiement" }).getAttribute("href")).toBe("/finances/loyers/paiements/nouveau");
+    expect(screen.getByRole("link", { name: "Saisir un paiement" }).getAttribute("href")).toBe("/finances/loyers/paiements/nouveau");
     expect(calls).toContain(org("/rent/payments"));
     for (const text of DEMO_TEXTS) expect(document.body.textContent).not.toContain(text);
     await expectNoA11yViolations(view.container);
@@ -141,7 +141,7 @@ describe("encaissements de l'agence en mode api", () => {
     renderWith(<EncaissementsRoute />);
 
     await screen.findByRole("table", { name: "Paiements de loyer" });
-    expect(screen.getByRole("link", { name: "Enregistrer un paiement" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Saisir un paiement" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Actions pour le paiement/ })).toBeNull();
   });
 
@@ -159,7 +159,7 @@ describe("encaissements de l'agence en mode api", () => {
 
     const view = renderWith(<NouveauRoute />);
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Enregistrer un paiement" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Saisir un paiement reçu" })).toBeTruthy();
     expect(calls.some((call) => call.startsWith(org("/leases")))).toBe(true);
     for (const text of DEMO_TEXTS) expect(document.body.textContent).not.toContain(text);
     await expectNoA11yViolations(view.container);

@@ -4,7 +4,7 @@ import { createConfirmProof } from '../../reauth/proof';
 import { id, money, pageOf, timestamp } from '../shared/schemas';
 import { createTransport } from '../shared/transport';
 import { ACCOUNT_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES } from './model';
-import type { OnlinePayment, PaymentAccount } from './model';
+import type { Money, OnlinePayment, PaymentAccount } from './model';
 import type { OnlinePaymentsSource } from './source';
 
 export const apiPaymentSchema = z.object({
@@ -21,6 +21,8 @@ export const apiPaymentSchema = z.object({
   created_by_user_id: id,
   created_at: timestamp,
   confirmed_at: timestamp.nullable(),
+  provider_fee: money.nullable(),
+  application_fee: money.nullable(),
 });
 
 export const apiAccountSchema = z.object({
@@ -35,6 +37,13 @@ const apiPaymentPage = pageOf(apiPaymentSchema);
 const apiAccountResponse = z.object({ data: apiAccountSchema.nullable() });
 const apiOnboardResponse = z.object({ data: apiAccountSchema });
 
+const feesOf = (row: z.infer<typeof apiPaymentSchema>): Money | null => {
+  const { provider_fee: provider, application_fee: application } = row;
+  if (provider === null || application === null) return null;
+  if (provider.currency !== application.currency) return null;
+  return { amount: provider.amount + application.amount, currency: provider.currency };
+};
+
 export const toPayment = (row: z.infer<typeof apiPaymentSchema>): OnlinePayment => ({
   id: row.id,
   leaseId: row.lease_id,
@@ -43,6 +52,7 @@ export const toPayment = (row: z.infer<typeof apiPaymentSchema>): OnlinePayment 
   method: row.method,
   amount: row.amount,
   installmentCount: row.installment_ids.length,
+  fees: feesOf(row),
   provider: row.provider,
   providerReference: row.provider_reference,
   failureCode: row.failure_code,

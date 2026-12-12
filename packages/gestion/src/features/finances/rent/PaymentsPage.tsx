@@ -3,11 +3,11 @@
 import { Badge, Card, EmptyState, Select, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
 import { Banknote, Ban } from 'lucide-react';
 import { useState } from 'react';
-import { CursorPager, useCursorPages } from './CursorPager';
+import { CursorPager, PAGE_SIZES, useCursorPages } from './CursorPager';
 import { ReasonDialog } from './ReasonDialog';
 import { RentSections } from './RentSections';
 import { useCancelPayment, usePayments, useRentPermissions } from './hooks';
-import { methodLabel, moneyText, paymentBadge } from './labels';
+import { methodLabel, moneyText, paymentBadge, recordedTotals } from './labels';
 import { PAYMENT_STATUSES } from './model';
 import type { PaymentStatus, RentPayment } from './model';
 import { rentPaths } from './paths';
@@ -30,10 +30,12 @@ export function PaymentsPage() {
   const [status, setStatus] = useState(ALL);
   const [leaseId, setLeaseId] = useState(search.get('bail') ?? ALL);
   const [target, setTarget] = useState<RentPayment | null>(null);
+  const [perPage, setPerPage] = useState<number>(PAGE_SIZES[0]);
 
-  const payments = usePayments({ cursor: pages.cursor, leaseId: leaseId === ALL ? undefined : leaseId, status: isStatus(status) ? status : undefined });
+  const payments = usePayments({ cursor: pages.cursor, perPage, leaseId: leaseId === ALL ? undefined : leaseId, status: isStatus(status) ? status : undefined });
   const rows = payments.data?.items ?? [];
   const filtered = status !== ALL || leaseId !== ALL;
+  const totals = recordedTotals(rows);
 
   const confirmCancel = async (payment: RentPayment, reason: string) => {
     try {
@@ -48,10 +50,10 @@ export function PaymentsPage() {
   return (
     <>
       <PageHeader
-        crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Loyers', href: rentPaths.installments }, { label: 'Paiements' }]}
-        title="Paiements"
+        crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Loyers', href: rentPaths.installments }, { label: 'Encaissements' }]}
+        title="Encaissements"
         subtitle="Encaissements saisis, imputés du plus ancien au plus récent sur les échéances appelées."
-        actions={permissions.recordPayment ? <LinkButton href={rentPaths.newPayment(leaseId === ALL ? undefined : leaseId)} variant="primary" icon={Banknote}>Enregistrer un paiement</LinkButton> : null}
+        actions={permissions.recordPayment ? <LinkButton href={rentPaths.newPayment(leaseId === ALL ? undefined : leaseId)} variant="primary" icon={Banknote}>Saisir un paiement</LinkButton> : null}
       />
       <RentSections current="payments" />
       <Card role="region" aria-label="Paiements" className="gap-3">
@@ -67,7 +69,7 @@ export function PaymentsPage() {
             <TableHead>
               <TableRow>
                 <TableHeaderCell>Reçu le</TableHeaderCell>
-                <TableHeaderCell>Bail</TableHeaderCell>
+                <TableHeaderCell>Locataire et bail</TableHeaderCell>
                 <TableHeaderCell>Mode</TableHeaderCell>
                 <TableHeaderCell numeric>Montant</TableHeaderCell>
                 <TableHeaderCell>Imputation</TableHeaderCell>
@@ -78,12 +80,19 @@ export function PaymentsPage() {
             </TableHead>
             <TableBody>
               {rows.map((payment) => (
-                <PaymentRow key={payment.id} payment={payment} leaseReference={choices.referenceOf(payment.leaseId)} canCancel={permissions.manage && payment.status === 'recorded'} onCancel={() => { setTarget(payment); }} />
+                <PaymentRow key={payment.id} payment={payment} leaseReference={choices.referenceOf(payment.leaseId)} tenant={choices.tenantOf(payment.partyId)} canCancel={permissions.manage && payment.status === 'recorded'} onCancel={() => { setTarget(payment); }} />
               ))}
             </TableBody>
+            <tfoot>
+              <TableRow>
+                <TableCell strong colSpan={3}>Total de la page</TableCell>
+                <TableCell numeric strong>{totals.map(moneyText).join(' + ') || '—'}</TableCell>
+                <TableCell colSpan={4} />
+              </TableRow>
+            </tfoot>
           </Table>
         ) : null}
-        <CursorPager pages={pages} nextCursor={payments.data?.nextCursor ?? null} label="Pagination des paiements" />
+        <CursorPager pages={pages} nextCursor={payments.data?.nextCursor ?? null} label="Pagination des paiements" pageSize={{ value: perPage, onChange: (size) => { setPerPage(size); pages.reset(); } }} />
       </Card>
       <ReasonDialog
         open={target !== null}
@@ -99,14 +108,19 @@ export function PaymentsPage() {
   );
 }
 
-function PaymentRow({ payment, leaseReference, canCancel, onCancel }: { payment: RentPayment; leaseReference: string | null; canCancel: boolean; onCancel: () => void }) {
+function PaymentRow({ payment, leaseReference, tenant, canCancel, onCancel }: { payment: RentPayment; leaseReference: string | null; tenant: string | null; canCancel: boolean; onCancel: () => void }) {
   const { Link } = useGestionNavigation();
   const badge = paymentBadge[payment.status];
   const allocated = payment.allocations ?? [];
   return (
     <TableRow>
       <TableCell strong>{formatDateFr(payment.receivedOn)}</TableCell>
-      <TableCell>{leaseReference ?? '—'}</TableCell>
+      <TableCell>
+        <span className="flex flex-col">
+          <span>{tenant ?? leaseReference ?? '—'}</span>
+          {tenant && leaseReference ? <span className="text-caption text-fg-subtle">{leaseReference}</span> : null}
+        </span>
+      </TableCell>
       <TableCell>{methodLabel[payment.method]}</TableCell>
       <TableCell numeric>{moneyText(payment.amount)}</TableCell>
       <TableCell>

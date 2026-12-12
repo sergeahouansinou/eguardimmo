@@ -64,7 +64,7 @@ describe("encaissements et impayés de l'espace bailleur en mode api", () => {
 
     const view = renderInSpace(<EncaissementNouveauPage />);
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Enregistrer un paiement" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Saisir un paiement reçu" })).toBeTruthy();
     expect(calls).toContain(`/api/v1/org/${ORG}/leases`);
     for (const text of DEMO_TEXTS) expect(document.body.textContent).not.toContain(text);
     await expectNoA11yViolations(view.container);

@@ -23,6 +23,7 @@ export interface OnlinePayment {
   method: PaymentMethod;
   amount: Money;
   installmentCount: number;
+  fees: Money | null;
   provider: string;
   providerReference: string | null;
   failureCode: string | null;

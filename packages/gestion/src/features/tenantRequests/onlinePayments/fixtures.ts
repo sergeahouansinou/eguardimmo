@@ -21,6 +21,10 @@ export const paymentSucceeded = {
   created_by_user_id: IDS.user,
   created_at: '2026-11-16T09:30:00+00:00',
   confirmed_at: '2026-11-16T09:31:12+00:00',
+  provider_fee: { amount: 1073, currency: 'EUR' },
+  application_fee: { amount: 120, currency: 'EUR' },
+  net_amount: { amount: 83807, currency: 'EUR' },
+  fees_recorded_at: '2026-11-16T09:40:00+00:00',
 };
 
 export const paymentFailed = {
@@ -32,6 +36,10 @@ export const paymentFailed = {
   provider_reference: 'pi_fake_4822',
   failure_code: 'card_declined',
   confirmed_at: null,
+  provider_fee: null,
+  application_fee: null,
+  net_amount: null,
+  fees_recorded_at: null,
 };
 
 export const paymentPending = {
@@ -40,6 +48,10 @@ export const paymentPending = {
   status: 'pending',
   provider_reference: null,
   confirmed_at: null,
+  provider_fee: null,
+  application_fee: null,
+  net_amount: null,
+  fees_recorded_at: null,
 };
 
 export const accountReady = { provider: 'fake', status: 'ready', ready: true, onboarded_at: '2026-10-01T08:00:00+00:00', onboarding_url: null };

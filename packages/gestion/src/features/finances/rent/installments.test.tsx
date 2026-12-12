@@ -17,7 +17,7 @@ describe('liste des échéances', () => {
     const { container } = renderRent(<InstallmentsPage />, listRoutes());
 
     const table = await screen.findByRole('table', { name: 'Échéances de loyer' });
-    expect(within(table).getAllByRole('columnheader').map((cell) => norm(cell.textContent))).toEqual(['Échéance', 'Période', 'Bail', 'Loyer', 'Charges', 'Total', 'Reste dû', 'Statut', 'Actions']);
+    expect(within(table).getAllByRole('columnheader').map((cell) => norm(cell.textContent))).toEqual(['Échéance', 'Période', 'Bail', 'Loyer', 'Charges', 'Appelé', 'Encaissé', 'Reste dû', 'Document', 'Statut', 'Actions']);
     const [upcoming, partial, paid] = rowsOf(table).map((row) => norm(row.textContent));
     expect(upcoming).toContain('05/11/2026');
     expect(upcoming).toContain('Novembre 2026');
@@ -32,6 +32,40 @@ describe('liste des échéances', () => {
     expect(paid).toContain('Payée');
     expect(document.body.textContent).not.toContain('Sophie Delmas');
     await expectNoA11yViolations(container);
+  });
+
+  it('calcule l’encaissé depuis le reste dû et affiche le document émis', async () => {
+    renderRent(<InstallmentsPage />, listRoutes());
+
+    const table = await screen.findByRole('table', { name: 'Échéances de loyer' });
+    const [upcoming, partial, paid] = [0, 1, 2].map((index) => rowAt(table, index));
+    const cells = (row: HTMLElement | undefined): string[] => (row ? within(row).getAllByRole('cell').map((cell) => norm(cell.textContent)) : []);
+    expect(cells(upcoming)[5]).toBe('700 €');
+    expect(cells(upcoming)[6]).toBe('—');
+    expect(cells(upcoming)[8]).toBe('—');
+    expect(cells(partial).slice(5, 9)).toEqual(['700 €', '400 €', '300 €', 'Avis AV-2026-0001']);
+    expect(cells(paid).slice(5, 9)).toEqual(['700 €', '700 €', '0 €', 'Quittance QT-2026-0001']);
+    expect(within(rowAt(table, 2)).getByRole('link', { name: 'Quittance QT-2026-0001' }).getAttribute('href')).toBe(`/finances/loyers/quittances/${api.IDS.receipt}`);
+  });
+
+  it('propose de voir les dettes', async () => {
+    renderRent(<InstallmentsPage />, listRoutes());
+    await screen.findByRole('table', { name: 'Échéances de loyer' });
+    expect(screen.getByRole('link', { name: 'Voir les dettes' }).getAttribute('href')).toBe('/finances/impayes');
+  });
+
+  it('change la taille de page et revient à la première page', async () => {
+    const { callsTo } = renderRent(<InstallmentsPage />, { [`GET ${rentUrl('/installments')}`]: (call) => ({ body: installmentsPage(call.search.get('cursor') === null ? 'curseur-2' : null) }) });
+    await screen.findByRole('table', { name: 'Échéances de loyer' });
+    await userEvent.click(screen.getByRole('button', { name: 'Suivant' }));
+    await waitFor(() => { expect(callsTo('GET', rentUrl('/installments')).at(-1)?.search.get('cursor')).toBe('curseur-2'); });
+
+    await userEvent.click(screen.getByRole('combobox', { name: /^Lignes par page/ }));
+    await userEvent.click(await screen.findByRole('option', { name: '50' }));
+
+    await waitFor(() => { expect(callsTo('GET', rentUrl('/installments')).at(-1)?.search.get('per_page')).toBe('50'); });
+    expect(callsTo('GET', rentUrl('/installments')).at(-1)?.search.get('cursor')).toBeNull();
+    expect(screen.getByText('Page 1')).toBeTruthy();
   });
 
   it('envoie les filtres choisis au serveur et revient à la première page', async () => {
@@ -81,10 +115,11 @@ describe('liste des échéances', () => {
 });
 
 describe('droits des boutons', () => {
-  it('donne au gestionnaire génération, émission en lot et enregistrement de paiement', async () => {
+  it('donne au gestionnaire appel des loyers, quittances, émission en lot et enregistrement de paiement', async () => {
     renderRent(<InstallmentsPage />, listRoutes(), { role: 'manager' });
     await screen.findByRole('table', { name: 'Échéances de loyer' });
-    expect(screen.getByRole('button', { name: 'Générer les échéances' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Appeler les loyers' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Générer les quittances' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Émettre les avis échus' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Enregistrer un paiement' }).getAttribute('href')).toBe('/finances/loyers/paiements/nouveau');
   });
@@ -93,7 +128,8 @@ describe('droits des boutons', () => {
     renderRent(<InstallmentsPage />, listRoutes(), { role: 'accountant' });
     const table = await screen.findByRole('table', { name: 'Échéances de loyer' });
 
-    expect(screen.queryByRole('button', { name: 'Générer les échéances' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Appeler les loyers' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Générer les quittances' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Émettre les avis échus' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Enregistrer un paiement' })).toBeTruthy();
         expect(within(rowAt(table, 0)).queryByRole('button', { name: /^Actions pour/ })).toBeNull();
@@ -163,11 +199,23 @@ describe('actions sur une échéance', () => {
     expect(document.body.textContent).not.toContain('ApiProblem');
   });
 
+  it('génère les quittances en attente après confirmation, sans appel avant', async () => {
+    const { callsTo } = renderRent(<InstallmentsPage />, { ...listRoutes(), [`POST ${rentUrl('/receipts/issue-pending')}`]: { body: api.batchIssued } });
+    await screen.findByRole('table', { name: 'Échéances de loyer' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Générer les quittances' }));
+    expect(callsTo('POST', rentUrl('/receipts/issue-pending'))).toHaveLength(0);
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Émettre les quittances' }));
+
+    await waitFor(() => { expect(callsTo('POST', rentUrl('/receipts/issue-pending'))).toHaveLength(1); });
+    expect(await screen.findByText('1 quittance émise.')).toBeTruthy();
+  });
+
   it('génère les échéances d’un bail choisi', async () => {
     const { callsTo } = renderRent(<InstallmentsPage />, { ...listRoutes(), [`POST ${rentUrl(`/leases/${api.IDS.lease}/installments/generate`)}`]: { body: api.generation } });
     await screen.findByRole('table', { name: 'Échéances de loyer' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Générer les échéances' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Appeler les loyers' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('combobox', { name: /^Bail/ }));
     await userEvent.click(await screen.findByRole('option', { name: new RegExp(leaseReference) }));

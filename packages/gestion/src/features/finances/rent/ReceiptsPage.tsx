@@ -1,39 +1,26 @@
 'use client';
 
-import { Badge, Card, ConfirmDialog, EmptyState, IconButton, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Button, Icon } from '@eguardimmo/ui';
-import { Download, Receipt, Send } from 'lucide-react';
-import { useState } from 'react';
+import { Badge, Card, EmptyState, IconButton, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
+import { Download, Receipt } from 'lucide-react';
 import { CursorPager, useCursorPages } from './CursorPager';
+import { PendingReceiptsAction } from './PendingReceiptsAction';
 import { RentSections } from './RentSections';
 import { useReceiptDownload } from './useReceiptDownload';
-import { useIssuePendingReceipts, useReceipts, useRentPermissions } from './hooks';
+import { useReceipts, useRentPermissions } from './hooks';
 import { moneyText, periodLabel } from './labels';
 import type { RentReceipt } from './model';
-import { batchMessage } from './outcomes';
 import { rentPaths } from './paths';
-import { ListLoading, LoadError, PageHeader, errorMessage, useGestionNavigation, useNotify } from '../../locataires/kit';
+import { ListLoading, LoadError, PageHeader, useGestionNavigation } from '../../locataires/kit';
 import { formatDateFr } from '../../locataires/kit/dates';
 import { links } from '../../locataires/kit/links';
 
 export function ReceiptsPage() {
   const { search } = useGestionNavigation();
   const permissions = useRentPermissions();
-  const notify = useNotify();
   const pages = useCursorPages();
-  const issuePending = useIssuePendingReceipts();
-  const [confirming, setConfirming] = useState(false);
   const leaseId = search.get('bail') ?? undefined;
   const receipts = useReceipts({ cursor: pages.cursor, leaseId });
   const rows = receipts.data?.items ?? [];
-
-  const runBatch = async () => {
-    setConfirming(false);
-    try {
-      notify({ title: 'Quittances en attente traitées', description: batchMessage(await issuePending.mutateAsync(), { none: 'Aucune quittance à émettre.', one: 'quittance émise', many: 'quittances émises' }) });
-    } catch (error) {
-      notify({ tone: 'danger', title: 'Émission impossible', description: errorMessage(error) });
-    }
-  };
 
   return (
     <>
@@ -41,7 +28,7 @@ export function ReceiptsPage() {
         crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Loyers', href: rentPaths.installments }, { label: 'Quittances' }]}
         title="Quittances"
         subtitle="Délivrées quand une échéance est soldée ; celles d’un paiement par chèque se demandent depuis l’échéance."
-        actions={permissions.manage ? <Button variant="secondary" loading={issuePending.isPending} onClick={() => { setConfirming(true); }}><Icon icon={Send} />Émettre les quittances en attente</Button> : null}
+        actions={permissions.manage ? <PendingReceiptsAction label="Émettre les quittances en attente" /> : null}
       />
       <RentSections current="receipts" />
       <Card role="region" aria-label="Quittances" className="gap-3">
@@ -71,15 +58,6 @@ export function ReceiptsPage() {
         ) : null}
         <CursorPager pages={pages} nextCursor={receipts.data?.nextCursor ?? null} label="Pagination des quittances" />
       </Card>
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title="Émettre les quittances en attente ?"
-        description="Une quittance est émise pour chaque échéance soldée dont la quittance n’a pas pu l’être automatiquement (100 au plus à la fois). Les échéances soldées par chèque restent à demander une à une."
-        confirmLabel="Émettre les quittances"
-        loading={issuePending.isPending}
-        onConfirm={() => { void runBatch(); }}
-      />
     </>
   );
 }

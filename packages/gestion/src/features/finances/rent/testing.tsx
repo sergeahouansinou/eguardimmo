@@ -6,6 +6,7 @@ import { ToastProvider, TooltipProvider } from '@eguardimmo/ui';
 import { BauxSourceProvider, createDemoBauxSource } from '../../baux';
 import { demoLeases } from '../../baux/demo';
 import { GestionDataModeProvider, GestionNavigationProvider, LocatairesSourceProvider, createDemoLocatairesSource } from '../../locataires';
+import { demoTenants } from '../../locataires/demo';
 import { createApiRentSource } from './api/rentSource';
 import * as api from './api/responses.fixtures';
 import { mockRentApi, orgPath } from './api/testing';
@@ -24,7 +25,12 @@ if (!baseLease) throw new Error('Bail de démonstration absent');
 export const leaseReference = api.paidDetail.data.lease.reference;
 const baux = { ...createDemoBauxSource(), leases: () => Promise.resolve([{ ...baseLease, id: api.IDS.lease, reference: leaseReference }]) };
 
-export function renderRent(ui: ReactElement, routes: Record<string, MockRoute>, { role = 'manager', search = '' }: { role?: RentRole | null; search?: string } = {}) {
+const [baseTenant] = demoTenants;
+if (!baseTenant) throw new Error('Locataire de démonstration absent');
+export const tenantName = `${baseTenant.firstName} ${baseTenant.lastName}`;
+const knownTenants = { ...createDemoLocatairesSource(), tenants: () => Promise.resolve([{ ...baseTenant, id: api.IDS.party }]) };
+
+export function renderRent(ui: ReactElement, routes: Record<string, MockRoute>, { role = 'manager', search = '', knownTenant = false }: { role?: RentRole | null; search?: string; knownTenant?: boolean } = {}) {
   const mock = mockRentApi(routes);
   const source = createApiRentSource({ client: mock.client, organizationId: api.IDS.org, role }, { now: () => new Date('2026-11-16T10:00:00Z'), fetchImpl: mock.fetchImpl });
   const push = vi.fn<(href: string) => void>();
@@ -35,7 +41,7 @@ export function renderRent(ui: ReactElement, routes: Record<string, MockRoute>, 
         <ToastProvider>
           <GestionDataModeProvider mode="api">
             <GestionNavigationProvider value={{ Link: TestLink, push, search: new URLSearchParams(search) }}>
-              <LocatairesSourceProvider source={createDemoLocatairesSource()}>
+              <LocatairesSourceProvider source={knownTenant ? knownTenants : createDemoLocatairesSource()}>
                 <BauxSourceProvider source={baux}>
                   <RentSourceProvider source={source}>{ui}</RentSourceProvider>
                 </BauxSourceProvider>

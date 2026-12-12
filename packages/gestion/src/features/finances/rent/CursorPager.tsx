@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Icon } from '@eguardimmo/ui';
+import { Button, Icon, Select } from '@eguardimmo/ui';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 
@@ -23,11 +23,32 @@ export function useCursorPages(): CursorPages {
   };
 }
 
-export function CursorPager({ pages, nextCursor, label }: { pages: CursorPages; nextCursor: string | null; label: string }) {
-  if (pages.page === 1 && nextCursor === null) return null;
+export const PAGE_SIZES = [25, 50, 100] as const;
+
+export interface PageSizeControl {
+  value: number;
+  onChange: (size: number) => void;
+}
+
+const pageSizeOptions = PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }));
+
+export function CursorPager({ pages, nextCursor, label, pageSize }: { pages: CursorPages; nextCursor: string | null; label: string; pageSize?: PageSizeControl }) {
+  if (pages.page === 1 && nextCursor === null && pageSize === undefined) return null;
   return (
     <nav aria-label={label} className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
-      <span className="text-caption text-fg-subtle" aria-live="polite">{`Page ${String(pages.page)}`}</span>
+      <span className="flex flex-wrap items-center gap-3">
+        <span className="text-caption text-fg-subtle" aria-live="polite">{`Page ${String(pages.page)}`}</span>
+        {pageSize ? (
+          <Select
+            label="Lignes par page"
+            placeholder="25"
+            options={pageSizeOptions}
+            value={String(pageSize.value)}
+            onValueChange={(value) => { const size = PAGE_SIZES.find((candidate) => String(candidate) === value); if (size !== undefined) pageSize.onChange(size); }}
+            className="w-24"
+          />
+        ) : null}
+      </span>
       <span className="flex items-center gap-1">
         <Button variant="ghost" size="sm" disabled={pages.page <= 1} onClick={pages.previous}>
           <Icon icon={ChevronLeft} />

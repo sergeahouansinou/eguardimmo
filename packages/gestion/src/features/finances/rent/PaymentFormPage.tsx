@@ -9,8 +9,9 @@ import { methodLabel, moneyText } from './labels';
 import { PAYMENT_METHODS } from './model';
 import type { PaymentInput, PaymentMethod } from './model';
 import { rentPaths } from './paths';
+import { RequiredFieldsCount } from './RequiredFieldsCount';
 import { useLeaseChoices } from './useLeaseChoices';
-import { LedgerLines, PageHeader, noticeAfterNavigation, useGestionNavigation } from '../../locataires/kit';
+import { LedgerLines, LinkButton, PageHeader, noticeAfterNavigation, useGestionNavigation } from '../../locataires/kit';
 import { formatDateFr, todayIso } from '../../locataires/kit/dates';
 import { links } from '../../locataires/kit/links';
 import { currencySymbol } from '../../../format/money';
@@ -49,7 +50,7 @@ export function PaymentFormPage() {
   const submit = async () => {
     const next: Partial<Record<Field, string>> = {};
     const minor = parseMinorUnits(amount, currency);
-    if (leaseId === '') next.leaseId = 'Choisissez le bail concerné.';
+    if (leaseId === '') next.leaseId = 'Choisissez le locataire concerné.';
     if (minor === null || minor <= 0) next.amount = `Indiquez un montant strictement positif. ${amountHint(currency)}.`;
     if (receivedOn === '' || receivedOn > today) next.receivedOn = 'Indiquez une date de réception, au plus tard aujourd’hui.';
     setErrors(next);
@@ -76,20 +77,20 @@ export function PaymentFormPage() {
   return (
     <>
       <PageHeader
-        crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Loyers', href: rentPaths.installments }, { label: 'Paiements', href: rentPaths.payments }, { label: 'Nouveau paiement' }]}
-        title="Enregistrer un paiement"
+        crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Loyers', href: rentPaths.installments }, { label: 'Encaissements', href: rentPaths.payments }, { label: 'Saisir un paiement' }]}
+        title="Saisir un paiement reçu"
         subtitle="Le paiement est imputé du plus ancien au plus récent sur les échéances appelées ; le surplus est conservé en avance."
       />
       <Card className="gap-3 p-4">
         <form className="flex max-w-xl flex-col gap-3" noValidate onSubmit={(event) => { event.preventDefault(); void submit(); }}>
           <Select
-            label="Bail *"
-            placeholder="Choisir un bail, ex. BL-2026-0001"
+            label="Locataire *"
+            placeholder="Choisir le bail : locataire et référence"
             options={choices.options}
             value={leaseId}
             onValueChange={(value) => { setLeaseId(value); setErrors((current) => ({ ...current, leaseId: undefined })); }}
             searchable
-            searchPlaceholder="Rechercher un bail"
+            searchPlaceholder="Rechercher un locataire ou un bail"
             error={errors.leaseId}
           />
           {leaseId !== '' && balance.isError ? <Alert tone="danger" title="Le solde du bail n’a pas pu être chargé">{balance.error?.message}</Alert> : null}
@@ -112,7 +113,7 @@ export function PaymentFormPage() {
             error={errors.amount}
             onChange={(event) => { setAmount(event.target.value); setErrors((current) => ({ ...current, amount: undefined })); }}
           />
-          <Select label="Mode de règlement *" placeholder="Choisir un mode" options={methodOptions} value={method} onValueChange={(value) => { if (isMethod(value)) setMethod(value); }} />
+          <Select label="Mode de paiement *" placeholder="Choisir un mode" options={methodOptions} value={method} onValueChange={(value) => { if (isMethod(value)) setMethod(value); }} />
           <TextField
             label="Date de réception *"
             type="date"
@@ -126,7 +127,9 @@ export function PaymentFormPage() {
           <TextField label="Référence" placeholder="Ex. VIR-20261116-0042" maxLength={120} value={reference} error={errors.reference} onChange={(event) => { setReference(event.target.value); }} />
           <Textarea label="Note" placeholder="Ex. Virement du locataire, reçu au relevé du 16/11" rows={3} maxLength={500} value={note} error={errors.note} onChange={(event) => { setNote(event.target.value); }} />
           {failure ? <Alert tone="danger" title="Paiement non enregistré">{failure}</Alert> : null}
+          <RequiredFieldsCount fields={[leaseId !== '', amount.trim() !== '', true, receivedOn !== '']} />
           <div className="flex flex-wrap justify-end gap-2">
+            <LinkButton href={rentPaths.payments} variant="ghost">Annuler</LinkButton>
             <Button type="submit" loading={record.isPending} disabled={blocked}>Enregistrer le paiement</Button>
           </div>
         </form>

@@ -6,7 +6,7 @@ import { norm } from '../../../../test/lots';
 import * as api from './api/responses.fixtures';
 import { PaymentFormPage } from './PaymentFormPage';
 import { PaymentsPage } from './PaymentsPage';
-import { leaseReference, pageOf, renderRent, rentUrl, rowAt } from './testing';
+import { leaseReference, pageOf, renderRent, rentUrl, rowAt, tenantName } from './testing';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -36,6 +36,46 @@ describe('liste des paiements', () => {
     expect(imputed).toContain('400 € imputés');
     expect(imputed).toContain('Enregistré');
     await expectNoA11yViolations(container);
+  });
+
+  it('titre la page Encaissements et propose de saisir un paiement', async () => {
+    renderRent(<PaymentsPage />, listRoutes);
+    await screen.findByRole('table', { name: 'Paiements de loyer' });
+    expect(screen.getByRole('heading', { name: 'Encaissements' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Saisir un paiement' }).getAttribute('href')).toBe('/finances/loyers/paiements/nouveau');
+  });
+
+  it('affiche le nom du locataire avec la référence du bail dessous quand il est connu', async () => {
+    renderRent(<PaymentsPage />, listRoutes, { knownTenant: true });
+    const table = await screen.findByRole('table', { name: 'Paiements de loyer' });
+    await waitFor(() => { expect(norm(rowAt(table, 0).textContent)).toContain(`${tenantName}${leaseReference}`); });
+    expect(within(table).getAllByRole('columnheader').map((cell) => norm(cell.textContent))).toContain('Locataire et bail');
+  });
+
+  it('totalise les paiements enregistrés de la page', async () => {
+    renderRent(<PaymentsPage />, listRoutes);
+    const table = await screen.findByRole('table', { name: 'Paiements de loyer' });
+    const footer = table.querySelector('tfoot');
+    expect(norm(footer?.textContent)).toBe('Total de la page1 400 €');
+  });
+
+  it('exclut les paiements annulés du total', async () => {
+    renderRent(<PaymentsPage />, { [`GET ${paymentsPath}`]: { body: pageOf(api.paymentsPage, [api.paymentPartial.data, api.paymentCancelled.data]) } });
+    const table = await screen.findByRole('table', { name: 'Paiements de loyer' });
+    expect(norm(table.querySelector('tfoot')?.textContent)).toBe('Total de la page300 €');
+  });
+
+  it('change la taille de page et revient à la première page', async () => {
+    const { callsTo } = renderRent(<PaymentsPage />, listRoutes);
+    await screen.findByRole('table', { name: 'Paiements de loyer' });
+    await userEvent.click(screen.getByRole('button', { name: 'Suivant' }));
+    await waitFor(() => { expect(callsTo('GET', paymentsPath).at(-1)?.search.get('cursor')).not.toBeNull(); });
+
+    await userEvent.click(screen.getByRole('combobox', { name: /^Lignes par page/ }));
+    await userEvent.click(await screen.findByRole('option', { name: '100' }));
+
+    await waitFor(() => { expect(callsTo('GET', paymentsPath).at(-1)?.search.get('per_page')).toBe('100'); });
+    expect(callsTo('GET', paymentsPath).at(-1)?.search.get('cursor')).toBeNull();
   });
 
   it('filtre par bail depuis l’adresse et par statut', async () => {
@@ -75,7 +115,7 @@ describe('liste des paiements', () => {
     renderRent(<PaymentsPage />, listRoutes, { role: 'accountant' });
     const table = await screen.findByRole('table', { name: 'Paiements de loyer' });
     expect(within(table).queryByRole('button', { name: /^Actions pour/ })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Enregistrer un paiement' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Saisir un paiement' })).toBeTruthy();
   });
 
   it('signale l’erreur du serveur', async () => {
@@ -85,7 +125,7 @@ describe('liste des paiements', () => {
 });
 
 async function chooseLease() {
-  await userEvent.click(screen.getByRole('combobox', { name: /^Bail/ }));
+  await userEvent.click(screen.getByRole('combobox', { name: /^Locataire/ }));
   await userEvent.click(await screen.findByRole('option', { name: new RegExp(leaseReference) }));
   await screen.findByText('Situation du bail');
 }
@@ -110,6 +150,19 @@ describe('formulaire de paiement', () => {
     await waitFor(() => { expect(push).toHaveBeenCalledWith(`/finances/loyers/paiements?bail=${api.IDS.lease}`); });
   });
 
+  it('reprend les libellés de la planche, avec annulation et compteur de champs obligatoires', async () => {
+    renderRent(<PaymentFormPage />, formRoutes);
+    expect(screen.getByRole('heading', { name: 'Saisir un paiement reçu' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: /^Mode de paiement \*/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Annuler' }).getAttribute('href')).toBe('/finances/loyers/paiements');
+    expect(screen.getByText('2 champs obligatoires sur 4 remplis')).toBeTruthy();
+
+    await chooseLease();
+    expect(screen.getByText('3 champs obligatoires sur 4 remplis')).toBeTruthy();
+    await userEvent.type(screen.getByRole('textbox', { name: /^Montant reçu/ }), '300');
+    expect(screen.getByText('4 champs obligatoires sur 4 remplis')).toBeTruthy();
+  });
+
   it('préremplit le bail depuis l’adresse', async () => {
     renderRent(<PaymentFormPage />, formRoutes, { search: `bail=${api.IDS.lease}` });
     expect(await screen.findByText('Situation du bail')).toBeTruthy();
@@ -118,7 +171,7 @@ describe('formulaire de paiement', () => {
   it('refuse les champs invalides sans appeler le serveur', async () => {
     const { callsTo } = renderRent(<PaymentFormPage />, formRoutes);
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer le paiement' }));
-    expect(screen.getByText('Choisissez le bail concerné.')).toBeTruthy();
+    expect(screen.getByText('Choisissez le locataire concerné.')).toBeTruthy();
     expect(screen.getByText('Indiquez un montant strictement positif. Ex. 850 ou 850,50.')).toBeTruthy();
 
     await chooseLease();
@@ -186,7 +239,7 @@ describe('formulaire de paiement', () => {
 
   it('bloque l’envoi tant que le solde du bail n’est pas connu', async () => {
     renderRent(<PaymentFormPage />, { ...formRoutes, [`GET ${balancePath}`]: { status: 404, body: api.problemNotFound } });
-    await userEvent.click(screen.getByRole('combobox', { name: /^Bail/ }));
+    await userEvent.click(screen.getByRole('combobox', { name: /^Locataire/ }));
     await userEvent.click(await screen.findByRole('option', { name: new RegExp(leaseReference) }));
 
     expect(await screen.findByText('Le solde du bail n’a pas pu être chargé')).toBeTruthy();

@@ -1,6 +1,7 @@
 "use client";
 
-import { Alert, Button, Select, TextField } from "@eguardimmo/ui";
+import { Alert, Button, Icon, Menu, MenuContent, MenuItem, MenuTrigger, Select, TextField } from "@eguardimmo/ui";
+import { ChevronDown, Landmark, Upload } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Controller, useWatch } from "react-hook-form";
@@ -13,6 +14,7 @@ import { formatMoney, formatMoneyExact, parseMoney } from "@/features/shared/mon
 import { MODE_LABELS, csvAmount } from "../format";
 import { newKey, useOpenInstallments, usePaymentPreview, useRecordPayment } from "../hooks";
 import type { OpenInstallment } from "../schemas";
+import { RequiredFieldsCount } from "@/features/portefeuille/shared/RequiredFieldsCount";
 import { paymentFormSchema } from "./paymentForm";
 import type { PaymentFormInput, PaymentFormValues } from "./paymentForm";
 
@@ -119,6 +121,24 @@ function PaymentForm({ items, lotParam }: { items: readonly OpenInstallment[]; l
       crumbs={[{ label: "Encaissements", href: "/finances/encaissements" }, { label: "Saisir un paiement" }]}
       title="Saisir un paiement reçu"
       description="Le paiement est rattaché à un bail et à une échéance. Les honoraires et le reversement sont recalculés."
+      actions={
+        <Menu>
+          <MenuTrigger asChild>
+            <Button variant="secondary">
+              Remplir plus vite
+              <Icon icon={ChevronDown} />
+            </Button>
+          </MenuTrigger>
+          <MenuContent width="md">
+            <MenuItem icon={Upload} href="/finances/banque/import">
+              Importer un relevé bancaire
+            </MenuItem>
+            <MenuItem icon={Landmark} href="/finances/banque">
+              Pointage bancaire
+            </MenuItem>
+          </MenuContent>
+        </Menu>
+      }
     >
       {lotParam && !initial ? (
         <Alert tone="info" title="Aucune échéance ouverte pour ce lot">
@@ -196,6 +216,7 @@ function PaymentForm({ items, lotParam }: { items: readonly OpenInstallment[]; l
             </SectionCard>
           </div>
         </div>
+        <RequiredFieldsCount fields={[lotId !== "", amountMinor > 0, receivedOn !== ""]} />
         <div className="flex flex-wrap justify-end gap-2">
           <LinkButton href="/finances/encaissements" variant="ghost">
             Annuler

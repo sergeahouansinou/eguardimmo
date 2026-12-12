@@ -56,6 +56,53 @@ describe('paiements en ligne : liste', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('affiche les frais déduits (prestataire + plateforme), le bien et rien quand ils sont inconnus', async () => {
+    renderPayments(baseRoutes());
+    const table = await screen.findByRole('table', { name: 'Paiements en ligne' }, SLOW);
+    expect(await within(table).findAllByText('A12 · Résidence des Lilas', {}, SLOW)).toHaveLength(3);
+    const headers = within(table).getAllByRole('columnheader').map((cell) => cell.textContent);
+    expect(headers).toEqual(['Lancé le', 'Locataire', 'Bail', 'Bien', 'Montant', 'Frais', 'Moyen', 'Statut', 'Référence', 'Actions']);
+    const [succeeded, failed, pending] = within(table).getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell'));
+    expect(succeeded?.[5]?.textContent.replace(/\s/g, ' ')).toBe('11,93 €');
+    expect(failed?.[5]?.textContent).toBe('—');
+    expect(pending?.[5]?.textContent).toBe('—');
+  });
+
+  it('n’affiche pas de frais tant que le prestataire n’a pas arrêté les deux montants', async () => {
+    renderPayments({ ...baseRoutes(), [`GET ${listUrl}`]: { body: cursorPage([{ ...paymentSucceeded, application_fee: null }]) } });
+    const table = await screen.findByRole('table', { name: 'Paiements en ligne' }, SLOW);
+    const [row] = within(table).getAllByRole('row').slice(1);
+    expect(within(row ?? table).getAllByRole('cell')[5]?.textContent).toBe('—');
+  });
+
+  it('propose le bail et les encaissements du bail depuis la colonne Actions', async () => {
+    const user = userEvent.setup();
+    const { push } = renderPayments(baseRoutes());
+    const table = await screen.findByRole('table', { name: 'Paiements en ligne' }, SLOW);
+    const [row] = within(table).getAllByRole('row').slice(1);
+
+    await user.click(within(row ?? table).getByRole('button', { name: 'Actions pour ce paiement en ligne' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Voir les encaissements du bail' }));
+
+    expect(push).toHaveBeenCalledWith(`/finances/loyers/paiements?bail=${IDS.lease}`);
+  });
+
+  it('filtre par onglet : Payés, En cours, Échoués, puis Tous', async () => {
+    const user = userEvent.setup();
+    const { callsTo } = renderPayments(baseRoutes());
+    await screen.findByRole('table', { name: 'Paiements en ligne' }, SLOW);
+    expect(screen.getByRole('tab', { name: 'Tous' }).getAttribute('aria-selected')).toBe('true');
+    expect(callsTo('GET', listUrl)[0]?.search.get('status')).toBeNull();
+
+    for (const [name, status] of [['Payés', 'succeeded'], ['En cours', 'processing'], ['Échoués', 'failed']] as const) {
+      await user.click(screen.getByRole('tab', { name }));
+      await waitFor(() => { expect(callsTo('GET', listUrl).at(-1)?.search.get('status')).toBe(status); }, SLOW);
+      expect(screen.getByRole('tab', { name }).getAttribute('aria-selected')).toBe('true');
+    }
+    await user.click(screen.getByRole('tab', { name: 'Tous' }));
+    await waitFor(() => { expect(callsTo('GET', listUrl).at(-1)?.search.get('status')).toBeNull(); }, SLOW);
+  });
+
   it('transmet le filtre de statut et le bail de l’adresse au serveur', async () => {
     const user = userEvent.setup();
     const { callsTo } = renderPayments(baseRoutes(), { search: `bail=${IDS.lease}` });

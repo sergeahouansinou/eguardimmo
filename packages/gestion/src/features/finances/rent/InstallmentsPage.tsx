@@ -1,14 +1,15 @@
 'use client';
 
 import { Badge, Button, Card, Checkbox, ConfirmDialog, EmptyState, Icon, Select, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextField } from '@eguardimmo/ui';
-import { Banknote, CalendarX, CalendarPlus, Send } from 'lucide-react';
+import { Banknote, CalendarX, CalendarPlus, Scale, Send } from 'lucide-react';
 import { useState } from 'react';
-import { CursorPager, useCursorPages } from './CursorPager';
+import { CursorPager, PAGE_SIZES, useCursorPages } from './CursorPager';
 import { GenerateInstallmentsDialog } from './GenerateInstallmentsDialog';
 import { useInstallmentActions } from './InstallmentActions';
+import { PendingReceiptsAction } from './PendingReceiptsAction';
 import { RentSections } from './RentSections';
 import { useInstallments, useIssueDueNotices, useRentPermissions } from './hooks';
-import { installmentBadge, moneyText, periodLabel } from './labels';
+import { collectedOf, installmentBadge, moneyText, periodLabel } from './labels';
 import { INSTALLMENT_STATUSES } from './model';
 import type { InstallmentStatus, RentInstallment } from './model';
 import { batchMessage } from './outcomes';
@@ -39,9 +40,11 @@ export function InstallmentsPage() {
   const [dueTo, setDueTo] = useState('');
   const [generating, setGenerating] = useState(false);
   const [confirmingBatch, setConfirmingBatch] = useState(false);
+  const [perPage, setPerPage] = useState<number>(PAGE_SIZES[0]);
 
   const query = {
     cursor: pages.cursor,
+    perPage,
     leaseId: leaseId === ALL ? undefined : leaseId,
     status: isStatus(status) ? status : undefined,
     overdue: overdue ? true : undefined,
@@ -71,8 +74,10 @@ export function InstallmentsPage() {
         subtitle="Échéances appelées, avis d’échéance et reste dû lu au grand livre."
         actions={
           <>
-            {permissions.manage ? <Button variant="secondary" onClick={() => { setGenerating(true); }}><Icon icon={CalendarPlus} />Générer les échéances</Button> : null}
+            {permissions.manage ? <Button variant="secondary" onClick={() => { setGenerating(true); }}><Icon icon={CalendarPlus} />Appeler les loyers</Button> : null}
+            {permissions.manage ? <PendingReceiptsAction label="Générer les quittances" /> : null}
             {permissions.manage ? <Button variant="secondary" loading={issueDue.isPending} onClick={() => { setConfirmingBatch(true); }}><Icon icon={Send} />Émettre les avis échus</Button> : null}
+            <LinkButton href={links.arrears} icon={Scale}>Voir les dettes</LinkButton>
             {permissions.recordPayment ? <LinkButton href={rentPaths.newPayment()} variant="primary" icon={Banknote}>Enregistrer un paiement</LinkButton> : null}
           </>
         }
@@ -100,8 +105,10 @@ export function InstallmentsPage() {
                 <TableHeaderCell>Bail</TableHeaderCell>
                 <TableHeaderCell numeric>Loyer</TableHeaderCell>
                 <TableHeaderCell numeric>Charges</TableHeaderCell>
-                <TableHeaderCell numeric>Total</TableHeaderCell>
+                <TableHeaderCell numeric>Appelé</TableHeaderCell>
+                <TableHeaderCell numeric>Encaissé</TableHeaderCell>
                 <TableHeaderCell numeric>Reste dû</TableHeaderCell>
+                <TableHeaderCell>Document</TableHeaderCell>
                 <TableHeaderCell>Statut</TableHeaderCell>
                 <TableHeaderCell><span className="sr-only">Actions</span></TableHeaderCell>
               </TableRow>
@@ -113,7 +120,7 @@ export function InstallmentsPage() {
             </TableBody>
           </Table>
         ) : null}
-        <CursorPager pages={pages} nextCursor={installments.data?.nextCursor ?? null} label="Pagination des échéances" />
+        <CursorPager pages={pages} nextCursor={installments.data?.nextCursor ?? null} label="Pagination des échéances" pageSize={{ value: perPage, onChange: changed(setPerPage) }} />
       </Card>
       {actions.dialogs}
       <GenerateInstallmentsDialog open={generating} onClose={() => { setGenerating(false); }} />
@@ -135,6 +142,7 @@ function InstallmentRow({ row, actions }: { row: RentInstallment; actions: Actio
   const choices = useLeaseChoices();
   const badge = installmentBadge[row.status];
   const tenant = choices.tenantOf(row.partyId);
+  const collected = collectedOf(row);
   return (
     <TableRow>
       <TableCell strong>
@@ -150,7 +158,15 @@ function InstallmentRow({ row, actions }: { row: RentInstallment; actions: Actio
       <TableCell numeric>{moneyText(row.rent)}</TableCell>
       <TableCell numeric>{moneyText(row.charges)}</TableCell>
       <TableCell numeric>{moneyText(row.total)}</TableCell>
+      <TableCell numeric>{collected ? moneyText(collected) : '—'}</TableCell>
       <TableCell numeric className={row.outstanding && row.outstanding.amount > 0 ? 'text-fg-danger' : undefined}>{row.outstanding ? moneyText(row.outstanding) : '—'}</TableCell>
+      <TableCell>
+        {row.receipt ? (
+          <Link href={rentPaths.receipt(row.receipt.id)} className="text-action-on-subtle underline-offset-2 hover:underline">{`Quittance ${row.receipt.number}`}</Link>
+        ) : row.notice ? (
+          <span>{`Avis ${row.notice.number}`}</span>
+        ) : '—'}
+      </TableCell>
       <TableCell>
         <span className="flex flex-wrap items-center gap-1">
           <Badge tone={badge.tone}>{badge.label}</Badge>
