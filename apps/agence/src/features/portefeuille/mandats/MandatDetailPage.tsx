@@ -18,7 +18,7 @@ import { initialsOf } from "@/lib/text";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { useDemoDownload } from "@/components/ui/useDemoDownload";
 import { agenceRoutes, mandantHref, mandatAvenantHref, mandatTerminationHref } from "@/espace/routes";
-import { formatDay, relativeMonths } from "@/lib/dates";
+import { formatDay, ofMonth, relativeMonths } from "@/lib/dates";
 import { amountExample, currencySymbol, formatAmountInput, parseAmount } from "@/lib/currency";
 import type { Currency } from "@/lib/currency";
 import { formatEuros, formatEurosExact, formatRate } from "@/lib/money";
@@ -220,7 +220,7 @@ function MandatDetail({ index, id }: { index: Portefeuille; id: string }) {
                 />
               </SectionCard>
               <SectionCard title="Biens du mandat" action={<Button variant="link" onClick={() => { setTab("biens"); }}>{`Tout voir, ${String(lots)}`}</Button>}>
-                {api ? <MandatUnitsTable units={mandat.units ?? []} label="Biens du mandat" /> : <LotsTable index={index} biens={biens} label="Biens du mandat" />}
+                {api ? <MandatUnitsTable units={mandat.units ?? []} label="Biens du mandat" /> : <LotsTable index={index} biens={biens} label="Biens du mandat" variant="mandat" />}
               </SectionCard>
               <SectionCard title="Historique" action={<Button variant="link" onClick={() => { setTab("historique"); }}>{`Tout voir, ${String(events.length)}`}</Button>}>
                 <EventList events={events} limit={3} />
@@ -238,7 +238,7 @@ function MandatDetail({ index, id }: { index: Portefeuille; id: string }) {
                   </div>
                   {figures && figures.payoutMinor > 0 && mandat.termsMissing !== true ? (
                     <ListRow
-                      title="Reversement du mois"
+                      title={`Reversement ${ofMonth(data.todayIso)}`}
                       caption={`${formatEurosExact(figures.payoutMinor)} le ${formatDay(nextPayoutIso(data.todayIso, mandat.payoutDay))}`}
                       trailing={<Badge tone="info">À reverser</Badge>}
                     />
@@ -264,7 +264,7 @@ function MandatDetail({ index, id }: { index: Portefeuille; id: string }) {
 
         <TabPanel value="biens">
           <SectionCard title="Biens du mandat">
-            {api ? <MandatUnitsPanel mandat={mandat} state={state} /> : <LotsTable index={index} biens={biens} label="Biens du mandat" />}
+            {api ? <MandatUnitsPanel mandat={mandat} state={state} /> : <LotsTable index={index} biens={biens} label="Biens du mandat" variant="mandat" />}
           </SectionCard>
         </TabPanel>
         <TabPanel value="reversements">

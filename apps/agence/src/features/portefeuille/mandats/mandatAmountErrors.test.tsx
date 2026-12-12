@@ -92,7 +92,7 @@ describe("refus serveur d'un montant trop élevé, sous le champ concerné", () 
       await pickOption(user, /Mandant/, /Claire Vasseur/);
       await pickOption(user, /Lot 1/, /A12/);
       await pickOption(user, /Base de calcul des honoraires/, /Loyer hors charges/);
-      await user.type(screen.getByLabelText(/Dernier jour du mandat/), "2029-11-30");
+      await user.type(screen.getByLabelText(/Échéance/), "2029-11-30");
     }
 
     it.each([

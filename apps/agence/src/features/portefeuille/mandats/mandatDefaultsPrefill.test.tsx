@@ -45,7 +45,7 @@ describe("préremplissage du mandat par les conditions par défaut", () => {
     expect(value(/Minimum par mois/)).toBe("15");
     expect(value(/Travaux sans accord/)).toBe("600");
     expect(value(/relocation/i)).toBe("50");
-    expect(value(/Dernier jour du mandat/)).toBe("");
+    expect(value(/Échéance/)).toBe("");
     expect(screen.getByRole("combobox", { name: /Mandant/ }).textContent).toContain("Choisir un mandant");
   });
 
@@ -59,7 +59,7 @@ describe("préremplissage du mandat par les conditions par défaut", () => {
     await screen.findByText(/Conditions préremplies/);
     await pickOption(user, /Mandant/, /Claire Vasseur/);
     await pickOption(user, /Lot 1/, /A12/);
-    await user.type(screen.getByLabelText(/Dernier jour du mandat/), "2029-11-30");
+    await user.type(screen.getByLabelText(/Échéance/), "2029-11-30");
 
     await user.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
 

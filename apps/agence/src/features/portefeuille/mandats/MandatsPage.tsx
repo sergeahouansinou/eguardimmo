@@ -21,6 +21,7 @@ import { usePortefeuille, usePortefeuilleAccess } from "../queries";
 import { isOperational, mandatState } from "../selectors";
 import type { MandatState, Portefeuille } from "../selectors";
 import type { Mandant, Mandat } from "../schemas";
+import { expiryOptions, matchesExpiry } from "../shared/expiry";
 import { MandatMenu } from "./MandatMenu";
 import { RenewMandatDialog } from "./RenewMandatDialog";
 
@@ -31,6 +32,9 @@ interface MandatLine {
   mandant: Mandant | undefined;
   lots: number;
   state: MandatState;
+  fee: string;
+  cities: string[];
+  addresses: string[];
 }
 
 const SEGMENTS: readonly Segment[] = ["actifs", "a_renouveler", "termines", "brouillons", "archives", "demandes"];
@@ -45,13 +49,6 @@ const inSegment = (line: MandatLine, segment: Segment): boolean => {
   if (segment === "termines") return line.state === "termine";
   return line.state === "brouillon";
 };
-
-const EXPIRY_OPTIONS = [
-  { value: "toutes", label: "Toutes" },
-  { value: "2026", label: "En 2026" },
-  { value: "2027", label: "En 2027" },
-  { value: "2028", label: "En 2028 ou après" },
-];
 
 export function MandatsPage() {
   const query = usePortefeuille();
@@ -70,6 +67,9 @@ function Mandats({ index }: { index: Portefeuille }) {
   const [segment, setSegment] = useState<Segment>(initial);
   const [search, setSearch] = useState("");
   const [expiry, setExpiry] = useState("toutes");
+  const [mandantId, setMandantId] = useState("tous");
+  const [fee, setFee] = useState("tous");
+  const [city, setCity] = useState("toutes");
   const [soonOnly, setSoonOnly] = useState(false);
   const [renewing, setRenewing] = useState<string>();
   const download = useDemoDownload();
@@ -77,31 +77,41 @@ function Mandats({ index }: { index: Portefeuille }) {
 
   const lines = useMemo<MandatLine[]>(
     () =>
-      data.mandats.map((mandat) => ({
-        mandat,
-        mandant: index.mandant(mandat.mandantId),
-        lots: index.lotCount(mandat),
-        state: mandatState(mandat, data.todayIso),
-      })),
+      data.mandats.map((mandat) => {
+        const biens = index.biensOfMandat(mandat.id);
+        const units = mandat.units ?? [];
+        return {
+          mandat,
+          mandant: index.mandant(mandat.mandantId),
+          lots: index.lotCount(mandat),
+          state: mandatState(mandat, data.todayIso),
+          fee: feeText(mandat, !index.isApi),
+          cities: [...new Set(biens.map((bien) => bien.city))],
+          addresses: [...biens.map((bien) => `${bien.street} ${bien.postalCode} ${bien.city}`), ...units.flatMap((unit) => [unit.propertyName, unit.reference])],
+        };
+      }),
     [data, index],
   );
   const count = (segmentValue: Segment) => lines.filter((line) => inSegment(line, segmentValue)).length;
   const operational = lines.filter((line) => isOperational(line.state));
   const covered = operational.reduce((sum, line) => sum + line.lots, 0);
-  const rates = new Set(operational.map((line) => feeText(line.mandat, !index.isApi)));
+  const rates = new Set(operational.map((line) => line.fee));
+  const mandantOptions = [{ value: "tous", label: "Tous" }, ...data.mandants.filter((item) => lines.some((line) => line.mandat.mandantId === item.id)).map((item) => ({ value: item.id, label: item.name }))];
+  const feeOptions = [{ value: "tous", label: "Tous" }, ...[...new Set(lines.map((line) => line.fee))].sort().map((value) => ({ value, label: value }))];
+  const cityOptions = [{ value: "toutes", label: "Toutes" }, ...[...new Set(lines.flatMap((line) => line.cities))].sort().map((value) => ({ value, label: value }))];
   const renewals = lines.filter((line) => line.state === "a_renouveler");
 
   const filtered = lines.filter((line) => {
     if (!inSegment(line, segment)) return false;
-    if (expiry !== "toutes") {
-      const year = Number(line.mandat.endIso.slice(0, 4));
-      if (expiry === "2028" ? year < 2028 : year !== Number(expiry)) return false;
-    }
+    if (!matchesExpiry(expiry, data.todayIso, line.mandat.endIso)) return false;
+    if (mandantId !== "tous" && line.mandat.mandantId !== mandantId) return false;
+    if (fee !== "tous" && line.fee !== fee) return false;
+    if (city !== "toutes" && !line.cities.includes(city)) return false;
     if (soonOnly) {
       const days = daysBetween(data.todayIso, line.mandat.endIso);
       if (days < 0 || days > EXPIRY_WINDOW_DAYS) return false;
     }
-    return matchesQuery(search, line.mandat.number, line.mandant?.name ?? "", line.mandant?.legal ?? "");
+    return matchesQuery(search, line.mandat.number, line.mandant?.name ?? "", line.mandant?.legal ?? "", ...line.addresses);
   });
 
   const columns: DataColumn<MandatLine>[] = [
@@ -131,7 +141,7 @@ function Mandats({ index }: { index: Portefeuille }) {
         ),
     },
     { id: "lots", header: "Biens", cell: ({ lots }) => plural(lots, "lot", "lots") },
-    { id: "fees", header: "Honoraires", cell: ({ mandat }) => feeText(mandat, !index.isApi) },
+    { id: "fees", header: "Honoraires", cell: ({ fee: feeLabel }) => feeLabel },
     { id: "payout", header: "Reversement", cell: ({ mandat }) => payoutText(mandat) },
     { id: "end", header: "Échéance", cell: ({ mandat }) => formatDay(mandat.endIso) },
     {
@@ -237,8 +247,11 @@ function Mandats({ index }: { index: Portefeuille }) {
         </TabList>
         <TabPanel value={segment} className="flex min-w-0 flex-col gap-3">
           <div className="flex flex-wrap items-end gap-2">
-            <SearchField label="Rechercher un mandat" placeholder="Numéro, mandant, ex. : M-2025-0142" value={search} onChange={(event) => { setSearch(event.target.value); }} className="w-full sm:w-72" />
-            <Select label="Échéance" placeholder="Toutes" options={EXPIRY_OPTIONS} value={expiry} onValueChange={setExpiry} className="w-44" />
+            <SearchField label="Rechercher un mandat" placeholder="Numéro, mandant, adresse du bien…" value={search} onChange={(event) => { setSearch(event.target.value); }} className="w-full sm:w-72" />
+            <Select label="Mandant" placeholder="Tous" options={mandantOptions} value={mandantId} onValueChange={setMandantId} className="w-48" />
+            <Select label="Échéance" placeholder="Toutes" options={expiryOptions(data.todayIso)} value={expiry} onValueChange={setExpiry} className="w-44" />
+            <Select label="Honoraires" placeholder="Tous" options={feeOptions} value={fee} onValueChange={setFee} className="w-48" />
+            {cityOptions.length > 1 ? <Select label="Ville du bien" placeholder="Toutes" options={cityOptions} value={city} onValueChange={setCity} className="w-44" /> : null}
             <Chip pressed={soonOnly} onClick={() => { setSoonOnly((current) => !current); }}>
               Échéance dans 90 jours
             </Chip>
@@ -248,7 +261,7 @@ function Mandats({ index }: { index: Portefeuille }) {
             rows={filtered}
             columns={columns}
             rowKey={(line) => line.mandat.id}
-            resetKey={`${segment}|${search}|${expiry}|${String(soonOnly)}`}
+            resetKey={`${segment}|${search}|${expiry}|${mandantId}|${fee}|${city}|${String(soonOnly)}`}
             emptyTitle="Aucun mandat ne correspond"
             emptyDescription="Modifiez la recherche, l'échéance ou le segment."
           />

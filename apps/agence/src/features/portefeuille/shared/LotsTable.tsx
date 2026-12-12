@@ -11,17 +11,19 @@ import { calledMinor, collectedMinor } from "../selectors";
 import type { Portefeuille } from "../selectors";
 import type { Bien } from "../schemas";
 
-export function LotsTable({ index, biens, label }: { index: Portefeuille; biens: readonly Bien[]; label: string }) {
+export function LotsTable({ index, biens, label, variant = "mandant" }: { index: Portefeuille; biens: readonly Bien[]; label: string; variant?: "mandant" | "mandat" }) {
+  const mandat = variant === "mandat";
   if (biens.length === 0) return <p className="py-2 text-body text-fg-subtle">Aucun lot sous mandat.</p>;
   return (
     <Table aria-label={label}>
       <TableHead>
         <TableRow>
           <TableHeaderCell>Lot</TableHeaderCell>
+          {mandat ? <TableHeaderCell>Adresse</TableHeaderCell> : null}
           <TableHeaderCell>Locataire</TableHeaderCell>
           <TableHeaderCell numeric>Loyer charges comprises</TableHeaderCell>
-          <TableHeaderCell numeric>{`Encaissé en ${monthName(index.data.todayIso)}`}</TableHeaderCell>
-          <TableHeaderCell>État</TableHeaderCell>
+          {mandat ? null : <TableHeaderCell numeric>{`Encaissé en ${monthName(index.data.todayIso)}`}</TableHeaderCell>}
+          {mandat ? null : <TableHeaderCell>État</TableHeaderCell>}
         </TableRow>
       </TableHead>
       <TableBody>
@@ -36,6 +38,7 @@ export function LotsTable({ index, biens, label }: { index: Portefeuille; biens:
                 </Link>
                 <span className="block text-caption font-normal text-fg-subtle">{`${bien.kind}, ${String(bien.surfaceM2)} m²`}</span>
               </TableCell>
+              {mandat ? <TableCell>{`${bien.street}, ${bien.postalCode} ${bien.city}`}</TableCell> : null}
               <TableCell>
                 {tenant ? (
                   <Link href={locataireHref(tenant.id)} className="hover:underline">
@@ -46,10 +49,12 @@ export function LotsTable({ index, biens, label }: { index: Portefeuille; biens:
                 )}
               </TableCell>
               <TableCell numeric>{bail ? formatEurosExact(calledMinor(bail)) : "—"}</TableCell>
-              <TableCell numeric>{bail ? formatEurosExact(collectedMinor(bail)) : "—"}</TableCell>
-              <TableCell>
-                <PillBadge pill={bienPill(bail, index.data.todayIso)} />
-              </TableCell>
+              {mandat ? null : <TableCell numeric>{bail ? formatEurosExact(collectedMinor(bail)) : "—"}</TableCell>}
+              {mandat ? null : (
+                <TableCell>
+                  <PillBadge pill={bienPill(bail, index.data.todayIso)} />
+                </TableCell>
+              )}
             </TableRow>
           );
         })}

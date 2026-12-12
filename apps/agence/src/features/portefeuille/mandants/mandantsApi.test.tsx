@@ -48,7 +48,12 @@ describe("mandants en mode api", () => {
     expect(screen.queryByRole("columnheader", { name: "À reverser" })).toBeNull();
     expect(screen.queryByRole("link", { name: /Nouveau mandant/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Reversement en attente/ })).toBeNull();
-    expect(screen.getByText("Non disponible")).toBeTruthy();
+    expect(screen.getAllByText("Non disponible")).toHaveLength(2);
+    expect(within(screen.getByRole("region", { name: "À reverser" })).getByText("Non disponible")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Préparer les virements" })).toBeNull();
+    expect(screen.queryByRole("tab", { name: /Sans IBAN/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Avec dette locataire" })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: /Ville des biens/ })).toBeNull();
   });
 
   it("ouvre une fiche sans coordonnées ni reversement inventés", async () => {

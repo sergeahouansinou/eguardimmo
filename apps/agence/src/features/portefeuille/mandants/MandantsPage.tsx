@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Chip, Icon, Select, StatCard, Tab, TabList, TabPanel, Tabs } from "@eguardimmo/ui";
+import { Avatar, Button, Chip, Icon, Select, StatCard, Tab, TabList, TabPanel, Tabs } from "@eguardimmo/ui";
 import { Eye, Mail, Wallet, Download, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -16,19 +16,24 @@ import { agenceRoutes, mandantHref } from "@/espace/routes";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import { formatDay } from "@/lib/dates";
 import { formatEuros, formatEurosExact } from "@/lib/money";
-import { matchesQuery } from "@/lib/text";
+import { initialsOf, matchesQuery } from "@/lib/text";
 import { MANDANT_TYPE_LABELS, MANDAT_STATE_PILLS, UNAVAILABLE, plural } from "../labels";
 import { usePortefeuille, usePortefeuilleAccess } from "../queries";
-import { mandantFigures, mandatState } from "../selectors";
-import type { MandantFigures, Portefeuille } from "../selectors";
+import { mandantFigures, mandatState, nextPayoutIso } from "../selectors";
+import type { MandantFigures, MandatState, Portefeuille } from "../selectors";
+import { expiryOptions, matchesExpiry } from "../shared/expiry";
 import type { Mandant, Mandat } from "../schemas";
 
 interface MandantLine extends MandantFigures {
   mandant: Mandant;
   mandat: Mandat | undefined;
+  state: MandatState;
+  archived: boolean;
+  hasDebt: boolean;
+  cities: string[];
 }
 
-type SegmentValue = "tous" | "particulier" | "societes" | "a_renouveler";
+type SegmentValue = "tous" | "actifs" | "a_renouveler" | "sans_iban" | "archives";
 
 const TYPE_OPTIONS = [
   { value: "tous", label: "Tous" },
@@ -58,6 +63,9 @@ function Mandants({ index }: { index: Portefeuille }) {
   const [type, setType] = useState("tous");
   const [state, setState] = useState("tous");
   const [pendingOnly, setPendingOnly] = useState(false);
+  const [expiry, setExpiry] = useState("toutes");
+  const [city, setCity] = useState("toutes");
+  const [debtOnly, setDebtOnly] = useState(false);
   const [segment, setSegment] = useState<SegmentValue>("tous");
   const { canWrite } = usePortefeuilleAccess();
   const api = index.isApi;
@@ -67,24 +75,43 @@ function Mandants({ index }: { index: Portefeuille }) {
       data.mandants.map((mandant) => {
         const mandat = index.activeMandat(mandant.id);
         const figures = mandantFigures(index, mandant.id);
-        return { mandant, mandat, ...figures, lots: index.isApi ? (mandat ? index.lotCount(mandat) : 0) : figures.lots };
+        const biens = index.biensOfMandant(mandant.id);
+        const own = index.mandatsOf(mandant.id);
+        return {
+          mandant,
+          mandat,
+          ...figures,
+          lots: index.isApi ? (mandat ? index.lotCount(mandat) : 0) : figures.lots,
+          state: mandat ? mandatState(mandat, data.todayIso) : "termine",
+          archived: own.length > 0 && own.every((item) => item.archived === true || mandatState(item, data.todayIso) === "termine"),
+          hasDebt: biens.some((bien) => index.currentBail(bien.id)?.overdueSinceIso !== undefined),
+          cities: [...new Set(biens.map((bien) => bien.city))],
+        };
       }),
     [data, index],
   );
-  const stateOf = (line: MandantLine) => (line.mandat ? mandatState(line.mandat, data.todayIso) : "termine");
-  const renewals = lines.filter((line) => stateOf(line) === "a_renouveler");
-  const lots = lines.reduce((sum, line) => sum + line.lots, 0);
-  const called = lines.reduce((sum, line) => sum + line.calledMinor, 0);
+  const current = lines.filter((line) => !line.archived);
+  const archived = lines.filter((line) => line.archived);
+  const renewals = current.filter((line) => line.state === "a_renouveler");
+  const withoutIban = current.filter((line) => line.mandant.ibanLast4 === undefined);
+  const lots = current.reduce((sum, line) => sum + line.lots, 0);
+  const called = current.reduce((sum, line) => sum + line.calledMinor, 0);
+  const toPay = current.reduce((sum, line) => sum + line.payoutMinor, 0);
+  const payoutDates = new Set(current.flatMap((line) => (line.mandat && line.payoutMinor > 0 ? [nextPayoutIso(data.todayIso, line.mandat.payoutDay)] : [])));
   const lastRenewal = renewals.map((line) => line.mandat?.endIso ?? "").sort().at(-1);
+  const cityOptions = [{ value: "toutes", label: "Toutes" }, ...[...new Set(lines.flatMap((line) => line.cities))].sort().map((name) => ({ value: name, label: name }))];
 
-  const filtered = lines.filter((line) => {
-    if (segment === "particulier" && line.mandant.type !== "particulier") return false;
-    if (segment === "societes" && line.mandant.type === "particulier") return false;
-    if (segment === "a_renouveler" && stateOf(line) !== "a_renouveler") return false;
+  const filtered = (segment === "archives" ? archived : current).filter((line) => {
+    if (segment === "actifs" && line.state !== "actif") return false;
+    if (segment === "a_renouveler" && line.state !== "a_renouveler") return false;
+    if (segment === "sans_iban" && line.mandant.ibanLast4 !== undefined) return false;
     if (type !== "tous" && line.mandant.type !== type) return false;
-    if (state !== "tous" && stateOf(line) !== state) return false;
+    if (state !== "tous" && line.state !== state) return false;
     if (pendingOnly && line.payoutMinor <= 0) return false;
-    return matchesQuery(search, line.mandant.name, line.mandant.legal, line.mandat?.number ?? "");
+    if (debtOnly && !line.hasDebt) return false;
+    if (city !== "toutes" && !line.cities.includes(city)) return false;
+    if (line.mandat ? !matchesExpiry(expiry, data.todayIso, line.mandat.endIso) : expiry !== "toutes") return false;
+    return matchesQuery(search, line.mandant.name, line.mandant.legal, line.mandat?.number ?? "", line.mandant.email ?? "", line.mandant.ibanLast4 ?? "");
   });
 
   const columns: DataColumn<MandantLine>[] = [
@@ -93,16 +120,19 @@ function Mandants({ index }: { index: Portefeuille }) {
       header: "Mandant",
       strong: true,
       cell: ({ mandant }) => (
-        <>
-          <Link href={mandantHref(mandant.id)} className="hover:underline">
-            {mandant.name}
-          </Link>
-          <span className="block text-caption font-normal text-fg-subtle">{mandant.legal}</span>
-        </>
+        <span className="flex items-center gap-2">
+          <Avatar initials={initialsOf(mandant.name)} size="md" />
+          <span className="min-w-0">
+            <Link href={mandantHref(mandant.id)} className="hover:underline">
+              {mandant.name}
+            </Link>
+            <span className="block text-caption font-normal text-fg-subtle">{mandant.legal}</span>
+          </span>
+        </span>
       ),
     },
     { id: "mandat", header: "Mandat", cell: ({ mandat }) => mandat?.number ?? "—" },
-    { id: "lots", header: "Lots", numeric: true, cell: ({ lots: count }) => count },
+    { id: "lots", header: "Biens", cell: ({ lots: count }) => plural(count, "lot", "lots") },
     ...(api
       ? []
       : [
@@ -113,7 +143,7 @@ function Mandants({ index }: { index: Portefeuille }) {
     {
       id: "state",
       header: "État",
-      cell: (line) => <PillBadge pill={MANDAT_STATE_PILLS[stateOf(line)]} />,
+      cell: ({ state: lineState }) => <PillBadge pill={MANDAT_STATE_PILLS[lineState]} />,
     },
     {
       id: "action",
@@ -142,7 +172,7 @@ function Mandants({ index }: { index: Portefeuille }) {
     downloadCsv(
       "mandants.csv",
       toCsv(
-        ["Mandant", "Type", "Mandat", "Lots", ...(api ? [] : ["Loyers appelés (€)", "À reverser (€)"]), "Fin du mandat", "État"],
+        ["Mandant", "Type", "Mandat", "Biens", ...(api ? [] : ["Loyers appelés (€)", "À reverser (€)"]), "Fin du mandat", "État"],
         filtered.map((line) => [
           line.mandant.name,
           line.mandant.legal,
@@ -150,7 +180,7 @@ function Mandants({ index }: { index: Portefeuille }) {
           String(line.lots),
           ...(api ? [] : [(line.calledMinor / 100).toFixed(2), (line.payoutMinor / 100).toFixed(2)]),
           line.mandat ? formatDay(line.mandat.endIso) : "",
-          MANDAT_STATE_PILLS[stateOf(line)].label,
+          MANDAT_STATE_PILLS[line.state].label,
         ]),
       ),
     );
@@ -193,35 +223,60 @@ function Mandants({ index }: { index: Portefeuille }) {
         </ActionAlert>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard compact label="Mandants" value={data.mandants.length}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard compact label="Mandants" value={current.length}>
           <span className="text-caption text-fg-subtle">{`${plural(lots, "lot", "lots")} sous mandat`}</span>
         </StatCard>
         <StatCard compact label="Loyers appelés par mois" value={api ? UNAVAILABLE : formatEuros(called)}>
           <span className="text-caption text-fg-subtle">{api ? "les baux ne sont pas encore reliés" : "charges comprises"}</span>
         </StatCard>
-        <StatCard compact label="Mandats à renouveler" value={renewals.length}>
-          <span className="text-caption text-fg-subtle">{lastRenewal ? `avant le ${formatDay(lastRenewal)}` : "aucune échéance proche"}</span>
+        <StatCard label="À reverser" value={api ? UNAVAILABLE : formatEuros(toPay)}>
+          <span className="flex flex-wrap items-center gap-x-2 text-caption text-fg-subtle">
+            {api ? "les baux ne sont pas encore reliés" : payoutDates.size === 1 ? `virements prévus le ${formatDay([...payoutDates][0] ?? "")}` : payoutDates.size === 0 ? "aucun virement à préparer" : "selon le jour de chaque mandat"}
+            {api || payoutDates.size === 0 ? null : (
+              <Button variant="link" size="sm" asChild>
+                <Link href={agenceRoutes.reversementLot}>Préparer les virements</Link>
+              </Button>
+            )}
+          </span>
+        </StatCard>
+        <StatCard label="Mandats à renouveler" value={renewals.length}>
+          <span className="flex flex-wrap items-center gap-x-2 text-caption text-fg-subtle">
+            {lastRenewal ? `avant le ${formatDay(lastRenewal)}` : "aucune échéance proche"}
+            {renewals.length > 0 ? (
+              <Button variant="link" size="sm" asChild>
+                <Link href={`${agenceRoutes.mandats}?etat=a_renouveler`} aria-label="Voir les mandats à renouveler">Voir</Link>
+              </Button>
+            ) : null}
+          </span>
         </StatCard>
       </div>
 
       <Tabs value={segment} defaultValue="tous" onValueChange={(next) => { setSegment(next as SegmentValue); }}>
         <TabList aria-label="Segments de mandants">
-          <Tab value="tous" count={lines.length}>Tous</Tab>
-          <Tab value="particulier" count={lines.filter((line) => line.mandant.type === "particulier").length}>Particuliers</Tab>
-          <Tab value="societes" count={lines.filter((line) => line.mandant.type !== "particulier").length}>Sociétés et indivisions</Tab>
+          <Tab value="tous" count={current.length}>Tous</Tab>
+          <Tab value="actifs" count={current.filter((line) => line.state === "actif").length}>Actifs</Tab>
           <Tab value="a_renouveler" count={renewals.length}>À renouveler</Tab>
+          {api ? null : <Tab value="sans_iban" count={withoutIban.length}>Sans IBAN</Tab>}
+          <Tab value="archives" count={archived.length}>Archivés</Tab>
         </TabList>
         <TabPanel value={segment} className="flex min-w-0 flex-col gap-3">
 
       <div className="flex flex-wrap items-end gap-2">
-        <SearchField label="Rechercher un mandant" placeholder="Nom, mandat, ex. : Chevalier" value={search} onChange={(event) => { setSearch(event.target.value); }} className="w-full sm:w-72" />
+        <SearchField label="Rechercher un mandant" placeholder="Nom, société, e-mail, IBAN…" value={search} onChange={(event) => { setSearch(event.target.value); }} className="w-full sm:w-72" />
         <Select label="Type" placeholder="Tous" options={TYPE_OPTIONS} value={type} onValueChange={setType} className="w-40" />
         <Select label="État" placeholder="Tous" options={STATE_OPTIONS} value={state} onValueChange={setState} className="w-40" />
+        <Select label="Fin du mandat" placeholder="Toutes" options={expiryOptions(data.todayIso)} value={expiry} onValueChange={setExpiry} className="w-44" />
+        {cityOptions.length > 1 ? <Select label="Ville des biens" placeholder="Toutes" options={cityOptions} value={city} onValueChange={setCity} className="w-44" /> : null}
         {api ? null : (
-          <Chip pressed={pendingOnly} onClick={() => { setPendingOnly((current) => !current); }}>
-            Reversement en attente
-          </Chip>
+          <>
+            <Chip pressed={pendingOnly} onClick={() => { setPendingOnly((value) => !value); }}>
+              Reversement en attente
+            </Chip>
+            <Chip pressed={debtOnly} onClick={() => { setDebtOnly((value) => !value); }}>
+              Avec dette locataire
+            </Chip>
+          </>
         )}
       </div>
 
@@ -230,7 +285,7 @@ function Mandants({ index }: { index: Portefeuille }) {
         rows={filtered}
         columns={columns}
         rowKey={(line) => line.mandant.id}
-        resetKey={`${search}|${type}|${state}|${String(pendingOnly)}|${segment}`}
+        resetKey={`${search}|${type}|${state}|${expiry}|${city}|${String(pendingOnly)}|${String(debtOnly)}|${segment}`}
         emptyTitle="Aucun mandant ne correspond"
         emptyDescription="Modifiez la recherche ou retirez un filtre."
       />

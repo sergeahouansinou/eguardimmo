@@ -314,7 +314,7 @@ describe("nouveau mandat en mode api", () => {
     await pickOption(user, /Mandant/, /Claire Vasseur/);
     await pickOption(user, /Lot 1/, /A12/);
     await pickOption(user, /Base de calcul des honoraires/, /Loyer hors charges/);
-    await user.type(screen.getByLabelText(/Dernier jour du mandat/), "2029-11-30");
+    await user.type(screen.getByLabelText(/Échéance/), "2029-11-30");
   }
 
   it("enregistre un brouillon avec les lots réels choisis", async () => {
@@ -346,7 +346,7 @@ describe("nouveau mandat en mode api", () => {
     await screen.findByRole("heading", { level: 1, name: "Nouveau mandat" });
     await pickOption(user, /Mandant/, /Claire Vasseur/);
     await pickOption(user, /Lot 1/, /A12/);
-    await user.type(screen.getByLabelText(/Dernier jour du mandat/), "2029-11-30");
+    await user.type(screen.getByLabelText(/Échéance/), "2029-11-30");
 
     await user.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
 
@@ -399,7 +399,7 @@ describe("nouveau mandat en mode api", () => {
     await screen.findByRole("heading", { level: 1, name: "Nouveau mandat" });
     await fill(user);
 
-    await user.click(screen.getByRole("button", { name: "Créer et activer le mandat" }));
+    await user.click(screen.getByRole("button", { name: "Créer le mandat" }));
 
     expect(await screen.findByText(/Indiquez la date de signature pour activer le mandat/)).toBeTruthy();
     expect(callsTo("POST", orgPath("/mandates"))).toHaveLength(0);
