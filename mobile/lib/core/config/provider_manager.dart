@@ -29,6 +29,7 @@ import '../../features/tenant/services/tenant_rent_service.dart';
 import '../security/payment_redirect_policy.dart';
 import '../security/pinned_transport.dart';
 import '../services/api_client.dart';
+import '../services/app_clock.dart';
 import '../services/file_sharer.dart';
 import '../services/payment_sheet.dart';
 import '../services/photo_picker.dart';
@@ -43,6 +44,7 @@ final List<SingleChildWidget> providers = [
 
 final List<SingleChildWidget> independentServices = [
   Provider<TokenStorage>(create: (_) => SecureTokenStorage()),
+  Provider<AppClock>(create: (_) => const AppClock()),
   Provider<FileSharer>(create: (_) => FileSharer()),
   Provider<PhotoPicker>(create: (_) => PhotoPicker()),
   Provider<UrlOpener>(create: (_) => const UrlOpener()),

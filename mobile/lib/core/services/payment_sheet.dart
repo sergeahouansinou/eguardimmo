@@ -21,16 +21,22 @@ class const PaymentSheetFailed() extends PaymentSheetOutcome;
 class const PaymentSheet({final AppLogger logger = const AppLogger()}) {
   static const merchantName = 'eGuardImmo';
 
+  /// Doit rester égal au schéma déclaré dans ios/Runner/Info.plist.
+  static const urlScheme = 'serge.ahouansinou.eguardimmo';
+  static const returnUrl = '$urlScheme://stripe-redirect';
+
   Future<PaymentSheetOutcome> present(PaymentSheetRequest request) async {
     try {
       Stripe.publishableKey = request.publishableKey;
       Stripe.stripeAccountId = request.account;
+      Stripe.urlScheme = urlScheme;
       await Stripe.instance.applySettings();
       await Stripe.instance.initPaymentSheet(
         paymentSheetParameters: SetupPaymentSheetParameters(
           paymentIntentClientSecret: request.clientSecret,
           merchantDisplayName: merchantName,
           allowsDelayedPaymentMethods: true,
+          returnURL: returnUrl,
         ),
       );
       await Stripe.instance.presentPaymentSheet();

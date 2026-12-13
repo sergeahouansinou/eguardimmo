@@ -5,6 +5,9 @@
 abstract final class Fixtures() {
   static const token = '7|AbCdEfGhIjKlMnOpQrStUvWxYz0123456789';
 
+  /// Jour courant des tests d'écran : les relevés de fixtures portent sur novembre 2026.
+  static final today = DateTime(2026, 11, 15, 12);
+
   static Map<String, Object?> loginToken() => {
     'data': {'two_factor': false, 'token': token},
   };

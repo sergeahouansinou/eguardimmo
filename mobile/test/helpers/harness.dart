@@ -4,6 +4,7 @@ import 'package:eguardimmo/core/routes/incoming_links.dart';
 import 'package:eguardimmo/core/routes/router_manager.dart';
 import 'package:eguardimmo/core/security/payment_redirect_policy.dart';
 import 'package:eguardimmo/core/services/api_client.dart';
+import 'package:eguardimmo/core/services/app_clock.dart';
 import 'package:eguardimmo/core/services/file_sharer.dart';
 import 'package:eguardimmo/core/services/payment_sheet.dart';
 import 'package:eguardimmo/core/services/photo_picker.dart';
@@ -64,6 +65,7 @@ Future<Harness> pumpApp(
   Set<String> paymentHosts = const {'pay.fake.invalid'},
   PhotoPicker? photoPicker,
   FakePaymentSheet? paymentSheet,
+  DateTime? now,
 }) async {
   await initializeDateFormatting('fr_FR');
   tester.view.physicalSize = size;
@@ -88,6 +90,9 @@ Future<Harness> pumpApp(
         key: UniqueKey(),
         providers: [
           Provider<TokenStorage>.value(value: tokens),
+          Provider<AppClock>.value(
+            value: AppClock(read: () => now ?? Fixtures.today),
+          ),
           Provider<ApiClient>.value(value: api),
           Provider<FileSharer>.value(value: sharer),
           Provider<UrlOpener>.value(value: opener),
