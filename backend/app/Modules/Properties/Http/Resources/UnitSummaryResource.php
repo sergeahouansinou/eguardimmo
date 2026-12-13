@@ -41,6 +41,8 @@ final class UnitSummaryResource extends JsonResource
             'surface_hundredths' => $lot->surface_hundredths,
             'characteristics' => (object) $lot->characteristics,
             'custom_fields' => (object) $lot->custom_fields,
+            'photo_count' => $lot->photos_count,
+            'cover_photo_id' => $lot->cover_photo_id,
             'lock_version' => $lot->lock_version,
             'archived_at' => $lot->archived_at?->toIso8601String(),
         ];

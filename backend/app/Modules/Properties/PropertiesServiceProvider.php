@@ -10,6 +10,7 @@ use App\Modules\Properties\Models\Property;
 use App\Modules\Properties\Models\PropertyContact;
 use App\Modules\Properties\Models\Unit;
 use App\Modules\Properties\Models\UnitOwnership;
+use App\Modules\Properties\Models\UnitPhoto;
 use App\Modules\Properties\Queries\ReminderTargets;
 use App\Shared\Legacy\LegacyImport;
 use App\Shared\Legacy\LegacyImportRegistry;
@@ -26,6 +27,7 @@ final class PropertiesServiceProvider extends ServiceProvider
             'property' => Property::class,
             'unit' => Unit::class,
             'unit_ownership' => UnitOwnership::class,
+            'unit_photo' => UnitPhoto::class,
             'property_contact' => PropertyContact::class,
         ]);
 

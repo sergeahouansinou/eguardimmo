@@ -1,0 +1,31 @@
+{
+  "id": "cus_VnF2toiqqWM13n",
+  "object": "customer",
+  "address": null,
+  "balance": 0,
+  "created": 1797036770,
+  "currency": null,
+  "customer_account": null,
+  "default_source": null,
+  "delinquent": false,
+  "description": null,
+  "discount": null,
+  "email": "facturation@exemple.test",
+  "invoice_prefix": "8OK6KAVR",
+  "invoice_settings": {
+    "custom_fields": null,
+    "default_payment_method": null,
+    "footer": null,
+    "rendering_options": null
+  },
+  "livemode": false,
+  "metadata": {
+    "organization_id": "019a0000-0000-7000-8000-000000000001"
+  },
+  "name": null,
+  "phone": null,
+  "preferred_locales": [],
+  "shipping": null,
+  "tax_exempt": "none",
+  "test_clock": null
+}

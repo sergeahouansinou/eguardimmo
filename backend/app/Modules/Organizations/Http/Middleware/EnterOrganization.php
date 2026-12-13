@@ -7,7 +7,6 @@ namespace App\Modules\Organizations\Http\Middleware;
 use App\Modules\Identity\Models\User;
 use App\Modules\Organizations\Enums\ErrorCode;
 use App\Modules\Organizations\Enums\MemberRole;
-use App\Modules\Organizations\Enums\OrganizationKind;
 use App\Modules\Organizations\Models\Organization;
 use App\Modules\Organizations\Queries\Memberships;
 use App\Modules\Organizations\Support\OrganizationContext;
@@ -56,10 +55,7 @@ final readonly class EnterOrganization
             throw ErrorCode::OrganizationNotFound->problem();
         }
 
-        $deuxFacteursExige = $organisation->two_factor_required
-            || ($organisation->kind === OrganizationKind::Agency && $membre->role->managesTeam());
-
-        if ($deuxFacteursExige && ! $user->hasConfirmedTwoFactor()) {
+        if ($organisation->two_factor_required && ! $user->hasConfirmedTwoFactor()) {
             throw ErrorCode::TwoFactorRequired->problem();
         }
 

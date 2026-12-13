@@ -34,6 +34,10 @@ it('donne à tout membre la formule, le statut et la fin d’essai de son organi
             'status' => 'trialing',
             'trial_ends_at' => '2026-12-27T10:00:00+00:00',
             'current_period_end' => null,
+            'currency' => 'EUR',
+            'billing_interval' => null,
+            'cancel_at_period_end' => false,
+            'paid' => false,
         ]]);
 })->with([MemberRole::Owner, MemberRole::Admin, MemberRole::Manager, MemberRole::Accountant]);
 

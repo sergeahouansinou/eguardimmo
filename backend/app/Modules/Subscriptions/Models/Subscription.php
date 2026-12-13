@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Subscriptions\Models;
 
+use App\Modules\Subscriptions\Enums\BillingInterval;
 use App\Modules\Subscriptions\Enums\SubscriptionStatus;
 use App\Shared\Tenancy\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -20,6 +21,11 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $current_period_start
  * @property Carbon|null $current_period_end
  * @property string $currency
+ * @property BillingInterval|null $billing_interval
+ * @property bool $cancel_at_period_end
+ * @property string|null $billing_provider
+ * @property string|null $provider_customer_id
+ * @property string|null $provider_subscription_id
  * @property Carbon $created_at
  * @property-read PlanVersion $planVersion
  */
@@ -37,7 +43,18 @@ final class Subscription extends Model
         'trial_ends_at' => null,
         'current_period_start' => null,
         'current_period_end' => null,
+        'billing_interval' => null,
+        'cancel_at_period_end' => false,
+        'billing_provider' => null,
+        'provider_customer_id' => null,
+        'provider_subscription_id' => null,
     ];
+
+    public function isPaid(): bool
+    {
+        return $this->provider_subscription_id !== null
+            && in_array($this->status, [SubscriptionStatus::Active, SubscriptionStatus::PastDue, SubscriptionStatus::Cancelling], true);
+    }
 
     /**
      * @return BelongsTo<PlanVersion, $this>
@@ -54,6 +71,8 @@ final class Subscription extends Model
             'trial_ends_at' => 'datetime',
             'current_period_start' => 'datetime',
             'current_period_end' => 'datetime',
+            'billing_interval' => BillingInterval::class,
+            'cancel_at_period_end' => 'boolean',
         ];
     }
 }

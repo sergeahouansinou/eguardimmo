@@ -29,6 +29,8 @@ use Illuminate\Support\Carbon;
  * @property int $lock_version
  * @property Carbon|null $archived_at
  * @property-read Property $property
+ * @property-read int $photos_count lu seulement sur un lot chargé par `Units` avec ses photos
+ * @property-read string|null $cover_photo_id idem
  */
 #[UseFactory(UnitFactory::class)]
 final class Unit extends Model
@@ -59,6 +61,14 @@ final class Unit extends Model
     public function ownerships(): HasMany
     {
         return $this->hasMany(UnitOwnership::class);
+    }
+
+    /**
+     * @return HasMany<UnitPhoto, $this>
+     */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(UnitPhoto::class);
     }
 
     protected function casts(): array

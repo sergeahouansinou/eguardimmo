@@ -16,6 +16,7 @@ use App\Shared\Tenancy\AcrossOrganizations;
 use App\Shared\Tenancy\CurrentOrganization;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
+use Tests\Feature\Invoicing\InvoicingContext;
 
 function organisation(?User $titulaire = null, OrganizationKind $type = OrganizationKind::Agency): Organization
 {
@@ -74,7 +75,21 @@ it('crée une organisation dont le créateur est titulaire', function (): void {
     $id = $reponse->json('data.id');
     $this->getJson('/api/v1/me/profiles')
         ->assertOk()
-        ->assertJsonFragment(['space' => 'organization', 'label' => 'Mes biens', 'meta' => ['organization' => $id, 'kind' => 'individual', 'role' => 'owner']]);
+        ->assertJsonFragment(['space' => 'organization', 'label' => 'Mes biens', 'meta' => ['organization' => $id, 'kind' => 'individual', 'role' => 'owner', 'address' => null, 'logo' => null]]);
+});
+
+it('donne l\'adresse du siège de chaque organisation dans les profils, et rien quand elle n\'est pas renseignée', function (): void {
+    $compte = User::factory()->create();
+    $port = organisation($compte);
+    $halles = organisation();
+    membre($halles, MemberRole::Manager, $compte);
+    InvoicingContext::identite($port);
+
+    $profils = collect($this->actingAs($compte)->getJson('/api/v1/me/profiles')->assertOk()->json('data'))
+        ->where('space', 'organization')
+        ->mapWithKeys(fn (array $profil): array => [$profil['meta']['organization'] => $profil['meta']['address']]);
+
+    expect($profils->all())->toBe([$port->id => '12 quai des Chartrons, 33000 Bordeaux', $halles->id => null]);
 });
 
 it('refuse de créer une organisation sans compte ou avec un pays hors registre', function (): void {
@@ -102,12 +117,17 @@ it('ne révèle pas l\'organisation à un compte sans aucune organisation', func
     $this->actingAs(User::factory()->create())->getJson("/api/v1/org/{$org->id}")->assertNotFound()->assertJsonPath('code', 'organization_not_found');
 });
 
-it('exige la double authentification des administrateurs d\'agence', function (): void {
+it('laisse la double authentification facultative aux administrateurs d\'agence tant que l\'organisation ne l\'impose pas', function (): void {
     $org = organisation();
     $admin = User::factory()->create();
     membre($org, MemberRole::Admin, $admin);
     $admin->forceFill(['two_factor_confirmed_at' => null, 'two_factor_secret' => null])->save();
 
+    $this->actingAs($admin)->getJson("/api/v1/org/{$org->id}")->assertOk();
+
+    $org->forceFill(['two_factor_required' => true])->save();
+    auth()->forgetGuards();
+    app()->forgetInstance(CurrentOrganization::class);
     $this->actingAs($admin)->getJson("/api/v1/org/{$org->id}")->assertForbidden()->assertJsonPath('code', 'two_factor_required');
 });
 

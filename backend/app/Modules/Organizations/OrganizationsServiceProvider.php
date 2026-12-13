@@ -13,6 +13,7 @@ use App\Modules\Organizations\Data\MembershipData;
 use App\Modules\Organizations\Enums\OrganizationKind;
 use App\Modules\Organizations\Http\Middleware\EnterOrganization;
 use App\Modules\Organizations\Http\Middleware\RequireConfirmedTwoFactor;
+use App\Modules\Organizations\Legacy\ImportLogos;
 use App\Modules\Organizations\Legacy\ImportMembers;
 use App\Modules\Organizations\Legacy\ImportOrganizations;
 use App\Modules\Organizations\Models\Organization;
@@ -58,19 +59,22 @@ final class OrganizationsServiceProvider extends ServiceProvider
             $this->app->make(ImportOrganizations::class)->handle($import);
             $this->app->make(ImportMembers::class)->handle($import);
         });
+        $this->app->make(LegacyImportRegistry::class)->register('organization-logos', 960, fn (LegacyImport $import) => $this->app->make(ImportLogos::class)->handle($import), true);
 
         if ($this->app->runningInConsole()) {
             $this->commands([ReportScopedMembersCommand::class]);
         }
 
         $this->app->make(ProfileRegistry::class)->register(
-            fn (string $userId): array => array_map(
+            fn (string $userId, bool $avecDetails): array => array_map(
                 fn (MembershipData $adhesion): ProfileData => new ProfileData(Space::Organization, $adhesion->organizationName, [
                     'organization' => $adhesion->organizationId,
                     'kind' => $adhesion->kind->value,
                     'role' => $adhesion->role->value,
+                    'address' => $adhesion->address,
+                    'logo' => $adhesion->logoUrl,
                 ]),
-                $this->app->make(Memberships::class)->activeFor($userId),
+                $this->app->make(Memberships::class)->activeFor($userId, avecAdresse: $avecDetails),
             ),
         );
     }

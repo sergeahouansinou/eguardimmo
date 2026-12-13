@@ -1,0 +1,15 @@
+{
+  "id": "bps_1UleYdP8RUGP7jqXuPVEPBYA",
+  "object": "billing_portal.session",
+  "after_expiration": null,
+  "configuration": "bpc_1ULQInP8RUGP7jqX7KCuuqmB",
+  "created": 1797036783,
+  "customer": "cus_VnF2toiqqWM13n",
+  "customer_account": null,
+  "flow": null,
+  "livemode": false,
+  "locale": null,
+  "on_behalf_of": null,
+  "return_url": "http://agence.eguardimmo.test:3000/compte/abonnement",
+  "url": "https://billing.stripe.com/p/session/test_fixture"
+}

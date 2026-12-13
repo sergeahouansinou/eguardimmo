@@ -35,6 +35,7 @@ use App\Modules\Payments\Models\PaymentFeeSchedule;
 use App\Modules\Payments\Models\PaymentProviderEvent;
 use App\Modules\Privacy\Models\PrivacyRequest;
 use App\Modules\Privacy\Models\PrivacyRequestEvent;
+use App\Modules\Subscriptions\Models\BillingProviderEvent;
 use App\Modules\Subscriptions\Models\Plan;
 use App\Modules\Subscriptions\Models\PlanEntitlement;
 use App\Modules\Subscriptions\Models\PlanPrice;
@@ -54,7 +55,7 @@ use Illuminate\Support\ServiceProvider;
 // Modèles qui n'appartiennent à aucune organisation ; toute autre entrée est une décision d'architecture.
 $horsOrganisation = [User::class, Operator::class, OperatorRoleAssignment::class, OperatorApproval::class, Plan::class, PlanVersion::class, PlanPrice::class, PlanEntitlement::class, PrivacyRequest::class, PrivacyRequestEvent::class, ScheduledTaskRun::class, BackupReport::class, SocialIdentity::class, UserDevice::class, PersonalAccessToken::class, Organization::class,
     SupportTicket::class, SupportTicketMessage::class, SupportAttachment::class, SupportAccessGrant::class,
-    EmailChangeRequest::class, PaymentProviderEvent::class, PaymentFeeSchedule::class, Term::class, Notification::class, NotificationPreference::class, PushToken::class, MailSuppression::class, MailProviderEvent::class,
+    EmailChangeRequest::class, PaymentProviderEvent::class, BillingProviderEvent::class, PaymentFeeSchedule::class, Term::class, Notification::class, NotificationPreference::class, PushToken::class, MailSuppression::class, MailProviderEvent::class,
     Country::class, City::class, ListingFavorite::class,
     PlatformCampaign::class, PlatformCampaignImage::class, PlatformCampaignDelivery::class, ReminderRule::class, NotificationPlatformSetting::class];
 

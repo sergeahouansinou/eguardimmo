@@ -17,6 +17,13 @@ enum ErrorCode: string
     case PlanVersionInvalid = 'plan_version_invalid';
     case SubscriptionNotFound = 'subscription_not_found';
     case PlanVersionPublicationPending = 'plan_version_publication_pending';
+    case BillingUnavailable = 'billing_unavailable';
+    case BillingCurrencyUnsupported = 'billing_currency_unsupported';
+    case BillingProviderError = 'billing_provider_error';
+    case BillingWebhookSignatureInvalid = 'billing_webhook_signature_invalid';
+    case SubscriptionAlreadyPaid = 'subscription_already_paid';
+    case SubscriptionNotPaid = 'subscription_not_paid';
+    case PlanNotPurchasable = 'plan_not_purchasable';
 
     /**
      * @param  array<string, mixed>  $extensions  membres ajoutés au corps de la réponse
@@ -32,7 +39,11 @@ enum ErrorCode: string
             self::PlanNotFound, self::SubscriptionNotFound => 404,
             self::FeatureNotInPlan => 403,
             self::PlanVersionNotEditable, self::PlanDraftExists, self::PlanQuotaReached, self::PlanVersionPublicationPending => 409,
-            self::OverrideInvalid, self::PlanVersionInvalid => 422,
+            self::OverrideInvalid, self::PlanVersionInvalid, self::PlanNotPurchasable => 422,
+            self::BillingCurrencyUnsupported, self::SubscriptionAlreadyPaid, self::SubscriptionNotPaid => 409,
+            self::BillingWebhookSignatureInvalid => 400,
+            self::BillingProviderError => 502,
+            self::BillingUnavailable => 503,
         };
     }
 
@@ -48,6 +59,13 @@ enum ErrorCode: string
             self::PlanVersionInvalid => 'Version de plan incomplète',
             self::SubscriptionNotFound => 'Abonnement introuvable',
             self::PlanVersionPublicationPending => 'Publication en attente',
+            self::BillingUnavailable => 'Paiement de l\'abonnement indisponible',
+            self::BillingCurrencyUnsupported => 'Paiement indisponible dans votre devise',
+            self::BillingProviderError => 'Prestataire de paiement injoignable',
+            self::BillingWebhookSignatureInvalid => 'Signature invalide',
+            self::SubscriptionAlreadyPaid => 'Formule déjà payante',
+            self::SubscriptionNotPaid => 'Aucune formule payante',
+            self::PlanNotPurchasable => 'Formule non disponible à l\'achat',
         };
     }
 
@@ -63,6 +81,13 @@ enum ErrorCode: string
             self::PlanVersionInvalid => 'Cette version ne peut pas être publiée en l\'état.',
             self::SubscriptionNotFound => 'Cette organisation n\'a pas d\'abonnement.',
             self::PlanVersionPublicationPending => 'Une demande de publication est en attente pour cette version : elle doit être traitée ou annulée avant toute modification.',
+            self::BillingUnavailable => 'Le paiement de l\'abonnement n\'est pas encore ouvert. Réessayez plus tard.',
+            self::BillingCurrencyUnsupported => 'Le paiement en ligne de l\'abonnement n\'est pas encore disponible dans la devise de votre organisation.',
+            self::BillingProviderError => 'Le prestataire de paiement n\'a pas répondu. Réessayez dans quelques minutes : l\'écran Abonnement indique l\'état à jour.',
+            self::BillingWebhookSignatureInvalid => 'La notification reçue n\'est pas signée par le prestataire de paiement.',
+            self::SubscriptionAlreadyPaid => 'Votre organisation a déjà une formule payante : changez de formule depuis l\'écran Abonnement.',
+            self::SubscriptionNotPaid => 'Votre organisation n\'a pas de formule payante en cours.',
+            self::PlanNotPurchasable => 'Cette formule ou cette périodicité ne peut pas être souscrite.',
         };
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Properties\Enums;
 
+use App\Modules\Properties\Support\UnitPhotoRules;
 use App\Shared\Http\ApiProblem;
 
 enum ErrorCode: string
@@ -29,6 +30,10 @@ enum ErrorCode: string
     case PropertyContactNotFound = 'property_contact_not_found';
     case PropertyContactExists = 'property_contact_exists';
     case ContactAnonymized = 'property_contact_party_anonymized';
+    case UnitPhotoNotFound = 'unit_photo_not_found';
+    case UnitPhotoInvalid = 'unit_photo_invalid';
+    case UnitPhotosLimit = 'unit_photos_limit';
+    case UnitPhotosOrderInvalid = 'unit_photos_order_invalid';
 
     public function problem(): ApiProblem
     {
@@ -38,8 +43,8 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::PropertyNotFound, self::UnitNotFound, self::OwnershipNotFound, self::PropertyContactNotFound => 404,
-            self::UnitParentOtherProperty, self::UnitParentCycle, self::OwnershipPeriodInvalid => 422,
+            self::PropertyNotFound, self::UnitNotFound, self::OwnershipNotFound, self::PropertyContactNotFound, self::UnitPhotoNotFound => 404,
+            self::UnitParentOtherProperty, self::UnitParentCycle, self::OwnershipPeriodInvalid, self::UnitPhotoInvalid, self::UnitPhotosLimit, self::UnitPhotosOrderInvalid => 422,
             default => 409,
         };
     }
@@ -68,6 +73,10 @@ enum ErrorCode: string
             self::PropertyContactNotFound => 'Lien de contact introuvable',
             self::PropertyContactExists => 'Contact déjà rattaché',
             self::ContactAnonymized => 'Contact anonymisé',
+            self::UnitPhotoNotFound => 'Photo introuvable',
+            self::UnitPhotoInvalid => 'Photo refusée',
+            self::UnitPhotosLimit => 'Trop de photos',
+            self::UnitPhotosOrderInvalid => 'Ordre des photos invalide',
         };
     }
 
@@ -95,6 +104,10 @@ enum ErrorCode: string
             self::PropertyContactNotFound => 'Ce lien n\'existe pas pour ce site.',
             self::PropertyContactExists => 'Ce contact est déjà rattaché à ce site ou à ce lot.',
             self::ContactAnonymized => 'Un contact anonymisé ne peut plus être rattaché à un bien.',
+            self::UnitPhotoNotFound => 'Cette photo n\'existe pas pour ce lot.',
+            self::UnitPhotoInvalid => 'Seules les images JPEG, PNG et WebP sont acceptées.',
+            self::UnitPhotosLimit => 'Un lot compte au plus '.UnitPhotoRules::MAX_PER_UNIT.' photos.',
+            self::UnitPhotosOrderInvalid => 'La liste doit reprendre une fois chacune toutes les photos du lot.',
         };
     }
 }

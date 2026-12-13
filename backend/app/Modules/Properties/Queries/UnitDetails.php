@@ -27,7 +27,7 @@ final readonly class UnitDetails
 
     public function of(Unit $unit): UnitView
     {
-        $unit = $this->units->get($unit->id);
+        $unit = $this->units->get($unit->id, withPhotos: true);
         $unit->load('property');
 
         return new UnitView($unit, $this->termes->find($unit->unit_type_term_id, VocabularyKey::UnitType), $this->etiqueteuse->tagsOf($unit->getMorphClass(), $unit->id));
@@ -65,6 +65,7 @@ final readonly class UnitDetails
             }
         }
 
+        $racine = $this->units->get($racine->id, withPhotos: true);
         $racine->load('property');
 
         $construire = function (Unit $unit) use (&$construire, $types, $parParent): UnitNode {

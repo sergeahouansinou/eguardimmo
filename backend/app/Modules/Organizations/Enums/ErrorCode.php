@@ -35,6 +35,7 @@ enum ErrorCode: string
     case InvitationResendTooSoon = 'member_invitation_resend_too_soon';
     case InvitationResendLimitReached = 'member_invitation_resend_limit_reached';
     case OrganizationLimitReached = 'organization_limit_reached';
+    case LogoNotFound = 'logo_not_found';
 
     public function problem(?int $reessayerDans = null): ApiProblem
     {
@@ -46,7 +47,7 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::OrganizationNotFound, self::MemberNotFound, self::InvitationInvalid, self::LegalIdentityNotFound, self::ActivityNotFound => 404,
+            self::OrganizationNotFound, self::MemberNotFound, self::InvitationInvalid, self::LegalIdentityNotFound, self::ActivityNotFound, self::LogoNotFound => 404,
             self::RoleForbidden, self::TwoFactorRequired, self::InvitationEmailMismatch, self::OrganizationSuspended, self::OrganizationLimitReached => 403,
             self::AlreadyMember, self::OwnerImmutable, self::SelfChangeForbidden, self::LastAdministrator,
             self::NotInvited, self::NotDisabled, self::SingleMemberOrganization, self::OrganizationSuspendedAlready, self::OrganizationNotSuspended => 409,
@@ -86,6 +87,7 @@ enum ErrorCode: string
             self::InvitationResendTooSoon => 'Renvoi trop rapproché',
             self::InvitationResendLimitReached => 'Trop de renvois',
             self::OrganizationLimitReached => 'Limite d\'organisations atteinte',
+            self::LogoNotFound => 'Logo non renseigné',
         };
     }
 
@@ -119,6 +121,7 @@ enum ErrorCode: string
             self::InvitationResendTooSoon => 'Cette invitation vient d\'être envoyée. Patientez avant de la renvoyer.',
             self::InvitationResendLimitReached => 'Cette invitation a déjà été renvoyée plusieurs fois aujourd\'hui. Réessayez plus tard.',
             self::OrganizationLimitReached => 'Vous avez atteint le nombre maximal d\'organisations que vous pouvez créer. Contactez le support si vous avez besoin d\'en créer davantage.',
+            self::LogoNotFound => 'Cette organisation n\'a pas de logo.',
         };
     }
 }

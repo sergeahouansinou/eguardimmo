@@ -7,6 +7,7 @@ namespace App\Modules\Properties\Queries;
 use App\Modules\Properties\Data\UnitFilters;
 use App\Modules\Properties\Enums\ErrorCode;
 use App\Modules\Properties\Models\Unit;
+use App\Modules\Properties\Models\UnitPhoto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Str;
@@ -18,7 +19,7 @@ final readonly class Units
      */
     public function list(UnitFilters $filtres, int $parPage): CursorPaginator
     {
-        return Unit::query()
+        return $this->withPhotoSummary(Unit::query())
             ->with('property')
             ->when($filtres->status === 'active', fn (Builder $q) => $q->whereNull('archived_at'))
             ->when($filtres->status === 'archived', fn (Builder $q) => $q->whereNotNull('archived_at'))
@@ -32,9 +33,11 @@ final readonly class Units
             ->cursorPaginate($parPage);
     }
 
-    public function get(string $id): Unit
+    public function get(string $id, bool $withPhotos = false): Unit
     {
-        return (Str::isUuid($id) ? Unit::query()->find($id) : null) ?? throw ErrorCode::UnitNotFound->problem();
+        $requete = $withPhotos ? $this->withPhotoSummary(Unit::query()) : Unit::query();
+
+        return (Str::isUuid($id) ? $requete->find($id) : null) ?? throw ErrorCode::UnitNotFound->problem();
     }
 
     public function locked(string $id): Unit
@@ -49,7 +52,20 @@ final readonly class Units
      */
     public function activeOfProperty(string $propertyId): array
     {
-        return array_values(Unit::query()->with('property')->where('property_id', $propertyId)->whereNull('archived_at')->orderBy('reference')->orderBy('id')->get()->all());
+        return array_values($this->withPhotoSummary(Unit::query())->with('property')->where('property_id', $propertyId)->whereNull('archived_at')->orderBy('reference')->orderBy('id')->get()->all());
+    }
+
+    /**
+     * Nombre de photos et couverture en sous-requêtes de la même ligne : aucune requête de plus par lot.
+     *
+     * @param  Builder<Unit>  $requete
+     * @return Builder<Unit>
+     */
+    private function withPhotoSummary(Builder $requete): Builder
+    {
+        return $requete->withCount('photos')->addSelect([
+            'cover_photo_id' => UnitPhoto::query()->select('id')->whereColumn('unit_photos.unit_id', 'units.id')->where('is_cover', true)->limit(1),
+        ]);
     }
 
     /**

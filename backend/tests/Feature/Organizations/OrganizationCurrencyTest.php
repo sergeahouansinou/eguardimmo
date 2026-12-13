@@ -22,6 +22,7 @@ it('expose la devise du siège dans la ressource organisation, sans changer les 
         'currency' => 'EUR',
         'timezone' => 'Europe/Paris',
         'two_factor_required' => false,
+        'logo_url' => null,
     ]);
 });
 

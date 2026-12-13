@@ -10,11 +10,11 @@ use Closure;
 
 final class ProfileRegistry
 {
-    /** @var list<Closure(string): list<ProfileData>> */
+    /** @var list<Closure(string, bool): list<ProfileData>> */
     private array $fournisseurs = [];
 
     /**
-     * @param  Closure(string): list<ProfileData>  $fournisseur
+     * @param  Closure(string, bool): list<ProfileData>  $fournisseur
      */
     public function register(Closure $fournisseur): void
     {
@@ -24,12 +24,12 @@ final class ProfileRegistry
     /**
      * @return list<ProfileData>
      */
-    public function profilesFor(string $userId): array
+    public function profilesFor(string $userId, bool $avecDetails = true): array
     {
         $profils = [];
 
         foreach ($this->fournisseurs as $fournisseur) {
-            array_push($profils, ...$fournisseur($userId));
+            array_push($profils, ...$fournisseur($userId, $avecDetails));
         }
 
         return $profils;
@@ -37,7 +37,7 @@ final class ProfileRegistry
 
     public function has(string $userId, Space $espace): bool
     {
-        foreach ($this->profilesFor($userId) as $profil) {
+        foreach ($this->profilesFor($userId, avecDetails: false) as $profil) {
             if ($profil->space === $espace) {
                 return true;
             }

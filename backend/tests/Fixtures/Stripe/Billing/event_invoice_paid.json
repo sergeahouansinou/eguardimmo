@@ -1,0 +1,440 @@
+{
+  "id": "evt_1UleYaP8RUGP7jqXDuESM3pN",
+  "object": "event",
+  "api_version": "2025-02-24.acacia",
+  "created": 1797036780,
+  "data": {
+    "object": {
+      "id": "in_1UleYYP8RUGP7jqXB49g881f",
+      "object": "invoice",
+      "account_country": "BE",
+      "account_name": "Environnement de test par défaut",
+      "account_tax_ids": null,
+      "amount_due": 44100,
+      "amount_overpaid": 0,
+      "amount_paid": 44100,
+      "amount_remaining": 0,
+      "amount_shipping": 0,
+      "application": null,
+      "application_fee_amount": null,
+      "attempt_count": 1,
+      "attempted": true,
+      "auto_advance": false,
+      "automatic_tax": {
+        "disabled_reason": null,
+        "enabled": true,
+        "liability": {
+          "type": "self"
+        },
+        "provider": "stripe",
+        "status": "complete"
+      },
+      "automatically_finalizes_at": null,
+      "billing_reason": "subscription_update",
+      "charge": "ch_3UleYYP8RUGP7jqX1T9nvJr2",
+      "collection_method": "charge_automatically",
+      "created": 1797036778,
+      "currency": "eur",
+      "custom_fields": null,
+      "customer": "cus_VnF2toiqqWM13n",
+      "customer_account": null,
+      "customer_address": {
+        "city": "Paris",
+        "country": "FR",
+        "line1": "1 rue de Rivoli",
+        "line2": null,
+        "postal_code": "75001",
+        "state": null
+      },
+      "customer_email": "facturation@exemple.test",
+      "customer_name": "Agence Exemple",
+      "customer_phone": null,
+      "customer_shipping": null,
+      "customer_tax_exempt": "none",
+      "customer_tax_ids": [],
+      "default_payment_method": null,
+      "default_source": null,
+      "default_tax_rates": [],
+      "description": null,
+      "discount": null,
+      "discounts": [],
+      "due_date": null,
+      "effective_at": 1797036778,
+      "ending_balance": 0,
+      "footer": null,
+      "from_invoice": null,
+      "hosted_invoice_url": "https://invoice.stripe.com/i/acct_1R2gprP8RUGP7jqX/test_YWNjdF8xUjJncHJQOFJVR1A3anFYLF9WbkYyY2VvSlFuaXJrRUk1MWhYVnhmYUNxR3BTZWVBLDE4NzU3NzU4MA0200MrQIJwjT?s=ap",
+      "invoice_pdf": "https://pay.stripe.com/invoice/acct_1R2gprP8RUGP7jqX/test_YWNjdF8xUjJncHJQOFJVR1A3anFYLF9WbkYyY2VvSlFuaXJrRUk1MWhYVnhmYUNxR3BTZWVBLDE4NzU3NzU4MA0200MrQIJwjT/pdf?s=ap",
+      "issuer": {
+        "type": "self"
+      },
+      "last_finalization_error": null,
+      "latest_revision": null,
+      "lines": {
+        "object": "list",
+        "data": [
+          {
+            "id": "il_1UleYYP8RUGP7jqXL4nqaCtb",
+            "object": "line_item",
+            "amount": -4900,
+            "amount_excluding_tax": -4900,
+            "currency": "eur",
+            "description": "Unused time on eGuardImmo Silver after 12 Dec 2026",
+            "discount_amounts": [],
+            "discountable": false,
+            "discounts": [],
+            "invoice": "in_1UleYYP8RUGP7jqXB49g881f",
+            "invoice_item": "ii_1UleYYP8RUGP7jqXpGdyOrHG",
+            "livemode": false,
+            "metadata": [],
+            "parent": {
+              "invoice_item_details": null,
+              "license_fee_subscription_details": null,
+              "subscription_item_details": {
+                "invoice_item": "ii_1UleYYP8RUGP7jqXpGdyOrHG",
+                "proration": true,
+                "proration_details": {
+                  "credited_items": {
+                    "invoice": "in_1UleYUP8RUGP7jqXpzEuXmOe",
+                    "invoice_line_items": [
+                      "il_1UleYUP8RUGP7jqXJb1ozWJQ"
+                    ]
+                  }
+                },
+                "subscription": "sub_1UleYUP8RUGP7jqXvl56w09x",
+                "subscription_item": "si_VnF26SCt3VZMur"
+              },
+              "type": "subscription_item_details"
+            },
+            "period": {
+              "end": 1799715174,
+              "start": 1797036778
+            },
+            "plan": {
+              "id": "price_1UleYRP8RUGP7jqX78KObsmo",
+              "object": "plan",
+              "active": true,
+              "aggregate_usage": null,
+              "amount": 4900,
+              "amount_decimal": "4900",
+              "billing_scheme": "per_unit",
+              "created": 1797036771,
+              "currency": "eur",
+              "interval": "month",
+              "interval_count": 1,
+              "livemode": false,
+              "metadata": {
+                "plan_code": "silver",
+                "plan_version_id": "019a0000-0000-7000-8000-0000000000a1"
+              },
+              "meter": null,
+              "nickname": null,
+              "product": "prod_VnF2ayxJYS5UrV",
+              "tiers_mode": null,
+              "transform_usage": null,
+              "trial_period_days": null,
+              "usage_type": "licensed"
+            },
+            "pretax_credit_amounts": [],
+            "price": {
+              "id": "price_1UleYRP8RUGP7jqX78KObsmo",
+              "object": "price",
+              "active": true,
+              "billing_scheme": "per_unit",
+              "created": 1797036771,
+              "currency": "eur",
+              "custom_unit_amount": null,
+              "livemode": false,
+              "lookup_key": "eguardimmo-019a0000-0000-7000-8000-0000000000a1-eur-month",
+              "metadata": {
+                "plan_code": "silver",
+                "plan_version_id": "019a0000-0000-7000-8000-0000000000a1"
+              },
+              "nickname": null,
+              "product": "prod_VnF2ayxJYS5UrV",
+              "recurring": {
+                "aggregate_usage": null,
+                "interval": "month",
+                "interval_count": 1,
+                "meter": null,
+                "trial_period_days": null,
+                "usage_type": "licensed"
+              },
+              "tax_behavior": "exclusive",
+              "tiers_mode": null,
+              "transform_quantity": null,
+              "type": "recurring",
+              "unit_amount": 4900,
+              "unit_amount_decimal": "4900"
+            },
+            "pricing": {
+              "price_details": {
+                "price": "price_1UleYRP8RUGP7jqX78KObsmo",
+                "product": "prod_VnF2ayxJYS5UrV"
+              },
+              "type": "price_details",
+              "unit_amount_decimal": null
+            },
+            "proration": true,
+            "proration_details": {
+              "credited_items": {
+                "invoice": "in_1UleYUP8RUGP7jqXpzEuXmOe",
+                "invoice_line_items": [
+                  "il_1UleYUP8RUGP7jqXJb1ozWJQ"
+                ]
+              }
+            },
+            "quantity": 1,
+            "quantity_decimal": "1",
+            "subscription": "sub_1UleYUP8RUGP7jqXvl56w09x",
+            "subscription_item": "si_VnF26SCt3VZMur",
+            "subtotal": -4900,
+            "tax_amounts": [
+              {
+                "amount": 0,
+                "inclusive": false,
+                "tax_rate": "txr_1UleYUP8RUGP7jqXKzyDGdva",
+                "taxability_reason": "not_collecting",
+                "taxable_amount": 0
+              }
+            ],
+            "tax_rates": [],
+            "taxes": [
+              {
+                "amount": 0,
+                "tax_behavior": "exclusive",
+                "tax_rate_details": {
+                  "tax_rate": "txr_1UleYUP8RUGP7jqXKzyDGdva"
+                },
+                "taxability_reason": "not_collecting",
+                "taxable_amount": 0,
+                "type": "tax_rate_details"
+              }
+            ],
+            "type": "invoiceitem",
+            "unit_amount_excluding_tax": "-4900"
+          },
+          {
+            "id": "il_1UleYZP8RUGP7jqXZ1PVRVX0",
+            "object": "line_item",
+            "amount": 49000,
+            "amount_excluding_tax": 49000,
+            "currency": "eur",
+            "description": "Remaining time on eGuardImmo Silver after 12 Dec 2026",
+            "discount_amounts": [],
+            "discountable": false,
+            "discounts": [],
+            "invoice": "in_1UleYYP8RUGP7jqXB49g881f",
+            "invoice_item": "ii_1UleYYP8RUGP7jqXdNWQEraC",
+            "livemode": false,
+            "metadata": [],
+            "parent": {
+              "invoice_item_details": null,
+              "license_fee_subscription_details": null,
+              "subscription_item_details": {
+                "invoice_item": "ii_1UleYYP8RUGP7jqXdNWQEraC",
+                "proration": true,
+                "proration_details": {
+                  "credited_items": null
+                },
+                "subscription": "sub_1UleYUP8RUGP7jqXvl56w09x",
+                "subscription_item": "si_VnF26SCt3VZMur"
+              },
+              "type": "subscription_item_details"
+            },
+            "period": {
+              "end": 1828572774,
+              "start": 1797036778
+            },
+            "plan": {
+              "id": "price_1UleYXP8RUGP7jqXl3Bmnzep",
+              "object": "plan",
+              "active": true,
+              "aggregate_usage": null,
+              "amount": 49000,
+              "amount_decimal": "49000",
+              "billing_scheme": "per_unit",
+              "created": 1797036777,
+              "currency": "eur",
+              "interval": "year",
+              "interval_count": 1,
+              "livemode": false,
+              "metadata": {
+                "plan_code": "silver",
+                "plan_version_id": "019a0000-0000-7000-8000-0000000000a1"
+              },
+              "meter": null,
+              "nickname": null,
+              "product": "prod_VnF2IfbkV1rMwe",
+              "tiers_mode": null,
+              "transform_usage": null,
+              "trial_period_days": null,
+              "usage_type": "licensed"
+            },
+            "pretax_credit_amounts": [],
+            "price": {
+              "id": "price_1UleYXP8RUGP7jqXl3Bmnzep",
+              "object": "price",
+              "active": true,
+              "billing_scheme": "per_unit",
+              "created": 1797036777,
+              "currency": "eur",
+              "custom_unit_amount": null,
+              "livemode": false,
+              "lookup_key": "eguardimmo-019a0000-0000-7000-8000-0000000000a1-eur-year",
+              "metadata": {
+                "plan_code": "silver",
+                "plan_version_id": "019a0000-0000-7000-8000-0000000000a1"
+              },
+              "nickname": null,
+              "product": "prod_VnF2IfbkV1rMwe",
+              "recurring": {
+                "aggregate_usage": null,
+                "interval": "year",
+                "interval_count": 1,
+                "meter": null,
+                "trial_period_days": null,
+                "usage_type": "licensed"
+              },
+              "tax_behavior": "exclusive",
+              "tiers_mode": null,
+              "transform_quantity": null,
+              "type": "recurring",
+              "unit_amount": 49000,
+              "unit_amount_decimal": "49000"
+            },
+            "pricing": {
+              "price_details": {
+                "price": "price_1UleYXP8RUGP7jqXl3Bmnzep",
+                "product": "prod_VnF2IfbkV1rMwe"
+              },
+              "type": "price_details",
+              "unit_amount_decimal": null
+            },
+            "proration": true,
+            "proration_details": {
+              "credited_items": null
+            },
+            "quantity": 1,
+            "quantity_decimal": "1",
+            "subscription": "sub_1UleYUP8RUGP7jqXvl56w09x",
+            "subscription_item": "si_VnF26SCt3VZMur",
+            "subtotal": 49000,
+            "tax_amounts": [
+              {
+                "amount": 0,
+                "inclusive": false,
+                "tax_rate": "txr_1UleYUP8RUGP7jqXKzyDGdva",
+                "taxability_reason": "not_collecting",
+                "taxable_amount": 0
+              }
+            ],
+            "tax_rates": [],
+            "taxes": [
+              {
+                "amount": 0,
+                "tax_behavior": "exclusive",
+                "tax_rate_details": {
+                  "tax_rate": "txr_1UleYUP8RUGP7jqXKzyDGdva"
+                },
+                "taxability_reason": "not_collecting",
+                "taxable_amount": 0,
+                "type": "tax_rate_details"
+              }
+            ],
+            "type": "invoiceitem",
+            "unit_amount_excluding_tax": "49000"
+          }
+        ],
+        "has_more": false,
+        "total_count": 2,
+        "url": "/v1/invoices/in_1UleYYP8RUGP7jqXB49g881f/lines"
+      },
+      "livemode": false,
+      "metadata": [],
+      "next_payment_attempt": null,
+      "number": "D3AB57CB-0006",
+      "on_behalf_of": null,
+      "paid": true,
+      "paid_out_of_band": false,
+      "parent": {
+        "quote_details": null,
+        "subscription_details": {
+          "metadata": {
+            "organization_id": "019a0000-0000-7000-8000-000000000001"
+          },
+          "subscription": "sub_1UleYUP8RUGP7jqXvl56w09x"
+        },
+        "type": "subscription_details"
+      },
+      "payment_intent": "pi_3UleYYP8RUGP7jqX1Ggg8VM8",
+      "payment_settings": {
+        "default_mandate": null,
+        "payment_method_options": null,
+        "payment_method_types": null
+      },
+      "period_end": 1797036778,
+      "period_start": 1797036774,
+      "post_payment_credit_notes_amount": 0,
+      "pre_payment_credit_notes_amount": 0,
+      "quote": null,
+      "receipt_number": null,
+      "rendering": null,
+      "shipping_cost": null,
+      "shipping_details": null,
+      "starting_balance": 0,
+      "statement_descriptor": null,
+      "status": "paid",
+      "status_transitions": {
+        "finalized_at": 1797036778,
+        "marked_uncollectible_at": null,
+        "paid_at": 1797036778,
+        "voided_at": null
+      },
+      "subscription": "sub_1UleYUP8RUGP7jqXvl56w09x",
+      "subscription_details": {
+        "metadata": {
+          "organization_id": "019a0000-0000-7000-8000-000000000001"
+        }
+      },
+      "subtotal": 44100,
+      "subtotal_excluding_tax": 44100,
+      "tax": 0,
+      "test_clock": null,
+      "total": 44100,
+      "total_discount_amounts": [],
+      "total_excluding_tax": 44100,
+      "total_pretax_credit_amounts": [],
+      "total_tax_amounts": [
+        {
+          "amount": 0,
+          "inclusive": false,
+          "tax_rate": "txr_1UleYUP8RUGP7jqXKzyDGdva",
+          "taxability_reason": "not_collecting",
+          "taxable_amount": 0
+        }
+      ],
+      "total_taxes": [
+        {
+          "amount": 0,
+          "tax_behavior": "exclusive",
+          "tax_rate_details": {
+            "tax_rate": "txr_1UleYUP8RUGP7jqXKzyDGdva"
+          },
+          "taxability_reason": "not_collecting",
+          "taxable_amount": 0,
+          "type": "tax_rate_details"
+        }
+      ],
+      "transfer_data": null,
+      "webhooks_delivered_at": null
+    }
+  },
+  "livemode": false,
+  "pending_webhooks": 0,
+  "request": {
+    "id": "req_57HRexE57ggdeD",
+    "idempotency_key": "d45d203a-bf08-46d8-b71e-3d0f391d33fc"
+  },
+  "type": "invoice.paid"
+}

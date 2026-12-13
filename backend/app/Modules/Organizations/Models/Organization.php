@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $country
  * @property string $timezone
+ * @property string|null $logo_file_id
  * @property bool $two_factor_required
  * @property string $created_by_user_id
  * @property Carbon $created_at

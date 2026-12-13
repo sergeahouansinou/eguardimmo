@@ -21,6 +21,14 @@ final class RoleMatrix
 {
     private const array ROLES = [MemberRole::Owner, MemberRole::Admin, MemberRole::Manager, MemberRole::Accountant];
 
+    private const array SUBSCRIPTION_BILLING = [
+        'subscriptions.organization.checkout',
+        'subscriptions.organization.change',
+        'subscriptions.organization.cancel',
+        'subscriptions.organization.resume',
+        'subscriptions.organization.portal',
+    ];
+
     /**
      * @return list<RoleDomainData>
      */
@@ -31,7 +39,9 @@ final class RoleMatrix
             self::domain('activity_log', ['organizations.activity.index'], [], 'rrr-'),
             self::domain('activity_detail', ['organizations.activity.show'], [], 'rr--'),
             self::domain('activity_export', ['organizations.activity.export'], [], '22--'),
-            self::domain('subscription', ['subscriptions.organization.*'], [], 'rrrr'),
+            self::domain('subscription', ['subscriptions.organization.*'], [...self::SUBSCRIPTION_BILLING, 'subscriptions.organization.invoices'], 'rrrr'),
+            self::domain('subscription_invoices', ['subscriptions.organization.invoices'], [], 'rr--'),
+            self::domain('subscription_billing', self::SUBSCRIPTION_BILLING, [], '22--'),
             self::domain('reference_data', ['catalog.*'], [], 'wwrr'),
             self::domain('mandates', ['mandates.*'], ['mandates.documents.*', 'mandates.term-defaults.*'], 'wwwr'),
             self::domain('mandate_documents', ['mandates.documents.*'], [], 'www-'),

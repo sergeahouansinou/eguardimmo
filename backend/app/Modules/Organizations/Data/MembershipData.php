@@ -15,5 +15,7 @@ final readonly class MembershipData
         public OrganizationKind $kind,
         public string $memberId,
         public MemberRole $role,
+        public ?string $address = null,
+        public ?string $logoUrl = null,
     ) {}
 }

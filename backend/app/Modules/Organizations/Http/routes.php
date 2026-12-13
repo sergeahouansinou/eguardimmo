@@ -13,15 +13,18 @@ use App\Modules\Organizations\Http\Controllers\Organization\ListActivityControll
 use App\Modules\Organizations\Http\Controllers\Organization\ListMembersController;
 use App\Modules\Organizations\Http\Controllers\Organization\ListRolesController;
 use App\Modules\Organizations\Http\Controllers\Organization\ReactivateMemberController;
+use App\Modules\Organizations\Http\Controllers\Organization\RemoveLogoController;
 use App\Modules\Organizations\Http\Controllers\Organization\RemoveMemberController;
 use App\Modules\Organizations\Http\Controllers\Organization\ResendInvitationController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowActivityController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowLegalIdentityController;
+use App\Modules\Organizations\Http\Controllers\Organization\ShowLogoController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowOrganizationController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateLegalIdentityController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateMemberController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateOrganizationController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateSecurityController;
+use App\Modules\Organizations\Http\Controllers\Organization\UploadLogoController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'no-operator-token', 'verified'])->group(function (): void {
@@ -34,6 +37,7 @@ Route::middleware(['auth:sanctum', 'space:organization', 'organization'])->prefi
     Route::get('/members', ListMembersController::class)->name('organizations.members.index');
     Route::get('/roles', ListRolesController::class)->middleware('throttle:60,1,org-roles')->name('organizations.roles.index');
     Route::get('/legal-identity', ShowLegalIdentityController::class)->name('organizations.legal-identity.show');
+    Route::get('/logo', ShowLogoController::class)->middleware('throttle:120,1,org-logo')->name('organizations.logo.show');
 });
 
 Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,admin'])->prefix('org/{organization}')->group(function (): void {
@@ -46,6 +50,8 @@ Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,adm
     Route::patch('/', UpdateOrganizationController::class)->middleware('throttle:30,1,org-update')->name('organizations.update');
     Route::put('/security', UpdateSecurityController::class)->name('organizations.security.update');
     Route::put('/legal-identity', UpdateLegalIdentityController::class)->middleware('throttle:30,1')->name('organizations.legal-identity.update');
+    Route::post('/logo', UploadLogoController::class)->middleware('throttle:10,1,org-logo-write')->name('organizations.logo.store');
+    Route::delete('/logo', RemoveLogoController::class)->middleware('throttle:10,1,org-logo-write')->name('organizations.logo.destroy');
 });
 
 Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,admin,manager', 'throttle:60,1,org-activity'])->prefix('org/{organization}')->group(function (): void {

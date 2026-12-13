@@ -8,6 +8,7 @@ use App\Modules\Organizations\Models\OrganizationMember;
 use App\Modules\Planning\Events\TaskAssigned;
 use App\Modules\Planning\Models\PlanningTask;
 use App\Shared\Audit\AuditLog;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
 use Tests\Feature\Leases\LeasesContext as L;
 use Tests\Feature\Leases\LeasesReadContext as R;
@@ -15,6 +16,7 @@ use Tests\Feature\Planning\PlanningContext as P;
 use Tests\Feature\Properties\PropertiesContext as C;
 
 beforeEach(function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-11-20 09:00:00', 'UTC'));
     C::semer();
     $this->org = C::organisation();
     $this->titulaire = C::titulaire($this->org);

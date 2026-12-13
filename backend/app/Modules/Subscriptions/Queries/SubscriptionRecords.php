@@ -28,6 +28,20 @@ final class SubscriptionRecords
             ->first();
     }
 
+    public function byProviderSubscription(string $provider, string $subscriptionId): ?Subscription
+    {
+        return AcrossOrganizations::query(Subscription::class)
+            ->where('billing_provider', $provider)->where('provider_subscription_id', $subscriptionId)
+            ->first();
+    }
+
+    public function byProviderCustomer(string $provider, string $customerId): ?Subscription
+    {
+        return AcrossOrganizations::query(Subscription::class)
+            ->where('billing_provider', $provider)->where('provider_customer_id', $customerId)
+            ->first();
+    }
+
     /**
      * @return Collection<string, string> identifiant d'abonnement par organisation
      */
