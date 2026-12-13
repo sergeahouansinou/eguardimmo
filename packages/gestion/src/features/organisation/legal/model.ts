@@ -54,6 +54,7 @@ export interface LegalIdentityState {
   country: string;
   currency: string | null;
   identity: LegalIdentity | null;
+  logoUrl: string | null;
 }
 
 export type LegalRole = 'owner' | 'admin' | 'manager' | 'accountant';

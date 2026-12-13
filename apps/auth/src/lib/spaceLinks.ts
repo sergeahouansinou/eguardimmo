@@ -1,4 +1,4 @@
-import { spaceUrl } from "@eguardimmo/shell";
+import { ORGANIZATION_PARAM, spaceUrl } from "@eguardimmo/shell";
 import { homeUrlOfApp } from "./returnTo";
 import type { ReturnTo } from "./returnTo";
 import { appOfProfile } from "./spaces";
@@ -23,4 +23,10 @@ function homeUrlOfProfile(kind: ProfileKind): string | null {
 export function destinationOfProfile(kind: ProfileKind, returnTo: ReturnTo): string | null {
   if (returnTo.status === "ok" && returnTo.app !== null && returnTo.app === appOfProfile(kind)) return returnTo.url;
   return homeUrlOfProfile(kind);
+}
+
+export function withOrganization(url: string, organization: string): string {
+  const target = new URL(url);
+  target.searchParams.set(ORGANIZATION_PARAM, organization);
+  return target.toString();
 }

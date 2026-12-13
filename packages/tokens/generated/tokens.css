@@ -51,6 +51,8 @@
   --eg-chart-due: #B42318;
   --eg-chart-grid: #DDE4E5;
   --eg-chart-highlight: rgb(11 46 56 / 0.05);
+  --eg-scan-bg: #FFFFFF;
+  --eg-scan-fg: #14202A;
 
   --eg-font-sans: Inter, system-ui, sans-serif;
   --eg-text-page-title: 20px;
@@ -160,6 +162,8 @@
     --eg-chart-due: #F97066;
     --eg-chart-grid: #334349;
     --eg-chart-highlight: rgb(255 255 255 / 0.06);
+    --eg-scan-bg: #FFFFFF;
+    --eg-scan-fg: #14202A;
   }
 }
 
@@ -215,4 +219,6 @@
   --eg-chart-due: #F97066;
   --eg-chart-grid: #334349;
   --eg-chart-highlight: rgb(255 255 255 / 0.06);
+  --eg-scan-bg: #FFFFFF;
+  --eg-scan-fg: #14202A;
 }

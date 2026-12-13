@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError, ApiUnreachableError } from './errors';
 import { buildUrl, createApiClient } from './client';
-import { findOrganization } from './profiles';
+import { findOrganization, listOrganizations } from './profiles';
 
 function json(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(body === null ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
@@ -99,5 +99,26 @@ describe('client API', () => {
 
     await expect(findOrganization(client, 'agency')).resolves.toEqual({ organization: '01934f6e-0000-7000-8000-00000000000a', kind: 'agency', role: 'owner', name: 'Agence du Port' });
     await expect(findOrganization(client, 'individual')).resolves.toBeNull();
+  });
+
+  it('liste toutes les organisations du type demandé, dans l’ordre du serveur', async () => {
+    const client = createApiClient({
+      baseUrl: 'https://api.test',
+      fetchImpl: () =>
+        Promise.resolve(
+          json(200, {
+            data: [
+              { space: 'organization', label: 'Agence du Port', meta: { organization: '01934f6e-0000-7000-8000-00000000000a', kind: 'agency', role: 'owner' } },
+              { space: 'organization', label: 'Jeanne Martin', meta: { organization: '01934f6e-0000-7000-8000-00000000000c', kind: 'individual', role: 'owner' } },
+              { space: 'organization', label: 'Agence des Halles', meta: { organization: '01934f6e-0000-7000-8000-00000000000b', kind: 'agency', role: 'manager' } },
+            ],
+          }),
+        ),
+    });
+
+    await expect(listOrganizations(client, 'agency')).resolves.toEqual([
+      { organization: '01934f6e-0000-7000-8000-00000000000a', kind: 'agency', role: 'owner', name: 'Agence du Port' },
+      { organization: '01934f6e-0000-7000-8000-00000000000b', kind: 'agency', role: 'manager', name: 'Agence des Halles' },
+    ]);
   });
 });

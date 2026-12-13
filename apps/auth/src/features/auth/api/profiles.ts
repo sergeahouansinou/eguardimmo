@@ -13,7 +13,7 @@ const ROLE_LABELS = {
   accountant: "Comptable",
 } as const;
 
-function toProfile(profile: ApiProfile): Profile | null {
+function toProfile(profile: ApiProfile, apiBaseUrl: string): Profile | null {
   switch (profile.space) {
     case "operator":
       return null;
@@ -47,11 +47,13 @@ function toProfile(profile: ApiProfile): Profile | null {
         summary: ROLE_LABELS[meta.role],
         badge: null,
         lastUsed: false,
+        address: meta.address ?? null,
+        logoUrl: meta.logo ? new URL(meta.logo, apiBaseUrl).toString() : null,
       };
     }
   }
 }
 
-export function toProfiles(payload: unknown): Profile[] {
-  return parseResponse(profilesResponseSchema, payload).data.flatMap((profile) => toProfile(profile) ?? []);
+export function toProfiles(payload: unknown, apiBaseUrl: string): Profile[] {
+  return parseResponse(profilesResponseSchema, payload).data.flatMap((profile) => toProfile(profile, apiBaseUrl) ?? []);
 }

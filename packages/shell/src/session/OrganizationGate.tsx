@@ -1,11 +1,12 @@
 'use client';
 
-import { ApiError, createApiClient, findOrganization } from '@eguardimmo/api';
+import { ApiError, createApiClient, listOrganizations } from '@eguardimmo/api';
 import type { ApiClient, OrganizationProfile } from '@eguardimmo/api';
 import { Alert, Button, Spinner } from '@eguardimmo/ui';
-import { useQuery } from '@tanstack/react-query';
-import { createContext, use, useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { chooseOrganization, forgetOrganizationParam, rememberOrganization, requestedOrganization } from './organizationChoice';
 
 export interface OrganizationSession {
   client: ApiClient;
@@ -16,6 +17,18 @@ const SessionContext = createContext<OrganizationSession | null>(null);
 
 export function useOrganizationSession(): OrganizationSession | null {
   return use(SessionContext);
+}
+
+export interface OrganizationSwitcher {
+  organizations: readonly OrganizationProfile[];
+  current: string;
+  switchTo: (organization: string) => void;
+}
+
+const SwitcherContext = createContext<OrganizationSwitcher | null>(null);
+
+export function useOrganizationSwitcher(): OrganizationSwitcher | null {
+  return use(SwitcherContext);
 }
 
 export interface OrganizationGateProps {
@@ -34,8 +47,32 @@ function signInHref(authUrl: string | undefined): string | null {
 
 export function OrganizationGate({ apiUrl, authUrl, kind, children }: OrganizationGateProps) {
   const client = useMemo(() => createApiClient({ baseUrl: apiUrl }), [apiUrl]);
-  const query = useQuery({ queryKey: ['api', 'organization', kind], queryFn: () => findOrganization(client, kind), retry: false, staleTime: Infinity });
-  const session = useMemo(() => (query.data ? { client, organization: query.data } : null), [client, query.data]);
+  const queryClient = useQueryClient();
+  const [requested, setRequested] = useState(() => requestedOrganization(kind));
+  const query = useQuery({ queryKey: ['api', 'organizations', kind], queryFn: () => listOrganizations(client, kind), retry: false, staleTime: Infinity });
+  const organization = query.data ? chooseOrganization(query.data, requested) : null;
+  const session = useMemo(() => (organization ? { client, organization } : null), [client, organization]);
+  const current = organization?.organization;
+
+  useEffect(() => {
+    if (current === undefined) return;
+    rememberOrganization(kind, current);
+    forgetOrganizationParam();
+  }, [kind, current]);
+
+  const switchTo = useCallback(
+    (next: string) => {
+      if (next === current) return;
+      rememberOrganization(kind, next);
+      queryClient.clear();
+      setRequested(next);
+    },
+    [kind, current, queryClient],
+  );
+  const switcher = useMemo(
+    () => (query.data && current !== undefined ? { organizations: query.data, current, switchTo } : null),
+    [query.data, current, switchTo],
+  );
 
   if (query.isPending) {
     return (
@@ -81,6 +118,8 @@ export function OrganizationGate({ apiUrl, authUrl, kind, children }: Organizati
   }
 
   return (
-    <SessionContext value={session}>{children}</SessionContext>
+    <SessionContext value={session}>
+      <SwitcherContext value={switcher}>{children}</SwitcherContext>
+    </SessionContext>
   );
 }

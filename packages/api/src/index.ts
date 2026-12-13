@@ -3,5 +3,5 @@ export type { ApiClient, ApiClientOptions, Body, Query, RequestOptions } from '.
 export { CURRENCIES, currencyDigits, currencyLabel, currencyOfCountry, currencySymbol, isCurrency, minorDigitsOf } from './currencies';
 export type { Currency } from './currencies';
 export { ApiError, ApiUnreachableError, toApiError } from './errors';
-export { apiProfileSchema, findOrganization, listProfiles, organizationMetaSchema } from './profiles';
+export { apiProfileSchema, findOrganization, listOrganizations, listProfiles, organizationMetaSchema } from './profiles';
 export type { ApiProfile, OrganizationProfile } from './profiles';

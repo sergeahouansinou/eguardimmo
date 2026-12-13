@@ -17,8 +17,8 @@ export const meResponse = {
 
 export const profilesResponse = {
   data: [
-    { space: "organization", label: "Agence Les Tilleuls", meta: { organization: IDS.org, kind: "agency", role: "owner" } },
-    { space: "organization", label: "Jeanne Martin", meta: { organization: "0199a1b2-7c3d-7e4f-8a5b-aaaaaaaaaaaa", kind: "individual", role: "admin" } },
+    { space: "organization", label: "Agence Les Tilleuls", meta: { organization: IDS.org, kind: "agency", role: "owner", address: "12 quai des Chartrons, 33000 Bordeaux", logo: `/api/v1/org/${IDS.org}/logo?v=0199a1b2-7c3d-7e4f-8a5b-bbbbbbbbbbbb` } },
+    { space: "organization", label: "Jeanne Martin", meta: { organization: "0199a1b2-7c3d-7e4f-8a5b-aaaaaaaaaaaa", kind: "individual", role: "admin", address: null, logo: null } },
     { space: "tenant", label: "Résidence du Parc", meta: {} },
     { space: "owner", label: "Mandat Les Tilleuls", meta: {} },
     { space: "operator", label: "Console", meta: {} },

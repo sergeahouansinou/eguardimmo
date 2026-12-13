@@ -78,7 +78,7 @@ export function sessionMethods(context: AuthContext): SessionMethods {
         if (!(error instanceof ApiError && error.status === 401)) throw error;
       }
     },
-    listProfiles: async () => toProfiles(await client.get("/api/v1/me/profiles")),
+    listProfiles: async () => toProfiles(await client.get("/api/v1/me/profiles"), client.baseUrl),
     selectProfile: () => Promise.resolve(),
     socialIdentities: () => [],
     socialSignIn: unavailable(),

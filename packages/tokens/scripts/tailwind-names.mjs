@@ -51,6 +51,8 @@ export const TAILWIND_COLOR_NAMES = {
   'chart.due': 'chart-due',
   'chart.grid': 'chart-grid',
   'chart.highlight': 'chart-highlight',
+  'scan.bg': 'scan',
+  'scan.fg': 'scan-fg',
 };
 
 /**

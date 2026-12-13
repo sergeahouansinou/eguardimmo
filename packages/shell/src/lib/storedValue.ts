@@ -42,6 +42,24 @@ export function useStoredValue<T extends string>(
   return [value, setValue];
 }
 
+function isRecent(raw: string | null, windowMs: number): boolean {
+  const at = raw === null ? Number.NaN : Number(raw);
+  return Number.isFinite(at) && Date.now() - at < windowMs;
+}
+
+export function useRecentMark(key: string, windowMs: number): [boolean, () => void] {
+  const recent = useSyncExternalStore(subscribe, () => isRecent(read(key), windowMs), () => false);
+  const mark = useCallback(() => {
+    try {
+      window.localStorage.setItem(key, String(Date.now()));
+    } catch {
+      return;
+    }
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  }, [key]);
+  return [recent, mark];
+}
+
 function parseList(raw: string | null): string[] {
   if (raw === null) return [];
   try {

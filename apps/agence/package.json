@@ -21,6 +21,8 @@
     "@eguardimmo/tokens": "workspace:*",
     "@eguardimmo/ui": "workspace:*",
     "@hookform/resolvers": "catalog:",
+    "@stripe/react-stripe-js": "catalog:",
+    "@stripe/stripe-js": "catalog:",
     "@tanstack/react-query": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",

@@ -122,6 +122,16 @@ describe('appContentSecurityPolicy', () => {
     expect(directive(appContentSecurityPolicy(), 'frame-src')).toEqual(["'none'"]);
   });
 
+  it('ajoute les hôtes https d’un prestataire aux scripts et aux images, et refuse toute autre forme', () => {
+    const policy = appContentSecurityPolicy({ scriptOrigins: ['https://js.stripe.com', 'https://*.js.stripe.com'], imageSources: ['https://*.stripe.com'] });
+    expect(directive(policy, 'script-src')).toEqual(["'self'", "'unsafe-inline'", 'https://js.stripe.com', 'https://*.js.stripe.com']);
+    expect(directive(policy, 'img-src')).toEqual(["'self'", 'data:', 'blob:', 'https://*.stripe.com']);
+    for (const bad of ['http://js.stripe.com', 'https://js.stripe.com/v3', '*', "'unsafe-eval'", 'https://*', 'data:']) {
+      expect(() => appContentSecurityPolicy({ scriptOrigins: [bad] })).toThrow(/Source CSP invalide/);
+      expect(() => appContentSecurityPolicy({ imageSources: [bad] })).toThrow(/Source CSP invalide/);
+    }
+  });
+
   it('en développement : eval et rechargement à chaud locaux, pas de upgrade-insecure-requests', () => {
     const policy = appContentSecurityPolicy({ development: true, connectOrigins: [API] });
     expect(directive(policy, 'script-src')).toEqual(["'self'", "'unsafe-inline'", "'unsafe-eval'"]);

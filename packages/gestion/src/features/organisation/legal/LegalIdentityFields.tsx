@@ -1,7 +1,7 @@
 'use client';
 
 import { Alert, Checkbox, Select, TextField } from '@eguardimmo/ui';
-import { SectionCard } from '../../locataires/kit';
+import { SectionCard, useGestionNavigation } from '../../locataires/kit';
 import type { ZodForm } from '../../locataires/kit/useZodForm';
 import { parseCurrency } from './form';
 import { currencySymbol, isCurrency } from '../../../format/money';
@@ -15,7 +15,10 @@ const isRegime = (value: string): value is VatRegime => VAT_REGIMES.some((regime
 
 type Form = ZodForm<LegalDraft, LegalIdentityInput>;
 
+const COMPLIANCE_HREF = '/conformite';
+
 export function LegalIdentityFields({ form, currency, readOnly }: { form: Form; currency: string | null; readOnly: boolean }) {
+  const { Link } = useGestionNavigation();
   const text = (name: LegalTextField, label: string, { placeholder = '', ...extra }: { placeholder?: string; hint?: string; inputMode?: 'numeric' | 'decimal' } = {}) => (
     <TextField
       label={label}
@@ -51,7 +54,15 @@ export function LegalIdentityFields({ form, currency, readOnly }: { form: Form; 
           {text('country', 'Pays *', { placeholder: 'FR', hint: 'Code à deux lettres.' })}
         </div>
       </SectionCard>
-      <SectionCard id="legal-carte" title="Carte professionnelle et garantie">
+      <SectionCard
+        id="legal-carte"
+        title="Carte professionnelle et garantie"
+        aside={
+          <Link href={COMPLIANCE_HREF} className="inline-flex min-h-6 items-center text-caption font-medium text-action-on-subtle underline">
+            Voir la conformité
+          </Link>
+        }
+      >
         <div className="grid min-w-0 gap-3 sm:grid-cols-2">
           {text('professionalCardNumber', 'Numéro de carte professionnelle')}
           {text('professionalCardIssuer', 'Délivrée par')}

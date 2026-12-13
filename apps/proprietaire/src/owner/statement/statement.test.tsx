@@ -127,7 +127,6 @@ describe("relevé de compte en mode api", () => {
 
 describe("export CSV du relevé", () => {
   it("télécharge le CSV authentifié de la période affichée, sous un nom de fichier assaini", async () => {
-    vi.useRealTimers();
     const downloads = captureDownloads();
     const access = { ...ACCESS_ENTRY, mandant: { name: "Éléonore <O'Brien>/../Dossou" } };
     const stub = stubApi({ "GET /api/v1/owner/agencies": { body: { data: [access] } }, [STATEMENT]: (call) => (call.query.format === "csv" ? CSV : { body: STATEMENT_RESPONSE }) });

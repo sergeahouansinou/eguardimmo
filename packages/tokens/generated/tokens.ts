@@ -78,6 +78,10 @@ export const tokens = {
         grid: "#DDE4E5",
         highlight: "#0B2E380D",
       },
+      scan: {
+        bg: "#FFFFFF",
+        fg: "#14202A",
+      },
     },
     dark: {
       bg: {
@@ -155,6 +159,10 @@ export const tokens = {
         due: "#F97066",
         grid: "#334349",
         highlight: "#FFFFFF0F",
+      },
+      scan: {
+        bg: "#FFFFFF",
+        fg: "#14202A",
       },
     },
   },

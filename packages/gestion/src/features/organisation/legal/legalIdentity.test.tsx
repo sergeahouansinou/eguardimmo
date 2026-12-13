@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { expectNoA11yViolations } from '../../../../test/axe';
@@ -26,6 +26,14 @@ describe('page des réglages : identité légale', () => {
     expect(screen.queryByText('Identité légale non renseignée')).toBeNull();
     expect(document.body.textContent).not.toContain('Cabinet Delmas');
     await expectNoA11yViolations(container);
+  });
+
+  it('renvoie vers la conformité depuis la carte professionnelle', async () => {
+    renderLegal(<LegalIdentityPage />, routes);
+    await screen.findByRole('form', { name: 'Identité légale' });
+
+    const section = screen.getByRole('region', { name: 'Carte professionnelle et garantie' });
+    expect(within(section).getByRole('link', { name: 'Voir la conformité' }).getAttribute('href')).toBe('/conformite');
   });
 
   it('enregistre les modifications avec le contrat du serveur et confirme', async () => {

@@ -21,6 +21,8 @@ import { useStoredList, useStoredValue } from '../lib/storedValue';
 import { CommandPalette } from './CommandPalette';
 import { MoreSheet } from './MoreSheet';
 import { TopBar } from './TopBar';
+import { TwoFactorReminder } from './TwoFactorReminder';
+import { TwoFactorRequired } from './TwoFactorRequired';
 
 export interface SpaceShellProps {
   spaceLabel: string;
@@ -125,12 +127,19 @@ export function SpaceShell({
           />
         </div>
         <main id="contenu" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-3 px-4 pt-4 pb-32 outline-none [--table-sticky-top:3.5rem] md:px-6 md:pb-24">
-          {shell.isError ? (
-            <Alert tone="danger" title="Le compte n’a pas pu être chargé">
-              Les compteurs et notifications sont indisponibles. Rechargez la page.
-            </Alert>
-          ) : null}
-          {children}
+          {shell.twoFactorRequired ? (
+            <TwoFactorRequired />
+          ) : (
+            <>
+              {shell.isError ? (
+                <Alert tone="danger" title="Le compte n’a pas pu être chargé">
+                  Les compteurs et notifications sont indisponibles. Rechargez la page.
+                </Alert>
+              ) : null}
+              <TwoFactorReminder />
+              {children}
+            </>
+          )}
         </main>
       </div>
       <BottomNav

@@ -35,8 +35,13 @@ export {
   MenuGroup,
   MenuItem,
   MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuSegmented,
   MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
   MenuTrigger,
 } from './components/Menu/Menu';
 export type {
@@ -44,6 +49,8 @@ export type {
   MenuItemProps,
   MenuSegmentedOption,
   MenuSegmentedProps,
+  MenuSubContentProps,
+  MenuSubTriggerProps,
 } from './components/Menu/Menu';
 export { Popover, PopoverClose, PopoverContent, PopoverTrigger } from './components/Popover/Popover';
 export type { PopoverContentProps } from './components/Popover/Popover';

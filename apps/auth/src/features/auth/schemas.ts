@@ -136,6 +136,8 @@ export const profileSchema = z.object({
   summary: z.string().min(1),
   badge: z.object({ label: z.string().min(1), tone: z.enum(["neutral", "info", "success", "warning", "danger"]) }).nullable(),
   lastUsed: z.boolean(),
+  address: z.string().min(1).nullable().optional(),
+  logoUrl: z.url().nullable().optional(),
 });
 export type Profile = z.infer<typeof profileSchema>;
 

@@ -9,14 +9,20 @@ import {
   MenuContent,
   MenuItem,
   MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuSegmented,
   MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
   MenuTrigger,
 } from '@eguardimmo/ui';
 import { Fragment } from 'react';
 import type { AccountMenuConfig, AccountMenuItem } from '../config/types';
 import type { ShellData } from '../data/schemas';
 import { isExternalHref } from '../lib/spaceUrls';
+import { useOrganizationSwitcher } from '../session/OrganizationGate';
 import { THEMES, useTheme } from '../lib/theme';
 import type { ThemeChoice } from '../lib/theme';
 
@@ -34,7 +40,16 @@ export interface AccountMenuProps {
 
 export function AccountMenu({ shell, config, onNavigate }: AccountMenuProps) {
   const [theme, setTheme] = useTheme();
+  const switcher = useOrganizationSwitcher();
   const { user, workspace } = shell;
+  const workspaceLabel = (
+    <span className="flex flex-col">
+      <b className="truncate text-[13px] leading-4 font-medium">{workspace.name}</b>
+      {workspace.ownerName ? (
+        <span className="truncate text-[11px] leading-[14px] text-fg-subtle">Espace de {workspace.ownerName}</span>
+      ) : null}
+    </span>
+  );
   const go = (href: string) => () => { onNavigate(href); };
   const target = (href: string) => (isExternalHref(href) ? { href } : { onSelect: go(href) });
   const renderItem = (item: AccountMenuItem) => (
@@ -62,7 +77,39 @@ export function AccountMenu({ shell, config, onNavigate }: AccountMenuProps) {
           </div>
           <Badge tone="info">{config.roleLabels?.[workspace.role] ?? workspace.role}</Badge>
         </div>
-        {config.switchSpace ? (
+        {switcher && switcher.organizations.length > 1 ? (
+          <MenuSub>
+            <MenuSubTrigger
+              icon={BuildingComplex}
+              aria-label={`Changer d'organisation, ${workspace.name} ouverte`}
+              className="mx-1 mb-1 h-10 w-auto border border-line bg-page"
+            >
+              {workspaceLabel}
+            </MenuSubTrigger>
+            <MenuSubContent width="md">
+              <MenuRadioGroup
+                value={switcher.current}
+                onValueChange={(organization) => {
+                  if (organization === switcher.current) return;
+                  switcher.switchTo(organization);
+                  onNavigate('/');
+                }}
+              >
+                {switcher.organizations.map((organization) => (
+                  <MenuRadioItem key={organization.organization} value={organization.organization}>
+                    {organization.name}
+                  </MenuRadioItem>
+                ))}
+              </MenuRadioGroup>
+              {config.switchSpace ? (
+                <>
+                  <MenuSeparator />
+                  <MenuItem {...target(config.switchSpace.href)}>Autres espaces</MenuItem>
+                </>
+              ) : null}
+            </MenuSubContent>
+          </MenuSub>
+        ) : config.switchSpace ? (
           <MenuItem
             icon={BuildingComplex}
             meta={<Icon icon={ChevronsUpDown} size={16} />}
@@ -70,12 +117,7 @@ export function AccountMenu({ shell, config, onNavigate }: AccountMenuProps) {
             aria-label="Changer d'espace"
             className="mx-1 mb-1 h-10 w-auto border border-line bg-page"
           >
-            <span className="flex flex-col">
-              <b className="truncate text-[13px] leading-4 font-medium">{workspace.name}</b>
-              {workspace.ownerName ? (
-                <span className="truncate text-[11px] leading-[14px] text-fg-subtle">Espace de {workspace.ownerName}</span>
-              ) : null}
-            </span>
+            {workspaceLabel}
           </MenuItem>
         ) : null}
         {config.groups.map((group) => (

@@ -72,19 +72,37 @@ function origins(values) {
   return [...new Set(clean)];
 }
 
+const HOST_SOURCE = /^https:\/\/(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+
+/**
+ * Source d'hôte d'un prestataire : https uniquement, sans chemin, joker de sous-domaine permis.
+ *
+ * @param {string[]} values
+ * @returns {string[]}
+ */
+function hostSources(values) {
+  for (const value of values) {
+    if (!HOST_SOURCE.test(value)) throw new Error(`Source CSP invalide (https://hôte attendu) : ${JSON.stringify(value)}.`);
+  }
+  return [...new Set(values)];
+}
+
 /**
  * @param {{
  *   development?: boolean,
  *   connectOrigins?: (string | undefined)[],
  *   frameSources?: string[],
- * }} [options] connectOrigins : API appelée depuis le navigateur ; frameSources : iframes (blob: pour un aperçu PDF)
+ *   scriptOrigins?: string[],
+ *   imageSources?: string[],
+ * }} [options] connectOrigins : API appelée depuis le navigateur ; frameSources : iframes (blob: pour un aperçu PDF) ;
+ *   scriptOrigins et imageSources : hôtes https d'un prestataire chargé dans la page (Stripe.js)
  * @returns {string}
  */
-export function appContentSecurityPolicy({ development = false, connectOrigins = [], frameSources = [] } = {}) {
+export function appContentSecurityPolicy({ development = false, connectOrigins = [], frameSources = [], scriptOrigins = [], imageSources = [] } = {}) {
   const policy = contentSecurityPolicy({
-    'script-src': ["'self'", "'unsafe-inline'", ...(development ? ["'unsafe-eval'"] : [])],
+    'script-src': ["'self'", "'unsafe-inline'", ...hostSources(scriptOrigins), ...(development ? ["'unsafe-eval'"] : [])],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:'],
+    'img-src': ["'self'", 'data:', 'blob:', ...hostSources(imageSources)],
     'connect-src': ["'self'", ...origins(connectOrigins), ...(development ? ['ws://localhost:*', 'ws://127.0.0.1:*'] : [])],
     'frame-src': frameSources.length > 0 ? frameSources : ["'none'"],
   });

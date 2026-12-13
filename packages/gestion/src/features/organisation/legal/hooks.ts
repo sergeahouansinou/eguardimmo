@@ -16,6 +16,16 @@ export function useLegalIdentity() {
   return { ...settled, error: settled.isError ? query.error : null };
 }
 
+export function useLogoMutations() {
+  const source = useLegalIdentitySource();
+  const client = useQueryClient();
+  const onSuccess = () => client.invalidateQueries({ queryKey: LEGAL_ROOT });
+  return {
+    upload: useMutation({ mutationFn: (file: File) => source.uploadLogo(file), onSuccess }),
+    remove: useMutation({ mutationFn: () => source.removeLogo(), onSuccess }),
+  };
+}
+
 export function useSaveLegalIdentity() {
   const source = useLegalIdentitySource();
   const client = useQueryClient();

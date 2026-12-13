@@ -52,6 +52,8 @@ abstract final class EgTokens {
   static const Color lightChartDue = Color(0xFFB42318);
   static const Color lightChartGrid = Color(0xFFDDE4E5);
   static const Color lightChartHighlight = Color(0x0D0B2E38);
+  static const Color lightScanBg = Color(0xFFFFFFFF);
+  static const Color lightScanFg = Color(0xFF14202A);
 
   static const Color darkBgPage = Color(0xFF181818);
   static const Color darkBgSurface = Color(0xFF1F1F1F);
@@ -103,6 +105,8 @@ abstract final class EgTokens {
   static const Color darkChartDue = Color(0xFFF97066);
   static const Color darkChartGrid = Color(0xFF334349);
   static const Color darkChartHighlight = Color(0x0FFFFFFF);
+  static const Color darkScanBg = Color(0xFFFFFFFF);
+  static const Color darkScanFg = Color(0xFF14202A);
 
   static const String fontFamilySans = 'Inter';
   static const double textPageTitleFontSize = 20.0;

@@ -12,6 +12,8 @@ export interface AppPolicyOptions {
   development?: boolean;
   connectOrigins?: (string | undefined)[];
   frameSources?: string[];
+  scriptOrigins?: string[];
+  imageSources?: string[];
 }
 
 export declare function contentSecurityPolicy(overrides?: Record<string, string[]>): string;

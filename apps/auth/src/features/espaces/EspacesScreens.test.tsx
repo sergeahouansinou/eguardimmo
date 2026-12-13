@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { redirectTo } from "@/lib/navigation";
@@ -7,7 +7,39 @@ import { expectNoA11yViolations } from "../../../test/axe";
 import { resetNavigation, router, setLocation } from "../../../test/navigation";
 import { AccesRefuseScreen } from "./AccesRefuseScreen";
 import { ContinuerScreen } from "./ContinuerScreen";
-import { ProfilsScreen } from "./ProfilsScreen";
+import { ProfileCard, ProfilsScreen } from "./ProfilsScreen";
+
+describe("ProfileCard", () => {
+  const agence = {
+    id: "0199a1b2-7c3d-7e4f-8a5b-000000000001",
+    kind: "agence" as const,
+    title: "Espace agence",
+    subtitle: "Agence du Port",
+    summary: "Gestionnaire",
+    badge: null,
+    lastUsed: false,
+    address: null,
+    logoUrl: "https://api.test/api/v1/org/0199a1b2-7c3d-7e4f-8a5b-000000000001/logo?v=1",
+  };
+
+  it("montre le logo de l’organisation à la place de l’icône, et revient à l’icône si l’image ne se charge pas", () => {
+    const { container } = render(<ProfileCard profile={agence} pending={false} onOpen={() => undefined} />);
+    const logo = container.querySelector("img");
+    expect(logo?.getAttribute("src")).toBe(agence.logoUrl);
+    expect(logo?.getAttribute("alt")).toBe("");
+
+    if (!logo) throw new Error("logo absent");
+    fireEvent.error(logo);
+
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("svg")).not.toBeNull();
+  });
+
+  it("garde l’icône quand l’organisation n’a pas de logo", () => {
+    const { container } = render(<ProfileCard profile={{ ...agence, logoUrl: null }} pending={false} onOpen={() => undefined} />);
+    expect(container.querySelector("img")).toBeNull();
+  });
+});
 
 describe("ProfilsScreen", () => {
   beforeEach(() => {
@@ -23,6 +55,17 @@ describe("ProfilsScreen", () => {
     await expectNoA11yViolations(container);
   });
 
+  it("présente les espaces en grille et donne l’adresse de chaque organisation", async () => {
+    renderWithAuth(<ProfilsScreen />, createTestEnvironment("marc"));
+    const grille = await screen.findByRole("list", { name: "Vos espaces" });
+    expect(grille.className).toContain("md:grid-cols-4");
+    const [bailleur, proprietaire, ...autres] = within(grille).getAllByRole("listitem");
+    if (!bailleur || !proprietaire) throw new Error("cartes manquantes");
+    expect(autres).toHaveLength(1);
+    expect(within(bailleur).getByText("14 rue des Tilleuls, 69006 Lyon")).toBeTruthy();
+    expect(within(proprietaire).queryByText(/Adresse/)).toBeNull();
+  });
+
   it("ouvre l’espace choisi et mémorise le profil", async () => {
     const user = userEvent.setup();
     renderWithAuth(<ProfilsScreen />, createTestEnvironment("marc"));
@@ -34,13 +77,13 @@ describe("ProfilsScreen", () => {
   });
 
   it.each([
-    ["Espace bailleur", "http://localhost:3020/"],
+    ["Espace bailleur", "http://localhost:3020/?organisation=marc-bailleur"],
     ["Espace propriétaire", "http://localhost:3020/confie"],
     ["Espace locataire", "http://localhost:3030/"],
   ])("ouvre %s à l’adresse configurée", async (title, expected) => {
     const user = userEvent.setup();
     renderWithAuth(<ProfilsScreen />, createTestEnvironment("marc"));
-    await user.click(await screen.findByRole("button", { name: `Ouvrir cet espace : ${title}` }));
+    await user.click(await screen.findByRole("button", { name: new RegExp(`^Ouvrir cet espace : ${title}, `) }));
     await waitFor(() => { expect(redirectTo).toHaveBeenCalledWith(expected); });
   });
 

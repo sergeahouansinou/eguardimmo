@@ -1,4 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { ApiError } from '@eguardimmo/api';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +14,8 @@ import {
   testShell,
 } from '../../test/fixtures';
 import { TestLink, renderWithSource } from '../../test/render';
+import { ShellSourceProvider } from '../data/source';
+import { OrganizationGate } from '../session/OrganizationGate';
 import { filterPages } from './CommandPalette';
 import { SpaceShell } from './SpaceShell';
 import type { SpaceShellProps } from './SpaceShell';
@@ -297,6 +301,185 @@ describe('SpaceShell avec un compte sans notification ni propriétaire', () => {
     const panel = await screen.findByRole('dialog', { name: 'Notifications' });
     expect(within(panel).getByText('Aucune notification.')).toBeTruthy();
     expect(within(panel).getByRole('button', { name: 'Tout marquer comme lu' }).hasAttribute('disabled')).toBe(true);
+  });
+});
+
+describe('SpaceShell quand le compte ne peut pas être chargé', () => {
+  function renderFailing(error: Error) {
+    const source = createTestSource();
+    const shell = vi.fn(() => Promise.reject(error));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: 2, retryDelay: 0 } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ShellSourceProvider source={{ ...source, shell }}>
+          <SpaceShell
+            spaceLabel="Espace démo"
+            logoSrc="/logo.png"
+            currentPath="/"
+            linkComponent={TestLink}
+            onNavigate={vi.fn()}
+            railStorageKey="eg-nav-test"
+            navigation={testNavigation}
+            bottomItems={testBottomItems}
+            accountMenu={testAccountMenu}
+            notifications={{ allHref: '/notifications' }}
+            searchPages={testPages}
+          >
+            <h1>Contenu</h1>
+          </SpaceShell>
+        </ShellSourceProvider>
+      </QueryClientProvider>,
+    );
+    return { shell };
+  }
+
+  it('remplace le contenu par un seul bandeau quand l’organisation exige la double authentification', async () => {
+    const { shell } = renderFailing(new ApiError(403, 'two_factor_required', 'Double authentification requise.'));
+    expect(await screen.findByText('Activez la double authentification')).toBeTruthy();
+    const link = screen.getByRole('link', { name: /Activer la double authentification/ });
+    expect(link.getAttribute('href')).toBe('http://localhost:3040/compte/securite/double-authentification');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(screen.queryByRole('heading', { name: 'Contenu' })).toBeNull();
+    expect(screen.queryByText('Le compte n’a pas pu être chargé')).toBeNull();
+    expect(shell).toHaveBeenCalledTimes(1);
+  });
+
+  it('garde le contenu et l’alerte habituelle pour une autre panne, après les nouvelles tentatives', async () => {
+    const { shell } = renderFailing(new ApiError(500, 'http_500', 'Erreur serveur.'));
+    expect(await screen.findByText('Le compte n’a pas pu être chargé')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Contenu' })).toBeTruthy();
+    expect(screen.queryByText('Activez la double authentification')).toBeNull();
+    expect(shell).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('SpaceShell et le rappel de double authentification', () => {
+  const NOW = new Date('2026-12-11T10:00:00Z');
+
+  function renderWithTwoFactor(enabled: boolean) {
+    const source = { ...createTestSource(), twoFactorEnabled: vi.fn(() => Promise.resolve(enabled)) };
+    renderWithSource(
+      <SpaceShell
+        spaceLabel="Espace démo"
+        logoSrc="/logo.png"
+        currentPath="/"
+        linkComponent={TestLink}
+        onNavigate={vi.fn()}
+        railStorageKey="eg-nav-test"
+        navigation={testNavigation}
+        bottomItems={testBottomItems}
+        accountMenu={testAccountMenu}
+        notifications={{ allHref: '/notifications' }}
+        searchPages={testPages}
+      >
+        <h1>Contenu</h1>
+      </SpaceShell>,
+      source,
+    );
+  }
+
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('propose d’activer la double authentification sans masquer le contenu', async () => {
+    vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true });
+    renderWithTwoFactor(false);
+    expect(await screen.findByText('Protégez votre compte')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Contenu' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Activer la double authentification/ }).getAttribute('href'))
+      .toBe('http://localhost:3040/compte/securite/double-authentification');
+    expect(screen.getByRole('button', { name: 'Plus tard' })).toBeTruthy();
+  });
+
+  it('se retire avec « Plus tard » et mémorise la date du report', async () => {
+    vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true });
+    renderWithTwoFactor(false);
+    await userEvent.click(await screen.findByRole('button', { name: 'Plus tard' }));
+    expect(screen.queryByText('Protégez votre compte')).toBeNull();
+    const postponedAt = Number(window.localStorage.getItem('eg-2fa-plus-tard'));
+    expect(postponedAt).toBeGreaterThanOrEqual(NOW.getTime());
+    expect(postponedAt).toBeLessThan(NOW.getTime() + 60_000);
+  });
+
+  it('réapparaît quand le report a plus de trente jours', async () => {
+    vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true });
+    window.localStorage.setItem('eg-2fa-plus-tard', String(NOW.getTime() - 31 * 86_400_000));
+    renderWithTwoFactor(false);
+    expect(await screen.findByText('Protégez votre compte')).toBeTruthy();
+  });
+
+  it('reste masqué pendant un report récent', async () => {
+    vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true });
+    window.localStorage.setItem('eg-2fa-plus-tard', String(NOW.getTime() - 29 * 86_400_000));
+    renderWithTwoFactor(false);
+    expect(await screen.findByRole('heading', { name: 'Contenu' })).toBeTruthy();
+    await screen.findByRole('button', { name: 'Notifications, 1 non lues' });
+    expect(screen.queryByText('Protégez votre compte')).toBeNull();
+  });
+
+  it('ne dit rien quand la double authentification est déjà active', async () => {
+    renderWithTwoFactor(true);
+    await screen.findByRole('button', { name: 'Notifications, 1 non lues' });
+    expect(screen.queryByText('Protégez votre compte')).toBeNull();
+  });
+});
+
+describe('SpaceShell avec plusieurs agences', () => {
+  const PORT = '01934f6e-0000-7000-8000-0000000000a1';
+  const HALLES = '01934f6e-0000-7000-8000-0000000000a2';
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    window.history.replaceState(null, '', '/');
+  });
+
+  function renderAgencies() {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({
+      data: [
+        { space: 'organization', label: 'Agence du Port', meta: { organization: PORT, kind: 'agency', role: 'owner' } },
+        { space: 'organization', label: 'Agence des Halles', meta: { organization: HALLES, kind: 'agency', role: 'manager' } },
+      ],
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }))));
+    const onNavigate = vi.fn();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ShellSourceProvider source={createTestSource()}>
+          <OrganizationGate apiUrl="https://api.test" authUrl="https://auth.test" kind="agency">
+            <SpaceShell
+              spaceLabel="Espace agence"
+              logoSrc="/logo.png"
+              currentPath="/baux"
+              linkComponent={TestLink}
+              onNavigate={onNavigate}
+              railStorageKey="eg-nav-test"
+              navigation={testNavigation}
+              bottomItems={testBottomItems}
+              accountMenu={{ ...testAccountMenu, switchSpace: { href: 'http://localhost:3040/profils' } }}
+              notifications={{ allHref: '/notifications' }}
+              searchPages={testPages}
+            >
+              <h1>Contenu</h1>
+            </SpaceShell>
+          </OrganizationGate>
+        </ShellSourceProvider>
+      </QueryClientProvider>,
+    );
+    return { onNavigate };
+  }
+
+  it('liste les agences dans le menu et change sur place, sans passer par la page des profils', async () => {
+    const { onNavigate } = renderAgencies();
+    await userEvent.click(await screen.findByRole('button', { name: /^Compte, espace de travail/ }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Changer d'organisation/ }));
+    const list = await screen.findByRole('menu', { name: /Changer d'organisation/ });
+    expect(within(list).getByRole('menuitemradio', { name: 'Agence du Port' }).getAttribute('aria-checked')).toBe('true');
+    expect(within(list).getByRole('menuitemradio', { name: 'Agence des Halles' }).getAttribute('aria-checked')).toBe('false');
+    expect(within(list).getByRole('menuitem', { name: 'Autres espaces' }).getAttribute('href')).toBe('http://localhost:3040/profils');
+
+    await userEvent.click(within(list).getByRole('menuitemradio', { name: 'Agence des Halles' }));
+
+    expect(onNavigate).toHaveBeenCalledWith('/');
+    await waitFor(() => { expect(window.localStorage.getItem('eg-organisation-agency')).toBe(HALLES); });
   });
 });
 

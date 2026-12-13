@@ -4,6 +4,7 @@ import { Alert, Button } from '@eguardimmo/ui';
 import { useState } from 'react';
 import { LegalApiError } from './api/legalErrors';
 import { LegalIdentityFields } from './LegalIdentityFields';
+import { LegalLogoSection } from './LegalLogoSection';
 import { emptyDraft, legalFormSchema, toDraft } from './form';
 import { useLegalIdentity, useLegalPermissions, useSaveLegalIdentity } from './hooks';
 import type { LegalIdentityState } from './model';
@@ -22,6 +23,7 @@ export function LegalIdentityPage() {
       />
       {query.isError ? <LoadError title={query.error?.message ?? 'L’identité légale n’a pas pu être chargée'} /> : null}
       {query.isPending && !query.isError ? <ListLoading label="Chargement de l’identité légale" /> : null}
+      {query.data ? <LegalLogoSection logoUrl={query.data.logoUrl} organizationName={query.data.identity?.legalName ?? 'l’agence'} /> : null}
       {query.data ? <LegalIdentityForm state={query.data} /> : null}
     </>
   );

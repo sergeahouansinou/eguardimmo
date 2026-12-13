@@ -29,6 +29,8 @@ export const apiLegalIdentitySchema = z.object({
 });
 
 export const apiLegalIdentityResponse = z.object({ data: apiLegalIdentitySchema });
-export const apiOrganizationResponse = z.object({ data: z.object({ country: z.string().regex(/^[A-Z]{2}$/), currency: isoCurrency }) });
+export const apiOrganizationResponse = z.object({
+  data: z.object({ country: z.string().regex(/^[A-Z]{2}$/), currency: isoCurrency, logo_url: z.string().regex(/^\/api\/v1\/org\/[0-9a-f-]{36}\/logo\?v=[0-9a-f-]{36}$/).nullable() }),
+});
 
 export type ApiLegalIdentity = z.infer<typeof apiLegalIdentitySchema>;

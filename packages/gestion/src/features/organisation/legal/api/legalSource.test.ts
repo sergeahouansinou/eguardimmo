@@ -67,11 +67,11 @@ describe('lecture', () => {
   it('renvoie une identité absente (404 métier) sans erreur', async () => {
     const { source } = build({ ...baseRoutes, [`GET ${legalUrl}`]: { status: 404, body: fx.problemNotFound } });
 
-    expect(await source.load()).toEqual({ country: 'FR', currency: 'EUR', identity: null });
+    expect(await source.load()).toEqual({ country: 'FR', currency: 'EUR', identity: null, logoUrl: null });
   });
 
   it('prend la devise annoncée par le serveur, sans la déduire du pays', async () => {
-    const { source } = build({ ...baseRoutes, [`GET ${orgUrl}`]: { body: { data: { country: 'FR', currency: 'CAD' } } } });
+    const { source } = build({ ...baseRoutes, [`GET ${orgUrl}`]: { body: { data: { country: 'FR', currency: 'CAD', logo_url: null } } } });
     expect((await source.load()).currency).toBe('CAD');
   });
 

@@ -15,6 +15,7 @@ const subscriptionSchema = z.object({
   }),
 });
 const ABSENT_SUBSCRIPTION_CODES: ReadonlySet<string> = new Set(['subscription_not_found', 'not_found']);
+const securitySchema = z.object({ data: z.object({ two_factor: z.object({ enabled: z.boolean() }) }) });
 
 export const NOTIFICATIONS_UNAVAILABLE_MESSAGE = 'Les notifications ne sont pas encore reliées au serveur.';
 export const BUREAU_UNAVAILABLE_MESSAGE = 'L’accueil n’est pas encore relié au serveur.';
@@ -63,6 +64,7 @@ export function createApiShellSource(client: ApiClient, session: Pick<Organizati
       ]);
       return toShellData(me, organization, subscription, role);
     },
+    twoFactorEnabled: async () => securitySchema.parse(await client.get('/api/v1/me/security')).data.two_factor.enabled,
     markAllNotificationsRead: () => Promise.reject(new Error(NOTIFICATIONS_UNAVAILABLE_MESSAGE)),
     bureau: () => Promise.reject(new Error(BUREAU_UNAVAILABLE_MESSAGE)),
   };

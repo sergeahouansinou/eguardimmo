@@ -78,7 +78,7 @@ function stubApi(role = "owner", extra: Record<string, unknown> = {}) {
   const calls: string[] = [];
   const routes: Record<string, unknown> = {
     "/api/v1/me/profiles": { data: [{ space: "organization", label: "Agence Soleil", meta: { organization: ORG, kind: "agency", role } }] },
-    [org()]: { data: { id: ORG, kind: "agency", name: "Agence Soleil", country: "FR", currency: "EUR", timezone: "Europe/Paris", two_factor_required: false } },
+    [org()]: { data: { id: ORG, kind: "agency", name: "Agence Soleil", country: "FR", currency: "EUR", timezone: "Europe/Paris", two_factor_required: false, logo_url: null } },
     [org("/parties")]: page([party]),
     [org(`/parties/${PARTY}/tenant-access`)]: { data: { party_id: PARTY, status: "none", email_hint: null, expires_at: null, linked_at: null } },
     [org("/rent/installments")]: page([installment]),

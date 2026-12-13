@@ -51,6 +51,8 @@
   --color-chart-due: var(--eg-chart-due);
   --color-chart-grid: var(--eg-chart-grid);
   --color-chart-highlight: var(--eg-chart-highlight);
+  --color-scan: var(--eg-scan-bg);
+  --color-scan-fg: var(--eg-scan-fg);
   --radius-*: initial;
   --radius-xs: var(--eg-radius-xs);
   --radius-sm: var(--eg-radius-sm);

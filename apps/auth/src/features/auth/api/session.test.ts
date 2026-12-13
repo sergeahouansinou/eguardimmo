@@ -117,6 +117,13 @@ describe("source API : session", () => {
       ["owner", "proprietaire", "Espace propriétaire", "Mandat Les Tilleuls"],
     ]);
     expect(profiles[0]?.summary).toBe("Titulaire du compte");
+    expect(profiles.map((profile) => profile.address)).toEqual(["12 quai des Chartrons, 33000 Bordeaux", null, undefined, undefined]);
+    expect(profiles.map((profile) => profile.logoUrl)).toEqual([
+      `https://api.test/api/v1/org/${api.IDS.org}/logo?v=0199a1b2-7c3d-7e4f-8a5b-bbbbbbbbbbbb`,
+      null,
+      undefined,
+      undefined,
+    ]);
     expect(profiles.every((profile) => !profile.lastUsed)).toBe(true);
   });
 
@@ -125,6 +132,8 @@ describe("source API : session", () => {
     await expect(
       setup([json(200, { data: [{ space: "organization", label: "X", meta: {} }] })]).source.listProfiles(),
     ).rejects.toThrow("Réponse inattendue");
+    const etranger = { data: [{ space: "organization", label: "X", meta: { organization: api.IDS.org, kind: "agency", role: "owner", logo: "//pistage.example/x.png" } }] };
+    await expect(setup([json(200, etranger)]).source.listProfiles()).rejects.toThrow("Réponse inattendue");
   });
 
   it("laisse la sélection d’un profil au client : aucun appel réseau, la redirection est faite par l’écran", async () => {

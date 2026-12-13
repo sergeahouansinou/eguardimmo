@@ -1,6 +1,7 @@
 import { ApiError, createApiClient } from '@eguardimmo/api';
 import type { OrganizationSession } from '@eguardimmo/shell';
 import { shellSchema } from '@eguardimmo/shell';
+import { securityResponse, securityWithTwoFactorResponse } from '@eguardimmo/shell/account/fixtures';
 import { describe, expect, it, vi } from 'vitest';
 import { createApiShellSource } from './shellSource';
 
@@ -173,5 +174,19 @@ describe('coquille branchée sur /me et /org/{organization}', () => {
     await expect(source.bureau()).rejects.toThrow('accueil');
     expect(source.markNotificationRead).toBeUndefined();
     expect(calls).toEqual([]);
+  });
+
+  it('lit l’état de la double authentification depuis /me/security', async () => {
+    const sans = sourceWith({ '/api/v1/me/security': reply(200, securityResponse) });
+    await expect(sans.source.twoFactorEnabled?.()).resolves.toBe(false);
+    expect(sans.calls).toEqual(['/api/v1/me/security']);
+
+    const avec = sourceWith({ '/api/v1/me/security': reply(200, securityWithTwoFactorResponse) });
+    await expect(avec.source.twoFactorEnabled?.()).resolves.toBe(true);
+  });
+
+  it('propage une panne de /me/security au lieu de supposer un état', async () => {
+    const { source } = sourceWith({});
+    await expect(source.twoFactorEnabled?.()).rejects.toBeInstanceOf(ApiError);
   });
 });

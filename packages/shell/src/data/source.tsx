@@ -7,6 +7,7 @@ export interface ShellSource {
   shell: () => Promise<unknown>;
   markAllNotificationsRead: () => Promise<void>;
   markNotificationRead?: (id: string) => Promise<void>;
+  twoFactorEnabled?: () => Promise<boolean>;
 }
 
 const SourceContext = createContext<ShellSource | null>(null);

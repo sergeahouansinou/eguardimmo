@@ -15,6 +15,7 @@ export interface ApiLegalIdentitySourceOptions {
 
 export function createApiLegalIdentitySource({ client, organizationId, role }: ApiLegalIdentitySourceOptions): LegalIdentitySource {
   const transport = createLegalTransport(client, organizationId);
+  const absolute = (path: string | null) => (path === null ? null : new URL(path, client.baseUrl).toString());
   const identity = async () => {
     try {
       return toLegalIdentity((await transport.get('/legal-identity', apiLegalIdentityResponse)).data);
@@ -28,8 +29,16 @@ export function createApiLegalIdentitySource({ client, organizationId, role }: A
     permissions: legalPermissions(role),
     load: async () => {
       const [{ data: organization }, current] = await Promise.all([transport.get('', apiOrganizationResponse), identity()]);
-      return { country: organization.country, currency: organization.currency, identity: current };
+      return { country: organization.country, currency: organization.currency, identity: current, logoUrl: absolute(organization.logo_url) };
     },
     save: async (input) => toLegalIdentity((await transport.put('/legal-identity', apiLegalIdentityResponse, toLegalPayload(input))).data),
+    uploadLogo: async (file) => {
+      const body = new FormData();
+      body.append('file', file);
+      await transport.post('/logo', apiOrganizationResponse, body);
+    },
+    removeLogo: async () => {
+      await transport.delete('/logo', apiOrganizationResponse);
+    },
   };
 }

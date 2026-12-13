@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ALLOWED_RETURN_HOSTS, parseReturnTo } from "./returnTo";
-import { destinationOfProfile } from "./spaceLinks";
+import { destinationOfProfile, withOrganization } from "./spaceLinks";
 
 const ABSENT = parseReturnTo(null);
 
@@ -51,5 +51,12 @@ describe("destinationOfProfile", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("NEXT_PUBLIC_LOCATAIRE_URL", "");
     expect(destinationOfProfile("locataire", ABSENT)).toBeNull();
+  });
+});
+
+describe("withOrganization", () => {
+  it("désigne l’organisation choisie sans perdre le chemin ni la requête", () => {
+    expect(withOrganization("http://localhost:3010/baux?tri=date", "01934f6e-0000-7000-8000-0000000000a2"))
+      .toBe("http://localhost:3010/baux?tri=date&organisation=01934f6e-0000-7000-8000-0000000000a2");
   });
 });

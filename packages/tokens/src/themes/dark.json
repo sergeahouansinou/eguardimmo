@@ -197,6 +197,14 @@
           "alpha": 0.06
         }
       }
+    },
+    "scan": {
+      "bg": {
+        "$value": "{palette.gris.0}"
+      },
+      "fg": {
+        "$value": "{palette.gris.900}"
+      }
     }
   }
 }

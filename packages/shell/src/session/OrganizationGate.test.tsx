@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { OrganizationGate, useOrganizationSession } from './OrganizationGate';
+import { OrganizationGate, useOrganizationSession, useOrganizationSwitcher } from './OrganizationGate';
 
 const ORG = '01934f6e-0000-7000-8000-00000000000a';
 
@@ -33,6 +34,91 @@ function renderGate() {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  window.localStorage.clear();
+  window.history.replaceState(null, '', '/');
+});
+
+const PORT = '01934f6e-0000-7000-8000-0000000000a1';
+const HALLES = '01934f6e-0000-7000-8000-0000000000a2';
+
+const deuxAgences = {
+  data: [
+    { space: 'organization', label: 'Agence du Port', meta: { organization: PORT, kind: 'agency', role: 'owner' } },
+    { space: 'organization', label: 'Agence des Halles', meta: { organization: HALLES, kind: 'agency', role: 'manager' } },
+  ],
+};
+
+function SwitchProbe() {
+  const session = useOrganizationSession();
+  const switcher = useOrganizationSwitcher();
+  return (
+    <>
+      <p>{`ouverte : ${session?.organization.name ?? 'aucune'}`}</p>
+      {switcher?.organizations.map((organization) => (
+        <button key={organization.organization} type="button" onClick={() => { switcher.switchTo(organization.organization); }}>
+          {organization.name}
+        </button>
+      ))}
+    </>
+  );
+}
+
+function renderAgencyGate() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <OrganizationGate apiUrl="https://api.test" authUrl="https://auth.test" kind="agency">
+        <SwitchProbe />
+      </OrganizationGate>
+    </QueryClientProvider>,
+  );
+  return client;
+}
+
+describe('OrganizationGate avec plusieurs agences', () => {
+  it('ouvre la première agence par défaut et la mémorise', async () => {
+    stubFetch(() => reply(200, deuxAgences));
+    renderAgencyGate();
+    await screen.findByText('ouverte : Agence du Port');
+    expect(window.localStorage.getItem('eg-organisation-agency')).toBe(PORT);
+  });
+
+  it('ouvre l’agence demandée dans l’adresse, la mémorise et retire le paramètre', async () => {
+    stubFetch(() => reply(200, deuxAgences));
+    window.history.replaceState(null, '', `/baux?organisation=${HALLES}&tri=date`);
+    renderAgencyGate();
+    await screen.findByText('ouverte : Agence des Halles');
+    expect(window.localStorage.getItem('eg-organisation-agency')).toBe(HALLES);
+    expect(window.location.pathname + window.location.search).toBe('/baux?tri=date');
+  });
+
+  it('rouvre l’agence mémorisée', async () => {
+    stubFetch(() => reply(200, deuxAgences));
+    window.localStorage.setItem('eg-organisation-agency', HALLES);
+    renderAgencyGate();
+    await screen.findByText('ouverte : Agence des Halles');
+  });
+
+  it('revient à la première agence quand l’agence mémorisée n’est plus accessible', async () => {
+    stubFetch(() => reply(200, deuxAgences));
+    window.localStorage.setItem('eg-organisation-agency', '01934f6e-0000-7000-8000-0000000000ff');
+    renderAgencyGate();
+    await screen.findByText('ouverte : Agence du Port');
+    expect(window.localStorage.getItem('eg-organisation-agency')).toBe(PORT);
+  });
+
+  it('change d’agence sur place et vide le cache de l’agence précédente', async () => {
+    stubFetch(() => reply(200, deuxAgences));
+    const client = renderAgencyGate();
+    await screen.findByText('ouverte : Agence du Port');
+    client.setQueryData(['org', 'donnée'], 'de l’Agence du Port');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Agence des Halles' }));
+
+    await screen.findByText('ouverte : Agence des Halles');
+    expect(client.getQueryData(['org', 'donnée'])).toBeUndefined();
+    expect(window.localStorage.getItem('eg-organisation-agency')).toBe(HALLES);
+  });
 });
 
 describe('OrganizationGate', () => {

@@ -115,7 +115,7 @@ export function seedAccounts(now: Date): DemoAccount[] {
       twoFactor: { enabled: false, enabledAt: null, backupCodes: [], backupCodesTotal: 0 },
       links: noLinks,
       profiles: [
-        { id: "marc-bailleur", kind: "bailleur", title: "Espace bailleur", subtitle: "Gestion Les Tilleuls · administrateur", summary: "10 locataires, 1 120 € d’impayés", badge: { label: "3 impayés", tone: "danger" }, lastUsed: true },
+        { id: "marc-bailleur", kind: "bailleur", title: "Espace bailleur", subtitle: "Gestion Les Tilleuls · administrateur", summary: "10 locataires, 1 120 € d’impayés", badge: { label: "3 impayés", tone: "danger" }, lastUsed: true, address: "14 rue des Tilleuls, 69006 Lyon" },
         { id: "marc-proprietaire", kind: "proprietaire", title: "Espace propriétaire", subtitle: "SCI Chevalier · mandat Cabinet Delmas Immobilier", summary: "2 lots, reversement en attente 651,00 €", badge: { label: "1 impayé", tone: "warning" }, lastUsed: false },
         { id: "marc-locataire", kind: "locataire", title: "Espace locataire", subtitle: "Studio, 8 rue Garibaldi, 69003 Lyon", summary: "Loyer de 620 € · prochain avis le 01/12/2026", badge: { label: "À jour", tone: "success" }, lastUsed: false },
       ],
@@ -132,7 +132,7 @@ export function seedAccounts(now: Date): DemoAccount[] {
       twoFactor: { enabled: false, enabledAt: null, backupCodes: [], backupCodesTotal: 0 },
       links: noLinks,
       profiles: [
-        { id: "sophie-agence", kind: "agence", title: "Espace agence", subtitle: "Cabinet Delmas Immobilier · administrateur", summary: "42 mandats, 6 loyers en retard", badge: { label: "6 retards", tone: "warning" }, lastUsed: true },
+        { id: "sophie-agence", kind: "agence", title: "Espace agence", subtitle: "Cabinet Delmas Immobilier · administrateur", summary: "42 mandats, 6 loyers en retard", badge: { label: "6 retards", tone: "warning" }, lastUsed: true, address: "3 place Bellecour, 69002 Lyon" },
       ],
       devices: devices(now, "Sophie", false),
     },

@@ -1,6 +1,8 @@
 "use client";
 
-import { Alert, Badge, Button, Card, Spinner } from "@eguardimmo/ui";
+import { MapPin } from "lucide-react";
+import { Alert, Badge, Button, Card, Icon, Spinner } from "@eguardimmo/ui";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { IconTile } from "@/components/IconTile";
@@ -10,7 +12,7 @@ import { useReturnContext } from "@/features/auth/useReturnContext";
 import type { Profile } from "@/features/auth/schemas";
 import { redirectTo } from "@/lib/navigation";
 import { ROUTES } from "@/lib/routes";
-import { destinationOfProfile } from "@/lib/spaceLinks";
+import { destinationOfProfile, withOrganization } from "@/lib/spaceLinks";
 import { PROFILE_ICONS } from "./profileIcons";
 import { useSessionGuard } from "./useSessionGuard";
 
@@ -27,7 +29,7 @@ export function useOpenProfile() {
     }
     try {
       await select.mutateAsync(profile.id);
-      redirectTo(url);
+      redirectTo(profile.kind === "agence" || profile.kind === "bailleur" ? withOrganization(url, profile.id) : url);
     } catch {
       setError("Impossible d’ouvrir cet espace pour le moment. Réessayez dans un instant.");
     }
@@ -35,18 +37,45 @@ export function useOpenProfile() {
   return { open, error, pending: select.isPending };
 }
 
+function ProfileMark({ profile }: { profile: Profile }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const logoUrl = profile.logoUrl ?? null;
+
+  if (logoUrl === null || failedUrl === logoUrl) return <IconTile icon={PROFILE_ICONS[profile.kind]} large />;
+
+  return (
+    <Image
+      src={logoUrl}
+      alt=""
+      width={48}
+      height={48}
+      unoptimized
+      className="size-12 shrink-0 rounded-md border border-line bg-scan object-contain p-1"
+      onError={() => { setFailedUrl(logoUrl); }}
+    />
+  );
+}
+
+const ORGANIZATION_KINDS: ReadonlySet<Profile["kind"]> = new Set(["agence", "bailleur"]);
+
 export function ProfileCard({ profile, onOpen, pending }: { profile: Profile; onOpen: () => void; pending: boolean }) {
   return (
-    <Card aria-label={profile.title} className="gap-3 p-4">
-      <div className="flex items-center gap-3">
-        <IconTile icon={PROFILE_ICONS[profile.kind]} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h2 className="text-body-strong text-fg">{profile.title}</h2>
-          <span className="text-caption text-fg-subtle">{profile.subtitle}</span>
-        </div>
+    <Card aria-label={`${profile.title}, ${profile.subtitle}`} className="h-full gap-3 p-4">
+      <div className="flex items-start justify-between gap-2">
+        <ProfileMark profile={profile} />
         {profile.lastUsed ? <Badge tone="info">Dernier utilisé</Badge> : null}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h2 className="text-body-strong break-words text-fg">{profile.subtitle}</h2>
+        <span className="text-caption text-fg-subtle">{profile.title}</span>
+      </div>
+      {ORGANIZATION_KINDS.has(profile.kind) ? (
+        <p className="flex items-start gap-1.5 text-caption text-fg-muted">
+          <Icon icon={MapPin} size={14} className="mt-0.5 shrink-0" />
+          <span className="break-words">{profile.address ?? "Adresse non renseignée"}</span>
+        </p>
+      ) : null}
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
         <span className="text-body text-fg-muted">{profile.summary}</span>
         {profile.badge ? <Badge tone={profile.badge.tone}>{profile.badge.label}</Badge> : null}
       </div>
@@ -54,8 +83,8 @@ export function ProfileCard({ profile, onOpen, pending }: { profile: Profile; on
         variant={profile.lastUsed ? "primary" : "secondary"}
         loading={pending}
         onClick={onOpen}
-        className="self-start"
-        aria-label={`Ouvrir cet espace : ${profile.title}`}
+        className="w-full"
+        aria-label={`Ouvrir cet espace : ${profile.title}, ${profile.subtitle}`}
       >
         Ouvrir cet espace
       </Button>
@@ -114,16 +143,19 @@ export function ProfilsScreen() {
         </p>
       </div>
       {error ? <Alert tone="danger" title="Ouverture impossible">{error}</Alert> : null}
-      {list.map((profile) => (
-        <ProfileCard
-          key={profile.id}
-          profile={profile}
-          pending={pending}
-          onOpen={() => {
-            void open(profile);
-          }}
-        />
-      ))}
+      <ul aria-label="Vos espaces" className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+        {list.map((profile) => (
+          <li key={profile.id} className="min-w-0">
+            <ProfileCard
+              profile={profile}
+              pending={pending}
+              onOpen={() => {
+                void open(profile);
+              }}
+            />
+          </li>
+        ))}
+      </ul>
       <p className="text-caption text-fg-subtle">
         Chaque espace ne montre que les données de son organisation. Une connexion à votre compte vaut pour tous vos profils.
       </p>
