@@ -26,7 +26,7 @@ final readonly class FileLibraryDocument
     /**
      * Dépose le fichier (analysé par l'antivirus, jamais lisible avant le verdict) et son entrée dans une même transaction.
      */
-    public function handle(FileSource $source, string $displayName, LibraryKind $kind, ?DocumentSubject $subject, ?CarbonInterface $retentionUntil): LibraryDocument
+    public function handle(FileSource $source, string $displayName, LibraryKind $kind, ?DocumentSubject $subject, ?CarbonInterface $retentionUntil, ?string $description = null): LibraryDocument
     {
         $impose = $kind->requiredSubject();
 
@@ -38,13 +38,14 @@ final readonly class FileLibraryDocument
             $this->sujets->ensure($subject);
         }
 
-        return DB::transaction(function () use ($source, $displayName, $kind, $subject, $retentionUntil): LibraryDocument {
+        return DB::transaction(function () use ($source, $displayName, $kind, $subject, $retentionUntil, $description): LibraryDocument {
             $fichier = $this->stockage->handle($source, $displayName, FileCategory::Supporting, $subject, $retentionUntil);
             $auteur = auth()->id();
 
             $entree = LibraryDocument::query()->create([
                 'stored_file_id' => $fichier->id,
                 'kind' => $kind,
+                'description' => $description,
                 'filed_by_user_id' => is_string($auteur) ? $auteur : null,
                 'lock_version' => 1,
             ]);

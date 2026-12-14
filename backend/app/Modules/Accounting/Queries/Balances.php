@@ -96,6 +96,30 @@ final class Balances
      */
     public function items(ItemType $type, array $ids, Currency $currency, ?CarbonImmutable $asOf): array
     {
+        return $this->parCreance(self::CREANCES, $type, $ids, $currency, $asOf);
+    }
+
+    /**
+     * Reste à régler de plusieurs factures fournisseurs (crédit moins débit du compte fournisseurs).
+     *
+     * @param  list<string>  $ids
+     * @return array<string, Money>
+     */
+    public function supplierItems(array $ids, Currency $currency): array
+    {
+        return array_map(
+            fn (Money $solde): Money => $solde->negative(),
+            $this->parCreance([AccountRole::SupplierPayable], ItemType::SupplierInvoice, $ids, $currency, null),
+        );
+    }
+
+    /**
+     * @param  list<AccountRole>  $comptes
+     * @param  list<string>  $ids
+     * @return array<string, Money> débit moins crédit par identifiant de créance
+     */
+    private function parCreance(array $comptes, ItemType $type, array $ids, Currency $currency, ?CarbonImmutable $asOf): array
+    {
         $soldes = [];
 
         foreach ($ids as $id) {
@@ -103,7 +127,7 @@ final class Balances
         }
 
         foreach (array_chunk(array_values(array_unique($ids)), 500) as $lot) {
-            $lignes = $this->lignes($currency, ...self::CREANCES)
+            $lignes = $this->lignes($currency, ...$comptes)
                 ->where('journal_lines.item_type', $type->value)
                 ->whereIn('journal_lines.item_id', $lot);
 

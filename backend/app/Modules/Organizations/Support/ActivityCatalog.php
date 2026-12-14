@@ -139,6 +139,7 @@ final class ActivityCatalog
         'organization' => 'organisation',
         'organization_member' => 'membre de l\'équipe',
         'organization_legal_identity' => 'identité légale',
+        'saved_view' => 'vue enregistrée',
         'party' => 'contact',
         'contact_point' => 'coordonnée',
         'party_identifier' => 'identifiant',

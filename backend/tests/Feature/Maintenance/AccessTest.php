@@ -54,8 +54,8 @@ function rolesAutorises(LaravelRoute $route): array
     return [];
 }
 
-it('expose 54 routes de maintenance, toutes nommées', function (): void {
-    expect(count(routesMaintenance('org')))->toBe(44)
+it('expose 56 routes de maintenance, toutes nommées', function (): void {
+    expect(count(routesMaintenance('org')))->toBe(46)
         ->and(count(array_filter(Route::getRoutes()->getRoutes(), fn (LaravelRoute $r): bool => str_starts_with((string) $r->getName(), 'maintenance.tenant.'))))->toBe(10);
 });
 
@@ -72,7 +72,7 @@ it('401 sans jeton sur chaque route de maintenance', function (): void {
         $verifiees++;
     }
 
-    expect($verifiees)->toBe(54);
+    expect($verifiees)->toBe(56);
 });
 
 it('404 sur l\'organisation pour un compte qui n\'en est pas membre, sur chaque route', function (): void {

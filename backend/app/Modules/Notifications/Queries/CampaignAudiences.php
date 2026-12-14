@@ -58,6 +58,33 @@ final readonly class CampaignAudiences
     }
 
     /**
+     * Effectif qu'aurait aujourd'hui chaque diffusion pas encore partie ; chaque audience n'est parcourue qu'une fois.
+     *
+     * @param  array<string, array{CampaignAudience, list<string>}>  $cibles  audience et immeubles par identifiant de diffusion
+     * @return array<string, int>
+     */
+    public function estimates(array $cibles, CarbonImmutable $aujourdhui): array
+    {
+        $lignes = [];
+        $effectifs = [];
+
+        foreach ($cibles as $id => [$audience, $immeubles]) {
+            $lignes[$audience->value] ??= iterator_to_array($this->rows($audience, $aujourdhui), false);
+            $fiches = [];
+
+            foreach ($lignes[$audience->value] as $membre) {
+                if ($immeubles === [] || in_array($membre->propertyId, $immeubles, true)) {
+                    $fiches[$membre->partyId] = true;
+                }
+            }
+
+            $effectifs[$id] = count($fiches);
+        }
+
+        return $effectifs;
+    }
+
+    /**
      * Pour l'écran de composition : une fiche locataire compte dans chaque immeuble où elle a un bail.
      *
      * @return array{count: int, without_email: int, buildings: list<array{id: string, name: string, count: int, without_email: int}>}

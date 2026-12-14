@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Mandates\Models\Mandate;
 use App\Modules\Organizations\Enums\MemberRole;
+use App\Modules\OwnerFunds\Models\FeeStatement;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Leases\LeasesContext as L;
@@ -191,4 +192,20 @@ it('plafonne les montants de la proposition : au-delà de 100 milliards d\'unit�
 
     $limite = $this->postJson($this->url, propositionHonoraires($this->mandat, ['fee_minimum_amount' => 100_000_000_000]))->assertOk();
     expect($limite->json('data.0.simulated.fee_net.amount'))->toBe(100_000_000_000);
+});
+
+it('simule un barème sur un mois nommé encore ouvert, sans rien écrire', function (): void {
+    C::emises($this->org, $this->bail, $this);
+    C::payer($this, $this->org, $this->bail, 40000)->assertCreated();
+
+    $proposition = array_diff_key(propositionHonoraires($this->mandat), ['months' => null]);
+
+    $this->postJson($this->url, [...$proposition, 'month' => '2026-11'])->assertOk()
+        ->assertJsonPath('data.0.month', '2026-11')
+        ->assertJsonPath('data.0.base_rent.amount', 37143)
+        ->assertJsonPath('meta.months_requested', 1);
+    $this->postJson($this->url, [...$proposition, 'month' => '2026-11', 'months' => 2])->assertUnprocessable()->assertJsonValidationErrors('month');
+    $this->postJson($this->url, [...$proposition, 'month' => '2027-01'])->assertUnprocessable()->assertJsonValidationErrors('month');
+
+    expect(L::dans($this->org, fn (): int => FeeStatement::query()->count()))->toBe(0);
 });

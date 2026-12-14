@@ -28,6 +28,16 @@ enum AccountRole: string
     case PayoutsInTransit = 'payouts_in_transit';
     case BankCharges = 'bank_charges';
 
+    /**
+     * Comptes de tiers : ceux dont les lignes se lettrent.
+     *
+     * @return list<self>
+     */
+    public static function thirdParty(): array
+    {
+        return [self::TenantReceivable, self::CustomerReceivable, self::SupplierPayable, self::OwnerPayable, self::SecurityDeposits];
+    }
+
     public function normalSide(): Side
     {
         return match ($this) {

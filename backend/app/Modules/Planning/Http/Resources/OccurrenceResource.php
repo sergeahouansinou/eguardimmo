@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Une occurrence ne porte ni notes ni participants : ils se lisent sur l'événement.
+ * Une occurrence ne porte pas les notes : elles se lisent sur l'événement. Les participants y sont nommés pour l'agenda.
  *
  * @property OccurrenceData $resource
  */
@@ -35,6 +35,10 @@ final class OccurrenceResource extends JsonResource
             'property_id' => $o->propertyId,
             'unit_id' => $o->unitId,
             'lease_id' => $o->leaseId,
+            'property' => $o->propertyName === null ? null : ['id' => $o->propertyId, 'name' => $o->propertyName],
+            'unit' => $o->unitReference === null ? null : ['id' => $o->unitId, 'reference' => $o->unitReference],
+            'attendees' => $o->attendees,
+            'tenants' => $o->tenants,
         ];
     }
 }

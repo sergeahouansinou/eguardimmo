@@ -30,6 +30,9 @@ final class UnitCharacteristics
                 'construction_year' => ['type' => 'integer', 'min' => 1000, 'max' => 2200],
                 'has_elevator' => self::BOOLEEN,
                 'has_balcony' => self::BOOLEEN,
+                'building_floors' => ['type' => 'integer', 'min' => 0, 'max' => 200],
+                'heating_mode' => ['type' => 'string', 'max' => 40],
+                'heating_energy' => ['type' => 'string', 'max' => 40],
             ],
             UnitTypeSemantic::Parking => [
                 'spot_number' => ['type' => 'string', 'max' => 20],

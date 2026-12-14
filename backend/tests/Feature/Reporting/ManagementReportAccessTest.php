@@ -19,6 +19,7 @@ function routesReporting(): array
 {
     return [
         ['name' => 'reporting.home.landlord', 'verb' => 'GET', 'path' => '/home/landlord', 'level' => 'read', 'individual' => true],
+        ['name' => 'reporting.portfolio.index', 'verb' => 'GET', 'path' => '/portfolio', 'level' => 'read', 'individual' => true],
         ['name' => 'reporting.finance.aging', 'verb' => 'GET', 'path' => '/finance/aging', 'level' => 'read', 'individual' => true],
         ['name' => 'reporting.finance.revenueExpenses', 'verb' => 'GET', 'path' => '/finance/revenue-expenses?from=2026-01-01&to=2026-03-31', 'level' => 'read', 'individual' => true],
         ['name' => 'reporting.finance.occupancy', 'verb' => 'GET', 'path' => '/finance/occupancy?from=2026-01-01&to=2026-03-31', 'level' => 'read', 'individual' => true],
@@ -27,7 +28,20 @@ function routesReporting(): array
         ['name' => 'reporting.home.agencyAlerts', 'verb' => 'GET', 'path' => '/home/agency-alerts', 'level' => 'read'],
         ['name' => 'reporting.reports.index', 'verb' => 'GET', 'path' => '/management-reports', 'level' => 'read'],
         ['name' => 'reporting.reports.show', 'verb' => 'GET', 'path' => '/management-reports/{r}', 'level' => 'read'],
+        ['name' => 'reporting.reports.overview', 'verb' => 'GET', 'path' => '/management-reports/overview', 'level' => 'read'],
+        ['name' => 'reporting.funds.payouts', 'verb' => 'GET', 'path' => '/funds/payouts', 'level' => 'read'],
+        ['name' => 'reporting.funds.history', 'verb' => 'GET', 'path' => '/funds/payouts/history', 'level' => 'read'],
+        ['name' => 'reporting.funds.mandant', 'verb' => 'GET', 'path' => '/funds/payouts/mandants/{m}', 'level' => 'read'],
+        ['name' => 'reporting.funds.batch', 'verb' => 'GET', 'path' => '/funds/payouts/batches/{r}', 'level' => 'read'],
+        ['name' => 'reporting.funds.fees', 'verb' => 'GET', 'path' => '/funds/fees', 'level' => 'read'],
+        ['name' => 'reporting.funds.trust', 'verb' => 'GET', 'path' => '/funds/trust', 'level' => 'read'],
+        ['name' => 'reporting.funds.closing', 'verb' => 'GET', 'path' => '/funds/closing', 'level' => 'read'],
         ['name' => 'reporting.mandants.statement', 'verb' => 'GET', 'path' => '/mandants/{m}/statement', 'level' => 'read'],
+        ['name' => 'reporting.mandants.index', 'verb' => 'GET', 'path' => '/mandants', 'level' => 'read'],
+        ['name' => 'reporting.mandants.show', 'verb' => 'GET', 'path' => '/mandants/{m}', 'level' => 'read'],
+        ['name' => 'reporting.mandates.index', 'verb' => 'GET', 'path' => '/mandates', 'level' => 'read'],
+        ['name' => 'reporting.mandates.show', 'verb' => 'GET', 'path' => '/mandates/{m}', 'level' => 'read'],
+        ['name' => 'reporting.mandates.termination', 'verb' => 'GET', 'path' => '/mandates/{m}/termination-preview', 'level' => 'read'],
         ['name' => 'reporting.reports.store', 'verb' => 'POST', 'path' => '/management-reports', 'level' => 'prepare'],
         ['name' => 'reporting.reports.update', 'verb' => 'PATCH', 'path' => '/management-reports/{r}', 'level' => 'prepare'],
         ['name' => 'reporting.reports.generate', 'verb' => 'POST', 'path' => '/management-reports/{r}/generate', 'level' => 'prepare'],
@@ -50,6 +64,36 @@ function routesReportingBailleur(): array
     return ['reporting.finance.profitability', 'reporting.finance.forecast', 'reporting.forecast.assumptions', 'reporting.finance.exports'];
 }
 
+/**
+ * Lectures de la location (locataires, baux, congés, états des lieux) : accès couvert par TenancyListsTest.
+ *
+ * @return list<string>
+ */
+function routesReportingLocation(): array
+{
+    return ['reporting.tenants.index', 'reporting.tenants.show', 'reporting.leases.index', 'reporting.leases.show', 'reporting.notices.index', 'reporting.inspections.index'];
+}
+
+/**
+ * Encaissements de l'agence : accès couvert par CollectionsTest.
+ *
+ * @return list<string>
+ */
+function routesReportingEncaissements(): array
+{
+    return ['reporting.collections.index', 'reporting.collections.preview'];
+}
+
+/**
+ * Registres composés (assurances, documents, contacts) : accès couvert par leurs tests *RegisterTest.
+ *
+ * @return list<string>
+ */
+function routesReportingRegistres(): array
+{
+    return ['reporting.insurances.index', 'reporting.insurances.summary', 'reporting.documents.index', 'reporting.contacts.index'];
+}
+
 function appelerReporting(object $test, array $route, object $org): TestResponse
 {
     $chemin = str_replace(['{r}', '{m}'], [(string) Str::uuid(), (string) Str::uuid()], $route['path']);
@@ -63,7 +107,7 @@ beforeEach(function (): void {
 });
 
 it('couvre toutes les routes reporting.* du routeur', function (): void {
-    $noms = collect(Route::getRoutes()->getRoutes())->map(fn ($r) => $r->getName())->filter(fn ($n) => is_string($n) && str_starts_with($n, 'reporting.') && ! str_starts_with($n, 'reporting.owner.') && ! str_starts_with($n, 'reporting.console.') && ! in_array($n, routesReportingBailleur(), true))->values()->all();
+    $noms = collect(Route::getRoutes()->getRoutes())->map(fn ($r) => $r->getName())->filter(fn ($n) => is_string($n) && str_starts_with($n, 'reporting.') && ! str_starts_with($n, 'reporting.owner.') && ! str_starts_with($n, 'reporting.console.') && ! in_array($n, [...routesReportingBailleur(), ...routesReportingLocation(), ...routesReportingEncaissements(), ...routesReportingRegistres(), 'reporting.portfolio.show'], true))->values()->all();
 
     expect(array_diff($noms, array_column($this->routes, 'name')))->toBe([])->and(array_diff(array_column($this->routes, 'name'), $noms))->toBe([]);
 });

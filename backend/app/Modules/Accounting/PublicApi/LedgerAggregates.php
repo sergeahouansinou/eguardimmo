@@ -11,6 +11,7 @@ use App\Modules\Accounting\Data\ComponentCollectionData;
 use App\Modules\Accounting\Data\MovementData;
 use App\Modules\Accounting\Data\OwnerFundsBalanceData;
 use App\Modules\Accounting\Data\PartyStatementData;
+use App\Modules\Accounting\Data\ThirdPartyHoldingsData;
 use App\Modules\Accounting\Data\TrustCoverageData;
 use App\Modules\Accounting\Enums\AccountRole;
 use App\Modules\Accounting\Enums\ItemType;
@@ -23,6 +24,7 @@ use App\Modules\Accounting\Queries\LeaseDues;
 use App\Modules\Accounting\Queries\LedgerAnomalies;
 use App\Modules\Accounting\Queries\Movements;
 use App\Modules\Accounting\Queries\PartyStatements;
+use App\Modules\Accounting\Queries\ThirdPartyHoldings;
 use App\Shared\Tenancy\CurrentOrganization;
 use Carbon\CarbonImmutable;
 use Money\Currency;
@@ -42,6 +44,7 @@ final readonly class LedgerAggregates
         private LedgerAnomalies $anomalies,
         private ItemTotals $totauxParPiece,
         private CollectedByComponent $encaissements,
+        private ThirdPartyHoldings $detentions,
         private CurrentOrganization $contexte,
     ) {}
 
@@ -142,6 +145,25 @@ final readonly class LedgerAggregates
     public function dueByLeases(array $leaseIds, Currency $currency, ?CarbonImmutable $asOf = null): array
     {
         return $this->dettesBaux->of($leaseIds, $currency, $asOf);
+    }
+
+    /**
+     * Dépôts de garantie détenus (compte `SecurityDeposits`, côté crédit) de plusieurs baux en une requête.
+     *
+     * @param  list<string>  $leaseIds
+     * @return array<string, Money> par bail
+     */
+    public function depositsByLeases(array $leaseIds, Currency $currency): array
+    {
+        return array_map(fn (Money $solde): Money => $solde->negative(), $this->dettesBaux->of($leaseIds, $currency, null, AccountRole::SecurityDeposits));
+    }
+
+    /**
+     * Dépôts et avances par bail sous mandat, et dernier mouvement de chaque compte mandant.
+     */
+    public function thirdPartyHoldings(Currency $currency, CarbonImmutable $asOf): ThirdPartyHoldingsData
+    {
+        return $this->detentions->at($currency, $asOf);
     }
 
     public function trustCoverage(Currency $currency, ?CarbonImmutable $asOf = null): TrustCoverageData

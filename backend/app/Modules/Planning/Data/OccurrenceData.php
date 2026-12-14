@@ -10,6 +10,10 @@ use Carbon\CarbonImmutable;
 
 final readonly class OccurrenceData
 {
+    /**
+     * @param  list<array{user_id: string|null, party_id: string|null, name: string|null}>  $attendees
+     * @param  list<array{id: string, name: string}>  $tenants
+     */
     public function __construct(
         public string $eventId,
         public string $occurrenceOn,
@@ -22,5 +26,9 @@ final readonly class OccurrenceData
         public ?string $propertyId,
         public ?string $unitId,
         public ?string $leaseId,
+        public ?string $propertyName = null,
+        public ?string $unitReference = null,
+        public array $attendees = [],
+        public array $tenants = [],
     ) {}
 }

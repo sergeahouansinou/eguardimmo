@@ -9,6 +9,11 @@ use Illuminate\Http\Request;
 
 final class IdempotencyHeader
 {
+    public static function read(Request $requete): string
+    {
+        return self::readOptional($requete) ?? throw ErrorCode::IdempotencyKeyRequired->problem();
+    }
+
     /**
      * Clé facultative : absente, l'écriture reste non rejouable ; présente mais mal formée, elle est refusée plutôt qu'ignorée.
      */

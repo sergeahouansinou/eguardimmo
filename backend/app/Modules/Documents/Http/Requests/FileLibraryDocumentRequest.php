@@ -34,6 +34,7 @@ final class FileLibraryDocumentRequest extends FormRequest
             'subject_type' => ['nullable', 'string', Rule::in(SubjectType::values()), 'required_with:subject_id'],
             'subject_id' => ['nullable', 'uuid', 'required_with:subject_type'],
             'display_name' => ['nullable', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:1000'],
             'retention_until' => ['nullable', 'date_format:Y-m-d', 'after:today'],
         ];
     }
@@ -51,6 +52,11 @@ final class FileLibraryDocumentRequest extends FormRequest
     public function displayName(): string
     {
         return $this->filled('display_name') ? (string) $this->validated('display_name') : (string) $this->file('file')?->getClientOriginalName();
+    }
+
+    public function description(): ?string
+    {
+        return $this->filled('description') ? (string) $this->validated('description') : null;
     }
 
     public function subject(): ?DocumentSubject

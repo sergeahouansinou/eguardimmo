@@ -33,7 +33,7 @@ beforeEach(function (): void {
  */
 function partiesFicheComplete(object $test, object $org, ?string $userId = null): array
 {
-    $partie = C::partie($org, ['last_name' => 'Dupont', 'first_name' => 'Jean', 'display_name' => 'Jean Dupont', 'birth_date' => '1985-04-12',
+    $partie = C::partie($org, ['last_name' => 'Dupont', 'first_name' => 'Jean', 'display_name' => 'Jean Dupont', 'birth_date' => '1985-04-12', 'profession' => 'Architecte',
         'address' => ['line1' => '12 rue du Port', 'postal_code' => '13002', 'city' => 'Marseille', 'country' => 'FR'],
         'custom_fields' => ['code' => 'A1'], 'user_id' => $userId]);
     $url = C::url($org, "/{$partie->id}");
@@ -68,12 +68,13 @@ it('anonymise une fiche par la route sans supprimer aucune ligne ni toucher les 
         ->assertJsonPath('data.display_name', 'Contact anonymisé')
         ->assertJsonPath('data.last_name', null)
         ->assertJsonPath('data.birth_date', null)
+        ->assertJsonPath('data.profession', null)
         ->assertJsonPath('data.address', null)
         ->assertJsonPath('data.custom_fields', [])
         ->assertJsonPath('data.lock_version', 2);
 
     $brut = DB::table('parties')->where('id', $fiche['party']->id)->first();
-    expect($brut->last_name)->toBeNull()->and($brut->first_name)->toBeNull()->and($brut->birth_date)->toBeNull()->and($brut->address)->toBeNull()
+    expect($brut->last_name)->toBeNull()->and($brut->first_name)->toBeNull()->and($brut->birth_date)->toBeNull()->and($brut->profession)->toBeNull()->and($brut->address)->toBeNull()
         ->and($brut->anonymized_at)->not->toBeNull();
 
     $point = DB::table('contact_points')->where('id', $fiche['contact'])->first();

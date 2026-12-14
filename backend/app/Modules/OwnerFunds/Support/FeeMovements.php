@@ -48,7 +48,7 @@ final readonly class FeeMovements
                 continue;
             }
 
-            $mandat = $this->mandateOf($mouvement, $mandats);
+            $mandat = $this->mandateOf($mouvement->unitId, $mouvement->date, $mandats);
 
             if ($mandat !== null) {
                 $parMandat[$mandat->mandateId][] = $mouvement;
@@ -94,12 +94,10 @@ final readonly class FeeMovements
      *
      * @param  list<MandateFeeScheduleData>  $mandats
      */
-    private function mandateOf(CollectionMovementData $mouvement, array $mandats): ?MandateFeeScheduleData
+    public function mandateOf(?string $unitId, string $date, array $mandats): ?MandateFeeScheduleData
     {
-        $date = $mouvement->date;
-
         foreach ($mandats as $mandat) {
-            if ($mandat->startsOn <= $date && $date < $mandat->endsOn && $this->covers($mandat, $mouvement->unitId, $date)) {
+            if ($mandat->startsOn <= $date && $date < $mandat->endsOn && $this->covers($mandat, $unitId, $date)) {
                 return $mandat;
             }
         }
@@ -126,7 +124,7 @@ final readonly class FeeMovements
         return false;
     }
 
-    private function termAt(MandateFeeScheduleData $mandat, string $date): MandateFeeTermData
+    public function termAt(MandateFeeScheduleData $mandat, string $date): MandateFeeTermData
     {
         $retenu = $mandat->terms[0];
 

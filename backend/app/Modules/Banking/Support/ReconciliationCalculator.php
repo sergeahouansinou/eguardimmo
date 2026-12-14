@@ -11,6 +11,7 @@ use App\Modules\Banking\Enums\LineState;
 use App\Modules\Banking\Enums\MatchSide;
 use App\Modules\Banking\Models\BankStatement;
 use App\Modules\Banking\Models\OrganizationBankAccount;
+use App\Shared\Http\ApiProblem;
 use App\Shared\Tenancy\CurrentOrganization;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
@@ -62,6 +63,24 @@ final readonly class ReconciliationCalculator
             $source, $solde, (int) $solde_livre->balance->getAmount(), $somme['unmatched'], $ecrituresNonPointees, $somme['ignored'], $decalage, $ecart, $items, $trous,
             hash('sha256', (string) json_encode([$ids, $livre->lineCount, $livre->balance->getAmount(), $somme, $this->matchItemCount($compte->id), $this->statementCount($compte->id)])),
         );
+    }
+
+    /**
+     * Solde du relevé à une date, pour l'affichage : `computed` quand aucun relevé ne porte de solde (solde d'ouverture déclaré et lignes importées).
+     *
+     * @return array{0: int, 1: string}
+     */
+    public function latestBalance(OrganizationBankAccount $compte, CarbonImmutable $asOf): array
+    {
+        try {
+            return $this->bankBalance($compte, $asOf, null);
+        } catch (ApiProblem $erreur) {
+            if ($erreur->problemCode !== ErrorCode::ReconciliationBalanceRequired->value) {
+                throw $erreur;
+            }
+
+            return [(int) $compte->opening_bank_balance->getAmount() + $this->signed($compte->id, $compte->reconciliation_from->toDateString(), $asOf->toDateString()), 'computed'];
+        }
     }
 
     /**

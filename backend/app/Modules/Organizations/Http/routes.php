@@ -7,11 +7,13 @@ use App\Modules\Organizations\Http\Controllers\Console\ListConsoleOrganizationsC
 use App\Modules\Organizations\Http\Controllers\Console\ShowConsoleOrganizationController;
 use App\Modules\Organizations\Http\Controllers\CreateOrganizationController;
 use App\Modules\Organizations\Http\Controllers\Organization\DeactivateMemberController;
+use App\Modules\Organizations\Http\Controllers\Organization\DestroySavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\ExportActivityController;
 use App\Modules\Organizations\Http\Controllers\Organization\InviteMemberController;
 use App\Modules\Organizations\Http\Controllers\Organization\ListActivityController;
 use App\Modules\Organizations\Http\Controllers\Organization\ListMembersController;
 use App\Modules\Organizations\Http\Controllers\Organization\ListRolesController;
+use App\Modules\Organizations\Http\Controllers\Organization\ListSavedViewsController;
 use App\Modules\Organizations\Http\Controllers\Organization\ReactivateMemberController;
 use App\Modules\Organizations\Http\Controllers\Organization\RemoveLogoController;
 use App\Modules\Organizations\Http\Controllers\Organization\RemoveMemberController;
@@ -20,9 +22,11 @@ use App\Modules\Organizations\Http\Controllers\Organization\ShowActivityControll
 use App\Modules\Organizations\Http\Controllers\Organization\ShowLegalIdentityController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowLogoController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowOrganizationController;
+use App\Modules\Organizations\Http\Controllers\Organization\StoreSavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateLegalIdentityController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateMemberController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateOrganizationController;
+use App\Modules\Organizations\Http\Controllers\Organization\UpdateSavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateSecurityController;
 use App\Modules\Organizations\Http\Controllers\Organization\UploadLogoController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +42,10 @@ Route::middleware(['auth:sanctum', 'space:organization', 'organization'])->prefi
     Route::get('/roles', ListRolesController::class)->middleware('throttle:60,1,org-roles')->name('organizations.roles.index');
     Route::get('/legal-identity', ShowLegalIdentityController::class)->name('organizations.legal-identity.show');
     Route::get('/logo', ShowLogoController::class)->middleware('throttle:120,1,org-logo')->name('organizations.logo.show');
+    Route::get('/saved-views', ListSavedViewsController::class)->middleware('throttle:120,1,org-saved-views')->name('organizations.saved-views.index');
+    Route::post('/saved-views', StoreSavedViewController::class)->middleware('throttle:30,1,org-saved-views-write')->name('organizations.saved-views.store');
+    Route::patch('/saved-views/{savedView}', UpdateSavedViewController::class)->whereUuid('savedView')->middleware('throttle:30,1,org-saved-views-write')->name('organizations.saved-views.update');
+    Route::delete('/saved-views/{savedView}', DestroySavedViewController::class)->whereUuid('savedView')->middleware('throttle:30,1,org-saved-views-write')->name('organizations.saved-views.destroy');
 });
 
 Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,admin'])->prefix('org/{organization}')->group(function (): void {

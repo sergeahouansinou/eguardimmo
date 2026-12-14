@@ -26,6 +26,43 @@ final readonly class UnpaidInvoices
     ) {}
 
     /**
+     * Factures émises au plus tard à $asOf, échues ou non, avec le reste dû au grand livre à cette date (zéro compris, pour
+     * que la pagination par identifiant ne s'arrête pas).
+     *
+     * @return list<UnpaidInvoiceData>
+     */
+    public function calledAsOf(CarbonImmutable $asOf, ?string $afterId, int $limit): array
+    {
+        $this->organisation->id();
+
+        $factures = Invoice::query()
+            ->where('kind', InvoiceKind::Invoice->value)
+            ->whereNotNull('lease_id')
+            ->where('snapshot->ledger->receivable_account', AccountRole::TenantReceivable->value)
+            ->where('issued_on', '<', $asOf->addDay()->toDateString())
+            ->when($afterId !== null && Str::isUuid($afterId), fn ($q) => $q->where('id', '>', (string) $afterId))
+            ->orderBy('id')
+            ->limit(max(1, min($limit, self::MAX_PAGE)))
+            ->get();
+        $restes = [];
+
+        foreach ($factures->groupBy('currency') as $devise => $groupe) {
+            $restes += $this->livre->outstandingMany(ItemType::Invoice, array_values(array_map(strval(...), $groupe->modelKeys())), Currencies::of((string) $devise), $asOf);
+        }
+
+        return array_values($factures->map(fn (Invoice $facture): UnpaidInvoiceData => new UnpaidInvoiceData(
+            $facture->id,
+            (string) $facture->number,
+            (string) $facture->lease_id,
+            $facture->recipient_party_id,
+            (string) $facture->issued_on?->toDateString(),
+            (string) $facture->due_on?->toDateString(),
+            $facture->total_gross,
+            $restes[$facture->id],
+        ))->all());
+    }
+
+    /**
      * @return list<UnpaidInvoiceData>
      */
     public function overdue(CarbonImmutable $asOf, ?string $leaseId, ?string $afterId, int $limit): array

@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $organization_id
  * @property string $stored_file_id
  * @property LibraryKind $kind
+ * @property string|null $description
  * @property Carbon|null $archived_at
  * @property string|null $filed_by_user_id
  * @property int $lock_version
@@ -34,6 +35,14 @@ final class LibraryDocument extends Model
     protected $dateFormat = 'Y-m-d H:i:s.u';
 
     protected $guarded = ['id', 'organization_id'];
+
+    /**
+     * @return list<string>
+     */
+    public function auditMasked(): array
+    {
+        return ['description'];
+    }
 
     /**
      * @return BelongsTo<StoredFile, $this>

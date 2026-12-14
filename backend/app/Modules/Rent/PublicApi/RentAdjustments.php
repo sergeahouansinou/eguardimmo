@@ -65,4 +65,15 @@ final readonly class RentAdjustments
     {
         return $this->effets->ofStatements($statementIds);
     }
+
+    /**
+     * Parmi ces décomptes, ceux dont la régularisation est soldée dans le compte du locataire (payée ou entièrement imputée).
+     *
+     * @param  list<string>  $statementIds
+     * @return list<string>
+     */
+    public function settledStatements(array $statementIds): array
+    {
+        return $this->effets->settled($statementIds);
+    }
 }

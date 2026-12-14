@@ -68,6 +68,9 @@ final class ManagementReportResource extends JsonResource
             ])->all();
             $donnees['units'] = $instantane['units'] ?? [];
             $donnees['mandates'] = $instantane['mandates'] ?? [];
+            $donnees['receipts'] = $instantane['receipts'] ?? [];
+            $dossiers = $instantane['recovery_cases'] ?? [];
+            $donnees['recovery_cases'] = array_map(fn (int|string $bail, int $nombre): array => ['lease_id' => (string) $bail, 'count' => $nombre], array_keys($dossiers), array_values($dossiers));
         }
 
         return $donnees;

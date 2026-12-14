@@ -37,6 +37,7 @@ final class PartyInput
             contactPoints: self::coordonnees($v),
             identifiers: self::identifiants($v),
             allowDuplicate: $allowDuplicate,
+            profession: self::texte($v, 'profession'),
         );
     }
 

@@ -61,7 +61,7 @@ final readonly class SubmitQuote
 
             $cumul = $this->engage->acceptedGross($intervention->id, $devis->id) + (int) $devis->total_gross->getAmount();
             $plafond = $intervention->ceiling_amount === null ? null : (int) $intervention->ceiling_amount->getAmount();
-            $accord = ! $this->operateurs->isIndividualOrganization() && $cumul > $this->engage->emergencyCover($intervention) && ($plafond === null || $cumul > $plafond);
+            $accord = $this->engage->needsApproval($intervention, $cumul, $this->operateurs->isIndividualOrganization());
 
             $devis->forceFill(['status' => QuoteStatus::Submitted, 'lock_version' => $devis->lock_version + 1])->save();
             $this->chronologie->add($intervention, EventKind::QuoteSubmitted, ActorKind::Team, 'Devis soumis.', metadata: ['quote_id' => $devis->id]);

@@ -26,6 +26,16 @@ final class Committed
     }
 
     /**
+     * Vrai quand un engagement cumulé appelle l'accord du mandant : agence, au-delà de l'urgence dispensée et du plafond figé.
+     */
+    public function needsApproval(Intervention $intervention, int $cumul, bool $autonome): bool
+    {
+        $plafond = $intervention->ceiling_amount === null ? null : (int) $intervention->ceiling_amount->getAmount();
+
+        return ! $autonome && $cumul > $this->emergencyCover($intervention) && ($plafond === null || $cumul > $plafond);
+    }
+
+    /**
      * Montant engagé : devis acceptés, à défaut l'estimation approuvée ; null quand rien ne borne l'engagement.
      */
     public function amount(Intervention $intervention): ?int

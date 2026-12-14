@@ -47,6 +47,7 @@ final readonly class CreateParty
             'company_name' => $donnees->companyName,
             'legal_form_term_id' => $donnees->legalFormTermId,
             'birth_date' => $donnees->birthDate,
+            'profession' => $donnees->profession,
         ];
 
         PartyShape::assert($donnees->kind, $identite);

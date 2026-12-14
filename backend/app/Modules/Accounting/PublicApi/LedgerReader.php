@@ -97,6 +97,17 @@ final readonly class LedgerReader
     }
 
     /**
+     * Comme supplierOutstanding() pour plusieurs factures, en une requête par lot.
+     *
+     * @param  list<string>  $supplierInvoiceIds
+     * @return array<string, Money> par identifiant de facture
+     */
+    public function supplierOutstandingMany(array $supplierInvoiceIds, Currency $currency): array
+    {
+        return $this->soldes->supplierItems($supplierInvoiceIds, $currency);
+    }
+
+    /**
      * Compte locataire d'un bail entre deux dates comptables incluses ; lève statement_too_long au-delà de `Balances::RELEVE_LIGNES_MAX` lignes.
      */
     public function leaseStatement(string $leaseId, Currency $currency, CarbonImmutable $from, CarbonImmutable $to): LeaseStatementData

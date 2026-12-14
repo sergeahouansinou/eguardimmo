@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 
 final readonly class UpdateTask
 {
-    private const array CHAMPS = ['title', 'due_on', 'assignee_user_id', 'remind_days_before', 'property_id', 'unit_id', 'lease_id'];
+    private const array CHAMPS = ['title', 'due_on', 'priority', 'assignee_user_id', 'remind_days_before', 'property_id', 'unit_id', 'lease_id'];
 
     private const array LIENS = ['property_id', 'unit_id', 'lease_id'];
 

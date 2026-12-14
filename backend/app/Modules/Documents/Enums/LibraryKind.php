@@ -10,6 +10,9 @@ enum LibraryKind: string
     case Lease = 'lease';
     case Diagnostic = 'diagnostic';
     case Photo = 'photo';
+    case Quote = 'quote';
+    case Compliance = 'compliance';
+    case Report = 'report';
     case Other = 'other';
 
     /**

@@ -29,9 +29,9 @@ final class UpdatePartyRequest extends FormRequest
         /** @var array<string, mixed> $v */
         $v = $this->validated();
 
-        $champs = Arr::only($v, ['last_name', 'first_name', 'company_name', 'legal_form_term_id', 'birth_date', 'address', 'language', 'note']);
+        $champs = Arr::only($v, ['last_name', 'first_name', 'company_name', 'legal_form_term_id', 'birth_date', 'profession', 'address', 'language', 'note']);
 
-        foreach (['last_name', 'first_name', 'company_name'] as $cle) {
+        foreach (['last_name', 'first_name', 'company_name', 'profession'] as $cle) {
             if (array_key_exists($cle, $champs) && is_string($champs[$cle])) {
                 $champs[$cle] = trim($champs[$cle]) === '' ? null : trim($champs[$cle]);
             }

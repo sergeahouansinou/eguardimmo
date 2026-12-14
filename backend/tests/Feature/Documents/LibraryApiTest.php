@@ -33,7 +33,7 @@ beforeEach(function (): void {
 it('dépose une pièce : fichier et entrée créés ensemble, forme exacte, journal sans nom de fichier', function (): void {
     $reponse = ($this->deposer)(['kind' => 'diagnostic'], D::pdf('Diagnostic gaz.pdf'))->assertCreated();
 
-    expect(array_keys($reponse->json('data')))->toBe(['id', 'kind', 'archived_at', 'filed_by_user_id', 'lock_version', 'created_at', 'file'])
+    expect(array_keys($reponse->json('data')))->toBe(['id', 'kind', 'archived_at', 'filed_by_user_id', 'lock_version', 'created_at', 'file', 'description'])
         ->and(array_keys($reponse->json('data.file')))->toBe(['id', 'name', 'mime_type', 'size_bytes', 'scan_status', 'subject', 'retention_until'])
         ->and($reponse->json('data.kind'))->toBe('diagnostic')
         ->and($reponse->json('data.archived_at'))->toBeNull()

@@ -9,7 +9,7 @@ use Money\Money;
 final readonly class AgedBalanceData
 {
     /**
-     * @param  list<AgedBalanceRowData>  $rows
+     * @param  list<DebtRowData>  $rows
      * @param  array<string, array{outstanding: Money, items: int}>  $buckets
      */
     public function __construct(
@@ -19,5 +19,6 @@ final readonly class AgedBalanceData
         public array $buckets,
         public int $unassignedItems,
         public Money $unassignedOutstanding,
+        public Money $notDue,
     ) {}
 }

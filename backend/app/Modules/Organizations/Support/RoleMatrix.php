@@ -35,7 +35,8 @@ final class RoleMatrix
     public static function domains(): array
     {
         return [
-            self::domain('team', ['organizations.*'], ['organizations.activity.*'], 'wwrr'),
+            self::domain('team', ['organizations.*'], ['organizations.activity.*', 'organizations.saved-views.*'], 'wwrr'),
+            self::domain('saved_views', ['organizations.saved-views.*'], [], 'wwww'),
             self::domain('activity_log', ['organizations.activity.index'], [], 'rrr-'),
             self::domain('activity_detail', ['organizations.activity.show'], [], 'rr--'),
             self::domain('activity_export', ['organizations.activity.export'], [], '22--'),
@@ -56,7 +57,7 @@ final class RoleMatrix
             self::domain('leases', ['leases.*'], ['leases.documents.*', 'leases.insurance*', 'leases.notice-requests.*'], 'wwwr'),
             self::domain('leases_followup', ['leases.documents.*', 'leases.insurance*', 'leases.notice-requests.*'], [], 'www-'),
             self::domain('inspections', ['inspections.*'], [], 'www-'),
-            self::domain('rent_collection', ['rent.payments.index', 'rent.payments.show', 'rent.payments.store', 'rent.installments.index', 'rent.installments.show', 'rent.installments.notice.download', 'rent.leases.balance', 'rent.receipts.index', 'rent.receipts.show', 'rent.receipts.download'], [], 'wwwp'),
+            self::domain('rent_collection', ['rent.payments.index', 'rent.payments.show', 'rent.payments.store', 'rent.installments.index', 'rent.installments.show', 'rent.installments.notice.download', 'rent.leases.balance', 'rent.receipts.index', 'rent.receipts.show', 'rent.receipts.download', 'rent.overview'], [], 'wwwp'),
             self::domain('rent_operations', ['rent.installments.cancel', 'rent.installments.issue', 'rent.installments.issue-due', 'rent.installments.receipt', 'rent.leases.installments.generate', 'rent.payments.cancel', 'rent.receipts.issue-pending'], [], 'www-'),
             self::domain('rent_refunds', ['rent.leases.refunds.store'], [], '22-2'),
             self::domain('recovery', ['recovery.*'], [], 'wwwr'),
@@ -69,20 +70,21 @@ final class RoleMatrix
             self::domain('charges_issue', self::CHARGES_ISSUE, [], 'www-'),
             self::domain('investments', ['investments.*'], self::INVESTMENTS_READ, 'ww-w'),
             self::domain('investments_read', self::INVESTMENTS_READ, [], 'rrrr'),
-            self::domain('tax_read', ['tax.rentalIncome.show', 'tax.summaries.index', 'tax.summaries.show', 'tax.mandantStatements.index', 'tax.mandantStatements.show'], [], 'rrrr'),
+            self::domain('tax_read', ['tax.rentalIncome.show', 'tax.summaries.index', 'tax.summaries.show', 'tax.mandantStatements.index', 'tax.mandantStatements.show', 'tax.mandantStatements.overview'], [], 'rrrr'),
             self::domain('tax_prepare', ['tax.summaries.store', 'tax.summaries.rectify', 'tax.mandantStatements.store', 'tax.mandantStatements.rectify'], [], 'ww-w'),
             self::domain('tax_publish', ['tax.mandantStatements.publish'], [], '222-'),
             self::domain('tax_export', ['tax.summaries.pdf', 'tax.summaries.lines', 'tax.mandantStatements.pdf', 'tax.mandantStatements.lines'], [], '22-2'),
             self::domain('banking', ['banking.*'], ['banking.accounts.*'], '22-2'),
             self::domain('banking_accounts', ['banking.accounts.*'], [], '22-r'),
-            self::domain('accounting_ledger', ['accounting.accounts.*', 'accounting.entries.*', 'accounting.leases.*', 'accounting.ledger.*'], ['accounting.ledger.matches.*'], 'rr-r'),
+            self::domain('accounting_ledger', ['accounting.accounts.*', 'accounting.entries.*', 'accounting.leases.*', 'accounting.ledger.*', 'accounting.lines.*'], ['accounting.ledger.matches.*'], 'rr-r'),
             self::domain('accounting_matching', ['accounting.ledger.matches.*'], [], 'ww-w'),
             self::domain('accounting_periods', ['accounting.periods.*'], [], 'rrrr'),
             self::domain('maintenance', ['maintenance.*'], ['maintenance.invoices.*', 'maintenance.allocations.*', 'maintenance.payments.*'], 'wwwr'),
             self::domain('maintenance_invoices', ['maintenance.invoices.*'], [], 'wwww'),
             self::domain('maintenance_allocations', ['maintenance.allocations.*'], [], 'ww-w'),
             self::domain('maintenance_payments', ['maintenance.payments.*'], [], '22-2'),
-            self::domain('reporting', ['reporting.*'], ['reporting.reports.publish', 'reporting.reports.rectify', 'reporting.reports.unschedule', 'reporting.reports.lines', 'reporting.forecast.assumptions', 'reporting.finance.exports'], 'wwww'),
+            self::domain('reporting', ['reporting.*'], ['reporting.reports.publish', 'reporting.reports.rectify', 'reporting.reports.unschedule', 'reporting.reports.lines', 'reporting.forecast.assumptions', 'reporting.finance.exports', ...self::REPORTING_REGISTERS], 'wwww'),
+            self::domain('reporting_registers', self::REPORTING_REGISTERS, [], 'www-'),
             self::domain('reporting_publish', ['reporting.reports.publish', 'reporting.reports.rectify', 'reporting.reports.unschedule'], [], 'www-'),
             self::domain('reporting_export', ['reporting.reports.lines'], [], '22-2'),
             self::domain('reporting_assumptions', ['reporting.forecast.assumptions'], [], 'ww-w'),
@@ -114,6 +116,8 @@ final class RoleMatrix
         'ownerFunds.payoutAccountRequests.proof', 'ownerFunds.payoutAccountRequests.reject', 'ownerFunds.periods.close',
         'ownerFunds.trust.deposits.confirm', 'ownerFunds.trust.deposits.store', 'ownerFunds.trust.withdrawals.store',
     ];
+
+    private const array REPORTING_REGISTERS = ['reporting.notices.*', 'reporting.inspections.*', 'reporting.insurances.*'];
 
     private const array CHARGES_THIRD_PARTY = ['charges.exercises.statements.export', 'charges.expenses.approve', 'charges.expenses.export'];
 

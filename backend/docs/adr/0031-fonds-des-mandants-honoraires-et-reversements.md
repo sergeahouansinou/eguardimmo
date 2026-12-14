@@ -305,4 +305,5 @@ Ma recommandation est toujours la première.
 ## Amendement du 2026-11-20 (ADR 0040)
 
 - Simulation des honoraires : `POST /org/{organization}/owner-funds/fees/simulations` (`FeeSimulator`), sur les mois clos les plus récents, sans aucune écriture (ni `fee_statements` ni grand livre) ; honoraires actuels lus du relevé s'il existe, sinon calculés au barème en vigueur.
+- Complément du 2026-12-13 : le paramètre facultatif `month` (`Y-m`, jamais futur, exclusif avec `months`) simule un mois nommé, clos ou encore ouvert, à partir de l'encaissé connu ; toujours sans écriture.
 - Reste à faire précisé : les taux de relocation et de suivi de travaux (`letting_fee_basis_points`, `works_fee_basis_points`) sont enregistrés mais leur facturation reste manuelle ; aucune écriture automatique n'est produite.

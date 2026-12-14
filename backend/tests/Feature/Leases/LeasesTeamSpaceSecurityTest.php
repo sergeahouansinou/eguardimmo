@@ -32,7 +32,7 @@ it('couvre toutes les routes de gestion des documents, de l\'assurance et des de
     expect(array_column($this->routes, 'name'))->toEqualCanonicalizing([
         'leases.documents.index', 'leases.documents.store', 'leases.documents.destroy',
         'leases.insurance-submissions.index', 'leases.insurance-submissions.download', 'leases.insurance-submissions.accept', 'leases.insurance-submissions.reject',
-        'leases.insurance.show', 'leases.insurance.reminder',
+        'leases.insurance.show', 'leases.insurance.reminder', 'leases.insurance-reminders.store',
         'leases.notice-requests.index', 'leases.notice-requests.show', 'leases.notice-requests.proof', 'leases.notice-requests.acknowledge',
     ]);
 });
@@ -73,7 +73,7 @@ it('ne trouve ni le bail ni la ressource d\'une autre organisation, avec les tro
         $parametres = Route::getRoutes()->getByName($route['name'])?->parameterNames() ?? [];
         $reponse = X::appeler($this, $route, $this->org, in_array('lease', $parametres, true) ? $etranger->id : $inconnu, $this->lot, $this->partie);
 
-        in_array('lease', $parametres, true) || in_array('submission', $parametres, true) || in_array('noticeRequest', $parametres, true)
+        in_array('lease', $parametres, true) || in_array('submission', $parametres, true) || in_array('noticeRequest', $parametres, true) || $route['name'] === 'leases.insurance-reminders.store'
             ? X::constater($echecs, $role->value, $route, $reponse, 404, null)
             : X::constater($echecs, $role->value, $route, $reponse, 200, null);
     }

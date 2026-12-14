@@ -40,10 +40,10 @@ final readonly class FeeSimulator
     /**
      * @return list<FeeSimulationMonthData> du plus ancien au plus récent mois clos retenu ; vide sans mois clos
      */
-    public function simulate(string $mandateId, FeeProposalData $proposition, int $mois, CarbonImmutable $today): array
+    public function simulate(string $mandateId, FeeProposalData $proposition, int $mois, CarbonImmutable $today, ?CarbonImmutable $seul = null): array
     {
         $mandat = $this->mandate($mandateId);
-        $clos = $this->lastClosedMonths($mois);
+        $clos = $seul === null ? $this->lastClosedMonths($mois) : $this->single($seul);
 
         if ($clos === []) {
             return [];
@@ -84,6 +84,24 @@ final readonly class FeeSimulator
         $clos = array_values(array_filter($this->agregats->periods(), fn (AccountingPeriodData $p): bool => $p->start->greaterThanOrEqualTo($debut)));
 
         return array_slice($clos, -$nombre);
+    }
+
+    /**
+     * Un mois nommé, clos ou non : aucun avant l'activation des fonds des mandants.
+     *
+     * @return list<AccountingPeriodData>
+     */
+    private function single(CarbonImmutable $mois): array
+    {
+        $activation = $this->lecteur->ownerFundsCutoverAt();
+
+        if ($activation === null || $mois->startOfMonth()->lessThan($activation->startOfMonth())) {
+            return [];
+        }
+
+        $debut = $mois->startOfMonth();
+
+        return [new AccountingPeriodData('', $debut, $debut->addMonth(), $debut, null, '', false)];
     }
 
     private function month(MandateFeeScheduleData $mandat, AccountingPeriodData $periode, FeeProposalData $proposition, int $taux, Currency $devise): ?FeeSimulationMonthData

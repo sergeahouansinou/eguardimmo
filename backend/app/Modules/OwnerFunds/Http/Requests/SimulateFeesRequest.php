@@ -9,6 +9,7 @@ use App\Modules\Mandates\Enums\FeeKind;
 use App\Modules\Mandates\Enums\FeeTaxMode;
 use App\Modules\OwnerFunds\Data\FeeProposalData;
 use App\Modules\OwnerFunds\Enums\ErrorCode;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -37,6 +38,7 @@ final class SimulateFeesRequest extends FormRequest
             'fee_minimum_amount' => ['sometimes', 'integer', 'min:0', 'max:'.self::MAX_AMOUNT],
             'fee_tax_mode' => ['sometimes', Rule::enum(FeeTaxMode::class)],
             'months' => ['sometimes', 'integer', 'between:1,12'],
+            'month' => ['sometimes', 'date_format:Y-m', 'prohibits:months', 'before_or_equal:'.CarbonImmutable::today()->format('Y-m')],
         ];
     }
 
@@ -48,6 +50,13 @@ final class SimulateFeesRequest extends FormRequest
     public function months(): int
     {
         return (int) ($this->validated('months') ?? self::DEFAULT_MONTHS);
+    }
+
+    public function month(): ?CarbonImmutable
+    {
+        $mois = $this->validated('month');
+
+        return is_string($mois) ? CarbonImmutable::parse($mois.'-01') : null;
     }
 
     public function proposal(): FeeProposalData

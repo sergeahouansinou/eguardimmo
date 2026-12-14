@@ -22,10 +22,10 @@ final class SimulateFeesController
     {
         $proposition = $request->proposal();
         $devise = $organisations->currency()->getCode();
-        $lignes = $simulateur->simulate($request->mandateId(), $proposition, $request->months(), CarbonImmutable::today());
+        $lignes = $simulateur->simulate($request->mandateId(), $proposition, $request->months(), CarbonImmutable::today(), $request->month());
         $meta = [
             'mandate_id' => $request->mandateId(),
-            'months_requested' => $request->months(),
+            'months_requested' => $request->month() === null ? $request->months() : 1,
             'months_returned' => count($lignes),
             'currency' => $devise,
         ];

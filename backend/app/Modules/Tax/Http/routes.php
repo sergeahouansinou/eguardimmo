@@ -11,6 +11,7 @@ use App\Modules\Tax\Http\Controllers\Organization\ListSummariesController;
 use App\Modules\Tax\Http\Controllers\Organization\PublishMandantStatementController;
 use App\Modules\Tax\Http\Controllers\Organization\RectifyMandantStatementController;
 use App\Modules\Tax\Http\Controllers\Organization\RectifySummaryController;
+use App\Modules\Tax\Http\Controllers\Organization\ShowMandantOverviewController;
 use App\Modules\Tax\Http\Controllers\Organization\ShowMandantStatementController;
 use App\Modules\Tax\Http\Controllers\Organization\ShowRentalIncomeController;
 use App\Modules\Tax\Http\Controllers\Organization\ShowSummaryController;
@@ -44,6 +45,7 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 't
 Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'tax.private'])->prefix('org/{organization}/tax')->group(function (): void {
     Route::middleware(['organization:owner,admin,manager,accountant', 'tax.agency', 'throttle:120,1,tax-lecture-agence'])->group(function (): void {
         Route::get('/mandant-statements', ListMandantStatementsController::class)->name('tax.mandantStatements.index');
+        Route::get('/mandant-statements/overview', ShowMandantOverviewController::class)->middleware('throttle:composed-lists')->name('tax.mandantStatements.overview');
         Route::get('/mandant-statements/{statement}', ShowMandantStatementController::class)->whereUuid('statement')->name('tax.mandantStatements.show');
     });
 

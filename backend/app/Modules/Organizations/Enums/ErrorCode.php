@@ -36,6 +36,9 @@ enum ErrorCode: string
     case InvitationResendLimitReached = 'member_invitation_resend_limit_reached';
     case OrganizationLimitReached = 'organization_limit_reached';
     case LogoNotFound = 'logo_not_found';
+    case SavedViewNotFound = 'saved_view_not_found';
+    case SavedViewNameTaken = 'saved_view_name_taken';
+    case SavedViewLimitReached = 'saved_view_limit_reached';
 
     public function problem(?int $reessayerDans = null): ApiProblem
     {
@@ -47,11 +50,11 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::OrganizationNotFound, self::MemberNotFound, self::InvitationInvalid, self::LegalIdentityNotFound, self::ActivityNotFound, self::LogoNotFound => 404,
+            self::OrganizationNotFound, self::MemberNotFound, self::InvitationInvalid, self::LegalIdentityNotFound, self::ActivityNotFound, self::LogoNotFound, self::SavedViewNotFound => 404,
             self::RoleForbidden, self::TwoFactorRequired, self::InvitationEmailMismatch, self::OrganizationSuspended, self::OrganizationLimitReached => 403,
             self::AlreadyMember, self::OwnerImmutable, self::SelfChangeForbidden, self::LastAdministrator,
-            self::NotInvited, self::NotDisabled, self::SingleMemberOrganization, self::OrganizationSuspendedAlready, self::OrganizationNotSuspended => 409,
-            self::MemberScopeUnsupported, self::ActivityRangeTooWide, self::ActivityExportTooLarge => 422,
+            self::NotInvited, self::NotDisabled, self::SingleMemberOrganization, self::OrganizationSuspendedAlready, self::OrganizationNotSuspended, self::SavedViewNameTaken => 409,
+            self::MemberScopeUnsupported, self::ActivityRangeTooWide, self::ActivityExportTooLarge, self::SavedViewLimitReached => 422,
             self::InvitationRateLimited, self::InvitationDailyLimitReached, self::InvitationAddressLimitReached,
             self::InvitationResendTooSoon, self::InvitationResendLimitReached => 429,
         };
@@ -88,6 +91,9 @@ enum ErrorCode: string
             self::InvitationResendLimitReached => 'Trop de renvois',
             self::OrganizationLimitReached => 'Limite d\'organisations atteinte',
             self::LogoNotFound => 'Logo non renseigné',
+            self::SavedViewNotFound => 'Vue introuvable',
+            self::SavedViewNameTaken => 'Nom déjà utilisé',
+            self::SavedViewLimitReached => 'Trop de vues enregistrées',
         };
     }
 
@@ -122,6 +128,9 @@ enum ErrorCode: string
             self::InvitationResendLimitReached => 'Cette invitation a déjà été renvoyée plusieurs fois aujourd\'hui. Réessayez plus tard.',
             self::OrganizationLimitReached => 'Vous avez atteint le nombre maximal d\'organisations que vous pouvez créer. Contactez le support si vous avez besoin d\'en créer davantage.',
             self::LogoNotFound => 'Cette organisation n\'a pas de logo.',
+            self::SavedViewNotFound => 'Cette vue n\'existe pas ou n\'est pas partagée avec vous.',
+            self::SavedViewNameTaken => 'Une vue porte déjà ce nom sur cet écran.',
+            self::SavedViewLimitReached => 'Vous avez atteint 20 vues sur cet écran : supprimez-en une.',
         };
     }
 }

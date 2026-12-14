@@ -13,6 +13,7 @@ use App\Modules\Documents\Models\IssuedDocument;
 use App\Modules\Documents\Models\LibraryDocument;
 use App\Modules\Documents\Models\StoredFile;
 use App\Modules\Documents\Support\CertificateTypes;
+use App\Modules\Documents\Support\IssuerNames;
 use App\Modules\Documents\Support\MalwareScanner;
 use App\Modules\Documents\Support\ScannerDriver;
 use App\Shared\Legacy\LegacyImport;
@@ -25,6 +26,7 @@ final class DocumentsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(CertificateTypes::class);
+        $this->app->scoped(IssuerNames::class);
         $this->app->bind(MalwareScanner::class, fn (): MalwareScanner => ScannerDriver::make(
             config('documents.malware.scanner'),
             $this->app->isProduction(),

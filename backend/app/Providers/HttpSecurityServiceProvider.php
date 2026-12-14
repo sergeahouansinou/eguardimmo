@@ -31,6 +31,8 @@ final class HttpSecurityServiceProvider extends ServiceProvider
 
     public const LIMITE_REAUTHENTIFICATION_PAR_MINUTE = 5;
 
+    public const LIMITE_LISTES_COMPOSEES_PAR_MINUTE = 60;
+
     public function boot(): void
     {
         $this->configurerProxies();
@@ -64,6 +66,14 @@ final class HttpSecurityServiceProvider extends ServiceProvider
                 Limit::perMinute(self::LIMITE_AUTH_PAR_COMPTE_PAR_MINUTE)->by('auth-compte:'.$email.'|'.self::ipCliente($request)),
                 Limit::perMinute(self::LIMITE_AUTH_PAR_IP_PAR_MINUTE)->by('auth-ip:'.self::ipCliente($request)),
             ];
+        });
+
+        // Un seul compteur par compte : des compteurs par écran s'additionneraient.
+        RateLimiter::for('composed-lists', function (Request $request): Limit {
+            $identifiant = $request->user()?->getAuthIdentifier();
+
+            return Limit::perMinute(self::LIMITE_LISTES_COMPOSEES_PAR_MINUTE)
+                ->by(is_string($identifiant) ? 'composed-lists:'.$identifiant : 'composed-lists-ip:'.RateLimitIp::of($request));
         });
 
         // Opération sensible d'un compte connecté (suppression) : la clé est le compte, pas l'IP partagée d'un CGNAT.

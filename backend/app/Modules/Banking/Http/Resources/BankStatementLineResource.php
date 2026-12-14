@@ -47,6 +47,10 @@ final class BankStatementLineResource extends JsonResource
             'lock_version' => $r->lock_version,
             'match_id' => $r->getAttribute('active_match_id'),
             'suggestion' => $suggestion === null ? null : new BankSuggestionResource($suggestion),
+            ...(array_key_exists('book_lines', $r->getAttributes()) ? ['book_lines' => array_map(
+                fn (array $paire): array => [...(new BookLineResource($paire['line']))->toArray($request), 'relation' => $paire['relation']],
+                $r->getAttribute('book_lines'),
+            )] : []),
         ];
     }
 }

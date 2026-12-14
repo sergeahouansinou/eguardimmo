@@ -33,6 +33,14 @@ final readonly class Parties
             ->cursorPaginate($parPage);
     }
 
+    /**
+     * @return list<string>
+     */
+    public function idsMatching(string $term, int $limit): array
+    {
+        return array_values(Party::query()->where(fn (Builder $q) => $this->searching($q, $term))->orderBy('id')->limit($limit)->pluck('id')->all());
+    }
+
     public function get(string $id): Party
     {
         return (Str::isUuid($id) ? Party::query()->find($id) : null) ?? throw ErrorCode::PartyNotFound->problem();

@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 
 final readonly class UpdateParty
 {
-    private const IDENTITE = ['last_name', 'first_name', 'company_name', 'legal_form_term_id', 'birth_date'];
+    private const IDENTITE = ['last_name', 'first_name', 'company_name', 'legal_form_term_id', 'birth_date', 'profession'];
 
     public function __construct(
         private TermDirectory $termes,

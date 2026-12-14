@@ -19,6 +19,7 @@ use App\Modules\Organizations\Legacy\ImportOrganizations;
 use App\Modules\Organizations\Models\Organization;
 use App\Modules\Organizations\Models\OrganizationLegalIdentity;
 use App\Modules\Organizations\Models\OrganizationMember;
+use App\Modules\Organizations\Models\SavedView;
 use App\Modules\Organizations\Queries\Memberships;
 use App\Modules\Organizations\Queries\PlatformAudiences;
 use App\Modules\Organizations\Queries\ReminderTargets;
@@ -43,6 +44,7 @@ final class OrganizationsServiceProvider extends ServiceProvider
             'organization' => Organization::class,
             'organization_member' => OrganizationMember::class,
             'organization_legal_identity' => OrganizationLegalIdentity::class,
+            'saved_view' => SavedView::class,
         ]);
 
         /** @var Router $routeur */

@@ -29,6 +29,7 @@ enum ErrorCode: string
     case BundleConflict = 'recovery_bundle_conflict';
     case IdempotencyKeyRequired = 'recovery_idempotency_key_required';
     case IdempotencyKeyReused = 'recovery_idempotency_key_reused';
+    case LeaseNotOfDebtor = 'recovery_lease_not_of_debtor';
 
     private const RETRY_AFTER_SECONDES = 30;
 
@@ -42,7 +43,7 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::CaseNotFound, self::ItemNotFound, self::BundleNotFound, self::TransmissionNotFound, self::LinkNotFound => 404,
+            self::CaseNotFound, self::ItemNotFound, self::BundleNotFound, self::TransmissionNotFound, self::LinkNotFound, self::LeaseNotOfDebtor => 404,
             self::ReceivableInvalid, self::DebtorInvalid, self::RecipientInvalid, self::IdempotencyKeyRequired => 422,
             self::PdfUnavailable, self::LinkUnavailable, self::BundleUnavailable => 503,
             self::ReceivableTaken, self::CaseExists, self::CaseNotActive, self::CaseEmpty, self::NothingDue, self::StatusTransitionInvalid, self::TransmissionNotActive, self::BundleConflict, self::IdempotencyKeyReused => 409,
@@ -73,6 +74,7 @@ enum ErrorCode: string
             self::BundleConflict => 'Génération concurrente',
             self::IdempotencyKeyRequired => 'Clé d\'idempotence invalide',
             self::IdempotencyKeyReused => 'Clé d\'idempotence déjà utilisée',
+            self::LeaseNotOfDebtor => 'Bail introuvable pour ce locataire',
         };
     }
 
@@ -100,6 +102,7 @@ enum ErrorCode: string
             self::BundleConflict => 'Une autre génération d\'envoi a eu lieu en même temps : réessayez.',
             self::IdempotencyKeyRequired => 'L\'en-tête Idempotency-Key doit comporter 8 à 64 caractères : lettres, chiffres, . _ : -.',
             self::IdempotencyKeyReused => 'Cette clé d\'idempotence a déjà servi à une autre diligence : utilisez une nouvelle clé.',
+            self::LeaseNotOfDebtor => 'Ce locataire n\'a pas ce bail dans votre organisation.',
         };
     }
 }

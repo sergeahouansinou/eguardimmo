@@ -13,7 +13,7 @@ use Money\Currency;
 use Money\Money;
 
 /**
- * Solde du compte locataire (reste dû, avances déduites) de plusieurs baux en une requête.
+ * Solde d'un compte par bail (compte locataire par défaut : reste dû, avances déduites), en une requête.
  */
 final class LeaseDues
 {
@@ -21,7 +21,7 @@ final class LeaseDues
      * @param  list<string>  $leaseIds
      * @return array<string, Money> par bail ; un bail sans écriture vaut zéro
      */
-    public function of(array $leaseIds, Currency $currency, ?CarbonImmutable $asOf): array
+    public function of(array $leaseIds, Currency $currency, ?CarbonImmutable $asOf, AccountRole $role = AccountRole::TenantReceivable): array
     {
         $soldes = [];
 
@@ -33,7 +33,7 @@ final class LeaseDues
             $requete = JournalLine::query()
                 ->join('journal_entries as e', fn (JoinClause $j) => $j->on('e.id', '=', 'journal_lines.journal_entry_id')->on('e.organization_id', '=', 'journal_lines.organization_id'))
                 ->join('accounts as a', fn (JoinClause $j) => $j->on('a.id', '=', 'journal_lines.account_id')->on('a.organization_id', '=', 'journal_lines.organization_id'))
-                ->where('a.role', AccountRole::TenantReceivable->value)
+                ->where('a.role', $role->value)
                 ->where('journal_lines.currency', $currency->getCode())
                 ->whereIn('journal_lines.lease_id', $lot);
 

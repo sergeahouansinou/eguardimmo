@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $shared_by_user_id
  * @property Carbon|null $shared_at
  * @property Carbon|null $revoked_at
+ * @property Carbon|null $created_at
  * @property-read Mandate $mandate
  */
 #[UseFactory(MandateDocumentFactory::class)]

@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\Parties\PublicApi;
 
 use App\Modules\Catalog\Enums\ContactCategorySemantic;
+use App\Modules\Parties\Data\PartyContactCardData;
 use App\Modules\Parties\Data\PartyData;
 use App\Modules\Parties\Data\PartyInvoiceData;
 use App\Modules\Parties\Data\PayoutAccountData;
+use App\Modules\Parties\Queries\Parties;
+use App\Modules\Parties\Queries\PartyContactCards;
 use App\Modules\Parties\Queries\PartyInvoiceIdentities;
 use App\Modules\Parties\Queries\PartySummaries;
 use App\Modules\Parties\Queries\PayoutAccounts;
@@ -22,6 +25,8 @@ final readonly class PartyDirectory
         private PartySummaries $resumes,
         private PartyInvoiceIdentities $identitesDeFacturation,
         private PayoutAccounts $comptesDePaiement,
+        private PartyContactCards $cartes,
+        private Parties $parties,
     ) {}
 
     /**
@@ -41,6 +46,27 @@ final readonly class PartyDirectory
     public function findMany(array $ids): array
     {
         return $this->resumes->many($ids);
+    }
+
+    /**
+     * Identifiants des parties dont le nom ou l'e-mail contient le terme, pour la recherche d'un autre module.
+     *
+     * @return list<string>
+     */
+    public function idsMatching(string $term, int $limit = 500): array
+    {
+        return $this->parties->idsMatching($term, $limit);
+    }
+
+    /**
+     * Identité et coordonnées principales ; une partie inconnue ou hors de l'organisation courante est absente.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, PartyContactCardData> par identifiant
+     */
+    public function contactCards(array $ids): array
+    {
+        return $this->cartes->of($ids);
     }
 
     /**

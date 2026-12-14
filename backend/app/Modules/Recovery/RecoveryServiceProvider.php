@@ -8,6 +8,8 @@ use App\Modules\Recovery\Models\RecoveryAct;
 use App\Modules\Recovery\Models\RecoveryBundle;
 use App\Modules\Recovery\Models\RecoveryCase;
 use App\Modules\Recovery\Models\RecoveryCaseItem;
+use App\Modules\Recovery\Models\RecoveryReminder;
+use App\Modules\Recovery\Models\RecoveryReminderBatch;
 use App\Modules\Recovery\Models\RecoveryTransmission;
 use App\Modules\Recovery\Models\RecoveryTransmissionDownload;
 use App\Modules\Recovery\Queries\ReminderTargets;
@@ -32,6 +34,8 @@ final class RecoveryServiceProvider extends ServiceProvider
             'recovery_bundle' => RecoveryBundle::class,
             'recovery_transmission' => RecoveryTransmission::class,
             'recovery_transmission_download' => RecoveryTransmissionDownload::class,
+            'recovery_reminder' => RecoveryReminder::class,
+            'recovery_reminder_batch' => RecoveryReminderBatch::class,
         ]);
 
         $this->loadViewsFrom(__DIR__.'/Views', 'recovery');

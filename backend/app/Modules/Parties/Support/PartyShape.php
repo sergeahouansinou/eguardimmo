@@ -14,7 +14,7 @@ final class PartyShape
 {
     private const PAR_TYPE = [
         'person' => ['required' => ['last_name'], 'forbidden' => ['company_name', 'legal_form_term_id']],
-        'company' => ['required' => ['company_name'], 'forbidden' => ['last_name', 'first_name', 'birth_date']],
+        'company' => ['required' => ['company_name'], 'forbidden' => ['last_name', 'first_name', 'birth_date', 'profession']],
     ];
 
     /**

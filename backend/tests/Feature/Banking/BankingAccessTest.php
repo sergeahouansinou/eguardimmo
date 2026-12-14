@@ -18,6 +18,8 @@ use Tests\Feature\Rent\RentContext as C;
 function bkRoutes(): array
 {
     return [
+        ['name' => 'banking.overview.show', 'verb' => 'GET', 'path' => '/overview', 'level' => 'read'],
+        ['name' => 'banking.counts.show', 'verb' => 'GET', 'path' => '/counts', 'level' => 'read'],
         ['name' => 'banking.accounts.index', 'verb' => 'GET', 'path' => '/accounts', 'level' => 'read'],
         ['name' => 'banking.accounts.show', 'verb' => 'GET', 'path' => '/accounts/{u}', 'level' => 'read'],
         ['name' => 'banking.statements.index', 'verb' => 'GET', 'path' => '/statements', 'level' => 'read'],

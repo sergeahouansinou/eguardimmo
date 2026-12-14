@@ -36,6 +36,16 @@ final readonly class LeaseParticipants
     }
 
     /**
+     * Lignes de locataire de cette partie, sur tous ses baux, sorties comprises.
+     *
+     * @return list<LeasePartyData>
+     */
+    public function tenanciesOf(string $partyId): array
+    {
+        return $this->lignes->ofTenant($partyId);
+    }
+
+    /**
      * Comme tenantsAt() pour plusieurs baux en une requête ; un bail inconnu ou d'une autre organisation est absent du résultat.
      *
      * @param  list<string>  $leaseIds

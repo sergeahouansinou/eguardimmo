@@ -324,3 +324,11 @@ it('liste les lots par curseur avec recherche et filtres, sans ceux des autres o
 
     $this->getJson("{$url}?property=pas-un-uuid")->assertUnprocessable();
 });
+
+it('accepte le nombre d\'étages de l\'immeuble et le chauffage d\'un logement', function (): void {
+    $this->actingAs($this->titulaire);
+    $caracteristiques = ['building_floors' => 5, 'heating_mode' => 'individual', 'heating_energy' => 'gas'];
+
+    $this->postJson(C::url($this->org, '/units'), propertiesLot($this, ['characteristics' => $caracteristiques]))
+        ->assertCreated()->assertJsonPath('data.characteristics', $caracteristiques);
+});

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Planning\Data;
 
+use App\Modules\Planning\Enums\TaskPriority;
+
 final readonly class NewTaskData
 {
     public function __construct(
@@ -15,5 +17,6 @@ final readonly class NewTaskData
         public ?string $unitId,
         public ?string $leaseId,
         public ?string $clientId,
+        public TaskPriority $priority = TaskPriority::Normal,
     ) {}
 }

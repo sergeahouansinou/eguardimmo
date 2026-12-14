@@ -26,7 +26,9 @@ use App\Modules\Maintenance\Http\Controllers\Organization\RecordApprovalDecision
 use App\Modules\Maintenance\Http\Controllers\Organization\RefuseQuoteController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ReopenInterventionController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ShareFileController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ShowInterventionContextController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ShowInterventionController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ShowQuoteSubmissionController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ShowSupplierController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ShowSupplierInvoiceController;
 use App\Modules\Maintenance\Http\Controllers\Organization\StoreAllocationController;
@@ -79,10 +81,12 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:tenant', 'verifie
 Route::middleware(['auth:sanctum', 'space:organization', 'no-operator-token', 'maintenance.private'])->prefix('org/{organization}')->group(function (): void {
     Route::middleware(['organization:owner,admin,manager,accountant', 'entitled:maintenance', 'throttle:120,1,maintenance-lecture'])->group(function (): void {
         Route::get('/interventions', ListInterventionsController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier'])->name('maintenance.interventions.index');
+        Route::get('/interventions/context', ShowInterventionContextController::class)->name('maintenance.interventions.context');
         Route::get('/interventions/{intervention}', ShowInterventionController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier'])->name('maintenance.interventions.show');
         Route::get('/interventions/{intervention}/files/{file}', DownloadInterventionFileController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier'])->name('maintenance.files.download');
         Route::get('/interventions/{intervention}/invoices/{invoice}', ShowSupplierInvoiceController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier'])->name('maintenance.invoices.show');
         Route::get('/quotes', ListQuotesController::class)->name('maintenance.quotes.index');
+        Route::get('/quotes/{quote}/submission', ShowQuoteSubmissionController::class)->whereUuid('quote')->name('maintenance.quotes.submission');
         Route::get('/suppliers', ListSuppliersController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier'])->name('maintenance.suppliers.index');
         Route::get('/suppliers/{supplier}', ShowSupplierController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier'])->name('maintenance.suppliers.show');
     });

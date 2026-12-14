@@ -32,5 +32,6 @@ final readonly class NewPartyData
         public array $contactPoints = [],
         public array $identifiers = [],
         public bool $allowDuplicate = false,
+        public ?string $profession = null,
     ) {}
 }

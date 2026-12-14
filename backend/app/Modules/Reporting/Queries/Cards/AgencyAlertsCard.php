@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 
 final readonly class AgencyAlertsCard
 {
-    private const int RENEWAL_DAYS = 90;
+    public const int RENEWAL_DAYS = 90;
 
     private const int CERTIFICATE_DAYS = 60;
 

@@ -40,4 +40,20 @@ final readonly class InsuranceSubmissions
     {
         return LeaseInsuranceSubmission::query()->where('lease_id', $leaseId)->orderByDesc('id')->limit(TenantInsuranceSubmissions::MAX)->get();
     }
+
+    /**
+     * @param  list<string>  $leaseIds
+     * @return array<string, string>
+     */
+    public function insurers(array $leaseIds): array
+    {
+        $assureurs = [];
+
+        foreach (LeaseInsuranceSubmission::query()->whereIn('lease_id', $leaseIds)->where('status', InsuranceSubmissionStatus::Accepted->value)
+            ->orderBy('id')->get(['id', 'lease_id', 'insurer']) as $depot) {
+            $assureurs[$depot->lease_id] = $depot->insurer;
+        }
+
+        return $assureurs;
+    }
 }

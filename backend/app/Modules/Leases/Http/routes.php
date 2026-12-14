@@ -23,6 +23,7 @@ use App\Modules\Leases\Http\Controllers\Organization\ListRegimesController;
 use App\Modules\Leases\Http\Controllers\Organization\ListTenanciesController;
 use App\Modules\Leases\Http\Controllers\Organization\RecordNoticeController;
 use App\Modules\Leases\Http\Controllers\Organization\RejectInsuranceSubmissionController;
+use App\Modules\Leases\Http\Controllers\Organization\RemindInsurancesController;
 use App\Modules\Leases\Http\Controllers\Organization\RemindLeaseInsuranceController;
 use App\Modules\Leases\Http\Controllers\Organization\RenewLeaseController;
 use App\Modules\Leases\Http\Controllers\Organization\RestoreLeaseController;
@@ -93,6 +94,7 @@ Route::middleware(['auth:sanctum', 'space:organization'])->prefix('org/{organiza
         Route::post('/insurance-submissions/{submission}/reject', RejectInsuranceSubmissionController::class)->whereUuid('submission')->name('leases.insurance-submissions.reject');
         Route::get('/leases/{lease}/insurance', ShowLeaseInsuranceController::class)->whereUuid('lease')->name('leases.insurance.show');
         Route::post('/leases/{lease}/insurance/reminder', RemindLeaseInsuranceController::class)->whereUuid('lease')->name('leases.insurance.reminder');
+        Route::post('/insurance-reminders', RemindInsurancesController::class)->middleware('throttle:10,1,leases-insurance-reminders')->name('leases.insurance-reminders.store');
     });
 });
 

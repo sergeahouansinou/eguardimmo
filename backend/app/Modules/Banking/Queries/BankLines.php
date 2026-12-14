@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Banking\Queries;
 
+use App\Modules\Banking\Enums\Confidence;
+use App\Modules\Banking\Enums\LineState;
 use App\Modules\Banking\Enums\MatchSide;
 use App\Modules\Banking\Models\BankMatchItem;
 use App\Modules\Banking\Models\BankStatementLine;
 use App\Modules\Banking\Models\BankSuggestion;
+use App\Modules\Banking\Models\OrganizationBankAccount;
+use App\Shared\Database\LikePattern;
+use App\Shared\Money\SearchAmount;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +51,50 @@ final class BankLines
             $requete->where('amount', (int) $filtres['amount']);
         }
 
+        if (isset($filtres['amount_min'])) {
+            $requete->where('amount', '>=', (int) $filtres['amount_min']);
+        }
+
+        if (isset($filtres['amount_max'])) {
+            $requete->where('amount', '<=', (int) $filtres['amount_max']);
+        }
+
+        if (filter_var($filtres['suggested'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            $requete->where('state', LineState::Unmatched)->whereIn('id', BankSuggestion::query()->where('confidence', '!=', Confidence::Weak)->select('statement_line_id'));
+        }
+
+        if (isset($filtres['q'])) {
+            $this->search($requete, (string) $filtres['q']);
+        }
+
         return $requete;
+    }
+
+    /**
+     * @param  Builder<BankStatementLine>  $requete
+     */
+    private function search(Builder $requete, string $terme): void
+    {
+        $motif = LikePattern::contains($terme);
+        $montants = [];
+
+        foreach (OrganizationBankAccount::query()->distinct()->pluck('currency') as $devise) {
+            $montant = SearchAmount::minor($terme, $devise);
+
+            if ($montant !== null) {
+                $montants[$devise] = $montant;
+            }
+        }
+
+        $requete->where(function (Builder $q) use ($motif, $montants): void {
+            foreach (['label', 'counterparty_name', 'remittance_reference', 'bank_reference'] as $colonne) {
+                $q->orWhereRaw("LOWER({$colonne}) LIKE ? ESCAPE '!'", [$motif]);
+            }
+
+            foreach ($montants as $devise => $montant) {
+                $q->orWhere(fn (Builder $m) => $m->where('currency', $devise)->where('amount', $montant));
+            }
+        });
     }
 
     /**

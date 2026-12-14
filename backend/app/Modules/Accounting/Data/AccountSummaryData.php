@@ -11,6 +11,7 @@ final readonly class AccountSummaryData
 {
     /**
      * @param  list<Money>  $balances  un solde par devise, dans le sens normal du compte
+     * @param  ?list<AccountMovementData>  $movements  une entrée par devise ; null sans période demandée
      */
     public function __construct(
         public string $id,
@@ -18,5 +19,6 @@ final readonly class AccountSummaryData
         public string $label,
         public AccountRole $role,
         public array $balances,
+        public ?array $movements = null,
     ) {}
 }

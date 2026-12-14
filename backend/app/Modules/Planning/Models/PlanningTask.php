@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Planning\Models;
 
 use App\Modules\Planning\Database\Factories\PlanningTaskFactory;
+use App\Modules\Planning\Enums\TaskPriority;
 use App\Modules\Planning\Enums\TaskStatus;
 use App\Shared\Audit\Auditable;
 use App\Shared\Tenancy\BelongsToOrganization;
@@ -24,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $due_on
  * @property string|null $assignee_user_id
  * @property TaskStatus $status
+ * @property TaskPriority $priority
  * @property Carbon|null $done_at
  * @property string|null $done_by_user_id
  * @property int|null $remind_days_before
@@ -71,6 +73,7 @@ final class PlanningTask extends Model
         return [
             'due_on' => 'date:Y-m-d',
             'status' => TaskStatus::class,
+            'priority' => TaskPriority::class,
             'done_at' => 'datetime',
             'remind_days_before' => 'integer',
             'next_reminder_at' => 'datetime',

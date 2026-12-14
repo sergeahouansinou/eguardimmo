@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Planning\Support;
 
+use App\Modules\Planning\Enums\TaskPriority;
 use App\Modules\Planning\Enums\TaskStatus;
 use Illuminate\Validation\Rule;
 
@@ -20,6 +21,7 @@ final class TaskRules
             'title' => [...$presence, 'string', 'min:1', 'max:120', 'not_regex:/[<>]/'],
             'due_on' => [...$presence, 'date_format:Y-m-d', 'after:2000-01-01', 'before:2100-01-01'],
             'assignee_user_id' => ['nullable', 'uuid'],
+            'priority' => ['sometimes', Rule::enum(TaskPriority::class)],
             'remind_days_before' => ['nullable', 'integer', 'min:0', 'max:90'],
             'property_id' => ['nullable', 'uuid'],
             'unit_id' => ['nullable', 'uuid'],

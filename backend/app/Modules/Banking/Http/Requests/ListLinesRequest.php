@@ -33,6 +33,11 @@ final class ListLinesRequest extends FormRequest
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d'],
             'amount' => ['nullable', 'integer', 'min:1', 'max:100000000000000'],
+            'amount_min' => ['nullable', 'integer', 'min:1', 'max:100000000000000'],
+            'amount_max' => ['nullable', 'integer', 'min:1', 'max:100000000000000'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'suggested' => ['nullable', 'boolean'],
+            'include' => ['nullable', Rule::in(['book'])],
         ];
     }
 }

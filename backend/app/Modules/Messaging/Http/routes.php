@@ -25,6 +25,7 @@ use App\Modules\Messaging\Http\Controllers\Organization\ConversationStatsControl
 use App\Modules\Messaging\Http\Controllers\Organization\DownloadConversationAttachmentController;
 use App\Modules\Messaging\Http\Controllers\Organization\ListConversationMessagesController;
 use App\Modules\Messaging\Http\Controllers\Organization\ListConversationsController;
+use App\Modules\Messaging\Http\Controllers\Organization\ListExternalConversationsController;
 use App\Modules\Messaging\Http\Controllers\Organization\ListRecipientsController;
 use App\Modules\Messaging\Http\Controllers\Organization\ListSupportAccessController;
 use App\Modules\Messaging\Http\Controllers\Organization\MuteCounterpartController;
@@ -106,6 +107,7 @@ Route::middleware(['auth:sanctum', 'space:operator', 'messaging.private', 'opera
 Route::middleware(['auth:sanctum', 'space:organization', 'organization', 'entitled:messaging', 'messaging.private'])->prefix('org/{organization}')->group(function (): void {
     Route::middleware('throttle:120,1,org-conversations-read')->group(function (): void {
         Route::get('/conversations', ListConversationsController::class)->name('messaging.conversations.index');
+        Route::get('/conversations/external', ListExternalConversationsController::class)->middleware('throttle:composed-lists')->name('messaging.conversations.external');
         Route::get('/conversations/stats', ConversationStatsController::class)->name('messaging.conversations.stats');
         Route::get('/conversations/unread', UnreadConversationsController::class)->name('messaging.conversations.unread');
         Route::get('/conversations/recipients', ListRecipientsController::class)->name('messaging.conversations.recipients');

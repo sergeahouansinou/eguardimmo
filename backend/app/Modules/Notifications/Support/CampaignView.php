@@ -14,10 +14,14 @@ final readonly class CampaignView
     /**
      * @param  array<string, int>  $metrics
      * @param  list<array{id: string, name: string, size_bytes: int}>  $attachments
+     * @param  list<string>  $buildingNames
+     * @param  ?int  $estimatedRecipientCount  liste seulement, pour un brouillon ou une diffusion programmée
      */
     public function __construct(
         public Campaign $campaign,
         public array $metrics,
         public array $attachments,
+        public array $buildingNames = [],
+        public ?int $estimatedRecipientCount = null,
     ) {}
 }

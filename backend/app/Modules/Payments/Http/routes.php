@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Payments\Http\Controllers\Organization\ListOnlinePaymentsController;
 use App\Modules\Payments\Http\Controllers\Organization\OnboardPaymentAccountController;
+use App\Modules\Payments\Http\Controllers\Organization\ShowOnlinePaymentOverviewController;
 use App\Modules\Payments\Http\Controllers\Organization\ShowPaymentAccountController;
 use App\Modules\Payments\Http\Controllers\PaymentWebhookController;
 use App\Modules\Payments\Http\Controllers\Tenant\CancelTenantOnlinePaymentController;
@@ -18,6 +19,7 @@ Route::post('/webhooks/payments/{provider}', PaymentWebhookController::class)->w
 Route::middleware(['auth:sanctum', 'space:organization'])->prefix('org/{organization}')->group(function (): void {
     Route::middleware(['organization:owner,admin,manager,accountant', 'throttle:120,1,payments-lecture'])->group(function (): void {
         Route::get('/online-payments', ListOnlinePaymentsController::class)->name('payments.online-payments.index');
+        Route::get('/online-payments/overview', ShowOnlinePaymentOverviewController::class)->middleware('throttle:composed-lists')->name('payments.online-payments.overview');
     });
     Route::middleware(['organization:owner,admin', 'throttle:60,1,payments-compte'])->get('/payments/account', ShowPaymentAccountController::class)->name('payments.account.show');
     Route::middleware(['organization:owner,admin', 'two-factor', 'reauthenticated:two-factor', 'throttle:10,1,payments-compte-ecriture'])->post('/payments/account', OnboardPaymentAccountController::class)->name('payments.account.store');

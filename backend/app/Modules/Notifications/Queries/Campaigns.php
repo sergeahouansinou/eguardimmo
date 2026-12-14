@@ -12,9 +12,13 @@ use App\Modules\Notifications\Enums\ErrorCode;
 use App\Modules\Notifications\Models\Campaign;
 use App\Modules\Notifications\Models\CampaignDelivery;
 use App\Modules\Notifications\Support\CampaignView;
+use App\Modules\Properties\PublicApi\UnitDirectory;
+use App\Shared\Database\LikePattern;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Pagination\CursorPaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -24,18 +28,58 @@ use Illuminate\Support\Str;
  */
 final readonly class Campaigns
 {
-    public function __construct(private DocumentStore $documents) {}
+    public function __construct(
+        private DocumentStore $documents,
+        private UnitDirectory $lots,
+        private CampaignAudiences $audiences,
+    ) {}
 
     /**
-     * @return CursorPaginator<int, CampaignView>
+     * @return CursorPaginator<int, CampaignView>|LengthAwarePaginator<int, CampaignView>
      */
-    public function page(CampaignFilters $filtres, ?string $cursor, int $parPage): CursorPaginator
+    public function page(CampaignFilters $filtres, ?string $cursor, int $parPage): CursorPaginator|LengthAwarePaginator
     {
-        $page = $this->filtered($filtres)->with('attachments')->orderByDesc('id')
-            ->cursorPaginate($parPage, cursor: $cursor === null ? null : Cursor::fromEncoded($cursor));
-        $vues = $this->views(array_values($page->getCollection()->all()));
+        $requete = $this->filtered($filtres)->with('attachments');
+        $sens = $filtres->descending ? 'DESC' : 'ASC';
+
+        match ($filtres->sort) {
+            'subject' => $requete->orderByRaw("LOWER(subject) {$sens}"),
+            'status' => $requete->orderByRaw("CASE status WHEN 'draft' THEN 1 WHEN 'scheduled' THEN 2 WHEN 'sending' THEN 3 WHEN 'sent' THEN 4 ELSE 5 END {$sens}"),
+            default => null,
+        };
+        $requete->orderByDesc('id');
+
+        $page = $filtres->page === null
+            ? $requete->cursorPaginate($parPage, cursor: $cursor === null ? null : Cursor::fromEncoded($cursor))
+            : $requete->paginate($parPage, ['*'], 'page', $filtres->page);
+        $vues = $this->estimated($this->views(array_values($page->getCollection()->all())));
 
         return $page->setCollection(collect($vues));
+    }
+
+    /**
+     * @param  list<CampaignView>  $vues
+     * @return list<CampaignView>
+     */
+    private function estimated(array $vues): array
+    {
+        $cibles = [];
+
+        foreach ($vues as $vue) {
+            if (in_array($vue->campaign->status, [CampaignStatus::Draft, CampaignStatus::Scheduled], true)) {
+                $cibles[$vue->campaign->id] = [$vue->campaign->audience, $vue->campaign->building_ids];
+            }
+        }
+
+        if ($cibles === []) {
+            return $vues;
+        }
+
+        $effectifs = $this->audiences->estimates($cibles, CarbonImmutable::today());
+
+        return array_map(fn (CampaignView $vue): CampaignView => new CampaignView(
+            $vue->campaign, $vue->metrics, $vue->attachments, $vue->buildingNames, $effectifs[$vue->campaign->id] ?? null,
+        ), $vues);
     }
 
     public function find(string $id): CampaignView
@@ -61,7 +105,7 @@ final readonly class Campaigns
     }
 
     /**
-     * @return array{this_month: int, scheduled: int, sent_count: int, read_count: int, read_rate_percent: int|null, failures: int}
+     * @return array{this_month: int, scheduled: int, sent_count: int, read_count: int, read_rate_percent: int|null, failures: int, skipped_no_email: int}
      */
     public function stats(): array
     {
@@ -83,6 +127,7 @@ final readonly class Campaigns
             'read_count' => $lus,
             'read_rate_percent' => $envoyes === 0 ? null : (int) round($lus * 100 / $envoyes),
             'failures' => (int) Campaign::query()->sum('failed_count'),
+            'skipped_no_email' => CampaignDelivery::query()->where('status', DeliveryStatus::SkippedNoEmail->value)->count(),
         ];
     }
 
@@ -98,7 +143,21 @@ final readonly class Campaigns
         }
 
         if ($filtres->search !== null) {
-            $requete->where('subject', 'like', '%'.addcslashes($filtres->search, '%_\\').'%');
+            $motif = LikePattern::contains($filtres->search);
+            $colonnes = match ($filtres->searchIn) {
+                'all' => ['subject', 'body'],
+                'body' => ['body'],
+                default => ['subject'],
+            };
+            $requete->where(function (Builder $q) use ($colonnes, $motif): void {
+                foreach ($colonnes as $colonne) {
+                    $q->orWhereRaw("LOWER({$colonne}) LIKE ? ESCAPE '!'", [$motif]);
+                }
+            });
+        }
+
+        if ($filtres->audience !== null) {
+            $requete->where('audience', $filtres->audience->value);
         }
 
         if ($filtres->buildingId !== null) {
@@ -141,9 +200,12 @@ final readonly class Campaigns
             $effectifs[$cle]['unsubscribed'] = ($effectifs[$cle]['unsubscribed'] ?? 0) + (int) $ligne->getAttribute('desinscrits');
         }
 
+        $immeubles = array_values(array_unique(array_merge(...array_map(fn (Campaign $c): array => $c->building_ids, $campagnes))));
+        $noms = $immeubles === [] ? [] : $this->lots->findProperties($immeubles);
+
         $fichiers = $this->documents->findMany(array_merge(...array_map(fn (Campaign $c): array => $c->attachments->map(fn ($p): string => $p->stored_file_id)->all(), $campagnes)));
 
-        return array_map(function (Campaign $campagne) use ($effectifs, $fichiers): CampaignView {
+        return array_map(function (Campaign $campagne) use ($effectifs, $fichiers, $noms): CampaignView {
             $pieces = [];
 
             foreach ($campagne->attachments as $piece) {
@@ -161,7 +223,9 @@ final readonly class Campaigns
             $mesures['read'] = $effectifs[$campagne->id]['read'] ?? 0;
             $mesures['unsubscribed'] = $effectifs[$campagne->id]['unsubscribed'] ?? 0;
 
-            return new CampaignView($campagne, $mesures, $pieces);
+            $batiments = array_values(array_filter(array_map(fn (string $id): ?string => ($noms[$id] ?? null)?->name, $campagne->building_ids)));
+
+            return new CampaignView($campagne, $mesures, $pieces, $batiments);
         }, $campagnes);
     }
 }

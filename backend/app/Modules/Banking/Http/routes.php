@@ -22,8 +22,10 @@ use App\Modules\Banking\Http\Controllers\Organization\ReplaceAccountController;
 use App\Modules\Banking\Http\Controllers\Organization\RestoreLineController;
 use App\Modules\Banking\Http\Controllers\Organization\SettleLineController;
 use App\Modules\Banking\Http\Controllers\Organization\ShowAccountController;
+use App\Modules\Banking\Http\Controllers\Organization\ShowCountsController;
 use App\Modules\Banking\Http\Controllers\Organization\ShowLineController;
 use App\Modules\Banking\Http\Controllers\Organization\ShowMatchController;
+use App\Modules\Banking\Http\Controllers\Organization\ShowOverviewController;
 use App\Modules\Banking\Http\Controllers\Organization\ShowReconciliationController;
 use App\Modules\Banking\Http\Controllers\Organization\ShowStatementController;
 use App\Modules\Banking\Http\Controllers\Organization\StoreAccountController;
@@ -37,6 +39,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization'])->prefix('org/{organization}/banking')->group(function (): void {
     Route::middleware(['organization:owner,admin,accountant', 'entitled:banking', 'throttle:120,1,banking-lecture'])->group(function (): void {
+        Route::get('/overview', ShowOverviewController::class)->name('banking.overview.show');
+        Route::get('/counts', ShowCountsController::class)->name('banking.counts.show');
         Route::get('/accounts', ListAccountsController::class)->name('banking.accounts.index');
         Route::get('/accounts/{account}', ShowAccountController::class)->whereUuid('account')->name('banking.accounts.show');
         Route::get('/statements', ListStatementsController::class)->name('banking.statements.index');

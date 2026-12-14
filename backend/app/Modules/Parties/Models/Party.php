@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $company_name
  * @property string|null $legal_form_term_id
  * @property Carbon|null $birth_date
+ * @property string|null $profession
  * @property array{line1: string, line2?: string|null, postal_code: string, city: string, country: string}|null $address
  * @property string $language
  * @property string|null $note
@@ -54,7 +55,7 @@ final class Party extends Model
      */
     public function auditMasked(): array
     {
-        return ['display_name', 'last_name', 'first_name', 'company_name', 'birth_date', 'address', 'custom_fields', 'note'];
+        return ['display_name', 'last_name', 'first_name', 'company_name', 'birth_date', 'profession', 'address', 'custom_fields', 'note'];
     }
 
     public function isAnonymized(): bool

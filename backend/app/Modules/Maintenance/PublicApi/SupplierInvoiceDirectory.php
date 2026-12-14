@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace App\Modules\Maintenance\PublicApi;
 
 use App\Modules\Maintenance\Data\OwnerInvoiceShareData;
+use App\Modules\Maintenance\Data\SupplierBillData;
 use App\Modules\Maintenance\Queries\OwnerInvoiceShares;
+use App\Modules\Maintenance\Queries\SupplierBills;
 use Carbon\CarbonImmutable;
 
 /**
- * Lecture des factures reçues imputées au propriétaire ; suppose un contexte d'organisation.
+ * Lecture des factures reçues ; suppose un contexte d'organisation.
  */
 final readonly class SupplierInvoiceDirectory
 {
-    public function __construct(private OwnerInvoiceShares $parts) {}
+    public function __construct(private OwnerInvoiceShares $parts, private SupplierBills $factures) {}
 
     /**
      * Factures non annulées d'un bien datées dans [from, toExclusive) qui portent une part imputée au propriétaire.
@@ -42,5 +44,15 @@ final readonly class SupplierInvoiceDirectory
     public function ownerShares(array $invoiceIds): array
     {
         return $this->parts->many($invoiceIds);
+    }
+
+    /**
+     * Toutes les factures reçues non annulées, réglées ou non, avec leur reste dû au grand livre, en requêtes bornées.
+     *
+     * @return list<SupplierBillData>
+     */
+    public function billed(): array
+    {
+        return $this->factures->all();
     }
 }

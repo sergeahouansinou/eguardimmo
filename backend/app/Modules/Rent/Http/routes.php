@@ -20,6 +20,7 @@ use App\Modules\Rent\Http\Controllers\Organization\ShowInstallmentController;
 use App\Modules\Rent\Http\Controllers\Organization\ShowLeaseBalanceController;
 use App\Modules\Rent\Http\Controllers\Organization\ShowPaymentController;
 use App\Modules\Rent\Http\Controllers\Organization\ShowReceiptController;
+use App\Modules\Rent\Http\Controllers\Organization\ShowRentOverviewController;
 use App\Modules\Rent\Http\Controllers\Tenant\DownloadTenantNoticeController;
 use App\Modules\Rent\Http\Controllers\Tenant\DownloadTenantReceiptController;
 use App\Modules\Rent\Http\Controllers\Tenant\ListTenantInstallmentsController;
@@ -32,6 +33,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'space:organization'])->prefix('org/{organization}/rent')->group(function (): void {
     Route::middleware(['organization', 'entitled:rent', 'throttle:120,1,rent-lecture'])->group(function (): void {
+        Route::get('/overview', ShowRentOverviewController::class)->middleware('throttle:composed-lists')->name('rent.overview');
         Route::get('/installments', ListInstallmentsController::class)->name('rent.installments.index');
         Route::get('/installments/{installment}', ShowInstallmentController::class)->whereUuid('installment')->name('rent.installments.show');
         Route::get('/installments/{installment}/notice/download', DownloadNoticeController::class)->whereUuid('installment')->name('rent.installments.notice.download');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Banking\PublicApi;
 
+use App\Modules\Banking\Queries\EntryStates;
 use App\Modules\Banking\Queries\ReconciliationBlockers;
 use Carbon\CarbonImmutable;
 
@@ -12,7 +13,16 @@ use Carbon\CarbonImmutable;
  */
 final readonly class BankReconciliationStatus
 {
-    public function __construct(private ReconciliationBlockers $blocages) {}
+    public function __construct(private ReconciliationBlockers $blocages, private EntryStates $ecritures) {}
+
+    /**
+     * @param  list<string>  $entryIds
+     * @return array<string, bool> vrai quand l'écriture est pointée ; une écriture absente d'un compte suivi n'est pas rapprochable
+     */
+    public function entryStates(array $entryIds): array
+    {
+        return $this->ecritures->of($entryIds);
+    }
 
     /**
      * Motifs bloquants de la clôture du mois : `bank_reconciliation_missing` (aucun état validé) ou `bank_reconciliation_stale` (un état

@@ -22,10 +22,12 @@ use App\Modules\Messaging\Enums\MessageSide;
 use App\Modules\Messaging\Http\Resources\Organization\ExternalMessageResource;
 use App\Modules\Messaging\Http\Resources\Organization\ExternalThreadResource;
 use App\Modules\Messaging\Models\Conversation;
+use App\Modules\Messaging\Models\ConversationAttachment;
 use App\Modules\Messaging\Models\ConversationMessage;
 use App\Modules\Messaging\Queries\StaffThreads;
 use App\Modules\Messaging\Queries\ThreadMessages;
 use App\Modules\Messaging\Queries\ThreadScopes;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -90,7 +92,32 @@ final readonly class StaffDesk
             ...$this->resume($fil, $user),
             'messages' => $page['messages']->map(fn (ConversationMessage $m): array => (new ExternalMessageResource(['message' => $m, 'viewer' => $user->id]))->resolve())->all(),
             'messages_meta' => ['has_more' => $page['has_more'], 'next_cursor' => $page['next_cursor']],
+            'attachments' => $this->attachments($fil),
         ]);
+    }
+
+    /**
+     * Les cent dernières pièces jointes du fil, messages retirés exclus.
+     *
+     * @return list<array{id: string, name: string, mime_type: string, size_bytes: int, sent_at: string}>
+     */
+    private function attachments(Conversation $fil): array
+    {
+        return array_values(ConversationAttachment::query()
+            ->join('conversation_messages', 'conversation_messages.id', '=', 'conversation_attachments.conversation_message_id')
+            ->where('conversation_messages.conversation_id', $fil->id)
+            ->whereNull('conversation_messages.redacted_at')
+            ->orderByDesc('conversation_messages.sent_at')
+            ->orderByDesc('conversation_attachments.id')
+            ->limit(100)
+            ->get(['conversation_attachments.*', 'conversation_messages.sent_at as sent_at'])
+            ->map(fn (ConversationAttachment $a): array => [
+                'id' => $a->id,
+                'name' => $a->original_name,
+                'mime_type' => $a->mime_type,
+                'size_bytes' => $a->size_bytes,
+                'sent_at' => CarbonImmutable::parse((string) $a->getAttribute('sent_at'))->toIso8601String(),
+            ])->all());
     }
 
     public function messages(Conversation $fil, User $user, ?string $apres, ?string $curseur, int $parPage): AnonymousResourceCollection

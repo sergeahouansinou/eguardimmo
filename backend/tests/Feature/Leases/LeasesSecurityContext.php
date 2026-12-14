@@ -107,6 +107,7 @@ final class LeasesSecurityContext
             'leases.documents.store' => ['stored_file_id' => (string) Str::uuid7(), 'kind' => 'other'],
             'leases.documents.destroy', 'leases.insurance-submissions.accept', 'leases.insurance.reminder' => [],
             'leases.insurance-submissions.reject' => ['reason' => 'unreadable'],
+            'leases.insurance-reminders.store' => ['lease_ids' => [(string) Str::uuid7()]],
             'leases.notice-requests.acknowledge' => ['received_on' => '2026-11-10'],
             default => throw new LogicException("Aucun corps de test pour la route {$route['name']}."),
         };

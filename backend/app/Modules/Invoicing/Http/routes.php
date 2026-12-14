@@ -10,6 +10,7 @@ use App\Modules\Invoicing\Http\Controllers\Organization\ListInvoicesController;
 use App\Modules\Invoicing\Http\Controllers\Organization\RecordInvoicePaymentController;
 use App\Modules\Invoicing\Http\Controllers\Organization\SendInvoiceController;
 use App\Modules\Invoicing\Http\Controllers\Organization\ShowInvoiceController;
+use App\Modules\Invoicing\Http\Controllers\Organization\ShowInvoiceOverviewController;
 use App\Modules\Invoicing\Http\Controllers\Organization\StoreCreditNoteController;
 use App\Modules\Invoicing\Http\Controllers\Organization\StoreInvoiceController;
 use App\Modules\Invoicing\Http\Controllers\Organization\UpdateInvoiceController;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth:sanctum', 'space:organization'])->prefix('org/{organization}')->group(function (): void {
     Route::middleware(['organization:owner,admin,manager,accountant', 'entitled:invoicing', 'invoicing.agency', 'invoicing.private', 'throttle:120,1,invoicing-lecture'])->group(function (): void {
         Route::get('/invoices', ListInvoicesController::class)->name('invoicing.invoices.index');
+        Route::get('/invoices/overview', ShowInvoiceOverviewController::class)->middleware('throttle:composed-lists')->name('invoicing.invoices.overview');
         Route::get('/invoices/{invoice}', ShowInvoiceController::class)->whereUuid('invoice')->name('invoicing.invoices.show');
         Route::get('/invoices/{invoice}/pdf', DownloadInvoiceController::class)->whereUuid('invoice')->name('invoicing.invoices.pdf');
     });

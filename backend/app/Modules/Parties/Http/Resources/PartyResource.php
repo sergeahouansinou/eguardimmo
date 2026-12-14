@@ -31,6 +31,7 @@ final class PartyResource extends JsonResource
             'company_name' => $partie->company_name,
             'legal_form_term_id' => $partie->legal_form_term_id,
             'birth_date' => $partie->birth_date?->toDateString(),
+            'profession' => $partie->profession,
             'address' => $partie->address,
             'language' => $partie->language,
             'note' => $partie->note,

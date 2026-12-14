@@ -13,7 +13,7 @@ final class FileLibraryDocumentController
 {
     public function __invoke(FileLibraryDocumentRequest $request, FileLibraryDocument $deposer): JsonResponse
     {
-        $entree = $deposer->handle($request->source(), $request->displayName(), $request->kind(), $request->subject(), $request->retentionUntil());
+        $entree = $deposer->handle($request->source(), $request->displayName(), $request->kind(), $request->subject(), $request->retentionUntil(), $request->description());
 
         return (new LibraryDocumentResource($entree))->response()->setStatusCode(201);
     }

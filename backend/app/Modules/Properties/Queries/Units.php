@@ -56,6 +56,14 @@ final readonly class Units
     }
 
     /**
+     * @return list<Unit> tous les lots actifs de l'organisation, photos résumées
+     */
+    public function allActive(): array
+    {
+        return array_values($this->withPhotoSummary(Unit::query())->with('property')->whereNull('archived_at')->orderBy('reference')->orderBy('id')->get()->all());
+    }
+
+    /**
      * Nombre de photos et couverture en sous-requêtes de la même ligne : aucune requête de plus par lot.
      *
      * @param  Builder<Unit>  $requete

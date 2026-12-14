@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Planning\Http\Requests;
 
+use App\Modules\Planning\Data\EventFilters;
+use App\Modules\Planning\Enums\EventKind;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 final class ListEventsRequest extends FormRequest
 {
@@ -24,12 +27,32 @@ final class ListEventsRequest extends FormRequest
         return [
             'from' => ['required', 'date_format:Y-m-d', 'after:2000-01-01', 'before:2100-01-01'],
             'to' => ['required', 'date_format:Y-m-d', 'after:from', 'before:2100-01-02'],
+            'kind' => ['nullable', Rule::enum(EventKind::class)],
+            'collaborator' => ['nullable', 'string', 'regex:/^(me|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i'],
+            'property' => ['nullable', 'uuid'],
+            'unit' => ['nullable', 'uuid'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'search_in' => ['nullable', Rule::in(['all', 'title', 'property', 'person'])],
         ];
     }
 
     public function from(): CarbonImmutable
     {
         return CarbonImmutable::parse((string) $this->validated('from'), 'UTC');
+    }
+
+    public function filters(string $userId): EventFilters
+    {
+        $collaborateur = $this->filled('collaborator') ? (string) $this->validated('collaborator') : null;
+
+        return new EventFilters(
+            kind: $this->filled('kind') ? EventKind::from((string) $this->validated('kind')) : null,
+            collaboratorUserId: $collaborateur === 'me' ? $userId : $collaborateur,
+            propertyId: $this->filled('property') ? (string) $this->validated('property') : null,
+            unitId: $this->filled('unit') ? (string) $this->validated('unit') : null,
+            search: $this->filled('q') ? trim((string) $this->validated('q')) : null,
+            searchIn: $this->filled('search_in') ? (string) $this->validated('search_in') : 'all',
+        );
     }
 
     public function to(): CarbonImmutable

@@ -32,6 +32,17 @@ final readonly class InvoiceLedger
     }
 
     /**
+     * Balance à une date passée : factures de bail émises au plus tard à $asOf, échues ou non, reste dû lu à cette date
+     * (zéro compris), par identifiant croissant. $limit est plafonné à 500.
+     *
+     * @return list<UnpaidInvoiceData>
+     */
+    public function calledAsOf(CarbonImmutable $asOf, ?string $afterId = null, int $limit = 100): array
+    {
+        return $this->impayees->calledAsOf($asOf, $afterId, $limit);
+    }
+
+    /**
      * Facture émise de l'organisation courante ; lève invoice_not_found sinon (brouillon, avoir ou autre organisation).
      */
     public function find(string $invoiceId): InvoiceDocumentData

@@ -15,6 +15,6 @@ final class ListTasksController
     {
         $page = $taches->page($request->filters((string) $request->user()?->getAuthIdentifier()));
 
-        return TaskResource::collection($page->items)->additional(['meta' => ['has_more' => $page->hasMore, 'next_cursor' => $page->nextCursor]]);
+        return TaskResource::collection($page->items)->additional(['meta' => ['has_more' => $page->hasMore, 'next_cursor' => $page->nextCursor, ...($page->numbered ?? []), 'tabs' => $page->tabs]]);
     }
 }

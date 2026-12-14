@@ -84,4 +84,27 @@ final readonly class FactsReader
             'issued_on' => substr((string) $l->issued_on, 0, 10),
         ])->all());
     }
+
+    /**
+     * @param  list<string>  $leaseIds
+     * @return array<string, int> nombre de quittances non annulées par bail
+     */
+    public function receiptCounts(array $leaseIds, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        if ($leaseIds === []) {
+            return [];
+        }
+
+        $lues = $this->lecture->table('rent_receipts')
+            ->whereIn('lease_id', $leaseIds)->whereNull('voided_at')
+            ->where('issued_on', '>=', $from->toDateString())->where('issued_on', '<', $to->addDay()->toDateString())
+            ->selectRaw('lease_id, count(*) as total')->groupBy('lease_id')->get();
+        $comptes = [];
+
+        foreach ($lues as $ligne) {
+            $comptes[(string) $ligne->lease_id] = (int) $ligne->total;
+        }
+
+        return $comptes;
+    }
 }

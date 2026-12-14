@@ -8,20 +8,47 @@ use App\Modules\Reporting\Http\Controllers\Organization\DownloadReportPdfControl
 use App\Modules\Reporting\Http\Controllers\Organization\ExportFinanceController;
 use App\Modules\Reporting\Http\Controllers\Organization\ExportReportLinesController;
 use App\Modules\Reporting\Http\Controllers\Organization\GenerateReportController;
+use App\Modules\Reporting\Http\Controllers\Organization\ListAgencyMandatesController;
+use App\Modules\Reporting\Http\Controllers\Organization\ListContactRegisterController;
+use App\Modules\Reporting\Http\Controllers\Organization\ListDocumentRegisterController;
+use App\Modules\Reporting\Http\Controllers\Organization\ListInsuranceRegisterController;
+use App\Modules\Reporting\Http\Controllers\Organization\ListMandantsController;
+use App\Modules\Reporting\Http\Controllers\Organization\ListNoticesController;
+use App\Modules\Reporting\Http\Controllers\Organization\ListPayoutHistoryController;
+use App\Modules\Reporting\Http\Controllers\Organization\ListPortfolioController;
 use App\Modules\Reporting\Http\Controllers\Organization\ListReportsController;
+use App\Modules\Reporting\Http\Controllers\Organization\ListTenancyInspectionsController;
+use App\Modules\Reporting\Http\Controllers\Organization\ListTenancyLeasesController;
+use App\Modules\Reporting\Http\Controllers\Organization\ListTenantsController;
 use App\Modules\Reporting\Http\Controllers\Organization\PublishReportController;
 use App\Modules\Reporting\Http\Controllers\Organization\RectifyReportController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowAgencyAlertsController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowAgencyKpisController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowAgencyPayoutsController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowAgingController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowBatchSummaryController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowClosingChecklistController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowCollectionPreviewController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowCollectionsController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowFeesOverviewController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowForecastController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowInsuranceSummaryController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowLandlordHomeController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowMandantOverviewController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowMandantPayoutController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowMandantStatementController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowMandateOverviewController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowOccupancyController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowPayoutsBoardController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowPortfolioUnitController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowProfitabilityController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowReportController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowReportsBoardController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowRevenueExpensesController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowTenancyLeaseController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowTenantController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowTerminationPreviewController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowTrustBalancesController;
 use App\Modules\Reporting\Http\Controllers\Organization\StoreReportsController;
 use App\Modules\Reporting\Http\Controllers\Organization\UnscheduleReportController;
 use App\Modules\Reporting\Http\Controllers\Organization\UpdateForecastAssumptionsController;
@@ -66,6 +93,7 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'r
     Route::middleware(['organization:owner,admin,manager,accountant', 'entitled:reporting', 'reporting.agency:jurisdiction'])->group(function (): void {
         Route::middleware('throttle:120,1,reporting-lecture')->group(function (): void {
             Route::get('/management-reports', ListReportsController::class)->name('reporting.reports.index');
+            Route::get('/management-reports/overview', ShowReportsBoardController::class)->name('reporting.reports.overview');
             Route::get('/management-reports/{report}', ShowReportController::class)->whereUuid('report')->name('reporting.reports.show');
             Route::get('/mandants/{mandant}/statement', ShowMandantStatementController::class)->whereUuid('mandant')->name('reporting.mandants.statement');
         });
@@ -88,6 +116,63 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'r
 
     Route::middleware(['organization:owner,admin,accountant', 'entitled:reporting', 'reporting.agency:jurisdiction', 'two-factor', 'throttle:10,1,reporting-export'])->group(function (): void {
         Route::get('/management-reports/{report}/lines.csv', ExportReportLinesController::class)->whereUuid('report')->name('reporting.reports.lines');
+    });
+});
+
+Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'reporting.private', 'organization', 'throttle:composed-lists'])->prefix('org/{organization}/reporting')->group(function (): void {
+    Route::get('/portfolio', ListPortfolioController::class)->name('reporting.portfolio.index');
+    Route::get('/portfolio/{unit}', ShowPortfolioUnitController::class)->whereUuid('unit')->name('reporting.portfolio.show');
+});
+
+Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'reporting.private', 'organization', 'entitled:mandates', 'reporting.agency', 'throttle:composed-lists'])->prefix('org/{organization}/reporting')->group(function (): void {
+    Route::get('/mandants', ListMandantsController::class)->name('reporting.mandants.index');
+    Route::get('/mandants/{mandant}', ShowMandantOverviewController::class)->whereUuid('mandant')->name('reporting.mandants.show');
+    Route::get('/mandates', ListAgencyMandatesController::class)->name('reporting.mandates.index');
+    Route::get('/mandates/{mandate}', ShowMandateOverviewController::class)->whereUuid('mandate')->name('reporting.mandates.show');
+    Route::get('/mandates/{mandate}/termination-preview', ShowTerminationPreviewController::class)->whereUuid('mandate')->name('reporting.mandates.termination');
+});
+
+Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'reporting.private'])->prefix('org/{organization}/reporting')->group(function (): void {
+    Route::middleware(['organization', 'throttle:composed-lists'])->group(function (): void {
+        Route::get('/tenants', ListTenantsController::class)->name('reporting.tenants.index');
+        Route::get('/tenants/{party}', ShowTenantController::class)->whereUuid('party')->name('reporting.tenants.show');
+        Route::get('/leases', ListTenancyLeasesController::class)->name('reporting.leases.index');
+        Route::get('/leases/{lease}', ShowTenancyLeaseController::class)->whereUuid('lease')->name('reporting.leases.show');
+    });
+
+    Route::middleware(['organization:owner,admin,manager', 'throttle:120,1,reporting-location-equipe'])->group(function (): void {
+        Route::get('/notices', ListNoticesController::class)->name('reporting.notices.index');
+        Route::get('/inspections', ListTenancyInspectionsController::class)->name('reporting.inspections.index');
+    });
+});
+
+Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'reporting.private', 'organization:owner,admin,manager,accountant', 'reporting.agency', 'entitled:owner_funds', 'throttle:composed-lists'])->prefix('org/{organization}/reporting/funds')->group(function (): void {
+    Route::get('/payouts', ShowPayoutsBoardController::class)->name('reporting.funds.payouts');
+    Route::get('/payouts/history', ListPayoutHistoryController::class)->name('reporting.funds.history');
+    Route::get('/payouts/mandants/{mandant}', ShowMandantPayoutController::class)->whereUuid('mandant')->name('reporting.funds.mandant');
+    Route::get('/payouts/batches/{batch}', ShowBatchSummaryController::class)->whereUuid('batch')->name('reporting.funds.batch');
+    Route::get('/fees', ShowFeesOverviewController::class)->name('reporting.funds.fees');
+    Route::get('/trust', ShowTrustBalancesController::class)->name('reporting.funds.trust');
+    Route::get('/closing', ShowClosingChecklistController::class)->name('reporting.funds.closing');
+});
+
+Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'reporting.private', 'organization:owner,admin,manager,accountant', 'reporting.agency', 'entitled:rent', 'throttle:composed-lists'])->prefix('org/{organization}/reporting')->group(function (): void {
+    Route::get('/collections', ShowCollectionsController::class)->name('reporting.collections.index');
+    Route::get('/collections/preview', ShowCollectionPreviewController::class)->name('reporting.collections.preview');
+});
+
+Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'reporting.private'])->prefix('org/{organization}/reporting')->group(function (): void {
+    Route::middleware(['organization', 'throttle:composed-lists'])->group(function (): void {
+        Route::get('/contacts', ListContactRegisterController::class)->name('reporting.contacts.index');
+    });
+
+    Route::middleware(['organization', 'entitled:documents', 'throttle:composed-lists'])->group(function (): void {
+        Route::get('/documents', ListDocumentRegisterController::class)->name('reporting.documents.index');
+    });
+
+    Route::middleware(['organization:owner,admin,manager', 'throttle:composed-lists'])->group(function (): void {
+        Route::get('/insurances', ListInsuranceRegisterController::class)->name('reporting.insurances.index');
+        Route::get('/insurances/summary', ShowInsuranceSummaryController::class)->name('reporting.insurances.summary');
     });
 });
 

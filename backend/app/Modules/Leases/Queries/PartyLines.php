@@ -36,6 +36,22 @@ final readonly class PartyLines
     }
 
     /**
+     * Lignes de locataire de cette partie, tous baux, sorties comprises ; une partie d'une autre organisation n'en a aucune.
+     *
+     * @return list<LeasePartyData>
+     */
+    public function ofTenant(string $partyId): array
+    {
+        return array_values(LeaseParty::query()
+            ->where('party_id', $partyId)
+            ->where('role', LeasePartyRole::Tenant->value)
+            ->orderBy('valid_from')->orderBy('id')
+            ->get()
+            ->map(fn (LeaseParty $ligne): LeasePartyData => $this->data($ligne))
+            ->all());
+    }
+
+    /**
      * Locataires présents à cette date pour plusieurs baux en une requête ; un bail inconnu ou d'une autre organisation est absent.
      *
      * @param  list<string>  $leaseIds

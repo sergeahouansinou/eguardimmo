@@ -13,6 +13,7 @@ use App\Modules\Listings\Http\Controllers\Organization\ArchiveListingController;
 use App\Modules\Listings\Http\Controllers\Organization\ListListingsController;
 use App\Modules\Listings\Http\Controllers\Organization\PublishListingController;
 use App\Modules\Listings\Http\Controllers\Organization\ShowListingController;
+use App\Modules\Listings\Http\Controllers\Organization\ShowListingOverviewController;
 use App\Modules\Listings\Http\Controllers\Organization\StoreListingController;
 use App\Modules\Listings\Http\Controllers\Organization\UpdateListingController;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,7 @@ Route::prefix('marketplace')->group(function () use ($ref): void {
 Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,admin,manager', 'throttle:120,1,listings-org'])->prefix('org/{organization}/listings')->group(function (): void {
     Route::get('/', ListListingsController::class)->name('listings.organization.index');
     Route::post('/', StoreListingController::class)->name('listings.organization.store');
+    Route::get('/overview', ShowListingOverviewController::class)->name('listings.organization.overview');
     Route::get('/{listing}', ShowListingController::class)->whereUuid('listing')->name('listings.organization.show');
     Route::patch('/{listing}', UpdateListingController::class)->whereUuid('listing')->name('listings.organization.update');
     Route::post('/{listing}/publish', PublishListingController::class)->whereUuid('listing')->name('listings.organization.publish');

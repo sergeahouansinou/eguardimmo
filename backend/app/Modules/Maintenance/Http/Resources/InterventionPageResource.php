@@ -9,16 +9,17 @@ use App\Modules\Maintenance\Models\Intervention;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 use Illuminate\Pagination\CursorPaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
- * @property CursorPaginator<int, Intervention> $resource
+ * @property CursorPaginator<int, Intervention>|LengthAwarePaginator<int, Intervention> $resource
  */
 final class InterventionPageResource extends ResourceCollection
 {
     /**
-     * @param  CursorPaginator<int, Intervention>  $page
+     * @param  CursorPaginator<int, Intervention>|LengthAwarePaginator<int, Intervention>  $page
      */
-    public function __construct(CursorPaginator $page, private readonly Lookups $noms)
+    public function __construct(CursorPaginator|LengthAwarePaginator $page, private readonly Lookups $noms)
     {
         parent::__construct($page);
     }

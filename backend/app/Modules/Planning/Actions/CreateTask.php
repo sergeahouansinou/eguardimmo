@@ -49,6 +49,7 @@ final readonly class CreateTask
                     'due_on' => $donnees->dueOn,
                     'assignee_user_id' => $donnees->assigneeUserId,
                     'status' => TaskStatus::Open,
+                    'priority' => $donnees->priority,
                     'remind_days_before' => $donnees->remindDaysBefore,
                     'property_id' => $liens->propertyId,
                     'unit_id' => $liens->unitId,
@@ -81,6 +82,7 @@ final readonly class CreateTask
         $memes = $existante->title === $donnees->title
             && $existante->due_on->toDateString() === $donnees->dueOn
             && $existante->assignee_user_id === $donnees->assigneeUserId
+            && $existante->priority === $donnees->priority
             && $existante->remind_days_before === $donnees->remindDaysBefore
             && ($donnees->unitId === null || $existante->unit_id === $donnees->unitId)
             && ($donnees->propertyId === null || $existante->property_id === $donnees->propertyId)

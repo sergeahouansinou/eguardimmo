@@ -27,6 +27,8 @@ final class CampaignResource extends JsonResource
             'audience' => $c->audience->value,
             'audience_label' => $c->audience->label(),
             'building_ids' => $c->building_ids,
+            'building_names' => $this->resource->buildingNames,
+            'estimated_recipient_count' => $this->resource->estimatedRecipientCount,
             'status' => $c->status->value,
             'copy_to_history' => $c->copy_to_history,
             'scheduled_at' => $c->scheduled_at?->toIso8601String(),

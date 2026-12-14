@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Planning\Http\Requests;
 
 use App\Modules\Planning\Data\NewTaskData;
+use App\Modules\Planning\Enums\TaskPriority;
 use App\Modules\Planning\Support\TaskRules;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -39,6 +40,7 @@ final class CreateTaskRequest extends FormRequest
             unitId: isset($v['unit_id']) ? (string) $v['unit_id'] : null,
             leaseId: isset($v['lease_id']) ? (string) $v['lease_id'] : null,
             clientId: isset($v['client_id']) ? (string) $v['client_id'] : null,
+            priority: isset($v['priority']) ? TaskPriority::from((string) $v['priority']) : TaskPriority::Normal,
         );
     }
 }

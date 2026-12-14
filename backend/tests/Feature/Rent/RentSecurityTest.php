@@ -81,7 +81,7 @@ it('exige un jeton sur chaque route', function (): void {
         $this->json($route['method'], rentUrl($route, $this->org, rentUnknownIds()), rentBody($route, $this->bail->id))->assertUnauthorized();
     }
 
-    expect(count(rentRoutes()))->toBe(17);
+    expect(count(rentRoutes()))->toBe(18);
 });
 
 it('laisse au comptable toute la lecture et l\'enregistrement d\'un paiement, et lui refuse toute modification de l\'échéancier', function (): void {

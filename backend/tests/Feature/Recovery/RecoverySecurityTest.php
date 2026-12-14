@@ -49,7 +49,7 @@ function recoveryRoutes(): array
  */
 function recoveryUrl(array $route, object $org, array $ids): string
 {
-    $valeurs = ['organization' => $org->id, 'case' => $ids['case'], 'item' => $ids['item'], 'bundle' => $ids['bundle'], 'transmission' => $ids['transmission']];
+    $valeurs = ['organization' => $org->id, 'case' => $ids['case'], 'item' => $ids['item'], 'bundle' => $ids['bundle'], 'transmission' => $ids['transmission'], 'party' => $ids['party']];
 
     return route($route['name'], array_intersect_key($valeurs, array_flip(Route::getRoutes()->getByName($route['name'])?->parameterNames() ?? [])), false);
 }
@@ -61,6 +61,7 @@ function recoveryUrl(array $route, object $org, array $ids): string
 function recoveryBody(array $route, string $bailId, string $partieId, string $creanceId): array
 {
     return match ($route['name']) {
+        'recovery.reminders.store' => ['targets' => [['lease_id' => $bailId, 'party_id' => $partieId]]],
         'recovery.cases.store' => ['lease_id' => $bailId, 'debtor_party_id' => $partieId, 'installment_ids' => [$creanceId]],
         'recovery.cases.items.store' => ['installment_ids' => [$creanceId]],
         'recovery.cases.status' => ['status' => 'closed'],
@@ -75,7 +76,7 @@ function recoveryBody(array $route, string $bailId, string $partieId, string $cr
  */
 function recoveryUnknownIds(): array
 {
-    return ['case' => (string) Str::uuid7(), 'item' => (string) Str::uuid7(), 'bundle' => (string) Str::uuid7(), 'transmission' => (string) Str::uuid7()];
+    return ['case' => (string) Str::uuid7(), 'item' => (string) Str::uuid7(), 'bundle' => (string) Str::uuid7(), 'transmission' => (string) Str::uuid7(), 'party' => (string) Str::uuid7()];
 }
 
 it('exige un jeton sur chaque route', function (): void {
@@ -86,7 +87,7 @@ it('exige un jeton sur chaque route', function (): void {
         $this->json($route['method'], recoveryUrl($route, $s['org'], recoveryUnknownIds()), recoveryBody($route, $s['bail']->id, $s['locataire']->id, $s['ids'][0]))->assertUnauthorized();
     }
 
-    expect(count(recoveryRoutes()))->toBe(17);
+    expect(count(recoveryRoutes()))->toBe(20);
 });
 
 it('lit pour propriétaire, administrateur, gestionnaire et comptable ; écrit pour les trois premiers seulement', function (): void {
@@ -142,7 +143,7 @@ it('ne montre rien d\'une autre organisation : 404 sur chaque route qui désigne
     $etranger = X::transmis($this);
     $s = X::impayes($this, nom: 'Agence voisine');
     $item = L::dans($etranger['org'], fn () => RecoveryCaseItem::query()->firstOrFail()->id);
-    $ids = ['case' => $etranger['case'], 'item' => $item, 'bundle' => $etranger['bundle'], 'transmission' => $etranger['transmission']];
+    $ids = ['case' => $etranger['case'], 'item' => $item, 'bundle' => $etranger['bundle'], 'transmission' => $etranger['transmission'], 'party' => $etranger['locataire']->id];
     $avant = L::dans($etranger['org'], fn () => [RecoveryCase::query()->count(), RecoveryCaseItem::query()->whereNull('removed_at')->count(), RecoveryAct::query()->count(), RecoveryBundle::query()->count(), RecoveryTransmission::query()->count(), RecoveryTransmission::query()->whereNull('revoked_at')->count()]);
     Mail::fake();
     X::basculer($this, $s['org']);

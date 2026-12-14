@@ -7,6 +7,7 @@ namespace App\Modules\Documents\Http\Resources;
 use App\Modules\Documents\Enums\CertificateState;
 use App\Modules\Documents\Models\Certificate;
 use App\Modules\Documents\Support\CertificateTypes;
+use App\Modules\Documents\Support\IssuerNames;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -37,6 +38,7 @@ final class CertificateResource extends JsonResource
             'stored_file_id' => $piece->stored_file_id,
             'replaces_id' => $piece->replaces_id,
             'replaced_by_id' => $piece->replacement?->id,
+            'issuer' => $piece->issuer_party_id === null ? null : ['id' => $piece->issuer_party_id, 'name' => app(IssuerNames::class)->of($piece->issuer_party_id)],
         ];
     }
 }

@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Planning\Data;
 
+use App\Modules\Planning\Enums\TaskPriority;
 use App\Modules\Planning\Enums\TaskStatus;
 use Carbon\CarbonInterface;
 
 final readonly class TaskViewData
 {
+    /**
+     * @param  list<array{id: string, name: string}>  $tenants
+     */
     public function __construct(
         public string $id,
         public string $title,
@@ -25,5 +29,10 @@ final readonly class TaskViewData
         public ?string $leaseId,
         public string $createdByUserId,
         public int $lockVersion,
+        public TaskPriority $priority,
+        public ?string $assigneeName,
+        public ?string $propertyName,
+        public ?string $unitReference,
+        public array $tenants,
     ) {}
 }

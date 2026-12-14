@@ -24,6 +24,7 @@ final class PartyRules
             'company_name' => ['nullable', 'string', 'max:200'],
             'legal_form_term_id' => ['nullable', 'uuid'],
             'birth_date' => ['nullable', 'date_format:Y-m-d', 'after:1900-01-01', 'before_or_equal:today'],
+            'profession' => ['nullable', 'string', 'max:120', 'not_regex:/[<>]/'],
             'address' => ['nullable', 'array:line1,line2,postal_code,city,country'],
             'address.line1' => ['required_with:address', 'string', 'max:200'],
             'address.line2' => ['nullable', 'string', 'max:200'],

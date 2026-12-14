@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Properties\Queries;
 
 use App\Modules\Properties\Data\PropertyFilters;
+use App\Modules\Properties\Data\PropertyRefData;
 use App\Modules\Properties\Enums\ErrorCode;
 use App\Modules\Properties\Models\Property;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,6 +32,37 @@ final readonly class Properties
     public function get(string $id): Property
     {
         return (Str::isUuid($id) ? $this->withCounts(Property::query())->find($id) : null) ?? throw ErrorCode::PropertyNotFound->problem();
+    }
+
+    /**
+     * @param  list<string>  $ids
+     * @return array<string, string> nom par identifiant, biens archivés compris
+     */
+    public function names(array $ids): array
+    {
+        $noms = [];
+
+        foreach (Property::query()->whereIn('id', $ids)->get(['id', 'name']) as $bien) {
+            $noms[$bien->id] = $bien->name;
+        }
+
+        return $noms;
+    }
+
+    /**
+     * @param  list<string>  $ids
+     * @return array<string, PropertyRefData> par identifiant ; un bien inconnu est absent
+     */
+    public function refs(array $ids): array
+    {
+        $ids = array_values(array_filter($ids, fn (string $id): bool => Str::isUuid($id)));
+        $biens = [];
+
+        foreach ($ids === [] ? [] : Property::query()->whereIn('id', $ids)->get() as $bien) {
+            $biens[$bien->id] = new PropertyRefData($bien->id, $bien->name, $bien->archived_at !== null);
+        }
+
+        return $biens;
     }
 
     public function locked(string $id): Property

@@ -13,6 +13,6 @@ final class ListEventsController
 {
     public function __invoke(ListEventsRequest $request, Events $evenements): AnonymousResourceCollection
     {
-        return OccurrenceResource::collection($evenements->occurrences($request->from(), $request->to()));
+        return OccurrenceResource::collection($evenements->occurrences($request->from(), $request->to(), $request->filters((string) $request->user()?->getAuthIdentifier())));
     }
 }

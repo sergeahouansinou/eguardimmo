@@ -47,6 +47,7 @@ final readonly class AnonymizeParty
                 'first_name' => null,
                 'company_name' => null,
                 'birth_date' => null,
+                'profession' => null,
                 'address' => null,
                 'note' => null,
                 'user_id' => null,

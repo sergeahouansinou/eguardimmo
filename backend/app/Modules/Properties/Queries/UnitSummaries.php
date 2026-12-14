@@ -7,6 +7,7 @@ namespace App\Modules\Properties\Queries;
 use App\Modules\Catalog\Enums\UnitTypeSemantic;
 use App\Modules\Catalog\Enums\VocabularyKey;
 use App\Modules\Catalog\PublicApi\TermDirectory;
+use App\Modules\Properties\Data\PortfolioUnitData;
 use App\Modules\Properties\Data\UnitData;
 use App\Modules\Properties\Enums\ErrorCode;
 use App\Modules\Properties\Models\Property;
@@ -24,6 +25,19 @@ final readonly class UnitSummaries
     public function one(string $id): UnitData
     {
         return $this->toData([$this->units->get($id)])[0];
+    }
+
+    /**
+     * @return list<PortfolioUnitData>
+     */
+    public function portfolio(): array
+    {
+        return $this->withMedia($this->units->allActive());
+    }
+
+    public function portfolioUnit(string $id): PortfolioUnitData
+    {
+        return $this->withMedia([$this->units->get($id, withPhotos: true)])[0];
     }
 
     /**
@@ -65,6 +79,24 @@ final readonly class UnitSummaries
         }
 
         return $this->toData(array_values(Unit::query()->with('property')->where('property_id', $propertyId)->orderBy('reference')->orderBy('id')->get()->all()));
+    }
+
+    /**
+     * @param  list<Unit>  $unites  chargés avec leurs photos résumées
+     * @return list<PortfolioUnitData>
+     */
+    private function withMedia(array $unites): array
+    {
+        $donnees = $this->toData($unites);
+        $types = $this->termes->findMany(array_map(fn (Unit $unite): string => $unite->unit_type_term_id, $unites), VocabularyKey::UnitType);
+
+        return array_map(fn (Unit $unite, UnitData $donnee): PortfolioUnitData => new PortfolioUnitData(
+            unit: $donnee,
+            unitTypeLabel: $types[$unite->unit_type_term_id]->label(),
+            characteristics: $unite->characteristics,
+            coverPhotoId: $unite->cover_photo_id,
+            photoCount: $unite->photos_count,
+        ), $unites, $donnees);
     }
 
     /**

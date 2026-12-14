@@ -9,7 +9,9 @@ use App\Modules\Mandates\Data\ActiveMandantData;
 use App\Modules\Mandates\Data\MandantData;
 use App\Modules\Mandates\Data\MandateCoverageData;
 use App\Modules\Mandates\Data\MandateData;
+use App\Modules\Mandates\Data\MandateDocumentData;
 use App\Modules\Mandates\Data\MandateFeeScheduleData;
+use App\Modules\Mandates\Data\MandateRecordData;
 use App\Modules\Mandates\Data\MandateSpanData;
 use App\Modules\Mandates\Data\OwnerScopeData;
 use App\Modules\Mandates\Data\OwnerVisibleData;
@@ -19,6 +21,7 @@ use App\Modules\Mandates\Queries\CoverageAt;
 use App\Modules\Mandates\Queries\CoverageDuring;
 use App\Modules\Mandates\Queries\FeeSchedules;
 use App\Modules\Mandates\Queries\Mandants;
+use App\Modules\Mandates\Queries\MandateRecords;
 use App\Modules\Mandates\Queries\MandateSummaries;
 use App\Modules\Mandates\Queries\OwnerCoverage;
 use App\Modules\Mandates\Queries\OwnerVisibility;
@@ -40,6 +43,7 @@ final readonly class MandateDirectory
         private OwnerVisibility $proprietaires,
         private OwnerCoverage $couverturesProprietaire,
         private ActiveMandants $mandantsActifs,
+        private MandateRecords $dossiers,
     ) {}
 
     /**
@@ -59,6 +63,25 @@ final readonly class MandateDirectory
     public function findMany(array $ids): array
     {
         return $this->resumes->many($ids);
+    }
+
+    /**
+     * Tous les mandats, brouillons et archivés compris, avec lots et barèmes, en trois requêtes.
+     *
+     * @return list<MandateRecordData>
+     */
+    public function records(?string $mandantPartyId = null): array
+    {
+        return $this->dossiers->all($mandantPartyId);
+    }
+
+    /**
+     * @param  list<string>  $mandateIds  mandats de l'organisation courante
+     * @return list<MandateDocumentData> de la plus récente à la plus ancienne
+     */
+    public function documents(array $mandateIds): array
+    {
+        return $this->dossiers->documents($mandateIds);
     }
 
     /**

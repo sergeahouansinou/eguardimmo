@@ -36,6 +36,7 @@ final class LibraryDocumentResource extends JsonResource
                 'subject' => $fichier->subject_type === null ? null : ['type' => $fichier->subject_type, 'id' => $fichier->subject_id],
                 'retention_until' => $fichier->retention_until?->toIso8601String(),
             ],
+            'description' => $this->description,
         ];
     }
 }

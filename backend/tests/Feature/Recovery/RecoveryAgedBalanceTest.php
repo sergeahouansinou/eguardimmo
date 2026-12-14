@@ -2,17 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Modules\Accounting\PublicApi\LedgerReader;
 use App\Modules\Leases\Models\LeaseUnit;
-use App\Modules\Leases\PublicApi\LeaseDirectory;
-use App\Modules\Mandates\PublicApi\MandateDirectory;
 use App\Modules\Organizations\Enums\MemberRole;
 use App\Modules\Organizations\PublicApi\OrganizationDirectory;
-use App\Modules\Parties\PublicApi\PartyDirectory;
 use App\Modules\Properties\Models\Unit;
-use App\Modules\Properties\PublicApi\UnitDirectory;
 use App\Modules\Recovery\Models\RecoveryCase;
-use App\Modules\Recovery\Queries\AgedBalance;
+use App\Modules\Recovery\Queries\DebtBook;
 use App\Modules\Recovery\Support\Receivables;
 use App\Shared\Tenancy\CurrentOrganization;
 use Carbon\CarbonImmutable;
@@ -53,9 +48,10 @@ it('répartit la dette de chaque bail en quatre tranches avec le lot, l’immeub
             'data' => [[
                 'party' => ['id' => $s['locataire']->id, 'name' => $s['locataire']->display_name],
                 'lease' => ['id' => $s['bail']->id, 'reference' => $s['bail']->reference],
-                'unit' => ['id' => $lot->id, 'reference' => $lot->reference, 'property' => ['id' => $immeuble->id, 'name' => $immeuble->name]],
+                'unit' => ['id' => $lot->id, 'reference' => $lot->reference, 'address' => $immeuble->address, 'property' => ['id' => $immeuble->id, 'name' => $immeuble->name]],
                 'mandant' => ['party_id' => $mandant->id, 'name' => $mandant->display_name],
                 'outstanding' => ['amount' => 202000, 'currency' => 'EUR'],
+                'not_due' => ['amount' => 0, 'currency' => 'EUR'],
                 'buckets' => [
                     '0_30' => ['amount' => 70000, 'currency' => 'EUR'],
                     '31_60' => ['amount' => 82000, 'currency' => 'EUR'],
@@ -66,6 +62,9 @@ it('répartit la dette de chaque bail en quatre tranches avec le lot, l’immeub
                 'oldest_due_date' => '2026-09-05',
                 'days_overdue' => 72,
                 'last_payment_on' => '2026-11-10',
+                'has_account' => false,
+                'reminders' => ['count' => 0, 'last_on' => null],
+                'next_step' => 'first_reminder',
                 'case' => [
                     'id' => $dossier,
                     'number' => L::dans($s['org'], fn () => RecoveryCase::query()->findOrFail($dossier)->number),
@@ -84,6 +83,7 @@ it('répartit la dette de chaque bail en quatre tranches avec le lot, l’immeub
                     ['bucket' => 'over_90', 'outstanding' => ['amount' => 0, 'currency' => 'EUR'], 'items' => 0],
                 ],
                 'unassigned' => ['items' => 0, 'outstanding' => ['amount' => 0, 'currency' => 'EUR']],
+                'not_due' => ['amount' => 0, 'currency' => 'EUR'],
             ],
         ]);
 });
@@ -120,7 +120,7 @@ it('range l’échéance à 60 jours dans la deuxième tranche et celle à 61 jo
 it('lit toutes les créances quand elles tiennent sur plusieurs lots', function (): void {
     $s = X::impayes($this);
     X::basculer($this, $s['org']);
-    $this->app->instance(AgedBalance::class, new AgedBalance(app(Receivables::class), app(PartyDirectory::class), app(LeaseDirectory::class), app(UnitDirectory::class), app(MandateDirectory::class), app(LedgerReader::class), app(OrganizationDirectory::class), 1));
+    $this->app->instance(DebtBook::class, new DebtBook(app(Receivables::class), app(OrganizationDirectory::class), 1));
 
     $this->getJson(X::url($s['org'], '/aged-balance'))
         ->assertOk()

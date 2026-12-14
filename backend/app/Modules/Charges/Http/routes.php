@@ -21,7 +21,9 @@ use App\Modules\Charges\Http\Controllers\Organization\RetryStatementController;
 use App\Modules\Charges\Http\Controllers\Organization\ShareStatementFileController;
 use App\Modules\Charges\Http\Controllers\Organization\ShowExerciseController;
 use App\Modules\Charges\Http\Controllers\Organization\ShowExpenseController;
+use App\Modules\Charges\Http\Controllers\Organization\ShowExpenseOverviewController;
 use App\Modules\Charges\Http\Controllers\Organization\ShowStatementController;
+use App\Modules\Charges\Http\Controllers\Organization\ShowStatementOverviewController;
 use App\Modules\Charges\Http\Controllers\Organization\StoreChargeKeyController;
 use App\Modules\Charges\Http\Controllers\Organization\StoreChargeKeyVersionController;
 use App\Modules\Charges\Http\Controllers\Organization\StoreExerciseController;
@@ -41,6 +43,8 @@ $uuids = ['expense', 'file', 'property', 'key', 'exercise', 'statement'];
 Route::middleware(['auth:sanctum', 'space:organization', 'no-operator-token', 'charges.private'])->prefix('org/{organization}/charges')->group(function () use ($uuids): void {
     Route::middleware(['organization:owner,admin,manager,accountant', 'entitled:charges', 'throttle:120,1,charges-lecture'])->group(function () use ($uuids): void {
         Route::get('/expenses', ListExpensesController::class)->name('charges.expenses.index');
+        Route::get('/expenses/overview', ShowExpenseOverviewController::class)->middleware('throttle:composed-lists')->name('charges.expenses.overview');
+        Route::get('/statements/overview', ShowStatementOverviewController::class)->middleware('throttle:composed-lists')->name('charges.statements.overview');
         Route::get('/properties/{property}/charge-keys', ListChargeKeysController::class)->whereUuid($uuids)->name('charges.keys.index');
         Route::get('/expenses/{expense}', ShowExpenseController::class)->whereUuid($uuids)->name('charges.expenses.show');
         Route::get('/expenses/{expense}/files/{file}', DownloadExpenseFileController::class)->whereUuid($uuids)->name('charges.expenses.files.download');

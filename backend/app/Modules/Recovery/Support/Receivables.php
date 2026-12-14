@@ -41,6 +41,23 @@ final readonly class Receivables
     }
 
     /**
+     * Créances appelées au plus tard à une date passée, échues ou non, avec leur reste dû à cette date (zéro compris), par
+     * identifiant croissant.
+     *
+     * @return list<Receivable>
+     */
+    public function calledAsOf(CarbonImmutable $asOf, ?string $afterId, int $limit): array
+    {
+        $creances = [
+            ...array_map(Receivable::fromInstallment(...), $this->loyers->calledAsOf($asOf, $afterId, $limit)),
+            ...array_map(Receivable::fromInvoice(...), $this->factures->calledAsOf($asOf, $afterId, $limit)),
+        ];
+        usort($creances, fn (Receivable $a, Receivable $b): int => strcmp($a->id, $b->id));
+
+        return array_slice($creances, 0, $limit);
+    }
+
+    /**
      * Échéances puis factures, dans l'ordre demandé, doublons écartés ; lève recovery_receivable_invalid si l'une n'est
      * pas un impayé échu de ce bail.
      *
