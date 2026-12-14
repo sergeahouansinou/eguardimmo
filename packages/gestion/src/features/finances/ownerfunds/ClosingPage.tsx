@@ -1,34 +1,31 @@
 'use client';
 
-import { Alert, Badge, Button, Card, EmptyState, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextField } from '@eguardimmo/ui';
+import { Alert, Badge, Button, Card, EmptyState, PageHeader, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, TextField } from '@eguardimmo/ui';
 import { CalendarCheck } from 'lucide-react';
 import { useState } from 'react';
 import { CLOSING_WARNING_MESSAGES } from './api/ownerFundsErrors';
 import { useAttemptKey } from './attemptKey';
 import { useCloseMonth, useOwnerFundsPermissions, usePeriods } from './hooks';
 import type { CloseResult } from './model';
-import { ConfirmAction, OwnerFundsGate, OwnerFundsSections, RoleNotice } from './parts';
-import { ListLoading, LoadError, PageHeader } from '../../locataires/kit';
+import { ConfirmAction, OwnerFundsGate, RoleNotice } from './parts';
+import { ClosingKpis, ClosingSteps } from './overview/ClosingSteps';
+import { useClosingChecklist } from './overview/hooks';
+import { lowerMonth } from './overview/months';
+import { ListLoading, LoadError, useGestionNavigation } from '../../locataires/kit';
 import { addMonths, formatDateFr, monthLabel, todayIso } from '../../locataires/kit/dates';
-import { links } from '../../locataires/kit/links';
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export function ClosingPage() {
   return (
     <OwnerFundsGate>
-      <PageHeader
-        crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Clôture mensuelle' }]}
-        title="Clôture mensuelle"
-        subtitle="Un mois clos est immuable. Les mois se clôturent dans l’ordre, du plus ancien au plus récent, sans réouverture."
-      />
-      <OwnerFundsSections current="closing" />
-      <ClosingCard />
+      <ClosingContent />
     </OwnerFundsGate>
   );
 }
 
-function ClosingCard() {
+function ClosingContent() {
+  const { Link } = useGestionNavigation();
   const permissions = useOwnerFundsPermissions();
   const periods = usePeriods();
   const close = useCloseMonth();
@@ -43,9 +40,31 @@ function ClosingCard() {
   const month = chosen ?? suggested;
   const valid = MONTH_PATTERN.test(month);
   const closedPeriod = rows.find((period) => period.month === month);
+  const checklistQuery = useClosingChecklist(month, valid && periods.data !== undefined);
+  const checklist = valid ? checklistQuery.data : undefined;
+  const refused = checklist !== undefined && (!checklist.ended || checklist.closed || checklist.blockers.length > 0);
+  const monthText = valid ? `${lowerMonth(month)} ${month.slice(0, 4)}` : 'ce mois';
 
   return (
     <>
+      <PageHeader
+        Link={Link}
+        breadcrumb={[{ label: 'Comptabilité' }, { label: 'Clôture mensuelle' }]}
+        title={`Clôture de ${monthText}`}
+        subtitle="Les étapes à terminer avant de verrouiller le mois. Un mois clos est immuable ; les mois se clôturent dans l’ordre, sans réouverture."
+        actions={
+          <>
+            <Button variant="secondary" asChild>
+              <a href="#mois-clos">Mois précédents</a>
+            </Button>
+            {permissions.sensitive ? (
+              <Button disabled={!valid || periods.isPending || closedPeriod !== undefined || refused} onClick={() => { setConfirming(true); }}>
+                {valid ? `Verrouiller ${monthLabel(month).toLowerCase()}` : 'Verrouiller le mois'}
+              </Button>
+            ) : null}
+          </>
+        }
+      />
       {result ? (
         <Alert tone="success" title={`${monthLabel(result.period.month)} est clos`}>
           {result.warnings.length === 0 ? 'Aucun avertissement.' : null}
@@ -60,7 +79,7 @@ function ClosingCard() {
       ) : null}
       <Card role="region" aria-label="Statut du mois" className="gap-2">
         <h2 className="flex items-center gap-2 text-block-title text-fg">
-          {`Clôture de ${valid ? monthLabel(month) : 'ce mois'}`}
+          {`Statut de ${valid ? monthLabel(month) : 'ce mois'}`}
           {periods.data && valid ? <Badge tone={closedPeriod ? 'success' : 'warning'}>{closedPeriod ? `Clos le ${formatDateFr(closedPeriod.closedAt)}` : 'Ouvert'}</Badge> : null}
         </h2>
       </Card>
@@ -72,13 +91,16 @@ function ClosingCard() {
           </p>
           <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <TextField label="Mois à clôturer" type="month" placeholder="AAAA-MM" value={month} onChange={(event) => { setChosen(event.target.value); }} error={valid ? undefined : 'Choisissez un mois.'} />
-            <Button disabled={!valid || periods.isPending || closedPeriod !== undefined} onClick={() => { setConfirming(true); }}>{valid ? `Verrouiller ${monthLabel(month).toLowerCase()}` : 'Verrouiller le mois'}</Button>
+            {checklist && !checklist.ended ? <p className="text-caption text-fg-subtle">Le mois n’est pas terminé : il ne peut pas encore être verrouillé.</p> : null}
           </div>
         </Card>
       ) : (
         <RoleNotice>La clôture d’un mois est réservée au propriétaire, à l’administrateur et au comptable, avec double authentification.</RoleNotice>
       )}
-      <Card role="region" aria-label="Mois clos" className="gap-3">
+      {checklist ? <ClosingKpis checklist={checklist} /> : null}
+      {checklistQuery.isError ? <Alert tone="warning" title="Étapes de la clôture indisponibles">{checklistQuery.error?.message ?? 'Les étapes n’ont pas pu être chargées.'}</Alert> : null}
+      {checklist ? <ClosingSteps checklist={checklist} /> : null}
+      <Card id="mois-clos" role="region" aria-label="Mois clos" className="gap-3">
         <h2 className="text-block-title text-fg">Mois clos</h2>
         {periods.isError ? <LoadError title={periods.error?.message ?? 'Les mois clos n’ont pas pu être chargés'} /> : null}
         {periods.isPending && !periods.isError ? <ListLoading label="Chargement des mois clos" /> : null}

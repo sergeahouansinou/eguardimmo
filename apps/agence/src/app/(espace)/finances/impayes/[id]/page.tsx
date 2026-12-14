@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { ImpayeDetailPage } from "@/features/finances/impayes/ImpayeDetailPage";
 import { lotIds } from "@/features/finances/ids";
-import { LoyerDetailScreen } from "@/features/gestion/screens";
+import { ImpayeScreen } from "@/features/gestion/screens";
 import { WithId } from "@/features/gestion/WithId";
 import { dataSource } from "@/lib/env";
 
@@ -14,7 +14,7 @@ export function generateStaticParams() {
 }
 
 export default function Page({ params }: PageProps<"/finances/impayes/[id]">) {
-  if (dataSource === "api") return <WithId params={params} fallback={<PageSkeleton />}>{(id) => <LoyerDetailScreen id={id} />}</WithId>;
+  if (dataSource === "api") return <WithId params={params} fallback={<PageSkeleton />}>{(id) => <ImpayeScreen id={id} />}</WithId>;
   return (
     <Suspense fallback={<PageSkeleton />}>
       <Screen params={params} />

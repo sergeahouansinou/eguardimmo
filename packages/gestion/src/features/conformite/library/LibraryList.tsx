@@ -1,68 +1,70 @@
 'use client';
 
-import { Alert, Button, Card, CardTitle, EmptyState, Tab, TabList, TabPanel, Table, TableBody, TableHead, TableHeaderCell, TableRow, Tabs } from '@eguardimmo/ui';
-import { FileSearch, FileText } from 'lucide-react';
+import { SavedViews } from '@eguardimmo/shell';
+import { Button, ColumnsMenu, FilterBar, ListCard, ListTabs } from '@eguardimmo/ui';
+import { Archive, ArchiveRestore, Download, FileText } from 'lucide-react';
 import { useState } from 'react';
 import { saveBlob } from '../../finances/rent/download';
-import { ListLoading, LinkButton, errorMessage, useNotify } from '../../locataires/kit';
+import { plural } from '../../finances/recovery/debtLabels';
+import { useDebounced } from '../../locataires/agency/hooks';
+import { LinkButton, errorMessage, useNotify } from '../../locataires/kit';
+import type { ActionItem } from '../../locataires/kit/ActionMenu';
+import { nextSorting } from '../../register/model';
+import { RegisterFooter, RegisterState } from '../../register/RegisterState';
 import { downloadName } from '../files';
-import { useSubjectChoices } from '../useSubjects';
-import { useArchiveLibraryDocument, useLibraryDownload, useLibraryEntries, useLibraryPermissions, useRestoreLibraryDocument } from './hooks';
-import { librarySubjectLabel } from './labels';
-import { NO_FILTER, isFiltered, matchesFilters } from './filterState';
-import type { LibraryFilterState } from './filterState';
-import type { LibraryEntry, LibraryKind, LibrarySubject } from './model';
 import { ArchiveConfirm } from './ArchiveConfirm';
-import { LibraryFilters } from './LibraryFilters';
-import { LibraryRow } from './LibraryRow';
+import { useArchiveLibraryDocument, useLibraryDownload, useLibraryPermissions, useLibraryRegister, useRestoreLibraryDocument } from './hooks';
+import { isReadable } from './labels';
+import { LIBRARY_COLUMNS, LibraryTable } from './LibraryTable';
+import { LibraryListFilters, LibraryTokens } from './LibraryListFilters';
 import { libraryPaths } from './paths';
+import { DEFAULT_LIBRARY_CRITERIA, REGISTER_VIEWS, hasLibraryFilters, libraryCriteriaFromSaved, libraryRegisterQuery } from './register';
+import type { LibraryCriteria, LibraryRegisterRow, LibrarySort } from './register';
 
-const ACTIVE = 'actifs';
-const ARCHIVES = 'archives';
+const VIEW_LABELS: Readonly<Record<(typeof REGISTER_VIEWS)[number], string>> = { active: 'Actifs', archived: 'Archives' };
 
-export function LibraryList({ mandateLabelOf }: { mandateLabelOf?: (mandateId: string) => string | null }) {
-  const [kind, setKind] = useState<LibraryKind | null>(null);
-  const [archived, setArchived] = useState(false);
-  const [filters, setFilters] = useState<LibraryFilterState>(NO_FILTER);
-  const [pendingArchive, setPendingArchive] = useState<LibraryEntry | null>(null);
+export function LibraryList() {
   const permissions = useLibraryPermissions();
-  const entries = useLibraryEntries({ kind, archived });
-  const choices = useSubjectChoices();
+  const [criteria, setCriteria] = useState<LibraryCriteria>(DEFAULT_LIBRARY_CRITERIA);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(25);
+  const [columns, setColumns] = useState<string[]>(() => LIBRARY_COLUMNS.map((column) => column.value));
+  const [pendingArchive, setPendingArchive] = useState<LibraryRegisterRow | null>(null);
+  const search = useDebounced(criteria.search);
+  const register = useLibraryRegister({ ...libraryRegisterQuery({ ...criteria, search }, permissions.write), page, per_page: perPage });
   const download = useLibraryDownload();
   const archive = useArchiveLibraryDocument();
   const restore = useRestoreLibraryDocument();
   const notify = useNotify();
+  const data = register.data;
+  const rows = data?.data ?? [];
 
-  const subjectLabel = (subject: LibrarySubject | null): string => {
-    if (subject === null) return 'Aucun objet';
-    if (subject.type === 'mandate') return mandateLabelOf?.(subject.id) ?? librarySubjectLabel.mandate;
-    if (subject.type === 'unit' || subject.type === 'lease') return choices.labelOf({ type: subject.type, id: subject.id });
-    return librarySubjectLabel[subject.type];
+  const change = (patch: Partial<LibraryCriteria>) => {
+    setCriteria((current) => ({ ...current, ...patch }));
+    setPage(1);
   };
-
-  const rows = entries.items.map((entry) => ({ entry, subject: subjectLabel(entry.file.subject) })).filter(({ entry, subject }) => matchesFilters(entry, subject, filters));
-  const narrowed = isFiltered(filters);
+  const reset = () => { change({ ...DEFAULT_LIBRARY_CRITERIA, view: criteria.view }); };
 
   const fail = (title: string, error: unknown) => { notify({ tone: 'danger', title, description: errorMessage(error) }); };
-  const onDownload = (entry: LibraryEntry) => {
-    download.mutate(entry, {
-      onSuccess: ({ blob, mimeType }) => { saveBlob(blob, downloadName([entry.file.name.replace(/\.[A-Za-z0-9]+$/, '')], mimeType)); },
+  const onDownload = (row: LibraryRegisterRow) => {
+    download.mutate(row, {
+      onSuccess: ({ blob, mimeType }) => { saveBlob(blob, downloadName([row.file.name.replace(/\.[A-Za-z0-9]+$/, '')], mimeType)); },
       onError: (error) => { fail('Téléchargement impossible', error); },
     });
   };
-  const onRestore = (entry: LibraryEntry) => {
-    restore.mutate(entry, {
-      onSuccess: () => { notify({ title: 'Document restauré', description: `« ${entry.file.name} » est de nouveau dans la bibliothèque.` }); },
+  const onRestore = (row: LibraryRegisterRow) => {
+    restore.mutate(row, {
+      onSuccess: () => { notify({ title: 'Document restauré', description: `« ${row.file.name} » est de nouveau dans la bibliothèque.` }); },
       onError: (error) => { fail('Restauration impossible', error); },
     });
   };
   const confirmArchive = () => {
-    const entry = pendingArchive;
-    if (entry === null) return;
-    archive.mutate(entry, {
+    const row = pendingArchive;
+    if (row === null) return;
+    archive.mutate(row, {
       onSuccess: () => {
         setPendingArchive(null);
-        notify({ title: 'Document archivé', description: `« ${entry.file.name} » est conservé dans les archives, rien n’est supprimé.` });
+        notify({ title: 'Document archivé', description: `« ${row.file.name} » est conservé dans les archives, rien n’est supprimé.` });
       },
       onError: (error) => {
         setPendingArchive(null);
@@ -71,77 +73,61 @@ export function LibraryList({ mandateLabelOf }: { mandateLabelOf?: (mandateId: s
     });
   };
 
-  const resetFilters = () => { setFilters(NO_FILTER); setKind(null); };
-  const empty = !entries.isPending && !entries.isError && entries.items.length === 0;
-  const noMatch = !entries.isPending && !entries.isError && entries.items.length > 0 && rows.length === 0;
+  const actionsFor = (row: LibraryRegisterRow): ActionItem[] => [
+    ...(isReadable(row.file.scan_status) ? [{ id: 'download', label: 'Télécharger', icon: Download, onSelect: () => { onDownload(row); } }] : []),
+    ...(permissions.write && row.archived_at === null ? [{ id: 'archive', label: 'Archiver', icon: Archive, onSelect: () => { setPendingArchive(row); } }] : []),
+    ...(permissions.write && row.archived_at !== null ? [{ id: 'restore', label: 'Restaurer', icon: ArchiveRestore, onSelect: () => { onRestore(row); } }] : []),
+  ];
 
   return (
-    <Card role="region" aria-labelledby="library-title" className="gap-3">
-      <CardTitle as="h2" id="library-title">Liste des documents</CardTitle>
-      <Tabs value={archived ? ARCHIVES : ACTIVE} defaultValue={ACTIVE} onValueChange={(value) => { setArchived(value === ARCHIVES); }}>
-        <TabList aria-label="État des documents">
-          <Tab value={ACTIVE}>Actifs</Tab>
-          <Tab value={ARCHIVES}>Archives</Tab>
-        </TabList>
-        <TabPanel value={archived ? ARCHIVES : ACTIVE} className="flex min-w-0 flex-col gap-3">
-          <LibraryFilters kind={kind} filters={filters} onKind={setKind} onFilters={setFilters} />
-          {narrowed && entries.hasMore ? <p className="text-caption text-fg-subtle">La recherche et le filtre « Rattaché à » portent sur les documents déjà chargés ; chargez la suite pour les étendre.</p> : null}
-          {entries.isError ? (
-            <Alert tone="danger" title="La bibliothèque n’a pas pu être chargée">
-              <span className="block">{errorMessage(entries.error)}</span>
-              <Button variant="secondary" size="sm" className="mt-2" onClick={entries.retry}>Réessayer</Button>
-            </Alert>
-          ) : null}
-          {entries.isPending && !entries.isError ? <ListLoading label="Chargement de la bibliothèque" /> : null}
-          {empty ? (
-            <EmptyState
-              icon={FileText}
-              title={archived ? 'Aucun document archivé' : 'Aucun document dans la bibliothèque'}
-              description={archived ? 'Les documents archivés apparaissent ici ; ils peuvent être restaurés.' : 'Déposez un mandat, un bail, un diagnostic ou une photo pour le retrouver ici.'}
-            >
-              {permissions.write && !archived ? <LinkButton href={libraryPaths.add} variant="primary">Ajouter un document</LinkButton> : null}
-            </EmptyState>
-          ) : null}
-          {noMatch ? (
-            <EmptyState icon={FileSearch} title="Aucun document ne correspond" description="Modifiez la recherche ou les filtres.">
-              <Button variant="secondary" onClick={resetFilters}>Réinitialiser les filtres</Button>
-            </EmptyState>
-          ) : null}
-          {rows.length > 0 ? (
-            <Table aria-label="Documents de la bibliothèque">
-              <TableHead>
-                <TableRow>
-                  <TableHeaderCell>Fichier</TableHeaderCell>
-                  <TableHeaderCell>Rattaché à</TableHeaderCell>
-                  <TableHeaderCell>Catégorie</TableHeaderCell>
-                  <TableHeaderCell>Analyse antivirus</TableHeaderCell>
-                  <TableHeaderCell numeric>Taille</TableHeaderCell>
-                  <TableHeaderCell>Date</TableHeaderCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {rows.map(({ entry, subject }) => (
-                  <LibraryRow
-                    key={entry.id}
-                    entry={entry}
-                    subjectLabel={subject}
-                    canWrite={permissions.write}
-                    onDownload={onDownload}
-                    onArchive={setPendingArchive}
-                    onRestore={onRestore}
-                  />
-                ))}
-              </TableBody>
-            </Table>
-          ) : null}
-          {entries.hasMore ? (
-            <div className="flex justify-center border-t border-line pt-2">
-              <Button variant="secondary" loading={entries.isLoadingMore} onClick={entries.loadMore}>Charger plus</Button>
-            </div>
-          ) : null}
-        </TabPanel>
-      </Tabs>
+    <ListCard aria-label="Liste des documents">
+      <ListTabs
+        label="État des documents"
+        value={criteria.view}
+        onValueChange={(next) => { change({ view: REGISTER_VIEWS.find((view) => view === next) ?? 'active' }); }}
+        tabs={REGISTER_VIEWS.map((view) => ({ value: view, label: VIEW_LABELS[view], count: data?.counts[view] }))}
+        end={<SavedViews screen="documents" filters={{ ...criteria }} onApply={(saved) => { change(libraryCriteriaFromSaved(saved)); }} />}
+      >
+        <FilterBar
+          summary={data ? plural(data.meta.total, 'document', 'documents') : null}
+          end={
+            <ColumnsMenu
+              columns={LIBRARY_COLUMNS.filter((column) => permissions.write || column.sharingOnly !== true).map((column) => ({ value: column.value, label: column.label, locked: column.locked ?? false }))}
+              visible={columns}
+              onChange={setColumns}
+            />
+          }
+        >
+          <LibraryListFilters criteria={criteria} facets={data?.facets} canReadSharing={permissions.write} onChange={change} />
+        </FilterBar>
+        <LibraryTokens criteria={criteria} facets={data?.facets} onChange={change} onClearAll={reset} />
+        <RegisterState
+          rows={data?.data.length}
+          isError={register.isError}
+          errorTitle="La bibliothèque n’a pas pu être chargée"
+          loadingLabel="Chargement de la bibliothèque"
+          filtered={hasLibraryFilters(criteria)}
+          onReset={reset}
+          empty={{
+            icon: FileText,
+            title: criteria.view === 'archived' ? 'Aucun document archivé' : 'Aucun document dans la bibliothèque',
+            description: criteria.view === 'archived' ? 'Les documents archivés apparaissent ici ; ils peuvent être restaurés.' : 'Déposez un mandat, un bail, un diagnostic ou une photo pour le retrouver ici.',
+            action: permissions.write && criteria.view === 'active' ? <LinkButton href={libraryPaths.add} variant="primary">Ajouter un document</LinkButton> : null,
+          }}
+        >
+          <LibraryTable
+            rows={rows}
+            visible={columns}
+            canReadSharing={permissions.write}
+            criteria={criteria}
+            onSort={(sort) => { change(nextSorting<LibrarySort>(criteria, sort, ['filed_on', 'size'])); }}
+            actionsFor={actionsFor}
+          />
+        </RegisterState>
+        {register.isError ? <div className="flex justify-center p-3"><Button variant="secondary" size="sm" onClick={register.refetch}>Réessayer</Button></div> : null}
+        {data && rows.length > 0 ? <RegisterFooter meta={data.meta} shown={rows.length} onPage={setPage} onPerPage={(size) => { setPerPage(size); setPage(1); }} /> : null}
+      </ListTabs>
       <ArchiveConfirm entry={pendingArchive} pending={archive.isPending} onCancel={() => { setPendingArchive(null); }} onConfirm={confirmArchive} />
-    </Card>
+    </ListCard>
   );
 }

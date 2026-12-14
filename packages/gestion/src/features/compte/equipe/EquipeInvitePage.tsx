@@ -1,114 +1,28 @@
 'use client';
 
 import { Send } from 'lucide-react';
-import { useState } from 'react';
-import { Alert, Button, Card, CardTitle, Icon, TextField, Textarea, cx } from '@eguardimmo/ui';
-import { PageHeader, QueryState, pushFlash } from '../../outils/kit';
+import { Alert, Button, Card, CardTitle, Icon, TextField, Textarea } from '@eguardimmo/ui';
+import { PageHeader, QueryState } from '../../outils/kit';
 import type { ScreenProps } from '../../outils/kit';
 import { PlanLimitAlert } from '../../orgapi/PlanLimitAlert';
-import { isPlanLimitError } from '../../orgapi/planLimit';
-import { teamErrorMessage } from './errors';
+import { RoleChoices } from './RoleChoices';
 import { RoleRights } from './RoleRights';
-import { seatsUsed } from './rules';
-import { INVITABLE_ROLES, ROLE_LABELS, ROLE_SUMMARIES, inviteSchema } from './schemas';
-import type { InvitableRole, TeamData } from './schemas';
-import { useInviteMember, useTeam } from './source';
+import { planLabel, seatsUsed } from './rules';
+import type { TeamData } from './schemas';
+import { useTeam } from './source';
+import { requiredFieldsMessage, useInviteDraft } from './useInviteDraft';
 
-interface Draft {
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: InvitableRole;
-  message: string;
-}
-
-export function requiredFieldsMessage(draft: Pick<Draft, 'firstName' | 'lastName' | 'email' | 'role'>): string {
-  const filled = [draft.firstName, draft.lastName, draft.email, draft.role].filter((value) => value.trim() !== '').length;
-  const total = 4;
-  return `${String(filled)} ${filled > 1 ? 'champs obligatoires' : 'champ obligatoire'} sur ${String(total)} ${filled > 1 ? 'remplis' : 'rempli'}`;
-}
-
-const INITIAL: Draft = { firstName: '', lastName: '', email: '', role: 'comptable', message: '' };
-
-function RoleChoices({ value, onChange }: { value: InvitableRole; onChange: (role: InvitableRole) => void }) {
-  return (
-    <Card role="group" aria-labelledby="ei-r" className="px-4 py-3">
-      <CardTitle as="h2" id="ei-r">
-        Rôle *
-      </CardTitle>
-      <div role="radiogroup" aria-labelledby="ei-r" className="flex flex-col gap-2">
-        {INVITABLE_ROLES.map((role) => {
-          const checked = role === value;
-          return (
-            <div
-              key={role}
-              className={cx(
-                'relative flex items-center gap-2.5 rounded-lg border px-3 py-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
-                checked ? 'border-2 border-action bg-action-subtle px-[11px] py-[9px]' : 'border-line',
-              )}
-            >
-              <input id={`ei-role-${role}`} type="radio" name="role" value={role} checked={checked} onChange={() => { onChange(role); }} className="size-4 accent-action" />
-              <label htmlFor={`ei-role-${role}`} className="flex min-w-0 cursor-pointer flex-col after:absolute after:inset-0">
-                <b className="text-body font-medium text-fg">{ROLE_LABELS[role]}</b>
-                <span className="text-caption text-fg-subtle">{ROLE_SUMMARIES[role]}</span>
-              </label>
-            </div>
-          );
-        })}
-      </div>
-    </Card>
-  );
-}
+export { requiredFieldsMessage };
 
 function InviteForm({ Link, navigate, team }: ScreenProps & { team: TeamData }) {
-  const invite = useInviteMember();
-  const [draft, setDraft] = useState(INITIAL);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [failure, setFailure] = useState<string | null>(null);
-  const [planError, setPlanError] = useState<unknown>(null);
+  const { draft, set, errors, failure, planError, submit, pending } = useInviteDraft(navigate);
   const full = team.seatLimit !== null && seatsUsed(team.members) >= team.seatLimit;
-  const set = (patch: Partial<Draft>) => {
-    setDraft((previous) => ({ ...previous, ...patch }));
-    setErrors({});
-  };
-
-  const submit = () => {
-    const parsed = inviteSchema.safeParse({
-      firstName: draft.firstName,
-      lastName: draft.lastName,
-      email: draft.email,
-      role: draft.role,
-      scope: { type: 'all' },
-      message: draft.message,
-    });
-    if (!parsed.success) {
-      const next: Record<string, string> = {};
-      for (const issue of parsed.error.issues) next[String(issue.path[0] ?? 'form')] ??= issue.message;
-      setErrors(next);
-      return;
-    }
-    setFailure(null);
-    setPlanError(null);
-    invite.mutate(parsed.data, {
-      onSuccess: (member) => {
-        pushFlash(`Invitation envoyée à ${member.email}.`);
-        navigate('/equipe');
-      },
-      onError: (error) => {
-        if (isPlanLimitError(error)) {
-          setPlanError(error);
-          return;
-        }
-        setFailure(teamErrorMessage(error, "L'invitation n'a pas pu être envoyée. Réessayez."));
-      },
-    });
-  };
 
   return (
     <>
       {full ? (
         <Alert tone="warning" title="Aucune place disponible">
-          Toutes les places de la formule {team.planName} sont utilisées. Annulez une invitation en attente ou{' '}
+          {planLabel(team.planName)} : toutes les places sont utilisées. Annulez une invitation en attente ou{' '}
           <Link href="/compte/abonnement" className="font-medium underline">
             changez de formule
           </Link>
@@ -173,7 +87,7 @@ function InviteForm({ Link, navigate, team }: ScreenProps & { team: TeamData }) 
         <Button variant="ghost" asChild>
           <Link href="/equipe">Annuler</Link>
         </Button>
-        <Button onClick={submit} loading={invite.isPending} disabled={full}>
+        <Button onClick={submit} loading={pending} disabled={full}>
           <Icon icon={Send} />
           Envoyer l'invitation
         </Button>

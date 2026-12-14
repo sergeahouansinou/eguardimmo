@@ -10,8 +10,9 @@ import type {
   DecisionInput,
   EngageInput,
   FileInput,
-  Intervention,
+  InterventionContext,
   InterventionDetail,
+  InterventionPage,
   InterventionQuery,
   MaintenancePermissions,
   Page,
@@ -30,10 +31,12 @@ import type {
   UnitChoice,
   VisitInput,
 } from './model';
+import type { QuoteSubmission } from './quote/submissionSchema';
 
 export interface MaintenanceSource {
   readonly permissions: MaintenancePermissions;
-  interventions: (query: InterventionQuery) => Promise<Page<Intervention>>;
+  interventions: (query: InterventionQuery) => Promise<InterventionPage>;
+  context: (unitId: string) => Promise<InterventionContext>;
   intervention: (id: string) => Promise<InterventionDetail>;
   create: (input: CreateInput) => Promise<Replayable>;
   qualify: (id: string, input: QualifyInput) => Promise<void>;
@@ -66,6 +69,7 @@ export interface MaintenanceSource {
   recordPayment: (id: string, invoiceId: string, input: SupplierPaymentInput) => Promise<Replayable>;
   cancelPayment: (paymentId: string) => Promise<void>;
   quotes: (query: QuoteQuery) => Promise<Page<QuoteSummary>>;
+  quoteSubmission: (quoteId: string) => Promise<QuoteSubmission>;
   supplierChoices: () => Promise<PartyChoice[]>;
   suppliers: (query: SupplierQuery) => Promise<Page<Supplier>>;
   saveSupplier: (input: SupplierInput) => Promise<void>;

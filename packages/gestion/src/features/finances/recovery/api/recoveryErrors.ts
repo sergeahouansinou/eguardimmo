@@ -39,6 +39,10 @@ export const unsupported = (message: string): RecoveryApiError => new RecoveryAp
 export const invalidInput = (message: string): RecoveryApiError => new RecoveryApiError('invalid', message, { status: 422, code: 'invalid_input' });
 
 const CODE_MESSAGES: Readonly<Record<string, string>> = {
+  party_not_found: 'Ce locataire n’existe pas dans votre organisation.',
+  recovery_lease_not_of_debtor: 'Ce locataire n’a pas ce bail.',
+  recovery_idempotency_key_required: 'La demande d’envoi est incomplète : fermez cette fenêtre puis relancez l’action.',
+  recovery_idempotency_key_reused: 'La sélection a changé depuis le premier essai : relancez l’action.',
   recovery_case_not_found: 'Ce dossier de recouvrement n’existe pas dans votre organisation.',
   recovery_item_not_found: 'Cette créance n’est pas dans ce dossier.',
   recovery_bundle_not_found: 'Cet envoi de pièces n’existe pas dans votre organisation.',
@@ -58,6 +62,7 @@ const CODE_MESSAGES: Readonly<Record<string, string>> = {
 };
 
 const FIELD_MESSAGES: Readonly<Record<string, string>> = {
+  targets: 'Sélectionnez entre 1 et 100 dossiers à relancer.',
   installment_ids: 'Choisissez au moins une créance (100 échéances et 100 factures au plus).',
   invoice_ids: 'Choisissez au moins une créance (100 échéances et 100 factures au plus).',
   lease_id: 'Choisissez un bail.',

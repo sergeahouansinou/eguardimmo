@@ -1,6 +1,6 @@
 "use client";
 
-import { BiensRoot as GestionBiensRoot } from "@eguardimmo/gestion/biens";
+import { AgencyPortfolioProvider, BiensRoot as GestionBiensRoot } from "@eguardimmo/gestion/biens";
 import type { BiensEnvironment } from "@eguardimmo/gestion/biens";
 import { StaffWriteButton } from "@eguardimmo/messagerie";
 import Link from "next/link";
@@ -20,6 +20,7 @@ function GestionBiens({ children }: { children: ReactNode }) {
       mandat: {
         writeToTenant: (target) => (
           <StaffWriteButton
+            {...(target.label ? { label: target.label, variant: "secondary" } : {})}
             target={{
               kind: "tenant",
               partyId: target.partyId,
@@ -35,7 +36,7 @@ function GestionBiens({ children }: { children: ReactNode }) {
   );
   return (
     <GestionBiensRoot mode="api" environment={environment}>
-      {children}
+      <AgencyPortfolioProvider>{children}</AgencyPortfolioProvider>
     </GestionBiensRoot>
   );
 }

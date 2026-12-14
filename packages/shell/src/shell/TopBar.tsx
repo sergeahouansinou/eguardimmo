@@ -1,20 +1,8 @@
 'use client';
 
 import { CircleQuestionMark, Menu as MenuIcon, PanelLeft, Plus, Search } from 'lucide-react';
-import {
-  Button,
-  Icon,
-  IconButton,
-  Kbd,
-  Menu,
-  MenuContent,
-  MenuItem,
-  MenuLabel,
-  MenuSeparator,
-  MenuTrigger,
-} from '@eguardimmo/ui';
+import { Button, Icon, IconButton, Kbd } from '@eguardimmo/ui';
 import type { LinkComponent } from '@eguardimmo/ui';
-import { Fragment } from 'react';
 import type { ShellData } from '../data/schemas';
 import type { AccountMenuConfig, AddMenuGroup, HelpMenuItem, NotificationsConfig } from '../config/types';
 import { AccountMenu } from './AccountMenu';
@@ -22,6 +10,7 @@ import { useNotificationsApi } from '../notifications/api/context';
 import { ApiNotificationsPanel } from '../notifications/api/ApiNotificationsPanel';
 import { NotificationsPanel } from './NotificationsPanel';
 import { PlanBadge } from './PlanBadge';
+import { AddMenu, HelpMenu } from './TopBarMenus';
 
 export interface TopBarProps {
   spaceLabel: string;
@@ -98,45 +87,17 @@ export function TopBar({
         {addMenu.length > 0 || helpMenu.length > 0 ? (
           <span className="hidden md:contents">
             {addMenu.length > 0 ? (
-              <Menu>
-                <MenuTrigger asChild>
-                  <Button>
-                    <Icon icon={Plus} />
-                    Ajouter
-                  </Button>
-                </MenuTrigger>
-                <MenuContent>
-                  {addMenu.map((group, index) => (
-                    <Fragment key={group.label}>
-                      {index > 0 ? <MenuSeparator /> : null}
-                      <MenuLabel>{group.label}</MenuLabel>
-                      {group.items.map((item) => (
-                        <MenuItem key={item.id} onSelect={() => { onNavigate(item.href); }}>
-                          {item.label}
-                        </MenuItem>
-                      ))}
-                    </Fragment>
-                  ))}
-                </MenuContent>
-              </Menu>
+              <AddMenu groups={addMenu} onNavigate={onNavigate}>
+                <Button>
+                  <Icon icon={Plus} />
+                  Ajouter
+                </Button>
+              </AddMenu>
             ) : null}
             {helpMenu.length > 0 ? (
-              <Menu>
-                <MenuTrigger asChild>
-                  <IconButton label="Aide" icon={CircleQuestionMark} variant="secondary" />
-                </MenuTrigger>
-                <MenuContent>
-                  <MenuLabel>Aide</MenuLabel>
-                  {helpMenu.map((item) => (
-                    <Fragment key={item.id}>
-                      {item.separatorBefore ? <MenuSeparator /> : null}
-                      <MenuItem meta={item.shortcut ? <Kbd>{item.shortcut}</Kbd> : undefined} onSelect={() => { onNavigate(item.href); }}>
-                        {item.label}
-                      </MenuItem>
-                    </Fragment>
-                  ))}
-                </MenuContent>
-              </Menu>
+              <HelpMenu items={helpMenu} onNavigate={onNavigate}>
+                <IconButton label="Aide" icon={CircleQuestionMark} variant="secondary" />
+              </HelpMenu>
             ) : null}
           </span>
         ) : null}

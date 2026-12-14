@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ORG_ROOT, useOrgQuery } from '../orgapi/hooks';
 import { useOrgInfoSource } from '../orgapi/source';
+import type { AgencyAnalyticsQuery } from './agency/schemas';
 import type { AssumptionsInput, ExportRequest, Period } from './model';
 import { useAnalyticsSource } from './source';
 
@@ -18,6 +19,17 @@ export function useOccupancy(period: Period | null) {
   const source = useAnalyticsSource();
   const { organizationId } = useOrgInfoSource();
   return useOrgQuery([...ANALYTICS_ROOT, 'occupancy', organizationId, period], () => (period === null ? Promise.reject(new Error('Période absente.')) : source.occupancy(period)), { enabled: period !== null });
+}
+
+export function useAgencyAnalytics(query: AgencyAnalyticsQuery | null) {
+  const source = useAnalyticsSource();
+  const { organizationId } = useOrgInfoSource();
+  return useOrgQuery([...ANALYTICS_ROOT, 'agency', organizationId, query], () => (query === null ? Promise.reject(new Error('Période absente.')) : source.agency(query)), { enabled: query !== null });
+}
+
+export function useExportAgencyAnalytics() {
+  const source = useAnalyticsSource();
+  return useMutation({ mutationFn: (query: AgencyAnalyticsQuery) => source.exportAgency(query) });
 }
 
 export function useProfitability(year: number, enabled = true) {

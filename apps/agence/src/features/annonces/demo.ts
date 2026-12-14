@@ -106,6 +106,7 @@ export function createDemoAnnonces(): AnnoncesSource {
       const next = start + DEMO_LISTINGS_PER_PAGE;
       return Promise.resolve({ items: matching.slice(start, next).map((candidate) => ({ ...candidate })), nextCursor: next < matching.length ? String(next) : null });
     },
+    overview: () => Promise.reject(new OrgApiError("not_found", "La vue d’ensemble des annonces n’existe qu’en mode connecté.")),
     get: (id) => {
       const found = find(id);
       return found === undefined ? Promise.reject(notFound()) : Promise.resolve({ ...found });

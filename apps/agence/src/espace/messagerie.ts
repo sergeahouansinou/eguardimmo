@@ -13,9 +13,9 @@ export const messagerieRoutes: MessagerieRoutes = {
   ticket: () => r.aide,
 };
 
-export const apiMessagerieRoutes: MessagerieRoutes = { ...messagerieRoutes, inbox: r.messagesTeam };
+export const apiMessagerieRoutes: MessagerieRoutes = { ...messagerieRoutes, inbox: r.messagesTeam, newMessage: `${r.messageNew}?section=equipe` };
 
 export const staffMessagerieRoutes: StaffRoutes = {
-  section: (section) => (section === "tenant" ? r.messages : section === "owner" ? `${r.messages}?section=mandants` : r.messagesTeam),
+  section: (section) => (section === "tenant" ? `${r.messages}?section=locataires` : section === "owner" ? `${r.messages}?section=mandants` : r.messagesTeam),
   thread: (id) => `${r.messages}/fil/${id}`,
 };

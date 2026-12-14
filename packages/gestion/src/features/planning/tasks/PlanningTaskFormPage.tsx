@@ -22,8 +22,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CRUMBS = [{ label: 'Accueil', href: links.home }, { label: 'Tâches', href: taskPaths.list }] as const;
 const NOT_FOUND = { title: 'Tâche introuvable', description: 'Cette tâche n’existe pas ou n’appartient pas à votre organisation.', backHref: taskPaths.list, backLabel: 'Retour aux tâches' };
 
-export function PlanningTaskFormPage({ id }: { id?: string }) {
-  return id === undefined ? <CreateTask /> : <EditTask id={id} />;
+export function PlanningTaskFormPage({ id, withPriority = false }: { id?: string; withPriority?: boolean }) {
+  return id === undefined ? <CreateTask withPriority={withPriority} /> : <EditTask id={id} withPriority={withPriority} />;
 }
 
 function Denied({ title }: { title: string }) {
@@ -35,7 +35,7 @@ function Denied({ title }: { title: string }) {
   );
 }
 
-function CreateTask() {
+function CreateTask({ withPriority }: { withPriority: boolean }) {
   const permissions = useTaskPermissions();
   const timezone = useOrgTimezone();
   const { search } = useGestionNavigation();
@@ -49,7 +49,7 @@ function CreateTask() {
     <>
       <PageHeader crumbs={[...CRUMBS, { label: 'Nouvelle tâche' }]} title="Nouvelle tâche" subtitle="Une action à faire, avec son échéance et, si besoin, son responsable." />
       <QueryState query={timezone} label="Chargement du formulaire" title="Impossible de préparer le formulaire" onRetry={retry} />
-      {timezone.data === undefined ? null : <TaskForm task={null} defaults={{ ...emptyValues(todayIn(timezone.data)), propertyId: link('bien'), unitId: link('lot'), leaseId: link('bail') }} />}
+      {timezone.data === undefined ? null : <TaskForm task={null} withPriority={withPriority} defaults={{ ...emptyValues(todayIn(timezone.data)), ...(withPriority ? { priority: 'normal' as const } : {}), propertyId: link('bien'), unitId: link('lot'), leaseId: link('bail') }} />}
     </>
   );
 }
@@ -58,7 +58,7 @@ function emptyValues(dueOn: string): TaskFormValues {
   return { title: '', dueOn, assigneeUserId: '', remindDaysBefore: '', propertyId: '', unitId: '', leaseId: '' };
 }
 
-function EditTask({ id }: { id: string }) {
+function EditTask({ id, withPriority }: { id: string; withPriority: boolean }) {
   const permissions = useTaskPermissions();
   const task = usePlanningTask(id);
   const retry = useRetryPlanning();
@@ -69,7 +69,7 @@ function EditTask({ id }: { id: string }) {
       <PageHeader crumbs={[...CRUMBS, { label: 'Modifier la tâche' }]} title="Modifier la tâche" subtitle="Seule une tâche ouverte peut être modifiée." />
       <QueryState query={task} label="Chargement de la tâche" title="Impossible de charger la tâche" notFound={NOT_FOUND} onRetry={retry} />
       {task.data === undefined ? null : task.data.status === 'open' ? (
-        <TaskForm key={task.data.lockVersion} task={task.data} defaults={taskToFormValues(task.data)} reloaded={conflict} onConflict={() => { setConflict(true); }} />
+        <TaskForm key={task.data.lockVersion} task={task.data} withPriority={withPriority} defaults={taskToFormValues(task.data, withPriority)} reloaded={conflict} onConflict={() => { setConflict(true); }} />
       ) : (
         <Alert tone="info" title="Tâche non modifiable">
           Cette tâche est {task.data.status === 'done' ? 'terminée' : 'annulée'} : rouvrez-la depuis sa fiche pour la modifier.
@@ -83,11 +83,12 @@ function EditTask({ id }: { id: string }) {
 interface TaskFormProps {
   task: PlanningTask | null;
   defaults: TaskFormValues;
+  withPriority: boolean;
   reloaded?: boolean;
   onConflict?: () => void;
 }
 
-function TaskForm({ task, defaults, reloaded = false, onConflict }: TaskFormProps) {
+function TaskForm({ task, defaults, withPriority, reloaded = false, onConflict }: TaskFormProps) {
   const { push } = useGestionNavigation();
   const create = useCreateTask();
   const update = useUpdateTask();
@@ -120,7 +121,7 @@ function TaskForm({ task, defaults, reloaded = false, onConflict }: TaskFormProp
     <Card role="region" aria-label="Formulaire de tâche" className="gap-4">
       <form noValidate className="flex flex-col gap-4" onSubmit={(event) => { void submit(event); }}>
         {reloaded ? <Alert tone="warning" title="Tâche rechargée">Cette tâche a été modifiée entre-temps. Les valeurs ci-dessous sont celles du serveur : relisez-les avant d’enregistrer de nouveau.</Alert> : null}
-        <TaskFormFields control={form.control} register={form.register} setValue={form.setValue} errors={form.formState.errors} assigneeOptions={assigneeOptions} assigneeHint={assigneeHint} propertyOptions={choices.propertyOptions} leaseOptions={choices.leaseOptions} />
+        <TaskFormFields control={form.control} register={form.register} setValue={form.setValue} errors={form.formState.errors} assigneeOptions={assigneeOptions} assigneeHint={assigneeHint} propertyOptions={choices.propertyOptions} leaseOptions={choices.leaseOptions} withPriority={withPriority} />
         {Object.keys(form.formState.errors).length > 0 ? <Alert tone="danger" title="Le formulaire contient des erreurs">Corrigez les champs signalés puis enregistrez de nouveau.</Alert> : null}
         {failure === null ? null : <ActionError title={task === null ? 'Tâche non créée' : 'Tâche non modifiée'} error={failure} />}
         <div className="flex flex-wrap justify-end gap-2">

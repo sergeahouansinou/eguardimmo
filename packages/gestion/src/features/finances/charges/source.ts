@@ -24,10 +24,13 @@ import type {
   Term,
   UnitChoice,
 } from './model';
+import type { ExpenseOverview, ExpenseOverviewQuery, StatementOverview, StatementOverviewQuery } from './overview/schemas';
 
 export interface ChargesSource {
   readonly permissions: ChargesPermissions;
   expenses: (query: ExpenseQuery) => Promise<Page<Expense>>;
+  expenseOverview: (query: ExpenseOverviewQuery) => Promise<ExpenseOverview>;
+  statementOverview: (query: StatementOverviewQuery) => Promise<StatementOverview>;
   expense: (id: string) => Promise<Expense>;
   recordExpense: (input: ExpenseInput, key: string) => Promise<Expense>;
   cancelExpense: (id: string, reason: string) => Promise<Expense>;

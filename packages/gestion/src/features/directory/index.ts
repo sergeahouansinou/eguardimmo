@@ -1,4 +1,5 @@
 export { ContactsPage as DirectoryContactsPage } from './ContactsPage';
+export { AgencyContactsPage as DirectoryAgencyContactsPage } from './agency/AgencyContactsPage';
 export { ContactFormPage as DirectoryContactFormPage } from './ContactFormPage';
 export { ContactDetailPage as DirectoryContactDetailPage } from './ContactDetailPage';
 export { DirectorySourceProvider, useDirectorySource } from './source';

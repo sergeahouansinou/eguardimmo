@@ -81,6 +81,8 @@ export interface Invoice {
   replayed: boolean | null;
 }
 
+export type ActionableInvoice = Pick<Invoice, 'id' | 'kind' | 'status' | 'number' | 'issuedOn' | 'outstanding' | 'sentAt' | 'totalGross'>;
+
 export const SEND_LIMIT_PER_INVOICE = 3;
 export const SEND_LIMIT_PER_ORGANIZATION = 60;
 

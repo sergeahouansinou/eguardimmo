@@ -4,7 +4,7 @@ import { Badge, Card, StatCard, Table, TableBody, TableCell, TableHead, TableHea
 import { DescriptionList, LedgerLines, NoRows, useGestionNavigation } from '../locataires/kit';
 import { formatDateFr } from '../locataires/kit/dates';
 import { arrearsLines, arrearsTotal, netToPayout } from './figures';
-import { dayTime, lineKindLabel, moneyText, periodKindLabel, periodText, plural, rateText, sectionLabel } from './labels';
+import { dayTime, lineKindLabel, moneyText, periodKindLabel, periodText, rateText, sectionLabel } from './labels';
 import type { Money, Report } from './model';
 import { reportingPaths } from './paths';
 
@@ -21,7 +21,6 @@ export function ReportInfoCard({ report, name }: { report: Report; name: string 
     { term: 'Publié le', detail: report.publishedAt === null ? '—' : dayTime(report.publishedAt) },
     { term: 'Publication planifiée', detail: report.scheduledFor === null ? '—' : dayTime(report.scheduledFor) },
     { term: 'Lecture', detail: read },
-    { term: 'Lots', detail: report.units.length === 0 ? '—' : plural(report.units.length, 'lot', 'lots') },
     { term: 'Mandats', detail: report.mandates.length === 0 ? '—' : report.mandates.map((mandate) => `${mandate.reference}${mandate.feeBasisPoints === null ? '' : ` (${rateText(mandate.feeBasisPoints)})`}`).join(', ') },
     ...(report.supersedesId === null
       ? []

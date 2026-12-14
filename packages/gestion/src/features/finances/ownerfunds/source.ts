@@ -26,9 +26,10 @@ import type {
   TrustDeposit,
   TrustTransfer,
 } from './model';
+import type { OverviewSource } from './overview/source';
 import type { SimulationSource } from './simulation/source';
 
-export interface OwnerFundsSource extends SimulationSource {
+export interface OwnerFundsSource extends SimulationSource, OverviewSource {
   readonly permissions: OwnerFundsPermissions;
   preview: (limit?: number) => Promise<PayoutPreview>;
   mandantAccount: (mandantId: string) => Promise<MandantAccount>;

@@ -1,4 +1,3 @@
-import type { Money } from "@/features/org/schemas";
 import { matchesQuery } from "@/lib/text";
 import { csvAmount } from "./csv";
 import { OTHER_CLASS, classLabel } from "./labels";
@@ -69,26 +68,4 @@ export function accountsCsvRows(accounts: readonly Account[]): string[][] {
           sideLetter(balance, account.normalSide),
         ]),
   );
-}
-
-export interface TrackedBalance {
-  role: string;
-  label: string;
-  hint: string;
-  value: Money;
-  normalSide: Account["normalSide"];
-}
-
-const TRACKED: readonly { role: string; label: string; hint: string }[] = [
-  { role: "tenant_receivable", label: "Dettes locataires", hint: "créances sur les locataires" },
-  { role: "owner_payable", label: "Dû aux mandants", hint: "à reverser aux mandants" },
-  { role: "trust_bank", label: "Banque mandants", hint: "fonds des mandants en banque" },
-];
-
-export function trackedBalances(accounts: readonly Account[], currency: string): TrackedBalance[] {
-  return TRACKED.flatMap((tracked) => {
-    const account = accounts.find((candidate) => candidate.role === tracked.role);
-    const value = account?.balances.find((balance) => balance.currency === currency);
-    return account === undefined || value === undefined ? [] : [{ ...tracked, hint: `${tracked.hint}, compte ${account.code}`, value, normalSide: account.normalSide }];
-  });
 }

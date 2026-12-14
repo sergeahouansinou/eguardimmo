@@ -62,7 +62,12 @@ export interface StaffMessage {
   attachments: ThreadAttachment[];
 }
 
+export interface StaffSharedAttachment extends ThreadAttachment {
+  sentAt: string;
+}
+
 export interface StaffThreadDetail extends StaffThreadSummary {
+  sharedAttachments?: StaffSharedAttachment[];
   messages: StaffMessage[];
   hasEarlier: boolean;
   earlierCursor: string | null;

@@ -1,27 +1,34 @@
 'use client';
 
-import { Badge, Button, Card, IconButton, Icon, Select, Tab, TabList, TabPanel, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow, Tabs } from '@eguardimmo/ui';
-import { BellRing, Check, Download, Eye, X } from 'lucide-react';
+import { SavedViews } from '@eguardimmo/shell';
+import { Button, ColumnsMenu, ExportButton, FilterBar, Icon, KpiCard, KpiGrid, ListCard, ListTabs, PageHeader, SelectionBar, useSelection } from '@eguardimmo/ui';
+import { BellRing, Check, CircleCheck, Clock, Eye, FileWarning, House, Send, ShieldCheck, UserRound, X } from 'lucide-react';
 import { useState } from 'react';
-import { CursorPager, useCursorPages } from '../../finances/rent/CursorPager';
-import { ListLoading, LoadError, NoRows, PageHeader, SearchInput, useNotify } from '../../locataires/kit';
+import { plural } from '../../finances/recovery/debtLabels';
+import { useDebounced } from '../../locataires/agency/hooks';
+import { useGestionNavigation, useNotify } from '../../locataires/kit';
+import type { ActionItem } from '../../locataires/kit/ActionMenu';
 import { downloadCsv, toCsv } from '../../locataires/kit/csv';
 import { formatDateFr } from '../../locataires/kit/dates';
-import { links } from '../../locataires/kit/links';
+import { allPages, nextSorting } from '../../register/model';
+import { RegisterFooter, RegisterState } from '../../register/RegisterState';
+import { locatairesPaths } from '../../locataires/paths';
 import { RoleGate, canManage } from '../shared/access';
-import { useLeaseLabels } from '../shared/hooks';
 import { ConfirmAction } from '../shared/parts/ConfirmAction';
 import { AttestationDialog } from './AttestationDialog';
+import { INSURANCE_COLUMNS, InsuranceTable } from './InsuranceTable';
+import { InsuranceFilters, InsuranceTokens } from './InsuranceFilters';
 import { RejectDialog } from './RejectDialog';
 import { RemindConfirm } from './RemindConfirm';
-import { useAcceptInsurance, useInsuranceSubmissions } from './hooks';
-import { CSV_HEADERS, SEGMENTS, csvRow, inSegment, matchesRow } from './insuranceList';
-import type { SegmentId, SubmissionRow } from './insuranceList';
-import { INSURANCE_STATUSES, insuranceStatusBadge, rejectionReasonLabel } from './model';
-import type { InsuranceQuery, InsuranceSubmission } from './model';
+import { useAcceptInsurance, useInsuranceRegister, useRemindMany } from './hooks';
+import { DEFAULT_REGISTER_CRITERIA, MAX_REMINDERS, REGISTER_VIEWS, hasRegisterFilters, registerCriteriaFromSaved, registerQuery } from './register';
+import type { BulkReminderOutcome, RegisterCriteria, RegisterRow } from './register';
+import { REGISTER_CSV_HEADERS, namesDetail, registerCsvRow, tenantNames } from './registerView';
+import { useInsuranceSource } from './source';
 
-const ALL = '';
 const CRUMBS = [{ label: 'Suivi' }, { label: 'Conformité', href: '/conformite' }, { label: 'Assurances des locataires' }];
+const VIEW_LABELS: Readonly<Record<(typeof REGISTER_VIEWS)[number], string>> = { to_process: 'À traiter', all: 'Toutes' };
+export const INSURANCE_EXPORT_FILE = 'assurances-locataires.csv';
 
 export function InsurancePage() {
   return (
@@ -31,154 +38,212 @@ export function InsurancePage() {
   );
 }
 
+type Pending = { kind: 'view' | 'accept' | 'reject' | 'remind'; row: RegisterRow } | { kind: 'bulk'; leaseIds: readonly string[] } | null;
+
+const SKIP_REASONS: Readonly<Record<string, string>> = {
+  insurance_reminder_too_soon: 'relance de moins de 7 jours',
+  insurance_submission_not_allowed: 'bail qui n’accepte plus de dépôt',
+};
+
+function outcomeText({ sent, skipped }: BulkReminderOutcome): string {
+  const done = `${plural(sent.length, 'relance envoyée', 'relances envoyées')}.`;
+  if (skipped.length === 0) return done;
+  const reasons = [...new Set(skipped.map((entry) => SKIP_REASONS[entry.code] ?? 'refus du serveur'))].join(', ');
+  return `${done} ${plural(skipped.length, 'bail non relancé', 'baux non relancés')} : ${reasons}.`;
+}
+
 function InsuranceContent() {
-  const pages = useCursorPages();
-  const [status, setStatus] = useState(ALL);
-  const query: InsuranceQuery = { cursor: pages.cursor, status: INSURANCE_STATUSES.find((value) => value === status) ?? null };
+  const { Link, push } = useGestionNavigation();
+  const notify = useNotify();
+  const source = useInsuranceSource();
+  const accept = useAcceptInsurance();
+  const remindMany = useRemindMany();
+  const [criteria, setCriteria] = useState<RegisterCriteria>(DEFAULT_REGISTER_CRITERIA);
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(25);
+  const [columns, setColumns] = useState<string[]>(() => INSURANCE_COLUMNS.map((column) => column.value));
+  const [pending, setPending] = useState<Pending>(null);
+  const [exporting, setExporting] = useState(false);
+  const search = useDebounced(criteria.search);
+  const query = registerQuery({ ...criteria, search });
+  const register = useInsuranceRegister({ ...query, page, per_page: perPage });
+  const data = register.data;
+  const rows = data?.data ?? [];
+  const selection = useSelection(rows.map((row) => row.lease.id));
+  const remindable = rows.filter((row) => selection.isSelected(row.lease.id) && row.state !== 'conforming').map((row) => row.lease.id);
+
+  const change = (patch: Partial<RegisterCriteria>) => {
+    setCriteria((current) => ({ ...current, ...patch }));
+    setPage(1);
+    selection.clear();
+  };
+  const goTo = (next: number) => { setPage(next); selection.clear(); };
+  const reset = () => { change({ ...DEFAULT_REGISTER_CRITERIA, view: criteria.view }); };
+  const close = () => { setPending(null); };
+  const remindAll = (leaseIds: readonly string[]) => { setPending({ kind: 'bulk', leaseIds: leaseIds.slice(0, MAX_REMINDERS) }); };
+
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const all = await allPages((next) => source.register({ ...query, page: next, per_page: 100 }));
+      downloadCsv(INSURANCE_EXPORT_FILE, toCsv(REGISTER_CSV_HEADERS, all.map(registerCsvRow)));
+      notify({ title: 'Export prêt', description: `${plural(all.length, 'bail exporté', 'baux exportés')} dans ${INSURANCE_EXPORT_FILE}.` });
+    } catch (error) {
+      notify({ tone: 'danger', title: 'Export impossible', description: error instanceof Error ? error.message : 'Réessayez dans un instant.' });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const actionsFor = (row: RegisterRow): ActionItem[] => {
+    const submission: ActionItem[] = row.pending_submission_id === null
+      ? []
+      : [
+          { id: 'view', label: 'Voir l’attestation déposée', icon: Eye, onSelect: () => { setPending({ kind: 'view', row }); } },
+          { id: 'accept', label: 'Accepter l’attestation', icon: Check, onSelect: () => { setPending({ kind: 'accept', row }); } },
+          { id: 'reject', label: 'Refuser l’attestation', icon: X, tone: 'danger', onSelect: () => { setPending({ kind: 'reject', row }); } },
+        ];
+    const reminder: ActionItem[] = row.state === 'conforming'
+      ? []
+      : [
+          {
+            id: 'remind',
+            label: row.remind_available_on === null ? 'Réclamer l’attestation' : `Relance possible le ${formatDateFr(row.remind_available_on)}`,
+            icon: BellRing,
+            disabled: row.remind_available_on !== null,
+            onSelect: () => { setPending({ kind: 'remind', row }); },
+          },
+        ];
+    const [tenant] = row.tenants;
+    return [
+      ...submission,
+      ...reminder,
+      { id: 'lease', label: 'Voir le bail', icon: House, onSelect: () => { push(`/baux/${row.lease.id}`); } },
+      ...(tenant ? [{ id: 'tenant', label: 'Voir le locataire', icon: UserRound, onSelect: () => { push(locatairesPaths.detail(tenant.id)); } }] : []),
+    ];
+  };
+
+  const kpis = data?.kpis;
+  const target = pending && pending.kind !== 'bulk' ? pending.row : null;
+  const targetName = target ? tenantNames(target) : '';
+  const submission = target?.pending_submission_id ? { id: target.pending_submission_id, insurer: target.insurer ?? '' } : null;
+
   return (
     <>
       <PageHeader
-        crumbs={[{ label: 'Accueil', href: links.home }, ...CRUMBS]}
+        Link={Link}
+        breadcrumb={CRUMBS}
         title="Assurances des locataires"
-        subtitle="Attestations d’assurance habitation déposées par les locataires, à examiner, à réclamer ou acceptées."
+        count={data?.counts.all}
+        subtitle="Attestations d’assurance habitation à jour, à réclamer ou expirées."
+        actions={
+          <>
+            <ExportButton disabled={!data || data.counts.all === 0 || exporting} onExport={() => { void exportCsv(); }} />
+            {kpis && kpis.missing.count > 0 ? (
+              <Button onClick={() => { remindAll(kpis.missing.lease_ids); }}>
+                <Icon icon={Send} />
+                Réclamer les attestations
+              </Button>
+            ) : null}
+          </>
+        }
       />
-      <Card role="region" aria-label="Liste des dépôts d’attestation" className="gap-3">
-        <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <Select
-            label="Statut"
-            placeholder="Tous les statuts"
-            options={[{ value: ALL, label: 'Tous les statuts' }, ...INSURANCE_STATUSES.map((value) => ({ value, label: insuranceStatusBadge[value].label }))]}
-            value={status}
-            onValueChange={(value) => { setStatus(value); pages.reset(); }}
+      {kpis ? (
+        <KpiGrid>
+          <KpiCard label="À jour" icon={ShieldCheck} value={kpis.conforming} detail={`sur ${plural(kpis.total, 'bail', 'baux')}`} />
+          <KpiCard
+            label="Manquantes"
+            icon={FileWarning}
+            tone={kpis.missing.count > 0 ? 'danger' : 'default'}
+            value={kpis.missing.count}
+            detail={namesDetail(kpis.missing.count, kpis.missing.names)}
+            {...(kpis.missing.count > 0 ? { action: 'Réclamer', onSelect: () => { remindAll(kpis.missing.lease_ids); } } : {})}
           />
-        </div>
-        <SubmissionsTable query={query} pages={pages} />
-      </Card>
-    </>
-  );
-}
-
-type Pending = { kind: 'view' | 'accept' | 'reject' | 'remind'; submission: InsuranceSubmission } | null;
-
-function SubmissionsTable({ query, pages }: { query: InsuranceQuery; pages: ReturnType<typeof useCursorPages> }) {
-  const submissions = useInsuranceSubmissions(query);
-  const labels = useLeaseLabels(submissions.data?.items.map((item) => item.leaseId) ?? []);
-  const accept = useAcceptInsurance();
-  const notify = useNotify();
-  const [pending, setPending] = useState<Pending>(null);
-  const [segment, setSegment] = useState<SegmentId>('toutes');
-  const [search, setSearch] = useState('');
-  if (submissions.isPending) return <ListLoading label="Chargement des dépôts d’attestation" />;
-  if (submissions.isError || submissions.data === undefined) return <LoadError title="Impossible de charger les dépôts d’attestation" />;
-  if (submissions.data.items.length === 0) return <NoRows>{query.status === null ? 'Aucun dépôt. Les attestations apparaissent ici quand un locataire en dépose une depuis son espace.' : 'Aucun dépôt ne correspond à ce statut.'}</NoRows>;
-
-  const rows: SubmissionRow[] = submissions.data.items.map((item) => {
-    const lease = labels.of(item.leaseId);
-    return {
-      submission: item,
-      tenant: labels.tenantOf(item.leaseId, item.partyId),
-      unit: lease === undefined ? '—' : [lease.unit, lease.property].filter((part): part is string => part !== null && part !== '').join(', ') || '—',
-      reference: labels.referenceOf(item.leaseId),
-    };
-  });
-  const visible = rows.filter((row) => inSegment(row.submission, segment) && matchesRow(row, search));
-  const exportCsv = () => {
-    downloadCsv('assurances-locataires.csv', toCsv(CSV_HEADERS, visible.map(csvRow)));
-    notify({ title: 'Export prêt', description: `${String(visible.length)} ${visible.length > 1 ? 'attestations exportées' : 'attestation exportée'} dans assurances-locataires.csv.` });
-  };
-
-  const target = pending?.submission ?? null;
-  const targetTenant = target === null ? '' : labels.tenantOf(target.leaseId, target.partyId);
-  const close = () => { setPending(null); };
-
-  return (
-    <>
-      <Tabs value={segment} defaultValue="toutes" onValueChange={(value) => { setSegment(SEGMENTS.find((entry) => entry.id === value)?.id ?? 'toutes'); }}>
-        <TabList aria-label="Filtrer les dépôts d’attestation">
-          {SEGMENTS.map((entry) => (
-            <Tab key={entry.id} value={entry.id} count={rows.filter((row) => inSegment(row.submission, entry.id)).length}>{entry.label}</Tab>
-          ))}
-        </TabList>
-        <TabPanel value={segment} className="flex flex-col gap-3 pt-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <SearchInput label="Rechercher un dépôt" placeholder="Locataire, bien, assureur, ex. : MAIF" value={search} onValueChange={setSearch} />
-            <Button variant="secondary" onClick={exportCsv} disabled={visible.length === 0}>
-              <Icon icon={Download} />
-              Exporter
-            </Button>
-          </div>
-          {visible.length === 0 ? <NoRows>Aucun dépôt ne correspond à ces filtres.</NoRows> : null}
-          {visible.length > 0 ? (
-            <Table aria-label="Dépôts d’attestation d’assurance">
-              <TableHead>
-                <TableRow>
-                  <TableHeaderCell>Locataire</TableHeaderCell>
-                  <TableHeaderCell>Bien</TableHeaderCell>
-                  <TableHeaderCell>Assureur</TableHeaderCell>
-                  <TableHeaderCell>Échéance</TableHeaderCell>
-                  <TableHeaderCell>Déposée le</TableHeaderCell>
-                  <TableHeaderCell>État</TableHeaderCell>
-                  <TableHeaderCell>Actions</TableHeaderCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {visible.map(({ submission: item, tenant, unit, reference }) => {
-                  const badge = insuranceStatusBadge[item.status];
-                  return (
-                    <TableRow key={item.id}>
-                      <TableCell>{tenant}</TableCell>
-                      <TableCell>
-                        {unit}
-                        <span className="block text-caption text-fg-subtle">{reference}</span>
-                      </TableCell>
-                      <TableCell>{`${item.insurer}, ${item.policyNumber}`}</TableCell>
-                      <TableCell>{formatDateFr(item.endsOn)}</TableCell>
-                      <TableCell>{formatDateFr(item.createdAt)}</TableCell>
-                      <TableCell>
-                        <span className="flex flex-col items-start gap-1">
-                          <Badge tone={badge.tone}>{badge.label}</Badge>
-                          {item.rejectionReason === null ? null : <span className="text-caption text-fg-subtle">{rejectionReasonLabel[item.rejectionReason]}</span>}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <span className="flex items-center gap-1">
-                          <IconButton label={`Voir l’attestation de ${tenant}`} icon={Eye} onClick={() => { setPending({ kind: 'view', submission: item }); }} />
-                          {item.status === 'pending' ? (
-                            <>
-                              <IconButton label={`Accepter l’attestation de ${tenant}`} icon={Check} onClick={() => { setPending({ kind: 'accept', submission: item }); }} />
-                              <IconButton label={`Refuser l’attestation de ${tenant}`} icon={X} variant="danger" onClick={() => { setPending({ kind: 'reject', submission: item }); }} />
-                            </>
-                          ) : null}
-                          {item.status === 'rejected' || item.status === 'withdrawn' ? (
-                            <IconButton label={`Réclamer l’attestation de ${tenant}`} icon={BellRing} onClick={() => { setPending({ kind: 'remind', submission: item }); }} />
-                          ) : null}
-                        </span>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          ) : null}
-        </TabPanel>
-      </Tabs>
-      <CursorPager pages={pages} nextCursor={submissions.data.nextCursor} label="Pagination des dépôts d’attestation" />
-      <AttestationDialog submission={pending?.kind === 'view' ? target : null} tenant={targetTenant} onClose={close} />
-      <RejectDialog submission={pending?.kind === 'reject' ? target : null} tenant={targetTenant} onClose={close} />
+          <KpiCard label={`Expirent sous ${String(kpis.expiring.days)} jours`} icon={Clock} value={kpis.expiring.count} detail={namesDetail(kpis.expiring.count, kpis.expiring.names)} />
+          <KpiCard label="Relances envoyées" icon={CircleCheck} value={kpis.reminders_this_month} detail="ce mois-ci" />
+        </KpiGrid>
+      ) : null}
+      <ListCard aria-label="Liste des assurances">
+        <ListTabs
+          label="Filtrer les assurances"
+          value={criteria.view}
+          onValueChange={(next) => { change({ view: REGISTER_VIEWS.find((view) => view === next) ?? 'all' }); }}
+          tabs={REGISTER_VIEWS.map((view) => ({ value: view, label: VIEW_LABELS[view], count: data?.counts[view] }))}
+          end={<SavedViews screen="assurances" filters={{ ...criteria }} onApply={(saved) => { change(registerCriteriaFromSaved(saved)); }} />}
+        >
+          <FilterBar
+            summary={data ? plural(data.meta.total, 'résultat', 'résultats') : null}
+            end={
+              <ColumnsMenu
+                columns={INSURANCE_COLUMNS.map((column) => ({ value: column.value, label: column.label, locked: column.locked ?? false }))}
+                visible={columns}
+                onChange={setColumns}
+              />
+            }
+          >
+            <InsuranceFilters criteria={criteria} facets={data?.facets} onChange={change} />
+          </FilterBar>
+          <InsuranceTokens criteria={criteria} facets={data?.facets} onChange={change} onClearAll={reset} />
+          <SelectionBar count={selection.selectedIds.length} onClear={selection.clear}>
+            {remindable.length > 0 ? (
+              <Button variant="nav" size="sm" onClick={() => { remindAll(remindable); }}>Réclamer les attestations</Button>
+            ) : null}
+          </SelectionBar>
+          <RegisterState
+            rows={data?.data.length}
+            isError={register.isError}
+            errorTitle="Impossible de charger les assurances des locataires"
+            loadingLabel="Chargement des assurances"
+            filtered={hasRegisterFilters(criteria)}
+            onReset={reset}
+            empty={
+              criteria.view === 'to_process'
+                ? { icon: ShieldCheck, title: 'Rien à traiter', description: 'Aucune attestation n’est manquante, proche de son échéance ou à examiner.' }
+                : { icon: ShieldCheck, title: 'Aucun bail à suivre', description: 'Les logements loués apparaissent ici avec leur attestation d’assurance.' }
+            }
+          >
+            <InsuranceTable
+              rows={rows}
+              visible={columns}
+              criteria={criteria}
+              onSort={(sort) => { change(nextSorting(criteria, sort)); }}
+              selection={selection}
+              actionsFor={actionsFor}
+            />
+          </RegisterState>
+          {data && rows.length > 0 ? <RegisterFooter meta={data.meta} shown={rows.length} onPage={goTo} onPerPage={(size) => { setPerPage(size); goTo(1); }} /> : null}
+        </ListTabs>
+      </ListCard>
+      <AttestationDialog submission={pending?.kind === 'view' ? submission : null} tenant={targetName} onClose={close} />
+      <RejectDialog submission={pending?.kind === 'reject' ? submission : null} tenant={targetName} onClose={close} />
       <ConfirmAction
         open={pending?.kind === 'accept'}
         title="Accepter cette attestation ?"
-        description={`Une pièce de conformité « assurance habitation » est créée pour le bail ${target === null ? '' : labels.referenceOf(target.leaseId)} dans la même opération, avec les dates déposées.`}
+        description={`Une pièce de conformité « assurance habitation » est créée pour le bail ${target?.lease.reference ?? ''} dans la même opération, avec les dates déposées.`}
         confirmLabel="Accepter l’attestation"
         failureTitle="Attestation non acceptée"
         run={async () => {
-          if (target === null) return;
-          await accept.mutateAsync(target.id);
+          if (submission === null) return;
+          await accept.mutateAsync(submission.id);
           notify({ title: 'Attestation acceptée', description: 'La pièce de conformité est créée et la couverture du bail est à jour.' });
         }}
         onClose={close}
       />
-      <RemindConfirm leaseId={target?.leaseId ?? ''} open={pending?.kind === 'remind'} onClose={close} />
+      <ConfirmAction
+        open={pending?.kind === 'bulk'}
+        title="Réclamer les attestations ?"
+        description={`Les locataires de ${plural(pending?.kind === 'bulk' ? pending.leaseIds.length : 0, 'bail', 'baux')} reçoivent une demande de dépôt. Une seule relance est possible par période de 7 jours et par bail. Ce n’est pas une mise en demeure.`}
+        confirmLabel="Envoyer les relances"
+        failureTitle="Relances non envoyées"
+        run={async () => {
+          if (pending?.kind !== 'bulk') return;
+          const outcome = await remindMany.mutateAsync(pending.leaseIds);
+          selection.clear();
+          notify({ title: 'Demande traitée', description: outcomeText(outcome) });
+        }}
+        onClose={close}
+      />
+      <RemindConfirm leaseId={target?.lease.id ?? ''} open={pending?.kind === 'remind'} onClose={close} />
     </>
   );
 }

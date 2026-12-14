@@ -13,6 +13,7 @@ export const bankingKeys = {
   statements: (accountId: string | null, cursor: string | null) => [...BANKING_ROOT, 'statements', accountId, cursor] as const,
   statement: (id: string) => [...BANKING_ROOT, 'statement', id] as const,
   lines: (query: LineQuery) => [...BANKING_ROOT, 'lines', query] as const,
+  overview: (accountId: string) => [...BANKING_ROOT, 'overview', accountId] as const,
   bookLines: (query: BookLineQuery) => [...BANKING_ROOT, 'book-lines', query] as const,
   reconciliations: (accountId: string | null, cursor: string | null) => [...BANKING_ROOT, 'reconciliations', accountId, cursor] as const,
   reconciliation: (id: string) => [...BANKING_ROOT, 'reconciliation', id] as const,
@@ -72,6 +73,11 @@ export function useStatement(id: string) {
 export function useLines(query: LineQuery, options: { enabled?: boolean; pollMs?: number | false } = {}) {
   const source = useBankingSource();
   return useBankingQuery(bankingKeys.lines(query), () => source.lines(query), { enabled: options.enabled ?? true, refetchInterval: options.pollMs ?? false });
+}
+
+export function useOverview(accountId: string) {
+  const source = useBankingSource();
+  return useBankingQuery(bankingKeys.overview(accountId), () => source.overview(accountId), { enabled: accountId !== '' });
 }
 
 export function useBookLines(query: BookLineQuery, enabled = true) {

@@ -14,6 +14,7 @@ export const agedBalance = {
       "unit": {
         "id": "01a26941-e0f1-7143-aadb-0d086f693144",
         "reference": "LOT-80799",
+        "address": {"line1": "12 rue des Tilleuls", "line2": null, "postal_code": "69006", "city": "Lyon", "country": "FR"},
         "property": {
           "id": "01a26941-e0f0-7052-b099-cf099b9895b2",
           "name": "Résidence Moreno"
@@ -27,6 +28,7 @@ export const agedBalance = {
         "amount": 202000,
         "currency": "EUR"
       },
+      "not_due": {"amount": 0, "currency": "EUR"},
       "buckets": {
         "0_30": {
           "amount": 70000,
@@ -49,6 +51,9 @@ export const agedBalance = {
       "oldest_due_date": "2026-09-05",
       "days_overdue": 72,
       "last_payment_on": "2026-11-10",
+      "has_account": true,
+      "reminders": {"count": 1, "last_on": "2026-11-10"},
+      "next_step": "follow_up",
       "case": {
         "id": "01a26941-e1ab-73ea-a364-ec338c111d86",
         "number": "RC-2026-0001",
@@ -71,6 +76,7 @@ export const agedBalance = {
       "unit": {
         "id": "01a26941-e1b4-7067-9c91-6cdc31260006",
         "reference": "LOT-94362",
+        "address": {"line1": "3 avenue Meunier", "line2": null, "postal_code": "69006", "city": "Lyon", "country": "FR"},
         "property": {
           "id": "01a26941-e1b3-71af-b4de-7158a1e4b681",
           "name": "Résidence Meunier"
@@ -81,6 +87,7 @@ export const agedBalance = {
         "amount": 12000,
         "currency": "EUR"
       },
+      "not_due": {"amount": 45000, "currency": "EUR"},
       "buckets": {
         "0_30": {
           "amount": 0,
@@ -103,6 +110,9 @@ export const agedBalance = {
       "oldest_due_date": "2026-10-15",
       "days_overdue": 32,
       "last_payment_on": null,
+      "has_account": false,
+      "reminders": {"count": 0, "last_on": null},
+      "next_step": "first_reminder",
       "case": null
     }
   ],
@@ -147,6 +157,7 @@ export const agedBalance = {
         "items": 0
       }
     ],
+    "not_due": {"amount": 45000, "currency": "EUR"},
     "unassigned": {
       "items": 0,
       "outstanding": {
@@ -200,6 +211,7 @@ export const agedBalanceEmpty = {
         "items": 0
       }
     ],
+    "not_due": {"amount": 0, "currency": "EUR"},
     "unassigned": {
       "items": 0,
       "outstanding": {

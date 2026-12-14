@@ -3,9 +3,9 @@ import type { ConformiteSource } from '../source';
 import type { CertificateQuery, CertificateType } from '../model';
 import { conformitePermissions } from '../permissions';
 import type { ConformiteRole } from '../permissions';
-import { toCertificate, toCertificateType } from './conformiteMapping';
+import { toCertificate, toCertificateSummary, toCertificateType } from './conformiteMapping';
 import { createPayload, ensureValid, renewPayload, uploadForm } from './conformitePayloads';
-import { apiCertificatePage, apiCertificateResponse, apiFileResponse, apiTermSchema, apiTermsResponse } from './conformiteSchemas';
+import { apiCertificateHistory, apiCertificatePage, apiCertificateResponse, apiCertificateSummary, apiFileResponse, apiOrganizationCurrency, apiTermSchema, apiTermsResponse } from './conformiteSchemas';
 import { ConformiteApiError } from './conformiteErrors';
 import { createConformiteTransport } from './conformiteTransport';
 
@@ -63,6 +63,10 @@ export function createApiConformiteSource({ client, organizationId, role }: ApiC
       const page = await transport.get('documents', '/certificates', apiCertificatePage, certificateQuery(query));
       return { items: page.data.map(toCertificate), nextCursor: page.meta.next_cursor };
     },
+    summary: async (subject) =>
+      toCertificateSummary((await transport.get('documents', '/certificates/summary', apiCertificateSummary, { subject_type: subject?.type, subject_id: subject?.id })).data),
+    history: async (id) => (await transport.get('documents', `/certificates/${segment(id)}/history`, apiCertificateHistory)).data.map(toCertificate),
+    currency: async () => (await transport.get('organization', '', apiOrganizationCurrency)).data.currency,
     certificate: async (id) => toCertificate((await transport.get('documents', `/certificates/${segment(id)}`, apiCertificateResponse)).data),
     createCertificate: async (input) => {
       const type = await typeOf(input.typeId);

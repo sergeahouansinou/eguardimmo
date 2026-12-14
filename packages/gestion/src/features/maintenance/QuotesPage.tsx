@@ -152,7 +152,7 @@ function QuoteRow({ row, supplierName, canSubmit }: { row: QuoteSummary; supplie
     <TableRow>
       <TableCell strong>
         <span className="flex flex-col">
-          <span>{row.reference}</span>
+          <Link href={maintenancePaths.quote(row.interventionId, row.id)} className={linkClass}>{row.reference}</Link>
           <span className="text-caption font-normal text-fg-subtle">{quoteKindLabel[row.kind]}</span>
         </span>
       </TableCell>

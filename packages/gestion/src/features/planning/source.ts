@@ -1,10 +1,10 @@
 'use client';
 
 import { MissingSourceError, createSourceContext } from '../locataires/kit/sourceContext';
-import type { EventInput, Occurrence, PlanningEvent, PlanningTask, TaskInput, TaskPage, TaskQuery } from './model';
+import type { EventInput, Occurrence, OccurrenceFilters, PlanningEvent, PlanningTask, TaskInput, TaskPage, TaskQuery } from './model';
 
 export interface PlanningSource {
-  occurrences: (from: string, to: string) => Promise<Occurrence[]>;
+  occurrences: (from: string, to: string, filters?: OccurrenceFilters) => Promise<Occurrence[]>;
   event: (id: string) => Promise<PlanningEvent>;
   createEvent: (input: EventInput) => Promise<PlanningEvent>;
   updateEvent: (id: string, lockVersion: number, input: EventInput) => Promise<PlanningEvent>;

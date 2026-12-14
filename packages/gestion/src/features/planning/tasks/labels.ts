@@ -1,12 +1,20 @@
 import type { BadgeTone } from '@eguardimmo/ui';
-import { TASK_STATUSES } from '../model';
-import type { TaskStatus } from '../model';
+import { TASK_PRIORITIES, TASK_STATUSES } from '../model';
+import type { TaskPriority, TaskStatus } from '../model';
 
 export const taskStatusBadge: Record<TaskStatus, { label: string; tone: BadgeTone }> = {
   open: { label: 'À faire', tone: 'info' },
   done: { label: 'Terminé', tone: 'success' },
   cancelled: { label: 'Annulé', tone: 'neutral' },
 };
+
+export const taskPriorityBadge: Record<TaskPriority, { label: string; tone: BadgeTone }> = {
+  urgent: { label: 'Urgente', tone: 'danger' },
+  normal: { label: 'Normale', tone: 'neutral' },
+  low: { label: 'Basse', tone: 'neutral' },
+};
+
+export const TASK_PRIORITY_OPTIONS = TASK_PRIORITIES.map((value) => ({ value, label: taskPriorityBadge[value].label }));
 
 export const STATUS_FILTERS = [
   { value: 'open', label: 'Ouvertes' },

@@ -1,6 +1,8 @@
 export { CertificatesPage as ConformitePage } from './CertificatesPage';
 export { CertificateDetailPage as PieceConformitePage } from './CertificateDetailPage';
 export { DocumentsPage as DocumentsConformitePage } from './DocumentsPage';
+export { AgencyCertificatesPage } from './agency/AgencyCertificatesPage';
+export { AgencyCertificatePage } from './agency/AgencyCertificatePage';
 export { ConformiteSourceProvider, useConformiteSource } from './source';
 export type { ConformiteSource } from './source';
 export { createApiConformiteSource } from './api/conformiteSource';

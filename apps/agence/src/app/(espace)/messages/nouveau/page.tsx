@@ -1,6 +1,8 @@
 import { NewMessagePage } from "@eguardimmo/messagerie";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ApiNewMessage } from "@/features/messagerie/MessagesScreens";
+import { dataSource } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Nouveau message" };
 
@@ -13,6 +15,8 @@ export default function Page({ searchParams }: PageProps<"/messages/nouveau">) {
 }
 
 async function Screen({ searchParams }: Pick<PageProps<"/messages/nouveau">, "searchParams">) {
-  const { destinataire } = await searchParams;
-  return <NewMessagePage {...(typeof destinataire === "string" ? { initialRecipientId: destinataire } : {})} />;
+  const { destinataire, section } = await searchParams;
+  const recipientId = typeof destinataire === "string" ? destinataire : undefined;
+  if (dataSource === "api") return <ApiNewMessage team={section === "equipe"} {...(recipientId === undefined ? {} : { recipientId })} />;
+  return <NewMessagePage {...(recipientId === undefined ? {} : { initialRecipientId: recipientId })} />;
 }

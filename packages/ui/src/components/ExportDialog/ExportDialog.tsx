@@ -40,7 +40,10 @@ export interface ExportDialogProps {
   formats: readonly ExportFormat[];
   scopes: readonly ExportScope[];
   columns: readonly ExportColumn[];
+  defaultColumns?: readonly string[] | undefined;
   note?: ReactNode;
+  initialFormat?: string | undefined;
+  children?: ReactNode;
   onExport: (choice: ExportChoice) => void;
 }
 
@@ -52,12 +55,17 @@ function plural(count: number): string {
   return count > 1 ? 'lignes' : 'ligne';
 }
 
-export function ExportDialog({ open, onOpenChange, title, description, formats, scopes, columns, note, onExport }: ExportDialogProps) {
-  const [format, setFormat] = useState(() => firstAvailable(formats));
+export function ExportDialog({ open, onOpenChange, title, description, formats, scopes, columns, defaultColumns, note, initialFormat, children, onExport }: ExportDialogProps) {
+  const [format, setFormat] = useState(() => initialFormat ?? firstAvailable(formats));
+  const [wasOpen, setWasOpen] = useState(open);
   const [scope, setScope] = useState(() => scopes.find((item) => item.count > 0)?.value ?? scopes[0]?.value ?? '');
-  const [chosen, setChosen] = useState<readonly string[]>(() => columns.map((column) => column.value));
+  const [chosen, setChosen] = useState<readonly string[]>(() => columns.map((column) => column.value).filter((value) => defaultColumns?.includes(value) ?? true));
   const rows = scopes.find((item) => item.value === scope)?.count ?? 0;
   const ready = format !== '' && rows > 0 && chosen.length > 0;
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open && initialFormat !== undefined) setFormat(initialFormat);
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -94,6 +102,7 @@ export function ExportDialog({ open, onOpenChange, title, description, formats, 
             onValueChange={setScope}
             className="[&>div]:flex-col"
           />
+          {children}
           <fieldset className="flex min-w-0 flex-col gap-1.5 border-0 p-0">
             <legend className="mb-1.5 p-0 text-caption text-fg-muted">Colonnes</legend>
             <div className="grid gap-1.5 sm:grid-cols-2">

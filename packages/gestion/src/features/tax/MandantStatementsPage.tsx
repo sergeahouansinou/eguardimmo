@@ -4,7 +4,7 @@ import { Button, Card, EmptyState, Icon, Select } from '@eguardimmo/ui';
 import { FilePlus2, Receipt } from 'lucide-react';
 import { useState } from 'react';
 import { CursorPager, useCursorPages } from '../finances/rent/CursorPager';
-import { PageHeader } from '../locataires/kit';
+import { LinkButton, PageHeader } from '../locataires/kit';
 import { links } from '../locataires/kit/links';
 import { QueryState } from '../orgapi/QueryState';
 import { useOrgPermission } from '../orgapi/hooks';
@@ -12,6 +12,7 @@ import { GenerateDialog } from './GenerateDialog';
 import { SummariesTable } from './SummariesTable';
 import { useStatements, useTaxMandants, useTaxRetry } from './hooks';
 import { SUPPORTED_YEAR } from './model';
+import { taxPaths } from './paths';
 
 const ALL = 'all';
 const YEARS_SHOWN = 5;
@@ -35,12 +36,15 @@ export function MandantStatementsPage() {
         title="Fiscalité des mandants"
         subtitle={`Revenus fonciers ${String(SUPPORTED_YEAR)} par mandant, prêts à reporter sur la déclaration. À générer, vérifier puis publier dans l’espace du mandant.`}
         actions={
-          prepare.write ? (
-            <Button onClick={() => { setGenerating(true); }}>
-              <Icon icon={FilePlus2} />
-              Générer les relevés
-            </Button>
-          ) : null
+          <>
+            <LinkButton href={taxPaths.home}>Vue par mandant</LinkButton>
+            {prepare.write ? (
+              <Button onClick={() => { setGenerating(true); }}>
+                <Icon icon={FilePlus2} />
+                Générer les relevés
+              </Button>
+            ) : null}
+          </>
         }
       />
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">

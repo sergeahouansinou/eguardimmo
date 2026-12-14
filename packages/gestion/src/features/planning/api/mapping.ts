@@ -18,6 +18,10 @@ export function toOccurrence(row: z.infer<typeof apiOccurrence>): Occurrence {
     propertyId: row.property_id,
     unitId: row.unit_id,
     leaseId: row.lease_id,
+    property: row.property,
+    unit: row.unit,
+    attendeeNames: row.attendees?.map((attendee) => attendee.name),
+    tenants: row.tenants,
   };
 }
 
@@ -63,9 +67,16 @@ export function toTask(row: z.infer<typeof apiTask>): PlanningTask {
     leaseId: row.lease_id,
     createdByUserId: row.created_by_user_id,
     lockVersion: row.lock_version,
+    priority: row.priority,
+    assigneeName: row.assignee?.name,
+    property: row.property,
+    unit: row.unit,
+    tenants: row.tenants,
   };
 }
 
 export function toTaskPage(page: z.infer<typeof apiTaskPage>): TaskPage {
-  return { items: page.data.map(toTask), nextCursor: page.meta.has_more ? page.meta.next_cursor : null };
+  const { total, page: current, last_page: lastPage, per_page: perPage, tabs } = page.meta;
+  const totals = total === undefined || current === undefined || lastPage === undefined || perPage === undefined ? undefined : { total, page: current, lastPage, perPage };
+  return { items: page.data.map(toTask), nextCursor: page.meta.has_more ? page.meta.next_cursor : null, totals, tabs };
 }

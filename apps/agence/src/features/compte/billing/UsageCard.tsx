@@ -4,8 +4,17 @@ import { Alert, Card, CardHeader, CardTitle, ProgressBar, Skeleton } from "@egua
 import { USAGE_LABELS, usagePercent, usageValue } from "./format";
 import type { useBillingUsage } from "./queries";
 
+const MAIN_FEATURES: readonly string[] = ["properties", "users", "storage_mb", "signatures_monthly"];
+
+const rank = (feature: string): number => {
+  const index = MAIN_FEATURES.indexOf(feature);
+  return index === -1 ? MAIN_FEATURES.length : index;
+};
+
 export function UsageCard({ usage }: { usage: ReturnType<typeof useBillingUsage> }) {
-  const lines = (usage.data ?? []).filter((line) => line.feature in USAGE_LABELS);
+  const lines = (usage.data ?? [])
+    .filter((line) => line.feature in USAGE_LABELS && (MAIN_FEATURES.includes(line.feature) || line.limit !== null))
+    .sort((a, b) => rank(a.feature) - rank(b.feature));
   return (
     <Card role="region" aria-label="Utilisation">
       <CardHeader>

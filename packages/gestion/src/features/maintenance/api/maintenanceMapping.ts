@@ -1,8 +1,11 @@
 import { isCurrency } from '../../../format/money';
 import type {
   Intervention,
+  InterventionContext,
   InterventionDetail,
+  InterventionPage,
   Money,
+  UnitRef,
   PartyChoice,
   QuoteSummary,
   Supplier,
@@ -13,7 +16,7 @@ import { TAX_CATEGORIES } from '../model';
 import { MaintenanceApiError } from './maintenanceErrors';
 import type { ApiIntervention, ApiInterventionDetail, ApiQuoteSummary, ApiSupplier, ApiTerms } from './maintenanceSchemas';
 import type { z } from 'zod';
-import type { apiPartyPage, apiUnitPage } from './maintenanceSchemas';
+import type { apiContextResponse, apiInterventionPage, apiPartyPage, apiUnitPage } from './maintenanceSchemas';
 
 export function toMoney(api: { amount: number; currency: string }): Money {
   if (!isCurrency(api.currency)) {
@@ -23,6 +26,8 @@ export function toMoney(api: { amount: number; currency: string }): Money {
 }
 
 const moneyOrNull = (api: { amount: number; currency: string } | null): Money | null => (api === null ? null : toMoney(api));
+const toUnitRef = (api: { id: string; reference: string; property_name: string | null }): UnitRef => ({ id: api.id, reference: api.reference, propertyName: api.property_name });
+const toTenant = (api: { id: string; name: string; lease_id: string }) => ({ id: api.id, name: api.name, leaseId: api.lease_id });
 
 export function toIntervention(api: ApiIntervention): Intervention {
   return {
@@ -39,7 +44,11 @@ export function toIntervention(api: ApiIntervention): Intervention {
     availability: api.availability,
     propertyId: api.property_id,
     unitId: api.unit_id,
-    unit: api.unit === null ? null : { id: api.unit.id, reference: api.unit.reference, propertyName: api.unit.property_name },
+    unit: api.unit === null ? null : toUnitRef(api.unit),
+    property: api.property,
+    pendingQuote: api.pending_quote
+      ? { id: api.pending_quote.id, supplierPartyId: api.pending_quote.supplier_party_id, supplierName: api.pending_quote.supplier_name, issuedOn: api.pending_quote.issued_on, totalGross: toMoney(api.pending_quote.total_gross) }
+      : api.pending_quote,
     leaseId: api.lease_id,
     mandateId: api.mandate_id,
     mandant: api.mandant,
@@ -87,6 +96,9 @@ export function toDetail(api: ApiInterventionDetail): InterventionDetail {
       visibleToOwner: file.visible_to_owner,
       visibleToTenant: file.visible_to_tenant,
       createdAt: file.created_at,
+      name: file.name,
+      mimeType: file.mime_type,
+      sizeBytes: file.size_bytes,
     })),
     visits: api.visits.map((visit) => ({
       id: visit.id,
@@ -114,6 +126,7 @@ export function toDetail(api: ApiInterventionDetail): InterventionDetail {
       totalNet: toMoney(quote.total_net),
       totalTax: toMoney(quote.total_tax),
       totalGross: toMoney(quote.total_gross),
+      supplierName: quote.supplier_name,
       lines: (quote.lines ?? []).map((line) => ({
         position: line.position,
         label: line.label,
@@ -170,6 +183,50 @@ export function toDetail(api: ApiInterventionDetail): InterventionDetail {
       })),
       lockVersion: invoice.lock_version,
     })),
+    address: api.address ? { line1: api.address.line1, line2: api.address.line2 ?? null, postalCode: api.address.postal_code, city: api.address.city, country: api.address.country } : api.address,
+    mandate: api.mandate,
+    tenants: api.tenants?.map(toTenant),
+    supplierContact: api.supplier_contact,
+  };
+}
+
+export function toInterventionPage({ data, meta }: z.infer<typeof apiInterventionPage>): InterventionPage {
+  const { total, page, last_page: lastPage, per_page: perPage, tabs, kpis } = meta;
+  return {
+    items: data.map(toIntervention),
+    nextCursor: meta.next_cursor ?? null,
+    totals: total === undefined || page === undefined || lastPage === undefined ? undefined : { total, page, lastPage, perPage },
+    tabs,
+    kpis: kpis
+      ? {
+          open: kpis.open,
+          quotesToSubmit: {
+            count: kpis.quotes_to_submit.count,
+            first: kpis.quotes_to_submit.first
+              ? {
+                  interventionId: kpis.quotes_to_submit.first.intervention_id,
+                  title: kpis.quotes_to_submit.first.title,
+                  unit: kpis.quotes_to_submit.first.unit ? toUnitRef(kpis.quotes_to_submit.first.unit) : null,
+                  amount: toMoney(kpis.quotes_to_submit.first.amount),
+                }
+              : null,
+          },
+          completedLastMonth: { month: kpis.completed_last_month.month, count: kpis.completed_last_month.count, averageDays: kpis.completed_last_month.average_days },
+        }
+      : undefined,
+  };
+}
+
+export function toContext({ data }: z.infer<typeof apiContextResponse>): InterventionContext {
+  const limit = data.works_limit;
+  return {
+    unit: toUnitRef(data.unit),
+    property: data.property,
+    mandate: data.mandate ? { id: data.mandate.id, reference: data.mandate.reference, isSuspended: data.mandate.is_suspended } : null,
+    mandant: data.mandant,
+    worksLimit: typeof limit?.amount === 'number' ? toMoney({ amount: limit.amount, currency: limit.currency }) : null,
+    lease: data.lease,
+    tenants: data.tenants.map(toTenant),
   };
 }
 

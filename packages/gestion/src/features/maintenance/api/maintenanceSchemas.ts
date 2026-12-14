@@ -29,6 +29,9 @@ const count = z.number().int().nonnegative();
 const money = z.object({ amount: z.number().int(), currency: z.string().length(3) });
 const committedMoney = z.object({ amount: z.number().int().nullable(), currency: z.string().length(3) });
 const named = z.object({ id, name: z.string().nullable() }).nullable();
+const propertyRef = z.object({ id, name: z.string() });
+const unitRef = z.object({ id, reference: z.string(), property_name: z.string().nullable() });
+const tenantRef = z.object({ id, name: z.string(), lease_id: id });
 
 const eventSchema = z.object({
   id,
@@ -47,6 +50,9 @@ export const apiFileSchema = z.object({
   visible_to_owner: z.boolean(),
   visible_to_tenant: z.boolean(),
   created_at: timestamp.nullable(),
+  name: z.string().nullable().optional(),
+  mime_type: z.string().nullable().optional(),
+  size_bytes: count.nullable().optional(),
 });
 
 const visitSummarySchema = z.object({ id, scheduled_on: isoDate, slot: z.enum(VISIT_SLOTS), status: z.enum(VISIT_STATUSES) });
@@ -92,6 +98,7 @@ const quoteSchema = z.object({
       }),
     )
     .nullable(),
+  supplier_name: z.string().nullable().optional(),
 });
 
 export const apiQuoteSummarySchema = z.object({
@@ -178,7 +185,9 @@ const baseShape = {
   availability: z.string().nullable(),
   property_id: id.nullable(),
   unit_id: id.nullable(),
-  unit: z.object({ id, reference: z.string(), property_name: z.string().nullable() }).nullable(),
+  unit: unitRef.nullable(),
+  property: propertyRef.nullable().optional(),
+  pending_quote: z.object({ id, supplier_party_id: id.nullable(), supplier_name: z.string().nullable(), issued_on: isoDate, total_gross: money }).nullable().optional(),
   lease_id: id.nullable(),
   mandate_id: id.nullable(),
   mandant: named,
@@ -212,6 +221,10 @@ export const apiInterventionDetailSchema = z.object({
   quotes: z.array(quoteSchema),
   approvals: z.array(approvalSchema),
   invoices: z.array(invoiceSchema),
+  address: z.object({ line1: z.string(), line2: z.string().nullable().optional(), postal_code: z.string(), city: z.string(), country: z.string() }).nullable().optional(),
+  mandate: z.object({ id, reference: z.string() }).nullable().optional(),
+  tenants: z.array(tenantRef).optional(),
+  supplier_contact: z.object({ name: z.string(), phone: z.string().nullable(), email: z.string().nullable() }).nullable().optional(),
 });
 
 export const apiSupplierSchema = z.object({
@@ -227,7 +240,36 @@ export const apiSupplierSchema = z.object({
 
 const cursorMeta = z.object({ per_page: count, next_cursor: z.string().nullable() });
 
-export const apiInterventionPage = z.object({ data: z.array(apiInterventionSchema), meta: cursorMeta });
+const kpisSchema = z.object({
+  open: z.object({ count, urgent: count }),
+  quotes_to_submit: z.object({ count, first: z.object({ intervention_id: id, title: z.string(), unit: unitRef.nullable(), amount: money }).nullable() }),
+  completed_last_month: z.object({ month: z.string(), count, average_days: count.nullable() }),
+});
+
+export const apiInterventionPage = z.object({
+  data: z.array(apiInterventionSchema),
+  meta: z.object({
+    per_page: count,
+    next_cursor: z.string().nullable().optional(),
+    page: count.optional(),
+    total: count.optional(),
+    last_page: count.optional(),
+    tabs: z.object({ open: count, done: count, archived: count }).optional(),
+    kpis: kpisSchema.optional(),
+  }),
+});
+
+export const apiContextResponse = z.object({
+  data: z.object({
+    unit: unitRef,
+    property: propertyRef,
+    mandate: z.object({ id, reference: z.string(), is_suspended: z.boolean() }).nullable(),
+    mandant: z.object({ id, name: z.string() }).nullable(),
+    works_limit: z.object({ amount: z.number().int().nullable(), currency: z.string().length(3) }).nullable(),
+    lease: z.object({ id, reference: z.string() }).nullable(),
+    tenants: z.array(tenantRef),
+  }),
+});
 export const apiInterventionResponse = z.object({ data: apiInterventionDetailSchema });
 export const apiQuotePage = z.object({ data: z.array(apiQuoteSummarySchema), meta: cursorMeta });
 export const apiSupplierPage = z.object({ data: z.array(apiSupplierSchema), meta: cursorMeta });

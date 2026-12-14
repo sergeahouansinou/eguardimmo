@@ -50,6 +50,17 @@ const flagOf = (value: unknown): boolean | null => (typeof value === 'boolean' ?
 
 const characteristic = (unit: ApiUnit, key: string): unknown => unit.characteristics[key];
 
+function buildingValues(unit: ApiUnit): { buildingFloors?: number; heatingMode?: string; heatingEnergy?: string } {
+  const floors = integerOf(characteristic(unit, 'building_floors'));
+  const mode = characteristic(unit, 'heating_mode');
+  const energy = characteristic(unit, 'heating_energy');
+  return {
+    ...(floors === null ? {} : { buildingFloors: floors }),
+    ...(typeof mode === 'string' ? { heatingMode: mode } : {}),
+    ...(typeof energy === 'string' ? { heatingEnergy: energy } : {}),
+  };
+}
+
 export const roomsOf = (unit: ApiUnit): number | null => integerOf(characteristic(unit, 'rooms'));
 export const surfaceOf = (unit: ApiUnit): number | null => (unit.surface_hundredths === null ? null : unit.surface_hundredths / 100);
 
@@ -187,6 +198,7 @@ export function toLotDetail(unit: ApiUnit, property: ApiProperty, occupancy: Api
       rooms,
       floor: row.floor ?? '',
       elevator: flagOf(characteristic(unit, 'has_elevator')) ?? false,
+      ...buildingValues(unit),
       heating: 'electrique',
       amenities: [],
       rent: null,

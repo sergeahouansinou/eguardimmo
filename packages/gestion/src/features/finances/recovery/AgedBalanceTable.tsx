@@ -1,23 +1,27 @@
 'use client';
 
-import { Badge, Button, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
+import { Avatar, Badge, EntityCell, SelectAllCell, SelectCell, SortHeaderCell, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
+import type { Selection } from '@eguardimmo/ui';
 import { Fragment } from 'react';
-import { BUCKET_SHORT } from './AgedBalanceKpis';
-import { sumRows } from './agedBalanceView';
-import type { BalanceGroup, GroupBy } from './agedBalanceView';
-import { actLabel, caseBadge } from './labels';
+import { BUCKET_SHORT, followUpText, sumRows } from './agedBalanceView';
+import type { BalanceFilters, BalanceGroup, BalanceSort, BalanceSums, GroupBy } from './agedBalanceView';
+import { initialsOf } from './DebtsTable';
+import { nextStepTone, tenantLabel } from './debtLabels';
 import { AGING_BUCKETS } from './model';
 import type { AgedBalanceRow, Money } from './model';
 import { recoveryPaths } from './paths';
 import { moneyText } from '../rent/labels';
-import { useGestionNavigation } from '../../locataires/kit';
+import { rentPaths } from '../rent/paths';
+import { ActionMenu, useGestionNavigation } from '../../locataires/kit';
+import type { ActionItem } from '../../locataires/kit';
 import { formatDateFr } from '../../locataires/kit/dates';
 import { locatairesPaths } from '../../locataires/paths';
 import { biensPaths } from '../../biens/paths';
 import { reportingPaths } from '../../reporting/paths';
 
-const COLUMNS = 9;
 const FOCUS = 'hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+
+export const balanceKey = (row: AgedBalanceRow): string => `${row.partyId}|${row.leaseId}`;
 
 const cell = (value: Money): string => (value.amount === 0 ? '—' : moneyText(value));
 
@@ -29,84 +33,111 @@ function groupHref(group: BalanceGroup, by: GroupBy): string | null {
   return null;
 }
 
-function FollowUp({ row }: { row: AgedBalanceRow }) {
-  const { Link } = useGestionNavigation();
-  if (row.followUp === null) return <span className="text-fg-subtle">Aucun dossier</span>;
-  const badge = caseBadge[row.followUp.status];
-  const lastAct = row.followUp.lastAct;
-  return (
-    <div className="flex flex-col items-start gap-0.5">
-      <Link href={recoveryPaths.case(row.followUp.caseId)} className={FOCUS}>
-        <Badge tone={badge.tone}>{`${row.followUp.number} · ${badge.label}`}</Badge>
-      </Link>
-      {lastAct ? <span className="text-caption text-fg-subtle">{`${actLabel[lastAct.type]} le ${formatDateFr(lastAct.performedOn)}`}</span> : null}
-    </div>
-  );
+interface RowContext {
+  asOf: string;
+  shown: (column: string) => boolean;
+  selection: Selection;
+  writable: boolean;
+  onRemind: ((row: AgedBalanceRow) => void) | null;
 }
 
-function RowAction({ row }: { row: AgedBalanceRow }) {
-  const { Link } = useGestionNavigation();
-  const href = row.followUp ? recoveryPaths.case(row.followUp.caseId) : recoveryPaths.unpaid;
-  return (
-    <Button variant="ghost" size="sm" asChild>
-      <Link href={href}>
-        {row.followUp ? 'Voir le dossier ' : 'Ouvrir un dossier '}
-        <span className="sr-only">{`de ${row.name ?? 'locataire inconnu'}, bail ${row.leaseReference}`}</span>
-      </Link>
-    </Button>
-  );
-}
+function BalanceRow({ row, asOf, shown, selection, writable, onRemind }: RowContext & { row: AgedBalanceRow }) {
+  const { Link, push } = useGestionNavigation();
+  const key = balanceKey(row);
+  const name = tenantLabel(row.name);
+  const followUp = followUpText(row, asOf);
+  const actions: ActionItem[] = [
+    { id: 'sheet', label: 'Voir la fiche impayé', onSelect: () => { push(recoveryPaths.debt(row.partyId, row.leaseId)); } },
+    { id: 'account', label: 'Voir le compte du locataire', onSelect: () => { push(locatairesPaths.account(row.partyId)); } },
+    ...(writable && onRemind ? [{ id: 'remind', label: 'Envoyer une relance', onSelect: () => { onRemind(row); } }] : []),
+    ...(writable ? [{ id: 'pay', label: 'Saisir un paiement', onSelect: () => { push(rentPaths.newPayment(row.leaseId)); } }] : []),
+    ...(row.followUp ? [{ id: 'case', label: `Voir le dossier ${row.followUp.number}`, onSelect: () => { push(recoveryPaths.case(row.followUp?.caseId ?? '')); } }] : []),
+  ];
+  const where = [row.unit?.reference, row.mandant?.name].filter(Boolean).join(' · ');
 
-function BalanceRow({ row }: { row: AgedBalanceRow }) {
-  const { Link } = useGestionNavigation();
-  const where = [row.unit ? `${row.unit.reference} · ${row.unit.propertyName}` : null, row.mandant ? `Mandant : ${row.mandant.name ?? 'inconnu'}` : null].filter((part) => part !== null);
   return (
-    <TableRow>
-      <TableCell strong>
-        <Link href={locatairesPaths.detail(row.partyId)} className={FOCUS}>
-          {row.name ?? 'Locataire inconnu'}
-        </Link>
-        <span className="block text-caption font-normal text-fg-subtle">{[`Bail ${row.leaseReference}`, ...where].join(' · ')}</span>
+    <TableRow selected={selection.isSelected(key)}>
+      <SelectCell checked={selection.isSelected(key)} onToggle={() => { selection.toggle(key); }} label={`Sélectionner ${name}, bail ${row.leaseReference}`} />
+      <TableCell>
+        <EntityCell
+          media={<Avatar initials={initialsOf(name)} size="md" />}
+          title={<Link href={locatairesPaths.account(row.partyId)} className={FOCUS}>{name}</Link>}
+          subtitle={where || `Bail ${row.leaseReference}`}
+        />
       </TableCell>
-      <TableCell numeric className="text-fg-danger">{moneyText(row.outstanding)}</TableCell>
-      {AGING_BUCKETS.map((bucket) => (
-        <TableCell numeric key={bucket}>{cell(row.buckets[bucket])}</TableCell>
-      ))}
-      <TableCell>{formatDateFr(row.lastPaymentOn)}</TableCell>
-      <TableCell><FollowUp row={row} /></TableCell>
-      <TableCell className="print:hidden"><RowAction row={row} /></TableCell>
+      {shown('total') ? <TableCell numeric className="text-fg-danger">{moneyText(row.outstanding)}</TableCell> : null}
+      {shown('notDue') ? <TableCell numeric>{cell(row.notDue)}</TableCell> : null}
+      {AGING_BUCKETS.map((bucket) => (shown(bucket) ? <TableCell numeric key={bucket}>{cell(row.buckets[bucket])}</TableCell> : null))}
+      {shown('payment') ? <TableCell>{formatDateFr(row.lastPaymentOn)}</TableCell> : null}
+      {shown('followUp') ? (
+        <TableCell>
+          {followUp === '' ? '—' : <Badge tone={row.reminders.lastOn === asOf || row.nextStep === null ? 'neutral' : nextStepTone[row.nextStep]}>{followUp}</Badge>}
+        </TableCell>
+      ) : null}
+      <TableCell className="print:hidden">
+        <ActionMenu label={`Plus d’actions sur ${name}, bail ${row.leaseReference}`} items={actions} />
+      </TableCell>
     </TableRow>
   );
 }
 
-function TotalRow({ label, rows, strong }: { label: string; rows: readonly AgedBalanceRow[]; strong?: boolean }) {
-  const { total, buckets } = sumRows(rows);
+function SumRow({ label, sums, shown }: { label: string; sums: BalanceSums; shown: (column: string) => boolean }) {
   return (
-    <TableRow className="bg-muted">
-      <TableCell strong={strong}>{label}</TableCell>
-      <TableCell numeric strong>{moneyText(total)}</TableCell>
-      {AGING_BUCKETS.map((bucket) => (
-        <TableCell numeric strong key={bucket}>{moneyText(buckets[bucket])}</TableCell>
-      ))}
-      <TableCell colSpan={2} />
+    <TableRow total>
+      <TableCell />
+      <TableCell>{label}</TableCell>
+      {shown('total') ? <TableCell numeric>{moneyText(sums.total)}</TableCell> : null}
+      {shown('notDue') ? <TableCell numeric>{moneyText(sums.notDue)}</TableCell> : null}
+      {AGING_BUCKETS.map((bucket) => (shown(bucket) ? <TableCell numeric key={bucket}>{moneyText(sums.buckets[bucket])}</TableCell> : null))}
+      {shown('payment') ? <TableCell /> : null}
+      {shown('followUp') ? <TableCell /> : null}
       <TableCell className="print:hidden" />
     </TableRow>
   );
 }
 
-export function AgedBalanceTable({ groups, by, rows }: { groups: readonly BalanceGroup[]; by: GroupBy; rows: readonly AgedBalanceRow[] }) {
+export function AgedBalanceTable({
+  groups,
+  by,
+  rows,
+  filters,
+  columns,
+  asOf,
+  selection,
+  writable,
+  onRemind,
+  onSort,
+}: {
+  groups: readonly BalanceGroup[];
+  by: GroupBy;
+  rows: readonly AgedBalanceRow[];
+  filters: BalanceFilters;
+  columns: readonly string[];
+  asOf: string;
+  selection: Selection;
+  writable: boolean;
+  onRemind: ((row: AgedBalanceRow) => void) | null;
+  onSort: (sort: BalanceSort, direction: 'asc' | 'desc') => void;
+}) {
   const { Link } = useGestionNavigation();
+  const shown = (column: string) => columns.includes(column);
+  const sortOf = (sort: BalanceSort) => (filters.sort === sort ? filters.direction : null);
+  const toggle = (sort: BalanceSort) => () => {
+    const first = sort === 'tenant' ? 'asc' : 'desc';
+    onSort(sort, filters.sort === sort ? (filters.direction === 'asc' ? 'desc' : 'asc') : first);
+  };
+
   return (
-    <Table aria-label="Balance âgée des locataires" scrollLabel="Balance âgée, défilement horizontal">
+    <Table density="list" aria-label="Balance âgée des locataires" scrollLabel="Balance âgée, défilement horizontal">
       <TableHead>
         <TableRow>
-          <TableHeaderCell>Locataire</TableHeaderCell>
-          <TableHeaderCell numeric>Dette totale</TableHeaderCell>
-          {AGING_BUCKETS.map((bucket) => (
-            <TableHeaderCell numeric key={bucket}>{BUCKET_SHORT[bucket]}</TableHeaderCell>
-          ))}
-          <TableHeaderCell>Dernier paiement</TableHeaderCell>
-          <TableHeaderCell>Suivi</TableHeaderCell>
+          <SelectAllCell state={selection.state} onToggle={selection.toggleAll} />
+          <SortHeaderCell sort={sortOf('tenant')} onSort={toggle('tenant')}>Locataire</SortHeaderCell>
+          {shown('total') ? <SortHeaderCell numeric sort={sortOf('total')} onSort={toggle('total')}>Dette totale</SortHeaderCell> : null}
+          {shown('notDue') ? <TableHeaderCell numeric>Non échu</TableHeaderCell> : null}
+          {AGING_BUCKETS.map((bucket) => (shown(bucket) ? <TableHeaderCell numeric key={bucket}>{BUCKET_SHORT[bucket]}</TableHeaderCell> : null))}
+          {shown('payment') ? <SortHeaderCell sort={sortOf('payment')} onSort={toggle('payment')}>Dernier paiement</SortHeaderCell> : null}
+          {shown('followUp') ? <TableHeaderCell>Suivi</TableHeaderCell> : null}
           <TableHeaderCell className="print:hidden">Actions</TableHeaderCell>
         </TableRow>
       </TableHead>
@@ -117,20 +148,20 @@ export function AgedBalanceTable({ groups, by, rows }: { groups: readonly Balanc
             <Fragment key={group.key}>
               {group.label === null ? null : (
                 <TableRow className="bg-muted">
-                  <TableCell strong colSpan={COLUMNS}>
+                  <TableCell strong colSpan={columns.length + 2}>
                     {href ? <Link href={href} className={FOCUS}>{group.label}</Link> : group.label}
-                    <span className="ml-2 font-normal text-fg-subtle">{`${String(group.rows.length)} bail${group.rows.length > 1 ? 'x' : ''}`}</span>
+                    <span className="ml-2 font-normal text-fg-subtle">{`${String(group.rows.length)} ${group.rows.length > 1 ? 'baux' : 'bail'}`}</span>
                   </TableCell>
                 </TableRow>
               )}
               {group.rows.map((row) => (
-                <BalanceRow key={`${row.partyId}-${row.leaseId}`} row={row} />
+                <BalanceRow key={balanceKey(row)} row={row} asOf={asOf} shown={shown} selection={selection} writable={writable} onRemind={onRemind} />
               ))}
-              {group.label === null ? null : <TotalRow label={`Sous-total ${group.label}`} rows={group.rows} />}
+              {group.label === null ? null : <SumRow label={`Sous-total ${group.label}`} sums={group} shown={shown} />}
             </Fragment>
           );
         })}
-        <TotalRow label="Total" rows={rows} strong />
+        <SumRow label="Total" sums={sumRows(rows)} shown={shown} />
       </TableBody>
     </Table>
   );

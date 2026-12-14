@@ -11,6 +11,7 @@ export const MAINTENANCE_ROOT = ['gestion', 'maintenance'] as const;
 export const maintenanceKeys = {
   interventions: (query: InterventionQuery) => [...MAINTENANCE_ROOT, 'interventions', query] as const,
   intervention: (id: string) => [...MAINTENANCE_ROOT, 'intervention', id] as const,
+  context: (unitId: string) => [...MAINTENANCE_ROOT, 'context', unitId] as const,
   quotes: (query: QuoteQuery) => [...MAINTENANCE_ROOT, 'quotes', query] as const,
   supplierChoices: [...MAINTENANCE_ROOT, 'supplier-choices'] as const,
   suppliers: (query: SupplierQuery) => [...MAINTENANCE_ROOT, 'suppliers', query] as const,
@@ -43,6 +44,11 @@ export function useInterventions(query: InterventionQuery) {
 export function useIntervention(id: string) {
   const source = useMaintenanceSource();
   return useMaintenanceQuery(maintenanceKeys.intervention(id), () => source.intervention(id));
+}
+
+export function useInterventionContext(unitId: string | null) {
+  const source = useMaintenanceSource();
+  return useQuery({ queryKey: maintenanceKeys.context(unitId ?? ''), queryFn: () => source.context(unitId ?? ''), retry: false, enabled: unitId !== null && source.permissions.available });
 }
 
 export function useSuppliers(query: SupplierQuery) {

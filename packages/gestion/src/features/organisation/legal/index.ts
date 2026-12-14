@@ -1,4 +1,5 @@
 export { LegalIdentityPage as IdentiteLegalePage } from './LegalIdentityPage';
+export type { LegalFrame, LegalFrameProps } from './LegalIdentityPage';
 export { LegalIdentitySourceProvider, useLegalIdentitySource } from './source';
 export type { LegalIdentitySource } from './source';
 export { createApiLegalIdentitySource } from './api/legalSource';

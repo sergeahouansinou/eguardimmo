@@ -11,13 +11,14 @@ import { KIND_LABELS } from './labels';
 
 export interface AgendaItem {
   key: string;
-  source: AgendaSource;
+  source: AgendaSource | 'inspection';
   date: string;
   time: string | null;
   title: string;
   label: string;
   href: string;
   alert: boolean;
+  detail?: string;
 }
 
 export function occurrenceItem(occurrence: Occurrence, timeZone: string): AgendaItem {
@@ -53,6 +54,8 @@ export function interventionItems(intervention: Intervention): AgendaItem[] {
   if (FINISHED_INTERVENTIONS.includes(intervention.status)) return [];
   const href = maintenancePaths.intervention(intervention.id);
   const alert = intervention.priority === 'urgent';
+  const context = [intervention.unit?.reference, intervention.supplier?.name].filter(Boolean).join(', ');
+  const detail = context === '' ? undefined : context;
   const visits = intervention.visits.filter((visit) => PLANNED_VISITS.includes(visit.status));
   if (visits.length > 0) {
     return visits.map((visit) => ({
@@ -64,10 +67,11 @@ export function interventionItems(intervention: Intervention): AgendaItem[] {
       label: `Visite d’intervention · ${slotLabel[visit.slot].toLowerCase()}`,
       href,
       alert: alert || visit.status === 'reschedule_requested',
+      detail,
     }));
   }
   if (intervention.dueOn === null) return [];
-  return [{ key: `intervention:${intervention.id}`, source: 'intervention', date: intervention.dueOn, time: null, title: intervention.title, label: 'Intervention à échéance', href, alert }];
+  return [{ key: `intervention:${intervention.id}`, source: 'intervention', date: intervention.dueOn, time: null, title: intervention.title, label: 'Intervention à échéance', href, alert, detail }];
 }
 
 export function certificateItem(certificate: Certificate): AgendaItem | null {

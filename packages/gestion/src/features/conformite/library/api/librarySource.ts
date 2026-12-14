@@ -4,6 +4,7 @@ import { createConformiteTransport } from '../../api/conformiteTransport';
 import { conformitePermissions } from '../../permissions';
 import type { ConformiteRole } from '../../permissions';
 import type { LibraryQuery } from '../model';
+import { libraryRegisterSchema } from '../register';
 import type { LibrarySource } from '../source';
 import { toLibraryError } from './libraryErrors';
 import { toLibraryEntry } from './libraryMapping';
@@ -59,6 +60,7 @@ export function createApiLibrarySource({ client, organizationId, role }: ApiLibr
         const page = await transport.get('documents', '/library', apiLibraryPage, listQuery(query, cursor));
         return { items: page.data.map(toLibraryEntry), nextCursor: page.meta.next_cursor };
       }),
+    register: (query) => guard(() => transport.get('reporting', '/documents', libraryRegisterSchema, query)),
     file: (document) => guard(async () => toLibraryEntry((await transport.post('documents', '/library', apiLibraryEntryResponse, libraryForm(document))).data)),
     archive: (entryId) => guard(async () => toLibraryEntry((await transport.post('documents', `/library/${segment(entryId)}/archive`, apiLibraryEntryResponse)).data)),
     restore: (entryId) => guard(() => restore(entryId)),

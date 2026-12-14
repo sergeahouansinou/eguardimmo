@@ -35,6 +35,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const library = `/api/v1/org/${ORG}/documents/library`;
+const register = `/api/v1/org/${ORG}/reporting/documents`;
 const links = { first: null, last: null, prev: null, next: null };
 const meta = { per_page: 25, next_cursor: null, prev_cursor: null };
 
@@ -56,11 +57,31 @@ const entry = {
   },
 };
 
+const registerPage = {
+  data: [
+    {
+      id: entry.id,
+      kind: entry.kind,
+      description: null,
+      archived_at: null,
+      lock_version: 1,
+      created_at: entry.created_at,
+      file: { id: entry.file.id, name: entry.file.name, mime_type: entry.file.mime_type, size_bytes: entry.file.size_bytes, scan_status: entry.file.scan_status },
+      subject: { ...entry.file.subject, label: "M-2026-0012" },
+      sharing: { mandant: true, tenant: false },
+    },
+  ],
+  meta: { page: 1, per_page: 25, total: 1, last_page: 1, as_of: "2026-12-14" },
+  counts: { active: 1, archived: 0 },
+  facets: { subjects: [] },
+};
+
 function stubApi(role = "owner", extra: Record<string, unknown> = {}) {
   const calls: { method: string; path: string; form: FormData | null }[] = [];
   const routes: Record<string, unknown> = {
     "/api/v1/me/profiles": { data: [{ space: "organization", label: "Agence Soleil", meta: { organization: ORG, kind: "agency", role } }] },
     [library]: { data: [entry], links, meta },
+    [register]: registerPage,
     [documents("/certificates")]: { data: [], links, meta },
     ...extra,
   };
@@ -104,12 +125,12 @@ describe("Documents de l'agence en mode api", () => {
     const table = await screen.findByRole("table", { name: "Documents de la bibliothèque" });
     expect(within(table).getByText("Mandat de gestion M-2026-0012.pdf")).toBeTruthy();
     expect(within(table).getByText("Analyse en cours")).toBeTruthy();
-    expect(calls.map((call) => call.path)).toEqual(expect.arrayContaining([library, documents("/certificates")]));
+    expect(calls.map((call) => call.path)).toEqual(expect.arrayContaining([register, documents("/certificates")]));
     expect(screen.getByRole("link", { name: "Ajouter un document" }).getAttribute("href")).toBe("/documents/ajout");
   });
 
   it("signale l'échec de la bibliothèque avec Réessayer, sans document de démonstration", async () => {
-    stubApi("owner", { [library]: undefined });
+    stubApi("owner", { [register]: undefined });
 
     renderWith(<DocumentsPage />);
 

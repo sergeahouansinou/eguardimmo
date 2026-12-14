@@ -1,21 +1,25 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Alert, Button, Card, CardTitle, RadioGroup, Select, TextField, useToast } from "@eguardimmo/ui";
+import { useOrganizationSession } from "@eguardimmo/shell";
+import { Alert, Button, Card, CardTitle, PageHeader, RadioGroup, Select, TextField, useToast } from "@eguardimmo/ui";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { FieldRow, FormSection } from "@/components/ui/FormSection";
 import { KeyValueList } from "@/components/ui/KeyValueList";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { agenceRoutes, mandatHref } from "@/espace/routes";
+import { FileDrop } from "@/features/kit/FileDrop";
 import { CURRENCIES, currencyDigits, currencyLabel, currencySymbol, parseAmount, parseRateBasisPoints } from "@/lib/currency";
 import { formatDay } from "@/lib/dates";
 import { formatEuros } from "@/lib/money";
 import { FEE_BASE_LABELS, FEE_BASE_OPTIONS, FEE_TAX_MODE_LABELS, FEE_TAX_MODE_OPTIONS } from "../feeTerms";
 import { UNAVAILABLE, plural } from "../labels";
-import { useCreateMandat } from "../queries";
+import { createApiMandatesSource } from "../api/mandatesSource";
+import { SIGNED_MANDATE_FILE_RULES } from "./signedFile";
+import { portefeuilleKeys, useCreateMandat, useMandatFileUpload } from "../queries";
 import { PortefeuilleError } from "../source";
 import type { MandatFormOptions } from "../source";
 import { FormStepper, StepAnchor } from "../shared/FormStepper";
@@ -59,6 +63,11 @@ export function MandatApiForm({ options, todayIso, defaults }: { options: Mandat
   const params = useSearchParams();
   const toast = useToast();
   const create = useCreateMandat();
+  const upload = useMandatFileUpload();
+  const session = useOrganizationSession();
+  const queryClient = useQueryClient();
+  const [signedFile, setSignedFile] = useState<File | null>(null);
+  const [activating, setActivating] = useState(false);
   const [failure, setFailure] = useState<{ message: string; error: unknown }>();
   const requested = params.get("mandant") ?? "";
   const {
@@ -86,6 +95,14 @@ export function MandatApiForm({ options, todayIso, defaults }: { options: Mandat
   const mandant = options.mandants.find((item) => item.id === values.mandantId);
   const unitsError = errors.units?.message ?? errors.units?.root?.message;
 
+  const activateWithFile = async (mandatId: string, signedOn: string, file: File) => {
+    if (!session) throw new PortefeuilleError("Aucune organisation n’est sélectionnée.", undefined, "unavailable");
+    const mandates = createApiMandatesSource({ client: session.client, organizationId: session.organization.organization });
+    const fileId = await upload(mandatId, file);
+    const current = await mandates.get(mandatId);
+    await mandates.activate(mandatId, current.lock_version, signedOn, fileId);
+  };
+
   const save = (draft: boolean) =>
     handleSubmit(async (formValues) => {
       setFailure(undefined);
@@ -97,9 +114,26 @@ export function MandatApiForm({ options, todayIso, defaults }: { options: Mandat
         setError("signedOn", { message: "La date de signature ne peut pas être dans le futur." });
         return;
       }
+      if (draft && signedFile !== null) {
+        setError("signedOn", { message: "Un brouillon ne garde pas le mandat signé : créez le mandat, ou retirez le fichier." });
+        return;
+      }
       try {
-        const mandat = await create.mutateAsync(toNewApiMandat(formValues, draft));
-        toast.show({ title: draft || !mandat.signed ? "Brouillon enregistré" : "Mandat créé", description: `Mandat ${mandat.number}` });
+        const withFile = !draft && signedFile !== null;
+        const mandat = await create.mutateAsync(toNewApiMandat(formValues, draft || withFile));
+        let title = draft || (!withFile && !mandat.signed) ? "Brouillon enregistré" : "Mandat créé";
+        let description = `Mandat ${mandat.number}`;
+        if (withFile) {
+          setActivating(true);
+          try {
+            await activateWithFile(mandat.id, formValues.signedOn, signedFile);
+          } catch (error: unknown) {
+            title = "Brouillon enregistré, activation impossible";
+            description = `Mandat ${mandat.number} : ${error instanceof Error ? error.message : "L'activation a échoué."}`;
+          }
+          await queryClient.invalidateQueries({ queryKey: portefeuilleKeys.all });
+        }
+        toast.show({ title, description });
         router.push(mandatHref(mandat.id));
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : "L'enregistrement a échoué.";
@@ -124,7 +158,7 @@ export function MandatApiForm({ options, todayIso, defaults }: { options: Mandat
     { id: "mandant", label: "Mandant et biens", done: required[0] === true && required[1] === true && unitsFilled },
     { id: "honoraires", label: "Honoraires et reversement", done: required.slice(3, 7).every(Boolean) },
     { id: "duree", label: "Durée", done: required[7] === true && required[8] === true },
-    { id: "signature", label: "Signature", done: filled(values.signedOn) },
+    { id: "signature", label: "Mandat signé", done: filled(values.signedOn) },
     { id: "recap", label: "Récapitulatif" },
     { id: "controles", label: "Contrôles" },
   ];
@@ -132,9 +166,10 @@ export function MandatApiForm({ options, todayIso, defaults }: { options: Mandat
   return (
     <form onSubmit={(event) => { void save(false)(event); }} noValidate className="flex flex-col gap-3">
       <PageHeader
-        crumbs={[{ label: "Mandats", href: agenceRoutes.mandats }, { label: "Nouveau mandat" }]}
+        Link={Link}
+        breadcrumb={[{ label: "Mandats", href: agenceRoutes.mandats }, { label: "Nouveau mandat" }]}
         title="Nouveau mandat"
-        description="Lots confiés, honoraires et reversement. Un mandat activé couvre ses lots : aucun autre mandat de l'agence ne peut les couvrir sur la même période."
+        subtitle="Biens confiés, honoraires et reversement. Le mandat doit être signé avant tout encaissement."
       />
       {defaults === null ? null : (
         <Alert tone="info" title="Conditions préremplies">
@@ -229,9 +264,9 @@ export function MandatApiForm({ options, todayIso, defaults }: { options: Mandat
           </StepAnchor>
 
           <StepAnchor id="signature">
-            <FormSection title="Signature">
+            <FormSection title="Mandat signé">
+              <FileDrop title="Joindre le mandat signé" hint="PDF, 10 Mo au maximum" rules={SIGNED_MANDATE_FILE_RULES} file={signedFile} onFileChange={setSignedFile} browseLabel="Choisir un fichier" />
               <TextField label="Date de signature" type="date" placeholder="13/11/2026" hint="Nécessaire pour activer le mandat. Laissez vide pour enregistrer un brouillon." {...register("signedOn")} {...(errors.signedOn?.message ? { error: errors.signedOn.message } : {})} />
-              <p className="text-caption text-fg-subtle">{`${UNAVAILABLE} : le dépôt du mandat signé n'est pas encore relié.`}</p>
             </FormSection>
           </StepAnchor>
         </div>
@@ -243,7 +278,7 @@ export function MandatApiForm({ options, todayIso, defaults }: { options: Mandat
               <KeyValueList
                 items={[
                   { label: "Mandant", value: mandant?.name ?? "—" },
-                  { label: "Lots", value: plural(values.units.filter((unit) => unit.unitId !== "").length, "lot", "lots") },
+                  { label: "Biens", value: plural(values.units.filter((unit) => unit.unitId !== "").length, "lot", "lots") },
                   { label: "Honoraires", value: fee === null ? "—" : values.feeKind === "percentage" ? `${values.feePercent} %` : `${formatEuros(fee, currency)} par mois` },
                   { label: "Base de calcul", value: values.feeBase === "" ? "—" : FEE_BASE_LABELS[values.feeBase] },
                   { label: "Honoraires exprimés", value: FEE_TAX_MODE_LABELS[values.feeTaxMode] },
@@ -269,10 +304,10 @@ export function MandatApiForm({ options, todayIso, defaults }: { options: Mandat
           <Button variant="ghost" asChild>
             <Link href={agenceRoutes.mandats}>Annuler</Link>
           </Button>
-          <Button variant="secondary" loading={create.isPending} onClick={(event) => { void save(true)(event); }}>
+          <Button variant="secondary" loading={create.isPending || activating} onClick={(event) => { void save(true)(event); }}>
             Enregistrer le brouillon
           </Button>
-          <Button type="submit" loading={create.isPending}>
+          <Button type="submit" loading={create.isPending || activating}>
             Créer le mandat
           </Button>
         </div>

@@ -29,6 +29,7 @@ export const TAILWIND_COLOR_NAMES = {
   'nav.text': 'nav-fg',
   'nav.muted': 'nav-muted',
   'nav.active': 'nav-active',
+  'nav.alert': 'nav-alert',
   'nav.active-bg': 'nav-active-bg',
   'info.bg': 'info',
   'info.border': 'info-line',

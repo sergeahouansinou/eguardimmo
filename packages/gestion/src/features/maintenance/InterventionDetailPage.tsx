@@ -3,7 +3,6 @@
 import { Alert, Badge } from '@eguardimmo/ui';
 import { useState } from 'react';
 import { ListLoading, LoadError, NotFoundPanel, PageHeader } from '../locataires/kit';
-import type { ActionItem } from '../locataires/kit';
 import { links } from '../locataires/kit/links';
 import { FilesCard } from './cards/FilesCard';
 import { HeaderActions } from './cards/HeaderActions';
@@ -15,6 +14,7 @@ import { TimelineCard } from './cards/TimelineCard';
 import { VisitsCard } from './cards/VisitsCard';
 import { DialogHost } from './dialogs/DialogHost';
 import type { DialogRequest } from './dialogs/DialogHost';
+import { interventionMenu } from './actionMenu';
 import { interventionActions, submittableQuote } from './actions';
 import { useIntervention, useMaintenancePermissions, useNatureTerms } from './hooks';
 import { MaintenanceApiError } from './api/maintenanceErrors';
@@ -48,16 +48,7 @@ function Detail({ id }: { id: string }) {
   const intervention = query.data;
   const actions = interventionActions(intervention, permissions);
   const show = (request: DialogRequest) => { setOpen({ request, snapshot: intervention }); };
-  const menu: ActionItem[] = [
-    ...(actions.qualify ? [{ id: 'qualify', label: 'Qualifier', onSelect: () => { show({ name: 'qualify' }); } }] : []),
-    ...(actions.assign ? [{ id: 'assign', label: intervention.supplier ? 'Changer de prestataire' : 'Assigner un prestataire', onSelect: () => { show({ name: 'assign' }); } }] : []),
-    ...(actions.engage ? [{ id: 'engage', label: 'Engager les travaux', onSelect: () => { show({ name: 'engage' }); } }] : []),
-    ...(actions.complete ? [{ id: 'complete', label: 'Marquer terminée', onSelect: () => { show({ name: 'complete' }); } }] : []),
-    ...(actions.close ? [{ id: 'close', label: 'Clôturer', onSelect: () => { show({ name: 'close' }); } }] : []),
-    ...(actions.reopen ? [{ id: 'reopen', label: 'Rouvrir', onSelect: () => { show({ name: 'reopen' }); } }] : []),
-    ...(actions.decline ? [{ id: 'decline', label: 'Classer sans suite', tone: 'danger' as const, separatorBefore: true, onSelect: () => { show({ name: 'decline' }); } }] : []),
-    ...(actions.cancel ? [{ id: 'cancel', label: 'Annuler l’intervention', tone: 'danger' as const, onSelect: () => { show({ name: 'cancel' }); } }] : []),
-  ];
+  const menu = interventionMenu(intervention, actions, show);
 
   return (
     <>

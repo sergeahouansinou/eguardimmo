@@ -5,7 +5,9 @@ import { expectNoA11yViolations } from '../../../../test/axe';
 import { norm } from '../../../../test/lots';
 import * as api from './api/responses.fixtures';
 import { ownerFundsPaths } from './paths';
-import { ownerFundsUrl, renderOwnerFunds } from './testing';
+import { trustByLease, trustByMandant } from './overview/fixtures';
+import { ownerFundsUrl, renderOwnerFunds, reportingUrl } from './testing';
+import type { RecordedCall } from './api/testing';
 import { TrustPage } from './TrustPage';
 
 const SLOW = { timeout: 4000 };
@@ -14,7 +16,10 @@ const depositsUrl = ownerFundsUrl('/trust/deposits');
 const withdrawalsUrl = ownerFundsUrl('/trust/withdrawals');
 const confirmUrl = ownerFundsUrl(`/trust/deposits/${api.IDS.deposit}/confirm`);
 
+const balancesUrl = reportingUrl('/trust');
+const balances = (call: RecordedCall) => ({ body: call.search.get('group') === 'lease' ? trustByLease : trustByMandant });
 const trustRoutes = (coverage = api.coverage, deposits = api.depositsPage) => ({
+  [`GET ${balancesUrl}`]: balances,
   [`GET ${coverageUrl}`]: { body: coverage },
   [`GET ${depositsUrl}`]: { body: deposits },
 });
@@ -38,11 +43,49 @@ describe('fonds de tiers : cantonnement', () => {
     await expectNoA11yViolations(container);
   });
 
-  it('met en tête les fonds détenus sur le compte de tiers', async () => {
+  it('met en tête les fonds détenus, la garantie et l’écart bancaire servis', async () => {
     renderOwnerFunds(<TrustPage />, trustRoutes());
     const headline = await screen.findByRole('region', { name: 'Fonds détenus' }, SLOW);
-    expect(norm(headline.textContent)).toContain('9 000 €');
-    expect(norm(headline.textContent)).toContain('Sur le compte de tiers');
+    expect(norm(headline.textContent)).toContain('4 500 €');
+    expect(norm(screen.getByRole('region', { name: 'Dont dépôts de garantie' }).textContent)).toContain('1 bail');
+    expect(norm(screen.getByRole('region', { name: 'Garantie financière' }).textContent)).toContain('4 % utilisés');
+    expect(norm(screen.getByRole('region', { name: 'Écart avec la banque' }).textContent)).toContain('15/11/2026');
+    await waitFor(() => { expect(norm(screen.getByRole('region', { name: 'Couverture du cantonnement' }).textContent)).toContain('Fonds sur le compte de tiers9 000 €'); }, SLOW);
+  });
+
+  it('liste les fonds par mandant puis par bail, à la date du jour', async () => {
+    const { callsTo } = renderOwnerFunds(<TrustPage />, trustRoutes());
+    const table = await screen.findByRole('table', { name: 'Fonds détenus par mandant' }, SLOW);
+    const rows = within(table).getAllByRole('row').slice(1).map((row) => norm(row.textContent));
+    expect(rows[0]).toContain('Awa Diallo');
+    expect(rows[0]).toContain('2 800 €');
+    expect(rows[2]).toContain('3 600 €');
+    expect(callsTo('GET', balancesUrl)[0]?.search.get('as_of')).toBe('2026-11-16');
+    expect(callsTo('GET', balancesUrl)[0]?.search.get('group')).toBe('mandant');
+
+    await userEvent.click(screen.getByRole('tab', { name: /^Par bail/ }));
+    const leases = await screen.findByRole('table', { name: 'Fonds détenus par bail' }, SLOW);
+    expect(norm(within(leases).getAllByRole('row')[1]?.textContent)).toContain('BAIL-2026-0007');
+    expect(norm(within(leases).getAllByRole('row')[1]?.textContent)).toContain('Karim Benali');
+  });
+
+  it('filtre les comptes par recherche et recalcule le total affiché', async () => {
+    renderOwnerFunds(<TrustPage />, trustRoutes());
+    await screen.findByRole('table', { name: 'Fonds détenus par mandant' }, SLOW);
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Rechercher un compte' }), 'tilleuls');
+    const rows = within(screen.getByRole('table', { name: 'Fonds détenus par mandant' })).getAllByRole('row').slice(1).map((row) => norm(row.textContent));
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toContain('800 €');
+  });
+
+  it('masque une colonne depuis le menu des colonnes', async () => {
+    renderOwnerFunds(<TrustPage />, trustRoutes());
+    await screen.findByRole('table', { name: 'Fonds détenus par mandant' }, SLOW);
+    await userEvent.click(screen.getByRole('button', { name: 'Colonnes affichées' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Avances' }));
+    const headers = within(screen.getByRole('table', { name: 'Fonds détenus par mandant', hidden: true })).getAllByRole('columnheader', { hidden: true }).map((cell) => cell.textContent);
+    expect(headers).not.toContain('Avances');
+    expect(headers).toContain('Total détenu');
   });
 
   it('un écart de cantonnement est signalé et bloque le prélèvement', async () => {

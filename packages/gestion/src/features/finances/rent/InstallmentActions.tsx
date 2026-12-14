@@ -13,9 +13,14 @@ import { safeFilename, saveBlob } from './download';
 import { errorMessage, useGestionNavigation, useNotify } from '../../locataires/kit';
 import type { ActionItem } from '../../locataires/kit';
 
-type Pending = { kind: 'issue' | 'cancel'; installment: RentInstallment } | null;
+export type ActionableInstallment = Pick<RentInstallment, 'id' | 'leaseId' | 'status' | 'periodStart' | 'periodEnd' | 'receiptState'> & {
+  notice: { number: string } | null;
+  receipt: { id: string; number: string } | null;
+};
 
-export function useInstallmentActions(): { actionsFor: (installment: RentInstallment) => ActionItem[]; dialogs: ReactNode } {
+type Pending = { kind: 'issue' | 'cancel'; installment: ActionableInstallment } | null;
+
+export function useInstallmentActions(): { actionsFor: (installment: ActionableInstallment) => ActionItem[]; dialogs: ReactNode } {
   const permissions = useRentPermissions();
   const { push } = useGestionNavigation();
   const notify = useNotify();
@@ -28,7 +33,7 @@ export function useInstallmentActions(): { actionsFor: (installment: RentInstall
 
   const fail = (title: string, error: unknown) => { notify({ tone: 'danger', title, description: errorMessage(error) }); };
 
-  const confirmIssue = async (installment: RentInstallment) => {
+  const confirmIssue = async (installment: ActionableInstallment) => {
     setPending(null);
     try {
       const issued = await issue.mutateAsync(installment.id);
@@ -38,7 +43,7 @@ export function useInstallmentActions(): { actionsFor: (installment: RentInstall
     }
   };
 
-  const confirmCancel = async (installment: RentInstallment, reason: string) => {
+  const confirmCancel = async (installment: ActionableInstallment, reason: string) => {
     try {
       await cancel.mutateAsync({ id: installment.id, reason });
       setPending(null);
@@ -57,7 +62,7 @@ export function useInstallmentActions(): { actionsFor: (installment: RentInstall
     }
   };
 
-  const emitReceipt = async (installment: RentInstallment) => {
+  const emitReceipt = async (installment: ActionableInstallment) => {
     try {
       const receipt = await issueReceipt.mutateAsync(installment.id);
       notify({ title: 'Quittance émise', description: `Quittance ${receipt.number}.` });
@@ -66,7 +71,7 @@ export function useInstallmentActions(): { actionsFor: (installment: RentInstall
     }
   };
 
-  const actionsFor = (installment: RentInstallment): ActionItem[] => {
+  const actionsFor = (installment: ActionableInstallment): ActionItem[] => {
     const open = installment.status === 'issued' || installment.status === 'partially_paid';
     const items: (ActionItem | false)[] = [
       permissions.recordPayment && open && { id: 'pay', label: 'Enregistrer un paiement', icon: Banknote, onSelect: () => { push(rentPaths.newPayment(installment.leaseId)); } },

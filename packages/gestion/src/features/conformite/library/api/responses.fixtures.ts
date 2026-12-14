@@ -77,3 +77,29 @@ export const problemNotClean = problem(409, 'document_not_clean', 'Fichier non a
 export const problemForbidden = problem(403, 'forbidden', 'Accès refusé', 'Votre rôle ne permet pas cette action.');
 export const problemFileRefused = problem(422, 'validation_failed', 'Données invalides', 'Certaines informations sont invalides.', { errors: { file: ['Ce fichier contient du code exécutable.'] } });
 export const problemRetention = problem(422, 'validation_failed', 'Données invalides', 'Certaines informations sont invalides.', { errors: { retention_until: ['validation.after'] } });
+
+const registerRow = (source: ReturnType<typeof entry>, label: string | null, sharing: { mandant: boolean; tenant: boolean } | null) => ({
+  id: source.id,
+  kind: source.kind,
+  description: null as string | null,
+  archived_at: source.archived_at,
+  lock_version: source.lock_version,
+  created_at: source.created_at,
+  file: { id: source.file.id, name: source.file.name, mime_type: source.file.mime_type, size_bytes: source.file.size_bytes, scan_status: source.file.scan_status },
+  subject: source.file.subject === null ? null : { ...source.file.subject, label },
+  sharing,
+});
+
+export const registerMandate = registerRow(mandateEntry, 'M-2026-0012', { mandant: true, tenant: false });
+export const registerPending = { ...registerRow(diagnosticPending, null, { mandant: false, tenant: false }), description: 'Contrôle annuel' };
+export const registerInfected = registerRow(photoInfected, 'Cabinet Delmas', { mandant: false, tenant: true });
+export const registerArchived = registerRow(archivedEntry, 'Cabinet Delmas', { mandant: false, tenant: false });
+
+export function libraryRegisterPage(data: readonly unknown[] = [registerMandate, registerPending, registerInfected], meta: Record<string, unknown> = {}) {
+  return {
+    data,
+    meta: { page: 1, per_page: 25, total: data.length, last_page: 1, as_of: '2026-12-14', ...meta },
+    counts: { active: 64, archived: 12 },
+    facets: { subjects: [{ type: 'mandate', id: IDS.mandate, label: 'M-2026-0012' }] },
+  };
+}

@@ -1,6 +1,8 @@
 'use client';
 
+import type { Query } from '@eguardimmo/api';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRegisterQuery } from '../../register/useRegisterQuery';
 import { CONFORMITE_ROOT } from '../hooks';
 import type { LibraryEntry, LibraryQuery, NewLibraryDocument } from './model';
 import { useLibrarySource } from './source';
@@ -10,6 +12,11 @@ export const libraryKeys = {
 };
 
 export const useLibraryPermissions = () => useLibrarySource().permissions;
+
+export function useLibraryRegister(query: Query) {
+  const source = useLibrarySource();
+  return useRegisterQuery([...CONFORMITE_ROOT, 'library-register', query], () => source.register(query));
+}
 
 export function useLibraryEntries(query: LibraryQuery) {
   const source = useLibrarySource();
@@ -47,15 +54,15 @@ export function useFileLibraryDocument() {
 
 export function useArchiveLibraryDocument() {
   const source = useLibrarySource();
-  return useLibraryMutation((entry: LibraryEntry) => source.archive(entry.id));
+  return useLibraryMutation((entry: Pick<LibraryEntry, 'id'>) => source.archive(entry.id));
 }
 
 export function useRestoreLibraryDocument() {
   const source = useLibrarySource();
-  return useLibraryMutation((entry: LibraryEntry) => source.restore(entry.id));
+  return useLibraryMutation((entry: Pick<LibraryEntry, 'id'>) => source.restore(entry.id));
 }
 
 export function useLibraryDownload() {
   const source = useLibrarySource();
-  return useMutation({ mutationFn: (entry: LibraryEntry) => source.downloadFile(entry.file.id) });
+  return useMutation({ mutationFn: (entry: { file: { id: string } }) => source.downloadFile(entry.file.id) });
 }

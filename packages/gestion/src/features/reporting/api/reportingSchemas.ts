@@ -45,6 +45,15 @@ export const apiAlertsSchema = z.object({
   reports_due: z.object({ period, count, mandant_ids: z.array(id) }),
 });
 
+export const apiPortfolioSchema = z.object({
+  kpis: z.object({ mandants: z.object({ total: count }), monthly_rent: z.object({ unit_count: count }) }),
+});
+
+export const apiRenewalsSchema = z.object({
+  data: z.array(z.object({ id, reference: z.string(), mandant: z.object({ display_name: z.string() }), unit_count: count, end_date: isoDate.nullable() })),
+  meta: z.object({ total: count }),
+});
+
 export const apiAgingSchema = z.object({
   as_of: isoDate,
   currency: z.enum(CURRENCIES),
@@ -106,6 +115,7 @@ export const apiReportSchema = z.object({
   mandates: z
     .array(z.object({ id, reference: z.string(), fee_kind: z.string().nullable().optional(), fee_basis_points: z.number().int().nullable().optional() }))
     .optional(),
+  receipts: z.array(z.object({ number: z.string(), lease_id: id, issued_on: isoDate })).optional(),
 });
 
 export const apiReportResponse = z.object({ data: apiReportSchema });

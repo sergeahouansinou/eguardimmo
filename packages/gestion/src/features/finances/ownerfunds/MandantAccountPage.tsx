@@ -1,17 +1,24 @@
 'use client';
 
-import { Alert, Badge, Button, Card, StatCard } from '@eguardimmo/ui';
+import { Alert, Badge, Button, Card, Icon, IconButton, KpiCard, KpiGrid, Menu, MenuContent, MenuItem, MenuTrigger, PageHeader } from '@eguardimmo/ui';
+import { Download, Landmark, MoreHorizontal, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { FeesTable } from './FeesTable';
 import { HoldsCard } from './HoldsCard';
 import { PlaceHoldDialog } from './PlaceHoldDialog';
 import { OwnerFundsApiError } from './api/ownerFundsErrors';
 import { useBatch, useBatches, useMandantAccount, useOwnerFundsPermissions, usePartyNames } from './hooks';
-import { exclusionLabel, moneyText } from './labels';
+import { exclusionLabel, moneyText, plural } from './labels';
 import { ownerFundsPaths } from './paths';
-import { OwnerFundsGate, OwnerFundsSections } from './parts';
-import { LedgerLines, ListLoading, LoadError, NotFoundPanel, PageHeader, useGestionNavigation } from '../../locataires/kit';
-import { links } from '../../locataires/kit/links';
+import { ActionError, OwnerFundsGate } from './parts';
+import { basisText, dashMoney, legalText, taxText } from './overview/format';
+import { useFeesOverview, useManagementReportPdf, usePayoutDetail } from './overview/hooks';
+import { currentMonth, lowerMonth } from './overview/months';
+import { BeneficiaryCard, CalculationCard, PreviousPayoutsCard, UnitLinesCard } from './overview/PayoutDetailCards';
+import type { FeesOverview, PayoutDetail } from './overview/schemas';
+import { safeFilename, saveBlob } from '../rent/download';
+import { LedgerLines, ListLoading, LoadError, NotFoundPanel, useGestionNavigation } from '../../locataires/kit';
+import { formatDateFr } from '../../locataires/kit/dates';
 
 export function MandantAccountPage({ id }: { id: string }) {
   return (
@@ -21,13 +28,32 @@ export function MandantAccountPage({ id }: { id: string }) {
   );
 }
 
+const headerSubtitle = (detail: PayoutDetail): string =>
+  [
+    legalText(detail.mandant),
+    `${detail.mandates.length > 1 ? 'Mandats' : 'Mandat'} ${detail.mandates.map((mandate) => mandate.reference).join(', ')}`,
+    `Loyers de ${lowerMonth(detail.month)} ${detail.month.slice(0, 4)}`,
+    plural(detail.unit_count, 'lot', 'lots'),
+  ].join(' · ');
+
+function rateOf(fees: FeesOverview | undefined, mandantId: string): string | null {
+  const rates = new Set(fees?.rows.filter((row) => row.mandant.id === mandantId).map((row) => (row.term?.basis_points == null ? '' : `${basisText(row.term.basis_points)} ${row.term.tax_mode === 'incl_tax' ? 'TTC' : 'HT'}`)));
+  const [only] = rates;
+  return rates.size === 1 && only ? only : null;
+}
+
 function MandantAccountContent({ id }: { id: string }) {
   const { Link } = useGestionNavigation();
   const permissions = useOwnerFundsPermissions();
   const account = useMandantAccount(id);
   const names = usePartyNames([id]);
   const name = names(id);
+  const month = currentMonth();
+  const detailQuery = usePayoutDetail(id, month);
+  const fees = useFeesOverview({ month });
+  const pdf = useManagementReportPdf();
   const [holding, setHolding] = useState(false);
+  const [failure, setFailure] = useState<unknown>(null);
   const batches = useBatches(null);
   const draftId = batches.data?.items.find((batch) => batch.status === 'draft')?.id ?? '';
   const draft = useBatch(draftId, draftId !== '');
@@ -42,35 +68,79 @@ function MandantAccountContent({ id }: { id: string }) {
   }
 
   const data = account.data;
+  const detail = detailQuery.data;
+  const rate = rateOf(fees.data, id);
+
+  const download = async (reportId: string, number: string | null) => {
+    setFailure(null);
+    try {
+      saveBlob(await pdf.mutateAsync(reportId), safeFilename(`Decompte-${number ?? reportId}`));
+    } catch (error) {
+      setFailure(error);
+    }
+  };
 
   return (
     <>
       <PageHeader
-        crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Reversements', href: ownerFundsPaths.payouts }, { label: name }]}
-        title={`Reversement, ${name}`}
-        subtitle="Fonds détenus pour ce mandant, calculés par le serveur à partir du grand livre."
-        badges={data?.fullHold ? <Badge tone="warning">Blocage total</Badge> : undefined}
+        Link={Link}
+        breadcrumb={[{ label: 'Reversements', href: ownerFundsPaths.payouts }, { label: name }]}
+        title={
+          <>
+            {`Reversement, ${name}`}
+            {data?.fullHold ? <Badge tone="warning">Blocage total</Badge> : null}
+            {detail?.scheduled_on && data && data.netPayable.amount > 0 ? <Badge tone="info">{`À reverser le ${formatDateFr(detail.scheduled_on)}`}</Badge> : null}
+          </>
+        }
+        subtitle={detail ? headerSubtitle(detail) : 'Fonds détenus pour ce mandant, calculés par le serveur à partir du grand livre.'}
         actions={
           <>
-            <Button variant="secondary" asChild>
-              <Link href={ownerFundsPaths.requestsOf(id)}>Changements d’IBAN</Link>
-            </Button>
+            {detail?.report ? (
+              <Button variant="secondary" loading={pdf.isPending} onClick={() => { if (detail.report) void download(detail.report.id, detail.report.number); }}>
+                <Icon icon={Download} />
+                Télécharger le décompte
+              </Button>
+            ) : null}
             {permissions.prepare && draft.data && draftLabel ? (
               <Button asChild>
                 <Link href={ownerFundsPaths.batch(draft.data.id)}>{draftLabel}</Link>
               </Button>
             ) : null}
-            {permissions.prepare && data ? <Button variant="secondary" onClick={() => { setHolding(true); }}>Poser une retenue</Button> : null}
+            <Menu>
+              <MenuTrigger asChild>
+                <IconButton label="Plus d’actions sur le reversement" icon={MoreHorizontal} variant="secondary" size="md" />
+              </MenuTrigger>
+              <MenuContent>
+                <MenuItem icon={Landmark} href={ownerFundsPaths.requestsOf(id)}>Changements d’IBAN</MenuItem>
+                {permissions.prepare && data ? <MenuItem icon={ShieldAlert} onSelect={() => { setHolding(true); }}>Poser une retenue</MenuItem> : null}
+              </MenuContent>
+            </Menu>
           </>
         }
       />
-      <OwnerFundsSections current="payouts" />
+      {failure === null ? null : <ActionError title="Décompte non téléchargé" error={failure} />}
       {!data ? <ListLoading label="Chargement du compte du mandant" /> : null}
       {data ? (
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <StatCard label="Dû au mandant" value={moneyText(data.payable)} />
-          <StatCard label="Honoraires dus" value={moneyText(data.feesDue)} />
-          <StatCard label="Net reversible" value={moneyText(data.netPayable)} />
+        <KpiGrid>
+          {detail ? <KpiCard label="Loyers encaissés" value={dashMoney(detail.calculation.collected)} detail={`sur ${dashMoney(detail.totals.called)} appelés`} /> : null}
+          {detail ? <KpiCard label={rate ? `Honoraires, ${rate}` : `Honoraires, TVA ${taxText(detail.tax_rate_pcm)}`} value={dashMoney(detail.totals.fees)} detail="Retenus sur le reversement" /> : null}
+          <KpiCard label="Net à reverser" value={moneyText(data.netPayable)} detail="Virement bancaire" />
+          {detail ? <KpiCard label="Date" value={formatDateFr(detail.scheduled_on)} detail="Jour de reversement convenu" /> : null}
+        </KpiGrid>
+      ) : null}
+      {detailQuery.isError && detailQuery.error instanceof OwnerFundsApiError && detailQuery.error.kind !== 'not_found' ? (
+        <Alert tone="warning" title="Détail du mois indisponible">{detailQuery.error.message}</Alert>
+      ) : null}
+      {detail ? (
+        <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="flex min-w-0 flex-col gap-3">
+            <UnitLinesCard detail={detail} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-3">
+            <CalculationCard detail={detail} reversible={data?.netPayable ?? null} />
+            <BeneficiaryCard name={detail.beneficiary.name} bankLast4={data ? data.bankLast4 : detail.beneficiary.bank_last4} />
+            <PreviousPayoutsCard mandantId={id} previous={detail.previous} />
+          </div>
         </div>
       ) : null}
       {data ? (

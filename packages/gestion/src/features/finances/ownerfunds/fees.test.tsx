@@ -7,14 +7,17 @@ import * as api from './api/responses.fixtures';
 import { FeesPage } from './FeesPage';
 import { MandantAccountPage } from './MandantAccountPage';
 import { ownerFundsPaths } from './paths';
-import { ownerFundsUrl, renderOwnerFunds } from './testing';
+import { OVERVIEW_IDS, feesOverview, payoutDetail } from './overview/fixtures';
+import { orgUrl, ownerFundsUrl, renderOwnerFunds, reportingUrl } from './testing';
 
 const SLOW = { timeout: 4000 };
 const feesUrl = ownerFundsUrl('/fees');
 const accountUrl = ownerFundsUrl(`/mandants/${api.IDS.mandantA}/account`);
 const holdsUrl = ownerFundsUrl('/holds');
 
-const feesRoutes = (page: unknown = api.feesPage) => ({ [`GET ${feesUrl}`]: { body: page } });
+const feesRoutes = (page: unknown = api.feesPage) => ({ [`GET ${feesUrl}`]: { body: page }, [`GET ${reportingUrl('/fees')}`]: { body: feesOverview } });
+const detailUrl = reportingUrl(`/payouts/mandants/${api.IDS.mandantA}`);
+const detailRoutes = () => ({ [`GET ${detailUrl}`]: { body: payoutDetail }, [`GET ${reportingUrl('/fees')}`]: { body: feesOverview } });
 const rowsOf = (table: HTMLElement) => within(table).getAllByRole('row').slice(1).map((row) => norm(row.textContent));
 
 beforeEach(() => {
@@ -95,6 +98,34 @@ describe('honoraires', () => {
   });
 });
 
+describe('honoraires par mandant', () => {
+  it('résume le mois et liste une ligne par mandat avec le total du serveur', async () => {
+    const { container, callsTo } = renderOwnerFunds(<FeesPage />, feesRoutes());
+    const table = await screen.findByRole('table', { name: 'Honoraires par mandant' }, SLOW);
+    const rows = rowsOf(table);
+    expect(rows[0]).toContain('Awa Diallo');
+    expect(rows[0]).toContain('7 % TTC');
+    expect(rows[0]).toContain('96 €');
+    expect(rows[0]).toContain('Retenus le 05/12');
+    expect(rows[1]).toContain('Forfait 50 €');
+    expect(rows[1]).toContain('Relevé posé');
+    expect(rows[2]).toContain('156 €');
+    expect(norm(screen.getByRole('region', { name: 'Honoraires de novembre' }).textContent)).toContain('156 €');
+    expect(norm(screen.getByRole('region', { name: 'Honoraires hors taxe' }).textContent)).toContain('TVA 20 % : 26 €');
+    expect(norm(screen.getByRole('region', { name: 'À prélever après encaissement' }).textContent)).toContain('1 lot non encaissé');
+    expect(norm(screen.getByRole('region', { name: 'Barème appliqué' }).textContent)).toContain('1 sur 2 au même barème');
+    expect(screen.getByRole('link', { name: 'Modifier le barème' }).getAttribute('href')).toBe(ownerFundsPaths.simulation);
+    expect(callsTo('GET', reportingUrl('/fees'))[0]?.search.get('month')).toBe('2026-11');
+    await expectNoA11yViolations(container);
+  });
+
+  it('interroge l’année entière depuis l’onglet « Année »', async () => {
+    const { callsTo } = renderOwnerFunds(<FeesPage />, feesRoutes());
+    await userEvent.click(await screen.findByRole('tab', { name: 'Année 2026' }, SLOW));
+    await waitFor(() => { expect(callsTo('GET', reportingUrl('/fees')).some((call) => call.search.get('year') === '2026')).toBe(true); });
+  });
+});
+
 describe('compte d’un mandant', () => {
   const accountRoutes = (account: unknown = api.account, batch: { data: { id: string } } | null = null) => ({
     [`GET ${accountUrl}`]: { body: account },
@@ -119,12 +150,44 @@ describe('compte d’un mandant', () => {
     await expectNoA11yViolations(container);
   });
 
-  it('résume le compte en cartes : dû, honoraires, net reversible', async () => {
-    renderOwnerFunds(<MandantAccountPage id={api.IDS.mandantA} />, accountRoutes());
-    expect(norm((await screen.findByRole('region', { name: 'Dû au mandant' }, SLOW)).textContent)).toContain('1 200 €');
-    expect(norm(screen.getByRole('region', { name: 'Honoraires dus' }).textContent)).toContain('96 €');
-    expect(norm(screen.getByRole('region', { name: 'Net reversible' }).textContent)).toContain('1 068 €');
-    expect(screen.queryByRole('link', { name: /lot/ })).toBeNull();
+  it('résume le mois en cartes : encaissé, honoraires, net à reverser, date', async () => {
+    renderOwnerFunds(<MandantAccountPage id={api.IDS.mandantA} />, { ...accountRoutes(), ...detailRoutes() });
+    expect(norm((await screen.findByRole('region', { name: 'Loyers encaissés' }, SLOW)).textContent)).toContain('sur 1 400 € appelés');
+    await waitFor(() => { expect(norm(screen.getByRole('region', { name: 'Honoraires, 7 % TTC' }).textContent)).toContain('96 €'); }, SLOW);
+    expect(norm(screen.getByRole('region', { name: 'Net à reverser' }).textContent)).toContain('1 068 €');
+    expect(norm(screen.getByRole('region', { name: 'Date' }).textContent)).toContain('05/12/2026');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('À reverser le 05/12/2026');
+    expect(screen.queryByRole('link', { name: /lot en préparation|Inclure dans le lot/ })).toBeNull();
+  });
+
+  it('détaille les lots, le calcul, le bénéficiaire et les reversements précédents', async () => {
+    const { callsTo } = renderOwnerFunds(<MandantAccountPage id={api.IDS.mandantA} />, { ...accountRoutes(), ...detailRoutes() });
+    const units = await screen.findByRole('table', { name: 'Détail par lot' }, SLOW);
+    expect(rowsOf(units)[0]).toContain('Apt 3B, 64 m²');
+    expect(rowsOf(units)[0]).toContain('Karim Benali');
+    expect(rowsOf(units)[2]).toContain('1 104 €');
+    expect(screen.getByText(/Studio 4 n’est pas entièrement encaissé/)).toBeTruthy();
+    const calculation = norm(screen.getByRole('region', { name: 'Calcul du reversement' }).textContent);
+    expect(calculation).toContain('Honoraires HT−80 €');
+    expect(calculation).toContain('TVA 20 %−16 €');
+    expect(calculation).toContain('Travaux déduits−36 €');
+    expect(calculation).toContain('Net du mois1 068 €');
+    expect(norm(screen.getByRole('region', { name: 'Bénéficiaire' }).textContent)).toContain('IBAN •••• 4321');
+    const previous = screen.getByRole('region', { name: 'Reversements précédents' });
+    expect(within(previous).getByRole('link', { name: 'Tout voir, 5' }).getAttribute('href')).toBe(`${ownerFundsPaths.payouts}?onglet=reverses&mandant=${api.IDS.mandantA}`);
+    expect(callsTo('GET', detailUrl)[0]?.search.get('month')).toBe('2026-11');
+  });
+
+  it('télécharge le décompte depuis le compte rendu du mois', async () => {
+    const createObjectURL = vi.fn(() => 'blob:decompte');
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const pdfUrl = orgUrl(`/reporting/management-reports/${OVERVIEW_IDS.report}/pdf`);
+    const { callsTo } = renderOwnerFunds(<MandantAccountPage id={api.IDS.mandantA} />, { ...accountRoutes(), ...detailRoutes(), [`GET ${pdfUrl}`]: { file: { type: 'application/pdf', content: '%PDF-1.7' } } });
+    await userEvent.click(await screen.findByRole('button', { name: 'Télécharger le décompte' }, SLOW));
+    await waitFor(() => { expect(click).toHaveBeenCalled(); });
+    expect(callsTo('GET', pdfUrl)).toHaveLength(1);
+    click.mockRestore();
   });
 
   it('un mandant exclu à la main du lot en préparation propose « Inclure dans le lot »', async () => {
@@ -157,7 +220,8 @@ describe('compte d’un mandant', () => {
 
   it('pose une retenue depuis le compte', async () => {
     const { callsTo } = renderOwnerFunds(<MandantAccountPage id={api.IDS.mandantA} />, { ...accountRoutes(), [`POST ${holdsUrl}`]: { status: 201, body: api.holdCreated } });
-    await userEvent.click(await screen.findByRole('button', { name: 'Poser une retenue' }, SLOW));
+    await userEvent.click(await screen.findByRole('button', { name: 'Plus d’actions sur le reversement' }, SLOW));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Poser une retenue' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Poser la retenue' }));
     await waitFor(() => { expect(callsTo('POST', holdsUrl)).toHaveLength(1); });
     expect(callsTo('POST', holdsUrl)[0]?.body).toMatchObject({ mandant_party_id: api.IDS.mandantA });

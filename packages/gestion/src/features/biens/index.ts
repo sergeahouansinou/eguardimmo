@@ -47,3 +47,7 @@ export {
   RelevesScreen,
   InventairesScreen,
 } from './gatedPages';
+export { AgencyPortfolioScreen } from './agency/PortfolioScreen';
+export { AgencyPortfolioProvider } from './agency/source';
+export { AgencyUnitFiche } from './agency/UnitFiche';
+export { AgencyUnitSummary } from './agency/UnitSummary';

@@ -6,6 +6,8 @@ export { ReglagesNotificationsPage } from './reglages/NotificationsPage';
 export { EquipePage } from './equipe/EquipePage';
 export { EquipeInvitePage } from './equipe/EquipeInvitePage';
 export { EquipeRolesPage } from './equipe/RolesPage';
+export { AgencyTeamPage } from './equipe/agency/AgencyTeamPage';
+export { AgencyInvitePage } from './equipe/agency/AgencyInvitePage';
 export { createApiEquipeSource } from './equipe/api';
 export { EquipeSourceProvider } from './equipe/source';
 export { ComptePage } from './compte/ComptePage';

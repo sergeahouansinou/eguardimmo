@@ -1,3 +1,5 @@
+'use client';
+
 import { useRef } from 'react';
 
 const HEX = Array.from({ length: 256 }, (_, value) => value.toString(16).padStart(2, '0'));

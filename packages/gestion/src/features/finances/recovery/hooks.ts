@@ -1,7 +1,8 @@
 'use client';
 
 import { useAfterHydration } from '@eguardimmo/shell';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { DebtQuery, ReminderTargetIds } from './debtModel';
 import type { ActInput, ActQuery, CaseQuery, CaseStatus, Money, OpenCaseInput, ReceivableIds, TransmitInput, UnpaidQuery } from './model';
 import { useOptionalRecoverySource, useRecoverySource } from './source';
 
@@ -10,7 +11,9 @@ export const RECOVERY_ROOT = ['gestion', 'recovery'] as const;
 export const recoveryKeys = {
   unpaid: (query: UnpaidQuery) => [...RECOVERY_ROOT, 'unpaid', query] as const,
   debtors: () => [...RECOVERY_ROOT, 'debtors'] as const,
-  agedBalance: () => [...RECOVERY_ROOT, 'aged-balance'] as const,
+  agedBalance: (asOf: string | null) => [...RECOVERY_ROOT, 'aged-balance', asOf] as const,
+  debts: (query: DebtQuery) => [...RECOVERY_ROOT, 'debts', query] as const,
+  account: (partyId: string, leaseId: string | null) => [...RECOVERY_ROOT, 'account', partyId, leaseId] as const,
   cases: (query: CaseQuery) => [...RECOVERY_ROOT, 'cases', query] as const,
   case: (id: string) => [...RECOVERY_ROOT, 'case', id] as const,
   acts: (caseId: string, query: ActQuery) => [...RECOVERY_ROOT, 'acts', caseId, query] as const,
@@ -25,8 +28,8 @@ export interface RecoveryQuery<T> {
   error: Error | null;
 }
 
-function useRecoveryQuery<T>(key: readonly unknown[], load: () => Promise<T>, enabled = true): RecoveryQuery<T> {
-  const query = useQuery({ queryKey: key, queryFn: load, enabled, retry: false });
+function useRecoveryQuery<T>(key: readonly unknown[], load: () => Promise<T>, enabled = true, keepPrevious = false): RecoveryQuery<T> {
+  const query = useQuery<T>({ queryKey: key, queryFn: load, enabled, retry: false, ...(keepPrevious ? { placeholderData: keepPreviousData } : {}) });
   const settled = useAfterHydration(query);
   return { ...settled, error: settled.isError ? query.error : null };
 }
@@ -43,9 +46,24 @@ export function useDebtors() {
   return useRecoveryQuery(recoveryKeys.debtors(), () => source.debtors());
 }
 
-export function useAgedBalance() {
+export function useAgedBalance(asOf: string | null = null) {
   const source = useRecoverySource();
-  return useRecoveryQuery(recoveryKeys.agedBalance(), () => source.agedBalance());
+  return useRecoveryQuery(recoveryKeys.agedBalance(asOf), () => source.agedBalance(asOf ?? undefined), true, true);
+}
+
+export function useDebts(query: DebtQuery) {
+  const source = useRecoverySource();
+  return useRecoveryQuery(recoveryKeys.debts(query), () => source.debts(query), true, true);
+}
+
+export function useDebtorAccount(partyId: string, leaseId: string | null = null) {
+  const source = useRecoverySource();
+  return useRecoveryQuery(recoveryKeys.account(partyId, leaseId), () => source.debtorAccount(partyId, leaseId ?? undefined));
+}
+
+export function useSendReminders() {
+  const source = useRecoverySource();
+  return useRecoveryMutation(({ targets, key }: { targets: readonly ReminderTargetIds[]; key: string }) => source.sendReminders(targets, key));
 }
 
 export type TenantDebts =

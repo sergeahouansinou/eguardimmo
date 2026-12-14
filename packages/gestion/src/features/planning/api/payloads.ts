@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { invalidInput } from '../../orgapi/errors';
-import { EVENT_KINDS, MAX_ATTENDEES, MAX_BULK_TASKS, RECURRENCES, REMINDER_OFFSETS } from '../model';
+import { EVENT_KINDS, MAX_ATTENDEES, MAX_BULK_TASKS, RECURRENCES, REMINDER_OFFSETS, TASK_PRIORITIES } from '../model';
 import type { EventInput, TaskInput } from '../model';
 
 const MIN_DATE = '2000-01-01';
@@ -23,6 +23,7 @@ const taskBody = z.object({
   property_id: id.nullable(),
   unit_id: id.nullable(),
   lease_id: id.nullable(),
+  priority: z.enum(TASK_PRIORITIES).optional(),
 });
 
 const attendee = z.union([z.strictObject({ user_id: id }), z.strictObject({ party_id: id })]);
@@ -65,6 +66,7 @@ export function taskPayload(input: TaskInput): z.infer<typeof taskBody> {
       property_id: orNull(input.propertyId),
       unit_id: orNull(input.unitId),
       lease_id: orNull(input.leaseId),
+      ...(input.priority === undefined ? {} : { priority: input.priority }),
     },
     'La tâche est invalide : relisez le titre (sans < ni >), l’échéance et les liens.',
   );

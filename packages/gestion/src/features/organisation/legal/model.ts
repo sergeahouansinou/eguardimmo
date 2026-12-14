@@ -17,6 +17,8 @@ export interface LegalAddress {
 export interface LegalIdentity {
   legalName: string;
   address: LegalAddress;
+  phone: string | null;
+  contactEmail: string | null;
   siren: string;
   siret: string | null;
   vatNumber: string | null;
@@ -35,6 +37,8 @@ export interface LegalIdentity {
 export interface LegalIdentityInput {
   legalName: string;
   address: LegalAddress;
+  phone: string | null;
+  contactEmail: string | null;
   siren: string;
   siret: string | null;
   vatNumber: string | null;
@@ -48,6 +52,10 @@ export interface LegalIdentityInput {
   vatRegime: VatRegime;
   vatOnDebits: boolean;
   paymentTermsDays: number | null;
+}
+
+export interface ProfessionalCard {
+  expiresOn: string | null;
 }
 
 export interface LegalIdentityState {

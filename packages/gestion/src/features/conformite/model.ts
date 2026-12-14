@@ -1,7 +1,7 @@
 export const CERTIFICATE_STATES = ['valid', 'to_renew', 'expired'] as const;
 export type CertificateState = (typeof CERTIFICATE_STATES)[number];
 
-export const SUBJECT_TYPES = ['organization', 'unit', 'party', 'equipment', 'lease'] as const;
+export const SUBJECT_TYPES = ['organization', 'unit', 'party', 'equipment', 'lease', 'mandate'] as const;
 export type SubjectType = (typeof SUBJECT_TYPES)[number];
 
 export interface CertificateSubject {
@@ -22,6 +22,7 @@ export interface Certificate {
   type: CertificateTypeRef;
   reference: string | null;
   issuerPartyId: string | null;
+  issuerName?: string | null;
   issuedOn: string;
   expiresOn: string | null;
   state: CertificateState;
@@ -29,6 +30,17 @@ export interface Certificate {
   storedFileId: string | null;
   replacesId: string | null;
   replacedById: string | null;
+}
+
+export interface CertificateSummary {
+  total: number;
+  withFile: number;
+  valid: number;
+  toRenew: number;
+  expired: number;
+  professionalCardValid: boolean;
+  nextExpiry: { days: number; certificate: Certificate } | null;
+  alerts: Certificate[];
 }
 
 export const VALUE_KINDS = ['string', 'integer', 'number', 'boolean', 'date'] as const;

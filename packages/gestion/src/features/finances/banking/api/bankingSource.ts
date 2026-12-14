@@ -4,7 +4,7 @@ import { createConfirmProof } from '../../../reauth/proof';
 import type { Currency } from '../../../../format/money';
 import { bankingPermissions } from '../permissions';
 import type { BankingSource } from '../source';
-import { toAccount, toBookLine, toGap, toLine, toMatch, toPreview, toReconciliation, toStatement } from './bankingMapping';
+import { toAccount, toBookLine, toGap, toLine, toMatch, toPairedLine, toPreview, toReconciliation, toStatement } from './bankingMapping';
 import {
   acceptPayload,
   assertKey,
@@ -29,6 +29,7 @@ import {
   apiLinePage,
   apiLineResponse,
   apiMatchResponse,
+  apiOverviewResponse,
   apiPreviewResponse,
   apiReconciliationPage,
   apiReconciliationResponse,
@@ -84,7 +85,7 @@ export function createApiBankingSource({ client, organizationId, role }: ApiBank
     downloadStatement: (id) => transport.blob(`/statements/${segment(id)}/file`, STATEMENT_TYPES),
     lines: async (query) => {
       const page = await transport.get('/lines', apiLinePage, {
-        per_page: PAGE_SIZE,
+        per_page: query.perPage ?? PAGE_SIZE,
         cursor: query.cursor,
         account_id: query.accountId,
         state: query.state,
@@ -92,8 +93,25 @@ export function createApiBankingSource({ client, organizationId, role }: ApiBank
         amount: query.amount,
         from: query.from,
         to: query.to,
+        q: query.q,
+        amount_min: query.amountMin,
+        amount_max: query.amountMax,
+        suggested: query.suggested === true ? 1 : undefined,
+        include: query.includeBook === true ? 'book' : undefined,
       });
-      return { items: page.data.map(toLine), nextCursor: page.meta.next_cursor };
+      return { items: page.data.map(toPairedLine), nextCursor: page.meta.next_cursor, ...(page.meta.total === undefined ? {} : { total: page.meta.total }) };
+    },
+    overview: async (accountId) => {
+      const { data } = await transport.get('/overview', apiOverviewResponse, { account_id: accountId });
+      const { account, last_statement: statement } = data;
+      return {
+        account: account === null ? null : { id: account.id, label: account.label, bankName: account.bank_name, last4: account.last4, ledgerRole: account.ledger_role, currency: account.currency },
+        bankBalance: data.bank_balance,
+        bookBalance: data.book_balance,
+        gap: data.gap,
+        counts: data.counts,
+        lastStatement: statement === null ? null : { periodTo: statement.period_to, importedAt: statement.imported_at },
+      };
     },
     bookLines: async (query) => {
       const page = await transport.get('/book-lines', apiBookLinePage, {

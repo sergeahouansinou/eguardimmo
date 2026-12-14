@@ -128,6 +128,7 @@ export const leaseOptionSchema = z
     id: lease.id,
     reference: lease.reference,
     currency: lease.currency,
+    ...(lease.main_unit === null ? {} : { unit: lease.main_unit.reference }),
     label: [lease.reference, lease.main_unit?.reference, lease.tenants.map((tenant) => tenant.display_name).join(", ")].filter((part) => part !== undefined && part !== "").join(" · "),
   }));
 export type LeaseOption = z.output<typeof leaseOptionSchema>;

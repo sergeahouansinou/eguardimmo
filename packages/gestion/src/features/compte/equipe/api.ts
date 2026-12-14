@@ -1,4 +1,5 @@
 import type { ApiClient } from '@eguardimmo/api';
+import { z } from 'zod';
 import { API_ROLES, API_STATUSES, API_TWO_FACTOR, apiMemberEnvelopeSchema, apiRolesSchema, apiTeamSchema } from './apiSchemas';
 import type { ApiMember, ApiRoles } from './apiSchemas';
 import { DOMAIN_NOTES, SUMMARY_DOMAIN_KEYS, domainLabel } from './roleDomains';
@@ -7,7 +8,7 @@ import { inviteSchema, roleChangeSchema, scopeSchema } from './schemas';
 import type { InvitableRole, Member } from './schemas';
 import type { EquipeSource } from './source';
 
-const PLAN_NAME = 'votre formule';
+const subscriptionSchema = z.object({ data: z.object({ plan: z.object({ name: z.string().min(1) }) }) });
 
 const ROLE_TO_API: Record<InvitableRole, string> = { administrateur: 'admin', gestionnaire: 'manager', comptable: 'accountant' };
 
@@ -52,10 +53,21 @@ export function createApiEquipeSource(client: ApiClient, organizationId: string)
   const base = `/api/v1/org/${encodeURIComponent(organizationId)}`;
   const member = async (request: Promise<unknown>): Promise<Member> => toMember(apiMemberEnvelopeSchema.parse(await request).data);
 
+  // Le nom de la formule n'habille qu'une phrase : illisible, l'écran écrit « Votre formule » sans rien affirmer.
+  const readPlanName = async (): Promise<string | null> => {
+    try {
+      const parsed = subscriptionSchema.safeParse(await client.get(`${base}/subscription`));
+      return parsed.success ? parsed.data.data.plan.name : null;
+    } catch {
+      return null;
+    }
+  };
+
   return {
     getTeam: async () => {
-      const team = apiTeamSchema.parse(await client.get(`${base}/members`));
-      return { members: team.data.map(toMember), seatLimit: team.meta.seat_limit, planName: PLAN_NAME, twoFactorRequired: team.meta.two_factor_required };
+      const [response, planName] = await Promise.all([client.get(`${base}/members`), readPlanName()]);
+      const team = apiTeamSchema.parse(response);
+      return { members: team.data.map(toMember), seatLimit: team.meta.seat_limit, planName, twoFactorRequired: team.meta.two_factor_required };
     },
     getRoles: async () => toRoleMatrix(apiRolesSchema.parse(await client.get(`${base}/roles`)).data),
     invite: async (input) => {

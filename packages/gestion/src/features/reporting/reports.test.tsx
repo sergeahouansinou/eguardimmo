@@ -1,10 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../test/axe';
 import { norm } from '../../../test/lots';
 import { downloadCsv } from '../locataires/kit/csv';
 import * as api from './api/responses.fixtures';
+import { reportsBoard } from './board/fixtures';
 import { ReportsPage } from './ReportsPage';
 import { renderReporting, reportingUrl } from './testing';
 
@@ -12,6 +13,16 @@ vi.mock('../locataires/kit/csv', async (importOriginal) => ({ ...(await importOr
 
 const SLOW = { timeout: 4000 };
 const LIST = `GET ${reportingUrl('/management-reports')}`;
+const BOARD = `GET ${reportingUrl('/management-reports/overview')}`;
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-18T10:00:00Z'));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 async function waitForTable() {
   const table = await screen.findByRole('table', { name: 'Comptes rendus de gestion' }, SLOW);
@@ -71,6 +82,48 @@ describe('liste des comptes rendus', () => {
     const { callsTo } = renderReporting(<ReportsPage />, { [LIST]: { body: api.reportsPage } }, { kind: 'individual' });
     expect(await screen.findByText('Comptes rendus indisponibles pour ce compte', undefined, SLOW)).toBeTruthy();
     expect(callsTo('GET', reportingUrl('/management-reports'))).toHaveLength(0);
+  });
+});
+
+describe('suivi de la période', () => {
+  const routes = { [LIST]: { body: api.reportsPage }, [BOARD]: { body: reportsBoard } };
+
+  it('affiche les indicateurs, les mandants à générer et le total servis pour le mois écoulé', async () => {
+    const { container, callsTo } = renderReporting(<ReportsPage />, routes);
+    const table = await screen.findByRole('table', { name: 'Comptes rendus de la période' }, SLOW);
+    const rows = within(table).getAllByRole('row').slice(1).map((row) => norm(row.textContent));
+    expect(rows[0]).toContain('Awa Diallo');
+    expect(rows[0]).toContain('641,20 €');
+    expect(rows[0]).toContain('05/10/2026, septembre');
+    expect(rows[0]).toContain('À générer');
+    expect(rows[1]).toContain('Brouillon');
+    expect(rows[2]).toContain('1 700 €');
+    expect(rows[2]).toContain('1 557,20 €');
+    expect(norm(screen.getByRole('region', { name: 'À générer' }).textContent)).toContain('comptes rendus d’octobre');
+    expect(norm(screen.getByRole('region', { name: 'Dernier envoi' }).textContent)).toContain('lus 1 sur 2');
+    expect(norm(screen.getByRole('region', { name: 'Prochain envoi' }).textContent)).toContain('avec les reversements');
+    expect(screen.getByRole('tab', { name: /^Envoyés/ }).textContent).toContain('4');
+    const call = callsTo('GET', reportingUrl('/management-reports/overview'))[0];
+    expect(call?.search.get('from')).toBe('2026-10-01');
+    expect(call?.search.get('to')).toBe('2026-10-31');
+    await expectNoA11yViolations(container);
+  });
+
+  it('la sélection prépare la génération des mandants cochés', async () => {
+    renderReporting(<ReportsPage />, routes);
+    await screen.findByRole('table', { name: 'Comptes rendus de la période' }, SLOW);
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Sélectionner Awa Diallo' }));
+    const href = screen.getByRole('link', { name: 'Générer la sélection' }).getAttribute('href') ?? '';
+    expect(href).toContain('du=2026-10-01');
+    expect(href).toContain(`mandants=${api.IDS.mandantA}`);
+    expect(screen.queryByRole('checkbox', { name: 'Sélectionner SCI Les Tilleuls' })).toBeNull();
+  });
+
+  it('les envoyés reprennent la liste filtrée sur les publications', async () => {
+    const { callsTo } = renderReporting(<ReportsPage />, routes);
+    await screen.findByRole('table', { name: 'Comptes rendus de la période' }, SLOW);
+    await userEvent.click(screen.getByRole('tab', { name: /^Envoyés/ }));
+    await waitFor(() => { expect(callsTo('GET', reportingUrl('/management-reports')).some((call) => call.search.get('status') === 'published')).toBe(true); }, SLOW);
   });
 });
 

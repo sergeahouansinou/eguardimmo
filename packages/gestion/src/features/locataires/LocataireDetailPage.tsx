@@ -5,6 +5,7 @@ import type { Tone } from '@eguardimmo/shell';
 import { CircleAlert, CircleCheck, Clock, FileText, FilePenLine, Info, Mail, MessageSquare, Pencil, Send, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { TenantAvatar, TenantStateBadge, tenantKindLabel } from './TenantParts';
 import { FeatureUnavailable, useFeatureUnavailable } from './FeatureGate';
 import { useTenantDebts } from '../finances/recovery/hooks';
@@ -44,7 +45,8 @@ export function LocataireDetailPage({ id }: { id: string }) {
   const tenantQuery = useTenant(id);
   const detail = useTenantDetail(id);
   const units = useUnits();
-  const [tab, setTab] = useState('apercu');
+  const navigation = useGestionNavigation();
+  const [tab, setTab] = useState(() => (navigation.tenantAccountPage && navigation.search.get('onglet') === 'compte' ? 'compte' : 'apercu'));
   const tenant = tenantQuery.data ?? undefined;
 
   if (tenantQuery.isError || detail.isError) {
@@ -237,6 +239,36 @@ function TenantSheet({ tenant, detail, unitLabel, tab, onTab }: { tenant: Tenant
       </SectionCard>
     );
 
+  const hasAccountTab = navigation.tenantAccountPage !== undefined;
+  const sections = (accountExtra?: ReactNode) => (
+    <TabList aria-label="Sections de la fiche locataire">
+      <Tab value="apercu">Vue d’ensemble</Tab>
+      <Tab value="baux" count={detail.leases.length}>Baux</Tab>
+      <Tab value="paiements" count={balanceOff ? undefined : detail.paymentsCount}>Paiements</Tab>
+      {hasAccountTab ? <Tab value="compte">Compte et dette{accountExtra}</Tab> : null}
+      <Tab value="documents" count={documentsOff ? undefined : detail.documentsCount}>Documents</Tab>
+      <Tab value="messages" count={messagesOff ? undefined : detail.messagesCount}>Messages</Tab>
+    </TabList>
+  );
+
+  if (tab === 'compte' && navigation.tenantAccountPage) {
+    return (
+      <>
+        {navigation.tenantAccountPage({
+          partyId: tenant.id,
+          partyName: name,
+          lead: <TenantAvatar tenant={tenant} size="lg" />,
+          frame: (content, tabExtra) => (
+            <Tabs value="compte" onValueChange={onTab} defaultValue="compte">
+              {sections(tabExtra)}
+              <TabPanel value="compte" className="pt-2">{content}</TabPanel>
+            </Tabs>
+          ),
+        })}
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader
@@ -270,7 +302,7 @@ function TenantSheet({ tenant, detail, unitLabel, tab, onTab }: { tenant: Tenant
       {debt ? (
         <Alert tone="danger" title={`Dette de ${formatMoney(debt.amount, debt.currency)}${debt.days === null ? '' : ` depuis ${String(debt.days)} jour${debt.days > 1 ? 's' : ''}`}`}>
           {detail.dueSince ? <p>{`Échéance du ${formatDateFr(detail.dueSince)} impayée`}</p> : null}
-          {navigation.tenantAccount ? (
+          {hasAccountTab ? (
             <div className="mt-1">
               <Button variant="secondary" size="sm" onClick={() => { onTab('compte'); }}>Voir le compte</Button>
             </div>
@@ -279,14 +311,7 @@ function TenantSheet({ tenant, detail, unitLabel, tab, onTab }: { tenant: Tenant
       ) : null}
 
       <Tabs value={tab} onValueChange={onTab} defaultValue="apercu">
-        <TabList aria-label="Sections de la fiche locataire">
-          <Tab value="apercu">Vue d’ensemble</Tab>
-          <Tab value="baux" count={detail.leases.length}>Baux</Tab>
-          <Tab value="paiements" count={balanceOff ? undefined : detail.paymentsCount}>Paiements</Tab>
-          {navigation.tenantAccount ? <Tab value="compte">Compte et dette</Tab> : null}
-          <Tab value="documents" count={documentsOff ? undefined : detail.documentsCount}>Documents</Tab>
-          <Tab value="messages" count={messagesOff ? undefined : detail.messagesCount}>Messages</Tab>
-        </TabList>
+        {sections()}
         <TabPanel value={tab} className="flex flex-col gap-3 pt-2">
           {tab === 'apercu' ? (
             <>
@@ -331,7 +356,6 @@ function TenantSheet({ tenant, detail, unitLabel, tab, onTab }: { tenant: Tenant
             </>
           ) : null}
           {tab === 'paiements' ? paymentsSection : null}
-          {tab === 'compte' && navigation.tenantAccount ? navigation.tenantAccount({ partyId: tenant.id, partyName: name }) : null}
           {tab === 'documents' ? documentsSection : null}
           {tab === 'messages' ? messagesSection : null}
         </TabPanel>

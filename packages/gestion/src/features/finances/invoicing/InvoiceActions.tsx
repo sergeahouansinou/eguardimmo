@@ -9,24 +9,24 @@ import { PaymentDialog } from './PaymentDialog';
 import { useCancelInvoicePayment, useDiscardDraft, useInvoicePdf, useInvoicingPermissions, useIssueInvoice, useSendInvoice } from './hooks';
 import { documentName, moneyText } from './labels';
 import { SEND_LIMIT_PER_INVOICE, SEND_LIMIT_PER_ORGANIZATION } from './model';
-import type { Invoice, InvoicePayment } from './model';
+import type { ActionableInvoice, InvoicePayment } from './model';
 import { invoicingPaths } from './paths';
 import { safeFilename, saveBlob } from '../rent/download';
 import { errorMessage, useGestionNavigation, useNotify } from '../../locataires/kit';
 import type { ActionItem } from '../../locataires/kit';
 import { formatDateFr } from '../../locataires/kit/dates';
 
-type Pending = { kind: 'issue' | 'discard' | 'send'; invoice: Invoice } | { kind: 'cancel-payment'; payment: InvoicePayment; invoice: Invoice } | null;
+type Pending = { kind: 'issue' | 'discard' | 'send'; invoice: ActionableInvoice } | { kind: 'cancel-payment'; payment: InvoicePayment; invoice: ActionableInvoice } | null;
 
-const isOpen = (invoice: Invoice): boolean => invoice.kind === 'invoice' && (invoice.status === 'issued' || invoice.status === 'partially_paid');
-const isEmitted = (invoice: Invoice): boolean => invoice.number !== null && invoice.status !== 'draft' && invoice.status !== 'discarded';
+const isOpen = (invoice: ActionableInvoice): boolean => invoice.kind === 'invoice' && (invoice.status === 'issued' || invoice.status === 'partially_paid');
+const isEmitted = (invoice: ActionableInvoice): boolean => invoice.number !== null && invoice.status !== 'draft' && invoice.status !== 'discarded';
 
-const sendDescription = (invoice: Invoice): string =>
+const sendDescription = (invoice: ActionableInvoice): string =>
   `${documentName(invoice)} est mise en file d’envoi, en pièce jointe (PDF), au contact principal du destinataire ; la remise n’est pas suivie.${invoice.sentAt ? ` Un envoi a déjà été demandé le ${formatDateFr(invoice.sentAt)} : un nouvel envoi est permis.` : ''} Limite : ${String(SEND_LIMIT_PER_INVOICE)} envois par heure pour une même facture, ${String(SEND_LIMIT_PER_ORGANIZATION)} pour l’organisation.`;
 
 export interface InvoiceActions {
-  actionsFor: (invoice: Invoice) => ActionItem[];
-  cancelPaymentFor: (invoice: Invoice, payment: InvoicePayment) => void;
+  actionsFor: (invoice: ActionableInvoice) => ActionItem[];
+  cancelPaymentFor: (invoice: ActionableInvoice, payment: InvoicePayment) => void;
   dialogs: ReactNode;
 }
 
@@ -40,12 +40,12 @@ export function useInvoiceActions({ redirectAfterDiscard = false }: { redirectAf
   const cancelPayment = useCancelInvoicePayment();
   const pdf = useInvoicePdf();
   const [pending, setPending] = useState<Pending>(null);
-  const [paying, setPaying] = useState<Invoice | null>(null);
+  const [paying, setPaying] = useState<ActionableInvoice | null>(null);
   const [crediting, setCrediting] = useState<string | null>(null);
 
   const fail = (title: string, error: unknown) => { notify({ tone: 'danger', title, description: errorMessage(error) }); };
 
-  const confirmIssue = async (invoice: Invoice) => {
+  const confirmIssue = async (invoice: ActionableInvoice) => {
     setPending(null);
     try {
       const issued = await issue.mutateAsync(invoice.id);
@@ -55,7 +55,7 @@ export function useInvoiceActions({ redirectAfterDiscard = false }: { redirectAf
     }
   };
 
-  const confirmDiscard = async (invoice: Invoice) => {
+  const confirmDiscard = async (invoice: ActionableInvoice) => {
     setPending(null);
     try {
       await discard.mutateAsync(invoice.id);
@@ -66,7 +66,7 @@ export function useInvoiceActions({ redirectAfterDiscard = false }: { redirectAf
     }
   };
 
-  const confirmSend = async (invoice: Invoice) => {
+  const confirmSend = async (invoice: ActionableInvoice) => {
     setPending(null);
     try {
       await send.mutateAsync(invoice.id);
@@ -86,7 +86,7 @@ export function useInvoiceActions({ redirectAfterDiscard = false }: { redirectAf
     }
   };
 
-  const download = async (invoice: Invoice) => {
+  const download = async (invoice: ActionableInvoice) => {
     try {
       saveBlob(await pdf.mutateAsync(invoice.id), safeFilename(documentName(invoice)));
     } catch (error) {
@@ -94,7 +94,7 @@ export function useInvoiceActions({ redirectAfterDiscard = false }: { redirectAf
     }
   };
 
-  const actionsFor = (invoice: Invoice): ActionItem[] => {
+  const actionsFor = (invoice: ActionableInvoice): ActionItem[] => {
     const draft = invoice.status === 'draft';
     const items: (ActionItem | false)[] = [
       permissions.write && draft && { id: 'edit', label: 'Modifier le brouillon', icon: FilePenLine, onSelect: () => { push(invoicingPaths.editInvoice(invoice.id)); } },

@@ -1,9 +1,12 @@
 import type { ApiClient } from '@eguardimmo/api';
 import { todayIso } from '../../../locataires/kit/dates';
+import type { DebtQuery } from '../debtModel';
 import type { Bailiff, CaseQuery, UnpaidQuery } from '../model';
 import { recoveryPermissions } from '../permissions';
 import type { RecoveryRole } from '../permissions';
 import type { RecoverySource } from '../source';
+import { toDebtorAccount, toDebtPage, toReminderBatch } from './debtMapping';
+import { apiDebtorAccountResponse, apiDebtsResponse, apiReminderResponse } from './debtSchemas';
 import { toAct, toAgedBalance, toBundle, toCase, toCaseSummary, toDebtors, toTransmission, toUnpaid } from './recoveryMapping';
 import { actPayload, idsPayload, openCasePayload, optionalReason, validDays } from './recoveryPayloads';
 import {
@@ -42,6 +45,24 @@ const recovery = (path: string): string => `/recovery${path}`;
 
 const unpaidQuery = (query: UnpaidQuery) => ({ per_page: query.perPage ?? PAGE_SIZE, after: query.after, lease: query.leaseId });
 
+const debtQuery = (query: DebtQuery) => ({
+  tab: query.tab,
+  q: query.q,
+  in: query.in,
+  age_min: query.ageMin,
+  age_max: query.ageMax,
+  amount_min: query.amountMin,
+  amount_max: query.amountMax,
+  property: query.property,
+  mandant: query.mandant,
+  last_reminder: query.lastReminder,
+  next_step: query.nextStep,
+  sort: query.sort,
+  direction: query.direction,
+  page: query.page,
+  per_page: query.perPage,
+});
+
 const caseQuery = (query: CaseQuery) => ({ per_page: query.perPage ?? PAGE_SIZE, cursor: query.cursor, status: query.status, lease: query.leaseId, debtor: query.debtorId });
 
 async function loadBailiffs(transport: RecoveryTransport): Promise<Bailiff[]> {
@@ -75,7 +96,13 @@ export function createApiRecoverySource(
       return { items: page.data.map(toUnpaid), nextAfter: page.meta.next_after };
     },
     debtors: async () => toDebtors(await transport.get(recovery('/debtors'), apiDebtorsResponse)),
-    agedBalance: async () => toAgedBalance(await transport.get(recovery('/aged-balance'), apiAgedBalanceResponse)),
+    agedBalance: async (asOf) => toAgedBalance(await transport.get(recovery('/aged-balance'), apiAgedBalanceResponse, { as_of: asOf })),
+    debts: async (query) => toDebtPage(await transport.get(recovery('/debts'), apiDebtsResponse, debtQuery(query))),
+    debtorAccount: async (partyId, leaseId) => toDebtorAccount((await transport.get(recovery(`/debtors/${segment(partyId)}/account`), apiDebtorAccountResponse, { lease: leaseId })).data),
+    sendReminders: async (targets, idempotencyKey) =>
+      toReminderBatch(
+        await transport.post(recovery('/reminders'), apiReminderResponse, { targets: targets.map((target) => ({ lease_id: target.leaseId, party_id: target.partyId })) }, { 'Idempotency-Key': idempotencyKey }),
+      ),
     cases: async (query) => {
       const page = await transport.get(recovery('/cases'), apiCasePage, caseQuery(query));
       return { items: page.data.map(toCaseSummary), nextCursor: page.meta.next_cursor };

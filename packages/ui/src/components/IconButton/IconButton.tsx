@@ -6,7 +6,7 @@ import { Icon } from '../Icon/Icon';
 import { Tooltip } from '../Tooltip/Tooltip';
 
 export type IconButtonVariant = 'ghost' | 'secondary' | 'danger' | 'nav';
-export type IconButtonSize = 'xs' | 'sm' | 'lg';
+export type IconButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
 const variantClasses: Record<IconButtonVariant, string> = {
   ghost: 'border-transparent text-fg-muted hover:bg-muted',
@@ -16,9 +16,10 @@ const variantClasses: Record<IconButtonVariant, string> = {
 };
 
 const sizeClasses: Record<IconButtonSize, string> = {
-  xs: 'size-6',
-  sm: 'size-7',
-  lg: 'size-11',
+  xs: 'size-6 rounded-sm',
+  sm: 'size-7 rounded-sm',
+  md: 'size-9 rounded-md md:size-10',
+  lg: 'size-11 rounded-sm',
 };
 
 export interface IconButtonProps
@@ -45,7 +46,7 @@ export function IconButton({
         type={type}
         aria-label={label}
         className={cx(
-          'inline-flex shrink-0 items-center justify-center rounded-sm border',
+          'inline-flex shrink-0 items-center justify-center border',
           'disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:bg-transparent',
           focusRing,
           sizeClasses[size],
@@ -53,7 +54,7 @@ export function IconButton({
           className,
         )}
       >
-        <Icon icon={icon} size={16} />
+        <Icon icon={icon} size={size === 'md' ? 20 : 16} />
       </button>
     </Tooltip>
   );

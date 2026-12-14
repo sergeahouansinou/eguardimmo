@@ -11,7 +11,7 @@ export function BillingDetailsCard({ organizationName, portal, guard, navigate }
         <CardTitle as="h2">Facturation</CardTitle>
       </CardHeader>
       <dl className="flex flex-col gap-1">
-        <dt className="text-caption text-fg-subtle">Agence abonnée</dt>
+        <dt className="text-caption text-fg-subtle">Société</dt>
         <dd className="text-body text-fg [overflow-wrap:anywhere]">{organizationName}</dd>
       </dl>
       <p className="text-caption text-fg-subtle">

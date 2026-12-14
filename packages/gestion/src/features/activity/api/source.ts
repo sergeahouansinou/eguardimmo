@@ -23,7 +23,19 @@ function filterQuery(filters: ActivityFilters): Query {
   if (range !== null) throw invalidInput(range);
   const subject = subjectIssue(filters.subjectType, filters.subjectId);
   if (subject !== null) throw invalidInput(subject);
-  return { from: filters.from, to: filters.to, actor: filters.actorId, type: filters.type, subject_type: filters.subjectType, subject_id: filters.subjectId };
+  const search = filters.search?.trim() ?? '';
+  return {
+    from: filters.from,
+    to: filters.to,
+    actor: filters.actorId,
+    type: filters.type,
+    subject_type: filters.subjectType,
+    subject_id: filters.subjectId,
+    group: filters.group ?? null,
+    q: search === '' ? null : search,
+    field: search === '' ? null : (filters.searchField ?? 'all'),
+    object_type: filters.objectType ?? null,
+  };
 }
 
 export function createApiActivitySource({ client, organizationId }: ApiActivitySourceOptions, dependencies: { fetchImpl?: typeof fetch } = {}): ActivitySource {
@@ -31,8 +43,20 @@ export function createApiActivitySource({ client, organizationId }: ApiActivityS
 
   return {
     list: async (query) => {
-      const page = await transport.get('/activity', apiEntryPage, { ...filterQuery(query), cursor: query.cursor, per_page: PAGE_SIZE });
-      return { items: page.data.map(toEntry), nextCursor: page.meta.has_more ? page.meta.next_cursor : null };
+      const page = await transport.get('/activity', apiEntryPage, {
+        ...filterQuery(query),
+        cursor: query.cursor,
+        per_page: query.perPage ?? PAGE_SIZE,
+        sort: query.oldestFirst ? 'oldest' : null,
+        counts: query.withCounts ? 1 : null,
+      });
+      const { total, counts } = page.meta;
+      return {
+        items: page.data.map(toEntry),
+        nextCursor: page.meta.has_more ? page.meta.next_cursor : null,
+        ...(total === undefined ? {} : { total }),
+        ...(counts === undefined ? {} : { counts }),
+      };
     },
     detail: async (id) => toDetail((await transport.get(`/activity/${segment(id)}`, apiEntryDetail)).data),
     exportCsv: async (filters) => {

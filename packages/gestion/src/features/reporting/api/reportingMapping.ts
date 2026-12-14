@@ -97,6 +97,7 @@ export const toReport = (api: ApiReport): Report => ({
   lines: api.lines === undefined ? null : api.lines.map(toLine),
   units: (api.units ?? []).map((unit) => ({ id: unit.id, reference: unit.reference, propertyName: unit.property_name, tenants: unit.tenants })),
   mandates: (api.mandates ?? []).map((mandate) => ({ id: mandate.id, reference: mandate.reference, feeKind: mandate.fee_kind ?? null, feeBasisPoints: mandate.fee_basis_points ?? null })),
+  receipts: api.receipts === undefined ? null : api.receipts.map((receipt) => ({ number: receipt.number, leaseId: receipt.lease_id, issuedOn: receipt.issued_on })),
 });
 
 export const toOutcome = (api: ApiCreateResult): CreateOutcome => ({

@@ -8,11 +8,14 @@ import type { MockRoute } from './api/testing';
 import { CLOSING_REASON_MESSAGES, CLOSING_WARNING_MESSAGES } from './api/ownerFundsErrors';
 import { ClosingPage } from './ClosingPage';
 import { ownerFundsPaths } from './paths';
-import { orgUrl, renderOwnerFunds } from './testing';
+import { closingChecklist, closingChecklistBlocked, closingChecklistRunning } from './overview/fixtures';
+import { orgUrl, renderOwnerFunds, reportingUrl } from './testing';
 
 const SLOW = { timeout: 4000 };
 const periodsUrl = orgUrl('/accounting/periods');
 const closeUrl = orgUrl('/accounting/periods/close');
+const checklistUrl = reportingUrl('/closing');
+const checklistRoute = { [`GET ${checklistUrl}`]: { body: closingChecklist } };
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -22,7 +25,7 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); });
 
 async function openClosing(routes: Record<string, MockRoute>, options: Parameters<typeof renderOwnerFunds>[2] = {}) {
-  const view = renderOwnerFunds(<ClosingPage />, { [`GET ${periodsUrl}`]: { body: api.periods }, ...routes }, options);
+  const view = renderOwnerFunds(<ClosingPage />, { [`GET ${periodsUrl}`]: { body: api.periods }, ...checklistRoute, ...routes }, options);
   await screen.findByRole('table', { name: 'Mois clos' }, SLOW);
   return view;
 }
@@ -31,7 +34,8 @@ describe('clôture mensuelle', () => {
   it('affiche le statut du mois proposé : ouvert, puis clos quand la période existe', async () => {
     await openClosing({});
     const card = within(screen.getByRole('region', { name: 'Statut du mois' }));
-    expect(card.getByRole('heading', { name: /Clôture de Novembre 2026/ })).toBeTruthy();
+    expect(card.getByRole('heading', { name: /Statut de Novembre 2026/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Clôture de novembre 2026' })).toBeTruthy();
     expect(card.getByText('Ouvert')).toBeTruthy();
     await userEvent.clear(screen.getByLabelText('Mois à clôturer'));
     await userEvent.type(screen.getByLabelText('Mois à clôturer'), '2026-10');
@@ -49,7 +53,7 @@ describe('clôture mensuelle', () => {
   });
 
   it('sans mois clos, propose le mois précédent', async () => {
-    renderOwnerFunds(<ClosingPage />, { [`GET ${periodsUrl}`]: { body: api.periodsEmpty } });
+    renderOwnerFunds(<ClosingPage />, { [`GET ${periodsUrl}`]: { body: api.periodsEmpty }, ...checklistRoute });
     expect(await screen.findByText('Aucun mois clos', {}, SLOW)).toBeTruthy();
     expect(screen.getByLabelText<HTMLInputElement>('Mois à clôturer').value).toBe('2026-10');
   });
@@ -113,6 +117,34 @@ describe('clôture mensuelle', () => {
     expect(screen.getByRole('button', { name: 'Verrouiller le mois' }).hasAttribute('disabled')).toBe(true);
   });
 
+  it('affiche l’avancement et les étapes servies, avec le lien vers l’écran à ouvrir', async () => {
+    const { callsTo, container } = await openClosing({});
+    const steps = await screen.findByRole('region', { name: 'Étapes de la clôture' }, SLOW);
+    const items = within(steps).getAllByRole('listitem').map((item) => norm(item.textContent));
+    expect(items).toHaveLength(8);
+    expect(items[0]).toContain('12 échéances, 8 400 €');
+    expect(items[0]).toContain('Fait');
+    expect(items[2]).toContain('3 lignes de relevé à rapprocher');
+    expect(within(steps).getByRole('link', { name: 'Ouvrir Encaissements rapprochés' }).getAttribute('href')).toBe('/finances/banque');
+    expect(norm(screen.getByRole('region', { name: 'Avancement' }).textContent)).toContain('4 sur 8');
+    expect(norm(screen.getByRole('region', { name: 'Points à régler' }).textContent)).toContain('3');
+    expect(norm(screen.getByRole('region', { name: 'Reversements' }).textContent)).toContain('1 200 €');
+    expect(callsTo('GET', checklistUrl)[0]?.search.get('month')).toBe('2026-11');
+    await expectNoA11yViolations(container);
+  });
+
+  it('désactive le verrouillage tant qu’un contrôle bloque, et donne les motifs', async () => {
+    await openClosing({ [`GET ${checklistUrl}`]: { body: closingChecklistBlocked } });
+    expect(await screen.findByText('La clôture est bloquée', {}, SLOW)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Verrouiller novembre 2026' }).hasAttribute('disabled')).toBe(true);
+  });
+
+  it('désactive le verrouillage d’un mois en cours', async () => {
+    await openClosing({ [`GET ${checklistUrl}`]: { body: closingChecklistRunning } });
+    expect(await screen.findByText(/Le mois n’est pas terminé/, {}, SLOW)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Verrouiller novembre 2026' }).hasAttribute('disabled')).toBe(true);
+  });
+
   it('un gestionnaire ne peut pas clôturer', async () => {
     await openClosing({}, { role: 'manager' });
     expect(screen.queryByRole('button', { name: /^Verrouiller/ })).toBeNull();
@@ -125,7 +157,7 @@ describe('clôture mensuelle', () => {
   });
 
   it('affiche l’erreur de chargement des mois clos', async () => {
-    renderOwnerFunds(<ClosingPage />, { [`GET ${periodsUrl}`]: { status: 500, body: { detail: 'panne' } } });
+    renderOwnerFunds(<ClosingPage />, { [`GET ${periodsUrl}`]: { status: 500, body: { detail: 'panne' } }, ...checklistRoute });
     expect(await screen.findByRole('alert', {}, SLOW)).toBeTruthy();
   });
 });

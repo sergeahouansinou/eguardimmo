@@ -1,9 +1,8 @@
 'use client';
 
 import { ConfirmDialog } from '@eguardimmo/ui';
-import type { LibraryEntry } from './model';
 
-export function ArchiveConfirm({ entry, pending, onCancel, onConfirm }: { entry: LibraryEntry | null; pending: boolean; onCancel: () => void; onConfirm: () => void }) {
+export function ArchiveConfirm({ entry, pending, onCancel, onConfirm }: { entry: { file: { name: string } } | null; pending: boolean; onCancel: () => void; onConfirm: () => void }) {
   return (
     <ConfirmDialog
       open={entry !== null}

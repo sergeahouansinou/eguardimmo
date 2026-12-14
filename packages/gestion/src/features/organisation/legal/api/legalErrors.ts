@@ -32,6 +32,8 @@ export const FIELD_MESSAGES: Readonly<Record<string, string>> = {
   postal_code: 'Le code postal est obligatoire (12 caractères au plus).',
   city: 'La ville est obligatoire (120 caractères au plus).',
   country: 'Le pays doit être un code à deux lettres majuscules, par exemple FR.',
+  phone: 'Le téléphone est invalide : chiffres, espaces et « + » uniquement.',
+  contact_email: 'L’e-mail de contact est invalide.',
   siren: 'Le SIREN comporte 9 chiffres.',
   siret: 'Le SIRET comporte 14 chiffres.',
   vat_number: 'Le numéro de TVA est invalide : deux lettres de pays puis 2 à 12 caractères.',

@@ -14,6 +14,7 @@ export interface StaffMessageLogProps {
   onLoadEarlier: () => void;
   onRedact: (message: StaffMessage) => void;
   onDownload: (attachment: ThreadAttachment) => void;
+  compact?: boolean;
 }
 
 export function lastReadStaffId(thread: StaffThreadDetail): string | null {
@@ -23,7 +24,7 @@ export function lastReadStaffId(thread: StaffThreadDetail): string | null {
   return last !== undefined && new Date(last.sentAt).getTime() <= readAt ? last.id : null;
 }
 
-export function StaffMessageLog({ thread, now, administer, loadingEarlier, onLoadEarlier, onRedact, onDownload }: StaffMessageLogProps) {
+export function StaffMessageLog({ thread, now, administer, loadingEarlier, onLoadEarlier, onRedact, onDownload, compact = false }: StaffMessageLogProps) {
   const endRef = useRef<HTMLLIElement>(null);
   const lastId = thread.messages.at(-1)?.id;
   const readId = lastReadStaffId(thread);
@@ -52,6 +53,7 @@ export function StaffMessageLog({ thread, now, administer, loadingEarlier, onLoa
               redactable={canRedactMessage(message, administer, now)}
               onRedact={onRedact}
               onDownload={onDownload}
+              compact={compact}
             />
           ))}
           <li ref={endRef} aria-hidden="true" className="h-0" />

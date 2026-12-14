@@ -14,7 +14,7 @@ function TestLink({ href, children, ...props }: ComponentProps<'a'> & { href: st
   return <a href={href} {...props}>{children}</a>;
 }
 
-export function renderLot(ui: ReactElement, { search = '', writeToTenant, tenantAccount }: { search?: string; writeToTenant?: GestionNavigation['writeToTenant']; tenantAccount?: GestionNavigation['tenantAccount'] } = {}) {
+export function renderLot(ui: ReactElement, { search = '', writeToTenant, tenantAccountPage }: { search?: string; writeToTenant?: GestionNavigation['writeToTenant']; tenantAccountPage?: GestionNavigation['tenantAccountPage'] } = {}) {
   const push = vi.fn<(href: string) => void>();
   const tenants = createDemoLocatairesSource();
   const baux = createDemoBauxSource();
@@ -24,7 +24,7 @@ export function renderLot(ui: ReactElement, { search = '', writeToTenant, tenant
     <QueryClientProvider client={client}>
       <TooltipProvider>
         <ToastProvider>
-          <GestionNavigationProvider value={{ Link: TestLink, push, search: new URLSearchParams(search), ...(writeToTenant ? { writeToTenant } : {}), ...(tenantAccount ? { tenantAccount } : {}) }}>
+          <GestionNavigationProvider value={{ Link: TestLink, push, search: new URLSearchParams(search), ...(writeToTenant ? { writeToTenant } : {}), ...(tenantAccountPage ? { tenantAccountPage } : {}) }}>
             <LocatairesSourceProvider source={tenants}>
               <BauxSourceProvider source={baux}>
                 <CourriersSourceProvider source={courriers}>{ui}</CourriersSourceProvider>

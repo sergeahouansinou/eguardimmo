@@ -11,5 +11,7 @@ export function libraryForm(input: NewLibraryDocument): FormData {
   const name = input.displayName.trim();
   if (name !== '') form.append('display_name', name);
   if (input.retentionUntil !== '') form.append('retention_until', input.retentionUntil);
+  const description = input.description?.trim() ?? '';
+  if (description !== '') form.append('description', description);
   return form;
 }

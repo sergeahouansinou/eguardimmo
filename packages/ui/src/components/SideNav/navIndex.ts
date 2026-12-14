@@ -9,7 +9,7 @@ export interface IndexedLink {
 }
 
 export function indexLinks(sections: NavSection[], footer: NavEntry[] = []): IndexedLink[] {
-  const groups = [...sections.map((section) => ({ label: section.label, entries: section.entries })), { label: '', entries: footer }];
+  const groups = [...sections.map((section) => ({ label: section.headless ? '' : section.label, entries: section.entries })), { label: '', entries: footer }];
   return groups.flatMap(({ label, entries }) =>
     entries.flatMap((entry) =>
       entry.children?.length

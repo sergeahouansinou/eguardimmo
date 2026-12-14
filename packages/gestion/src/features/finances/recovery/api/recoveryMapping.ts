@@ -1,6 +1,7 @@
 import { isCurrency } from '../../../../format/money';
 import type { Currency } from '../../../../format/money';
 import type { AgedBalance, Bundle, CaseItem, CaseSummary, DebtorsSummary, Money, RecoveryAct, RecoveryCase, Transmission, UnpaidItem } from '../model';
+import { toAddress } from './debtMapping';
 import { unexpectedResponse, unsupported } from './recoveryErrors';
 import type { ApiAct, ApiAgedBalance, ApiBundle, ApiCase, ApiCaseSummary, ApiDebtors, ApiTransmission, ApiUnpaid } from './recoverySchemas';
 
@@ -56,7 +57,7 @@ export function toAgedBalance(api: ApiAgedBalance): AgedBalance {
       name: row.party.name,
       leaseId: row.lease.id,
       leaseReference: row.lease.reference,
-      unit: row.unit === null ? null : { id: row.unit.id, reference: row.unit.reference, propertyId: row.unit.property.id, propertyName: row.unit.property.name },
+      unit: row.unit === null ? null : { id: row.unit.id, reference: row.unit.reference, address: toAddress(row.unit.address), propertyId: row.unit.property.id, propertyName: row.unit.property.name },
       mandant: row.mandant === null ? null : { partyId: row.mandant.party_id, name: row.mandant.name },
       outstanding: toMoney(row.outstanding),
       buckets: {
@@ -69,9 +70,14 @@ export function toAgedBalance(api: ApiAgedBalance): AgedBalance {
       oldestDueDate: row.oldest_due_date,
       daysOverdue: row.days_overdue,
       lastPaymentOn: row.last_payment_on,
+      notDue: toMoney(row.not_due),
+      hasAccount: row.has_account,
+      reminders: { count: row.reminders.count, lastOn: row.reminders.last_on },
+      nextStep: row.next_step,
       followUp: row.case === null ? null : { caseId: row.case.id, number: row.case.number, status: row.case.status, lastAct: row.case.last_act === null ? null : { type: row.case.last_act.type, performedOn: row.case.last_act.performed_on } },
     })),
     unassigned: { items: api.meta.unassigned.items, outstanding: toMoney(api.meta.unassigned.outstanding) },
+    notDue: toMoney(api.meta.not_due),
   };
 }
 

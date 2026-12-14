@@ -9,6 +9,7 @@ export const LIBRARY_SECTIONS: readonly LibrarySection[] = [
   { id: 'library-file', label: 'Fichier' },
   { id: 'library-subject', label: 'Rattachement' },
   { id: 'library-keep', label: 'Conservation' },
+  { id: 'library-share', label: 'Partage' },
 ];
 
 export function LibrarySectionNav() {

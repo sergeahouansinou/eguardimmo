@@ -1,5 +1,5 @@
 import { createApiClient } from "@eguardimmo/api";
-import { NotificationsApiProvider } from "@eguardimmo/shell";
+import { NotificationsApiProvider, ShellSourceProvider } from "@eguardimmo/shell";
 import { preferencesStaff, preferencesStaffSaved } from "@eguardimmo/shell/notifications/fixtures";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
@@ -44,13 +44,20 @@ function stubApi(routes: Record<string, Reply>) {
   return { puts: () => calls.filter((call) => call.key === PUT) };
 }
 
+const shellSource = {
+  shell: () => Promise.resolve({ user: { firstName: "Marc", fullName: "Marc Chevalier", initials: "MC", email: "marc@example.test" }, workspace: { name: "Agence", role: "owner" }, counts: {}, notifications: [] }),
+  markAllNotificationsRead: () => Promise.resolve(),
+};
+
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const user = userEvent.setup();
   const view = render(
     <QueryClientProvider client={queryClient}>
       <NotificationsApiProvider client={createApiClient({ baseUrl: "http://api.test" })} organizationId="01a1ee5a-0b9c-728d-8775-faf0fdebd2c4">
-        <PreferencesApi />
+        <ShellSourceProvider source={shellSource}>
+          <PreferencesApi />
+        </ShellSourceProvider>
       </NotificationsApiProvider>
     </QueryClientProvider>,
   );
@@ -70,7 +77,7 @@ describe("préférences de notification de l'agence en mode api", () => {
 
     const { container } = renderPage();
 
-    await screen.findByRole("switch", { name: "Loyer en retard, E-mail" });
+    await screen.findByRole("switch", { name: "Loyer impayé, E-mail" });
     expect(screen.getByText("Choisissez les événements qui vous alertent, et par quel canal.")).toBeTruthy();
     const crumbs = screen.getByRole("navigation", { name: "Fil d’Ariane" });
     expect(within(crumbs).getByText("Réglages")).toBeTruthy();
@@ -86,12 +93,30 @@ describe("préférences de notification de l'agence en mode api", () => {
     await expectNoA11yViolations(container);
   });
 
+  it("range les événements comme la maquette, avec leur description et les canaux", async () => {
+    stubApi({ [GET]: { body: preferencesStaff } });
+
+    renderPage();
+
+    await screen.findByRole("switch", { name: "Loyer impayé, E-mail" });
+    const groups = screen.getAllByRole("region").map((region) => region.getAttribute("aria-label"));
+    expect(groups.slice(0, 2)).toEqual(["Finances", "Mandats et conformité"]);
+    expect(groups).toContain("Baux");
+    const finances = within(screen.getByRole("region", { name: "Finances" })).getAllByRole("listitem");
+    expect(finances[0]?.textContent).toContain("Loyer impayéQuand une échéance de loyer n’est pas soldée à sa date");
+    expect(finances[1]?.textContent).toContain("Encaissement reçu");
+    const channels = screen.getByRole("complementary", { name: "Canaux" });
+    expect(within(channels).getAllByRole("listitem")).toHaveLength(3);
+    expect(await within(channels).findByText("marc@example.test")).toBeTruthy();
+    expect(within(channels).queryByRole("switch")).toBeNull();
+  });
+
   it("enregistre depuis l'en-tête uniquement la valeur modifiée, puis confirme", async () => {
     const api = stubApi({ [GET]: { body: preferencesStaff }, [PUT]: { body: preferencesStaffSaved } });
 
     const { user } = renderPage();
 
-    await user.click(await screen.findByRole("switch", { name: "Loyer en retard, E-mail" }));
+    await user.click(await screen.findByRole("switch", { name: "Loyer impayé, E-mail" }));
     expect(saveButton().hasAttribute("disabled")).toBe(false);
     await user.click(saveButton());
 
@@ -105,7 +130,7 @@ describe("préférences de notification de l'agence en mode api", () => {
 
     const { user } = renderPage();
 
-    const toggle = await screen.findByRole("switch", { name: "Loyer en retard, Application" });
+    const toggle = await screen.findByRole("switch", { name: "Loyer impayé, Application" });
     await user.click(toggle);
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     await user.click(cancelButton());

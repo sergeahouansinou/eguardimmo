@@ -2,7 +2,7 @@ import type { ApiClient, Query } from '@eguardimmo/api';
 import { invalidInput } from '../../orgapi/errors';
 import { createOrgTransport } from '../../orgapi/transport';
 import { MAX_RANGE_DAYS } from '../model';
-import type { PlanningTask, TaskQuery } from '../model';
+import type { OccurrenceFilters, PlanningTask, TaskQuery } from '../model';
 import type { PlanningSource } from '../source';
 import { translatePlanningError } from './errors';
 import { toEvent, toOccurrence, toTask, toTaskPage } from './mapping';
@@ -21,6 +21,7 @@ export interface ApiPlanningSourceDependencies {
 const PAGE_SIZE = 25;
 const DAY_MS = 86_400_000;
 const segment = (id: string): string => encodeURIComponent(id);
+const nonEmpty = (text: string | null | undefined): string | undefined => (text === '' ? undefined : (text ?? undefined));
 const planning = (path: string): string => `/planning${path}`;
 
 const daysBetween = (from: string, to: string): number => (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS;
@@ -36,6 +37,24 @@ export function taskQueryParams(query: TaskQuery, perPage: number): Query {
     due_from: query.dueFrom ?? undefined,
     due_to: query.dueTo ?? undefined,
     overdue: query.overdue === true ? true : undefined,
+    tab: query.tab ?? undefined,
+    priority: query.priority ?? undefined,
+    q: nonEmpty(query.q),
+    search_in: query.q ? (query.searchIn ?? undefined) : undefined,
+    page: query.page ?? undefined,
+  };
+}
+
+export function occurrenceQueryParams(from: string, to: string, filters: OccurrenceFilters = {}): Query {
+  return {
+    from,
+    to,
+    kind: filters.kind ?? undefined,
+    collaborator: filters.collaborator ?? undefined,
+    property: filters.propertyId ?? undefined,
+    unit: filters.unitId ?? undefined,
+    q: nonEmpty(filters.q),
+    search_in: filters.q ? (filters.searchIn ?? undefined) : undefined,
   };
 }
 
@@ -53,10 +72,10 @@ export function createApiPlanningSource({ client, organizationId }: ApiPlanningS
   };
 
   return {
-    occurrences: async (from, to) => {
+    occurrences: async (from, to, filters) => {
       const span = daysBetween(from, to);
       if (!Number.isFinite(span) || span <= 0 || span > MAX_RANGE_DAYS) throw invalidInput(`La période affichée doit couvrir entre 1 et ${String(MAX_RANGE_DAYS)} jours.`);
-      const { data } = await transport.get(planning('/events'), apiOccurrences, { from, to });
+      const { data } = await transport.get(planning('/events'), apiOccurrences, occurrenceQueryParams(from, to, filters));
       return data.map(toOccurrence);
     },
     event: async (id) => toEvent((await transport.get(planning(`/events/${segment(id)}`), apiEventResponse)).data),

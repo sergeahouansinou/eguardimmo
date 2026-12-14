@@ -4,6 +4,7 @@ import type { MandantOption } from '../model';
 import { reportingPermissions } from '../permissions';
 import type { ReportingOrganizationKind, ReportingRole } from '../permissions';
 import type { ReportingSource } from '../source';
+import { apiReportsBoard } from '../board/schemas';
 import { toAgencyKpis, toAging, toAlerts, toLandlordHome, toOutcome, toPayouts, toReport, toStatement } from './reportingMapping';
 import { createPayload, monthOf, rangeOf, reasonOf, scheduledFor, updatePayload } from './reportingPayloads';
 import {
@@ -15,6 +16,8 @@ import {
   apiMandantPage,
   apiPartyResponse,
   apiPayoutsSchema,
+  apiPortfolioSchema,
+  apiRenewalsSchema,
   apiReportPage,
   apiReportResponse,
   apiStatementSchema,
@@ -34,6 +37,7 @@ export interface ApiReportingSourceDependencies {
 }
 
 const PAGE_SIZE = 25;
+const HOME_RENEWALS = 5;
 const MANDANT_PAGE = 200;
 const MANDANT_PAGES_MAX = 10;
 const segment = (id: string): string => encodeURIComponent(id);
@@ -52,6 +56,17 @@ export function createApiReportingSource(
     agencyKpis: async (month) => toAgencyKpis((await transport.get('/home/agency-kpis', z.object({ data: apiAgencyKpisSchema }), { month: month === undefined ? undefined : monthOf(month) })).data),
     agencyPayouts: async () => toPayouts((await transport.get('/home/agency-payouts', z.object({ data: apiPayoutsSchema }))).data),
     agencyAlerts: async () => toAlerts((await transport.get('/home/agency-alerts', z.object({ data: apiAlertsSchema }))).data),
+    portfolio: async () => {
+      const { kpis } = await transport.get('/mandants', apiPortfolioSchema, { per_page: 1 });
+      return { mandants: kpis.mandants.total, units: kpis.monthly_rent.unit_count };
+    },
+    renewals: async () => {
+      const page = await transport.get('/mandates', apiRenewalsSchema, { view: 'renewal', sort: 'end_date', per_page: HOME_RENEWALS });
+      return {
+        total: page.meta.total,
+        items: page.data.map((mandate) => ({ id: mandate.id, reference: mandate.reference, mandantName: mandate.mandant.display_name, unitCount: mandate.unit_count, endsOn: mandate.end_date })),
+      };
+    },
     landlordHome: async (month) => toLandlordHome((await transport.get('/home/landlord', z.object({ data: apiLandlordSchema }), { month: month === undefined ? undefined : monthOf(month) })).data),
     aging: async () => toAging((await transport.get('/finance/aging', z.object({ data: apiAgingSchema }))).data),
     reports: async (query) => {
@@ -63,6 +78,7 @@ export function createApiReportingSource(
       };
     },
     report: (id) => report(transport.get(reports(`/${segment(id)}`), apiReportResponse)),
+    overview: async (from, to) => (await transport.get(reports('/overview'), apiReportsBoard, { from, to })).data,
     mandants: async () => {
       const all: MandantOption[] = [];
       let after: string | undefined;

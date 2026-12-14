@@ -5,7 +5,7 @@ import { NO_ORGANIZATION_MESSAGE, RecoveryApiError, translateApiError, unexpecte
 
 export interface RecoveryTransport {
   get: <S extends z.ZodType>(path: string, schema: S, query?: Query) => Promise<z.infer<S>>;
-  post: <S extends z.ZodType>(path: string, schema: S, body?: Body) => Promise<z.infer<S>>;
+  post: <S extends z.ZodType>(path: string, schema: S, body?: Body, headers?: Readonly<Record<string, string>>) => Promise<z.infer<S>>;
   delete: <S extends z.ZodType>(path: string, schema: S) => Promise<z.infer<S>>;
   zip: (path: string) => Promise<Blob>;
 }
@@ -43,7 +43,7 @@ export function createRecoveryTransport(client: ApiClient, organizationId: strin
 
   return {
     get: (path, schema, query) => run(schema, () => client.get(base(path), query)),
-    post: (path, schema, body) => run(schema, () => client.post(base(path), body)),
+    post: (path, schema, body, headers) => run(schema, () => client.post(base(path), body, headers ? { headers } : undefined)),
     delete: (path, schema) => run(schema, () => client.delete(base(path))),
     zip,
   };

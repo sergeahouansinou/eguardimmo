@@ -10,6 +10,8 @@ export const identity = {
   data: {
     legal_name: 'Agence du Port SARL',
     address: { line1: '12 rue du Port', line2: null, postal_code: '13002', city: 'Marseille', country: 'FR' },
+    phone: '+33 4 00 00 00 21',
+    contact_email: 'contact@agence-du-port.example',
     siren: '123456782',
     siret: '12345678200019',
     vat_number: 'FR12345678201',
@@ -29,6 +31,8 @@ export const identity = {
 export const identityMinimal = {
   data: {
     ...identity.data,
+    phone: null,
+    contact_email: null,
     siret: null,
     vat_number: null,
     legal_form: null,

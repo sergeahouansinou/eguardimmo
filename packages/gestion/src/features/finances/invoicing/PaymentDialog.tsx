@@ -7,14 +7,14 @@ import { amountHint, minorToInput, parseMinorUnits } from './amounts';
 import { useRecordInvoicePayment } from './hooks';
 import { documentName, methodLabel, moneyText } from './labels';
 import { PAYMENT_METHODS } from './model';
-import type { Invoice, PaymentMethod } from './model';
+import type { ActionableInvoice, PaymentMethod } from './model';
 import { errorMessage, useNotify } from '../../locataires/kit';
 import { formatDateFr, todayIso } from '../../locataires/kit/dates';
 
 const methodOptions = PAYMENT_METHODS.map((method) => ({ value: method, label: methodLabel[method] }));
 const isMethod = (value: string): value is PaymentMethod => PAYMENT_METHODS.some((method) => method === value);
 
-export function PaymentDialog({ invoice, onClose }: { invoice: Invoice | null; onClose: () => void }) {
+export function PaymentDialog({ invoice, onClose }: { invoice: ActionableInvoice | null; onClose: () => void }) {
   return (
     <Dialog open={invoice !== null} onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent title="Enregistrer un règlement" description={invoice ? `${documentName(invoice)} : reste dû ${invoice.outstanding ? moneyText(invoice.outstanding) : '—'}.` : ''} className="max-w-[480px]">
@@ -24,7 +24,7 @@ export function PaymentDialog({ invoice, onClose }: { invoice: Invoice | null; o
   );
 }
 
-function PaymentForm({ invoice, outstanding, onClose }: { invoice: Invoice; outstanding: NonNullable<Invoice['outstanding']>; onClose: () => void }) {
+function PaymentForm({ invoice, outstanding, onClose }: { invoice: ActionableInvoice; outstanding: NonNullable<ActionableInvoice['outstanding']>; onClose: () => void }) {
   const record = useRecordInvoicePayment();
   const notify = useNotify();
   const today = todayIso();

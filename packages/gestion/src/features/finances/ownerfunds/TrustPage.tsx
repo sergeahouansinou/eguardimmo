@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, Badge, Button, Card, EmptyState, StatCard, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
+import { Alert, Badge, Button, Card, EmptyState, PageHeader, Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '@eguardimmo/ui';
 import { Landmark } from 'lucide-react';
 import { useState } from 'react';
 import { TransferDialog } from './TransferDialog';
@@ -9,24 +9,38 @@ import { useAttemptKey } from './attemptKey';
 import { useConfirmDeposit, useCoverage, useDeposits, useOwnerFundsPermissions } from './hooks';
 import { depositBadge, moneyText } from './labels';
 import type { TrustDeposit } from './model';
-import { ConfirmAction, OwnerFundsGate, OwnerFundsSections, RoleNotice } from './parts';
+import { ConfirmAction, OwnerFundsGate, RoleNotice } from './parts';
+import { TrustBalancesList, TrustExport, TrustKpis, useTrustList } from './overview/TrustBalancesList';
 import { CursorPager, useCursorPages } from '../rent/CursorPager';
-import { LedgerLines, ListLoading, LoadError, PageHeader, useNotify } from '../../locataires/kit';
+import { LedgerLines, ListLoading, LoadError, useGestionNavigation, useNotify } from '../../locataires/kit';
 import { formatDateFr } from '../../locataires/kit/dates';
-import { links } from '../../locataires/kit/links';
 
 export function TrustPage() {
   return (
     <OwnerFundsGate>
+      <TrustContent />
+    </OwnerFundsGate>
+  );
+}
+
+function TrustContent() {
+  const { Link } = useGestionNavigation();
+  const list = useTrustList();
+  return (
+    <>
       <PageHeader
-        crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Fonds de tiers' }]}
+        Link={Link}
+        breadcrumb={[{ label: 'Comptabilité' }, { label: 'Fonds de tiers' }]}
         title="Fonds de tiers"
-        subtitle="Cantonnement : le compte de tiers doit couvrir ce que l’agence doit aux mandants et aux locataires."
+        count={list.balances.data?.counts.mandants}
+        subtitle="L’argent détenu pour le compte des mandants et des locataires, comparé au compte de tiers et à la garantie financière."
+        actions={<TrustExport list={list} />}
       />
-      <OwnerFundsSections current="trust" />
+      {list.balances.data ? <TrustKpis kpis={list.balances.data.kpis} /> : null}
+      <TrustBalancesList list={list} />
       <CoverageCard />
       <DepositsCard />
-    </OwnerFundsGate>
+    </>
   );
 }
 
@@ -56,11 +70,6 @@ function CoverageCard() {
         <Alert tone="danger" title="Écart de cantonnement">
           Les fonds du compte de tiers ne couvrent pas les sommes dues. Les reversements, les prélèvements d’honoraires et la clôture du mois sont bloqués jusqu’à un apport sur le compte de tiers ; les encaissements restent comptabilisés.
         </Alert>
-      ) : null}
-      {data ? (
-        <StatCard label="Fonds détenus" value={moneyText(data.trustBank)}>
-          <span className="text-caption text-fg-subtle">Sur le compte de tiers</span>
-        </StatCard>
       ) : null}
       {data ? (
         <LedgerLines

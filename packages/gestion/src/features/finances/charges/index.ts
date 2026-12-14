@@ -13,3 +13,5 @@ export { ChargesApiError } from './api/chargesErrors';
 export type { ChargesApiErrorKind } from './api/chargesErrors';
 export { chargesPermissions } from './permissions';
 export { chargesPaths } from './paths';
+export { AgencyExpensesRoute as ChargesAgencyExpensesPage } from './overview/AgencyExpensesRoute';
+export { AgencyExercisesRoute as ChargesAgencyExercisesPage } from './overview/AgencyExercisesRoute';

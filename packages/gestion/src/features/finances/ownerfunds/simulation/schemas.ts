@@ -55,6 +55,8 @@ const mandateTerms = z.object({
   fee_base: z.enum(FEE_BASES).nullable(),
   fee_minimum_amount: money,
   fee_tax_mode: z.enum(FEE_TAX_MODES),
+  letting_fee_basis_points: z.number().int().min(0).max(10_000).nullable().optional(),
+  works_fee_basis_points: z.number().int().min(0).max(10_000).nullable().optional(),
 });
 
 const feeMandate = z.object({

@@ -88,6 +88,27 @@ export interface VisitSummary {
   status: VisitStatus;
 }
 
+export const INTERVENTION_TABS = ['open', 'done', 'archived'] as const;
+export type InterventionTab = (typeof INTERVENTION_TABS)[number];
+
+export const INTERVENTION_SEARCH_FIELDS = ['all', 'subject', 'property', 'supplier'] as const;
+export type InterventionSearchField = (typeof INTERVENTION_SEARCH_FIELDS)[number];
+
+export type InterventionSort = 'priority' | 'due' | 'recent';
+
+export interface PropertyRef {
+  id: string;
+  name: string;
+}
+
+export interface PendingQuote {
+  id: string;
+  supplierPartyId: string | null;
+  supplierName: string | null;
+  issuedOn: string;
+  totalGross: Money;
+}
+
 export interface Intervention {
   id: string;
   reference: string;
@@ -124,6 +145,8 @@ export interface Intervention {
   visits: VisitSummary[];
   lockVersion: number;
   createdAt: string | null;
+  property?: PropertyRef | null;
+  pendingQuote?: PendingQuote | null;
 }
 
 export interface InterventionEvent {
@@ -143,6 +166,9 @@ export interface InterventionFile {
   visibleToOwner: boolean;
   visibleToTenant: boolean;
   createdAt: string | null;
+  name?: string | null;
+  mimeType?: string | null;
+  sizeBytes?: number | null;
 }
 
 export interface Visit {
@@ -184,9 +210,10 @@ export interface Quote {
   totalTax: Money;
   totalGross: Money;
   lines: QuoteLine[];
+  supplierName?: string | null;
 }
 
-export interface QuoteSummary extends Omit<Quote, 'lines'> {
+export interface QuoteSummary extends Omit<Quote, 'lines' | 'supplierName'> {
   interventionId: string;
   lockVersion: number;
   intervention: { id: string; reference: string; status: InterventionStatus; unitId: string | null } | null;
@@ -260,6 +287,34 @@ export interface InterventionDetail extends Intervention {
   quotes: Quote[];
   approvals: Approval[];
   invoices: SupplierInvoice[];
+  address?: PostalAddress | null;
+  mandate?: { id: string; reference: string } | null;
+  tenants?: InterventionTenant[];
+  supplierContact?: { name: string; phone: string | null; email: string | null } | null;
+}
+
+export interface PostalAddress {
+  line1: string;
+  line2: string | null;
+  postalCode: string;
+  city: string;
+  country: string;
+}
+
+export interface InterventionTenant {
+  id: string;
+  name: string;
+  leaseId: string;
+}
+
+export interface InterventionContext {
+  unit: UnitRef;
+  property: PropertyRef;
+  mandate: { id: string; reference: string; isSuspended: boolean } | null;
+  mandant: { id: string; name: string } | null;
+  worksLimit: Money | null;
+  lease: { id: string; reference: string } | null;
+  tenants: InterventionTenant[];
 }
 
 export interface Supplier {
@@ -292,6 +347,23 @@ export interface InterventionQuery {
   unitId?: string;
   dueFrom?: string;
   dueTo?: string;
+  tab?: InterventionTab;
+  searchIn?: InterventionSearchField;
+  propertyId?: string;
+  page?: number;
+  sort?: InterventionSort;
+}
+
+export interface InterventionKpis {
+  open: { count: number; urgent: number };
+  quotesToSubmit: { count: number; first: { interventionId: string; title: string; unit: UnitRef | null; amount: Money } | null };
+  completedLastMonth: { month: string; count: number; averageDays: number | null };
+}
+
+export interface InterventionPage extends Page<Intervention> {
+  totals?: { total: number; page: number; lastPage: number; perPage: number };
+  tabs?: Record<InterventionTab, number>;
+  kpis?: InterventionKpis;
 }
 
 export interface QuoteQuery {

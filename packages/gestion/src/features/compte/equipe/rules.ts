@@ -9,8 +9,8 @@ export class TeamRuleError extends Error {
 }
 
 export class SeatLimitError extends TeamRuleError {
-  constructor(planName: string) {
-    super(`Toutes les places de la formule ${planName} sont utilisées. Annulez une invitation ou changez de formule.`);
+  constructor(planName: string | null) {
+    super(`${planLabel(planName)} : toutes les places sont utilisées. Annulez une invitation ou changez de formule.`);
     this.name = 'SeatLimitError';
   }
 }
@@ -41,6 +41,10 @@ export function roleChangeBlock(member: Member, members: readonly Member[]): str
 
 export function seatsUsed(members: readonly Member[]): number {
   return members.filter((member) => member.status !== 'desactive').length;
+}
+
+export function planLabel(planName: string | null): string {
+  return planName === null ? 'Votre formule' : `Formule ${planName}`;
 }
 
 export function fullName(member: Pick<Member, 'firstName' | 'lastName'>): string {

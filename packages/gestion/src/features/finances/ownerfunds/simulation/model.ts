@@ -25,6 +25,7 @@ export interface FeeProposal {
   minimumAmount: number;
   taxMode: FeeTaxMode;
   months: number;
+  month?: string | undefined;
 }
 
 export interface FeeMandateTerms {
@@ -34,6 +35,8 @@ export interface FeeMandateTerms {
   base: FeeBase | null;
   minimumAmount: number;
   taxMode: FeeTaxMode;
+  lettingBasisPoints?: number | null;
+  worksBasisPoints?: number | null;
 }
 
 export interface FeeMandateOption {

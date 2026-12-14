@@ -52,6 +52,47 @@ describe('ajout dans la bibliothèque', () => {
     await waitFor(() => { expect(push).toHaveBeenCalledWith('/documents'); });
   });
 
+  it('transmet la description et la nouvelle catégorie Devis, en gardant l’objet choisi', async () => {
+    const { callsTo } = renderAdd({ [`POST ${libraryUrl()}`]: { status: 201, body: { data: api.mandateEntry } } });
+    await userEvent.upload(screen.getByLabelText('Fichier *'), pdf('Devis.pdf'));
+    await choose(/^Rattaché à/, 'Agence');
+    await choose(/^Catégorie/, 'Devis');
+    await userEvent.type(screen.getByLabelText(/^Description/), '  Fuite sous l’évier  ');
+    await submit();
+
+    await waitFor(() => { expect(callsTo('POST', libraryUrl())).toHaveLength(1); });
+    const form = callsTo('POST', libraryUrl())[0]?.form;
+    expect(form?.get('kind')).toBe('quote');
+    expect(form?.get('subject_type')).toBe('organization');
+    expect(form?.get('description')).toBe('Fuite sous l’évier');
+  });
+
+  it('rattache un document à un mandant proposé par le portefeuille', async () => {
+    const { callsTo } = renderLibrary(
+      <LibraryAddPage mandantOptions={[{ value: api.IDS.mandate, label: 'Famille Dupont' }]} />,
+      { [`POST ${libraryUrl()}`]: { status: 201, body: { data: api.mandateEntry } } },
+      { role: 'manager' },
+    );
+    await userEvent.upload(screen.getByLabelText('Fichier *'), pdf());
+    await choose(/^Rattaché à/, 'Mandant');
+    await choose(/^Mandant \*/, 'Famille Dupont');
+    await choose(/^Catégorie/, 'Autre');
+    await submit();
+
+    await waitFor(() => { expect(callsTo('POST', libraryUrl())).toHaveLength(1); });
+    const form = callsTo('POST', libraryUrl())[0]?.form;
+    expect(form?.get('subject_type')).toBe('party');
+    expect(form?.get('subject_id')).toBe(api.IDS.mandate);
+  });
+
+  it('annonce le dépôt interne sans bascule de partage et les limites réelles', () => {
+    renderAdd();
+    expect(screen.getByRole('region', { name: 'Partage' }).textContent).toContain('visible par l’équipe de l’agence seulement');
+    expect(screen.queryByRole('switch')).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Mandant' })).toBeNull();
+    expect(screen.getByText(/10 Mo/)).toBeTruthy();
+  });
+
   it('dépose une photo sans objet avec le seul fichier et la nature', async () => {
     const { callsTo } = renderAdd({ [`POST ${libraryUrl()}`]: { status: 201, body: { data: api.photoInfected } } });
     await userEvent.upload(screen.getByLabelText('Fichier *'), new File(['jpg'], 'facade.jpg', { type: 'image/jpeg' }));
@@ -251,7 +292,7 @@ describe('repères du formulaire', () => {
 
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
     expect(scrollIntoView.mock.contexts[0]).toBe(document.getElementById('library-subject'));
-    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual(['Fichier', 'Rattachement', 'Conservation']);
+    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual(['Fichier', 'Rattachement', 'Conservation', 'Partage']);
   });
 
   it('nomme le rattachement Bien et la catégorie comme la planche', async () => {

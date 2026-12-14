@@ -1,13 +1,14 @@
-import type { ApiClient } from "@eguardimmo/api";
+import type { ApiClient, Query } from "@eguardimmo/api";
 import { createOrgTransport } from "@/features/org/transport";
 import type { Page } from "@/features/org/schemas";
-import { listingResponse, listingsResponse } from "./schemas";
-import type { Listing, ListingPayload, Status } from "./schemas";
+import { listingResponse, listingsOverviewResponse, listingsResponse } from "./schemas";
+import type { Listing, ListingPayload, ListingsOverview, Status } from "./schemas";
 
 export const LISTINGS_PER_PAGE = 25;
 
 export interface AnnoncesSource {
   list: (status: Status | null, cursor: string | null) => Promise<Page<Listing>>;
+  overview: (query: Query) => Promise<ListingsOverview>;
   get: (id: string) => Promise<Listing>;
   create: (payload: ListingPayload) => Promise<Listing>;
   update: (id: string, lockVersion: number, payload: ListingPayload) => Promise<Listing>;
@@ -48,6 +49,7 @@ export function createApiAnnoncesSource(options: { client: ApiClient; organizati
   const path = (id: string) => `/listings/${encodeURIComponent(id)}`;
   return {
     list: (status, cursor) => transport.get("/listings", listingsResponse, { per_page: LISTINGS_PER_PAGE, cursor, status: status ?? undefined }),
+    overview: (query) => transport.get("/listings/overview", listingsOverviewResponse, query),
     get: (id) => transport.get(path(id), listingResponse),
     create: (payload) => transport.post("/listings", listingResponse, body(payload)),
     update: (id, lockVersion, payload) => transport.patch(path(id), listingResponse, { lock_version: lockVersion, ...body(payload) }),

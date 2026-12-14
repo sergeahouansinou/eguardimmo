@@ -58,7 +58,11 @@ export function hundredthsOf(surface: number | null): number | null {
 }
 
 function residentialCharacteristics(values: LotValues, base: Readonly<Record<string, unknown>>): Record<string, unknown> {
-  return { ...base, rooms: values.rooms, has_elevator: values.elevator };
+  const building = Object.entries({ building_floors: values.buildingFloors, heating_mode: values.heatingMode, heating_energy: values.heatingEnergy });
+  const cleared = new Set(building.filter(([, value]) => value === null || value === '').map(([key]) => key));
+  const provided = Object.fromEntries(building.filter(([, value]) => value !== undefined));
+  const next = { ...base, rooms: values.rooms, has_elevator: values.elevator, ...provided };
+  return Object.fromEntries(Object.entries(next).filter(([key]) => !cleared.has(key)));
 }
 
 function characteristicsFor(values: LotValues, type: TypeChoice, current: Readonly<Record<string, unknown>>, sameSemantic: boolean): Record<string, unknown> {

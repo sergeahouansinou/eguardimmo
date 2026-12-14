@@ -18,6 +18,8 @@ export interface LegalDraft extends Record<string, unknown> {
   postalCode: string;
   city: string;
   country: string;
+  phone: string;
+  contactEmail: string;
   professionalCardNumber: string;
   professionalCardIssuer: string;
   guaranteeProvider: string;
@@ -40,6 +42,8 @@ export type LegalTextField =
   | 'postalCode'
   | 'city'
   | 'country'
+  | 'phone'
+  | 'contactEmail'
   | 'professionalCardNumber'
   | 'professionalCardIssuer'
   | 'guaranteeProvider'
@@ -71,6 +75,8 @@ export const emptyDraft = (country: string): LegalDraft => ({
   postalCode: '',
   city: '',
   country,
+  phone: '',
+  contactEmail: '',
   professionalCardNumber: '',
   professionalCardIssuer: '',
   guaranteeProvider: '',
@@ -94,6 +100,8 @@ export function toDraft(identity: LegalIdentity): LegalDraft {
     postalCode: identity.address.postalCode,
     city: identity.address.city,
     country: identity.address.country,
+    phone: identity.phone ?? '',
+    contactEmail: identity.contactEmail ?? '',
     professionalCardNumber: identity.professionalCardNumber ?? '',
     professionalCardIssuer: identity.professionalCardIssuer ?? '',
     guaranteeProvider: identity.guaranteeProvider ?? '',
@@ -141,6 +149,16 @@ export function legalFormSchema(currency: string | null): z.ZodType<LegalIdentit
       postalCode: required('Le code postal est obligatoire.', 12),
       city: required('La ville est obligatoire.', 120),
       country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, 'Deux lettres majuscules, par exemple FR.'),
+      phone: z
+        .string()
+        .trim()
+        .regex(/^(\+?[0-9 ().-]{6,31})?$/, 'Chiffres, espaces et « + » uniquement, par exemple +33 1 00 00 00 21.')
+        .transform((value) => (value === '' ? null : value)),
+      contactEmail: z
+        .string()
+        .trim()
+        .max(120, '120 caractères au plus.')
+        .pipe(z.union([z.literal('').transform(() => null), z.email('Saisissez une adresse e-mail valide, par exemple contact@agence.example.')])),
       professionalCardNumber: optional(60),
       professionalCardIssuer: optional(120),
       guaranteeProvider: optional(160),

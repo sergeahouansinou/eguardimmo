@@ -12,10 +12,13 @@ export const reportingKeys = {
   agencyKpis: (month?: string) => [...REPORTING_ROOT, 'agency-kpis', month ?? null] as const,
   agencyPayouts: () => [...REPORTING_ROOT, 'agency-payouts'] as const,
   agencyAlerts: () => [...REPORTING_ROOT, 'agency-alerts'] as const,
+  portfolio: () => [...REPORTING_ROOT, 'portfolio'] as const,
+  renewals: () => [...REPORTING_ROOT, 'renewals'] as const,
   landlordHome: (month?: string) => [...REPORTING_ROOT, 'landlord', month ?? null] as const,
   aging: () => [...REPORTING_ROOT, 'aging'] as const,
   reports: (query: ReportQuery) => [...REPORTING_ROOT, 'reports', query] as const,
   report: (id: string) => [...REPORTING_ROOT, 'report', id] as const,
+  overview: (from: string, to: string) => [...REPORTING_ROOT, 'overview', from, to] as const,
   mandants: () => [...REPORTING_ROOT, 'mandants'] as const,
   statement: (mandantId: string, from: string, to: string) => [...REPORTING_ROOT, 'statement', mandantId, from, to] as const,
   party: (id: string) => [...PARTY_ROOT, id] as const,
@@ -51,6 +54,16 @@ export function useAgencyAlerts() {
   return useReportingQuery(reportingKeys.agencyAlerts(), () => source.agencyAlerts());
 }
 
+export function usePortfolio() {
+  const source = useReportingSource();
+  return useReportingQuery(reportingKeys.portfolio(), () => source.portfolio());
+}
+
+export function useRenewals() {
+  const source = useReportingSource();
+  return useReportingQuery(reportingKeys.renewals(), () => source.renewals());
+}
+
 export function useLandlordHome(month?: string) {
   const source = useReportingSource();
   return useReportingQuery(reportingKeys.landlordHome(month), () => source.landlordHome(month));
@@ -69,6 +82,11 @@ export function useReports(query: ReportQuery) {
 export function useReport(id: string) {
   const source = useReportingSource();
   return useReportingQuery(reportingKeys.report(id), () => source.report(id));
+}
+
+export function useReportsBoard(from: string, to: string, enabled = true) {
+  const source = useReportingSource();
+  return useReportingQuery(reportingKeys.overview(from, to), () => source.overview(from, to), enabled);
 }
 
 export function useMandants(enabled = true) {

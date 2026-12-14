@@ -2,11 +2,11 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { expectNoA11yViolations } from '../../../../test/axe';
-import { IDS, cursorPage } from '../testing/fixtures';
+import { IDS } from '../testing/fixtures';
 import { orgUrl, problem, renderTenantRequests } from '../testing/render';
 import type { MockRoute } from '../testing/render';
 import { createApiInsuranceSource } from './api';
-import { SUBMISSION_IDS, overview, submissionAccepted, submissionPending, submissionRejected } from './fixtures';
+import { SUBMISSION_IDS, overview, registerMissing, registerPage, registerReminded, submissionAccepted, submissionRejected } from './fixtures';
 import { InsurancePage } from './InsurancePage';
 import { LeaseInsuranceCard } from './LeaseInsuranceCard';
 import { InsuranceSourceProvider, useInsuranceSource } from './source';
@@ -31,100 +31,62 @@ function renderInsurance(ui: 'page' | 'card', routes: Record<string, MockRoute>,
   );
 }
 
-const listRoute = (items: readonly unknown[] = [submissionPending, submissionRejected, submissionAccepted]): Record<string, MockRoute> => ({ [`GET ${listUrl}`]: { body: cursorPage(items) } });
+const registerUrl = orgUrl('/reporting/insurances');
+const bulkUrl = orgUrl('/insurance-reminders');
+const TABLE = 'Assurances des locataires';
 
-describe('assurances : liste', () => {
-  it('affiche les dépôts avec locataire, bail, statut et motif, et masque les actions hors pending', async () => {
-    const { container } = renderInsurance('page', listRoute());
-    const table = await screen.findByRole('table', { name: 'Dépôts d’attestation d’assurance' }, SLOW);
-    expect(await within(table).findAllByText('Awa Diallo', {}, SLOW)).toHaveLength(2);
-    expect(within(table).getAllByText('BL-2026-0042')).toHaveLength(3);
-    expect(within(table).getByText('À examiner')).toBeTruthy();
-    expect(within(table).getByText('Document illisible')).toBeTruthy();
-    expect(within(table).getAllByRole('button', { name: /^Accepter l’attestation de/ })).toHaveLength(1);
-    expect(within(table).getAllByRole('button', { name: /^Refuser l’attestation de/ })).toHaveLength(1);
-    expect(within(table).getAllByRole('button', { name: /^Voir l’attestation de/ })).toHaveLength(3);
-    expect(within(table).getAllByRole('button', { name: /^Réclamer l’attestation de/ })).toHaveLength(1);
+const registerRoute = (data: readonly unknown[] = [registerMissing, registerReminded], meta: Record<string, unknown> = {}): Record<string, MockRoute> => ({ [`GET ${registerUrl}`]: { body: registerPage(data, meta) } });
+
+const findTable = () => screen.findByRole('table', { name: TABLE }, SLOW);
+
+async function chooseAction(user: ReturnType<typeof userEvent.setup>, tenant: string, action: RegExp) {
+  await user.click(await screen.findByRole('button', { name: `Plus d’actions, ${tenant}` }, SLOW));
+  await user.click(await screen.findByRole('menuitem', { name: action }));
+}
+
+describe('assurances : registre', () => {
+  it('affiche les indicateurs, les onglets, les colonnes de la planche et les lignes', async () => {
+    const { container, callsTo } = renderInsurance('page', registerRoute());
+    const table = await findTable();
+    expect(within(table).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Tout sélectionner', 'Locataire', 'Bien', 'Assureur', 'Échéance', 'État', 'Actions']);
+    expect(screen.getByRole('tab', { name: /^À traiter/ }).textContent).toContain('3');
+    expect(screen.getByRole('tab', { name: /^Toutes/ }).textContent).toContain('14');
+    expect(screen.getByRole('button', { name: /^Manquantes/ }).textContent).toContain('Awa Diallo, Marc Chevalier');
+    expect(screen.getByRole('region', { name: 'À jour' }).textContent).toContain('12sur 14 baux');
+    expect(screen.getByRole('region', { name: 'Expirent sous 30 jours' }).textContent).toContain('Léa Vidal');
+    expect(screen.getByRole('region', { name: 'Relances envoyées' }).textContent).toContain('3ce mois-ci');
+    expect(within(table).getByText('Manquante')).toBeTruthy();
+    expect(within(table).getByText('Refusée, manquante')).toBeTruthy();
+    expect(within(table).getByText('Attestation à examiner')).toBeTruthy();
+    expect(within(table).getAllByText('5 rue Vendôme')).toHaveLength(2);
+    const [first] = callsTo('GET', registerUrl);
+    expect(first?.search.get('view')).toBe('to_process');
+    expect(first?.search.get('sort')).toBe('tenant');
+    expect(first?.search.get('per_page')).toBe('25');
     await expectNoA11yViolations(container);
   });
 
-  it('présente les colonnes Bien, Échéance et État avec le bien du bail', async () => {
-    renderInsurance('page', listRoute([submissionPending]));
-    const table = await screen.findByRole('table', { name: 'Dépôts d’attestation d’assurance' }, SLOW);
-    expect(within(table).getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Locataire', 'Bien', 'Assureur', 'Échéance', 'Déposée le', 'État', 'Actions']);
-    expect(await within(table).findByText('A12, Résidence des Lilas', {}, SLOW)).toBeTruthy();
-    const row = within(table).getAllByRole('row')[1];
-    expect(row?.textContent).toContain('31/10/2027');
+  it('filtre, cherche, trie et change d’onglet côté serveur', async () => {
+    const user = userEvent.setup();
+    const { callsTo } = renderInsurance('page', registerRoute());
+    const table = await findTable();
+    const sent = (key: string, value: string) => waitFor(() => { expect(callsTo('GET', registerUrl).some((call) => call.search.get(key) === value)).toBe(true); }, SLOW);
+    await user.click(screen.getByRole('tab', { name: /^Toutes/ }));
+    await sent('view', 'all');
+    await user.click(within(table).getByRole('button', { name: 'Échéance' }));
+    await sent('sort', 'ends_on');
+    await user.click(screen.getByRole('button', { name: 'État' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Manquante' }));
+    await sent('state', 'missing');
+    await user.keyboard('{Escape}');
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher une assurance' }), 'maif');
+    await sent('q', 'maif');
   });
 
-  it('isole les dépôts à traiter des acceptés avec leurs compteurs', async () => {
+  it('accepte l’attestation déposée après confirmation', async () => {
     const user = userEvent.setup();
-    renderInsurance('page', listRoute());
-    await screen.findByRole('table', { name: 'Dépôts d’attestation d’assurance' }, SLOW);
-    expect(screen.getByRole('tab', { name: /^À traiter/ }).textContent).toContain('2');
-    expect(screen.getByRole('tab', { name: /^Toutes/ }).textContent).toContain('3');
-    await user.click(screen.getByRole('tab', { name: /^À traiter/ }));
-    const table = screen.getByRole('table', { name: 'Dépôts d’attestation d’assurance' });
-    expect(within(table).getAllByRole('row')).toHaveLength(3);
-    expect(within(table).queryByText('Acceptée')).toBeNull();
-  });
-
-  it('recherche dans les lignes chargées par locataire, assureur ou bail', async () => {
-    const user = userEvent.setup();
-    renderInsurance('page', listRoute());
-    const table = await screen.findByRole('table', { name: 'Dépôts d’attestation d’assurance' }, SLOW);
-    await within(table).findAllByText('Marc Chevalier', {}, SLOW);
-    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un dépôt' }), 'chevalier');
-    expect(within(screen.getByRole('table', { name: 'Dépôts d’attestation d’assurance' })).getAllByRole('row')).toHaveLength(2);
-    await user.clear(screen.getByRole('searchbox', { name: 'Rechercher un dépôt' }));
-    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un dépôt' }), 'inconnu');
-    expect(await screen.findByText('Aucun dépôt ne correspond à ces filtres.')).toBeTruthy();
-  });
-
-  it('recherche aussi par assureur et par numéro de police', async () => {
-    const user = userEvent.setup();
-    renderInsurance('page', listRoute([submissionPending, submissionRejected]));
-    await screen.findByRole('table', { name: 'Dépôts d’attestation d’assurance' }, SLOW);
-    const box = screen.getByRole('searchbox', { name: 'Rechercher un dépôt' });
-    await user.type(box, 'maif');
-    expect(within(screen.getByRole('table', { name: 'Dépôts d’attestation d’assurance' })).getAllByRole('row')).toHaveLength(3);
-    await user.clear(box);
-    await user.type(box, 'macif');
-    expect(await screen.findByText('Aucun dépôt ne correspond à ces filtres.')).toBeTruthy();
-    await user.clear(box);
-    await user.type(box, 'pol-884201');
-    expect(within(screen.getByRole('table', { name: 'Dépôts d’attestation d’assurance' })).getAllByRole('row')).toHaveLength(3);
-  });
-
-  it('exporte en CSV les dépôts affichés', async () => {
-    const user = userEvent.setup();
-    const exported: Blob[] = [];
-    URL.createObjectURL = (blob: Blob) => { exported.push(blob); return 'blob:export'; };
-    URL.revokeObjectURL = () => undefined;
-    renderInsurance('page', listRoute([submissionPending, submissionRejected]));
-    const table = await screen.findByRole('table', { name: 'Dépôts d’attestation d’assurance' }, SLOW);
-    await within(table).findByText('Marc Chevalier', {}, SLOW);
-    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un dépôt' }), 'chevalier');
-    await user.click(screen.getByRole('button', { name: 'Exporter' }));
-    const text = await (exported[0]?.text() ?? Promise.resolve(''));
-    expect(text).toContain('Locataire;Bien;Bail;Assureur;Police;Échéance;Déposée le;État');
-    expect(text).toContain('Marc Chevalier;A12, Résidence des Lilas;BL-2026-0042;MAIF;POL-884201;31/10/2027;16/11/2026;Refusée, Document illisible');
-    expect(text).not.toContain('Awa Diallo');
-  });
-
-  it('filtre par statut côté serveur', async () => {
-    const user = userEvent.setup();
-    const { callsTo } = renderInsurance('page', { [`GET ${listUrl}`]: (call) => ({ body: cursorPage(call.search.get('status') === 'rejected' ? [submissionRejected] : [submissionPending]) }) });
-    await screen.findByRole('table', { name: 'Dépôts d’attestation d’assurance' }, SLOW);
-    await user.click(screen.getByRole('combobox', { name: /Statut/ }));
-    await user.click(await screen.findByRole('option', { name: 'Refusée' }));
-    await waitFor(() => { expect(callsTo('GET', listUrl).some((call) => call.search.get('status') === 'rejected')).toBe(true); }, SLOW);
-  });
-
-  it('accepte un dépôt après confirmation', async () => {
-    const user = userEvent.setup();
-    const { callsTo } = renderInsurance('page', { ...listRoute([submissionPending]), [`POST ${acceptUrl}`]: { body: { data: submissionAccepted } } });
-    await user.click(await screen.findByRole('button', { name: /^Accepter l’attestation de Awa Diallo/ }, SLOW));
+    const { callsTo } = renderInsurance('page', { ...registerRoute(), [`POST ${acceptUrl}`]: { body: { data: submissionAccepted } } });
+    await chooseAction(user, 'Awa Diallo', /Accepter l’attestation/);
     const dialog = await screen.findByRole('dialog', { name: 'Accepter cette attestation ?' });
     expect(within(dialog).getByText(/pièce de conformité/)).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'Accepter l’attestation' }));
@@ -134,8 +96,8 @@ describe('assurances : liste', () => {
 
   it('traduit le refus 409 d’un dépôt déjà traité', async () => {
     const user = userEvent.setup();
-    renderInsurance('page', { ...listRoute([submissionPending]), [`POST ${acceptUrl}`]: problem(409, 'insurance_submission_not_pending', 'English detail') });
-    await user.click(await screen.findByRole('button', { name: /^Accepter l’attestation de Awa Diallo/ }, SLOW));
+    renderInsurance('page', { ...registerRoute(), [`POST ${acceptUrl}`]: problem(409, 'insurance_submission_not_pending', 'English detail') });
+    await chooseAction(user, 'Awa Diallo', /Accepter l’attestation/);
     const dialog = await screen.findByRole('dialog', { name: 'Accepter cette attestation ?' });
     await user.click(within(dialog).getByRole('button', { name: 'Accepter l’attestation' }));
     expect(await within(dialog).findByText(/a déjà été traité/, {}, SLOW)).toBeTruthy();
@@ -144,8 +106,8 @@ describe('assurances : liste', () => {
 
   it('refuse avec le motif de la liste fermée et la note, corps exact', async () => {
     const user = userEvent.setup();
-    const { callsTo } = renderInsurance('page', { ...listRoute([submissionPending]), [`POST ${rejectUrl}`]: { body: { data: submissionRejected } } });
-    await user.click(await screen.findByRole('button', { name: /^Refuser l’attestation de Awa Diallo/ }, SLOW));
+    const { callsTo } = renderInsurance('page', { ...registerRoute(), [`POST ${rejectUrl}`]: { body: { data: submissionRejected } } });
+    await chooseAction(user, 'Awa Diallo', /Refuser l’attestation/);
     const dialog = await screen.findByRole('dialog', { name: /Refuser l’attestation de Awa Diallo/ });
     await user.click(within(dialog).getByRole('combobox', { name: /Motif du refus/ }));
     await user.click(await screen.findByRole('option', { name: 'Adresse du logement différente' }));
@@ -158,8 +120,8 @@ describe('assurances : liste', () => {
 
   it('exige un motif et borne la note à 500 caractères, sans appel', async () => {
     const user = userEvent.setup();
-    const { callsTo } = renderInsurance('page', listRoute([submissionPending]));
-    await user.click(await screen.findByRole('button', { name: /^Refuser l’attestation de Awa Diallo/ }, SLOW));
+    const { callsTo } = renderInsurance('page', registerRoute());
+    await chooseAction(user, 'Awa Diallo', /Refuser l’attestation/);
     const dialog = await screen.findByRole('dialog', { name: /Refuser l’attestation de Awa Diallo/ });
     await user.click(within(dialog).getByRole('button', { name: 'Refuser l’attestation' }));
     expect(await within(dialog).findByText('Choisissez le motif du refus.')).toBeTruthy();
@@ -176,39 +138,90 @@ describe('assurances : liste', () => {
     const user = userEvent.setup();
     URL.createObjectURL = () => 'blob:attestation';
     URL.revokeObjectURL = () => undefined;
-    const { callsTo } = renderInsurance('page', { ...listRoute([submissionPending]), [`GET ${fileUrl}`]: { file: { type: 'application/pdf', content: '%PDF-1.4' } } });
-    await user.click(await screen.findByRole('button', { name: /^Voir l’attestation de Awa Diallo/ }, SLOW));
+    const { callsTo } = renderInsurance('page', { ...registerRoute(), [`GET ${fileUrl}`]: { file: { type: 'application/pdf', content: '%PDF-1.4' } } });
+    await chooseAction(user, 'Awa Diallo', /Voir l’attestation/);
     const frame = await screen.findByTitle('Attestation d’assurance déposée par le locataire', {}, SLOW);
     expect(frame.tagName).toBe('IFRAME');
     expect(callsTo('GET', fileUrl)).toHaveLength(1);
   });
 
-  it('relance le bail d’un dépôt refusé et traduit le 429', async () => {
+  it('relance un bail et traduit le 429', async () => {
     const user = userEvent.setup();
-    const { callsTo } = renderInsurance('page', { ...listRoute([submissionRejected]), [`POST ${reminderUrl}`]: problem(429, 'insurance_reminder_too_soon', 'English detail') });
-    await user.click(await screen.findByRole('button', { name: /^Réclamer l’attestation de Marc Chevalier/ }, SLOW));
+    const { callsTo } = renderInsurance('page', { ...registerRoute(), [`POST ${reminderUrl}`]: problem(429, 'insurance_reminder_too_soon', 'English detail') });
+    await chooseAction(user, 'Awa Diallo', /Réclamer l’attestation/);
     const dialog = await screen.findByRole('dialog', { name: 'Relancer les locataires de ce bail ?' });
-    expect(within(dialog).getByText(/n’est pas une mise en demeure/)).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'Envoyer la relance' }));
     expect(await within(dialog).findByText(/Une relance a déjà été envoyée/, {}, SLOW)).toBeTruthy();
     expect(callsTo('POST', reminderUrl)).toHaveLength(1);
   });
 
+  it('indique la date de la prochaine relance possible au lieu de relancer', async () => {
+    const user = userEvent.setup();
+    renderInsurance('page', registerRoute());
+    await user.click(await screen.findByRole('button', { name: 'Plus d’actions, Marc Chevalier' }, SLOW));
+    const item = await screen.findByRole('menuitem', { name: 'Relance possible le 17/12/2026' });
+    expect(item.getAttribute('aria-disabled')).toBe('true');
+    expect(screen.queryByRole('menuitem', { name: /Accepter/ })).toBeNull();
+  });
+
+  it('réclame les attestations manquantes en une fois et rend compte des baux ignorés', async () => {
+    const user = userEvent.setup();
+    const { callsTo } = renderInsurance('page', {
+      ...registerRoute(),
+      [`POST ${bulkUrl}`]: { status: 202, body: { data: { sent: [IDS.lease], skipped: [{ lease_id: IDS.leaseB, code: 'insurance_reminder_too_soon' }] } } },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Réclamer les attestations' }, SLOW));
+    const dialog = await screen.findByRole('dialog', { name: 'Réclamer les attestations ?' });
+    expect(within(dialog).getByText(/de 2 baux/)).toBeTruthy();
+    await user.click(within(dialog).getByRole('button', { name: 'Envoyer les relances' }));
+    await waitFor(() => { expect(callsTo('POST', bulkUrl)).toHaveLength(1); }, SLOW);
+    expect(callsTo('POST', bulkUrl)[0]?.body).toEqual({ lease_ids: [IDS.lease, IDS.leaseB] });
+    expect(await screen.findByText(/1 relance envoyée\. 1 bail non relancé : relance de moins de 7 jours\./, {}, SLOW)).toBeTruthy();
+  });
+
+  it('réclame la seule sélection', async () => {
+    const user = userEvent.setup();
+    const { callsTo } = renderInsurance('page', { ...registerRoute(), [`POST ${bulkUrl}`]: { status: 202, body: { data: { sent: [IDS.lease], skipped: [] } } } });
+    await user.click(await screen.findByRole('checkbox', { name: 'Sélectionner Awa Diallo' }, SLOW));
+    const bar = screen.getByRole('region', { name: 'Actions groupées' });
+    await user.click(within(bar).getByRole('button', { name: 'Réclamer les attestations' }));
+    await user.click(within(await screen.findByRole('dialog', { name: 'Réclamer les attestations ?' })).getByRole('button', { name: 'Envoyer les relances' }));
+    await waitFor(() => { expect(callsTo('POST', bulkUrl)[0]?.body).toEqual({ lease_ids: [IDS.lease] }); }, SLOW);
+  });
+
+  it('exporte en CSV toutes les pages de la liste filtrée', async () => {
+    const user = userEvent.setup();
+    const exported: Blob[] = [];
+    URL.createObjectURL = (blob: Blob) => { exported.push(blob); return 'blob:export'; };
+    URL.revokeObjectURL = () => undefined;
+    const { callsTo } = renderInsurance('page', {
+      [`GET ${registerUrl}`]: (call) => ({ body: registerPage(call.search.get('page') === '2' ? [registerReminded] : [registerMissing], { total: 2, last_page: 2 }) }),
+    });
+    await findTable();
+    await user.click(screen.getByRole('button', { name: 'Exporter' }));
+    await waitFor(() => { expect(exported).toHaveLength(1); }, SLOW);
+    const text = await (exported[0]?.text() ?? Promise.resolve(''));
+    expect(text).toContain('Locataire;Lot;Adresse;Bail;Assureur;Échéance;État');
+    expect(text).toContain('Awa Diallo;A12;5 rue Vendôme;BL-2026-0042;MAIF;—;Manquante');
+    expect(text).toContain('Marc Chevalier');
+    expect(callsTo('GET', registerUrl).some((call) => call.search.get('per_page') === '100' && call.search.get('page') === '2')).toBe(true);
+  });
+
   it('refuse le comptable sans appeler le serveur', async () => {
-    const { calls } = renderInsurance('page', listRoute(), { role: 'accountant' });
+    const { calls } = renderInsurance('page', registerRoute(), { role: 'accountant' });
     expect(await screen.findByText('Page indisponible pour votre rôle', {}, SLOW)).toBeTruthy();
-    expect(calls.filter((call) => call.path === listUrl)).toHaveLength(0);
+    expect(calls.filter((call) => call.path === registerUrl)).toHaveLength(0);
   });
 
   it('affiche l’état vide, l’erreur de chargement et le 403', async () => {
-    const empty = renderInsurance('page', listRoute([]));
-    expect(await screen.findByText(/Aucun dépôt/, {}, SLOW)).toBeTruthy();
+    const empty = renderInsurance('page', registerRoute([]));
+    expect(await screen.findByText('Rien à traiter', {}, SLOW)).toBeTruthy();
     empty.unmount();
-    const failed = renderInsurance('page', { [`GET ${listUrl}`]: problem(500, 'server_error') });
-    expect(await screen.findByText('Impossible de charger les dépôts d’attestation', {}, SLOW)).toBeTruthy();
+    const failed = renderInsurance('page', { [`GET ${registerUrl}`]: problem(500, 'server_error') });
+    expect(await screen.findByText('Impossible de charger les assurances des locataires', {}, SLOW)).toBeTruthy();
     failed.unmount();
-    renderInsurance('page', { [`GET ${listUrl}`]: problem(403, 'forbidden') });
-    expect(await screen.findByText('Impossible de charger les dépôts d’attestation', {}, SLOW)).toBeTruthy();
+    renderInsurance('page', { [`GET ${registerUrl}`]: problem(403, 'forbidden') });
+    expect(await screen.findByText('Impossible de charger les assurances des locataires', {}, SLOW)).toBeTruthy();
   });
 
   it('lève en mode api quand la source n’est pas montée', () => {

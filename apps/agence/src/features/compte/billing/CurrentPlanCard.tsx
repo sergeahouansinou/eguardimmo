@@ -2,10 +2,10 @@
 
 import { Alert, Badge, Button, Card, CardHeader, CardTitle, ConfirmDialog } from "@eguardimmo/ui";
 import { useState } from "react";
-import { SummaryLines, useNotify } from "@/features/kit";
+import { useNotify } from "@/features/kit";
 import { formatDate } from "@/features/shared/dates";
 import { billingErrorMessage } from "./errors";
-import { STATUS_LABELS, STATUS_TONES, priceLabel } from "./format";
+import { STATUS_LABELS, STATUS_TONES, intervalName, priceLabel } from "./format";
 import type { AccountSubscription, BillingPlans } from "./schemas";
 import type { useCancelSubscription, useResumeSubscription } from "./queries";
 
@@ -21,24 +21,26 @@ interface CurrentPlanCardProps {
   onChangePlan: () => void;
 }
 
-function periodLine(subscription: AccountSubscription): { label: string; value: string } | null {
-  if (subscription.status === "trialing" && subscription.trialEndsAt) return { label: "Fin de l’essai", value: formatDate(subscription.trialEndsAt) };
+function periodLine(subscription: AccountSubscription): string | null {
+  if (subscription.status === "trialing" && subscription.trialEndsAt) return `Fin de l’essai le ${formatDate(subscription.trialEndsAt)}`;
   if (!subscription.periodEnd) return null;
-  if (subscription.cancelAtPeriodEnd) return { label: "Retour au plan Gratuit le", value: formatDate(subscription.periodEnd) };
-  return { label: "Prochain renouvellement", value: formatDate(subscription.periodEnd) };
+  const end = formatDate(subscription.periodEnd);
+  const next = subscription.cancelAtPeriodEnd ? `retour au plan Gratuit le ${end}` : `renouvellement le ${end}`;
+  if (!subscription.periodStart) return `${next.charAt(0).toUpperCase()}${next.slice(1)}`;
+  return `Période en cours depuis le ${formatDate(subscription.periodStart)} · ${next}`;
 }
 
-function tariffLine(subscription: AccountSubscription, catalog: BillingPlans): { label: string; value: string } | null {
+function tariffOf(subscription: AccountSubscription, catalog: BillingPlans): string | null {
   if (!subscription.paid || !subscription.interval) return null;
   const plan = catalog.plans.find((item) => item.code === subscription.planCode);
   if (!plan) return null;
-  return { label: "Tarif", value: priceLabel(subscription.interval === "year" ? plan.yearly : plan.monthly, catalog.currency, subscription.interval) };
+  return priceLabel(subscription.interval === "year" ? plan.yearly : plan.monthly, catalog.currency, subscription.interval);
 }
 
 export function CurrentPlanCard({ subscription, catalog, canManage, confirming, onConfirmingChange, cancel, resume, guard, onChangePlan }: CurrentPlanCardProps) {
   const notify = useNotify();
   const setConfirming = onConfirmingChange;
-  const tariff = tariffLine(subscription, catalog);
+  const tariff = tariffOf(subscription, catalog);
   const [error, setError] = useState<string | null>(null);
   const period = periodLine(subscription);
 
@@ -70,15 +72,15 @@ export function CurrentPlanCard({ subscription, catalog, canManage, confirming, 
           ) : null}
         </span>
       </CardHeader>
-      <SummaryLines
-        lines={[
-          { label: "Formule", value: subscription.planName },
-          ...(subscription.interval ? [{ label: "Périodicité", value: subscription.interval === "year" ? "Annuelle" : "Mensuelle" }] : []),
-          ...(tariff ? [tariff] : []),
-          ...(period ? [period] : []),
-        ]}
-      />
-      <p className="text-caption text-fg-subtle">{`Le badge « ${subscription.planName} » de la barre du haut mène aussi à cette page.`}</p>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="text-block-title text-fg">{subscription.interval ? `Formule ${subscription.planName}, ${intervalName(subscription.interval)}` : `Formule ${subscription.planName}`}</p>
+        {period ? <p className="text-body text-fg-muted">{period}</p> : null}
+        {tariff ? <p className="text-body-strong text-fg tabular-nums">{tariff}</p> : null}
+      </div>
+      <p className="rounded-md border border-line bg-page p-3 text-body text-fg-muted">
+        {subscription.paid ? "Prélèvements gérés par Stripe, TVA ajoutée au paiement. " : ""}
+        {`La formule est aussi visible et modifiable depuis le badge « ${subscription.planName} » de la barre du haut.`}
+      </p>
       {subscription.status === "past_due" ? (
         <Alert tone="danger" title="Paiement en retard">
           Le dernier prélèvement a échoué. Mettez à jour le moyen de paiement : Stripe relance le paiement automatiquement.

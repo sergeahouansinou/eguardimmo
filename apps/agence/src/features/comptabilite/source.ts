@@ -21,7 +21,7 @@ export interface ComptabiliteSource {
   unmatch: (matchId: string) => Promise<void>;
 }
 
-const MESSAGES: Readonly<Record<string, string>> = {
+export const MESSAGES: Readonly<Record<string, string>> = {
   entry_not_found: "Cette écriture n’existe pas ou n’appartient pas à votre organisation.",
   statement_too_long: "Ce relevé dépasse le nombre de lignes affichables : réduisez la période.",
   account_not_found: "Ce compte n’existe pas ou n’appartient pas à votre organisation.",

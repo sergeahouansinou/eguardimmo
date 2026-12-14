@@ -19,6 +19,8 @@ export function toFeeMandate(api: ApiFeeMandate): FeeMandateOption {
             base: api.terms.fee_base,
             minimumAmount: api.terms.fee_minimum_amount.amount,
             taxMode: api.terms.fee_tax_mode,
+            lettingBasisPoints: api.terms.letting_fee_basis_points ?? null,
+            worksBasisPoints: api.terms.works_fee_basis_points ?? null,
           },
   };
 }

@@ -4,6 +4,7 @@ import { createConfirmProof } from '../../../reauth/proof';
 import { ownerFundsPermissions } from '../permissions';
 import type { OwnerFundsOrganizationKind, OwnerFundsRole } from '../permissions';
 import type { OwnerFundsSource } from '../source';
+import { createOverviewSource } from '../overview/source';
 import { createSimulationSource } from '../simulation/source';
 import { toAccount, toBatch, toCoverage, toDeposit, toFee, toHold, toItem, toPayoutRequest, toPeriod, toTransfer } from './ownerFundsMapping';
 import { approveRequestPayload, closePayload, createBatchPayload, depositPayload, executePayload, holdPayload, lockVersionPayload, reasonOf, rejectRequestPayload, withdrawalPayload } from './ownerFundsPayloads';
@@ -57,6 +58,7 @@ export function createApiOwnerFundsSource(
   return {
     permissions: ownerFundsPermissions(role, kind),
     ...createSimulationSource(transport),
+    ...createOverviewSource(transport),
     preview: async (limit) => {
       const response = await transport.get(funds('/payouts/preview'), apiPreviewResponse, { limit });
       return { accounts: response.data.map(toAccount), limit: response.meta.limit, truncated: response.meta.truncated };

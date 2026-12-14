@@ -1,4 +1,4 @@
-export const LIBRARY_KINDS = ['mandate', 'lease', 'diagnostic', 'photo', 'other'] as const;
+export const LIBRARY_KINDS = ['mandate', 'lease', 'diagnostic', 'photo', 'quote', 'compliance', 'report', 'other'] as const;
 export type LibraryKind = (typeof LIBRARY_KINDS)[number];
 
 export const SCAN_STATUSES = ['pending', 'clean', 'infected', 'unverifiable'] as const;
@@ -48,6 +48,7 @@ export interface NewLibraryDocument {
   subject: LibrarySubject | null;
   displayName: string;
   retentionUntil: string;
+  description?: string;
 }
 
 export interface LibraryPermissions {

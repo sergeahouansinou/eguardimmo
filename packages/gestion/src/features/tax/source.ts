@@ -2,6 +2,7 @@
 
 import { MissingSourceError, createSourceContext } from '../locataires/kit/sourceContext';
 import type { GenerationResult, MandantChoice, RectificationInput, TaxIncome, TaxPage, TaxQuery, TaxSummary } from './model';
+import type { MandantOverview, MandantOverviewQuery } from './overview/schemas';
 
 export interface TaxDataSource {
   rentalIncome: (year: number, householdComplete: boolean) => Promise<TaxIncome>;
@@ -14,6 +15,7 @@ export interface TaxDataSource {
   mandants: () => Promise<MandantChoice[]>;
   statements: (query: TaxQuery) => Promise<TaxPage>;
   statement: (id: string) => Promise<TaxSummary>;
+  overview: (query: MandantOverviewQuery) => Promise<MandantOverview>;
   generateStatements: (input: { incomeYear: number; mandantIds: string[] }, key: string) => Promise<GenerationResult[]>;
   publishStatement: (id: string, lockVersion: number) => Promise<TaxSummary>;
   rectifyStatement: (id: string, input: RectificationInput, key: string) => Promise<TaxSummary>;

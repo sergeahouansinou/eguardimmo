@@ -190,3 +190,53 @@ export const statement = {
 };
 
 export const problem = (code: string, detail: string) => ({ code, title: detail, detail });
+
+export const portfolio = {
+  data: [],
+  meta: { page: 1, per_page: 1, total: 6, last_page: 6, as_of: '2026-11-16' },
+  kpis: { mandants: { total: 6, by_type: { individual: 3, civil_company: 2, joint_ownership: 1, company: 0 } }, monthly_rent: { amount: eur(1320000), unit_count: 14 } },
+};
+
+const renewalRow = (id: string, reference: string, name: string, endDate: string, units: number) => ({
+  id,
+  reference,
+  status: 'active',
+  state: 'to_renew',
+  mandant: { id: IDS.mandantA, display_name: name, type: 'individual', legal_form: null, email: null, is_archived: false },
+  unit_count: units,
+  monthly_rent: eur(184000),
+  fee: { kind: 'percentage', basis_points: 700, flat_amount: null, base: 'rent', tax_mode: 'incl_tax' },
+  payout_day: 5,
+  start_date: '2024-01-01',
+  end_date: endDate,
+  tacit_renewal: false,
+  is_archived: false,
+});
+
+export const renewals = {
+  data: [renewalRow(IDS.mandate, 'M-2023-0071', 'Hélène Roussel', '2026-12-31', 2), renewalRow(IDS.lease, 'M-2024-0033', 'Paul Lemoine', '2027-01-31', 1)],
+  meta: { page: 1, per_page: 5, total: 2, last_page: 1, as_of: '2026-11-16' },
+};
+
+const certificate = (id: string, key: string, label: string, expiresOn: string, state: 'valid' | 'to_renew' | 'expired') => ({
+  id,
+  subject: { type: 'organization', id: IDS.org },
+  type: { id: IDS.unit, key, label, semantic_key: key },
+  reference: null,
+  issuer_party_id: null,
+  issued_on: '2026-01-01',
+  expires_on: expiresOn,
+  state,
+  values: {},
+  stored_file_id: null,
+  replaces_id: null,
+  replaced_by_id: null,
+});
+
+export const organizationCertificates = {
+  data: [
+    certificate(IDS.reportDraft, 'professional_card', 'Carte professionnelle', '2028-06-30', 'valid'),
+    certificate(IDS.reportPublished, 'professional_liability', 'Responsabilité civile professionnelle', '2026-12-31', 'to_renew'),
+  ],
+  meta: { per_page: 100, next_cursor: null, prev_cursor: null },
+};

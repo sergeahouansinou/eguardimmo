@@ -1,3 +1,4 @@
+import { registerMetaSchema } from "@eguardimmo/gestion";
 import { z } from "zod";
 import { dataSchema, moneySchema, pageSchema } from "@/features/org/schemas";
 
@@ -40,30 +41,46 @@ const listingApi = z.object({
   lock_version: z.number().int().min(1),
 });
 
-export const listingSchema = listingApi.transform((listing) => ({
-  id: listing.id,
-  publicRef: listing.public_ref,
-  kind: listing.kind,
-  category: listing.category,
-  status: listing.status,
-  title: listing.title,
-  description: listing.description,
-  city: listing.city === null ? null : { slug: listing.city.slug, name: listing.city.name, postalCode: listing.city.postal_code },
-  neighbourhood: listing.neighbourhood,
-  price: listing.price,
-  priceUnit: listing.price_unit,
-  deposit: listing.deposit,
-  capacity: listing.capacity,
-  areaM2: listing.area_m2,
-  rooms: listing.rooms,
-  amenities: listing.amenities,
-  minNights: listing.min_nights,
-  cancellationPolicy: listing.cancellation_policy,
-  publishedAt: listing.published_at,
-  missing: listing.missing_for_publication,
-  lockVersion: listing.lock_version,
-}));
+function toListing(listing: z.output<typeof listingApi>) {
+  return {
+    id: listing.id,
+    publicRef: listing.public_ref,
+    kind: listing.kind,
+    category: listing.category,
+    status: listing.status,
+    title: listing.title,
+    description: listing.description,
+    city: listing.city === null ? null : { slug: listing.city.slug, name: listing.city.name, postalCode: listing.city.postal_code },
+    neighbourhood: listing.neighbourhood,
+    price: listing.price,
+    priceUnit: listing.price_unit,
+    deposit: listing.deposit,
+    capacity: listing.capacity,
+    areaM2: listing.area_m2,
+    rooms: listing.rooms,
+    amenities: listing.amenities,
+    minNights: listing.min_nights,
+    cancellationPolicy: listing.cancellation_policy,
+    publishedAt: listing.published_at,
+    missing: listing.missing_for_publication,
+    lockVersion: listing.lock_version,
+  };
+}
+
+export const listingSchema = listingApi.transform(toListing);
 export type Listing = z.output<typeof listingSchema>;
+
+const count = z.number().int().nonnegative();
+
+export const listingsOverviewResponse = z.object({
+  data: z.array(listingApi.extend({ leads: z.object({ total: count, new: count }) }).transform((row) => ({ ...toListing(row), leads: row.leads }))),
+  meta: registerMetaSchema,
+  counts: z.object({ all: count, published: count, draft: count, archived: count }),
+  kpis: z.object({ published: count, drafts: count, leads_this_month: count, leads_new: count }),
+  facets: z.object({ cities: z.array(z.object({ id: z.string().min(1), label: z.string() })) }),
+});
+export type ListingsOverview = z.output<typeof listingsOverviewResponse>;
+export type OverviewListing = ListingsOverview["data"][number];
 
 export const listingsResponse = pageSchema(listingSchema);
 export const listingResponse = dataSchema(listingSchema);

@@ -1,7 +1,10 @@
 export { CandidatDossierPage, CandidatInvitePage, CandidatsPage } from './gatedPages';
 export { LocataireDetailPage } from './LocataireDetailPage';
+export { TenantAccountPage } from './account/TenantAccountPage';
+export type { TenantAccountPageProps } from './account/TenantAccountPage';
 export { LocataireFormPage } from './LocataireFormPage';
 export { LocatairesPage } from './LocatairesPage';
+export { AgencyLocataireDetailPage, AgencyLocatairesPage } from './agency/screens';
 export { ANY as DEBT_FILTER_ANY, TenantDebtFilters } from './TenantDebtFilters';
 export type { DebtFilterState } from './TenantDebtFilters';
 export { TENURE_FILTERS, matchesAge, matchesAmount, matchesTenure, summarizeDebts } from './debtView';
@@ -22,4 +25,5 @@ export { GestionNavigationProvider, PendingNotice, useGestionNavigation } from '
 export { GestionDataModeProvider, MissingSourceError, useGestionDataMode } from './kit/sourceContext';
 export type { GestionDataMode } from './kit/sourceContext';
 export type { GestionNavigation, WriteToTenantTarget } from './kit';
+export type { TenantAccountPageTarget } from './kit/navigation';
 export * from './access';

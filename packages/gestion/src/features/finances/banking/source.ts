@@ -10,6 +10,7 @@ import type {
   BankLine,
   BankMatch,
   BankStatement,
+  BankingOverview,
   BankingPermissions,
   BookLine,
   BookLineQuery,
@@ -18,6 +19,7 @@ import type {
   IgnoreReason,
   ImportFormat,
   ImportResult,
+  LinePage,
   LineQuery,
   Page,
   Reconciliation,
@@ -39,7 +41,8 @@ export interface BankingSource {
   importStatement: (accountId: string, file: File, format: ImportFormat, profile: CsvProfile | null, key: string) => Promise<ImportResult>;
   voidStatement: (id: string, reason: string) => Promise<BankStatement>;
   downloadStatement: (id: string) => Promise<Blob>;
-  lines: (query: LineQuery) => Promise<Page<BankLine>>;
+  lines: (query: LineQuery) => Promise<LinePage>;
+  overview: (accountId: string) => Promise<BankingOverview>;
   bookLines: (query: BookLineQuery) => Promise<Page<BookLine>>;
   matchLine: (lineId: string, otherLineIds: readonly string[], journalLineIds: readonly string[], lockVersion: number, key: string) => Promise<BankMatch>;
   settleLine: (lineId: string, input: SettleInput, lockVersion: number, key: string) => Promise<BankMatch>;

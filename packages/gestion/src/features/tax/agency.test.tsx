@@ -13,7 +13,7 @@ const SLOW = { timeout: 4000 };
 const list = `GET ${taxUrl('/mandant-statements')}`;
 const mandants = `GET ${orgPath(api.IDS.org, '/mandates/mandants')}`;
 const base = { [list]: { body: api.page([api.statementListRow]) }, [mandants]: { body: api.mandants } };
-const agency = { kind: 'agency' as const };
+const agency = { kind: 'agency' as const, search: 'vue=releves' };
 
 describe('relevés fiscaux des mandants (agence)', () => {
   it('liste les relevés avec le nom du mandant, sans appeler les routes du bailleur', async () => {

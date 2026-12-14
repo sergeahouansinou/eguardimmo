@@ -81,19 +81,19 @@ function BillingContent({ client, canManage, subscription, catalog, navigate }: 
         <div className="flex min-w-0 flex-col gap-3">
           <CurrentPlanCard subscription={subscription} catalog={catalog} canManage={canManage} confirming={leaving} onConfirmingChange={setLeaving} cancel={cancel} resume={resume} guard={proof.intercept} onChangePlan={() => { setPicking(true); }} />
           <PlanChoiceCard subscription={subscription} catalog={catalog} canManage={canManage} change={change} guard={proof.intercept} onCheckout={openCheckout} onDowngrade={() => { setLeaving(true); }} />
-        </div>
-        <aside className="flex min-w-0 flex-col gap-3">
-          <UsageCard usage={usage} />
           {canManage ? (
             <>
               {subscription.paid || subscription.status === "past_due" ? <PaymentMethodCard portal={portal} guard={proof.intercept} navigate={navigate} /> : null}
               {organizationName === undefined ? null : <BillingDetailsCard organizationName={organizationName} portal={portal} guard={proof.intercept} navigate={navigate} />}
-              <InvoicesCard invoices={invoices} />
             </>
           ) : null}
+        </div>
+        <aside className="flex min-w-0 flex-col gap-3">
+          <UsageCard usage={usage} />
+          {canManage ? <InvoicesCard invoices={invoices} /> : null}
         </aside>
       </div>
-      <PlanPickerDialog open={picking} onClose={() => { setPicking(false); }} subscription={subscription} catalog={catalog} change={change} guard={proof.intercept} usage={usage.data ?? []} onCheckout={openCheckout} />
+      <PlanPickerDialog open={picking} onClose={() => { setPicking(false); }} subscription={subscription} organizationName={organizationName} catalog={catalog} change={change} guard={proof.intercept} usage={usage.data ?? []} onCheckout={openCheckout} />
       {checkout ? (
         <CheckoutDialog
           title={`Payer la formule ${checkout.plan.name}`}

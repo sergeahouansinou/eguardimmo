@@ -4,6 +4,7 @@ import { id, isoDate, oneOf, pageOf, timestamp } from '../shared/schemas';
 import { createTransport } from '../shared/transport';
 import { COVERAGE_STATES, INSURANCE_STATUSES, REJECTION_REASONS } from './model';
 import type { InsuranceSubmission } from './model';
+import { bulkReminderSchema, registerPageSchema } from './register';
 import type { InsuranceSource } from './source';
 
 export const apiSubmissionSchema = z.object({
@@ -64,6 +65,8 @@ export interface ApiInsuranceOptions {
 export function createApiInsuranceSource({ client, organizationId, fetchImpl }: ApiInsuranceOptions): InsuranceSource {
   const transport = createTransport(client, organizationId, fetchImpl);
   return {
+    register: (query) => transport.get('/reporting/insurances', registerPageSchema, query),
+    remindMany: async (leaseIds) => (await transport.post('/insurance-reminders', bulkReminderSchema, { lease_ids: [...leaseIds] })).data,
     list: async (query) => {
       const page = await transport.get('/insurance-submissions', apiSubmissionPage, { per_page: PAGE_SIZE, cursor: query.cursor, status: query.status ?? undefined });
       return { items: page.data.map(toSubmission), nextCursor: page.meta.next_cursor };

@@ -11,12 +11,12 @@ export interface ConformiteTransport {
   file: (path: string) => Promise<DownloadedFile>;
 }
 
-export type Scope = 'documents' | 'catalog';
+export type Scope = 'documents' | 'catalog' | 'reporting' | 'organization';
 
 export function createConformiteTransport(client: ApiClient, organizationId: string | null, fetchImpl: typeof fetch = (...args) => fetch(...args)): ConformiteTransport {
   const base = (scope: Scope, path: string): string => {
     if (organizationId === null) throw new ConformiteApiError('no_organization', NO_ORGANIZATION_MESSAGE);
-    return `/api/v1/org/${encodeURIComponent(organizationId)}/${scope}${path}`;
+    return `/api/v1/org/${encodeURIComponent(organizationId)}${scope === 'organization' ? '' : `/${scope}`}${path}`;
   };
 
   const run = async <S extends z.ZodType>(schema: S, request: () => Promise<unknown>): Promise<z.infer<S>> => {

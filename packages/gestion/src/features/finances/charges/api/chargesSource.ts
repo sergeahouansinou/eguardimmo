@@ -4,6 +4,7 @@ import { createConfirmProof } from '../../../reauth/proof';
 import { chargesPermissions } from '../permissions';
 import type { ChargesOrganizationKind } from '../permissions';
 import type { ChargesSource } from '../source';
+import { expenseOverviewSchema, statementOverviewSchema } from '../overview/schemas';
 import { toExercise, toExerciseDetail, toExpense, toKey, toStatement, toTerm } from './chargesMapping';
 import { assertKey, exercisePayload, exerciseUpdatePayload, expensePayload, keyPayload, planPayload, reasonOf, versionPayload } from './chargesPayloads';
 import {
@@ -76,6 +77,8 @@ export function createApiChargesSource({ client, organizationId, role, kind }: A
       });
       return { items: page.data.map(toExpense), nextCursor: page.meta.next_cursor };
     },
+    expenseOverview: (query) => transport.get(charges('/expenses/overview'), expenseOverviewSchema, query),
+    statementOverview: (query) => transport.get(charges('/statements/overview'), statementOverviewSchema, query),
     expense: async (id) => toExpense((await transport.get(charges(`/expenses/${segment(id)}`), apiExpenseResponse)).data),
     recordExpense: async (input, key) => toExpense((await transport.post(charges('/expenses'), apiExpenseResponse, { body: expensePayload(input), key: assertKey(key) })).data),
     cancelExpense: async (id, reason) => toExpense((await transport.post(charges(`/expenses/${segment(id)}/cancel`), apiExpenseResponse, { body: { reason: reasonOf(reason) } })).data),

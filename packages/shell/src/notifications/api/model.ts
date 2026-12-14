@@ -35,6 +35,7 @@ export interface PreferenceType {
   group: string;
   audience: NotificationAudience;
   channels: PreferenceChannel[];
+  description?: string;
 }
 
 export interface PreferenceChange {

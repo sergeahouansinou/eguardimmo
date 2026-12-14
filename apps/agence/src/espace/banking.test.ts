@@ -7,7 +7,7 @@ import { agenceRoutes } from "./routes";
 
 const BANKING_ROUTES = [agenceRoutes.banque, agenceRoutes.banqueComptes, agenceRoutes.banqueReleves, agenceRoutes.banqueImport, agenceRoutes.banqueEtats];
 
-const financeEntries = (banking: boolean) => buildNavigation(undefined, { rent: true, banking }).sections.find((section) => section.id === "finances")?.entries ?? [];
+const accountingSection = (banking: boolean) => buildNavigation(undefined, { rent: true, banking }).sections.find((section) => section.id === "comptabilite")?.entries ?? [];
 
 describe("rapprochement bancaire de l'agence", () => {
   it.each([
@@ -20,10 +20,10 @@ describe("rapprochement bancaire de l'agence", () => {
   });
 
   it("expose l'entrée de menu Banque seulement quand le rôle y a accès", () => {
-    expect(financeEntries(false).map((entry) => entry.id)).not.toContain("banque");
-    const entry = financeEntries(true).find((item) => item.id === "banque");
+    expect(accountingSection(false).map((entry) => entry.id)).not.toContain("banque");
+    const entry = accountingSection(true).find((item) => item.id === "banque");
     expect(entry?.href).toBe("/finances/banque");
-    expect(entry?.label).toBe("Banque");
+    expect(entry?.label).toBe("Banque et rapprochement");
   });
 
   it("n'ajoute l'entrée de menu par défaut pour aucun rôle", () => {

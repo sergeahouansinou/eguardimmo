@@ -8,6 +8,7 @@ import { createApiOwnerFundsSource } from './api/ownerFundsSource';
 import * as api from './api/responses.fixtures';
 import { mockOwnerFundsApi, orgPath } from './api/testing';
 import type { MockRoute } from './api/testing';
+import * as overview from './overview/fixtures';
 import type { OwnerFundsOrganizationKind, OwnerFundsRole } from './permissions';
 import { OwnerFundsSourceProvider } from './source';
 
@@ -48,12 +49,17 @@ export function renderOwnerFunds(
   return { ...view, ...mock, push };
 }
 
+export const reportingUrl = (path: string): string => orgPath(api.IDS.org, `/reporting/funds${path}`);
+
 export const payoutsRoutes = (): Record<string, MockRoute> => ({
   [`GET ${ownerFundsUrl('/payouts/preview')}`]: { body: api.preview },
   [`GET ${ownerFundsUrl('/batches')}`]: { body: api.batchesPage },
   [`GET ${ownerFundsUrl('/holds')}`]: { body: api.holdsPage },
+  [`GET ${reportingUrl('/payouts')}`]: { body: overview.payoutsOverview },
+  [`GET ${reportingUrl('/fees')}`]: { body: overview.feesOverview },
 });
 
 export const batchRoutes = (batch: { data: { id: string } } = api.batchDraft): Record<string, MockRoute> => ({
   [`GET ${ownerFundsUrl(`/batches/${batch.data.id}`)}`]: { body: batch },
+  [`GET ${reportingUrl(`/payouts/batches/${batch.data.id}`)}`]: { body: batch.data.id === api.IDS.batchDraft ? overview.summaryDraft : overview.summaryValidated },
 });

@@ -1,4 +1,4 @@
-import { LotOverview } from "@eguardimmo/gestion/biens";
+import { AgencyUnitSummary } from "@eguardimmo/gestion/biens";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
@@ -14,7 +14,7 @@ export function generateStaticParams() {
 }
 
 export default function Page({ params }: PageProps<"/biens/[id]">) {
-  if (dataSource === "api") return <WithId params={params}>{(id) => <LotOverview id={id} />}</WithId>;
+  if (dataSource === "api") return <WithId params={params}>{(id) => <AgencyUnitSummary id={id} />}</WithId>;
   return (
     <Suspense fallback={<PageSkeleton />}>
       <Screen params={params} />

@@ -122,3 +122,39 @@ export const forecast = {
 } as const;
 
 export const assumptionsSaved = { data: { ...assumptions, indexation_rate: '2.000', lock_version: 4 } };
+
+const MARC = '0198a0a0-0000-7000-8000-0000000000c1';
+const LEA = '0198a0a0-0000-7000-8000-0000000000c2';
+
+export const agencyAnalytics = {
+  data: {
+    from: '2025-12-01',
+    to: '2026-11-21',
+    currency: 'EUR',
+    kpis: {
+      rent_collected: eur(15_840_000),
+      rent_collected_change_bp: 420,
+      expenses: eur(2_375_200),
+      expense_ratio_bp: 1500,
+      collection_rate_bp: 9860,
+      outstanding: eur(126_000),
+      reletting: { average_days: 12, count: 3 },
+    },
+    months: [
+      { month: '2026-10', rent_collected: eur(1_300_000), expenses: eur(200_000) },
+      { month: '2026-11', rent_collected: eur(1_340_000), expenses: eur(180_000) },
+    ],
+    occupancy: { on: '2026-11-21', units: 14, occupied: 13, notice: 1, vacant: 0, rate_bp: 10_000 },
+    mandants: [
+      { mandant_id: MARC, name: 'Marc Chevalier', unit_count: 5, revenue: eur(6_000_000), expenses: eur(900_000), net: eur(5_100_000) },
+      { mandant_id: LEA, name: 'Léa Vidal', unit_count: 1, revenue: eur(1_200_000), expenses: eur(1_000_000), net: eur(200_000) },
+    ],
+    facets: {
+      mandants: [
+        { id: LEA, name: 'Léa Vidal' },
+        { id: MARC, name: 'Marc Chevalier' },
+      ],
+      properties: [{ id: TEST_PROPERTY, name: 'Résidence des Lilas', city: 'Lyon' }],
+    },
+  },
+};

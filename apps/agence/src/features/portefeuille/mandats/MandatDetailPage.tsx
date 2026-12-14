@@ -1,13 +1,11 @@
 "use client";
 
 import { StaffWriteButton } from "@eguardimmo/messagerie";
-import { Alert, Avatar, Badge, Button, Icon, StatCard, Tab, TabList, TabPanel, Tabs, useToast } from "@eguardimmo/ui";
+import { Alert, Avatar, Badge, Button, Icon, StatCard, Tab, TabList, TabPanel, Tabs } from "@eguardimmo/ui";
 import { Pencil, Download, FilePlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { z } from "zod";
-import { EditDialog } from "@/components/ui/EditDialog";
 import { KeyValueList } from "@/components/ui/KeyValueList";
 import { ListRow } from "@/components/ui/ListRow";
 import { NotFoundState } from "@/components/ui/NotFoundState";
@@ -19,12 +17,10 @@ import { SectionCard } from "@/components/ui/SectionCard";
 import { useDemoDownload } from "@/components/ui/useDemoDownload";
 import { agenceRoutes, mandantHref, mandatAvenantHref, mandatTerminationHref } from "@/espace/routes";
 import { formatDay, ofMonth, relativeMonths } from "@/lib/dates";
-import { amountExample, currencySymbol, formatAmountInput, parseAmount } from "@/lib/currency";
-import type { Currency } from "@/lib/currency";
 import { formatEuros, formatEurosExact, formatRate } from "@/lib/money";
 import { eventsFor, mandatDocuments, termsEvents } from "../detailItems";
 import { MANDAT_STATE_PILLS, TERMS_MISSING_LABEL, UNAVAILABLE, currencyOfMandat, feeText, payoutText, plural } from "../labels";
-import { useMandatDetail, usePatchEntity, usePortefeuille, usePortefeuilleAccess } from "../queries";
+import { useMandatDetail, usePortefeuille, usePortefeuilleAccess } from "../queries";
 import { calledMinor, isOperational, mandantFigures, mandatState, nextPayoutIso, reversementsOf } from "../selectors";
 import type { Portefeuille } from "../selectors";
 import { DocumentList } from "../shared/DocumentList";
@@ -33,18 +29,12 @@ import { LotsTable } from "../shared/LotsTable";
 import { MandatUnitsTable } from "../shared/MandatUnitsTable";
 import { ReversementList } from "../shared/ReversementList";
 import { UnavailableNote } from "../shared/Unavailable";
-import { amountMessage, toMinor } from "../forms";
+import { ConditionsDialog } from "./ConditionsDialog";
 import { EndRequestNotice } from "./EndRequestNotice";
 import { MandatDocumentsPanel } from "./MandatDocumentsPanel";
 import { MandatMenu } from "./MandatMenu";
 import { MandatUnitsPanel } from "./MandatUnitsPanel";
 import { RenewMandatDialog } from "./RenewMandatDialog";
-
-const makeConditionsSchema = (currency: Currency) =>
-  z.object({
-    payoutDay: z.string().regex(/^(?:[1-9]|1\d|2[0-8])$/, "Indiquez un jour entre 1 et 28, par exemple 5."),
-    worksLimit: z.string().trim().refine((value) => parseAmount(value, currency) !== null, amountMessage(currency)),
-  });
 
 type TabValue = "resume" | "biens" | "reversements" | "documents" | "historique";
 
@@ -72,8 +62,6 @@ function MandatDetail({ index, id }: { index: Portefeuille; id: string }) {
   const [tab, setTab] = useState<TabValue>("resume");
   const [editing, setEditing] = useState(false);
   const [renewing, setRenewing] = useState(false);
-  const patch = usePatchEntity();
-  const toast = useToast();
   const download = useDemoDownload();
   if (!mandat) {
     return <NotFoundState title="Mandat introuvable" description={`Aucun mandat ne porte l'identifiant « ${id} ».`} backHref={agenceRoutes.mandats} backLabel="Retour aux mandats" />;
@@ -284,27 +272,7 @@ function MandatDetail({ index, id }: { index: Portefeuille; id: string }) {
         </TabPanel>
       </Tabs>
 
-      {editing && canWrite ? (
-        <EditDialog
-          open
-          onOpenChange={setEditing}
-          title="Modifier les conditions"
-          description={api ? "Ce mandat est un brouillon : ses conditions se modifient directement. Une fois activé, elles passent par un avenant signé." : "Les honoraires et les dates se modifient par avenant."}
-          fields={[
-            { name: "payoutDay", label: "Jour de reversement", placeholder: "5", value: String(mandat.payoutDay), hint: "Entre le 1er et le 28 du mois." },
-            { name: "worksLimit", label: `Travaux sans accord, jusqu'à (${currencySymbol(currency)})`, placeholder: amountExample(currency), value: formatAmountInput(mandat.worksLimitMinor, currency) },
-          ]}
-          schema={makeConditionsSchema(currency)}
-          onSubmit={async (values) => {
-            await patch.mutateAsync({
-              kind: "mandat",
-              id: mandat.id,
-              patch: { payoutDay: Number(values.payoutDay), worksLimitMinor: toMinor(values.worksLimit ?? "0", currency) },
-            });
-            toast.show({ title: "Conditions mises à jour", description: `Mandat ${mandat.number}` });
-          }}
-        />
-      ) : null}
+      {editing && canWrite ? <ConditionsDialog mandat={mandat} api={api} onOpenChange={setEditing} /> : null}
       {renewing ? <RenewMandatDialog mandat={mandat} onOpenChange={setRenewing} /> : null}
     </>
   );

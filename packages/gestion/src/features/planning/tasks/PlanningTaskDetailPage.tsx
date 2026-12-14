@@ -11,25 +11,25 @@ import { useCancelTask, useCompleteTask, usePlanningTask, useReopenTask } from '
 import type { PlanningTask } from '../model';
 import { taskPaths } from '../taskPaths';
 import { useTaskChoices } from './choices';
-import { taskStatusBadge } from './labels';
+import { taskPriorityBadge, taskStatusBadge } from './labels';
 import { useTaskPermissions } from './permissions';
 import { useRetryPlanning } from './retry';
 
 const NOT_FOUND = { title: 'Tâche introuvable', description: 'Cette tâche n’existe pas ou n’appartient pas à votre organisation.', backHref: taskPaths.list, backLabel: 'Retour aux tâches' };
 
-export function PlanningTaskDetailPage({ id }: { id: string }) {
+export function PlanningTaskDetailPage({ id, withPriority = false }: { id: string; withPriority?: boolean }) {
   const task = usePlanningTask(id);
   const retry = useRetryPlanning();
   return (
     <>
       {task.data === undefined ? <PageHeader crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Tâches', href: taskPaths.list }, { label: 'Tâche' }]} title="Tâche" /> : null}
       <QueryState query={task} label="Chargement de la tâche" title="Impossible de charger la tâche" notFound={NOT_FOUND} onRetry={retry} />
-      {task.data === undefined ? null : <TaskDetail task={task.data} />}
+      {task.data === undefined ? null : <TaskDetail task={task.data} withPriority={withPriority} />}
     </>
   );
 }
 
-function TaskDetail({ task }: { task: PlanningTask }) {
+function TaskDetail({ task, withPriority }: { task: PlanningTask; withPriority: boolean }) {
   const status = taskStatusBadge[task.status];
   const permissions = useTaskPermissions();
   return (
@@ -46,14 +46,14 @@ function TaskDetail({ task }: { task: PlanningTask }) {
         actions={task.status === 'open' && permissions.write ? <LinkButton href={taskPaths.edit(task.id)} icon={Pencil}>Modifier</LinkButton> : null}
       />
       <Card role="region" aria-label="Détail de la tâche" className="gap-4">
-        <TaskFacts task={task} />
+        <TaskFacts task={task} withPriority={withPriority} />
         <TaskActions task={task} permissions={permissions} />
       </Card>
     </>
   );
 }
 
-function TaskFacts({ task }: { task: PlanningTask }) {
+function TaskFacts({ task, withPriority }: { task: PlanningTask; withPriority: boolean }) {
   const { Link } = useGestionNavigation();
   const timezone = useOrgTimezone();
   const choices = useTaskChoices();
@@ -64,6 +64,7 @@ function TaskFacts({ task }: { task: PlanningTask }) {
 
   const items = [
     { term: 'Échéance', detail: formatDateFr(task.dueOn) },
+    ...(withPriority && task.priority !== undefined ? [{ term: 'Priorité', detail: taskPriorityBadge[task.priority].label }] : []),
     { term: 'Responsable', detail: task.assigneeUserId === null ? 'Non assignée' : <>{choices.assigneeLabel(task)}{task.assigneeActive === false ? <Badge tone="warning" className="ml-2">Inactif</Badge> : null}</> },
     { term: 'Rappel', detail: task.remindDaysBefore === null ? 'Aucun' : task.remindDaysBefore === 0 ? 'Le jour de l’échéance' : `${String(task.remindDaysBefore)} jour${task.remindDaysBefore > 1 ? 's' : ''} avant`},
     ...(task.propertyId === null ? [] : [{ term: 'Bien', detail: <Link href={taskPaths.property(task.propertyId)} className={linkClass}>{choices.propertyName(task.propertyId)}</Link> }]),

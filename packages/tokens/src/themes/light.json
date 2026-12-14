@@ -98,6 +98,9 @@
       "active": {
         "$value": "{palette.lime.400}"
       },
+      "alert": {
+        "$value": "{palette.danger.400}"
+      },
       "active-bg": {
         "$value": {
           "color": "{palette.lime.400}",

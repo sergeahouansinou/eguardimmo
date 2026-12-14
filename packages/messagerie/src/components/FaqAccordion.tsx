@@ -18,9 +18,9 @@ export function filterHelp(categories: HelpCategory[], query: string): HelpCateg
     .filter((category) => category.articles.length > 0);
 }
 
-function FaqItem({ article }: { article: HelpArticle }) {
+function FaqItem({ article, defaultOpen = false }: { article: HelpArticle; defaultOpen?: boolean }) {
   const { Link } = useMessagerieConfig();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
   return (
     <li className="border-b border-line last:border-b-0">
@@ -46,15 +46,15 @@ function FaqItem({ article }: { article: HelpArticle }) {
   );
 }
 
-export function FaqAccordion({ categories, compact = false }: { categories: HelpCategory[]; compact?: boolean }) {
+export function FaqAccordion({ categories, compact = false, openFirst = false }: { categories: HelpCategory[]; compact?: boolean; openFirst?: boolean }) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      {categories.map((category) => (
+      {categories.map((category, categoryIndex) => (
         <section key={category.id} aria-label={category.title} className="flex min-w-0 flex-col gap-1.5">
           <h2 className={cx('text-fg', compact ? 'text-caption font-semibold text-fg-subtle' : 'text-block-title')}>{category.title}</h2>
           <ul className="overflow-hidden rounded-lg border border-line bg-surface">
-            {category.articles.map((article) => (
-              <FaqItem key={article.id} article={article} />
+            {category.articles.map((article, index) => (
+              <FaqItem key={article.id} article={article} defaultOpen={openFirst && categoryIndex === 0 && index === 0} />
             ))}
           </ul>
         </section>

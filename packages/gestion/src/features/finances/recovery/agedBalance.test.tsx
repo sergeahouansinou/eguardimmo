@@ -1,10 +1,12 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../test/axe';
 import { norm } from '../../../../test/lots';
 import { AgedBalancePage } from './AgedBalancePage';
 import { agedBalance, agedBalanceEmpty } from './api/agedBalance.fixtures';
+import { reminderBody } from './api/debts.fixtures';
+import type { MockRoute } from './api/testing';
 import { recoveryUrl, renderRecovery, unpaidRoutes } from './testing';
 import { UnpaidPage } from './UnpaidPage';
 
@@ -31,9 +33,11 @@ const PHILIPPE = {
   propertyId: '01a26941-e1b3-71af-b4de-7158a1e4b681',
 };
 
-const kpis = () => within(screen.getByRole('region', { name: 'Dette par ancienneté' })).getAllByRole('region').map((card) => norm(card.textContent));
+const kpis = () => within(screen.getByRole('region', { name: 'Dette par ancienneté' })).getAllByRole('button').map((card) => norm(card.textContent));
 const table = () => screen.getByRole('table', { name: 'Balance âgée des locataires' });
 const bodyRows = () => within(table()).getAllByRole('row').slice(1).map((row) => norm(row.textContent));
+const totalRow = () => bodyRows().at(-1);
+const names = () => within(table()).queryAllByRole('link').filter((link) => link.getAttribute('href')?.endsWith('?onglet=compte')).map((link) => link.textContent);
 
 const originalCreate = URL.createObjectURL.bind(URL);
 const originalRevoke = URL.revokeObjectURL.bind(URL);
@@ -41,54 +45,78 @@ afterEach(() => {
   Object.assign(URL, { createObjectURL: originalCreate, revokeObjectURL: originalRevoke });
 });
 
-async function show(body?: unknown) {
-  const view = renderRecovery(<AgedBalancePage />, routes(body));
+async function show(body?: unknown, extra: Record<string, MockRoute> = {}) {
+  const view = renderRecovery(<AgedBalancePage />, { ...routes(body), ...extra });
   await screen.findByRole('region', { name: 'Dette par ancienneté' });
   return view;
 }
 
+const captureCsv = () => {
+  const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:csv');
+  Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+  return async () => {
+    const blob = createObjectURL.mock.calls[0]?.[0];
+    if (!blob) throw new Error('Aucun fichier exporté');
+    return (await blob.text()).split(/\r?\n/).filter(Boolean).map(norm);
+  };
+};
+
+const choose = async (filter: RegExp, option: string) => {
+  await userEvent.click(screen.getByRole('button', { name: filter }));
+  await userEvent.click(await screen.findByRole('checkbox', { name: option }));
+  await userEvent.keyboard('{Escape}');
+};
+
+const typeMinimum = async (text: string) => {
+  await userEvent.click(screen.getByRole('button', { name: /^Montant minimum/ }));
+  const field = await screen.findByPlaceholderText('Ex. 500');
+  await userEvent.clear(field);
+  await userEvent.type(field, text);
+  await userEvent.keyboard('{Escape}');
+};
+
 describe('balance âgée des locataires', () => {
-  it('répartit la dette en quatre tranches avec la part de chacune', async () => {
+  it('répartit la dette par ancienneté avec la part de chaque tranche', async () => {
     const { container, callsTo } = await show();
 
     expect(kpis()).toEqual([
       'Dette totale2 140 €2 locataires',
       '0 à 30 jours700 €33 % de la dette',
-      '31 à 60 jours940 €44 % de la dette',
-      '61 à 90 jours500 €23 % de la dette',
+      '31 à 90 jours1 440 €67 % de la dette',
       'Plus de 90 jours0 €—',
     ]);
     expect(callsTo('GET', path)).toHaveLength(1);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Balance âgée des locataires');
+    expect(callsTo('GET', path)[0]?.search.has('as_of')).toBe(false);
+    expect(norm(screen.getByRole('heading', { level: 1 }).textContent)).toContain('Balance âgée des locataires2');
     expect(screen.getByText(/au 16\/11\/2026/)).toBeTruthy();
     await expectNoA11yViolations(container);
   });
 
-  it('liste chaque bail avec son lot, son mandant, son dernier paiement et son suivi, la plus forte dette d’abord', async () => {
+  it('liste chaque bail avec son lot, son non échu, son dernier paiement et son suivi, la plus forte dette d’abord', async () => {
     await show();
 
     expect(bodyRows()).toEqual([
-      `${ROLAND.name}Bail ${ROLAND.lease} · ${ROLAND.where} · Mandant : ${ROLAND.mandant}2 020 €700 €820 €500 €—10/11/2026RC-2026-0001 · OuvertAppel téléphonique le 16/11/2026Voir le dossier de ${ROLAND.name}, bail ${ROLAND.lease}`,
-      `${PHILIPPE.name}Bail ${PHILIPPE.lease} · ${PHILIPPE.where}120 €—120 €———Aucun dossierOuvrir un dossier de ${PHILIPPE.name}, bail ${PHILIPPE.lease}`,
-      'Total2 140 €700 €940 €500 €0 €',
+      `Sélectionner ${ROLAND.name}, bail ${ROLAND.lease}RM${ROLAND.name}LOT-80799 · ${ROLAND.mandant}2 020 €—700 €820 €500 €—10/11/2026Suivi en cours`,
+      `Sélectionner ${PHILIPPE.name}, bail ${PHILIPPE.lease}PB${PHILIPPE.name}LOT-94362120 €450 €—120 €———Première relance à envoyer`,
+      'Total2 140 €450 €700 €940 €500 €0 €',
     ]);
-    const links = within(table()).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([`/locataires/${ROLAND.id}`, `/finances/recouvrement/${ROLAND.caseId}`, `/finances/recouvrement/${ROLAND.caseId}`, `/locataires/${PHILIPPE.id}`, '/finances/impayes']);
+    expect(within(table()).getByRole('link', { name: ROLAND.name }).getAttribute('href')).toBe(`/locataires/${ROLAND.id}?onglet=compte`);
+    expect(screen.getByText('Affichage de 1 à 2 sur 2')).toBeTruthy();
   });
 
   it('regroupe par mandant avec un sous-total, les lignes sans mandant en dernier', async () => {
     await show();
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Par mandant' }));
+    await userEvent.click(screen.getByRole('tab', { name: /^Par mandant/ }));
 
     const rows = bodyRows();
     expect(rows[0]).toBe(`${ROLAND.mandant}1 bail`);
-    expect(rows[2]).toBe(`Sous-total ${ROLAND.mandant}2 020 €700 €820 €500 €0 €`);
+    expect(rows[2]).toBe(`Sous-total ${ROLAND.mandant}2 020 €0 €700 €820 €500 €0 €`);
     expect(rows[3]).toBe('Sans mandant1 bail');
-    expect(rows[5]).toBe('Sous-total Sans mandant120 €0 €120 €0 €0 €');
+    expect(rows[5]).toBe('Sous-total Sans mandant120 €450 €0 €120 €0 €0 €');
     expect(within(table()).getByRole('link', { name: ROLAND.mandant }).getAttribute('href')).toBe(`/mandants/${ROLAND.mandantId}`);
     expect(within(table()).queryByRole('link', { name: 'Sans mandant' })).toBeNull();
-    expect(rows.at(-1)).toBe('Total2 140 €700 €940 €500 €0 €');
+    expect(totalRow()).toBe('Total2 140 €450 €700 €940 €500 €0 €');
   });
 
   it('place « Sans mandant » en dernier même quand c’est le groupe le plus endetté', async () => {
@@ -96,7 +124,7 @@ describe('balance âgée des locataires', () => {
     const swapped = { ...agedBalance, data: [{ ...roland, mandant: null }, { ...philippe, mandant: { party_id: ROLAND.mandantId, name: ROLAND.mandant } }] };
     await show(swapped);
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Par mandant' }));
+    await userEvent.click(screen.getByRole('tab', { name: /^Par mandant/ }));
 
     expect(bodyRows().filter((row) => row.includes('1 bail'))).toEqual([`${ROLAND.mandant}1 bail`, 'Sans mandant1 bail']);
   });
@@ -104,7 +132,7 @@ describe('balance âgée des locataires', () => {
   it('regroupe par immeuble avec un lien vers la fiche de l’immeuble', async () => {
     await show();
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Par immeuble' }));
+    await userEvent.click(screen.getByRole('tab', { name: /^Par immeuble/ }));
 
     expect(bodyRows().filter((row) => row.includes('1 bail'))).toEqual([`${ROLAND.property}1 bail`, `${PHILIPPE.property}1 bail`]);
     expect(within(table()).getByRole('link', { name: ROLAND.property }).getAttribute('href')).toBe(`/biens/immeubles/${ROLAND.propertyId}`);
@@ -116,42 +144,38 @@ describe('balance âgée des locataires', () => {
     await userEvent.type(screen.getByPlaceholderText('Locataire, bien, mandant…'), 'MORENO');
 
     expect(bodyRows()).toHaveLength(2);
-    expect(bodyRows()[1]).toBe('Total2 020 €700 €820 €500 €0 €');
+    expect(totalRow()).toBe('Total2 020 €0 €700 €820 €500 €0 €');
 
     await userEvent.clear(screen.getByPlaceholderText('Locataire, bien, mandant…'));
     await userEvent.type(screen.getByPlaceholderText('Locataire, bien, mandant…'), 'introuvable');
-    expect(screen.getByText('Aucune ligne ne correspond à « introuvable ».')).toBeTruthy();
+    expect(screen.getByText('Aucune ligne ne correspond aux filtres')).toBeTruthy();
     expect(screen.queryByRole('table', { name: 'Balance âgée des locataires' })).toBeNull();
   });
 
   it('exporte la balance filtrée en CSV', async () => {
-    const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:csv');
-    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    const csv = captureCsv();
     await show();
 
     await userEvent.type(screen.getByPlaceholderText('Locataire, bien, mandant…'), 'Bernard');
     await userEvent.click(screen.getByRole('button', { name: 'Exporter la balance' }));
 
-    const blob = createObjectURL.mock.calls[0]?.[0];
-    if (!blob) throw new Error('Aucun fichier exporté');
-    const lines = (await blob.text()).split(/\r?\n/).filter(Boolean).map(norm);
-    expect(lines[0]).toContain('Locataire;Bail;Lot;Immeuble;Mandant;Dette totale;0 à 30 j;31 à 60 j;61 à 90 j;Plus de 90 j;Dernier paiement;Suivi');
-    expect(lines.slice(1)).toEqual([`${PHILIPPE.name};${PHILIPPE.lease};LOT-94362;${PHILIPPE.property};;120 €;0 €;120 €;0 €;0 €;—;`]);
+    const lines = await csv();
+    expect(lines[0]).toContain('Locataire;Bail;Lot;Immeuble;Mandant;Dette totale;Non échu;0 à 30 j;31 à 60 j;61 à 90 j;Plus de 90 j;Dernier paiement;Suivi;Dossier');
+    expect(lines.slice(1)).toEqual([`${PHILIPPE.name};${PHILIPPE.lease};LOT-94362;${PHILIPPE.property};;120 €;450 €;0 €;120 €;0 €;0 €;—;Première relance à envoyer;`]);
     expect(await screen.findByText('1 ligne dans balance-agee-2026-11-16.csv.')).toBeTruthy();
   });
 
-  it('affiche la date d’arrêté de la balance en lecture seule', async () => {
-    await show();
+  it('demande la situation à la date d’arrêté choisie et ferme alors la relance', async () => {
+    const { callsTo } = await show();
 
-    const field = screen.getByDisplayValue<HTMLInputElement>('Arrêté au 16/11/2026');
-    expect(field.readOnly).toBe(true);
+    await userEvent.click(screen.getByRole('button', { name: /^Date d’arrêté/ }));
+    fireEvent.change(await screen.findByLabelText('Arrêter la balance au'), { target: { value: '2026-10-31' } });
+
+    await waitFor(() => { expect(callsTo('GET', path).at(-1)?.search.get('as_of')).toBe('2026-10-31'); });
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByText(/Les relances partent de la situation du jour/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Relancer les débiteurs' }).hasAttribute('disabled')).toBe(true);
   });
-
-  const choose = async (filter: RegExp, option: string) => {
-    await userEvent.click(screen.getByRole('combobox', { name: filter }));
-    await userEvent.click(await screen.findByRole('option', { name: option }));
-  };
-  const names = () => within(table()).getAllByRole('row').slice(1, -1).map((row) => within(row).getAllByRole('link')[0]?.textContent);
 
   it.each([
     ['0 à 30 jours', [ROLAND.name]],
@@ -170,7 +194,7 @@ describe('balance âgée des locataires', () => {
 
     await choose(/^Tranche/, 'Plus de 90 jours');
 
-    expect(screen.getByText('Aucune ligne ne correspond aux filtres.')).toBeTruthy();
+    expect(screen.getByText('Aucune ligne ne correspond aux filtres')).toBeTruthy();
     expect(screen.queryByRole('table', { name: 'Balance âgée des locataires' })).toBeNull();
   });
 
@@ -179,77 +203,69 @@ describe('balance âgée des locataires', () => {
 
     await choose(/^Mandant/, ROLAND.mandant);
     expect(names()).toEqual([ROLAND.name]);
-    expect(bodyRows().at(-1)).toBe('Total2 020 €700 €820 €500 €0 €');
+    expect(totalRow()).toBe('Total2 020 €0 €700 €820 €500 €0 €');
 
     await choose(/^Mandant/, 'Sans mandant');
     expect(names()).toEqual([PHILIPPE.name]);
-    expect(bodyRows().at(-1)).toBe('Total120 €0 €120 €0 €0 €');
+    expect(totalRow()).toBe('Total120 €450 €0 €120 €0 €0 €');
   });
 
   it('filtre par immeuble', async () => {
     await show();
 
-    await choose(/^Immeuble/, PHILIPPE.property);
+    await choose(/^Immeuble ou adresse/, PHILIPPE.property);
 
-    expect(bodyRows()).toHaveLength(2);
-    expect(bodyRows()[0]).toContain(PHILIPPE.name);
-    expect(bodyRows()[1]).toBe('Total120 €0 €120 €0 €0 €');
+    expect(names()).toEqual([PHILIPPE.name]);
+    expect(totalRow()).toBe('Total120 €450 €0 €120 €0 €0 €');
   });
 
   it('filtre par montant minimum sur la dette totale, borne comprise', async () => {
     await show();
-    const field = screen.getByPlaceholderText('Montant minimum, ex. 500');
 
-    await userEvent.type(field, '500');
-    expect(bodyRows()).toHaveLength(2);
-    expect(bodyRows()[0]).toContain(ROLAND.name);
+    await typeMinimum('500');
+    expect(names()).toEqual([ROLAND.name]);
 
-    await userEvent.clear(field);
-    await userEvent.type(field, '2020');
-    expect(bodyRows()[0]).toContain(ROLAND.name);
+    await typeMinimum('2020');
+    expect(names()).toEqual([ROLAND.name]);
 
-    await userEvent.clear(field);
-    await userEvent.type(field, '2020,01');
-    expect(screen.getByText('Aucune ligne ne correspond aux filtres.')).toBeTruthy();
+    await typeMinimum('2020,01');
+    expect(screen.getByText('Aucune ligne ne correspond aux filtres')).toBeTruthy();
   });
 
   it('signale un montant minimum invalide sans masquer la balance', async () => {
     await show();
 
-    await userEvent.type(screen.getByPlaceholderText('Montant minimum, ex. 500'), 'abc');
+    await userEvent.click(screen.getByRole('button', { name: /^Montant minimum/ }));
+    await userEvent.type(await screen.findByPlaceholderText('Ex. 500'), 'abc');
 
     expect(screen.getByText('Saisissez un montant, ex. 500 ou 450,50')).toBeTruthy();
+    await userEvent.keyboard('{Escape}');
     expect(bodyRows()).toHaveLength(3);
   });
 
   it('combine les filtres et exporte seulement les lignes retenues', async () => {
-    const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:csv');
-    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    const csv = captureCsv();
     await show();
 
     await choose(/^Tranche/, '31 à 60 jours');
-    await userEvent.type(screen.getByPlaceholderText('Montant minimum, ex. 500'), '1000');
+    await typeMinimum('1000');
     await userEvent.click(screen.getByRole('button', { name: 'Exporter la balance' }));
 
-    const blob = createObjectURL.mock.calls[0]?.[0];
-    if (!blob) throw new Error('Aucun fichier exporté');
-    const lines = (await blob.text()).split(/\r?\n/).filter(Boolean);
+    const lines = await csv();
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain(ROLAND.name);
   });
 
-  it('propose pour chaque bail le dossier existant ou l’ouverture d’un dossier', async () => {
-    await show();
+  it('propose pour chaque bail sa fiche, son compte et son dossier', async () => {
+    const { push } = await show();
 
-    const [first, second] = within(table()).getAllByRole('row').slice(1, 3);
-    if (!first || !second) throw new Error('Lignes de la balance absentes');
-    const open = within(first).getByRole('link', { name: `Voir le dossier de ${ROLAND.name}, bail ${ROLAND.lease}` });
-    const create = within(second).getByRole('link', { name: `Ouvrir un dossier de ${PHILIPPE.name}, bail ${PHILIPPE.lease}` });
-    expect(open.getAttribute('href')).toBe(`/finances/recouvrement/${ROLAND.caseId}`);
-    expect(create.getAttribute('href')).toBe('/finances/impayes');
+    await userEvent.click(screen.getByRole('button', { name: `Plus d’actions sur ${ROLAND.name}, bail ${ROLAND.lease}` }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Voir le dossier RC-2026-0001' }));
+
+    expect(push).toHaveBeenCalledWith(`/finances/recouvrement/${ROLAND.caseId}`);
   });
 
-  it('imprime une feuille limitée à la balance, sans filtres ni colonne d’actions', async () => {
+  it('imprime toute la balance, sans filtres ni colonne d’actions', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     const { container } = await show();
 
@@ -264,10 +280,20 @@ describe('balance âgée des locataires', () => {
     print.mockRestore();
   });
 
-  it('propose de relancer les débiteurs depuis la balance', async () => {
-    await show();
+  it('relance les débiteurs après confirmation, sans compter ceux qui n’ont pas d’accès', async () => {
+    const remindersPath = recoveryUrl('/reminders');
+    const { callsTo } = await show(undefined, { [`POST ${remindersPath}`]: { status: 201, body: reminderBody(['queued', 'no_account']) } });
 
-    expect(screen.getByRole('link', { name: 'Relancer les débiteurs' }).getAttribute('href')).toBe('/finances/impayes');
+    await userEvent.click(screen.getByRole('button', { name: 'Relancer les débiteurs' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Envoyer une relance ?' });
+    expect(norm(dialog.textContent)).toContain('1 destinataire recevra');
+    expect(callsTo('POST', remindersPath)).toHaveLength(0);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Envoyer à 1 destinataire' }));
+
+    await screen.findByRole('list', { name: 'Résultat par dossier' });
+    expect(callsTo('POST', remindersPath)[0]?.body).toEqual({
+      targets: agedBalance.data.map((row) => ({ lease_id: row.lease.id, party_id: row.party.id })),
+    });
   });
 
   it('sans dette, annonce que tout est à jour et désactive l’export', async () => {

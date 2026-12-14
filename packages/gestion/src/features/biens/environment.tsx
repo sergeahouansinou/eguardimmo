@@ -9,6 +9,7 @@ export interface WriteToTenantTarget {
   partyName: string;
   leases: readonly { id: string; label: string }[];
   defaultLeaseId?: string;
+  label?: string;
 }
 
 export interface MandatEnvironment {

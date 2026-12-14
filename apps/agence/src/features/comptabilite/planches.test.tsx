@@ -4,15 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resetNavigation } from "../../../test/navigation";
 import { renderOrg } from "@/features/org/testRender";
 import { downloadCsv } from "@/lib/csv";
-import { ACCOUNTS_PAGE_SIZE, NO_ACCOUNT_FILTERS, accountsCsvRows, filterAccounts, groupByClass, trackedBalances } from "./accountsView";
+import { ACCOUNTS_PAGE_SIZE, NO_ACCOUNT_FILTERS, accountsCsvRows, filterAccounts, groupByClass } from "./accountsView";
 import { AccountsPage } from "./AccountsPage";
 import { ComptabiliteSourceProvider } from "./ComptabiliteSourceProvider";
 import { createDemoComptabilite } from "./demo";
 import { EntriesPage } from "./EntriesPage";
 import { entriesCsvRows, filterEntries } from "./entriesView";
-import { GrandLivrePage } from "./GrandLivrePage";
-import { ledgerBefore } from "./ledger.fixtures";
-import { ledgerResponse } from "./ledgerSchemas";
 import { accountSchema } from "./schemas";
 import type { Account } from "./schemas";
 import type { ComptabiliteSource } from "./source";
@@ -78,14 +75,6 @@ describe("plan comptable, calculs", () => {
     expect(rows).toContainEqual(["1000", "Banque", "", "", ""]);
   });
 
-  it("ne suit que les comptes dont le solde existe dans la devise choisie", () => {
-    const accounts = [apiAccount("2000", "Créances locataires", "tenant_receivable", "debit", [126000]), apiAccount("3000", "Dettes mandants", "owner_payable", "credit", [1110400]), apiAccount("1010", "Banque tiers", "trust_bank", "debit", [])];
-    expect(trackedBalances(accounts, "EUR").map((item) => [item.label, item.value.amount, item.normalSide])).toEqual([
-      ["Dettes locataires", 126000, "debit"],
-      ["Dû aux mandants", 1110400, "credit"],
-    ]);
-    expect(trackedBalances(accounts, "XOF")).toEqual([]);
-  });
 });
 
 describe("plan comptable, écran", () => {
@@ -190,37 +179,6 @@ describe("écritures, recherche et export", () => {
       filename: "ecritures.csv",
       lines: ["Date;Journal;Pièce;Libellé;Origine;Lignes;Correction", "2026-11-04;Honoraires;2026-000026;Honoraires de gestion 2026-11, Julie Marchand (B-2025-009);Règlement d’honoraires;3;"],
     });
-  });
-});
-
-describe("grand livre, liens et soldes suivis", () => {
-  const ACCOUNT_ID = ledgerBefore.data.account.id;
-
-  function show(accounts: Account[]) {
-    return withSource(<GrandLivrePage />, { ...createDemoComptabilite(), accounts: () => Promise.resolve(accounts), ledger: () => Promise.resolve(ledgerResponse.parse(ledgerBefore)) });
-  }
-
-  it("renvoie vers la balance âgée et le plan comptable", async () => {
-    show([]);
-    expect((await screen.findByRole("link", { name: "Balance âgée" })).getAttribute("href")).toBe("/finances/impayes/balance-agee");
-    expect(screen.getByRole("link", { name: "Plan comptable" }).getAttribute("href")).toBe("/finances/comptabilite");
-  });
-
-  it("affiche les soldes des comptes de tiers déjà chargés", async () => {
-    show([
-      { ...apiAccount("2000", "Créances locataires", "tenant_receivable", "debit", [126000]), id: ACCOUNT_ID },
-      apiAccount("3000", "Dettes mandants", "owner_payable", "credit", [1110400]),
-      apiAccount("1010", "Banque tiers", "trust_bank", "debit", [2431840]),
-    ]);
-    expect(plain((await screen.findByRole("region", { name: "Dettes locataires" })).textContent)).toBe("Dettes locataires1 260,00 € Dcréances sur les locataires, compte 2000");
-    expect(plain(screen.getByRole("region", { name: "Dû aux mandants" }).textContent)).toContain("11 104,00 € C");
-    expect(plain(screen.getByRole("region", { name: "Banque mandants" }).textContent)).toContain("24 318,40 € D");
-  });
-
-  it("n’affiche aucun solde suivi quand les comptes n’en ont pas", async () => {
-    show([{ ...apiAccount("2000", "Créances locataires", "tenant_receivable", "debit", []), id: ACCOUNT_ID }]);
-    await screen.findByRole("table", { name: "Grand livre, Anaïs Roux" });
-    expect(screen.queryByRole("region", { name: "Dettes locataires" })).toBeNull();
   });
 });
 

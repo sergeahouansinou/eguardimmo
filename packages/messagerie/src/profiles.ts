@@ -56,6 +56,8 @@ export interface MessagerieProfile {
     searchPlaceholder: string;
     writeLabel: string | null;
     supportTicket: boolean;
+    breadcrumb?: { label: string; href?: string }[];
+    openFirst?: boolean;
   };
 }
 
@@ -204,6 +206,7 @@ export const agenceProfile: MessagerieProfile = {
 
 export const agenceApiProfile: MessagerieProfile = {
   ...agenceProfile,
+  help: { ...agenceProfile.help, breadcrumb: [{ label: 'Compte', href: '/compte' }, { label: 'Aide' }], openFirst: true },
   inbox: {
     ...agenceProfile.inbox,
     subtitle: 'Conversations internes de l’équipe de gestion.',

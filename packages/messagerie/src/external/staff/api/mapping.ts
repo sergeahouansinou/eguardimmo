@@ -59,6 +59,9 @@ export function toStaffDetail(payload: z.infer<typeof staffDetailPayload>['data'
     messages: payload.messages.map(toStaffMessage),
     hasEarlier: payload.messages_meta.has_more,
     earlierCursor: payload.messages_meta.next_cursor,
+    ...(payload.attachments
+      ? { sharedAttachments: payload.attachments.map((piece) => ({ id: piece.id, name: piece.name, mimeType: piece.mime_type, sizeBytes: piece.size_bytes, sentAt: piece.sent_at })) }
+      : {}),
   };
 }
 

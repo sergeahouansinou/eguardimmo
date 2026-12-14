@@ -6,7 +6,7 @@ import { cx } from '../../lib/cx';
 import { focusRing } from '../../lib/focus';
 import { Spinner } from '../Spinner/Spinner';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link' | 'accent';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link' | 'accent' | 'nav';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variantClasses: Record<ButtonVariant, string> = {
@@ -16,6 +16,7 @@ const variantClasses: Record<ButtonVariant, string> = {
     'border-transparent bg-accent text-on-accent hover:opacity-90 active:opacity-80 disabled:bg-disabled disabled:text-fg-disabled',
   secondary:
     'border-line bg-surface text-fg hover:bg-muted disabled:bg-disabled disabled:text-fg-disabled',
+  nav: 'border-nav-fg/20 bg-nav-fg/10 text-nav-fg hover:bg-nav-fg/20 disabled:opacity-60',
   ghost: 'border-transparent text-fg-muted hover:bg-muted disabled:text-fg-disabled disabled:hover:bg-transparent',
   danger:
     'border-transparent bg-danger-solid text-on-action hover:bg-danger-solid-hover disabled:bg-disabled disabled:text-fg-disabled',
@@ -72,7 +73,7 @@ export function Button({
         focusRing,
         sizeClasses[size],
         variantClasses[variant],
-        variant !== 'link' && 'disabled:border-line',
+        variant !== 'link' && variant !== 'nav' && 'disabled:border-line',
         className,
       )}
     >

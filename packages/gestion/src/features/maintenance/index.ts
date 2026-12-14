@@ -1,8 +1,11 @@
 export { InterventionsPage as MaintenanceInterventionsPage } from './InterventionsPage';
+export { AgencyInterventionDetailPage } from './agency/AgencyInterventionDetailPage';
+export { AgencyInterventionFormPage } from './agency/AgencyInterventionFormPage';
+export { AgencyInterventionsPage } from './agency/AgencyInterventionsPage';
 export { InterventionFormPage as MaintenanceInterventionFormPage } from './InterventionFormPage';
 export { InterventionDetailPage as MaintenanceInterventionDetailPage } from './InterventionDetailPage';
 export { SuppliersPage as MaintenanceSuppliersPage } from './SuppliersPage';
-export { QuotesPage as MaintenanceQuotesPage } from './QuotesPage';
+export { QuotesRoute as MaintenanceQuotesPage } from './quote/QuotesRoute';
 export { MaintenanceSourceProvider, useMaintenanceSource } from './source';
 export type { MaintenanceSource } from './source';
 export { createApiMaintenanceSource } from './api/maintenanceSource';

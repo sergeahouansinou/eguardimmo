@@ -15,7 +15,7 @@ export function useAgencySearch(): DataSearch | undefined {
   const organizationId = session?.organization.organization ?? null;
   return useMemo(
     () => (dataSource === "api" && client !== null && organizationId !== null
-      ? Object.assign(createAgencySearch(client, organizationId), { quickActions: agencyQuickActions({ accounting: access.accounting }) })
+      ? Object.assign(createAgencySearch(client, organizationId, Date.now, { accounting: access.accounting, photoUrl: (path) => client.url(path) }), { quickActions: agencyQuickActions({ accounting: access.accounting }) })
       : undefined),
     [client, organizationId, access.accounting],
   );

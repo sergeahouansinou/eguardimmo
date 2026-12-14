@@ -53,7 +53,7 @@ function IdentityCard({ client, timeZone }: AccountPanelProps) {
   );
 }
 
-function ProfilesCard({ client }: Pick<AccountPanelProps, 'client'>) {
+export function ProfilesCard({ client }: Pick<AccountPanelProps, 'client'>) {
   const profiles = useAccountProfiles(client);
   return (
     <Card role="region" aria-label="Mes espaces">

@@ -22,6 +22,7 @@ export function toEntry(row: ApiEntryRow): ActivityEntry {
     action: row.action ?? null,
     ip: row.ip ?? null,
     device: row.device ?? null,
+    ...(row.summary ? { summary: row.summary } : {}),
   };
 }
 

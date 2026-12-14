@@ -16,7 +16,14 @@ function blockTag(member: Member): string {
   return member.self ? 'Vous' : 'Seul admin';
 }
 
-function RowMenu({ member, members, onAction }: { member: Member; members: readonly Member[]; onAction: (action: MemberAction, member: Member) => void }) {
+export interface RowMenuProps {
+  member: Member;
+  members: readonly Member[];
+  onAction: (action: MemberAction, member: Member) => void;
+  withReactivate?: boolean;
+}
+
+export function RowMenu({ member, members, onAction, withReactivate = false }: RowMenuProps) {
   const name = fullName(member);
   const roleBlocked = roleChangeBlock(member, members) !== null;
   const removeBlocked = removalBlock(member, members) !== null;
@@ -30,6 +37,7 @@ function RowMenu({ member, members, onAction }: { member: Member; members: reado
         {member.status === 'invite' ? (
           <MenuItem onSelect={() => { onAction('resend', member); }}>Renvoyer l'invitation</MenuItem>
         ) : null}
+        {withReactivate && member.status === 'desactive' ? <MenuItem onSelect={() => { onAction('reactivate', member); }}>Réactiver</MenuItem> : null}
         <MenuItem disabled={roleBlocked} meta={roleBlocked ? blockTag(member) : undefined} onSelect={() => { onAction('role', member); }}>
           Modifier le rôle
         </MenuItem>
@@ -54,7 +62,7 @@ function RowMenu({ member, members, onAction }: { member: Member; members: reado
   );
 }
 
-function TwoFactor({ member }: { member: Member }) {
+export function TwoFactor({ member }: { member: Member }) {
   if (member.twoFactor === 'activee') {
     return (
       <span className="inline-flex items-center gap-1 text-success-fg">
@@ -74,7 +82,7 @@ function TwoFactor({ member }: { member: Member }) {
   return <span className="text-caption text-fg-subtle">À l'acceptation</span>;
 }
 
-function StatusBadge({ status }: { status: Member['status'] }) {
+export function StatusBadge({ status }: { status: Member['status'] }) {
   if (status === 'actif') return <Badge tone="success">Actif</Badge>;
   if (status === 'invite') return <Badge tone="warning">Invitation envoyée</Badge>;
   return <Badge>Désactivé</Badge>;

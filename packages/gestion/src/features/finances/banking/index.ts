@@ -1,5 +1,7 @@
 export { LinesPage as BankingLinesPage } from './LinesPage';
+export { PointagePage as BankingPointagePage } from './pointage/PointagePage';
 export { AccountsPage as BankingAccountsPage } from './AccountsPage';
+export { TrustAccountCard } from './TrustAccountCard';
 export { ImportPage as BankingImportPage } from './ImportPage';
 export { StatementsPage as BankingStatementsPage } from './StatementsPage';
 export { StatementDetailPage as BankingStatementDetailPage } from './StatementDetailPage';

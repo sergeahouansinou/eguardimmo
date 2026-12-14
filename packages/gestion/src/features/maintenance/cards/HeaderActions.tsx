@@ -6,9 +6,12 @@ import { links } from '../../locataires/kit/links';
 import type { InterventionDetail, Quote } from '../model';
 import { useRowAction } from './rowActions';
 
-function WriteToTenant({ intervention }: { intervention: InterventionDetail }) {
+function WriteToTenant({ intervention, occupantFallback }: { intervention: InterventionDetail; occupantFallback: boolean }) {
   const { writeToTenant } = useGestionNavigation();
-  const { reporter, leaseId, unit } = intervention;
+  const occupant = occupantFallback && intervention.reporter === null ? intervention.tenants?.[0] : undefined;
+  const reporter = occupant ?? intervention.reporter;
+  const leaseId = occupant?.leaseId ?? intervention.leaseId;
+  const { unit } = intervention;
   if (reporter === null) return null;
   if (!writeToTenant) return <LinkButton href={links.newMessage(reporter.id)} icon={Send}>Écrire au locataire</LinkButton>;
   const lease = leaseId === null ? null : { id: leaseId, label: unit ? `Bail ${unit.reference}` : 'Bail' };
@@ -25,10 +28,10 @@ function SubmitQuote({ interventionId, quote }: { interventionId: string; quote:
   );
 }
 
-export function HeaderActions({ intervention, menu, quote }: { intervention: InterventionDetail; menu: readonly ActionItem[]; quote: Quote | null }) {
+export function HeaderActions({ intervention, menu, quote, occupantFallback = false }: { intervention: InterventionDetail; menu: readonly ActionItem[]; quote: Quote | null; occupantFallback?: boolean }) {
   return (
     <>
-      <WriteToTenant intervention={intervention} />
+      <WriteToTenant intervention={intervention} occupantFallback={occupantFallback} />
       {quote ? <SubmitQuote interventionId={intervention.id} quote={quote} /> : null}
       {menu.length > 0 ? <ActionMenu label="Actions sur l’intervention" items={menu} /> : null}
     </>

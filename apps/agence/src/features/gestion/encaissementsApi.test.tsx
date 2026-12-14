@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "../../../test/axe";
 import EncaissementsRoute from "@/app/(espace)/finances/encaissements/page";
 import NouveauRoute from "@/app/(espace)/finances/encaissements/nouveau/page";
+import PaiementsRoute from "@/app/(espace)/finances/loyers/paiements/page";
 import { LoyerDetailScreen } from "@/features/gestion/screens";
 import { Providers } from "@/app/providers";
 
@@ -125,7 +126,7 @@ describe("encaissements de l'agence en mode api", () => {
   it("sert les paiements de loyer depuis l'API, sans donnée de démonstration", async () => {
     const calls = stubApi("manager");
 
-    const view = renderWith(<EncaissementsRoute />);
+    const view = renderWith(<PaiementsRoute />);
 
     const table = await screen.findByRole("table", { name: "Paiements de loyer" });
     expect(within(table).getByText("VIR-4521")).toBeTruthy();
@@ -138,7 +139,7 @@ describe("encaissements de l'agence en mode api", () => {
   it("masque l'annulation au comptable, qui peut enregistrer un paiement", async () => {
     stubApi("accountant");
 
-    renderWith(<EncaissementsRoute />);
+    renderWith(<PaiementsRoute />);
 
     await screen.findByRole("table", { name: "Paiements de loyer" });
     expect(screen.getByRole("link", { name: "Saisir un paiement" })).toBeTruthy();
@@ -148,7 +149,7 @@ describe("encaissements de l'agence en mode api", () => {
   it("traduit un refus du serveur sans afficher de paiement", async () => {
     stubApi("manager", { [org("/rent/payments")]: undefined });
 
-    renderWith(<EncaissementsRoute />);
+    renderWith(<PaiementsRoute />);
 
     expect(await screen.findByText(/n’ont pas pu être chargés|Route non prévue|erreur/i)).toBeTruthy();
     expect(screen.queryByRole("table", { name: "Paiements de loyer" })).toBeNull();

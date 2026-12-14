@@ -68,7 +68,7 @@ export function HelpCenter() {
         {categories.length === 0 ? (
           <EmptyBlock title="Aucune réponse ne correspond" hint="Essayez un autre mot-clé ou contactez-nous directement." />
         ) : (
-          <FaqAccordion categories={categories} />
+          <FaqAccordion categories={categories} openFirst={profile.help.openFirst} />
         )}
       </div>
       <aside aria-label="Nous contacter" className="flex min-w-0 flex-col gap-3">
@@ -87,6 +87,21 @@ export function HelpCenter() {
             {profile.help.supportTicket ? <ContactSupportAction /> : null}
           </div>
         </Card>
+        {data.resources && data.resources.length > 0 ? (
+          <Card>
+            <CardTitle as="h2">Ressources</CardTitle>
+            <ul className="flex flex-col">
+              {data.resources.map((resource) => (
+                <li key={resource.href} className="border-t border-line first:border-t-0">
+                  <Link href={resource.href} className="flex flex-col rounded-sm py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-focus">
+                    <span className="text-body-strong text-fg">{resource.title}</span>
+                    <span className="text-caption text-fg-subtle">{resource.detail}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ) : null}
         {data.emergencyTitle && data.emergency.length > 0 ? (
           <Card>
             <CardTitle as="h2" className="flex items-center gap-1.5">

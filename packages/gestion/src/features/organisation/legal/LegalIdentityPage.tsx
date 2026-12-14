@@ -2,6 +2,7 @@
 
 import { Alert, Button } from '@eguardimmo/ui';
 import { useState } from 'react';
+import type { ComponentType, ReactNode, SubmitEventHandler } from 'react';
 import { LegalApiError } from './api/legalErrors';
 import { LegalIdentityFields } from './LegalIdentityFields';
 import { LegalLogoSection } from './LegalLogoSection';
@@ -12,24 +13,62 @@ import { ListLoading, LoadError, PageHeader, errorMessage, useNotify } from '../
 import { useZodForm } from '../../locataires/kit/useZodForm';
 import { links } from '../../locataires/kit/links';
 
-export function LegalIdentityPage() {
-  const query = useLegalIdentity();
-  return (
+export interface LegalFrameProps {
+  subtitle: string;
+  children: ReactNode;
+  onSubmit?: SubmitEventHandler<HTMLFormElement>;
+  onCancel?: () => void;
+  dirty?: boolean;
+  saving?: boolean;
+  formError?: string | null;
+  loaded?: boolean;
+}
+
+export type LegalFrame = ComponentType<LegalFrameProps>;
+
+const SUBTITLE = 'Identité, adresse et carte professionnelle, reprises sur les factures et les comptes rendus.';
+
+function DefaultFrame({ subtitle, children, onSubmit, onCancel, saving = false, formError, loaded = false }: LegalFrameProps) {
+  const content = (
     <>
       <PageHeader
         crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Réglages' }]}
         title="Réglages"
-        subtitle="Identité légale de l’agence, imprimée sur les factures et les documents émis."
+        subtitle={subtitle}
+        {...(onSubmit === undefined
+          ? {}
+          : {
+              actions: (
+                <>
+                  <Button variant="ghost" disabled={saving} onClick={onCancel}>Annuler les modifications</Button>
+                  <Button type="submit" loading={saving}>Enregistrer</Button>
+                </>
+              ),
+            })}
       />
-      {query.isError ? <LoadError title={query.error?.message ?? 'L’identité légale n’a pas pu être chargée'} /> : null}
-      {query.isPending && !query.isError ? <ListLoading label="Chargement de l’identité légale" /> : null}
-      {query.data ? <LegalLogoSection logoUrl={query.data.logoUrl} organizationName={query.data.identity?.legalName ?? 'l’agence'} /> : null}
-      {query.data ? <LegalIdentityForm state={query.data} /> : null}
+      {formError ? <Alert tone="danger" title="Enregistrement impossible">{formError}</Alert> : null}
+      {children}
     </>
+  );
+  if (!loaded) return <div className="flex min-w-0 flex-col gap-3">{content}</div>;
+  return (
+    <form noValidate aria-label="Identité légale" className="flex min-w-0 flex-col gap-3" onSubmit={onSubmit}>
+      {content}
+    </form>
   );
 }
 
-function LegalIdentityForm({ state }: { state: LegalIdentityState }) {
+export function LegalIdentityPage({ Frame = DefaultFrame }: { Frame?: LegalFrame }) {
+  const query = useLegalIdentity();
+  if (query.data) return <LegalIdentityForm key={JSON.stringify(query.data.identity)} state={query.data} Frame={Frame} />;
+  return (
+    <Frame subtitle={SUBTITLE}>
+      {query.isError ? <LoadError title={query.error?.message ?? 'L’identité légale n’a pas pu être chargée'} /> : <ListLoading label="Chargement de l’identité légale" />}
+    </Frame>
+  );
+}
+
+function LegalIdentityForm({ state, Frame }: { state: LegalIdentityState; Frame: LegalFrame }) {
   const permissions = useLegalPermissions();
   const save = useSaveLegalIdentity();
   const notify = useNotify();
@@ -51,14 +90,24 @@ function LegalIdentityForm({ state }: { state: LegalIdentityState }) {
   };
 
   return (
-    <form
-      noValidate
-      aria-label="Identité légale"
-      className="flex min-w-0 flex-col gap-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void submit();
-      }}
+    <Frame
+      loaded
+      subtitle={SUBTITLE}
+      {...(readOnly
+        ? {}
+        : {
+            dirty: JSON.stringify(form.values) !== JSON.stringify(initial),
+            saving: save.isPending,
+            formError: failure,
+            onSubmit: (event) => {
+              event.preventDefault();
+              void submit();
+            },
+            onCancel: () => {
+              form.reset(initial);
+              setFailure(null);
+            },
+          })}
     >
       {state.identity === null ? (
         <Alert tone="warning" title="Identité légale non renseignée">
@@ -70,14 +119,14 @@ function LegalIdentityForm({ state }: { state: LegalIdentityState }) {
           Seuls le titulaire et les administrateurs peuvent modifier l’identité légale.
         </Alert>
       ) : null}
-      {failure ? <Alert tone="danger" title="Enregistrement impossible">{failure}</Alert> : null}
-      <LegalIdentityFields form={form} currency={state.currency} readOnly={readOnly} />
-      {readOnly ? null : (
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="ghost" onClick={() => { form.reset(initial); setFailure(null); }}>Annuler les modifications</Button>
-          <Button type="submit" loading={save.isPending}>Enregistrer</Button>
+      <div className="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <LegalIdentityFields form={form} currency={state.currency} readOnly={readOnly} />
         </div>
-      )}
-    </form>
+        <aside className="flex min-w-0 flex-col gap-3">
+          <LegalLogoSection logoUrl={state.logoUrl} organizationName={state.identity?.legalName ?? 'l’agence'} />
+        </aside>
+      </div>
+    </Frame>
   );
 }

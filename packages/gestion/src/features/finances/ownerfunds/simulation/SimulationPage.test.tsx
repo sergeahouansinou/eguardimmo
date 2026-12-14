@@ -60,6 +60,19 @@ describe('simulation du barème', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('simule le mois en cours avec le paramètre month, sans months', async () => {
+    const { callsTo } = renderOwnerFunds(<SimulationPage />, routes());
+    await chooseMandate(/M-2026-0001/);
+    await userEvent.click(screen.getByRole('combobox', { name: /Période simulée/ }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Mois en cours' }));
+    expect(screen.getByText('3 champs obligatoires sur 3 remplis')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Simuler le barème' }));
+    await waitFor(() => { expect(callsTo('POST', simulateUrl)).toHaveLength(1); });
+    const body = callsTo('POST', simulateUrl)[0]?.body as Record<string, unknown>;
+    expect(body.month).toBe(new Date().toISOString().slice(0, 7));
+    expect(body).not.toHaveProperty('months');
+  });
+
   it('le libellé du taux suit le mode de taxe du barème', async () => {
     renderOwnerFunds(<SimulationPage />, routes());
     await chooseMandate(/M-2026-0001/);

@@ -10,6 +10,8 @@ import type {
   CreateReportsInput,
   LandlordHome,
   MandantOption,
+  Portfolio,
+  Renewals,
   Report,
   ReportChanges,
   ReportPage,
@@ -17,16 +19,20 @@ import type {
   ReportingPermissions,
   Statement,
 } from './model';
+import type { ReportsBoard } from './board/schemas';
 
 export interface ReportingSource {
   readonly permissions: ReportingPermissions;
   agencyKpis: (month?: string) => Promise<AgencyKpis>;
   agencyPayouts: () => Promise<AgencyPayouts>;
   agencyAlerts: () => Promise<AgencyAlerts>;
+  portfolio: () => Promise<Portfolio>;
+  renewals: () => Promise<Renewals>;
   landlordHome: (month?: string) => Promise<LandlordHome>;
   aging: () => Promise<Aging>;
   reports: (query: ReportQuery) => Promise<ReportPage>;
   report: (id: string) => Promise<Report>;
+  overview: (from: string, to: string) => Promise<ReportsBoard>;
   mandants: () => Promise<MandantOption[]>;
   partyName: (partyId: string) => Promise<string | null>;
   createReports: (input: CreateReportsInput, key: string) => Promise<CreateOutcome[]>;

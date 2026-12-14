@@ -45,6 +45,10 @@ const thread = z.object({
   muted_reason: z.string().nullable(),
 });
 
+export const staffThreadPayload = thread;
+
+const sharedAttachment = attachment.extend({ sent_at: isoDateTime });
+
 const cursorMeta = z.object({ has_more: z.boolean(), next_cursor: z.string().nullable() });
 const counts = z.object({ all: count, awaiting: count, unread: count, sent: count, archived: count });
 
@@ -52,7 +56,9 @@ export type StaffThreadPayload = z.infer<typeof thread>;
 export type StaffMessagePayload = z.infer<typeof message>;
 
 export const staffListPayload = z.object({ data: z.array(thread), meta: cursorMeta.extend({ counts }) });
-export const staffDetailPayload = z.object({ data: thread.extend({ messages: z.array(message), messages_meta: cursorMeta }) });
+export const staffDetailPayload = z.object({
+  data: thread.extend({ messages: z.array(message), messages_meta: cursorMeta, attachments: z.array(sharedAttachment).optional() }),
+});
 export const staffMessagePayload = z.object({ data: message });
 export const staffMessagesPayload = z.object({
   data: z.array(message),

@@ -16,6 +16,7 @@ interface PlanPickerDialogProps {
   open: boolean;
   onClose: () => void;
   subscription: AccountSubscription;
+  organizationName: string | undefined;
   catalog: BillingPlans;
   change: ReturnType<typeof useChangeSubscriptionPlan>;
   guard: (error: unknown, replay: () => void) => boolean;
@@ -28,7 +29,7 @@ function isCurrent(plan: BillingPlan, subscription: AccountSubscription, interva
   return subscription.paid ? subscription.interval === interval : plan.monthly === 0;
 }
 
-export function PlanPickerDialog({ open, onClose, subscription, catalog, change, guard, usage, onCheckout }: PlanPickerDialogProps) {
+export function PlanPickerDialog({ open, onClose, subscription, organizationName, catalog, change, guard, usage, onCheckout }: PlanPickerDialogProps) {
   const [interval, setInterval] = useState<Interval>(subscription.interval ?? "year");
   const [selected, setSelected] = useState<string | null>(RECOMMENDED);
   const action = usePlanChangeAction(change, guard);
@@ -47,16 +48,18 @@ export function PlanPickerDialog({ open, onClose, subscription, catalog, change,
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
-      <DialogContent title="Changer de formule" description={`Formule actuelle : ${subscription.planName}`} className="max-w-4xl">
+      <DialogContent title="Changer de formule" description={[`Formule actuelle : ${subscription.planName}`, organizationName].filter(Boolean).join(" · ")} className="max-w-4xl">
         <DialogBody>
-          <BillingSteps current={1} />
-          <SegmentedControl
-            label="Périodicité"
-            options={[{ value: "month", label: "Mensuel" }, { value: "year", label: offered > 0 ? `Annuel, ${String(offered)} mois offerts` : "Annuel" }]}
-            value={interval}
-            onValueChange={(value) => { setInterval(value === "year" ? "year" : "month"); }}
-          />
-          {coverage ? <p className="text-body text-fg-muted">{coverage}</p> : null}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <BillingSteps current={1} />
+            <SegmentedControl
+              label="Périodicité"
+              options={[{ value: "month", label: "Mensuel" }, { value: "year", label: offered > 0 ? `Annuel, ${String(offered)} mois offerts` : "Annuel" }]}
+              value={interval}
+              onValueChange={(value) => { setInterval(value === "year" ? "year" : "month"); }}
+            />
+          </div>
+          {coverage ? <p className="rounded-md border border-line bg-page p-3 text-body text-fg-muted">{coverage}</p> : null}
           <div role="radiogroup" aria-label="Formules" className="grid gap-3 sm:grid-cols-3">
             {catalog.plans.map((item) => {
               const current = isCurrent(item, subscription, interval);

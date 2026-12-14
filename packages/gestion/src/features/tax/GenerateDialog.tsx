@@ -16,21 +16,21 @@ type RowState = { status: 'waiting' } | { status: 'running' } | { status: 'done'
 
 const chunk = <T,>(items: readonly T[], size: number): T[][] => Array.from({ length: Math.ceil(items.length / size) }, (_, index) => items.slice(index * size, (index + 1) * size));
 
-export function GenerateDialog({ open, mandants, loading, onClose }: { open: boolean; mandants: readonly MandantChoice[]; loading: boolean; onClose: () => void }) {
+export function GenerateDialog({ open, mandants, loading, initialSelected, onClose }: { open: boolean; mandants: readonly MandantChoice[]; loading: boolean; initialSelected?: readonly string[]; onClose: () => void }) {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent title={`Générer les relevés ${String(SUPPORTED_YEAR)}`} description={`Choisissez les mandants : la génération se fait par lots de ${String(BATCH_SIZE)}. Chaque relevé est calculé par le serveur et reste à publier.`} className="max-w-[560px]">
-        {open ? <GenerateForm mandants={mandants} loading={loading} /> : null}
+        {open ? <GenerateForm mandants={mandants} loading={loading} initialSelected={initialSelected} /> : null}
       </DialogContent>
     </Dialog>
   );
 }
 
-function GenerateForm({ mandants, loading }: { mandants: readonly MandantChoice[]; loading: boolean }) {
+function GenerateForm({ mandants, loading, initialSelected }: { mandants: readonly MandantChoice[]; loading: boolean; initialSelected: readonly string[] | undefined }) {
   const { Link } = useGestionNavigation();
   const generate = useGenerateStatements();
   const keys = useRef(new Map<string, string>());
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(initialSelected));
   const [rows, setRows] = useState<ReadonlyMap<string, RowState> | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);

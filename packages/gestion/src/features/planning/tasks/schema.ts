@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TASK_PRIORITIES } from '../model';
 import type { PlanningTask, TaskInput } from '../model';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -28,6 +29,7 @@ export const taskFormSchema = z
     propertyId: z.string(),
     unitId: z.string(),
     leaseId: z.string(),
+    priority: z.enum(TASK_PRIORITIES).optional(),
   })
   .refine((values) => values.unitId === '' || values.propertyId !== '', { path: ['unitId'], message: 'Choisissez d’abord le bien du lot.' });
 
@@ -35,11 +37,13 @@ export type TaskFormValues = z.input<typeof taskFormSchema>;
 export type TaskFormOutput = z.output<typeof taskFormSchema>;
 
 export function toTaskInput(values: TaskFormOutput): TaskInput {
-  return { title: values.title, dueOn: values.dueOn, assigneeUserId: values.assigneeUserId, remindDaysBefore: values.remindDaysBefore, propertyId: values.propertyId, unitId: values.unitId, leaseId: values.leaseId };
+  const input: TaskInput = { title: values.title, dueOn: values.dueOn, assigneeUserId: values.assigneeUserId, remindDaysBefore: values.remindDaysBefore, propertyId: values.propertyId, unitId: values.unitId, leaseId: values.leaseId };
+  return values.priority === undefined ? input : { ...input, priority: values.priority };
 }
 
-export function taskToFormValues(task: PlanningTask): TaskFormValues {
+export function taskToFormValues(task: PlanningTask, withPriority = false): TaskFormValues {
   return {
+    ...(withPriority ? { priority: task.priority ?? 'normal' } : {}),
     title: task.title,
     dueOn: task.dueOn,
     assigneeUserId: task.assigneeUserId ?? '',

@@ -20,6 +20,7 @@ export const subjectTypeLabel: Record<SubjectType, string> = {
   party: 'Tiers',
   equipment: 'Équipement',
   lease: 'Bail',
+  mandate: 'Mandat',
 };
 
 const STATE_RANK: Record<CertificateState, number> = { expired: 0, to_renew: 1, valid: 2 };

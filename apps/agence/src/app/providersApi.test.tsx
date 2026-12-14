@@ -4,7 +4,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BiensRoot } from "@/features/gestion/BiensRoot";
 import { BauxScreen, LocatairesScreen } from "@/features/gestion/screens";
-import { LotsScreen } from "@eguardimmo/gestion/biens";
+import { AgencyPortfolioScreen, AgencyUnitFiche, AgencyUnitSummary, LotsScreen } from "@eguardimmo/gestion/biens";
 import { Providers } from "./providers";
 
 const ORG = "01934f6e-0000-7000-8000-00000000000b";
@@ -55,6 +55,68 @@ const profiles: Reply = {
 
 const emptyPage: Reply = { body: { data: [], meta: { per_page: 50, next_cursor: null } } };
 
+const UNIT = "01934f6e-0000-7000-8000-0000000000a1";
+const money = (amount: number) => ({ amount, currency: "EUR" });
+
+const emptyLeases: Reply = {
+  body: {
+    data: [],
+    meta: { page: 1, per_page: 25, total: 0, last_page: 1, as_of: "2026-11-17" },
+    counts: { running: 0, late: 0, notice: 0, to_revise: 0, ended: 0, upcoming: 0, draft: 0, archived: 0, all: 0 },
+    kpis: {
+      running: { total: 0, furnished: 0, unfurnished: 0, other: 0 },
+      revisions: { count: 0, within_days: 60, leases: [] },
+      ending: { count: 0, within_months: 6, leases: [] },
+      debt: { count: 0, amount: money(0) },
+    },
+    facets: { mandants: [], properties: [], tenants: [] },
+  },
+};
+
+const emptyPortfolio: Reply = {
+  body: {
+    data: [],
+    meta: { page: 1, per_page: 25, total: 0, last_page: 1, as_of: "2026-11-17" },
+    counts: { all: 0, debt: 0, notice: 0, vacant: 0, mandate_renewal: 0 },
+    kpis: {
+      units: { total: 0, rented: 0, vacant: 0, under_mandate: 0, mandants: 0 },
+      month: { month: "2026-11", currency: "EUR", rent_called: money(0), rent_collected: money(0), collection_rate_basis_points: null },
+      debt: { amount: money(0), units: 0 },
+    },
+    facets: { cities: [], unit_types: [], properties: [], mandants: [], tenants: [] },
+  },
+};
+
+const leasedUnit: Reply = {
+  body: {
+    data: {
+      unit: {
+        id: UNIT,
+        reference: "Lot 7",
+        property: { id: "01934f6e-0000-7000-8000-0000000000b1", name: "Résidence Test" },
+        address: { line1: "1 rue Neuve", postal_code: "69002", city: "Lyon", country: "FR" },
+        unit_type: { id: "01934f6e-0000-7000-8000-0000000000c1", key: "apartment", label: "Appartement", semantic_key: "residential" },
+        surface_hundredths: 3800,
+        floor: 1,
+        characteristics: {},
+        cover_photo_id: null,
+        photo_count: 0,
+        is_archived: false,
+      },
+      occupancy: "rented",
+      state: "up_to_date",
+      lease: { id: "01934f6e-0000-7000-8000-0000000000d1", reference: "B-1", letting: "unfurnished", is_main_unit: true, start_date: "2024-09-01", end_date: null, departure_on: null },
+      tenants: [],
+      mandate: null,
+      rent: { rent: money(64000), charges: money(6000), vat: money(0), total: money(70000), deposit: null },
+      debt: null,
+      month: { month: "2026-11", collected: money(0), last_payment_on: null },
+      deposit_held: money(0),
+      counts: { payments: 0, documents: 0, interventions: 0 },
+    },
+  },
+};
+
 function Probe() {
   return <p>{typeof useShellSource().shell}</p>;
 }
@@ -98,21 +160,21 @@ describe("fournisseurs de l'application selon la source de données", () => {
   });
 
   it("monte la source API des baux sous l'agence", async () => {
-    const calls = stubApi({ "/api/v1/me/profiles": profiles, [`/api/v1/org/${ORG}/leases`]: emptyPage });
+    const calls = stubApi({ "/api/v1/me/profiles": profiles, [`/api/v1/org/${ORG}/reporting/leases`]: emptyLeases });
 
     renderWith(<BauxScreen />);
 
     expect(await screen.findByText("Aucun bail")).toBeTruthy();
     expect(screen.queryByRole("table", { name: "Baux" })).toBeNull();
-    expect(calls).toContain(`/api/v1/org/${ORG}/leases`);
+    expect(calls).toContain(`/api/v1/org/${ORG}/reporting/leases`);
   });
 
   it("monte la source API des locataires sous l'agence", async () => {
-    const calls = stubApi({ "/api/v1/me/profiles": profiles, [`/api/v1/org/${ORG}/parties`]: emptyPage });
+    const calls = stubApi({ "/api/v1/me/profiles": profiles });
 
     renderWith(<LocatairesScreen />);
 
-    await waitFor(() => { expect(calls).toContain(`/api/v1/org/${ORG}/parties`); });
+    await waitFor(() => { expect(calls).toContain(`/api/v1/org/${ORG}/reporting/tenants`); });
   });
 
   it("monte la source API des biens sous l'agence", async () => {
@@ -126,6 +188,38 @@ describe("fournisseurs de l'application selon la source de données", () => {
 
     await waitFor(() => { expect(calls).toContain(`/api/v1/org/${ORG}/units`); });
     expect(document.body.textContent).not.toContain("Apt 12");
+  });
+
+  it("monte le parc de l'agence sur sa lecture dédiée", async () => {
+    const calls = stubApi({ "/api/v1/me/profiles": profiles, [`/api/v1/org/${ORG}/reporting/portfolio`]: emptyPortfolio });
+
+    renderWith(
+      <BiensRoot>
+        <AgencyPortfolioScreen />
+      </BiensRoot>,
+    );
+
+    expect(await screen.findByText("Aucun bien pour le moment")).toBeTruthy();
+    expect(calls).toContain(`/api/v1/org/${ORG}/reporting/portfolio`);
+  });
+
+  it("branche toutes les sources de la fiche d'un bien de l'agence", async () => {
+    const calls = stubApi({ "/api/v1/me/profiles": profiles, [`/api/v1/org/${ORG}/reporting/portfolio/${UNIT}`]: leasedUnit });
+
+    renderWith(
+      <BiensRoot>
+        <AgencyUnitFiche id={UNIT}>
+          <AgencyUnitSummary id={UNIT} />
+        </AgencyUnitFiche>
+      </BiensRoot>,
+    );
+
+    expect(await screen.findByRole("heading", { level: 1, name: /Lot 7/ })).toBeTruthy();
+    await waitFor(() => {
+      for (const path of ["/rent/payments", "/interventions", "/documents/certificates", "/properties/01934f6e-0000-7000-8000-0000000000b1/contacts", `/units/${UNIT}/photos`]) {
+        expect(calls).toContain(`/api/v1/org/${ORG}${path}`);
+      }
+    });
   });
 
   it("ne monte aucune source de démonstration des biens en mode api sans session", () => {

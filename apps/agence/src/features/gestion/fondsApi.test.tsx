@@ -88,10 +88,36 @@ const ibanRequest = {
   created_at: "2026-11-16T08:30:00+00:00",
 };
 
+const overview = {
+  month: "2026-12",
+  currency: "EUR",
+  available: true,
+  rows: [
+    {
+      mandant: { id: MANDANT, display_name: "Awa Diallo", type: "individual", legal_form: null, email: null, is_archived: false },
+      mandates: [{ id: "01a1ee5a-0bb7-73fa-a273-ea6cbd9ab041", reference: "MAN-2026-0001" }],
+      unit_count: 2,
+      collected: eur(120000),
+      fees: eur(9600),
+      payable: eur(120000),
+      bank_last4: "4321",
+      scheduled_on: "2027-01-05",
+      state: "to_pay",
+      blocked_reason: null,
+      batch_id: null,
+    },
+  ],
+  totals: { unit_count: 2, collected: eur(120000), fees: eur(9600), payable: eur(120000) },
+  kpis: { to_pay: { payable: eur(120000), mandants: 1, scheduled_on: "2027-01-05" }, last_run: null },
+  unpaid: { unit_count: 0, installments: 0, amount: eur(0), units: [] },
+  counts: { to_pay: 1, paid: 0, blocked: 0 },
+};
+
 function stubApi(role = "accountant") {
   const calls: string[] = [];
   const routes: Record<string, unknown> = {
     "/api/v1/me/profiles": { data: [{ space: "organization", label: "Agence Soleil", meta: { organization: ORG, kind: "agency", role } }] },
+    [org("/reporting/funds/payouts")]: { data: overview },
     [org("/owner-funds/payouts/preview")]: { data: [evaluation], meta: { limit: 20, truncated: false } },
     [org("/owner-funds/batches")]: page([]),
     [org("/owner-funds/holds")]: page([]),
@@ -143,6 +169,8 @@ describe("fonds des mandants de l'agence en mode api", () => {
     expect((await within(table).findAllByText(/Awa Diallo/)).length).toBeGreaterThan(0);
     expect(table.textContent).toContain("IBAN •••• 4321");
     expect(calls).toContain(org("/owner-funds/payouts/preview"));
+    expect(calls).toContain(org("/reporting/funds/payouts"));
+    expect(table.textContent).toContain("05/01/2027");
     for (const text of DEMO_TEXTS) expect(document.body.textContent).not.toContain(text);
   });
 

@@ -3,7 +3,7 @@
 import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Button, Card, CardHeader, CardTitle, Icon, Switch } from '@eguardimmo/ui';
+import { Button, Card, CardHeader, CardTitle, Icon, Switch, cx } from '@eguardimmo/ui';
 import { FailureNotice, Loading } from '../../account/parts';
 import { useRequiredNotificationsApi } from './context';
 import type { NotificationChannel, NotificationSpace, PreferenceChange, PreferenceType } from './model';
@@ -21,6 +21,7 @@ export type PreferencesFrame = (content: ReactNode, state: PreferencesFrameState
 export interface NotificationPreferencesPanelProps {
   audience: NotificationSpace;
   frame?: PreferencesFrame;
+  arrange?: (types: PreferenceType[]) => PreferenceType[];
 }
 
 const FORM_LABELS: Readonly<Record<NotificationSpace, string>> = {
@@ -56,7 +57,7 @@ function changesOf(types: PreferenceType[], draft: ReadonlyMap<string, boolean>)
   return changes;
 }
 
-function PreferencesForm({ types, audience, frame }: { types: PreferenceType[]; audience: NotificationSpace; frame?: PreferencesFrame }) {
+function PreferencesForm({ types, audience, frame, inline }: { types: PreferenceType[]; audience: NotificationSpace; frame?: PreferencesFrame; inline: boolean }) {
   const api = useRequiredNotificationsApi();
   const save = useSaveNotificationPreferences(api);
   const [draft, setDraft] = useState<ReadonlyMap<string, boolean>>(new Map());
@@ -92,8 +93,11 @@ function PreferencesForm({ types, audience, frame }: { types: PreferenceType[]; 
           </CardHeader>
           <ul className="flex flex-col">
             {entries.map((type) => (
-              <li key={type.type} className="flex flex-col gap-2 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0">
-                <span className="text-body-strong font-semibold">{type.label}</span>
+              <li key={type.type} className={cx('flex flex-col gap-2 border-b border-line py-3 first:pt-0 last:border-b-0 last:pb-0', inline && '2xl:flex-row 2xl:items-center 2xl:justify-between')}>
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-body-strong font-semibold">{type.label}</span>
+                  {type.description ? <span className="text-caption text-fg-subtle">{type.description}</span> : null}
+                </span>
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
                   {type.channels
                     .filter((channel) => WEB_CHANNELS.includes(channel.channel))
@@ -101,7 +105,7 @@ function PreferencesForm({ types, audience, frame }: { types: PreferenceType[]; 
                       const id = `pref-${type.type}-${channel.channel}`.replace(/[^\w-]/g, '-');
                       const checked = channel.locked ? true : (draft.get(cellKey(type.type, channel.channel)) ?? channel.enabled);
                       return (
-                        <div key={channel.channel} className="flex min-w-0 flex-col gap-1 sm:w-56">
+                        <div key={channel.channel} className={cx('flex min-w-0 flex-col gap-1', inline ? 'sm:w-44' : 'sm:w-56')}>
                           <Switch
                             id={id}
                             label={channel.label}
@@ -171,7 +175,7 @@ function PreferencesForm({ types, audience, frame }: { types: PreferenceType[]; 
   );
 }
 
-export function NotificationPreferencesPanel({ audience, frame }: NotificationPreferencesPanelProps) {
+export function NotificationPreferencesPanel({ audience, frame, arrange }: NotificationPreferencesPanelProps) {
   const api = useRequiredNotificationsApi();
   const query = useNotificationPreferences(api);
   const framed = (content: ReactNode) => (frame ? frame(content, null) : content);
@@ -188,5 +192,5 @@ export function NotificationPreferencesPanel({ audience, frame }: NotificationPr
   if (types.length === 0) {
     return framed(<p className="text-body text-fg-muted">Aucune notification ne vous concerne pour l’instant.</p>);
   }
-  return <PreferencesForm types={types} audience={audience} frame={frame} />;
+  return <PreferencesForm types={arrange ? arrange(types) : types} audience={audience} frame={frame} inline={arrange !== undefined} />;
 }

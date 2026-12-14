@@ -10,6 +10,7 @@ import { useSupportTickets } from '../queries';
 import { isTicketUnread } from '../unread';
 import { TicketRow } from './TicketRow';
 import { TicketTable } from './TicketTable';
+import type { TicketViewsSlot } from './TicketTable';
 
 type BoardTab = 'all' | 'unread' | 'resolved';
 
@@ -27,7 +28,7 @@ const EMPTY: Record<BoardTab, { title: string; hint?: string }> = {
 
 export type BoardLayout = 'list' | 'table';
 
-export function TicketBoard({ layout = 'list' }: { layout?: BoardLayout }) {
+export function TicketBoard({ layout = 'list', savedViews }: { layout?: BoardLayout; savedViews?: TicketViewsSlot | undefined }) {
   const { seen } = useSupportConfig();
   const tickets = useSupportTickets();
   const [tab, setTab] = useState<BoardTab>('all');
@@ -40,7 +41,7 @@ export function TicketBoard({ layout = 'list' }: { layout?: BoardLayout }) {
     );
   }
 
-  if (layout === 'table') return <TicketTable tickets={tickets.data} />;
+  if (layout === 'table') return <TicketTable tickets={tickets.data} savedViews={savedViews} />;
 
   const unreadOf = (ticket: SupportTicketSummary) => isTicketUnread(ticket, seen);
   const unread = tickets.data.filter(unreadOf).length;

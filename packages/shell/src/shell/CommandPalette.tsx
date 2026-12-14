@@ -30,12 +30,14 @@ interface Entry {
   detail?: string;
   meta?: string;
   href: string;
+  image?: string;
 }
 
 interface Section {
   id: string;
   label: string;
   entries: Entry[];
+  chip?: { label: string; count: number };
 }
 
 export function filterActions(query: string, actions: QuickAction[]): QuickAction[] {
@@ -59,10 +61,14 @@ function sectionsOf(query: string, pages: PageResult[], state: DataSearchState, 
     ? state.outcome.groups.filter((group) => group.hits.length > 0).map((group) => ({
         id: group.id,
         label: group.label,
+        chip: group.chip,
         entries: group.hits.map((hit) => ({ ...hit, key: `${group.id}:${hit.id}` })),
       }))
     : [];
-  const actionEntries = filterActions(query, actions).map((action) => ({ key: `action:${action.id}`, label: action.label, detail: action.detail, href: action.href }));
+  const contextual = state.status === 'done' ? (state.outcome.actions ?? []) : [];
+  const actionEntries = [...contextual, ...filterActions(query, actions)]
+    .slice(0, MAX_ACTIONS)
+    .map((action) => ({ key: `action:${action.id}`, label: action.label, detail: action.detail, href: action.href }));
   const actionSections = actionEntries.length > 0 ? [{ id: ACTIONS, label: 'Actions rapides', entries: actionEntries }] : [];
   const pageEntries = filterPages(query, pages).map((page) => ({ key: `page:${page.href}`, label: page.label, href: page.href }));
   return [...data.slice(0, 1), ...actionSections, ...data.slice(1), ...(pageEntries.length > 0 ? [{ id: PAGES, label: 'Pages', entries: pageEntries }] : [])];
@@ -82,6 +88,57 @@ function bestSection(query: string, sections: Section[]): Section | null {
   return best === null ? null : { id: BEST, label: 'Meilleur résultat', entries: [{ ...best.entry, key: `${BEST}:${best.entry.key}` }] };
 }
 
+function promoted(sections: Section[], best: Section): Section[] {
+  const key = best.entries[0]?.key.slice(BEST.length + 1);
+  const rest = sections
+    .map((section) => ({ ...section, entries: section.entries.filter((entry) => entry.key !== key) }))
+    .filter((section) => section.entries.length > 0);
+  const actions = rest.filter((section) => section.id === ACTIONS);
+  const others = rest.filter((section) => section.id !== ACTIONS);
+  const lead = others[0] && others[0].id !== PAGES ? 1 : 0;
+  return [best, ...others.slice(0, lead), ...actions, ...others.slice(lead)];
+}
+
+function Highlighted({ text, query }: { text: string; query: string }) {
+  const needle = normalizeSearchText(query);
+  if (needle.length < MIN_QUERY_LENGTH) return text;
+  // La normalisation change la longueur du texte : chaque caractère normalisé garde sa position d'origine.
+  let plain = '';
+  const origin: number[] = [];
+  let offset = 0;
+  for (const char of text) {
+    for (const part of char.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()) {
+      plain += part;
+      origin.push(offset);
+    }
+    offset += char.length;
+  }
+  const start = plain.indexOf(needle);
+  if (start === -1) return text;
+  const from = origin[start] ?? 0;
+  const to = origin[start + needle.length] ?? text.length;
+  return (
+    <>
+      {text.slice(0, from)}
+      <mark className="rounded-sm bg-warning text-warning-fg">{text.slice(from, to)}</mark>
+      {text.slice(to)}
+    </>
+  );
+}
+
+function useSummary(search: DataSearch | undefined): string | null {
+  const [summary, setSummary] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    search?.summary?.().then(
+      (text) => { if (live) setSummary(text); },
+      () => { if (live) setSummary(null); },
+    );
+    return () => { live = false; };
+  }, [search]);
+  return summary;
+}
+
 function statusText(query: string, state: DataSearchState): string | null {
   if (state.status === 'loading') return 'Recherche dans les données…';
   if (state.status === 'error') return 'La recherche dans les données a échoué : seules les pages sont proposées.';
@@ -98,9 +155,10 @@ export interface CommandPaletteProps {
   onOpenChange: (open: boolean) => void;
   onNavigate: (href: string) => void;
   search?: DataSearch;
+  scope?: { id: string; label: string } | undefined;
 }
 
-export function CommandPalette({ pages, placeholder, note, open, onOpenChange, onNavigate, search }: CommandPaletteProps) {
+export function CommandPalette({ pages, placeholder, note, open, onOpenChange, onNavigate, search, scope }: CommandPaletteProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title="Recherche" hideTitle placement="top">
@@ -110,6 +168,7 @@ export function CommandPalette({ pages, placeholder, note, open, onOpenChange, o
             placeholder={placeholder}
             note={note}
             search={search}
+            scope={scope}
             onNavigate={(href) => {
               onOpenChange(false);
               onNavigate(href);
@@ -127,25 +186,30 @@ interface PaletteBodyProps {
   note: string;
   search?: DataSearch;
   onNavigate: (href: string) => void;
+  scope?: { id: string; label: string } | undefined;
 }
 
-function PaletteBody({ pages, placeholder, note, search, onNavigate }: PaletteBodyProps) {
+function PaletteBody({ pages, placeholder, note, search, onNavigate, scope }: PaletteBodyProps) {
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState(ALL);
+  const initialCategory = scope?.id ?? ALL;
+  const [category, setCategory] = useState(initialCategory);
   const [active, setActive] = useState(0);
   const chipsRef = useRef<HTMLDivElement>(null);
   const state = useDataSearch(search, query);
+  const summary = useSummary(search);
   const categories = sectionsOf(query, pages, state, search?.quickActions ?? []);
   const best = category === ALL ? bestSection(query, categories) : null;
-  const visible = category === ALL ? (best ? [best, ...categories] : categories) : categories.filter((section) => section.id === category);
+  const visible = category === ALL ? (best ? promoted(categories, best) : categories) : categories.filter((section) => section.id === category);
   const entries = visible.flatMap((section) => section.entries);
-  const chips = [{ id: ALL, label: 'Partout', count: entries.length }, ...categories.map((section) => ({ id: section.id, label: section.label, count: section.entries.length }))];
+  const listed = categories.map((section) => ({ id: section.id, label: section.chip?.label ?? section.label, count: section.chip?.count ?? section.entries.length }));
+  const missingScope = scope !== undefined && listed.every((chip) => chip.id !== scope.id) ? [{ ...scope, count: 0 }] : [];
+  const chips = [{ id: ALL, label: 'Partout', count: entries.length }, ...missingScope, ...listed];
   const current = entries[Math.min(active, entries.length - 1)];
   const optionId = (entry: Entry) => `${listId}-${entry.key}`;
   const status = statusText(query, state);
-  const showCategories = search !== undefined && categories.length > 1;
+  const showCategories = search !== undefined && (categories.length > 1 || scope !== undefined);
 
   useEffect(() => {
     const pressed = chipsRef.current?.querySelector('[aria-pressed="true"]');
@@ -171,9 +235,12 @@ function PaletteBody({ pages, placeholder, note, search, onNavigate }: PaletteBo
     }
   };
 
+  const awaited = category === scope?.id && query.trim().length < MIN_QUERY_LENGTH ? scope : undefined;
   const empty = search === undefined
     ? `Aucune page ne correspond à « ${query} ».`
-    : state.status === 'loading' ? null : `Aucun résultat pour « ${query} ».`;
+    : awaited
+      ? `Saisissez au moins ${String(MIN_QUERY_LENGTH)} caractères pour chercher dans ${awaited.label}.`
+      : state.status === 'loading' ? null : `Aucun résultat pour « ${query} ».`;
 
   return (
     <div className="flex flex-col">
@@ -193,12 +260,13 @@ function PaletteBody({ pages, placeholder, note, search, onNavigate }: PaletteBo
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
-            setCategory(ALL);
+            setCategory(initialCategory);
             setActive(0);
           }}
           onKeyDown={onKeyDown}
           className="h-12 min-w-0 flex-1 bg-transparent text-body text-fg outline-none placeholder:text-fg-placeholder"
         />
+        <span aria-hidden="true" className="hidden sm:inline-flex"><Kbd>⌘K</Kbd></span>
       </div>
       {showCategories ? (
         <div ref={chipsRef} role="group" aria-label="Catégories" className="flex gap-1 overflow-x-auto border-b border-line px-3 py-2">
@@ -251,12 +319,13 @@ function PaletteBody({ pages, placeholder, note, search, onNavigate }: PaletteBo
                   )}
                 >
                   {section.id === PAGES ? <Icon icon={FileText} className="text-fg-subtle" /> : null}
+                  {entry.image ? <img src={entry.image} alt="" className="h-8 w-10 shrink-0 rounded-sm object-cover" /> : null}
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate">{entry.label}</span>
+                    <span className="truncate"><Highlighted text={entry.label} query={query} /></span>
                     {entry.detail ? <span className="truncate text-caption text-fg-subtle">{entry.detail}</span> : null}
                   </span>
                   {entry.meta ? <span className="shrink-0 text-body tabular-nums text-fg">{entry.meta}</span> : null}
-                  {entry === current ? <Icon icon={CornerDownLeft} size={14} className="text-fg-subtle" /> : null}
+                  {section.id === BEST ? <Kbd>Entrée</Kbd> : entry === current ? <Icon icon={CornerDownLeft} size={14} className="text-fg-subtle" /> : null}
                 </div>
               ))}
             </div>
@@ -270,7 +339,7 @@ function PaletteBody({ pages, placeholder, note, search, onNavigate }: PaletteBo
         <span className="flex items-center gap-1"><Kbd>Échap</Kbd>fermer</span>
       </div>
       <p className="border-t border-line px-4 py-2 text-caption text-fg-subtle">
-        {note}
+        {summary ?? note}
       </p>
     </div>
   );

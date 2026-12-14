@@ -1,28 +1,30 @@
-import { Alert, Button, cx } from "@eguardimmo/ui";
+import { Alert, Button, Icon, cx } from "@eguardimmo/ui";
+import { Bell, Building2, CreditCard, Percent, ShieldCheck, UserRound } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { SubmitEventHandler, ReactNode } from "react";
 import { PageFrame } from "./PageFrame";
 
 interface SettingsSection {
   label: string;
-  links: readonly { href: string; label: string }[];
+  links: readonly { href: string; label: string; icon: LucideIcon }[];
 }
 
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     label: "Agence",
     links: [
-      { href: "/reglages", label: "Identité de l’agence" },
-      { href: "/reglages/finances", label: "Finances et honoraires" },
+      { href: "/reglages", label: "Identité de l’agence", icon: Building2 },
+      { href: "/reglages/finances", label: "Finances et honoraires", icon: Percent },
     ],
   },
   {
     label: "Compte",
     links: [
-      { href: "/compte", label: "Mon profil" },
-      { href: "/compte/securite", label: "Sécurité" },
-      { href: "/compte/notifications", label: "Notifications" },
-      { href: "/compte/abonnement", label: "Abonnement" },
+      { href: "/compte", label: "Mon profil", icon: UserRound },
+      { href: "/compte/securite", label: "Sécurité", icon: ShieldCheck },
+      { href: "/compte/notifications", label: "Notifications", icon: Bell },
+      { href: "/compte/abonnement", label: "Abonnement", icon: CreditCard },
     ],
   },
 ];
@@ -72,10 +74,11 @@ export function SettingsPage({ currentHref, subtitle, onSubmit, onCancel, dirty 
                     href={link.href}
                     aria-current={link.href === currentHref ? "page" : undefined}
                     className={cx(
-                      "rounded-sm px-2 py-1.5 text-body focus-visible:outline-2 focus-visible:outline-focus",
+                      "flex items-center gap-2 rounded-sm px-2 py-1.5 text-body focus-visible:outline-2 focus-visible:outline-focus",
                       link.href === currentHref ? "bg-action-subtle font-semibold text-action-on-subtle" : "text-fg-muted hover:bg-muted",
                     )}
                   >
+                    <Icon icon={link.icon} />
                     {link.label}
                   </Link>
                 ))}

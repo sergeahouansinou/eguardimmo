@@ -67,7 +67,7 @@ function Summary({ matrix }: { matrix: RoleMatrix }) {
       <DataTable caption="Résumé des droits par domaine et par rôle">
         <thead>
           <tr>
-            <Th>Domaine</Th>
+            <Th>Droit</Th>
             {ROLES.map((role) => (
               <Th key={role}>{ROLE_LABELS[role]}</Th>
             ))}
@@ -77,10 +77,7 @@ function Summary({ matrix }: { matrix: RoleMatrix }) {
           {rows.map((row) => (
             <tr key={row.id}>
               <Td strong className="py-1.5">
-                <span className="flex min-w-40 flex-col whitespace-normal [overflow-wrap:anywhere]">
-                  {row.label}
-                  <span className="text-caption font-normal text-fg-subtle">{row.domainCount > 1 ? `${String(row.domainCount)} droits détaillés plus bas` : 'Détaillé plus bas'}</span>
-                </span>
+                <span className="flex min-w-40 flex-col whitespace-normal [overflow-wrap:anywhere]">{row.label}</span>
               </Td>
               {ROLES.map((role) => (
                 <Td key={role}>
@@ -131,9 +128,12 @@ export function EquipeRolesPage({ Link }: ScreenProps) {
               Votre rôle : {ROLE_LABELS[matrix.currentRole]}. Le périmètre limité à certains biens n'est pas appliqué : chaque membre voit tous les biens, dans la limite des droits de son rôle.
             </Alert>
             <Summary matrix={matrix} />
-            <Card role="region" aria-label="Matrice des droits" className="min-w-0 px-4 py-3">
-              <Matrix matrix={matrix} />
-            </Card>
+            <details className="min-w-0 rounded-lg border border-line bg-surface">
+              <summary className="cursor-pointer px-4 py-3 text-body font-medium text-fg">Détail droit par droit</summary>
+              <div role="region" aria-label="Matrice des droits" className="min-w-0 px-4 pb-3">
+                <Matrix matrix={matrix} />
+              </div>
+            </details>
             <ul aria-label="Légende des niveaux" className="flex flex-col gap-1 text-caption text-fg-subtle">
               {LEGEND.map(([level, text]) => (
                 <li key={level} className="flex flex-wrap items-center gap-2">

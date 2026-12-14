@@ -22,12 +22,16 @@ import type {
   UnpaidPageResult,
   UnpaidQuery,
 } from './model';
+import type { DebtorAccount, DebtPage, DebtQuery, ReminderBatch, ReminderTargetIds } from './debtModel';
 
 export interface RecoverySource {
   readonly permissions: RecoveryPermissions;
   unpaid: (query: UnpaidQuery) => Promise<UnpaidPageResult>;
   debtors: () => Promise<DebtorsSummary>;
-  agedBalance: () => Promise<AgedBalance>;
+  agedBalance: (asOf?: string) => Promise<AgedBalance>;
+  debts: (query: DebtQuery) => Promise<DebtPage>;
+  debtorAccount: (partyId: string, leaseId?: string) => Promise<DebtorAccount>;
+  sendReminders: (targets: readonly ReminderTargetIds[], idempotencyKey: string) => Promise<ReminderBatch>;
   cases: (query: CaseQuery) => Promise<Page<CaseSummary>>;
   caseDetail: (id: string) => Promise<RecoveryCase>;
   openCase: (input: OpenCaseInput) => Promise<RecoveryCase>;

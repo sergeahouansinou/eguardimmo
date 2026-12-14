@@ -71,7 +71,7 @@ function ConnectionCard({ client, timeZone }: AccountPanelProps) {
   );
 }
 
-function DeletionCard() {
+export function DeletionCard() {
   return (
     <Card role="region" aria-label="Suppression du compte">
       <CardHeader>

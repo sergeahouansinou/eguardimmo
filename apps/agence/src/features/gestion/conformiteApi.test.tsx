@@ -57,6 +57,9 @@ function stubApi(role = "owner", extra: Record<string, unknown> = {}) {
     "/api/v1/me/profiles": { data: [{ space: "organization", label: "Agence Soleil", meta: { organization: ORG, kind: "agency", role } }] },
     [documents("/certificates")]: { data: [certificate], links, meta: { per_page: 25, next_cursor: null, prev_cursor: null } },
     [documents(`/certificates/${CERTIFICATE}`)]: { data: certificate },
+    [documents(`/certificates/${CERTIFICATE}/history`)]: { data: [certificate] },
+    [documents("/certificates/summary")]: { data: { total: 1, with_file: 1, valid: 1, to_renew: 0, expired: 0, professional_card_valid: false, next_expiry: null, alerts: [] } },
+    [`/api/v1/org/${ORG}`]: { data: { currency: "EUR" } },
     [terms]: { data: [] },
     ...extra,
   };
@@ -100,6 +103,7 @@ describe("Conformité et Documents de l'agence en mode api", () => {
     const table = await screen.findByRole("table");
     expect(within(table).getByText("DPE-2026-001")).toBeTruthy();
     expect(calls).toContain(documents("/certificates"));
+    expect(calls).toContain(documents("/certificates/summary"));
     for (const text of DEMO_TEXTS) expect(document.body.textContent).not.toContain(text);
   });
 

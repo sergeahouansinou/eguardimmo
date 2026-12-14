@@ -16,6 +16,11 @@ export function useLegalIdentity() {
   return { ...settled, error: settled.isError ? query.error : null };
 }
 
+export function useProfessionalCard() {
+  const source = useLegalIdentitySource();
+  return useQuery({ queryKey: [...LEGAL_ROOT, 'professional-card'], queryFn: () => source.professionalCard(), retry: false });
+}
+
 export function useLogoMutations() {
   const source = useLegalIdentitySource();
   const client = useQueryClient();

@@ -2,7 +2,7 @@
 
 import { useAfterHydration } from '@eguardimmo/shell';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Certificate, CertificateQuery, NewCertificateInput, RenewCertificateInput } from './model';
+import type { Certificate, CertificateQuery, CertificateSubject, NewCertificateInput, RenewCertificateInput } from './model';
 import { useConformiteSource } from './source';
 
 export const CONFORMITE_ROOT = ['gestion', 'conformite'] as const;
@@ -11,6 +11,8 @@ export const conformiteKeys = {
   types: () => [...CONFORMITE_ROOT, 'types'] as const,
   certificates: (query: CertificateQuery) => [...CONFORMITE_ROOT, 'certificates', query] as const,
   certificate: (id: string) => [...CONFORMITE_ROOT, 'certificate', id] as const,
+  summary: (subject: CertificateSubject | undefined) => [...CONFORMITE_ROOT, 'summary', subject ?? null] as const,
+  history: (id: string) => [...CONFORMITE_ROOT, 'history', id] as const,
 };
 
 export interface ConformiteQuery<T> {
@@ -41,6 +43,21 @@ export function useCertificates(query: CertificateQuery) {
 export function useCertificate(id: string) {
   const source = useConformiteSource();
   return useConformiteQuery(conformiteKeys.certificate(id), () => source.certificate(id));
+}
+
+export function useCertificateSummary(subject: CertificateSubject | undefined) {
+  const source = useConformiteSource();
+  return useConformiteQuery(conformiteKeys.summary(subject), () => source.summary(subject));
+}
+
+export function useCertificateHistory(id: string) {
+  const source = useConformiteSource();
+  return useConformiteQuery(conformiteKeys.history(id), () => source.history(id));
+}
+
+export function useConformiteCurrency() {
+  const source = useConformiteSource();
+  return useConformiteQuery([...CONFORMITE_ROOT, 'currency'], () => source.currency());
 }
 
 function useConformiteMutation<I, O>(run: (input: I) => Promise<O>) {

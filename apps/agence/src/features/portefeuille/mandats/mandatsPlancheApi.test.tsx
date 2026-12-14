@@ -72,7 +72,7 @@ describe("nouveau mandat en mode api : planche", () => {
       "1Mandant et biens",
       "2Honoraires et reversement",
       "3Durée",
-      "4Signature",
+      "4Mandat signé",
       "5Récapitulatif",
       "6Contrôles",
     ]);

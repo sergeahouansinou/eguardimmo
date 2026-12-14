@@ -276,5 +276,6 @@ export const helpCenterSchema = z.object({
   contact: z.array(helpContactRowSchema),
   emergencyTitle: z.string().nullable(),
   emergency: z.array(helpContactRowSchema),
+  resources: z.array(z.object({ title: z.string().min(1), detail: z.string().min(1), href: z.string().startsWith('/') })).optional(),
 });
 export type HelpCenterData = z.infer<typeof helpCenterSchema>;

@@ -135,6 +135,7 @@ export interface Report {
   lines: ReportLine[] | null;
   units: ReportUnit[];
   mandates: ReportMandate[];
+  receipts: { number: string; leaseId: string; issuedOn: string }[] | null;
 }
 
 export interface DueMandant {
@@ -216,4 +217,22 @@ export interface ReportingPermissions {
   publish: boolean;
   export: boolean;
   createMandate: boolean;
+}
+
+export interface Portfolio {
+  mandants: number;
+  units: number;
+}
+
+export interface Renewal {
+  id: string;
+  reference: string;
+  mandantName: string;
+  unitCount: number;
+  endsOn: string | null;
+}
+
+export interface Renewals {
+  total: number;
+  items: Renewal[];
 }

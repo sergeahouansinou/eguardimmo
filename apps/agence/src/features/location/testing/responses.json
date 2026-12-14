@@ -1,0 +1,745 @@
+{
+ "leases": {
+  "data": [
+   {
+    "id": "01934f6e-0000-7000-8000-000000000100",
+    "reference": "BL-2026-9974",
+    "phase": "running",
+    "state": "late",
+    "letting": "unfurnished",
+    "regime_key": "fr.residential.unfurnished",
+    "start_date": "2026-01-01",
+    "end_date": "2028-12-31",
+    "departure_on": null,
+    "currency": "EUR",
+    "is_archived": false,
+    "unit": {
+     "id": "01934f6e-0000-7000-8000-000000000101",
+     "reference": "LOT-3832",
+     "property": {
+      "id": "01934f6e-0000-7000-8000-000000000102",
+      "name": "Résidence Rossi"
+     },
+     "address": {
+      "line1": "12 rue du Port",
+      "postal_code": "13002",
+      "city": "Marseille",
+      "country": "FR"
+     },
+     "unit_type": {
+      "key": "apartment",
+      "semantic_key": "residential"
+     },
+     "surface_hundredths": 5200,
+     "floor": 1
+    },
+    "tenants": [
+     {
+      "id": "01934f6e-0000-7000-8000-000000000103",
+      "display_name": "Julien Bertin"
+     }
+    ],
+    "mandant": {
+     "id": "01934f6e-0000-7000-8000-000000000104",
+     "display_name": "Aurore Rossi"
+    },
+    "rent": {
+     "rent": {
+      "amount": 65000,
+      "currency": "EUR"
+     },
+     "charges": {
+      "amount": 5000,
+      "currency": "EUR"
+     },
+     "vat": {
+      "amount": 0,
+      "currency": "EUR"
+     },
+     "total": {
+      "amount": 70000,
+      "currency": "EUR"
+     },
+     "deposit": null
+    },
+    "debt": {
+     "amount": {
+      "amount": 70000,
+      "currency": "EUR"
+     },
+     "oldest_due_date": "2026-11-05",
+     "days_late": 11,
+     "installments": 1
+    },
+    "next_revision_on": "2027-01-01",
+    "insurance": {
+     "state": "missing",
+     "until": null
+    }
+   },
+   {
+    "id": "01934f6e-0000-7000-8000-000000000105",
+    "reference": "BL-2026-91673",
+    "phase": "notice",
+    "state": "notice",
+    "letting": "unfurnished",
+    "regime_key": "fr.residential.unfurnished",
+    "start_date": "2026-01-01",
+    "end_date": "2027-01-31",
+    "departure_on": "2027-02-01",
+    "currency": "EUR",
+    "is_archived": false,
+    "unit": {
+     "id": "01934f6e-0000-7000-8000-000000000106",
+     "reference": "LOT-15865",
+     "property": {
+      "id": "01934f6e-0000-7000-8000-000000000107",
+      "name": "Résidence Menard"
+     },
+     "address": {
+      "line1": "12 rue du Port",
+      "postal_code": "13002",
+      "city": "Marseille",
+      "country": "FR"
+     },
+     "unit_type": {
+      "key": "apartment",
+      "semantic_key": "residential"
+     },
+     "surface_hundredths": 5200,
+     "floor": 1
+    },
+    "tenants": [
+     {
+      "id": "01934f6e-0000-7000-8000-000000000108",
+      "display_name": "Dorothée Marin"
+     }
+    ],
+    "mandant": null,
+    "rent": {
+     "rent": {
+      "amount": 65000,
+      "currency": "EUR"
+     },
+     "charges": {
+      "amount": 0,
+      "currency": "EUR"
+     },
+     "vat": {
+      "amount": 0,
+      "currency": "EUR"
+     },
+     "total": {
+      "amount": 65000,
+      "currency": "EUR"
+     },
+     "deposit": null
+    },
+    "debt": null,
+    "next_revision_on": "2027-01-01",
+    "insurance": {
+     "state": "missing",
+     "until": null
+    }
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "per_page": 25,
+   "total": 2,
+   "last_page": 1,
+   "as_of": "2026-11-16"
+  },
+  "counts": {
+   "running": 2,
+   "late": 1,
+   "notice": 1,
+   "to_revise": 2,
+   "ended": 0,
+   "upcoming": 0,
+   "draft": 0,
+   "archived": 0,
+   "all": 2
+  },
+  "kpis": {
+   "running": {
+    "total": 2,
+    "furnished": 0,
+    "unfurnished": 2,
+    "other": 0
+   },
+   "revisions": {
+    "count": 2,
+    "within_days": 60,
+    "leases": [
+     {
+      "id": "01934f6e-0000-7000-8000-000000000100",
+      "reference": "BL-2026-9974",
+      "tenants": [
+       "Julien Bertin"
+      ],
+      "on": "2027-01-01"
+     },
+     {
+      "id": "01934f6e-0000-7000-8000-000000000105",
+      "reference": "BL-2026-91673",
+      "tenants": [
+       "Dorothée Marin"
+      ],
+      "on": "2027-01-01"
+     }
+    ]
+   },
+   "ending": {
+    "count": 1,
+    "within_months": 6,
+    "leases": [
+     {
+      "id": "01934f6e-0000-7000-8000-000000000105",
+      "reference": "BL-2026-91673",
+      "tenants": [
+       "Dorothée Marin"
+      ],
+      "on": "2027-01-31"
+     }
+    ]
+   },
+   "debt": {
+    "count": 1,
+    "amount": {
+     "amount": 70000,
+     "currency": "EUR"
+    }
+   }
+  },
+  "facets": {
+   "mandants": [
+    {
+     "id": "01934f6e-0000-7000-8000-000000000104",
+     "label": "Aurore Rossi"
+    }
+   ],
+   "properties": [
+    {
+     "id": "01934f6e-0000-7000-8000-000000000107",
+     "label": "Résidence Menard"
+    },
+    {
+     "id": "01934f6e-0000-7000-8000-000000000102",
+     "label": "Résidence Rossi"
+    }
+   ],
+   "tenants": [
+    {
+     "id": "01934f6e-0000-7000-8000-000000000108",
+     "label": "Dorothée Marin"
+    },
+    {
+     "id": "01934f6e-0000-7000-8000-000000000103",
+     "label": "Julien Bertin"
+    }
+   ]
+  }
+ },
+ "detail": {
+  "data": {
+   "id": "01934f6e-0000-7000-8000-000000000100",
+   "reference": "BL-2026-9974",
+   "phase": "running",
+   "state": "late",
+   "letting": "unfurnished",
+   "regime_key": "fr.residential.unfurnished",
+   "start_date": "2026-01-01",
+   "end_date": "2028-12-31",
+   "departure_on": null,
+   "currency": "EUR",
+   "is_archived": false,
+   "unit": {
+    "id": "01934f6e-0000-7000-8000-000000000101",
+    "reference": "LOT-3832",
+    "property": {
+     "id": "01934f6e-0000-7000-8000-000000000102",
+     "name": "Résidence Rossi"
+    },
+    "address": {
+     "line1": "12 rue du Port",
+     "postal_code": "13002",
+     "city": "Marseille",
+     "country": "FR"
+    },
+    "unit_type": {
+     "key": "apartment",
+     "semantic_key": "residential"
+    },
+    "surface_hundredths": 5200,
+    "floor": 1
+   },
+   "tenants": [
+    {
+     "id": "01934f6e-0000-7000-8000-000000000103",
+     "display_name": "Julien Bertin",
+     "portal_active": false
+    }
+   ],
+   "mandant": {
+    "id": "01934f6e-0000-7000-8000-000000000104",
+    "display_name": "Aurore Rossi"
+   },
+   "rent": {
+    "rent": {
+     "amount": 65000,
+     "currency": "EUR"
+    },
+    "charges": {
+     "amount": 5000,
+     "currency": "EUR"
+    },
+    "vat": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "total": {
+     "amount": 70000,
+     "currency": "EUR"
+    },
+    "deposit": null
+   },
+   "debt": {
+    "amount": {
+     "amount": 70000,
+     "currency": "EUR"
+    },
+    "oldest_due_date": "2026-11-05",
+    "days_late": 11,
+    "installments": 1
+   },
+   "next_revision_on": "2027-01-01",
+   "insurance": {
+    "state": "missing",
+    "until": null
+   },
+   "guarantors": [],
+   "mandate": {
+    "id": "01934f6e-0000-7000-8000-000000000109",
+    "reference": "M-2026-43014",
+    "status": "active",
+    "fee": {
+     "kind": "percentage",
+     "basis_points": 700,
+     "flat_amount": null,
+     "base": null,
+     "tax_mode": "excl_tax"
+    }
+   },
+   "duration_months": 36,
+   "tacit_renewal": true,
+   "due_day": 5,
+   "periodicity": "monthly",
+   "billing_timing": "advance",
+   "payment_method": null,
+   "revision_index": null,
+   "signed_on": "2025-12-15",
+   "has_signed_file": false,
+   "notice": null,
+   "deposit_held": {
+    "amount": 0,
+    "currency": "EUR"
+   },
+   "last_payment": null,
+   "next_due": null,
+   "installments": {
+    "total": 1,
+    "paid": 0,
+    "unpaid": 1,
+    "settled_on": []
+   },
+   "counts": {
+    "documents": 0,
+    "inspections": 0
+   }
+  }
+ },
+ "detailNotice": {
+  "data": {
+   "id": "01934f6e-0000-7000-8000-000000000105",
+   "reference": "BL-2026-91673",
+   "phase": "notice",
+   "state": "notice",
+   "letting": "unfurnished",
+   "regime_key": "fr.residential.unfurnished",
+   "start_date": "2026-01-01",
+   "end_date": "2027-01-31",
+   "departure_on": "2027-02-01",
+   "currency": "EUR",
+   "is_archived": false,
+   "unit": {
+    "id": "01934f6e-0000-7000-8000-000000000106",
+    "reference": "LOT-15865",
+    "property": {
+     "id": "01934f6e-0000-7000-8000-000000000107",
+     "name": "Résidence Menard"
+    },
+    "address": {
+     "line1": "12 rue du Port",
+     "postal_code": "13002",
+     "city": "Marseille",
+     "country": "FR"
+    },
+    "unit_type": {
+     "key": "apartment",
+     "semantic_key": "residential"
+    },
+    "surface_hundredths": 5200,
+    "floor": 1
+   },
+   "tenants": [
+    {
+     "id": "01934f6e-0000-7000-8000-000000000108",
+     "display_name": "Dorothée Marin",
+     "portal_active": false
+    }
+   ],
+   "mandant": null,
+   "rent": {
+    "rent": {
+     "amount": 65000,
+     "currency": "EUR"
+    },
+    "charges": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "vat": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "total": {
+     "amount": 65000,
+     "currency": "EUR"
+    },
+    "deposit": null
+   },
+   "debt": null,
+   "next_revision_on": "2027-01-01",
+   "insurance": {
+    "state": "missing",
+    "until": null
+   },
+   "guarantors": [],
+   "mandate": null,
+   "duration_months": 36,
+   "tacit_renewal": true,
+   "due_day": 5,
+   "periodicity": "monthly",
+   "billing_timing": "advance",
+   "payment_method": null,
+   "revision_index": null,
+   "signed_on": "2025-12-15",
+   "has_signed_file": false,
+   "notice": {
+    "received_on": "2026-11-01",
+    "departure_on": "2027-02-01",
+    "given_by": "tenant",
+    "months": 3
+   },
+   "deposit_held": {
+    "amount": 0,
+    "currency": "EUR"
+   },
+   "last_payment": null,
+   "next_due": null,
+   "installments": {
+    "total": 0,
+    "paid": 0,
+    "unpaid": 0,
+    "settled_on": []
+   },
+   "counts": {
+    "documents": 0,
+    "inspections": 1
+   }
+  }
+ },
+ "notices": {
+  "data": [
+   {
+    "id": "01934f6e-0000-7000-8000-000000000105",
+    "notice_request_id": null,
+    "state": "in_progress",
+    "lease": {
+     "id": "01934f6e-0000-7000-8000-000000000105",
+     "reference": "BL-2026-91673"
+    },
+    "tenants": [
+     {
+      "id": "01934f6e-0000-7000-8000-000000000108",
+      "display_name": "Dorothée Marin"
+     }
+    ],
+    "unit": {
+     "id": "01934f6e-0000-7000-8000-000000000106",
+     "reference": "LOT-15865",
+     "property": {
+      "id": "01934f6e-0000-7000-8000-000000000107",
+      "name": "Résidence Menard"
+     },
+     "address": {
+      "line1": "12 rue du Port",
+      "postal_code": "13002",
+      "city": "Marseille",
+      "country": "FR"
+     },
+     "unit_type": {
+      "key": "apartment",
+      "semantic_key": "residential"
+     },
+     "surface_hundredths": 5200,
+     "floor": 1
+    },
+    "mandant": null,
+    "received_on": "2026-11-01",
+    "departure_on": "2027-02-01",
+    "given_by": "tenant",
+    "reason_key": null,
+    "notice_months": 3,
+    "submitted_by": null,
+    "exit_inspection": {
+     "id": "01934f6e-0000-7000-8000-00000000010a",
+     "performed_on": "2026-11-16",
+     "published_on": null
+    }
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "per_page": 25,
+   "total": 1,
+   "last_page": 1,
+   "as_of": "2026-11-16"
+  },
+  "counts": {
+   "current": 1,
+   "to_validate": 1,
+   "done": 0,
+   "all": 2
+  },
+  "kpis": {
+   "current": {
+    "count": 1,
+    "last_departure_on": "2027-02-01"
+   },
+   "to_validate": {
+    "count": 1,
+    "first_tenant": "Julien Bertin"
+   },
+   "listings_to_publish": {
+    "count": 1,
+    "units": [
+     {
+      "id": "01934f6e-0000-7000-8000-000000000106",
+      "reference": "LOT-15865"
+     }
+    ]
+   },
+   "inspections_to_plan": {
+    "count": 0
+   }
+  },
+  "facets": {
+   "mandants": [
+    {
+     "id": "01934f6e-0000-7000-8000-000000000104",
+     "label": "Aurore Rossi"
+    }
+   ],
+   "properties": [
+    {
+     "id": "01934f6e-0000-7000-8000-000000000107",
+     "label": "Résidence Menard"
+    },
+    {
+     "id": "01934f6e-0000-7000-8000-000000000102",
+     "label": "Résidence Rossi"
+    }
+   ]
+  }
+ },
+ "inspections": {
+  "data": [
+   {
+    "id": "01934f6e-0000-7000-8000-00000000010a",
+    "kind": "exit",
+    "performed_on": "2026-11-16",
+    "performed_by": "agent",
+    "recorded_by": {
+     "id": "01934f6e-0000-7000-8000-00000000010b",
+     "name": "Lucas Bonneau"
+    },
+    "signatories": 0,
+    "state": "unsigned",
+    "published_on": null,
+    "lease": {
+     "id": "01934f6e-0000-7000-8000-000000000105",
+     "reference": "BL-2026-91673"
+    },
+    "tenants": [
+     {
+      "id": "01934f6e-0000-7000-8000-000000000108",
+      "display_name": "Dorothée Marin"
+     }
+    ],
+    "unit": {
+     "id": "01934f6e-0000-7000-8000-000000000106",
+     "reference": "LOT-15865",
+     "property": {
+      "id": "01934f6e-0000-7000-8000-000000000107",
+      "name": "Résidence Menard"
+     },
+     "address": {
+      "line1": "12 rue du Port",
+      "postal_code": "13002",
+      "city": "Marseille",
+      "country": "FR"
+     },
+     "unit_type": {
+      "key": "apartment",
+      "semantic_key": "residential"
+     },
+     "surface_hundredths": 5200,
+     "floor": 1
+    }
+   }
+  ],
+  "meta": {
+   "page": 1,
+   "per_page": 25,
+   "total": 1,
+   "last_page": 1,
+   "as_of": "2026-11-16"
+  },
+  "counts": {
+   "all": 1,
+   "signed": 0,
+   "unsigned": 1
+  },
+  "kpis": [],
+  "facets": {
+   "properties": [
+    {
+     "id": "01934f6e-0000-7000-8000-000000000107",
+     "label": "Résidence Menard"
+    }
+   ]
+  }
+ },
+ "unit": {
+  "data": {
+   "unit": {
+    "id": "01934f6e-0000-7000-8000-000000000101",
+    "reference": "LOT-3832",
+    "property": {
+     "id": "01934f6e-0000-7000-8000-000000000102",
+     "name": "Résidence Rossi"
+    },
+    "address": {
+     "line1": "12 rue du Port",
+     "postal_code": "13002",
+     "city": "Marseille",
+     "country": "FR"
+    },
+    "unit_type": {
+     "id": "01934f6e-0000-7000-8000-00000000010c",
+     "key": "apartment",
+     "label": "Appartement",
+     "semantic_key": "residential"
+    },
+    "surface_hundredths": 5200,
+    "floor": 1,
+    "characteristics": [],
+    "cover_photo_id": null,
+    "photo_count": 0,
+    "is_archived": false
+   },
+   "occupancy": "rented",
+   "state": "debt",
+   "lease": {
+    "id": "01934f6e-0000-7000-8000-000000000100",
+    "reference": "BL-2026-9974",
+    "letting": "unfurnished",
+    "is_main_unit": true,
+    "start_date": "2026-01-01",
+    "end_date": "2028-12-31",
+    "departure_on": null
+   },
+   "tenants": [
+    {
+     "id": "01934f6e-0000-7000-8000-000000000103",
+     "display_name": "Julien Bertin"
+    }
+   ],
+   "mandate": {
+    "id": "01934f6e-0000-7000-8000-000000000109",
+    "reference": "M-2026-43014",
+    "status": "active",
+    "end_date": "2027-12-30",
+    "to_renew": false,
+    "mandant": {
+     "id": "01934f6e-0000-7000-8000-000000000104",
+     "display_name": "Aurore Rossi"
+    },
+    "fee": {
+     "kind": "percentage",
+     "basis_points": 700,
+     "flat_amount": null,
+     "base": null,
+     "tax_mode": "excl_tax"
+    }
+   },
+   "rent": {
+    "rent": {
+     "amount": 65000,
+     "currency": "EUR"
+    },
+    "charges": {
+     "amount": 5000,
+     "currency": "EUR"
+    },
+    "vat": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "total": {
+     "amount": 70000,
+     "currency": "EUR"
+    },
+    "deposit": null
+   },
+   "debt": {
+    "amount": {
+     "amount": 70000,
+     "currency": "EUR"
+    },
+    "oldest_due_date": "2026-11-05",
+    "days_late": 11,
+    "installments": 1
+   },
+   "month": {
+    "month": "2026-11",
+    "collected": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "last_payment_on": null
+   },
+   "deposit_held": {
+    "amount": 0,
+    "currency": "EUR"
+   },
+   "counts": {
+    "payments": 0,
+    "documents": 0,
+    "interventions": 0
+   }
+  }
+ }
+}

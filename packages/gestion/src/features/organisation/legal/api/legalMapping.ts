@@ -4,6 +4,8 @@ import type { ApiLegalIdentity } from './legalSchemas';
 export const toLegalIdentity = (api: ApiLegalIdentity): LegalIdentity => ({
   legalName: api.legal_name,
   address: { line1: api.address.line1, line2: api.address.line2 ?? null, postalCode: api.address.postal_code, city: api.address.city, country: api.address.country },
+  phone: api.phone,
+  contactEmail: api.contact_email,
   siren: api.siren,
   siret: api.siret,
   vatNumber: api.vat_number,
@@ -22,6 +24,8 @@ export const toLegalIdentity = (api: ApiLegalIdentity): LegalIdentity => ({
 export const toLegalPayload = (input: LegalIdentityInput): Record<string, unknown> => ({
   legal_name: input.legalName,
   address: { line1: input.address.line1, line2: input.address.line2, postal_code: input.address.postalCode, city: input.address.city, country: input.address.country },
+  phone: input.phone,
+  contact_email: input.contactEmail,
   siren: input.siren,
   siret: input.siret,
   vat_number: input.vatNumber,

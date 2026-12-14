@@ -77,6 +77,9 @@ export const lotValuesSchema = z.object({
   rooms: count.nullable(),
   floor: z.string(),
   elevator: z.boolean(),
+  buildingFloors: count.nullable().optional(),
+  heatingMode: z.string().optional(),
+  heatingEnergy: z.string().optional(),
   heating: heatingSchema,
   amenities: z.array(z.string()),
   rent: minor.nullable(),
@@ -307,6 +310,16 @@ export function lotFormSchema(currency: Currency, postalCodeRequiredFor: (immeub
       }),
       floor: trimmed.max(20, '20 caractères au maximum'),
       elevator: z.boolean(),
+      buildingFloors: trimmed.transform((text, context) => {
+        if (text === '') return null;
+        if (!/^\d{1,3}$/.test(text) || Number(text) > 200) {
+          context.addIssue({ code: 'custom', message: 'Nombre entier entre 0 et 200 attendu' });
+          return z.NEVER;
+        }
+        return Number(text);
+      }),
+      heatingMode: trimmed.max(40, '40 caractères au maximum'),
+      heatingEnergy: trimmed.max(40, '40 caractères au maximum'),
       heating: heatingSchema,
       amenities: z.array(z.string()),
       rent: amountField(currency),

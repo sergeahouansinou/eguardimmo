@@ -67,6 +67,13 @@ describe("aide de l'agence en mode api", () => {
     expect(categoryOf("conformite-pieces")).toBe("equipe");
   });
 
+  it("suit l'ordre de la planche et ne propose en ressource que des écrans réels", () => {
+    expect(agenceHelpCenter.categories.slice(0, 3).map((category) => category.title)).toEqual(["Mandats et mandants", "Reversements et honoraires", "Équipe et sécurité"]);
+    const reversements = agenceHelpCenter.categories[1]?.articles.map((article) => article.id);
+    expect(reversements?.slice(0, 3)).toEqual(["honoraires-calcul", "reversements-delai", "impayes-relance"]);
+    expect(agenceHelpCenter.resources?.map((resource) => resource.href)).toEqual([agenceRoutes.conformite]);
+  });
+
   it("n'annonce ni signature électronique ni délai chiffré inventé", () => {
     const text = JSON.stringify(agenceHelpCenter).toLowerCase();
     expect(text).not.toContain("signature électronique");

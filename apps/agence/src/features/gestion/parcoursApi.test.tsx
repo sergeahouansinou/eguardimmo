@@ -57,6 +57,8 @@ const installment = {
 const identity = {
   legal_name: "Agence Soleil SARL",
   address: { line1: "24 avenue de la République", line2: null, postal_code: "75011", city: "Paris", country: "FR" },
+  phone: "+33 1 00 00 00 21",
+  contact_email: null,
   siren: "123456782",
   siret: null,
   vat_number: null,
@@ -161,7 +163,8 @@ describe("Réglages en mode api", () => {
     await waitFor(() => { expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Raison sociale *" }).value).toBe("Agence Soleil SARL"); });
     expect(calls).toContain(org("/legal-identity"));
     expect(screen.getByRole("button", { name: "Enregistrer" })).toBeTruthy();
-    expect(screen.queryByRole("textbox", { name: /Téléphone/ })).toBeNull();
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Téléphone" }).value).toBe("+33 1 00 00 00 21");
+    expect(screen.getByRole("navigation", { name: "Sections des réglages" })).toBeTruthy();
     for (const text of DEMO_TEXTS) expect(document.body.textContent).not.toContain(text);
   });
 

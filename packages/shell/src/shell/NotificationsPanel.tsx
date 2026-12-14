@@ -25,9 +25,10 @@ export interface NotificationsPanelProps {
   config: NotificationsConfig;
   Link: LinkComponent;
   onNavigate: (href: string) => void;
+  large?: boolean;
 }
 
-export function NotificationsPanel({ notifications, config, Link, onNavigate }: NotificationsPanelProps) {
+export function NotificationsPanel({ notifications, config, Link, onNavigate, large = false }: NotificationsPanelProps) {
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState('toutes');
   const markAll = useMarkAllNotificationsRead();
@@ -40,10 +41,10 @@ export function NotificationsPanel({ notifications, config, Link, onNavigate }: 
     <Popover open={open} onOpenChange={setOpen}>
       <span className="relative inline-flex">
         <PopoverTrigger asChild>
-          <IconButton label={label} icon={Bell} variant="secondary" />
+          <IconButton label={label} icon={Bell} variant={large ? 'ghost' : 'secondary'} size={large ? 'md' : 'sm'} />
         </PopoverTrigger>
         {unread > 0 ? (
-          <span aria-hidden="true" className="pointer-events-none absolute top-1 right-1 size-1.5 rounded-full bg-action" />
+          <span aria-hidden="true" className={cx('pointer-events-none absolute size-1.5 rounded-full', large ? 'top-2 right-2 bg-danger-solid' : 'top-1 right-1 bg-action')} />
         ) : null}
       </span>
       <PopoverContent aria-label="Notifications" className="w-[360px]">

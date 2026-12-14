@@ -23,6 +23,6 @@ export function simulationPayload(proposal: FeeProposal): Record<string, unknown
     fee_base: proposal.base,
     fee_minimum_amount: proposal.minimumAmount,
     fee_tax_mode: proposal.taxMode,
-    months: proposal.months,
+    ...(proposal.month === undefined ? { months: proposal.months } : { month: proposal.month }),
   };
 }

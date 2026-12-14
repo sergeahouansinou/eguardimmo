@@ -67,3 +67,14 @@ export const detail = {
 export const detailEmpty = { ...rowSystem, ip: null, device: null, reference: null, changes: {}, metadata: {} };
 
 export const page = (rows: readonly object[], next: string | null = null) => ({ data: rows, meta: { has_more: next !== null, next_cursor: next } });
+
+export const agencyRows = [
+  { ...row, occurred_at: '2026-11-13T09:42:00+00:00', label: 'Enregistrement d\'un paiement de loyer', subject: { type: 'lease', id: IDS.lease, label: 'Bail BL-2026-00012' }, summary: { amount: { amount: 122000, currency: 'EUR' }, method: 'transfer' } },
+  { ...rowDeletedAuthor, occurred_at: '2026-11-12T10:20:00+00:00', label: 'Droits modifiés', subject: { type: 'organization_member', id: IDS.unknownSubject, label: null }, summary: { role: { old: 'accountant', new: 'manager' } } },
+  { ...rowSystem, occurred_at: '2026-11-11T07:00:00+00:00', label: 'Export réalisé', type: 'export', summary: null },
+];
+
+export const agencyPage = (rows: readonly object[], next: string | null = null, total = rows.length) => ({
+  data: rows,
+  meta: { has_more: next !== null, next_cursor: next, total, counts: { all: total, money: 3, rights: 2, documents: 2 } },
+});

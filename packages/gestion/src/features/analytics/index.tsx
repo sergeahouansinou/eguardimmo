@@ -3,6 +3,7 @@ import { LandlordOnly } from './LandlordOnly';
 import { ProfitabilityPage } from './ProfitabilityPage';
 
 export { AnalyticsHubPage } from './AnalyticsHubPage';
+export { AgencyAnalyticsPage } from './agency/AgencyAnalyticsPage';
 export { OccupancyPage } from './OccupancyPage';
 export { RevenueExpensesPage } from './RevenueExpensesPage';
 export { AnalyticsSourceProvider, useAnalyticsSource } from './source';

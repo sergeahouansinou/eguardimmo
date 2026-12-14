@@ -24,6 +24,9 @@ import {
   KeyRound,
   Landmark,
   LifeBuoy,
+  ListOrdered,
+  ListTree,
+  BookText,
   Megaphone,
   Newspaper,
   MessageSquare,
@@ -50,7 +53,7 @@ import type {
   PageResult,
   ShellNavigation,
 } from "@eguardimmo/shell";
-import type { NavEntry } from "@eguardimmo/ui";
+import type { NavEntry, NavSection } from "@eguardimmo/ui";
 import { demoBiens, demoMandants } from "@/features/portefeuille/demoCore";
 import { demoLocataires } from "@/features/portefeuille/demoBaux";
 import { createInitialState } from "@/features/finances/server/seed";
@@ -102,7 +105,7 @@ function settingsEntry(options: NavigationOptions): NavEntry {
   if (!manageAccess && !timezone && !admin) return entry;
   return {
     ...entry,
-    ...(options.support?.access ? { count: options.support.access } : {}),
+    ...(options.support?.access ? { count: options.support.access, countTone: "alert" as const } : {}),
     children: [
       { id: "reglages-identite", label: "Identité", href: r.reglages },
       ...(timezone ? [{ id: "reglages-fuseau", label: "Fuseau horaire", href: r.reglagesFuseau }] : []),
@@ -112,18 +115,12 @@ function settingsEntry(options: NavigationOptions): NavEntry {
   };
 }
 
-const accountingEntry: NavEntry = {
-  id: "comptabilite",
-  label: "Comptabilité",
-  href: r.comptabilite,
-  icon: BookOpen,
-  children: [
-    { id: "comptabilite-plan", label: "Plan comptable", href: r.comptabilite },
-    { id: "comptabilite-grand-livre", label: "Grand livre", href: r.grandLivre },
-    { id: "comptabilite-ecritures", label: "Écritures", href: r.comptabiliteEcritures },
-    { id: "comptabilite-releve", label: "Relevé de compte", href: r.comptabiliteReleve },
-  ],
-};
+const accountingEntries: NavEntry[] = [
+  { id: "comptabilite-grand-livre", label: "Grand livre", href: r.grandLivre, icon: BookOpen },
+  { id: "comptabilite-ecritures", label: "Écritures", href: r.comptabiliteEcritures, icon: ListOrdered },
+  { id: "comptabilite-releve", label: "Relevé de compte", href: r.comptabiliteReleve, icon: BookText },
+  { id: "comptabilite-plan", label: "Plan comptable", href: r.comptabilite, icon: ListTree, exact: true },
+];
 
 function bauxEntry(tenantRequests: TenantRequestsNavigation | undefined): NavEntry {
   const entry: NavEntry = { id: "baux", label: "Baux", href: r.baux, icon: FilePenLine };
@@ -138,14 +135,14 @@ function bauxEntry(tenantRequests: TenantRequestsNavigation | undefined): NavEnt
   };
 }
 
-function conformiteEntry(tenantRequests: TenantRequestsNavigation | undefined): NavEntry {
+function conformiteEntry(tenantRequests: TenantRequestsNavigation | undefined, counts: ShellCounts | undefined): NavEntry {
   const entry: NavEntry = { id: "conformite", label: "Conformité", href: r.conformite, icon: BadgeCheck };
   if (!tenantRequests?.manage) return entry;
   return {
     ...entry,
     children: [
       { id: "conformite-pieces", label: "Pièces de conformité", href: r.conformite },
-      { id: "conformite-assurances", label: "Assurances des locataires", href: r.assurances },
+      { id: "conformite-assurances", label: "Assurances des locataires", href: r.assurances, count: counts?.assurances },
     ],
   };
 }
@@ -156,71 +153,86 @@ function supportEntries(support: SupportNavigation | undefined): NavEntry[] {
 }
 
 export function buildNavigation(counts?: ShellCounts, options: NavigationOptions = { rent: false }): ShellNavigation {
+  const sections: NavSection[] = [
+    { id: "accueil", label: "Accueil", headless: true, entries: [{ id: "accueil", label: "Accueil", href: r.home, icon: House }] },
+    {
+      id: "gestion",
+      label: "Gestion",
+      entries: [
+        { id: "mandants", label: "Mandants", href: r.mandants, icon: Contact },
+        { id: "mandats", label: "Mandats", href: r.mandats, icon: Handshake, count: counts?.mandats },
+        { id: "biens", label: "Biens sous mandat", href: r.biens, icon: Building2, count: counts?.biens },
+        { id: "locataires", label: "Locataires", href: r.locataires, icon: Users },
+        bauxEntry(options.tenantRequests),
+        ...(options.contacts ? [{ id: "contacts", label: "Contacts", href: r.contacts, icon: NotebookTabs }] : []),
+      ],
+    },
+    {
+      id: "finances",
+      label: "Finances",
+      entries: [
+        ...(options.rent ? [{ id: "loyers", label: "Loyers et quittances", href: r.loyers, icon: ReceiptText }] : []),
+        ...(options.invoicing ? [{ id: "factures", label: "Factures", href: r.factures, icon: FileText }] : []),
+        { id: "encaissements", label: "Encaissements", href: r.encaissements, icon: Banknote },
+        { id: "impayes", label: "Impayés et dettes", href: r.impayes, icon: CircleAlert, count: counts?.impayes, countTone: "alert", activeFor: [r.recouvrement] },
+        { id: "reversements", label: "Reversements", href: r.reversements, icon: Wallet, count: counts?.reversements },
+        { id: "honoraires", label: "Honoraires", href: r.honoraires, icon: Percent },
+        ...(options.tenantRequests?.payments ? [{ id: "paiements-en-ligne", label: "Paiements en ligne", href: r.paiementsEnLigne, icon: CreditCard }] : []),
+        ...(options.charges
+          ? [
+              { id: "depenses", label: "Dépenses", href: r.depenses, icon: Receipt },
+              { id: "charges", label: "Régularisation des charges", href: r.charges, icon: Scale },
+            ]
+          : []),
+        { id: "comptes-rendus", label: "Comptes rendus", href: r.comptesRendus, icon: ScrollText, count: counts?.comptesRendus },
+        ...(options.tax ? [{ id: "fiscalite", label: "Fiscalité des mandants", href: r.fiscalite, icon: FileSpreadsheet }] : []),
+      ],
+    },
+    {
+      id: "comptabilite",
+      label: "Comptabilité",
+      entries: [
+        ...(options.accounting ? accountingEntries : []),
+        ...(options.banking ? [{ id: "banque", label: "Banque et rapprochement", href: r.banque, icon: ArrowLeftRight, count: counts?.banque }] : []),
+        ...(options.ownerFunds
+          ? [
+              { id: "fonds", label: "Fonds de tiers", href: r.fonds, icon: Landmark },
+              { id: "cloture", label: "Clôture mensuelle", href: r.cloture, icon: CalendarCheck },
+            ]
+          : []),
+      ],
+    },
+    {
+      id: "suivi",
+      label: "Suivi",
+      entries: [
+        { id: "messages", label: "Messages", href: r.messages, icon: MessageSquare, count: counts?.messages },
+        { id: "campagnes", label: "Campagnes", href: r.campagnes, icon: Megaphone },
+        ...(options.listings ? [{ id: "annonces", label: "Annonces", href: r.annonces, icon: Newspaper }] : []),
+        ...(options.planning ? [{ id: "agenda", label: "Agenda", href: r.agenda, icon: CalendarDays }, { id: "taches", label: "Tâches", href: r.taches, icon: ClipboardList, count: counts?.taches }] : []),
+        { id: "interventions", label: "Interventions", href: r.interventions, icon: Wrench, count: counts?.interventions },
+        conformiteEntry(options.tenantRequests, counts),
+        { id: "documents", label: "Documents", href: r.documents, icon: Folder },
+      ],
+    },
+    {
+      id: "pilotage",
+      label: "Pilotage",
+      entries: [
+        ...(options.analytics ? [{ id: "analytique", label: "Analytique", href: r.analytique, icon: ChartPie }] : []),
+        ...(options.activity ? [{ id: "journal", label: "Journal d’activité", href: r.journal, icon: History }] : []),
+      ],
+    },
+    {
+      id: "organisation",
+      label: "Organisation",
+      pinnable: false,
+      entries: [{ id: "equipe", label: "Équipe", href: r.equipe, icon: UsersRound }, settingsEntry(options)],
+    },
+  ];
   return {
-    sections: [
-      {
-        id: "gestion",
-        label: "Gestion",
-        entries: [
-          { id: "accueil", label: "Accueil", href: r.home, icon: House },
-          { id: "mandants", label: "Mandants", href: r.mandants, icon: Contact },
-          { id: "mandats", label: "Mandats", href: r.mandats, icon: Handshake, count: counts?.mandats },
-          { id: "biens", label: "Biens sous mandat", href: r.biens, icon: Building2, count: counts?.biens },
-          { id: "locataires", label: "Locataires", href: r.locataires, icon: Users },
-          bauxEntry(options.tenantRequests),
-        ],
-      },
-      {
-        id: "finances",
-        label: "Finances",
-        entries: [
-          ...(options.rent ? [{ id: "loyers", label: "Loyers", href: r.loyers, icon: ReceiptText }] : []),
-          ...(options.invoicing ? [{ id: "factures", label: "Factures", href: r.factures, icon: FileText }] : []),
-          { id: "encaissements", label: "Encaissements", href: r.encaissements, icon: Banknote },
-          { id: "impayes", label: "Impayés", href: r.impayes, icon: CircleAlert, count: counts?.impayes, activeFor: [r.recouvrement] },
-          { id: "reversements", label: "Reversements", href: r.reversements, icon: Wallet, count: counts?.reversements },
-          { id: "honoraires", label: "Honoraires", href: r.honoraires, icon: Percent },
-          ...(options.accounting ? [accountingEntry] : []),
-          ...(options.ownerFunds
-            ? [
-                { id: "fonds", label: "Fonds de tiers", href: r.fonds, icon: Landmark },
-                { id: "cloture", label: "Clôture mensuelle", href: r.cloture, icon: CalendarCheck },
-              ]
-            : []),
-          ...(options.banking ? [{ id: "banque", label: "Banque", href: r.banque, icon: ArrowLeftRight }] : []),
-          ...(options.charges
-            ? [
-                { id: "depenses", label: "Dépenses", href: r.depenses, icon: Receipt },
-                { id: "charges", label: "Régularisation des charges", href: r.charges, icon: Scale },
-              ]
-            : []),
-          ...(options.tenantRequests?.payments ? [{ id: "paiements-en-ligne", label: "Paiements en ligne", href: r.paiementsEnLigne, icon: CreditCard }] : []),
-          { id: "comptes-rendus", label: "Comptes rendus", href: r.comptesRendus, icon: ScrollText, count: counts?.comptesRendus },
-          ...(options.tax ? [{ id: "fiscalite", label: "Fiscalité des mandants", href: r.fiscalite, icon: FileSpreadsheet }] : []),
-          ...(options.analytics ? [{ id: "analytique", label: "Analytique", href: r.analytique, icon: ChartPie }] : []),
-        ],
-      },
-      {
-        id: "suivi",
-        label: "Suivi",
-        entries: [
-          { id: "messages", label: "Messages", href: r.messages, icon: MessageSquare, count: counts?.messages },
-          { id: "campagnes", label: "Campagnes", href: r.campagnes, icon: Megaphone },
-          ...(options.listings ? [{ id: "annonces", label: "Annonces", href: r.annonces, icon: Newspaper }] : []),
-          ...(options.planning ? [{ id: "agenda", label: "Agenda", href: r.agenda, icon: CalendarDays }, { id: "taches", label: "Tâches", href: r.taches, icon: ClipboardList }] : []),
-          ...(options.contacts ? [{ id: "contacts", label: "Contacts", href: r.contacts, icon: NotebookTabs }] : []),
-          { id: "interventions", label: "Interventions", href: r.interventions, icon: Wrench, count: counts?.interventions },
-          conformiteEntry(options.tenantRequests),
-          { id: "documents", label: "Documents", href: r.documents, icon: Folder },
-        ],
-      },
-    ],
-    footer: [
-      settingsEntry(options),
-      ...(options.activity ? [{ id: "journal", label: "Journal d’activité", href: r.journal, icon: History }] : []),
-      { id: "equipe", label: "Équipe", href: r.equipe, icon: UsersRound },
-      ...supportEntries(options.support),
-    ],
+    sections: sections.filter((section) => section.entries.length > 0),
+    footer: [...supportEntries(options.support), { id: "aide", label: "Centre d’aide", href: r.aide, icon: CircleQuestionMark }],
   };
 }
 

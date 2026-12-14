@@ -1,4 +1,5 @@
 import { formatAmountInput, formatMoney, minorDigits } from '../../../../format/money';
+import { todayIso } from '../../../locataires/kit/dates';
 import type { Currency } from '../../../../format/money';
 import { OwnerFundsApiError } from '../api/ownerFundsErrors';
 import type { FeeKind } from '../model';
@@ -21,6 +22,8 @@ export type SimulationField = 'mandateId' | 'kind' | 'rate' | 'flat' | 'base' | 
 export type SimulationErrors = Partial<Record<SimulationField, string>>;
 
 export const EMPTY_DRAFT: SimulationDraft = { mandateId: '', kind: 'percentage', rate: '', flat: '', base: '', minimum: '', taxMode: 'excl_tax', months: String(MONTHS_DEFAULT) };
+
+export const CURRENT_MONTH = 'current';
 
 export function rateInput(basisPoints: number): string {
   const whole = Math.trunc(basisPoints / 100);
@@ -65,7 +68,8 @@ function amountOf(text: string, currency: Currency, label: string): { value: num
 export function toProposal(draft: SimulationDraft, currency: Currency): { proposal: FeeProposal } | { errors: SimulationErrors } {
   const errors: SimulationErrors = {};
   if (draft.mandateId === '') errors.mandateId = 'Choisissez un mandat.';
-  const months = /^\d+$/.test(draft.months) ? Number(draft.months) : Number.NaN;
+  const current = draft.months === CURRENT_MONTH;
+  const months = current ? MONTHS_MIN : /^\d+$/.test(draft.months) ? Number(draft.months) : Number.NaN;
   if (!Number.isInteger(months) || months < MONTHS_MIN || months > MONTHS_MAX) errors.months = 'Choisissez entre 1 et 12 mois.';
 
   let basisPoints: number | null = null;
@@ -89,7 +93,7 @@ export function toProposal(draft: SimulationDraft, currency: Currency): { propos
   }
 
   if (Object.keys(errors).length > 0 || draft.base === '') return { errors };
-  return { proposal: { mandateId: draft.mandateId, kind: draft.kind, basisPoints, flatAmount, base: draft.base, minimumAmount, taxMode: draft.taxMode, months } };
+  return { proposal: { mandateId: draft.mandateId, kind: draft.kind, basisPoints, flatAmount, base: draft.base, minimumAmount, taxMode: draft.taxMode, months, ...(current ? { month: todayIso().slice(0, 7) } : {}) } };
 }
 
 const FIELD_OF: Readonly<Record<string, SimulationField>> = {
@@ -101,6 +105,7 @@ const FIELD_OF: Readonly<Record<string, SimulationField>> = {
   fee_minimum_amount: 'minimum',
   fee_tax_mode: 'taxMode',
   months: 'months',
+  month: 'months',
 };
 
 const FIELD_MESSAGES: Readonly<Record<SimulationField, string>> = {

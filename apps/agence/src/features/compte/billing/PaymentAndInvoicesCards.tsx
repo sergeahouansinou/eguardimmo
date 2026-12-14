@@ -27,18 +27,18 @@ export function PaymentMethodCard({ portal, guard, navigate }: PortalAccess) {
 
 function InvoiceRow({ invoice }: { invoice: BillingInvoice }) {
   const status = invoiceStatusLabel(invoice.status);
+  const number = invoice.number ?? "en préparation";
   return (
     <li className="flex flex-wrap items-center justify-between gap-2 py-2">
       <div className="flex min-w-0 flex-col">
-        <span className="text-body-strong text-fg">{invoice.number ?? "Facture en préparation"}</span>
-        <span className="text-caption text-fg-subtle">{`${formatDate(invoice.issuedAt)} · dont TVA ${formatMoney(invoice.tax.amount, invoice.tax.currency)}`}</span>
+        <span className="text-body-strong text-fg tabular-nums">{`${formatDate(invoice.issuedAt)} · ${formatMoney(invoice.total.amount, invoice.total.currency)} TTC`}</span>
+        <span className="text-caption text-fg-subtle [overflow-wrap:anywhere]">{`Facture ${number} · dont TVA ${formatMoney(invoice.tax.amount, invoice.tax.currency)}`}</span>
       </div>
       <div className="flex items-center gap-3">
         {status ? <Badge tone={invoice.status === "paid" ? "success" : "warning"}>{status}</Badge> : null}
-        <span className="text-body-strong tabular-nums text-fg">{formatMoney(invoice.total.amount, invoice.total.currency)}</span>
         {invoice.pdfUrl ? (
           <Button asChild variant="link" size="sm">
-            <a href={invoice.pdfUrl} target="_blank" rel="noopener noreferrer" aria-label={`PDF de la facture ${invoice.number ?? "en préparation"}`}>
+            <a href={invoice.pdfUrl} target="_blank" rel="noopener noreferrer" aria-label={`PDF de la facture ${number}`}>
               PDF
             </a>
           </Button>

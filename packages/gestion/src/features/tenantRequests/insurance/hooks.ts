@@ -1,8 +1,20 @@
 'use client';
 
-import { useGuardedQuery, useScopedMutation } from '../shared/hooks';
+import type { Query } from '@eguardimmo/api';
+import { useRegisterQuery } from '../../register/useRegisterQuery';
+import { TENANT_REQUESTS_ROOT, useGuardedQuery, useScopedMutation } from '../shared/hooks';
 import type { InsuranceQuery, RejectionReason } from './model';
 import { useInsuranceSource } from './source';
+
+export function useInsuranceRegister(query: Query) {
+  const source = useInsuranceSource();
+  return useRegisterQuery([...TENANT_REQUESTS_ROOT, 'insurance-register', query], () => source.register(query));
+}
+
+export function useRemindMany() {
+  const source = useInsuranceSource();
+  return useScopedMutation((leaseIds: readonly string[]) => source.remindMany(leaseIds));
+}
 
 export function useInsuranceSubmissions(query: InsuranceQuery) {
   const source = useInsuranceSource();

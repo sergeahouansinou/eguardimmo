@@ -30,6 +30,7 @@ abstract final class EgTokens {
   static const Color lightNavText = Color(0xFFDDE4E5);
   static const Color lightNavMuted = Color(0xFF9AAAAE);
   static const Color lightNavActive = Color(0xFFC6EC4F);
+  static const Color lightNavAlert = Color(0xFFF97066);
   static const Color lightNavActiveBg = Color(0x24C6EC4F);
   static const Color lightInfoBg = Color(0xFFF1F9FB);
   static const Color lightInfoBorder = Color(0xFF7FB8C7);
@@ -83,6 +84,7 @@ abstract final class EgTokens {
   static const Color darkNavText = Color(0xFFDDE4E5);
   static const Color darkNavMuted = Color(0xFF9AAAAE);
   static const Color darkNavActive = Color(0xFFC6EC4F);
+  static const Color darkNavAlert = Color(0xFFF97066);
   static const Color darkNavActiveBg = Color(0x24C6EC4F);
   static const Color darkInfoBg = Color(0x292A8FA8);
   static const Color darkInfoBorder = Color(0xFF2A8FA8);

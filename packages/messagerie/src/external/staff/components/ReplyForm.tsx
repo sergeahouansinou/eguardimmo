@@ -14,7 +14,7 @@ import { staffKindCopy } from '../copy';
 import type { StaffKind } from '../model';
 import { useStaffPostMessage } from '../queries';
 
-export function StaffReplyForm({ threadId, closed, kind }: { threadId: string; closed: boolean; kind: StaffKind }) {
+export function StaffReplyForm({ threadId, closed, kind, placeholder, bare = false }: { threadId: string; closed: boolean; kind: StaffKind; placeholder?: string; bare?: boolean }) {
   const { organizationKind } = useStaffConfig();
   const post = useStaffPostMessage(threadId);
   const attachments = useAttachments();
@@ -55,7 +55,7 @@ export function StaffReplyForm({ threadId, closed, kind }: { threadId: string; c
     <form
       noValidate
       aria-label="Répondre"
-      className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3"
+      className={bare ? 'flex flex-col gap-2' : 'flex flex-col gap-2 rounded-lg border border-line bg-surface p-3'}
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
@@ -66,7 +66,7 @@ export function StaffReplyForm({ threadId, closed, kind }: { threadId: string; c
         ref={bodyRef}
         label="Votre réponse"
         hideLabel
-        placeholder={organizationKind === 'agency' ? staffKindCopy[kind].replyPlaceholder : 'Écrivez votre réponse'}
+        placeholder={placeholder ?? (organizationKind === 'agency' ? staffKindCopy[kind].replyPlaceholder : 'Écrivez votre réponse')}
         value={body}
         rows={3}
         disabled={post.isPending}

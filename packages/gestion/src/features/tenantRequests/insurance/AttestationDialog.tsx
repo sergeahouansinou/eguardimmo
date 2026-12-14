@@ -6,12 +6,12 @@ import { useAttestation } from './hooks';
 import type { InsuranceSubmission } from './model';
 import { QueryState } from '../shared/parts/QueryState';
 
-export function AttestationDialog({ submission, tenant, onClose }: { submission: InsuranceSubmission | null; tenant: string; onClose: () => void }) {
+export function AttestationDialog({ submission, tenant, onClose }: { submission: (Pick<InsuranceSubmission, 'id' | 'insurer'> & { policyNumber?: string }) | null; tenant: string; onClose: () => void }) {
   return (
     <Dialog open={submission !== null} onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent
         title={`Attestation de ${tenant}`}
-        description={submission === null ? undefined : `${submission.insurer}, contrat ${submission.policyNumber}`}
+        description={submission === null ? undefined : [submission.insurer, submission.policyNumber === undefined ? '' : `contrat ${submission.policyNumber}`].filter((part) => part !== '').join(', ')}
         className="max-w-[760px]"
       >
         {submission === null ? null : <AttestationViewer submissionId={submission.id} />}

@@ -2,14 +2,15 @@
 
 import { Alert, Button, Skeleton } from "@eguardimmo/ui";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { SettingsPage } from "@/features/kit/SettingsPage";
 import { useTermDefaults } from "@/features/portefeuille/queries";
+import { DEFAULTS_SUBTITLE } from "./defaultsCopy";
 import { DefaultsForm } from "./DefaultsForm";
 
 const FINANCES_HREF = "/reglages/finances";
-const SUBTITLE = "Conditions types qui préremplissent la création d’un mandat. Chaque mandat reste la seule référence de ses honoraires : modifier ces réglages ne touche aucun mandat existant.";
 
-export function DefaultsPage() {
+export function DefaultsPage({ trustAccount }: { trustAccount?: ReactNode }) {
   const state = useTermDefaults();
   const [generation, setGeneration] = useState(0);
 
@@ -18,11 +19,11 @@ export function DefaultsPage() {
       await state.reload();
       setGeneration((value) => value + 1);
     };
-    return <DefaultsForm key={generation} defaults={state.defaults} canSave={state.canSave} reload={reload} />;
+    return <DefaultsForm key={generation} defaults={state.defaults} canSave={state.canSave} reload={reload} trustAccount={trustAccount} />;
   }
 
   return (
-    <SettingsPage currentHref={FINANCES_HREF} subtitle={SUBTITLE}>
+    <SettingsPage currentHref={FINANCES_HREF} subtitle={DEFAULTS_SUBTITLE}>
       {state.kind === "loading" ? (
         <div role="status" aria-label="Chargement : les conditions par défaut" className="flex flex-col gap-3">
           <Skeleton shape="block" className="h-32" />

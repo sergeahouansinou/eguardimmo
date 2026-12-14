@@ -3,6 +3,7 @@
 import { Alert, Button, RadioGroup, Select, TextField } from "@eguardimmo/ui";
 import Link from "next/link";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { Controller, useWatch } from "react-hook-form";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { agenceRoutes } from "@/espace/routes";
@@ -18,6 +19,7 @@ import { CURRENCIES, currencyDigits, currencyName, currencySymbol } from "@/lib/
 import type { Currency } from "@/lib/currency";
 import { BLANK_DEFAULTS_FORM, defaultsFieldOf, defaultsFormSchema } from "./defaultsSchema";
 import type { DefaultsFormValues } from "./defaultsSchema";
+import { DEFAULTS_SUBTITLE } from "./defaultsCopy";
 import { SettingRow, StaticRow } from "./SettingRow";
 
 const PAYOUT_DAY_OPTIONS = Array.from({ length: 28 }, (_, index) => ({ value: String(index + 1), label: index === 0 ? "Le 1er du mois" : `Le ${String(index + 1)} du mois` }));
@@ -31,9 +33,10 @@ interface DefaultsFormProps {
   defaults: TermDefaults | null;
   canSave: boolean;
   reload: () => Promise<void>;
+  trustAccount?: ReactNode;
 }
 
-export function DefaultsForm({ defaults, canSave, reload }: DefaultsFormProps) {
+export function DefaultsForm({ defaults, canSave, reload, trustAccount }: DefaultsFormProps) {
   const notify = useNotify();
   const save = useSaveTermDefaults();
   const initial = defaults === null ? BLANK_DEFAULTS_FORM : defaultsToFormValues(defaults);
@@ -75,12 +78,10 @@ export function DefaultsForm({ defaults, canSave, reload }: DefaultsFormProps) {
     }
   });
 
-  const subtitle = "Conditions types qui préremplissent la création d’un mandat. Chaque mandat reste la seule référence de ses honoraires : modifier ces réglages ne touche aucun mandat existant.";
-
   return (
     <SettingsPage
       currentHref={agenceRoutes.reglagesFinances}
-      subtitle={subtitle}
+      subtitle={DEFAULTS_SUBTITLE}
       {...(readOnly
         ? {}
         : {
@@ -149,7 +150,7 @@ export function DefaultsForm({ defaults, canSave, reload }: DefaultsFormProps) {
               />
             </SettingRow>
             {feeKind === "percentage" ? (
-              <SettingRow title="Taux par défaut" hint="Modifiable mandat par mandat, par avenant signé">
+              <SettingRow title="Taux par défaut" hint="Modifiable mandat par mandat">
                 <TextField label="Taux par défaut (%)" hideLabel inputMode="decimal" placeholder="Ex. : 7" disabled={readOnly} error={errors.feePercent?.message} className="text-right" {...form.register("feePercent")} />
               </SettingRow>
             ) : (
@@ -163,6 +164,11 @@ export function DefaultsForm({ defaults, canSave, reload }: DefaultsFormProps) {
             <SettingRow title="Honoraires exprimés" hint="Hors taxes ou toutes taxes comprises">
               <Controller control={form.control} name="feeTaxMode" render={({ field }) => <Select label="Honoraires exprimés" hideLabel placeholder="Choisir un mode" options={FEE_TAX_MODE_OPTIONS} value={field.value} onValueChange={field.onChange} disabled={readOnly} {...(errors.feeTaxMode?.message ? { error: errors.feeTaxMode.message } : {})} />} />
             </SettingRow>
+            <StaticRow title="TVA applicable" hint="Régime et taux de l’identité légale de l’agence">
+              <Link href={agenceRoutes.reglages} className="inline-flex min-h-6 items-center text-action underline focus-visible:outline-2 focus-visible:outline-focus">
+                Consulter l’identité légale
+              </Link>
+            </StaticRow>
             <SettingRow title="Minimum mensuel par lot" hint="Appliqué si le loyer est faible, 0 si aucun">
               <TextField label={`Minimum mensuel par lot (${symbol})`} hideLabel inputMode="decimal" placeholder={currencyDigits(currency) === 0 ? "Ex. : 5 000" : "Ex. : 15"} disabled={readOnly} error={errors.feeMinimum?.message} className="text-right" {...form.register("feeMinimum")} />
             </SettingRow>
@@ -172,11 +178,6 @@ export function DefaultsForm({ defaults, canSave, reload }: DefaultsFormProps) {
             <SettingRow title="Suivi de travaux" hint="Honoraires sur les travaux suivis, vide si le mandat ne les prévoit pas">
               <TextField label="Honoraires de suivi de travaux (%)" hideLabel inputMode="decimal" placeholder="Ex. : 5" disabled={readOnly} error={errors.worksFeeRate?.message} className="text-right" {...form.register("worksFeeRate")} />
             </SettingRow>
-            <StaticRow title="TVA" hint="Régime et taux de l’identité légale de l’agence">
-              <Link href={agenceRoutes.reglages} className="inline-flex min-h-6 items-center text-action underline focus-visible:outline-2 focus-visible:outline-focus">
-                Consulter l’identité légale
-              </Link>
-            </StaticRow>
           </SectionCard>
           <SectionCard title="Reversements">
             <SettingRow title="Jour de reversement" hint="Aux mandants, après rapprochement bancaire">
@@ -185,12 +186,15 @@ export function DefaultsForm({ defaults, canSave, reload }: DefaultsFormProps) {
             <SettingRow title="Travaux sans accord du mandant" hint="Au-delà, un devis lui est soumis">
               <TextField label={`Travaux sans accord du mandant (${symbol})`} hideLabel inputMode="decimal" placeholder={currencyDigits(currency) === 0 ? "Ex. : 250 000" : "Ex. : 500"} disabled={readOnly} error={errors.worksLimit?.message} className="text-right" {...form.register("worksLimit")} />
             </SettingRow>
-            <StaticRow title="Compte des mandants" hint="Compte séquestre, géré avec la banque">
-              <Link href={agenceRoutes.banqueComptes} className="inline-flex min-h-6 items-center text-action underline focus-visible:outline-2 focus-visible:outline-focus">
-                Consulter les comptes bancaires
-              </Link>
-            </StaticRow>
+            {trustAccount === undefined ? (
+              <StaticRow title="Compte des mandants" hint="Compte séquestre, géré avec la banque">
+                <Link href={agenceRoutes.banqueComptes} className="inline-flex min-h-6 items-center text-action underline focus-visible:outline-2 focus-visible:outline-focus">
+                  Consulter les comptes bancaires
+                </Link>
+              </StaticRow>
+            ) : null}
           </SectionCard>
+          {trustAccount}
         </>
       )}
     </SettingsPage>

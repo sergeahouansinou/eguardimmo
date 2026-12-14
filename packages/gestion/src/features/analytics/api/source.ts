@@ -1,5 +1,6 @@
 import type { ApiClient } from '@eguardimmo/api';
 import { createOrgTransport } from '../../orgapi/transport';
+import { apiAgencyAnalytics } from '../agency/schemas';
 import type { AnalyticsSource } from '../source';
 import { translateAnalyticsError } from './errors';
 import { toAssumptions, toForecast, toOccupancy, toProfitability, toRevenueExpenses } from './mapping';
@@ -31,6 +32,8 @@ export function createApiAnalyticsSource({ client, organizationId }: ApiAnalytic
           })
         ).data,
       ),
+    agency: async (query) => (await transport.get(`${base}/agency-analytics`, apiAgencyAnalytics, { ...query })).data,
+    exportAgency: (query) => transport.blob(`${base}/agency-analytics/export`, ['text/csv'], { ...query }),
     exportCsv: (request) =>
       transport.blob(`${base}/exports/${request.type}`, ['text/csv'], request.type === 'prets-immobiliers' ? { from: request.from, to: request.to } : { year: request.year }),
   };

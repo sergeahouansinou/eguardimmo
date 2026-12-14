@@ -1,6 +1,6 @@
 "use client";
 
-import { orgKey, useOrgInfinite, useOrgMutation, useOrgQuery } from "@/features/org/queries";
+import { orgKey, useOrgInfinite, useOrgQuery } from "@/features/org/queries";
 import { useComptabiliteSource } from "./ComptabiliteSourceProvider";
 import type { LedgerInput } from "./ledgerSchemas";
 import type { EntryFilters, StatementInput } from "./schemas";
@@ -49,14 +49,4 @@ export function useLedger(input: LedgerInput | null) {
     },
     input !== null,
   );
-}
-
-export function useMatchLines() {
-  const source = useComptabiliteSource();
-  return useOrgMutation(MODULE, (lineIds: readonly string[]) => source.matchLines(lineIds));
-}
-
-export function useUnmatch() {
-  const source = useComptabiliteSource();
-  return useOrgMutation(MODULE, (matchId: string) => source.unmatch(matchId));
 }

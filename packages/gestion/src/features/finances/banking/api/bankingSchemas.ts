@@ -218,7 +218,19 @@ export const apiStatementPage = z.object({ data: z.array(apiStatementSchema), me
 export const apiStatementShow = z.object({ data: apiStatementSchema, meta: z.object({ gaps: z.array(gapSchema) }) });
 export const apiImportResponse = z.object({ data: apiStatementSchema, meta: z.object({ rejected: z.array(rejectedSchema) }) });
 export const apiPreviewResponse = z.object({ data: apiPreviewSchema });
-export const apiLinePage = z.object({ data: z.array(apiLineSchema), meta: cursorMeta });
+const apiPairedLineSchema = apiLineSchema.extend({ book_lines: z.array(apiBookLineSchema.extend({ relation: z.enum(['match', 'suggestion']) })).optional() });
+export const apiLinePage = z.object({ data: z.array(apiPairedLineSchema), meta: cursorMeta.extend({ total: count.optional() }) });
+export const apiOverviewResponse = z.object({
+  data: z.object({
+    account: z.object({ id, label: z.string(), bank_name: z.string().nullable(), last4: z.string(), ledger_role: z.enum(LEDGER_ROLES), currency: z.enum(CURRENCIES) }).nullable(),
+    bank_balance: money.nullable(),
+    book_balance: money.nullable(),
+    gap: money.nullable(),
+    counts: z.object({ unmatched: count, suggested: count, matched: count, ignored: count, reconciliations: count }),
+    last_statement: z.object({ period_to: isoDate, imported_at: timestamp.nullable() }).nullable(),
+  }),
+});
+export type ApiPairedLine = z.infer<typeof apiPairedLineSchema>;
 export const apiLineResponse = z.object({ data: apiLineSchema });
 export const apiBookLinePage = z.object({ data: z.array(apiBookLineSchema), meta: cursorMeta });
 export const apiMatchResponse = z.object({ data: apiMatchSchema });

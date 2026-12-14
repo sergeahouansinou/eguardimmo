@@ -9,6 +9,10 @@ import { renderLegal } from './testing';
 
 const routes = { [`GET ${orgUrl}`]: { body: fx.organization }, [`GET ${legalUrl}`]: { body: fx.identity } };
 
+const cardsUrl = `${orgUrl}/documents/certificates`;
+const cards = (data: unknown[], next: string | null = null) => ({ body: { data, meta: { next_cursor: next } } });
+const professionalCard = { type: { semantic_key: 'professional_card' }, expires_on: '2027-03-31' };
+
 const field = (name: string | RegExp) => screen.getByRole<HTMLInputElement>('textbox', { name });
 
 describe('page des réglages : identité légale', () => {
@@ -22,7 +26,8 @@ describe('page des réglages : identité légale', () => {
     expect(field('Capital social (€)').value).toBe('20000');
     expect(field('Montant de la garantie (€)').value).toBe('110000');
     expect(field('Délai de paiement (jours)').value).toBe('30');
-    expect(screen.queryByRole('textbox', { name: /Téléphone|E-mail de contact/ })).toBeNull();
+    expect(field('Téléphone').value).toBe('+33 4 00 00 00 21');
+    expect(field('E-mail de contact').value).toBe('contact@agence-du-port.example');
     expect(screen.queryByText('Identité légale non renseignée')).toBeNull();
     expect(document.body.textContent).not.toContain('Cabinet Delmas');
     await expectNoA11yViolations(container);
@@ -34,6 +39,40 @@ describe('page des réglages : identité légale', () => {
 
     const section = screen.getByRole('region', { name: 'Carte professionnelle et garantie' });
     expect(within(section).getByRole('link', { name: 'Voir la conformité' }).getAttribute('href')).toBe('/conformite');
+  });
+
+  it('lit l’échéance de la carte professionnelle dans la conformité de l’agence', async () => {
+    const { callsTo } = renderLegal(<LegalIdentityPage />, { ...routes, [`GET ${cardsUrl}`]: cards([{ type: { semantic_key: null }, expires_on: null }, professionalCard]) });
+
+    expect(await screen.findByText('31/03/2027')).toBeTruthy();
+    expect(callsTo('GET', cardsUrl)).toHaveLength(1);
+  });
+
+  it('distingue une carte absente d’une carte non vérifiable', async () => {
+    const absent = renderLegal(<LegalIdentityPage />, { ...routes, [`GET ${cardsUrl}`]: cards([]) });
+    expect(await screen.findByText('Aucune carte enregistrée dans Conformité')).toBeTruthy();
+    absent.unmount();
+
+    renderLegal(<LegalIdentityPage />, { ...routes, [`GET ${cardsUrl}`]: cards([], 'suite') });
+    expect(await screen.findByText('Non vérifiable pour le moment')).toBeTruthy();
+  });
+
+  it('envoie le contact saisi et refuse un téléphone mal formé', async () => {
+    const { callsTo } = renderLegal(<LegalIdentityPage />, { ...routes, [`PUT ${legalUrl}`]: { body: fx.identity } });
+    await screen.findByRole('form', { name: 'Identité légale' });
+
+    await userEvent.clear(field('Téléphone'));
+    await userEvent.type(field('Téléphone'), 'appelez');
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(await screen.findByText(/Chiffres, espaces/)).toBeTruthy();
+    expect(callsTo('PUT', legalUrl)).toHaveLength(0);
+
+    await userEvent.clear(field('Téléphone'));
+    await userEvent.clear(field('E-mail de contact'));
+    await userEvent.type(field('E-mail de contact'), 'bonjour@agence.example');
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => { expect(callsTo('PUT', legalUrl)).toHaveLength(1); });
+    expect(callsTo('PUT', legalUrl)[0]?.body).toMatchObject({ phone: null, contact_email: 'bonjour@agence.example' });
   });
 
   it('enregistre les modifications avec le contrat du serveur et confirme', async () => {

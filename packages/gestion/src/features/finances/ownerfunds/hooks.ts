@@ -29,7 +29,7 @@ export interface OwnerFundsQuery<T> {
   error: Error | null;
 }
 
-function useOwnerFundsQuery<T>(key: readonly unknown[], load: () => Promise<T>, enabled = true): OwnerFundsQuery<T> {
+export function useOwnerFundsQuery<T>(key: readonly unknown[], load: () => Promise<T>, enabled = true): OwnerFundsQuery<T> {
   const query = useQuery({ queryKey: key, queryFn: load, enabled, retry: false, gcTime: 0, staleTime: 0 });
   const settled = useAfterHydration(query);
   return { ...settled, error: settled.isError ? query.error : null };

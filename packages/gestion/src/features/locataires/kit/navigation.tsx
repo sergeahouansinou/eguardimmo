@@ -16,12 +16,17 @@ export interface TenantAccountTarget {
   partyName: string;
 }
 
+export interface TenantAccountPageTarget extends TenantAccountTarget {
+  lead: ReactNode;
+  frame: (content: ReactNode, tabExtra?: ReactNode) => ReactNode;
+}
+
 export interface GestionNavigation {
   Link: LinkComponent;
   push: (href: string) => void;
   search: URLSearchParams;
   writeToTenant?: (target: WriteToTenantTarget) => ReactNode;
-  tenantAccount?: (target: TenantAccountTarget) => ReactNode;
+  tenantAccountPage?: (target: TenantAccountPageTarget) => ReactNode;
 }
 
 const NavigationContext = createContext<GestionNavigation | null>(null);

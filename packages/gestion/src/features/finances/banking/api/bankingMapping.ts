@@ -1,4 +1,4 @@
-import type { ApiAccount, ApiBookLine, ApiGap, ApiLine, ApiMatch, ApiPreview, ApiReconciliation, ApiStatement, ApiSuggestion } from './bankingSchemas';
+import type { ApiAccount, ApiBookLine, ApiGap, ApiLine, ApiMatch, ApiPairedLine, ApiPreview, ApiReconciliation, ApiStatement, ApiSuggestion } from './bankingSchemas';
 import type { BankAccount, BankLine, BankMatch, BankStatement, BookLine, CsvColumns, CsvProfile, Reconciliation, StatementGap, StatementPreview, Suggestion } from '../model';
 import { CSV_COLUMN_KEYS } from '../model';
 
@@ -105,6 +105,11 @@ export const toLine = (api: ApiLine): BankLine => ({
   lockVersion: api.lock_version,
   matchId: api.match_id,
   suggestion: api.suggestion === null ? null : toSuggestion(api.suggestion),
+});
+
+export const toPairedLine = (api: ApiPairedLine): BankLine => ({
+  ...toLine(api),
+  ...(api.book_lines === undefined ? {} : { bookLines: api.book_lines.map((line) => ({ ...toBookLine(line), relation: line.relation })) }),
 });
 
 export const toBookLine = (api: ApiBookLine): BookLine => ({

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { ApiOnly } from "@/features/gestion/ApiOnly";
-import { PaiementsEnLigneScreen } from "@/features/gestion/screens";
+import { PaiementsEnLigneConnectedScreen } from "@/features/finances/connecte/screens";
 
 export const metadata: Metadata = { title: "Paiements en ligne" };
 
 export default function Page() {
-  return <ApiOnly><PaiementsEnLigneScreen /></ApiOnly>;
+  return <ApiOnly><PaiementsEnLigneConnectedScreen /></ApiOnly>;
 }

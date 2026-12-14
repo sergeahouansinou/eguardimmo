@@ -43,6 +43,7 @@ export const tokens = {
         text: "#DDE4E5",
         muted: "#9AAAAE",
         active: "#C6EC4F",
+        alert: "#F97066",
         activeBg: "#C6EC4F24",
       },
       info: {
@@ -125,6 +126,7 @@ export const tokens = {
         text: "#DDE4E5",
         muted: "#9AAAAE",
         active: "#C6EC4F",
+        alert: "#F97066",
         activeBg: "#C6EC4F24",
       },
       info: {

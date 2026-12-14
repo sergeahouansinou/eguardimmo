@@ -2,9 +2,9 @@ import type { ApiClient } from '@eguardimmo/api';
 import { legalPermissions } from '../model';
 import type { LegalRole } from '../model';
 import type { LegalIdentitySource } from '../source';
-import { LegalApiError } from './legalErrors';
+import { LegalApiError, unexpectedResponse } from './legalErrors';
 import { toLegalIdentity, toLegalPayload } from './legalMapping';
-import { apiLegalIdentityResponse, apiOrganizationResponse } from './legalSchemas';
+import { apiLegalIdentityResponse, apiOrganizationResponse, apiProfessionalCardsResponse } from './legalSchemas';
 import { createLegalTransport } from './legalTransport';
 
 export interface ApiLegalIdentitySourceOptions {
@@ -30,6 +30,14 @@ export function createApiLegalIdentitySource({ client, organizationId, role }: A
     load: async () => {
       const [{ data: organization }, current] = await Promise.all([transport.get('', apiOrganizationResponse), identity()]);
       return { country: organization.country, currency: organization.currency, identity: current, logoUrl: absolute(organization.logo_url) };
+    },
+    professionalCard: async () => {
+      const query = new URLSearchParams({ subject_type: 'organization', subject_id: organizationId ?? '', per_page: '100' });
+      const { data, meta } = await transport.get(`/documents/certificates?${query.toString()}`, apiProfessionalCardsResponse);
+      const card = data.find((certificate) => certificate.type.semantic_key === 'professional_card');
+      if (card) return { expiresOn: card.expires_on };
+      if (meta.next_cursor !== null) throw unexpectedResponse('pagination');
+      return null;
     },
     save: async (input) => toLegalIdentity((await transport.put('/legal-identity', apiLegalIdentityResponse, toLegalPayload(input))).data),
     uploadLogo: async (file) => {

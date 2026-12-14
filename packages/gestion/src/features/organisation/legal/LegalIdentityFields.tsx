@@ -7,6 +7,7 @@ import { parseCurrency } from './form';
 import { currencySymbol, isCurrency } from '../../../format/money';
 import type { LegalDraft, LegalTextField } from './form';
 import { VAT_REGIMES } from './model';
+import { ProfessionalCardExpiry } from './ProfessionalCardExpiry';
 import type { LegalIdentityInput, VatRegime } from './model';
 
 const REGIME_LABEL: Record<VatRegime, string> = { normal: 'TVA normale', franchise: 'Franchise en base de TVA' };
@@ -19,7 +20,7 @@ const COMPLIANCE_HREF = '/conformite';
 
 export function LegalIdentityFields({ form, currency, readOnly }: { form: Form; currency: string | null; readOnly: boolean }) {
   const { Link } = useGestionNavigation();
-  const text = (name: LegalTextField, label: string, { placeholder = '', ...extra }: { placeholder?: string; hint?: string; inputMode?: 'numeric' | 'decimal' } = {}) => (
+  const text = (name: LegalTextField, label: string, { placeholder = '', ...extra }: { placeholder?: string; hint?: string; inputMode?: 'numeric' | 'decimal' | 'tel' | 'email' } = {}) => (
     <TextField
       label={label}
       placeholder={placeholder}
@@ -39,19 +40,21 @@ export function LegalIdentityFields({ form, currency, readOnly }: { form: Form; 
           {text('legalName', 'Raison sociale *', { placeholder: 'Ex. Agence du Port' })}
           {text('legalForm', 'Forme juridique', { placeholder: 'Ex. SARL' })}
           {text('siren', 'SIREN *', { inputMode: 'numeric', placeholder: 'Ex. 123 456 782' })}
+          {text('shareCapital', `Capital social (${symbol})`, { inputMode: 'decimal', placeholder: 'Ex. 20000' })}
           {text('siret', 'SIRET', { inputMode: 'numeric', placeholder: 'Ex. 123 456 782 00019' })}
           {text('vatNumber', 'Numéro de TVA intracommunautaire', { placeholder: 'Ex. FR12345678901' })}
           {text('registryCity', 'Ville d’immatriculation', { placeholder: 'Ex. Marseille' })}
-          {text('shareCapital', `Capital social (${symbol})`, { inputMode: 'decimal', placeholder: 'Ex. 20000' })}
         </div>
       </SectionCard>
-      <SectionCard id="legal-adresse" title="Siège">
+      <SectionCard id="legal-adresse" title="Adresse et contact">
         <div className="grid min-w-0 gap-3 sm:grid-cols-2">
           {text('line1', 'Adresse *', { placeholder: 'Ex. 24 avenue de la République' })}
-          {text('line2', 'Complément d’adresse')}
+          {text('line2', 'Complément d’adresse', { placeholder: 'Ex. Bâtiment B' })}
           {text('postalCode', 'Code postal *', { placeholder: 'Ex. 13002' })}
           {text('city', 'Ville *', { placeholder: 'Ex. Marseille' })}
           {text('country', 'Pays *', { placeholder: 'FR', hint: 'Code à deux lettres.' })}
+          {text('phone', 'Téléphone', { inputMode: 'tel', placeholder: 'Ex. +33 1 00 00 00 21' })}
+          {text('contactEmail', 'E-mail de contact', { inputMode: 'email', placeholder: 'Ex. contact@agence.example' })}
         </div>
       </SectionCard>
       <SectionCard
@@ -69,6 +72,7 @@ export function LegalIdentityFields({ form, currency, readOnly }: { form: Form; 
           {text('guaranteeProvider', 'Garant financier')}
           {text('guaranteeAmount', `Montant de la garantie (${symbol})`, { inputMode: 'decimal' })}
         </div>
+        <ProfessionalCardExpiry />
       </SectionCard>
       <SectionCard id="legal-facturation" title="Facturation">
         <div className="grid min-w-0 gap-3 sm:grid-cols-2">

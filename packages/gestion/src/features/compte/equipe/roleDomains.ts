@@ -7,6 +7,8 @@ export const DOMAIN_LABELS: Record<string, string> = {
   subscription_invoices: 'Abonnement : factures',
   subscription_billing: 'Abonnement : paiement, changement et résiliation',
   reference_data: 'Référentiels',
+  saved_views: 'Vues enregistrées',
+  member_profile: 'Sa propre fiche collaborateur',
   mandates: 'Mandats, mandants et barème',
   mandate_documents: 'Pièces partagées au mandant',
   mandate_defaults: 'Conditions par défaut des mandats',
@@ -58,7 +60,11 @@ export const DOMAIN_LABELS: Record<string, string> = {
   campaigns_send: 'Diffusions : envoi et programmation',
   documents: 'Documents et pièces à échéance',
   online_payments: 'Paiements en ligne',
+  accounting_matching: 'Grand livre : lettrage',
+  listings: 'Annonces',
+  bookings: 'Réservations de courte durée',
   psp_account: 'Compte de paiement en ligne',
+  reporting_registers: 'Registres des congés, états des lieux et assurances',
 };
 
 export const DOMAIN_NOTES: Record<string, string> = {

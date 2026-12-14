@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CURRENCIES } from '../../../format/money';
 import { CERTIFICATE_STATES, SUBJECT_TYPES, VALUE_KINDS } from '../model';
 
 const id = z.guid();
@@ -18,7 +19,25 @@ export const apiCertificateSchema = z.object({
   stored_file_id: id.nullable(),
   replaces_id: id.nullable(),
   replaced_by_id: id.nullable(),
+  issuer: z.object({ id, name: z.string().nullable() }).nullable().optional(),
 });
+
+const count = z.number().int().nonnegative();
+
+export const apiCertificateSummary = z.object({
+  data: z.object({
+    total: count,
+    with_file: count,
+    valid: count,
+    to_renew: count,
+    expired: count,
+    professional_card_valid: z.boolean(),
+    next_expiry: z.object({ days: z.number().int(), certificate: apiCertificateSchema }).nullable(),
+    alerts: z.array(apiCertificateSchema),
+  }),
+});
+
+export const apiCertificateHistory = z.object({ data: z.array(apiCertificateSchema) });
 
 export const apiFileSchema = z.object({
   id,
@@ -54,10 +73,12 @@ export const apiTermSchema = z.object({
   }),
 });
 
+export const apiOrganizationCurrency = z.object({ data: z.object({ currency: z.enum(CURRENCIES) }) });
 export const apiCertificateResponse = z.object({ data: apiCertificateSchema });
 export const apiCertificatePage = z.object({ data: z.array(apiCertificateSchema), meta: pageMeta });
 export const apiFileResponse = z.object({ data: apiFileSchema });
 export const apiTermsResponse = z.object({ data: z.array(z.unknown()) });
 
 export type ApiCertificate = z.infer<typeof apiCertificateSchema>;
+export type ApiCertificateSummary = z.infer<typeof apiCertificateSummary>['data'];
 export type ApiTerm = z.infer<typeof apiTermSchema>;

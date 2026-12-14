@@ -9,7 +9,9 @@ export interface NavLink {
   href: string;
   icon?: LucideIcon;
   count?: number;
+  countTone?: 'alert';
   activeFor?: string[];
+  exact?: boolean;
 }
 
 export interface NavEntry extends NavLink {
@@ -21,6 +23,8 @@ export interface NavSection {
   id: string;
   label: string;
   entries: NavEntry[];
+  headless?: boolean;
+  pinnable?: boolean;
 }
 
 export function isActiveHref(href: string, currentPath: string): boolean {
@@ -29,7 +33,8 @@ export function isActiveHref(href: string, currentPath: string): boolean {
 }
 
 function matchLength(link: NavLink, currentPath: string): number {
-  return [link.href, ...(link.activeFor ?? [])].filter((href) => isActiveHref(href, currentPath)).reduce((best, href) => Math.max(best, href.length), -1);
+  const matches = (href: string) => (link.exact === true && href === link.href ? currentPath === href : isActiveHref(href, currentPath));
+  return [link.href, ...(link.activeFor ?? [])].filter(matches).reduce((best, href) => Math.max(best, href.length), -1);
 }
 
 export function activeChildHref(children: NavLink[], currentPath: string): string | undefined {
@@ -41,5 +46,5 @@ export function activeChildHref(children: NavLink[], currentPath: string): strin
 
 export function isEntryActive(entry: NavEntry, currentPath: string): boolean {
   if (entry.children?.length) return entry.children.some((child) => matchLength(child, currentPath) >= 0);
-  return isActiveHref(entry.href, currentPath);
+  return matchLength(entry, currentPath) >= 0;
 }

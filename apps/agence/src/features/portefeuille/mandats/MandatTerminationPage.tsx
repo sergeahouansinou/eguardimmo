@@ -27,13 +27,7 @@ import type { FormStep } from "../shared/FormStepper";
 import { MutationFailure } from "../shared/MutationFailure";
 import { RequiredFieldsCount } from "../shared/RequiredFieldsCount";
 import { WriteForbidden } from "../shared/WriteForbidden";
-
-const TODO = [
-  "Solder les comptes et verser le reversement final",
-  "Remettre au mandant les dépôts de garantie",
-  "Informer les locataires par courrier",
-  "Transférer les dossiers à un nouveau gestionnaire",
-];
+import { TERMINATION_TODO, terminationReasonLabel } from "./termination";
 
 export function MandatTerminationPage({ id }: { id: string }) {
   const query = usePortefeuille();
@@ -114,7 +108,7 @@ function MandatTermination({ index, id, noticeMonths }: { index: Portefeuille; i
     if (!pending) return;
     setFailure(undefined);
     terminate.mutate(
-      { id: mandat.id, termination: { reason: reasonLabel(pending.reason), effectIso: pending.effectIso, noticeIso: data.todayIso, note: pending.note, amicable: pending.reason === "accord" } },
+      { id: mandat.id, termination: { reason: terminationReasonLabel(pending.reason), effectIso: pending.effectIso, noticeIso: data.todayIso, note: pending.note, amicable: pending.reason === "accord" } },
       {
         onSuccess: () => {
           toast.show({ title: "Fin de mandat enregistrée", description: `Mandat ${mandat.number} résilié au ${formatDay(pending.effectIso)}.` });
@@ -176,7 +170,7 @@ function MandatTermination({ index, id, noticeMonths }: { index: Portefeuille; i
             <StepAnchor id="avant">
               <FormSection title="À faire avant la date d'effet">
                 <ul className="flex flex-col gap-1.5">
-                  {TODO.map((item) => (
+                  {TERMINATION_TODO.map((item) => (
                     <li key={item} className="flex items-center gap-2 text-body text-fg">
                       <Square size={14} aria-hidden="true" className="shrink-0 text-fg-subtle" />
                       {item}
@@ -237,8 +231,4 @@ function MandatTermination({ index, id, noticeMonths }: { index: Portefeuille; i
       />
     </>
   );
-}
-
-function reasonLabel(reason: TerminationFormValues["reason"]): string {
-  return TERMINATION_REASONS.find((item) => item.value === reason)?.label ?? reason;
 }

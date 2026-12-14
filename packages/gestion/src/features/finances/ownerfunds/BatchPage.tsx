@@ -1,6 +1,6 @@
 'use client';
 
-import { Alert, Badge, Button, Card, Icon, StatCard } from '@eguardimmo/ui';
+import { Alert, Badge, Button, Card, Icon, KpiCard, KpiGrid, PageHeader } from '@eguardimmo/ui';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { BatchItemsTable } from './BatchItemsTable';
@@ -14,11 +14,13 @@ import { batchBadge, moneyText, plural } from './labels';
 import type { PayoutBatch, PayoutItem } from './model';
 import { ownerFundsPaths } from './paths';
 import { sumMoney } from './totals';
-import { ActionError, ConfirmAction, OwnerFundsGate, OwnerFundsSections, ReasonDialog, RoleNotice } from './parts';
+import { ActionError, ConfirmAction, OwnerFundsGate, ReasonDialog, RoleNotice } from './parts';
+import { BatchControlsCard, BatchFundsCard } from './overview/BatchSummaryCards';
+import { useBatchSummary } from './overview/hooks';
+import { lowerMonth } from './overview/months';
 import { saveBlob } from '../rent/download';
-import { ListLoading, LoadError, NotFoundPanel, PageHeader, useGestionNavigation, useNotify } from '../../locataires/kit';
+import { ListLoading, LoadError, NotFoundPanel, useGestionNavigation, useNotify } from '../../locataires/kit';
 import { formatDateFr } from '../../locataires/kit/dates';
-import { links } from '../../locataires/kit/links';
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -39,6 +41,8 @@ export function BatchPage() {
 type DialogState = { kind: 'validate' } | { kind: 'cancel' } | { kind: 'execute'; item: PayoutItem } | { kind: 'fail'; item: PayoutItem } | { kind: 'return'; item: PayoutItem } | null;
 
 function BatchContent({ id }: { id: string }) {
+  const { Link } = useGestionNavigation();
+  const summary = useBatchSummary(id).data;
   const permissions = useOwnerFundsPermissions();
   const batchQuery = useBatch(id);
   const batch = batchQuery.data;
@@ -68,6 +72,14 @@ function BatchContent({ id }: { id: string }) {
   const notIncluded = allItems.filter((item) => item.status === 'excluded');
   const totalToPay = sumMoney(transfers.map((item) => item.netAmount));
   const agencyFees = sumMoney(transfers.map((item) => item.feesSettled));
+  const draft = batch.status === 'draft';
+  const title = summary ? `Lot de virements, ${lowerMonth(summary.funds.month)} ${summary.funds.month.slice(0, 4)}` : batch.number ? `Lot de virements ${batch.number}` : 'Lot de virements en préparation';
+  const facts = [
+    summary && batch.number ? batch.number : '',
+    plural(transfers.length, 'virement', 'virements'),
+    totalToPay ? moneyText(totalToPay) : '',
+    summary?.scheduled_on ? `exécution le ${formatDateFr(summary.scheduled_on)}` : '',
+  ].filter((fact) => fact !== '');
 
   const onAction = (action: ItemAction, item: PayoutItem) => {
     if (action === 'include' || action === 'exclude') {
@@ -96,44 +108,54 @@ function BatchContent({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Finances' }, { label: 'Reversements', href: ownerFundsPaths.payouts }, { label: batch.number ?? 'Lot en préparation' }]}
-        title={batch.number ? `Lot de virements ${batch.number}` : 'Lot de virements en préparation'}
-        subtitle={`${plural(transfers.length, 'virement', 'virements')}${totalToPay ? ` · ${moneyText(totalToPay)}` : ''}. ${batch.validatedAt ? `Validé le ${formatDateFr(batch.validatedAt)}.` : 'Brouillon : le serveur relit chaque compte à la validation.'}`}
-        badges={<Badge tone={batchBadge[batch.status].tone}>{batchBadge[batch.status].label}</Badge>}
+        Link={Link}
+        breadcrumb={[{ label: 'Reversements', href: ownerFundsPaths.payouts }, { label: 'Lot de virements' }]}
+        title={
+          <>
+            {title}
+            <Badge tone={batchBadge[batch.status].tone}>{draft ? 'À valider' : batchBadge[batch.status].label}</Badge>
+          </>
+        }
+        subtitle={`${facts.join(' · ')}. ${batch.validatedAt ? `Validé le ${formatDateFr(batch.validatedAt)}.` : 'Brouillon : le serveur relit chaque compte à la validation.'}`}
         actions={<BatchActions batch={batch} onValidate={() => { setDialog({ kind: 'validate' }); }} onCancel={() => { setDialog({ kind: 'cancel' }); }} onExport={() => { void download(); }} exporting={exportCsv.isPending} />}
       />
-      <OwnerFundsSections current="payouts" />
-      {batch.status === 'draft' ? (
+      {draft ? (
         <Alert tone="warning" title="Un lot dont un virement est exécuté ne peut plus être annulé">
           Relisez les mandants et les montants avant de valider : le serveur relit chaque compte à la validation.
         </Alert>
       ) : null}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <StatCard label="Virements" value={String(transfers.length)} />
-        <StatCard label="Total à virer" value={totalToPay ? moneyText(totalToPay) : '—'}>
-          <span className="text-caption text-fg-subtle">Aux mandants</span>
-        </StatCard>
-        <StatCard label="Honoraires de l’agence" value={agencyFees ? moneyText(agencyFees) : '—'}>
-          <span className="text-caption text-fg-subtle">Réglés par ce lot</span>
-        </StatCard>
-      </div>
+      <KpiGrid>
+        <KpiCard label="Virements" value={String(transfers.length)} detail={summary ? `${plural(summary.counts.mandants, 'mandant', 'mandants')}, ${plural(summary.counts.units, 'lot', 'lots')}` : undefined} />
+        <KpiCard label="Total à virer" value={totalToPay ? moneyText(totalToPay) : '—'} detail="Aux mandants" />
+        <KpiCard label="Honoraires de l’agence" value={agencyFees && !draft ? moneyText(agencyFees) : '—'} detail={draft ? 'Calculés à la validation' : 'Réglés par ce lot'} />
+        {summary ? <KpiCard label="Exécution" value={formatDateFr(summary.scheduled_on)} detail="Jour de reversement convenu" /> : null}
+      </KpiGrid>
       {batch.secondApproverRequired && batch.status === 'validated' ? (
         <Alert tone="info" title="Second approbateur requis">Chaque virement doit être exécuté par une autre personne que celle qui a validé ce lot.</Alert>
       ) : null}
       {batch.status === 'cancelled' && batch.cancelReason ? <Alert tone="warning" title="Lot annulé">{batch.cancelReason}</Alert> : null}
       {failure === null ? null : <ActionError title="Action non effectuée" error={failure} />}
-      <Card role="region" aria-label="Mandants du lot" className="gap-3">
-        <h2 className="text-block-title text-fg">{`Mandants du lot (${String(transfers.length)})`}</h2>
-        <BatchItemsTable batch={batch} items={transfers} label="Mandants du lot" names={names} onAction={onAction} />
-        {!permissions.sensitive ? <RoleNotice>La validation, l’exécution des virements, l’annulation et l’export sont réservés au propriétaire, à l’administrateur et au comptable, avec double authentification.</RoleNotice> : null}
-      </Card>
-
-      {notIncluded.length > 0 ? (
-        <Card role="region" aria-label="Non inclus dans ce lot" className="gap-3">
-          <h2 className="text-block-title text-fg">{`Non inclus dans ce lot (${String(notIncluded.length)})`}</h2>
-          <BatchItemsTable batch={batch} items={notIncluded} label="Mandants non inclus dans ce lot" names={names} onAction={onAction} />
-        </Card>
-      ) : null}
+      <div className={summary ? 'grid grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_320px]' : 'flex flex-col gap-3'}>
+        <div className="flex min-w-0 flex-col gap-3">
+          <Card role="region" aria-label="Mandants du lot" className="gap-3">
+            <h2 className="text-block-title text-fg">{`Virements du lot (${String(transfers.length)})`}</h2>
+            <BatchItemsTable batch={batch} items={transfers} label="Mandants du lot" names={names} summary={summary} totalled onAction={onAction} />
+            {!permissions.sensitive ? <RoleNotice>La validation, l’exécution des virements, l’annulation et l’export sont réservés au propriétaire, à l’administrateur et au comptable, avec double authentification.</RoleNotice> : null}
+          </Card>
+          {notIncluded.length > 0 ? (
+            <Card role="region" aria-label="Non inclus dans ce lot" className="gap-3">
+              <h2 className="text-block-title text-fg">{`Non inclus dans ce lot (${String(notIncluded.length)})`}</h2>
+              <BatchItemsTable batch={batch} items={notIncluded} label="Mandants non inclus dans ce lot" names={names} summary={summary} onAction={onAction} />
+            </Card>
+          ) : null}
+        </div>
+        {summary ? (
+          <div className="flex min-w-0 flex-col gap-3">
+            <BatchFundsCard summary={summary} />
+            <BatchControlsCard controls={summary.controls} />
+          </div>
+        ) : null}
+      </div>
 
       <ConfirmAction
         open={dialog?.kind === 'validate'}

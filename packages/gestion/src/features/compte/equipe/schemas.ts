@@ -48,7 +48,7 @@ export type Member = z.infer<typeof memberSchema>;
 export const teamSchema = z.object({
   members: z.array(memberSchema),
   seatLimit: z.number().int().positive().nullable(),
-  planName: z.string().min(1),
+  planName: z.string().min(1).nullable(),
   twoFactorRequired: z.boolean(),
 });
 export type TeamData = z.infer<typeof teamSchema>;

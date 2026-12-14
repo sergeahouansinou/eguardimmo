@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { EVENT_KINDS, RECURRENCES, TASK_STATUSES } from '../model';
+import { EVENT_KINDS, RECURRENCES, TASK_PRIORITIES, TASK_STATUSES } from '../model';
 
 const id = z.guid();
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -7,6 +7,9 @@ const time = z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/);
 const timestamp = z.iso.datetime({ offset: true });
 const kind = z.enum(EVENT_KINDS);
 const recurrence = z.enum(RECURRENCES);
+const count = z.number().int().nonnegative();
+const namedRef = z.object({ id, name: z.string() });
+const unitRef = z.object({ id, reference: z.string() });
 
 export const apiOccurrence = z.object({
   event_id: id,
@@ -21,6 +24,10 @@ export const apiOccurrence = z.object({
   property_id: id.nullable(),
   unit_id: id.nullable(),
   lease_id: id.nullable(),
+  property: namedRef.nullable().optional(),
+  unit: unitRef.nullable().optional(),
+  attendees: z.array(z.object({ user_id: id.nullable(), party_id: id.nullable(), name: z.string().nullable() })).optional(),
+  tenants: z.array(namedRef).optional(),
 });
 
 export const apiOccurrences = z.object({ data: z.array(apiOccurrence) });
@@ -66,13 +73,26 @@ export const apiTask = z.object({
   lease_id: id.nullable(),
   created_by_user_id: id,
   lock_version: z.number().int().positive(),
+  priority: z.enum(TASK_PRIORITIES).optional(),
+  assignee: z.object({ user_id: id, name: z.string().nullable() }).nullable().optional(),
+  property: namedRef.nullable().optional(),
+  unit: unitRef.nullable().optional(),
+  tenants: z.array(namedRef).optional(),
 });
 
 export const apiTaskResponse = z.object({ data: apiTask });
 
 export const apiTaskPage = z.object({
   data: z.array(apiTask),
-  meta: z.object({ has_more: z.boolean(), next_cursor: z.string().nullable() }),
+  meta: z.object({
+    has_more: z.boolean(),
+    next_cursor: z.string().nullable(),
+    page: count.optional(),
+    per_page: count.optional(),
+    total: count.optional(),
+    last_page: count.optional(),
+    tabs: z.object({ mine: count, team: count, overdue: count, done: count, open: count }).optional(),
+  }),
 });
 
 export const apiBulkResponse = z.object({ data: z.object({ count: z.number().int().nonnegative() }) });

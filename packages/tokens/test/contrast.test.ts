@@ -49,6 +49,7 @@ describe.each(themes)('contraste WCAG (%s)', (theme) => {
     ['nav.text', 'nav.bg'],
     ['nav.muted', 'nav.bg'],
     ['nav.active', 'nav.bg'],
+    ['nav.alert', 'nav.bg'],
     ['nav.active', 'nav.active-bg'],
   ])('%s sur %s ≥ 4,5:1', (foreground, background) => {
     const backdrop = background.startsWith('nav.') ? 'nav.bg' : 'bg.surface';

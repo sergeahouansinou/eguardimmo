@@ -3,19 +3,16 @@
 import { ScrollText, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { Alert, Button, Card, Icon, Select, Tab, TabList, TabPanel, Tabs, TextField } from '@eguardimmo/ui';
-import { EmptyBlock, PageHeader, QueryState, pushFlash } from '../../outils/kit';
+import { EmptyBlock, PageHeader, QueryState } from '../../outils/kit';
 import type { ScreenProps } from '../../outils/kit';
-import { teamErrorMessage } from './errors';
-import { MemberDialogs } from './MemberDialogs';
-import type { DialogState } from './MemberDialogs';
 import { MemberTable } from './MemberTable';
-import type { MemberAction } from './MemberTable';
 import { RolesCard, SecurityCard } from './RoleCards';
-import { fullName, seatsUsed } from './rules';
+import { fullName, planLabel, seatsUsed } from './rules';
 import { JournalFooter } from '../journal/JournalFooter';
 import { ROLES, ROLE_LABELS } from './schemas';
 import type { Member, TeamData } from './schemas';
-import { useTeam, useTeamActions } from './source';
+import { useTeam } from './source';
+import { useMemberDialogs } from './useMemberDialogs';
 
 type TabId = 'tous' | 'actifs' | 'invitations' | 'desactives';
 
@@ -25,11 +22,11 @@ const TAB_IDS = ['tous', 'actifs', 'invitations', 'desactives'] as const;
 
 const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-export function seatsMessage(team: TeamData): string {
+export function seatsMessage(team: TeamData, noun = 'membre'): string {
   const active = team.members.filter((member) => member.status === 'actif').length;
   const invited = team.members.filter((member) => member.status === 'invite').length;
-  if (team.seatLimit === null) return `Formule ${team.planName} : plusieurs membres inclus.`;
-  const base = `Formule ${team.planName} : ${String(active)} ${active > 1 ? 'membres actifs' : 'membre actif'} sur ${String(team.seatLimit)}.`;
+  if (team.seatLimit === null) return `${planLabel(team.planName)} : plusieurs ${noun}s inclus.`;
+  const base = `${planLabel(team.planName)} : ${String(active)} ${active > 1 ? `${noun}s actifs` : `${noun} actif`} sur ${String(team.seatLimit)}.`;
   if (invited > 0 && seatsUsed(team.members) >= team.seatLimit) {
     return `${base} ${invited > 1 ? 'Les invitations en attente occuperont' : "L'invitation en attente occupera"} la dernière place.`;
   }
@@ -39,14 +36,12 @@ export function seatsMessage(team: TeamData): string {
 }
 
 function TeamContent({ Link, team }: { Link: ScreenProps['Link']; team: TeamData }) {
-  const actions = useTeamActions();
+  const { actions, run, onAction, error, dialogs } = useMemberDialogs();
   const [tab, setTab] = useState<TabId>('tous');
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
-  const [dialog, setDialog] = useState<DialogState>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const countFor = (id: TabId) => (id === 'tous' ? team.members.length : team.members.filter((member) => member.status === TAB_STATUS[id]).length);
   const needle = fold(search.trim());
@@ -60,25 +55,6 @@ function TeamContent({ Link, team }: { Link: ScreenProps['Link']; team: TeamData
   const currentPage = Math.min(page, pageCount);
   const pageRows = rows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  const run = async (task: () => Promise<unknown>, message: string) => {
-    setError(null);
-    try {
-      await task();
-      pushFlash(message);
-    } catch (failure) {
-      setError(teamErrorMessage(failure, "L'opération a échoué. Réessayez."));
-    }
-    setDialog(null);
-  };
-
-  const onAction = (action: MemberAction, member: Member) => {
-    const name = fullName(member);
-    if (action === 'resend') void run(() => actions.resend.mutateAsync(member.id), `Invitation renvoyée à ${member.email}.`);
-    else if (action === 'reactivate') void run(() => actions.reactivate.mutateAsync(member.id), `${name} est de nouveau actif.`);
-    else setDialog({ kind: action, member });
-  };
-
-  const pending = [actions.remove, actions.cancelInvitation, actions.deactivate, actions.changeRole, actions.changeScope].some((mutation) => mutation.isPending);
   const roleOptions = [{ value: 'all', label: 'Rôle : Tous' }, ...ROLES.map((role) => ({ value: role, label: `Rôle : ${ROLE_LABELS[role]}` }))];
 
   return (
@@ -133,16 +109,7 @@ function TeamContent({ Link, team }: { Link: ScreenProps['Link']; team: TeamData
           }}
         />
       </div>
-      <MemberDialogs
-        dialog={dialog}
-        pending={pending}
-        onClose={() => { setDialog(null); }}
-        onRemove={(member) => { void run(() => actions.remove.mutateAsync(member.id), `${fullName(member)} a été retiré du compte.`); }}
-        onCancel={(member) => { void run(() => actions.cancelInvitation.mutateAsync(member.id), `Invitation de ${fullName(member)} annulée.`); }}
-        onDeactivate={(member) => { void run(() => actions.deactivate.mutateAsync(member.id), `${fullName(member)} a été désactivé.`); }}
-        onRole={(member, role) => { void run(() => actions.changeRole.mutateAsync({ id: member.id, role }), `Rôle de ${fullName(member)} : ${ROLE_LABELS[role]}.`); }}
-        onScope={(member) => { void run(() => actions.changeScope.mutateAsync({ id: member.id, scope: { type: 'all' } }), `${fullName(member)} a accès à tous les biens.`); }}
-      />
+      {dialogs}
     </>
   );
 }

@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { INSTALLMENT_STATUSES } from '../../rent/model';
 import { apiMoneySchema } from '../../rent/api/rentSchemas';
+import { NEXT_STEPS } from '../debtModel';
+import { apiAddressSchema } from './debtSchemas';
 import { ACT_TYPES, AGE_BUCKETS, AGING_BUCKETS, CASE_STATUSES, RECEIVABLE_TYPES, TRANSMISSION_STATES } from '../model';
 
 const id = z.guid();
@@ -141,14 +143,18 @@ export const apiAgedBalanceResponse = z.object({
     z.object({
       party: z.object({ id, name: z.string().nullable() }),
       lease: z.object({ id, reference: z.string() }),
-      unit: z.object({ id, reference: z.string(), property: z.object({ id, name: z.string() }) }).nullable(),
+      unit: z.object({ id, reference: z.string(), address: apiAddressSchema, property: z.object({ id, name: z.string() }) }).nullable(),
       mandant: z.object({ party_id: id, name: z.string().nullable() }).nullable(),
       outstanding: money,
+      not_due: money,
       buckets: z.object({ '0_30': money, '31_60': money, '61_90': money, over_90: money }),
       items: count,
       oldest_due_date: isoDate,
       days_overdue: count,
       last_payment_on: isoDate.nullable(),
+      has_account: z.boolean(),
+      reminders: z.object({ count, last_on: isoDate.nullable() }),
+      next_step: z.enum(NEXT_STEPS).nullable(),
       case: z.object({ id, number: z.string(), status: z.enum(CASE_STATUSES), last_act: z.object({ type: z.enum(ACT_TYPES), performed_on: isoDate }).nullable() }).nullable(),
     }),
   ),
@@ -158,6 +164,7 @@ export const apiAgedBalanceResponse = z.object({
     items: count,
     buckets: z.array(z.object({ bucket: z.enum(AGING_BUCKETS), outstanding: money, items: count })),
     unassigned: z.object({ items: count, outstanding: money }),
+    not_due: money,
   }),
 });
 export const apiUnpaidPage = z.object({ data: z.array(apiUnpaidSchema), meta: z.object({ next_after: id.nullable() }) });

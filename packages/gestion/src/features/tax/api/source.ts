@@ -1,5 +1,6 @@
 import type { ApiClient } from '@eguardimmo/api';
 import { OrgApiError } from '../../orgapi/errors';
+import { mandantOverviewSchema } from '../overview/schemas';
 import { createOrgTransport } from '../../orgapi/transport';
 import type { TaxDataSource } from '../source';
 import { translateTaxError } from './errors';
@@ -43,6 +44,7 @@ export function createApiTaxSource({ client, organizationId }: ApiTaxSourceOptio
       return all;
     },
     statements: (query) => summaries('/tax/mandant-statements', query),
+    overview: (query) => transport.get('/tax/mandant-statements/overview', mandantOverviewSchema, query),
     statement: async (id) => toSummary((await transport.get(`/tax/mandant-statements/${segment(id)}`, apiSummaryOne)).data),
     generateStatements: async (input, key) => {
       try {

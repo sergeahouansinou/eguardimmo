@@ -47,7 +47,7 @@ describe('palette de recherche', () => {
 
     await user.type(screen.getByRole('combobox', { name: 'Rechercher dans l’espace' }), 'roux');
 
-    expect(await within(results()).findByRole('group', { name: 'Locataires' })).toBeTruthy();
+    expect(await within(results()).findByRole('group', { name: 'Meilleur résultat' })).toBeTruthy();
     expect(within(results()).queryByRole('group', { name: 'Biens' })).toBeNull();
     expect(within(within(results()).getByRole('group', { name: 'Dettes' })).getByRole('option').textContent).toContain('450 €');
     expect(search).toHaveBeenCalledTimes(1);
@@ -77,7 +77,7 @@ describe('palette de recherche', () => {
     await user.type(input(), 'roux');
 
     expect(await screen.findByText('Recherche indisponible pour : Dettes.')).toBeTruthy();
-    expect(within(results()).getByRole('group', { name: 'Locataires' })).toBeTruthy();
+    expect(within(results()).getByRole('group', { name: 'Meilleur résultat' })).toBeTruthy();
   });
 
   it('garde les pages quand toute la recherche dans les données échoue', async () => {
@@ -127,7 +127,7 @@ describe('palette de recherche', () => {
     const { user, unmount } = renderPalette(withActions(vi.fn<DataSearch>(() => Promise.resolve(OUTCOME))));
 
     await user.type(input(), 'roux');
-    expect(await within(results()).findByRole('group', { name: 'Locataires' })).toBeTruthy();
+    expect(await within(results()).findByRole('group', { name: 'Meilleur résultat' })).toBeTruthy();
     expect(within(results()).queryByRole('group', { name: 'Actions rapides' })).toBeNull();
     unmount();
 
@@ -148,7 +148,7 @@ describe('palette de recherche', () => {
     await user.type(input(), 'roux');
 
     const best = await within(results()).findByRole('group', { name: 'Meilleur résultat' });
-    expect(within(best).getAllByRole('option').map((option) => option.textContent)).toEqual(['Roux ImmobilierMandant · 2 mandats']);
+    expect(within(best).getAllByRole('option').map((option) => option.textContent)).toEqual(['Roux ImmobilierMandant · 2 mandatsEntrée']);
     expect(within(results()).getAllByRole('group')[0]).toBe(best);
     expect(input().getAttribute('aria-activedescendant')).toBe(within(best).getByRole('option').id);
 
@@ -171,7 +171,7 @@ describe('palette de recherche', () => {
   it('change de catégorie avec Tab et Maj+Tab, en bouclant sur « Partout »', async () => {
     const { user } = renderPalette(() => Promise.resolve(OUTCOME));
     await user.type(input(), 'roux');
-    expect(await within(results()).findByRole('group', { name: 'Locataires' })).toBeTruthy();
+    expect(await within(results()).findByRole('group', { name: 'Meilleur résultat' })).toBeTruthy();
     const pressed = () => screen.getAllByRole('button', { pressed: true }).map((button) => button.textContent);
 
     expect(pressed()).toEqual(['Partout']);
@@ -198,5 +198,35 @@ describe('palette de recherche', () => {
     const { user } = renderPalette(() => Promise.resolve(OUTCOME));
     await user.type(input(), 'roux');
     expect(await screen.findByText('changer de catégorie')).toBeTruthy();
+  });
+
+  it('n’affiche le meilleur résultat qu’une fois, surligne la saisie et place les actions contextuelles après le premier groupe', async () => {
+    const { user, onNavigate } = renderPalette(withActions(vi.fn<DataSearch>(() => Promise.resolve({
+      groups: [
+        { id: 'locataires', label: 'Locataires', hits: [{ id: 't1', label: 'Anaïs Roux', href: '/locataires/t1' }] },
+        { id: 'dettes', label: 'Dettes', hits: [{ id: 'd1', label: 'Dette d’Anaïs Roux', href: '/dettes/d1' }] },
+        { id: 'ecritures', label: 'Grand livre', chip: { label: 'Écritures', count: 3 }, hits: [{ id: 'e1', label: '411 · Anaïs Roux', image: '/photo', href: '/grand-livre' }] },
+      ],
+      failed: [],
+      actions: [{ id: 'pour-t1', label: 'Enregistrer un paiement pour Anaïs Roux', href: '/saisie?bail=b1' }],
+    }))));
+
+    await user.type(input(), 'anais');
+
+    expect(await within(results()).findByRole('group', { name: 'Meilleur résultat' })).toBeTruthy();
+    expect(within(results()).getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual(['Meilleur résultat', 'Dettes', 'Actions rapides', 'Grand livre']);
+    expect(within(results()).getAllByRole('option').filter((option) => option.textContent.startsWith('Anaïs Roux'))).toHaveLength(1);
+    expect(results().querySelector('mark')?.textContent).toBe('Anaïs');
+    expect(screen.getByRole('button', { name: /Écritures/ }).textContent).toBe('Écritures3');
+    expect(screen.getByRole('button', { name: /Locataires/ }).textContent).toBe('Locataires1');
+
+    await user.click(within(results()).getByRole('option', { name: /Enregistrer un paiement pour/ }));
+    expect(onNavigate).toHaveBeenCalledWith('/saisie?bail=b1');
+  });
+
+  it('remplace la mention de pied par le périmètre réellement cherché', async () => {
+    renderPalette(Object.assign(() => Promise.resolve(OUTCOME), { summary: () => Promise.resolve('Recherche dans 14 biens') }));
+
+    expect(await screen.findByText('Recherche dans 14 biens')).toBeTruthy();
   });
 });

@@ -1,11 +1,12 @@
 'use client';
 
-import { Alert, Badge, Button, Icon } from '@eguardimmo/ui';
+import { Alert, Badge, Button, Icon, PageHeader } from '@eguardimmo/ui';
 import { Download, FileDown, RefreshCw, Send, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { PublishDialog } from './PublishDialog';
 import { RectifyDialog } from './RectifyDialog';
 import { ReportArrearsCard, ReportInfoCard, ReportKpis, ReportLinesCard, ReportTotalsCard } from './ReportBody';
+import { ReportContentsCard, ReportPreview } from './ReportPreview';
 import { ReportSettings } from './ReportSettings';
 import { useDiscardReport, useGenerateReport, useLinesCsv, usePartyNames, useReport, useReportPdf, useReportingPermissions, useUnscheduleReport } from './hooks';
 import { dayTime, periodText, statusBadge } from './labels';
@@ -14,8 +15,7 @@ import { reportingPaths } from './paths';
 import { ReportingApiError } from './api/reportingErrors';
 import { ActionError, AgencyGate, ConfirmAction } from './parts';
 import { safeFilename, saveBlob } from '../finances/rent/download';
-import { ListLoading, LoadError, NotFoundPanel, PageHeader, noticeAfterNavigation, useGestionNavigation, useNotify } from '../locataires/kit';
-import { links } from '../locataires/kit/links';
+import { ListLoading, LoadError, NotFoundPanel, noticeAfterNavigation, useGestionNavigation, useNotify } from '../locataires/kit';
 
 export function ReportPage({ id }: { id: string }) {
   return (
@@ -45,7 +45,7 @@ type Dialog = 'publish' | 'rectify' | 'discard' | 'unschedule' | null;
 
 function ReportView({ report }: { report: Report }) {
   const permissions = useReportingPermissions();
-  const { push } = useGestionNavigation();
+  const { push, Link } = useGestionNavigation();
   const notify = useNotify();
   const names = usePartyNames([report.mandantId]);
   const generate = useGenerateReport();
@@ -92,10 +92,10 @@ function ReportView({ report }: { report: Report }) {
   return (
     <>
       <PageHeader
-        crumbs={[{ label: 'Accueil', href: links.home }, { label: 'Comptes rendus', href: reportingPaths.reports }, { label: name }]}
-        title={`Compte rendu, ${periodText(report.period)}`}
+        Link={Link}
+        breadcrumb={[{ label: 'Comptes rendus', href: reportingPaths.reports }, { label: name }, { label: 'Aperçu' }]}
+        title={<span className="flex flex-wrap items-center gap-2">{`Compte rendu, ${periodText(report.period)}`}<Badge tone={badge.tone}>{badge.label}</Badge></span>}
         subtitle={editable ? `${name} · aperçu avant publication dans son espace propriétaire.` : `${name}${report.number === null ? '' : ` · ${report.number}`}`}
-        badges={<Badge tone={badge.tone}>{badge.label}</Badge>}
         actions={
           <>
             {editable ? <Button variant="secondary" loading={generate.isPending} onClick={() => { void runGenerate(); }}><Icon icon={RefreshCw} />{report.status === 'draft' ? 'Générer' : 'Régénérer'}</Button> : null}
@@ -124,6 +124,7 @@ function ReportView({ report }: { report: Report }) {
       {hasNumbers ? <ReportKpis report={report} /> : null}
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
+          {hasNumbers ? <ReportPreview key={`${report.id}-${String(report.lockVersion)}`} reportId={report.id} /> : null}
           <ReportTotalsCard report={report} />
           <ReportArrearsCard report={report} />
           <ReportLinesCard report={report} />
@@ -131,6 +132,7 @@ function ReportView({ report }: { report: Report }) {
         <div className="flex min-w-0 flex-col gap-3">
           <ReportInfoCard report={report} name={name} />
           <ReportSettings report={report} editable={editable} />
+          <ReportContentsCard report={report} />
         </div>
       </div>
       <PublishDialog report={report} name={name} open={dialog === 'publish'} onClose={() => { setDialog(null); }} />

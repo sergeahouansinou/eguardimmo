@@ -21,9 +21,10 @@ export interface RowActionsProps {
   name: string;
   primary?: { label: string; href: string };
   items: readonly ActionItem[];
+  label?: string;
 }
 
-export function RowActions({ name, primary, items }: RowActionsProps) {
+export function RowActions({ name, primary, items, label }: RowActionsProps) {
   const { Link, push } = useBiensEnvironment();
   return (
     <div className="flex items-center justify-end gap-1">
@@ -37,7 +38,7 @@ export function RowActions({ name, primary, items }: RowActionsProps) {
       {items.length > 0 ? (
         <Menu>
           <MenuTrigger asChild>
-            <IconButton label={`Autres actions, ${name}`} icon={Ellipsis} aria-haspopup="menu" />
+            <IconButton label={label ?? `Autres actions, ${name}`} icon={Ellipsis} aria-haspopup="menu" />
           </MenuTrigger>
           <MenuContent width="md" aria-label={`Actions, ${name}`}>
             {items.map((item) => (

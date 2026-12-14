@@ -10,14 +10,14 @@ interface DomainGroup {
 
 const DOMAIN_GROUPS: readonly DomainGroup[] = [
   { id: 'mandants', label: 'Mandants et mandats', keys: ['mandates', 'mandate_documents', 'mandate_defaults', 'parties', 'parties_followup', 'parties_sensitive', 'parties_anonymize'] },
-  { id: 'biens', label: 'Biens, locataires et baux', keys: ['properties', 'leases', 'leases_followup', 'inspections'] },
+  { id: 'biens', label: 'Biens, locataires et baux', keys: ['properties', 'leases', 'leases_followup', 'inspections', 'reporting_registers'] },
   { id: 'encaissements', label: 'Encaissements et impayés', keys: ['rent_collection', 'rent_operations', 'rent_refunds', 'recovery', 'invoices', 'credit_notes', 'online_payments'] },
   { id: 'reversements', label: 'Reversements et honoraires', keys: ['owner_funds', 'owner_funds_sensitive', 'banking', 'banking_accounts'] },
   { id: 'comptes-rendus', label: 'Comptes rendus aux mandants', keys: ['reporting', 'reporting_publish', 'reporting_export', 'reporting_assumptions', 'reporting_finance_export'] },
   { id: 'messages', label: 'Messages et campagnes', keys: ['messaging_external', 'messaging_moderation', 'campaigns', 'campaigns_send'] },
   { id: 'interventions', label: 'Interventions et devis', keys: ['maintenance', 'maintenance_invoices', 'maintenance_allocations', 'maintenance_payments'] },
   { id: 'documents', label: 'Documents', keys: ['documents'] },
-  { id: 'equipe', label: 'Équipe et réglages', keys: ['team', 'activity_log', 'activity_detail', 'activity_export', 'support_access', 'privacy_requests', 'reference_data'] },
+  { id: 'equipe', label: 'Équipe et réglages', keys: ['team', 'activity_log', 'activity_detail', 'activity_export', 'support_access', 'privacy_requests', 'reference_data', 'saved_views', 'member_profile'] },
   { id: 'abonnement', label: 'Abonnement et facturation', keys: ['subscription', 'subscription_invoices', 'subscription_billing'] },
 ];
 

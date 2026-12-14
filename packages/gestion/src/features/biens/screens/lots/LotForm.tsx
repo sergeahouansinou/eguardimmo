@@ -2,11 +2,12 @@
 
 import { Button, Checkbox, RadioGroup, Select, Switch, TextField, useToast } from '@eguardimmo/ui';
 import { useCallback, useMemo, useState } from 'react';
+import { BuildingFields } from '../../components/BuildingFields';
 import { FormActions, FormError, FormSection, FullRow, PhotoField } from '../../components/FormParts';
 import { NotFoundPanel } from '../../components/NotFoundPanel';
 import { PageHeader } from '../../components/PageHeader';
 import { QueryBoundary, SkeletonRows } from '../../components/QueryState';
-import { useBiensEnvironment } from '../../environment';
+import { useBiensEnvironment, useMandat } from '../../environment';
 import { WhenAvailable, useFeatureUnavailable } from '../../FeatureGate';
 import { errorMessage } from '../../hooks/useCommand';
 import { PlanLimitAlert } from '../../../orgapi/PlanLimitAlert';
@@ -35,6 +36,9 @@ function blankValues(immeubleId = '') {
     rooms: '',
     floor: '',
     elevator: false,
+    buildingFloors: '',
+    heatingMode: '',
+    heatingEnergy: '',
     heating: 'electrique' as const,
     amenities: [] as string[],
     rent: '',
@@ -49,10 +53,15 @@ function valuesOf(detail: LotDetail, currency: Currency) {
     ...values,
     surface: values.surface === null ? '' : String(values.surface).replace('.', ','),
     rooms: values.rooms === null ? '' : String(values.rooms),
+    buildingFloors: values.buildingFloors === undefined || values.buildingFloors === null ? '' : String(values.buildingFloors),
+    heatingMode: values.heatingMode ?? '',
+    heatingEnergy: values.heatingEnergy ?? '',
     rent: values.rent === null ? '' : toMajorInput(values.rent, currency),
     charges: values.charges === null ? '' : toMajorInput(values.charges, currency),
   };
 }
+
+const RESIDENTIAL_TYPES: readonly string[] = ['appartement', 'studio', 'maison'];
 
 function LotFormBody({ id, currency, immeubles, detail }: { id?: string; currency: Currency; immeubles: readonly ImmeubleRow[]; detail: LotDetail | null }) {
   const { push, Link } = useBiensEnvironment();
@@ -63,6 +72,7 @@ function LotFormBody({ id, currency, immeubles, detail }: { id?: string; currenc
   const [failure, setFailure] = useState<string | null>(null);
   const [planError, setPlanError] = useState<unknown>(null);
   const inheritedAddress = useFeatureUnavailable('lotDetails');
+  const showsBuilding = useMandat() !== null && RESIDENTIAL_TYPES.includes(form.values.type);
   const save = useBiensAction((source, input: { values: Parameters<typeof source.createLot>[0] }) =>
     id ? source.updateLot(id, input.values).then(() => ({ id })) : source.createLot(input.values),
   );
@@ -82,7 +92,7 @@ function LotFormBody({ id, currency, immeubles, detail }: { id?: string; currenc
       setFailure(null);
       setPlanError(null);
       save.mutate(
-        { values },
+        { values: showsBuilding ? values : { ...values, buildingFloors: undefined, heatingMode: undefined, heatingEnergy: undefined } },
         {
           onSuccess: (result) => {
             toast.show({ tone: 'success', title: id ? 'Modifications enregistrées' : `Lot « ${values.name} » créé` });
@@ -145,6 +155,15 @@ function LotFormBody({ id, currency, immeubles, detail }: { id?: string; currenc
         <div className="flex items-end pb-1">
           <Switch label="Ascenseur" checked={form.values.elevator} onCheckedChange={(checked) => { form.set('elevator', checked); }} />
         </div>
+        {showsBuilding ? (
+          <BuildingFields
+            floors={form.field('buildingFloors')}
+            mode={form.values.heatingMode}
+            energy={form.values.heatingEnergy}
+            onMode={(next) => { form.set('heatingMode', next); }}
+            onEnergy={(next) => { form.set('heatingEnergy', next); }}
+          />
+        ) : null}
         <WhenAvailable feature="lotDetails">
         <FullRow>
           <RadioGroup

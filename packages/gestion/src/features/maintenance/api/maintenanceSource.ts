@@ -4,7 +4,8 @@ import { maintenancePermissions } from '../permissions';
 import type { MaintenanceOrganizationKind, MaintenanceRole } from '../permissions';
 import type { InterventionQuery, PartyChoice, QuoteQuery, Replayable } from '../model';
 import type { MaintenanceSource } from '../source';
-import { toDetail, toIntervention, toParties, toQuoteSummary, toSupplier, toTerm, toUnits } from './maintenanceMapping';
+import { quoteSubmissionSchema } from '../quote/submissionSchema';
+import { toContext, toDetail, toInterventionPage, toParties, toQuoteSummary, toSupplier, toTerm, toUnits } from './maintenanceMapping';
 import {
   allocationPayload,
   checkHeaderKey,
@@ -24,6 +25,7 @@ import {
 } from './maintenancePayloads';
 import {
   apiAck,
+  apiContextResponse,
   apiFileResponse,
   apiInterventionPage,
   apiInterventionResponse,
@@ -67,6 +69,11 @@ const interventionQuery = (query: InterventionQuery) => ({
   unit_id: query.unitId,
   due_from: query.dueFrom,
   due_to: query.dueTo,
+  tab: query.tab,
+  search_in: query.search === undefined ? undefined : query.searchIn,
+  property_id: query.propertyId,
+  page: query.page,
+  sort: query.sort,
 });
 
 const quoteQuery = (query: QuoteQuery) => ({
@@ -109,10 +116,8 @@ export function createApiMaintenanceSource(
 
   return {
     permissions: maintenancePermissions(role, kind),
-    interventions: async (query) => {
-      const page = await transport.get('/interventions', apiInterventionPage, interventionQuery(query));
-      return { items: page.data.map(toIntervention), nextCursor: page.meta.next_cursor };
-    },
+    interventions: async (query) => toInterventionPage(await transport.get('/interventions', apiInterventionPage, interventionQuery(query))),
+    context: async (unitId) => toContext(await transport.get('/interventions/context', apiContextResponse, { unit_id: unitId })),
     intervention: async (id) => toDetail((await transport.get(intervention(id), apiInterventionResponse)).data),
     create: async (input) => {
       const created = await transport.post('/interventions', apiAck, createPayload(input), { 'Idempotency-Key': checkHeaderKey(input.idempotencyKey) });
@@ -151,6 +156,7 @@ export function createApiMaintenanceSource(
     recordPayment: async (id, invoiceId, input) =>
       replayable((await transport.post(intervention(id, `/invoices/${segment(invoiceId)}/payments`), apiReplayable, supplierPaymentPayload(input, today()))).data),
     cancelPayment: (paymentId) => act(`/supplier-payments/${segment(paymentId)}/cancel`),
+    quoteSubmission: async (quoteId) => (await transport.get(`/quotes/${segment(quoteId)}/submission`, quoteSubmissionSchema)).data,
     quotes: async (query) => {
       const page = await transport.get('/quotes', apiQuotePage, quoteQuery(query));
       return { items: page.data.map(toQuoteSummary), nextCursor: page.meta.next_cursor };

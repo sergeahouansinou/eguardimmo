@@ -58,8 +58,12 @@ describe('liste des demandes en tableau', () => {
     const { container } = renderTable();
 
     const table = await screen.findByRole('table', { name: 'Mes demandes' });
-    expect(screen.getByRole('heading', { level: 1, name: 'Support' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Support3');
     expect(screen.getByText('Vos demandes au support d’eGuardImmo et leurs réponses.')).toBeTruthy();
+    expect(within(screen.getByRole('navigation', { name: 'Fil d’Ariane' })).getByText('Support')).toBeTruthy();
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
+    expect(within(table).getByRole('columnheader', { name: /Créée le/ }).getAttribute('aria-sort')).toBe('descending');
+    expect(screen.getByText('Affichage de 1 à 2 sur 2')).toBeTruthy();
     expect(within(table).getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
       'Sujet',
       'Catégorie',
@@ -70,7 +74,6 @@ describe('liste des demandes en tableau', () => {
     ]);
     expect(screen.getByRole('tab', { name: /Ouvertes/ }).textContent).toContain('2');
     expect(screen.getByRole('tab', { name: /Clôturées/ }).textContent).toContain('1');
-    expect(screen.getByRole('tab', { name: /Réponses à lire/ }).textContent).toContain('1');
     expect(screen.getByRole('tab', { name: /Ouvertes/ }).getAttribute('aria-selected')).toBe('true');
     await expectNoA11yViolations(container);
   });
@@ -88,7 +91,7 @@ describe('liste des demandes en tableau', () => {
     expect(cicCells.slice(0, 4)).toEqual(['Facturation', '04/11/2026', 'vous, le 05/11', 'En attente']);
   });
 
-  it('sépare les demandes ouvertes, clôturées et les réponses à lire', async () => {
+  it('sépare les demandes ouvertes et clôturées, et filtre les réponses à lire', async () => {
     renderTable();
     const user = userEvent.setup();
     await screen.findByRole('table', { name: 'Mes demandes' });
@@ -100,7 +103,9 @@ describe('liste des demandes en tableau', () => {
     expect(within(closed).getByText('clôturée le 20/10')).toBeTruthy();
     expect(within(closed).getByText('Clôturé')).toBeTruthy();
 
-    await user.click(screen.getByRole('tab', { name: /Réponses à lire/ }));
+    await user.click(screen.getByRole('tab', { name: /Ouvertes/ }));
+    await user.click(screen.getByRole('button', { name: /Plus de filtres/ }));
+    await user.click(await screen.findByRole('checkbox', { name: /Réponses à lire/ }));
     const unread = screen.getByRole('table', { name: 'Mes demandes' });
     expect(rowsOf(unread)).toHaveLength(1);
     expect(within(unread).getByText(/Réponse non lue/)).toBeTruthy();
@@ -130,30 +135,63 @@ describe('liste des demandes en tableau', () => {
     await screen.findByRole('table', { name: 'Mes demandes' });
     expect(screen.getByText('2 résultats')).toBeTruthy();
 
-    await user.click(screen.getByRole('combobox', { name: /Catégorie/ }));
-    await user.click(await screen.findByRole('option', { name: 'Facturation' }));
+    await user.click(screen.getByRole('button', { name: 'Catégorie' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Facturation' }));
     expect(rowsOf(screen.getByRole('table', { name: 'Mes demandes' }))).toHaveLength(1);
     expect(screen.getByText('Import de relevé CIC impossible')).toBeTruthy();
 
-    await user.click(screen.getByRole('combobox', { name: /Catégorie/ }));
-    await user.click(await screen.findByRole('option', { name: 'Toutes' }));
-    await user.click(screen.getByRole('combobox', { name: /État/ }));
-    await user.click(await screen.findByRole('option', { name: 'Réponse reçue' }));
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
+    await user.click(screen.getByRole('button', { name: 'Tout effacer' }));
+    await user.click(screen.getByRole('button', { name: 'État' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Réponse reçue' }));
     expect(rowsOf(screen.getByRole('table', { name: 'Mes demandes' }))).toHaveLength(1);
     expect(screen.getByText('Export FEC : colonnes en trop')).toBeTruthy();
   });
 
-  it('remet l’état à « Tous » quand on change d’onglet', async () => {
+  it('retire le filtre d’état quand on change d’onglet', async () => {
     renderTable();
     const user = userEvent.setup();
     await screen.findByRole('table', { name: 'Mes demandes' });
 
-    await user.click(screen.getByRole('combobox', { name: /État/ }));
-    await user.click(await screen.findByRole('option', { name: 'En attente' }));
+    await user.click(screen.getByRole('button', { name: 'État' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'En attente' }));
+    await user.click(screen.getByRole('button', { name: 'Fermer' }));
     await user.click(screen.getByRole('tab', { name: /Clôturées/ }));
 
-    expect(screen.getByRole('combobox', { name: /État/ }).textContent).toContain('Tous');
+    expect(screen.queryByRole('region', { name: 'Filtres actifs' })).toBeNull();
     expect(rowsOf(screen.getByRole('table', { name: 'Mes demandes' }))).toHaveLength(1);
+  });
+
+  it('trie par sujet, masque une colonne et transmet les filtres aux vues enregistrées', async () => {
+    renderSupport(
+      <SupportRequestsPage
+        layout="table"
+        title="Support"
+        savedViews={(filters, apply) => (
+          <button type="button" onClick={() => { apply({ tab: 'closed', category: 'inconnue' }); }}>
+            Vue {String(filters.tab)}
+          </button>
+        )}
+      />,
+      { source: source(), space: 'organization' },
+    );
+    const user = userEvent.setup();
+    await screen.findByRole('table', { name: 'Mes demandes' });
+
+    await user.click(screen.getByRole('button', { name: 'Sujet' }));
+    expect(within(rowAt(screen.getByRole('table', { name: 'Mes demandes' }), 0)).getByRole('rowheader').textContent).toContain('Export FEC');
+    await user.click(screen.getByRole('button', { name: 'Sujet' }));
+    expect(within(rowAt(screen.getByRole('table', { name: 'Mes demandes' }), 0)).getByRole('rowheader').textContent).toContain('Import de relevé');
+
+    await user.click(screen.getByRole('button', { name: 'Colonnes affichées' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Catégorie' }));
+    expect(within(screen.getByRole('table', { name: 'Mes demandes' })).queryByRole('columnheader', { name: 'Catégorie' })).toBeNull();
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByRole('button', { name: 'Vue open' }));
+    expect(screen.getByRole('tab', { name: /Clôturées/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Vue closed' })).toBeTruthy();
+    expect(screen.getByText('Ajouter un second compte bancaire')).toBeTruthy();
   });
 
   it('ouvre la demande au clic sur la ligne, au clavier par le sujet et par le menu d’actions', async () => {

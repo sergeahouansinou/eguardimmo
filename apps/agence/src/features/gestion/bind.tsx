@@ -6,7 +6,7 @@ import { StaffWriteButton } from "@eguardimmo/messagerie";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { ComponentType, ReactNode } from "react";
-import { LocataireComptePanel } from "@/features/comptabilite/LocataireComptePanel";
+import { TenantAccountView } from "@/features/comptabilite/TenantAccountView";
 import { dataSource } from "@/lib/env";
 
 function LotBridge({ children }: { children: ReactNode }) {
@@ -33,7 +33,7 @@ function LotBridge({ children }: { children: ReactNode }) {
                   }}
                 />
               ),
-              tenantAccount: (target) => <LocataireComptePanel partyId={target.partyId} />,
+              tenantAccountPage: (target) => <TenantAccountView {...target} />,
             }
           : {}),
       }}

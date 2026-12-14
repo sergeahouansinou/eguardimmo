@@ -71,6 +71,8 @@ describe('formulaire d’identité légale', () => {
     expect(result.success && result.data).toEqual({
       legalName: identity.legalName,
       address: identity.address,
+      phone: identity.phone,
+      contactEmail: identity.contactEmail,
       siren: identity.siren,
       siret: identity.siret,
       vatNumber: identity.vatNumber,

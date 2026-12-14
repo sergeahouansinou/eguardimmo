@@ -79,4 +79,10 @@ describe('erreurs serveur du dépôt', () => {
     expect(libraryFailure(new ConformiteApiError('conflict', 'Ce fichier n’a pas fini son analyse.', { status: 409 }))).toEqual({ fields: {}, general: 'Ce fichier n’a pas fini son analyse.' });
     expect(libraryFailure(new Error('Réseau coupé')).general).toBe('Réseau coupé');
   });
+
+  it('refuse une description de plus de 1000 caractères et la reprend sans espaces sinon', () => {
+    expect(validateLibraryForm(valid({ description: 'x'.repeat(1001) }), ORG, TODAY)).toEqual({ description: '1000 caractères au maximum.' });
+    expect(toNewDocuments(valid({ description: ' Devis toiture ' }), ORG)[0]?.description).toBe('Devis toiture');
+    expect(toNewDocuments(valid(), ORG)[0]).not.toHaveProperty('description');
+  });
 });

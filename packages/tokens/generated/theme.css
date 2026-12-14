@@ -29,6 +29,7 @@
   --color-nav-fg: var(--eg-nav-text);
   --color-nav-muted: var(--eg-nav-muted);
   --color-nav-active: var(--eg-nav-active);
+  --color-nav-alert: var(--eg-nav-alert);
   --color-nav-active-bg: var(--eg-nav-active-bg);
   --color-info: var(--eg-info-bg);
   --color-info-line: var(--eg-info-border);

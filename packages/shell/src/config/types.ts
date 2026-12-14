@@ -59,17 +59,20 @@ export interface SearchHit {
   detail?: string;
   meta?: string;
   href: string;
+  image?: string;
 }
 
 export interface SearchGroup {
   id: string;
   label: string;
   hits: SearchHit[];
+  chip?: { label: string; count: number };
 }
 
 export interface SearchOutcome {
   groups: SearchGroup[];
   failed: string[];
+  actions?: QuickAction[];
 }
 
 export interface QuickAction {
@@ -83,6 +86,7 @@ export interface QuickAction {
 export interface DataSearch {
   (query: string): Promise<SearchOutcome>;
   quickActions?: QuickAction[];
+  summary?: () => Promise<string | null>;
 }
 
 export interface NotificationsConfig {

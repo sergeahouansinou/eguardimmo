@@ -118,7 +118,7 @@ export function PlanChoiceCard({ subscription, catalog, canManage, change, guard
           );
         })}
       </div>
-      <p className="text-caption text-fg-subtle">Prix hors taxes. La TVA est calculée au paiement par Stripe d’après l’adresse de facturation. Revenir à Gratuit ne supprime ni ne masque aucune donnée.</p>
+      <p className="text-caption text-fg-subtle">Prix hors taxes, TVA ajoutée au paiement par Stripe. Revenir à Gratuit ne supprime ni ne masque aucune donnée.</p>
       <ActionDialog
         open={target !== null}
         onOpenChange={(open) => {

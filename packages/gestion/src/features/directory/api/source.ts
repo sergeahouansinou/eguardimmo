@@ -1,5 +1,6 @@
 import type { ApiClient } from '@eguardimmo/api';
 import type { z } from 'zod';
+import { contactRegisterSchema } from '../agency/register';
 import type { OrgKind, OrgRole } from '../../orgapi/model';
 import { createOrgTransport } from '../../orgapi/transport';
 import type { DirectorySource } from '../source';
@@ -66,6 +67,7 @@ export function createApiDirectorySource({ client, organizationId }: ApiDirector
       });
       return { items: page.data.map(toContactSummary), nextCursor: page.meta.next_cursor };
     },
+    register: (query) => transport.get('/reporting/contacts', contactRegisterSchema, query),
     contact: (id) => detail(party(id)),
     createContact: async (input, allowDuplicate) => toContactDetail((await transport.post('/parties', apiContactResponse, { body: createPayload(input, allowDuplicate) })).data),
     updateContact: async (id, lockVersion, fields) => toContactDetail((await transport.patch(party(id), apiContactResponse, updatePayload(lockVersion, fields))).data),

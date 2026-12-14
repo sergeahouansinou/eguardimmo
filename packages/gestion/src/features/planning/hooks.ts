@@ -2,21 +2,21 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useOrgQuery } from '../orgapi/hooks';
-import type { EventInput, TaskInput, TaskQuery } from './model';
+import type { EventInput, OccurrenceFilters, TaskInput, TaskQuery } from './model';
 import { usePlanningSource } from './source';
 
 export const PLANNING_ROOT = ['gestion', 'planning'] as const;
 
 export const planningKeys = {
-  occurrences: (from: string, to: string) => [...PLANNING_ROOT, 'occurrences', from, to] as const,
+  occurrences: (from: string, to: string, filters: OccurrenceFilters = {}) => [...PLANNING_ROOT, 'occurrences', from, to, filters] as const,
   event: (id: string) => [...PLANNING_ROOT, 'event', id] as const,
   tasks: (query: TaskQuery) => [...PLANNING_ROOT, 'tasks', query] as const,
   task: (id: string) => [...PLANNING_ROOT, 'task', id] as const,
 };
 
-export function useOccurrences(from: string, to: string, enabled = true) {
+export function useOccurrences(from: string, to: string, enabled = true, filters?: OccurrenceFilters) {
   const source = usePlanningSource();
-  return useOrgQuery(planningKeys.occurrences(from, to), () => source.occurrences(from, to), { enabled });
+  return useOrgQuery(planningKeys.occurrences(from, to, filters), () => (filters === undefined ? source.occurrences(from, to) : source.occurrences(from, to, filters)), { enabled });
 }
 
 export function usePlanningEvent(id: string) {

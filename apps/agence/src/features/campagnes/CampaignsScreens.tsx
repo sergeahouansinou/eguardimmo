@@ -1,13 +1,15 @@
 "use client";
 
-import { CampaignDetailPage, CampaignEditorPage, CampaignsListPage } from "@eguardimmo/messagerie";
+import { CampaignDetailPage } from "@eguardimmo/messagerie";
+import { AgencyCampaignEditor } from "./CampaignEditor";
+import { AgencyCampaignsPage } from "./CampaignsPage";
 
 export function ApiCampaignsList() {
-  return <CampaignsListPage />;
+  return <AgencyCampaignsPage />;
 }
 
 export function ApiCampaignEditor({ id }: { id?: string }) {
-  return <CampaignEditorPage campaignId={id ?? null} />;
+  return <AgencyCampaignEditor campaignId={id ?? null} />;
 }
 
 export function ApiCampaignDetail({ id }: { id: string }) {

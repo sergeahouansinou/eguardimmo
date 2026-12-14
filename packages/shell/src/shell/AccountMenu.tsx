@@ -36,9 +36,14 @@ export interface AccountMenuProps {
   shell: ShellData;
   config: AccountMenuConfig;
   onNavigate: (href: string) => void;
+  trigger?: 'default' | 'workbench';
 }
 
-export function AccountMenu({ shell, config, onNavigate }: AccountMenuProps) {
+function workspaceInitials(name: string): string {
+  return name.split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0] ?? '').join('').toUpperCase();
+}
+
+export function AccountMenu({ shell, config, onNavigate, trigger = 'default' }: AccountMenuProps) {
   const [theme, setTheme] = useTheme();
   const switcher = useOrganizationSwitcher();
   const { user, workspace } = shell;
@@ -60,14 +65,33 @@ export function AccountMenu({ shell, config, onNavigate }: AccountMenuProps) {
 
   return (
     <Menu>
-      <MenuTrigger
-        aria-label={`Compte, espace de travail ${workspace.name}`}
-        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface pr-2 pl-1 text-body-strong text-fg-muted hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[state=open]:border-action"
-      >
-        <Avatar initials={user.initials} />
-        <span className="hidden max-w-[180px] truncate md:inline">{workspace.name}</span>
-        <Icon icon={ChevronDown} size={14} className="hidden text-fg-subtle md:block" />
-      </MenuTrigger>
+      {trigger === 'workbench' ? (
+        <MenuTrigger
+          aria-label={`Compte, espace de travail ${workspace.name}`}
+          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md border border-line bg-surface px-1 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[state=open]:border-action md:h-11 md:pr-2"
+        >
+          <span aria-hidden="true" className="hidden size-8 shrink-0 items-center justify-center rounded-md bg-nav text-caption font-bold text-nav-active md:inline-flex">
+            {workspaceInitials(workspace.name)}
+          </span>
+          <span className="hidden max-w-[190px] min-w-0 flex-col lg:flex">
+            <b className="truncate text-[13px] leading-4 font-semibold text-fg">{workspace.name}</b>
+            <span className="truncate text-caption text-fg-subtle">{`${user.fullName} · ${config.roleLabels?.[workspace.role] ?? workspace.role}`}</span>
+          </span>
+          <span aria-hidden="true" className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] leading-3 font-semibold text-on-accent">
+            {user.initials}
+          </span>
+          <Icon icon={ChevronsUpDown} size={14} className="hidden text-fg-subtle md:block" />
+        </MenuTrigger>
+      ) : (
+        <MenuTrigger
+          aria-label={`Compte, espace de travail ${workspace.name}`}
+          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface pr-2 pl-1 text-body-strong text-fg-muted hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[state=open]:border-action"
+        >
+          <Avatar initials={user.initials} />
+          <span className="hidden max-w-[180px] truncate md:inline">{workspace.name}</span>
+          <Icon icon={ChevronDown} size={14} className="hidden text-fg-subtle md:block" />
+        </MenuTrigger>
+      )}
       <MenuContent width="md" className="rounded-lg" aria-label="Menu du compte" aria-labelledby={undefined}>
         <div className="flex items-center gap-2.5 p-2">
           <Avatar initials={user.initials} size="lg" />

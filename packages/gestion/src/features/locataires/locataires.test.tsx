@@ -8,6 +8,7 @@ import { CandidatsPage } from './CandidatsPage';
 import { LocataireDetailPage } from './LocataireDetailPage';
 import { LocataireFormPage } from './LocataireFormPage';
 import { LocatairesPage } from './LocatairesPage';
+import type { GestionNavigation } from './kit';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -16,6 +17,9 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
 });
+
+const accountPage = () =>
+  vi.fn<NonNullable<GestionNavigation['tenantAccountPage']>>((target) => <>{target.frame(<p>Compte de l’application</p>)}</>);
 
 describe('LocatairesPage', () => {
   it('affiche les dossiers à suivre, les compteurs d’onglets et l’alerte de retard', async () => {
@@ -219,8 +223,7 @@ describe('LocataireFormPage', () => {
 
 describe('LocataireDetailPage, dette', () => {
   it('affiche le bandeau de dette, la ligne Logement et ouvre le compte', async () => {
-    const tenantAccount = vi.fn(() => <p>Compte de l’application</p>);
-    renderLot(<LocataireDetailPage id="koffi-adjovi" />, { tenantAccount });
+    renderLot(<LocataireDetailPage id="koffi-adjovi" />, { tenantAccountPage: accountPage() });
     const banner = await screen.findByRole('alert');
     expect(norm(banner.textContent)).toContain('Dette de 850 € depuis 12 jours');
     expect(norm(banner.textContent)).toContain('Échéance du 01/11/2026 impayée');
@@ -260,13 +263,21 @@ describe('LocataireDetailPage', () => {
   });
 
   it('ajoute l’onglet « Compte et dette » fourni par l’application, avec le tiers du locataire', async () => {
-    const tenantAccount = vi.fn(() => <p>Compte de l’application</p>);
-    renderLot(<LocataireDetailPage id="koffi-adjovi" />, { tenantAccount });
+    const tenantAccountPage = accountPage();
+    renderLot(<LocataireDetailPage id="koffi-adjovi" />, { tenantAccountPage });
     await screen.findByRole('heading', { name: /Koffi Adjovi/ });
-    expect(tenantAccount).not.toHaveBeenCalled();
+    expect(tenantAccountPage).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('tab', { name: 'Compte et dette' }));
     expect(screen.getByText('Compte de l’application')).toBeTruthy();
-    expect(tenantAccount).toHaveBeenCalledWith({ partyId: 'koffi-adjovi', partyName: 'Koffi Adjovi' });
+    expect(tenantAccountPage).toHaveBeenCalledWith(expect.objectContaining({ partyId: 'koffi-adjovi', partyName: 'Koffi Adjovi' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Vue d’ensemble' }));
+    expect(screen.queryByText('Compte de l’application')).toBeNull();
+  });
+
+  it('ouvre directement le compte quand l’adresse le demande', async () => {
+    renderLot(<LocataireDetailPage id="koffi-adjovi" />, { tenantAccountPage: accountPage(), search: 'onglet=compte' });
+    expect(await screen.findByText('Compte de l’application')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Compte et dette' }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('n’affiche pas l’onglet « Compte et dette » sans action fournie', async () => {

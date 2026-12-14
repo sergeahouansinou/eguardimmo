@@ -94,7 +94,8 @@ describe("abonnement de l’agence relié à l’API", () => {
 
     const actuelle = await screen.findByRole("region", { name: "Formule actuelle" });
     expect(within(actuelle).getByText("Essai gratuit")).toBeTruthy();
-    expect(within(actuelle).getByText("27/12/2026")).toBeTruthy();
+    expect(within(actuelle).getByText("Fin de l’essai le 27/12/2026")).toBeTruthy();
+    expect(within(actuelle).getByText("Formule Gratuit")).toBeTruthy();
     expect(within(await planCard("Silver")).getByText(/4,90\s€ HT par mois/)).toBeTruthy();
     expect(within(await planCard("Gold")).getByText(/10,90\s€ HT par mois/)).toBeTruthy();
     expect(within(await planCard("Gratuit")).getByText("Formule actuelle")).toBeTruthy();
@@ -168,7 +169,7 @@ describe("abonnement de l’agence relié à l’API", () => {
     expect(await screen.findByText("Formule Gold active")).toBeTruthy();
     expect(view.callsTo("POST", `${BASE}/change`)[0]?.body).toEqual({ plan: "gold", interval: "month" });
     expect(view.callsTo("POST", `${BASE}/checkout`)).toHaveLength(0);
-    expect(within(screen.getByRole("region", { name: "Formule actuelle" })).getByText("Gold")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Formule actuelle" })).getByText("Formule Gold, mensuelle")).toBeTruthy();
   });
 
   it("guide le choix de formule en deux étapes : formules puis paiement, avec retour possible", async () => {
@@ -176,7 +177,7 @@ describe("abonnement de l’agence relié à l’API", () => {
 
     await view.user.click(await screen.findByRole("button", { name: "Changer de formule" }));
     const choix = await screen.findByRole("dialog", { name: "Changer de formule" });
-    expect(within(choix).getByText("Formule actuelle : Gratuit")).toBeTruthy();
+    expect(within(choix).getByText("Formule actuelle : Gratuit · Agence Soleil")).toBeTruthy();
     expect(within(choix).getByRole("radio", { name: "Annuel, 1 mois offerts" })).toBeTruthy();
     expect(within(choix).getByRole("listitem", { current: "step" }).textContent).toContain("Formule");
     const gold = within(choix).getByRole("radio", { name: "Formule Gold" });
@@ -268,6 +269,7 @@ describe("abonnement de l’agence relié à l’API", () => {
     await view.user.click(await screen.findByRole("button", { name: "Changer de formule" }));
     const choix = await screen.findByRole("dialog", { name: "Changer de formule" });
     expect(await within(choix).findByText("Vous gérez 14 biens et 4 collaborateurs : la formule Gratuit en couvre 1 et 1. Gold les couvre tous.")).toBeTruthy();
+    expect(within(choix).getByText("Formule actuelle : Gratuit · Agence Soleil")).toBeTruthy();
   });
 
   it("programme le retour au plan Gratuit puis reprend le renouvellement", async () => {
@@ -300,7 +302,7 @@ describe("abonnement de l’agence relié à l’API", () => {
     const pdf = await within(factures).findByRole("link", { name: "PDF de la facture D3AB57CB-0006" });
     expect(pdf.getAttribute("href")).toMatch(/^https:\/\/pay\.stripe\.com\/invoice\//);
     expect(pdf.getAttribute("rel")).toBe("noopener noreferrer");
-    expect(within(factures).getByText(/^441(,00)?\s€$/)).toBeTruthy();
+    expect(within(factures).getByText(/· 441(,00)?\s€ TTC$/)).toBeTruthy();
 
     await view.user.click(screen.getByRole("button", { name: "Gérer les moyens de paiement" }));
     await waitFor(() => {
@@ -313,7 +315,7 @@ describe("abonnement de l’agence relié à l’API", () => {
     renderBilling({ [`GET ${BASE}`]: { body: subscriptionActive }, [`GET ${BASE}/invoices`]: { body: invoices } });
 
     const carte = await screen.findByRole("region", { name: "Facturation" });
-    expect(within(carte).getByText("Agence abonnée")).toBeTruthy();
+    expect(within(carte).getByText("Société")).toBeTruthy();
     expect(within(carte).getByText("Agence Soleil")).toBeTruthy();
     expect(within(carte).getByText(/saisis et modifiés chez Stripe/)).toBeTruthy();
     expect(within(carte).queryByText(/Non renseigné/)).toBeNull();
@@ -384,9 +386,10 @@ describe("abonnement de l’agence relié à l’API", () => {
   it("rappelle le tarif de la formule payée dans la formule actuelle", async () => {
     renderBilling({ [`GET ${BASE}`]: { body: subscriptionActive } });
     const actuelle = await screen.findByRole("region", { name: "Formule actuelle" });
-    expect(within(actuelle).getByText("Tarif")).toBeTruthy();
+    expect(within(actuelle).getByText("Formule Silver, mensuelle")).toBeTruthy();
+    expect(within(actuelle).getByText("Période en cours depuis le 12/12/2026 · renouvellement le 12/01/2027")).toBeTruthy();
     expect(within(actuelle).getByText(/4,90\s€ HT par mois/)).toBeTruthy();
-    expect(within(actuelle).getByText("Le badge « Silver » de la barre du haut mène aussi à cette page.")).toBeTruthy();
+    expect(within(actuelle).getByText(/La formule est aussi visible et modifiable depuis le badge « Silver » de la barre du haut\./)).toBeTruthy();
   });
 
   it("compare les formules dans la fenêtre de choix avec les libellés détaillés", async () => {

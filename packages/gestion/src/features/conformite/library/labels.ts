@@ -6,6 +6,9 @@ export const libraryKindLabel: Record<LibraryKind, string> = {
   lease: 'Bail',
   diagnostic: 'Diagnostic',
   photo: 'Photo',
+  quote: 'Devis',
+  compliance: 'Conformité',
+  report: 'Compte rendu',
   other: 'Autre',
 };
 

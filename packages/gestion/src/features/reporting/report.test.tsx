@@ -253,6 +253,24 @@ describe('génération, PDF et CSV', () => {
     expect(document.querySelector('iframe, object, embed')).toBeNull();
   });
 
+  it('compte les lots et les quittances figés servis avec le détail', async () => {
+    const receipts = [{ number: 'Q-2026-0001', lease_id: api.IDS.lease, issued_on: '2026-10-06' }];
+    renderGenerated({ [`GET ${reportUrl(generatedId)}`]: { body: { data: { ...api.reportGeneratedDetail.data, receipts, recovery_cases: [] } } } });
+    const contents = within(await screen.findByRole('region', { name: 'Contenu du compte rendu' }, SLOW));
+    expect(contents.getByText('Quittances').nextElementSibling?.textContent).toBe('1');
+  });
+
+  it('affiche le PDF dans la page seulement à la demande', async () => {
+    const createObjectURL = vi.fn<(blob: Blob) => string>(() => 'blob:apercu');
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
+    const { callsTo } = renderGenerated({ [`GET ${reportUrl(generatedId, '/pdf')}`]: { pdf: '%PDF-1.7' } });
+    const user = userEvent.setup();
+    await user.click(await button('Afficher l’aperçu'));
+    const frame = await screen.findByTitle('Aperçu du PDF', undefined, SLOW);
+    expect(frame.getAttribute('src')).toBe('blob:apercu');
+    expect(callsTo('GET', reportUrl(generatedId, '/pdf'))).toHaveLength(1);
+  });
+
   it('un PDF indisponible n’est pas présenté comme un échec définitif', async () => {
     renderGenerated({ [`GET ${reportUrl(generatedId, '/pdf')}`]: { status: 503, body: api.problem('report_pdf_unavailable', 'x'), headers: { 'Retry-After': '30' } } });
     const user = userEvent.setup();

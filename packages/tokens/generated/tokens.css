@@ -29,6 +29,7 @@
   --eg-nav-text: #DDE4E5;
   --eg-nav-muted: #9AAAAE;
   --eg-nav-active: #C6EC4F;
+  --eg-nav-alert: #F97066;
   --eg-nav-active-bg: rgb(198 236 79 / 0.14);
   --eg-info-bg: #F1F9FB;
   --eg-info-border: #7FB8C7;
@@ -140,6 +141,7 @@
     --eg-nav-text: #DDE4E5;
     --eg-nav-muted: #9AAAAE;
     --eg-nav-active: #C6EC4F;
+    --eg-nav-alert: #F97066;
     --eg-nav-active-bg: rgb(198 236 79 / 0.14);
     --eg-info-bg: rgb(42 143 168 / 0.16);
     --eg-info-border: #2A8FA8;
@@ -197,6 +199,7 @@
   --eg-nav-text: #DDE4E5;
   --eg-nav-muted: #9AAAAE;
   --eg-nav-active: #C6EC4F;
+  --eg-nav-alert: #F97066;
   --eg-nav-active-bg: rgb(198 236 79 / 0.14);
   --eg-info-bg: rgb(42 143 168 / 0.16);
   --eg-info-border: #2A8FA8;

@@ -1,4 +1,10 @@
 export { SpaceShell } from './shell/SpaceShell';
+export { ShellChromeProvider, useShellChrome } from './chrome/context';
+export type { SearchScope, ShellChrome } from './chrome/context';
+export { SavedViews } from './savedViews/SavedViews';
+export type { SavedViewsProps } from './savedViews/SavedViews';
+export { SavedViewsProvider } from './savedViews/context';
+export type { SavedViewFilters, SavedViewScreen } from './savedViews/model';
 export type { SpaceShellProps } from './shell/SpaceShell';
 export { filterPages, normalizeSearchText } from './shell/CommandPalette';
 export { resolveNavigation } from './config/types';
@@ -13,6 +19,7 @@ export type {
   NotificationsConfig,
   DataSearch,
   PageResult,
+  QuickAction,
   SearchGroup,
   SearchHit,
   SearchOutcome,
@@ -52,7 +59,11 @@ export type { AccountPanelProps } from './account/AccountIdentityPanel';
 export { AccountSecurityPanel } from './account/AccountSecurityPanel';
 export { describeAccountFailure } from './account/failure';
 export type { AccountFailure, AccountFailureKind } from './account/failure';
-export { accountKeys } from './account/queries';
+export { accountKeys, useAccountDevices, useAccountIdentity, useAccountSecurity } from './account/queries';
+export { ProfilesCard } from './account/AccountIdentityPanel';
+export { DeletionCard } from './account/AccountSecurityPanel';
+export { DevicesCard } from './account/DevicesCard';
+export { HubLink } from './account/parts';
 export { NotificationsApiProvider } from './notifications/api/context';
 export type { NotificationsApiProviderProps } from './notifications/api/context';
 export { ApiNotificationsPage } from './notifications/api/ApiNotificationsPage';
@@ -61,5 +72,6 @@ export { NotificationPreferencesPage } from './notifications/api/PreferencesPage
 export type { NotificationPreferencesPageProps } from './notifications/api/PreferencesPage';
 export { NotificationPreferencesPanel } from './notifications/api/PreferencesPanel';
 export type { NotificationPreferencesPanelProps, PreferencesFrame, PreferencesFrameState } from './notifications/api/PreferencesPanel';
+export type { PreferenceType } from './notifications/api/model';
 export { csvCell, csvDocument, csvLine } from './lib/csv';
 export type { CsvCell } from './lib/csv';

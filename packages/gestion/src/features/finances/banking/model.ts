@@ -195,6 +195,24 @@ export interface BankLine {
   lockVersion: number;
   matchId: string | null;
   suggestion: Suggestion | null;
+  bookLines?: PairedBookLine[];
+}
+
+export interface PairedBookLine extends BookLine {
+  relation: 'match' | 'suggestion';
+}
+
+export interface LinePage extends Page<BankLine> {
+  total?: number;
+}
+
+export interface BankingOverview {
+  account: { id: string; label: string; bankName: string | null; last4: string; ledgerRole: LedgerRole; currency: Currency } | null;
+  bankBalance: Money | null;
+  bookBalance: Money | null;
+  gap: Money | null;
+  counts: { unmatched: number; suggested: number; matched: number; ignored: number; reconciliations: number };
+  lastStatement: { periodTo: string; importedAt: string | null } | null;
 }
 
 export interface BookLine {
@@ -284,6 +302,12 @@ export interface LineQuery {
   amount?: number | null;
   from?: string | null;
   to?: string | null;
+  q?: string;
+  amountMin?: number;
+  amountMax?: number;
+  suggested?: boolean;
+  includeBook?: boolean;
+  perPage?: number;
 }
 
 export interface BookLineQuery {

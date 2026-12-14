@@ -7,7 +7,7 @@ import { actorLabel, fileKindLabel } from '../labels';
 import type { InterventionDetail } from '../model';
 import { useRowAction } from './rowActions';
 
-export function FilesCard({ intervention, canAdd, canWrite, onAdd }: { intervention: InterventionDetail; canAdd: boolean; canWrite: boolean; onAdd: () => void }) {
+export function FilesCard({ intervention, canAdd, canWrite, onAdd, withNames = false }: { intervention: InterventionDetail; canAdd: boolean; canWrite: boolean; onAdd: () => void; withNames?: boolean }) {
   const notify = useNotify();
   const download = useFileDownload();
   const run = useRowAction();
@@ -38,6 +38,7 @@ export function FilesCard({ intervention, canAdd, canWrite, onAdd }: { intervent
             <li key={file.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-2 first:border-t-0">
               <span className="flex min-w-0 flex-col">
                 <b className="text-body-strong text-fg">{fileKindLabel[file.kind]}</b>
+                {withNames && file.name ? <span className="text-caption text-fg [overflow-wrap:anywhere]">{file.name}</span> : null}
                 <span className="text-caption text-fg-subtle">{`Ajoutée par ${actorLabel[file.uploadedByKind].toLowerCase()} le ${formatDateFr(file.createdAt)}`}</span>
               </span>
               <span className="flex flex-wrap items-center gap-1">

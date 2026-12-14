@@ -17,6 +17,8 @@ const baseRoutes: Routes = { [`GET ${orgUrl}`]: { body: fx.organization }, [`GET
 const input = (overrides: Partial<LegalIdentityInput> = {}): LegalIdentityInput => ({
   legalName: 'Agence du Port SARL',
   address: { line1: '12 rue du Port', line2: null, postalCode: '13002', city: 'Marseille', country: 'FR' },
+  phone: null,
+  contactEmail: null,
   siren: '123456782',
   siret: null,
   vatNumber: null,
@@ -115,6 +117,8 @@ describe('enregistrement', () => {
     expect(callsTo('PUT', legalUrl)[0]?.body).toEqual({
       legal_name: 'Agence du Port SARL',
       address: { line1: '12 rue du Port', line2: null, postal_code: '13002', city: 'Marseille', country: 'FR' },
+      phone: null,
+      contact_email: null,
       siren: '123456782',
       siret: '12345678200019',
       vat_number: null,

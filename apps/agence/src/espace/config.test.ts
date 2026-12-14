@@ -55,15 +55,13 @@ describe("entrée Factures de la navigation", () => {
 });
 
 describe("entrées Fonds de tiers et Clôture de la navigation", () => {
-  const finances = (ownerFunds: boolean) => buildNavigation(undefined, { rent: true, ownerFunds }).sections.find((section) => section.id === "finances")?.entries ?? [];
+  const comptabilite = (ownerFunds: boolean) => buildNavigation(undefined, { rent: true, banking: true, ownerFunds }).sections.find((section) => section.id === "comptabilite")?.entries ?? [];
 
-  it("n'apparaissent qu'en mode api, après les honoraires", () => {
-    expect(finances(false).map((entry) => entry.id)).not.toContain("fonds");
-    expect(finances(false).map((entry) => entry.id)).not.toContain("cloture");
-    const ids = finances(true).map((entry) => entry.id);
-    expect(ids.indexOf("fonds")).toBe(ids.indexOf("honoraires") + 1);
-    expect(finances(true).find((entry) => entry.id === "fonds")?.href).toBe("/finances/fonds");
-    expect(finances(true).find((entry) => entry.id === "cloture")?.href).toBe("/finances/cloture");
+  it("n'apparaissent qu'en mode api, sous Comptabilité après la banque", () => {
+    expect(comptabilite(false).map((entry) => entry.id)).toEqual(["banque"]);
+    expect(comptabilite(true).map((entry) => entry.id)).toEqual(["banque", "fonds", "cloture"]);
+    expect(comptabilite(true).find((entry) => entry.id === "fonds")?.href).toBe("/finances/fonds");
+    expect(comptabilite(true).find((entry) => entry.id === "cloture")?.href).toBe("/finances/cloture");
   });
 
   it("ne les expose à la recherche qu'en mode api", () => {
@@ -73,14 +71,16 @@ describe("entrées Fonds de tiers et Clôture de la navigation", () => {
 });
 
 describe("entrées Fiscalité des mandants et Analytique de la navigation", () => {
-  const finances = (options: { tax?: boolean; analytics?: boolean }) => buildNavigation(undefined, { rent: true, ...options }).sections.find((section) => section.id === "finances")?.entries ?? [];
+  const section = (id: string, options: { tax?: boolean; analytics?: boolean }) => buildNavigation(undefined, { rent: true, ...options }).sections.find((candidate) => candidate.id === id)?.entries ?? [];
+  const finances = (options: { tax?: boolean; analytics?: boolean }) => section("finances", options);
 
-  it("n'apparaissent qu'en mode api, après les comptes rendus", () => {
-    expect(finances({}).map((entry) => entry.id)).not.toEqual(expect.arrayContaining(["fiscalite", "analytique"]));
+  it("placent la fiscalité après les comptes rendus et l'analytique sous Pilotage, en mode api seulement", () => {
+    expect(finances({}).map((entry) => entry.id)).not.toContain("fiscalite");
+    expect(section("pilotage", {})).toEqual([]);
     const ids = finances({ tax: true, analytics: true }).map((entry) => entry.id);
     expect(ids.indexOf("fiscalite")).toBe(ids.indexOf("comptes-rendus") + 1);
     expect(finances({ tax: true }).find((entry) => entry.id === "fiscalite")?.href).toBe("/finances/fiscalite");
-    expect(finances({ analytics: true }).find((entry) => entry.id === "analytique")?.href).toBe("/analytique");
+    expect(section("pilotage", { analytics: true }).find((entry) => entry.id === "analytique")?.href).toBe("/analytique");
   });
 
   it("ne les expose à la recherche qu'en mode api", () => {
@@ -125,7 +125,7 @@ describe("entrée Impayés de la navigation", () => {
       expect(impayes(rent)?.href).toBe("/finances/impayes");
       expect(impayes(rent)?.activeFor).toEqual(["/finances/recouvrement"]);
     }
-    expect(buildNavigation(undefined, { rent: false }).sections.flatMap((section) => section.entries)).toHaveLength(16);
+    expect(buildNavigation(undefined, { rent: false }).sections.flatMap((section) => section.entries)).toHaveLength(18);
   });
 
   it("n'expose les dossiers à la recherche qu'en mode api", () => {
@@ -138,9 +138,9 @@ describe("navigation de l'espace agence", () => {
   const navigation = buildNavigation();
   const entries = [...navigation.sections.flatMap((section) => section.entries), ...navigation.footer];
 
-  it("liste les 3 sections et le pied de navigation sans doublon", () => {
-    expect(navigation.sections.map((section) => section.label)).toEqual(["Gestion", "Finances", "Suivi"]);
-    expect(entries).toHaveLength(18);
+  it("liste les sections non vides et le pied de navigation sans doublon", () => {
+    expect(navigation.sections.map((section) => section.label)).toEqual(["Accueil", "Gestion", "Finances", "Suivi", "Organisation"]);
+    expect(entries).toHaveLength(19);
     expect(new Set(entries.map((entry) => entry.href)).size).toBe(entries.length);
     expect(new Set(entries.map((entry) => entry.id)).size).toBe(entries.length);
   });
@@ -287,25 +287,28 @@ describe("cohérence de la démonstration", () => {
 });
 
 describe("navigation du support en mode api", () => {
-  const footer = (support?: SupportNavigation) => buildNavigation(undefined, { rent: true, ...(support ? { support } : {}) }).footer;
+  const build = (support?: SupportNavigation) => buildNavigation(undefined, { rent: true, ...(support ? { support } : {}) });
+  const footer = (support?: SupportNavigation) => build(support).footer;
+  const settingsOf = (support?: SupportNavigation) => build(support).sections.find((section) => section.id === "organisation")?.entries.find((entry) => entry.id === "reglages");
 
   it("n'ajoute rien hors mode api", () => {
-    expect(footer().map((entry) => entry.id)).toEqual(["reglages", "equipe"]);
-    expect(footer()[0]?.children).toBeUndefined();
+    expect(footer().map((entry) => entry.id)).toEqual(["aide"]);
+    expect(settingsOf()?.children).toBeUndefined();
   });
 
   it("ajoute l'entrée Support avec le nombre de réponses à lire, pour tous les rôles", () => {
     const entries = footer({ manageAccess: false, requests: 2 });
 
-    expect(entries.map((entry) => entry.id)).toEqual(["reglages", "equipe", "support"]);
+    expect(entries.map((entry) => entry.id)).toEqual(["support", "aide"]);
     expect(entries.find((entry) => entry.id === "support")).toMatchObject({ href: "/support", count: 2 });
-    expect(entries[0]?.children).toBeUndefined();
+    expect(settingsOf({ manageAccess: false, requests: 2 })?.children).toBeUndefined();
   });
 
   it("ne montre les accès du support qu'au propriétaire et aux administrateurs, avec le nombre en attente", () => {
-    const settings = footer({ manageAccess: true, access: 3 })[0];
+    const settings = settingsOf({ manageAccess: true, access: 3 });
 
     expect(settings?.count).toBe(3);
+    expect(settings?.countTone).toBe("alert");
     expect(settings?.children?.map((child) => child.href)).toEqual(["/reglages", "/reglages/acces-support"]);
   });
 
@@ -313,7 +316,7 @@ describe("navigation du support en mode api", () => {
     const entries = footer({ manageAccess: true, requests: 0, access: undefined });
 
     expect(entries.find((entry) => entry.id === "support")?.count).toBeUndefined();
-    expect(entries[0]?.count).toBeUndefined();
+    expect(settingsOf({ manageAccess: true, requests: 0, access: undefined })?.count).toBeUndefined();
   });
 
   it("propose les pages du support à la recherche en mode api seulement", () => {
@@ -339,7 +342,7 @@ describe("navigation de l'agenda, des contacts et du journal", () => {
   it("réserve le journal et le fuseau à l'option activée pour le titulaire et l'administrateur", () => {
     expect(ids({ rent: true, planning: true })).not.toContain("journal");
     expect(ids({ rent: true, activity: true })).toContain("journal");
-    const settings = buildNavigation(undefined, { rent: true, timezone: true }).footer.find((entry) => entry.id === "reglages");
+    const settings = buildNavigation(undefined, { rent: true, timezone: true }).sections.flatMap((section) => section.entries).find((entry) => entry.id === "reglages");
     expect(settings?.children?.map((child) => child.href)).toEqual(["/reglages", "/reglages/fuseau-horaire"]);
   });
 
@@ -357,16 +360,15 @@ describe("navigation de la comptabilité, des annonces et des réglages avancés
 
   it("n'expose rien sans l'accès correspondant", () => {
     const ids = entries({ rent: true }).map((entry) => entry.id);
-    expect(ids).not.toEqual(expect.arrayContaining(["comptabilite"]));
+    expect(ids.filter((id) => id.startsWith("comptabilite"))).toEqual([]);
     expect(ids).not.toContain("annonces");
     expect(entries({ rent: true }).find((entry) => entry.id === "reglages")?.children).toBeUndefined();
   });
 
-  it("place la comptabilité après les honoraires, avec ses quatre écrans", () => {
-    const finances = buildNavigation(undefined, { rent: true, accounting: true }).sections.find((section) => section.id === "finances")?.entries ?? [];
-    const ids = finances.map((entry) => entry.id);
-    expect(ids.indexOf("comptabilite")).toBe(ids.indexOf("honoraires") + 1);
-    expect(finances.find((entry) => entry.id === "comptabilite")?.children?.map((child) => child.href)).toEqual(["/finances/comptabilite", "/finances/comptabilite/grand-livre", "/finances/comptabilite/ecritures", "/finances/comptabilite/releve"]);
+  it("regroupe les quatre écrans comptables sous Comptabilité", () => {
+    const section = buildNavigation(undefined, { rent: true, accounting: true }).sections.find((candidate) => candidate.id === "comptabilite");
+    expect(section?.entries.map((entry) => entry.href)).toEqual(["/finances/comptabilite/grand-livre", "/finances/comptabilite/ecritures", "/finances/comptabilite/releve", "/finances/comptabilite"]);
+    expect(section?.entries.find((entry) => entry.id === "comptabilite-plan")?.exact).toBe(true);
   });
 
   it("expose les annonces au suivi et les réglages avancés sous Réglages", () => {

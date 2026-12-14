@@ -90,11 +90,40 @@ const exercise = {
 const properties = page([{ id: PROPERTY, name: "Résidence des Lilas", type: "building", address: {}, active_units_count: 2, archived_at: null }]);
 const term = (vocabulary: string, key: string, label: string, id: string) => ({ id, vocabulary, key, labels: { fr: label }, semantic_key: null, parent_id: null, position: 1, metadata: { recoverable_by_default: true }, platform: true, system: true, archived: false, hidden: false, overridden: false });
 
+const paging = { page: 1, per_page: 25, total: 1, last_page: 1, as_of: "2026-03-20" };
+const none = { amount: eur(0), count: 0 };
+const expenseOverview = {
+  data: [
+    {
+      source: "expense", id: EXPENSE, intervention: null, date: "2026-03-12", due_on: null, reference: "FAC-2026-014", supplier: { id: null, name: "Société Propreté Plus" },
+      property: { id: PROPERTY, name: "Résidence des Lilas" }, unit: null, mandant: null, category: { id: CATEGORY, label: "Entretien" }, amount: eur(120000), outstanding: null,
+      recoverable: { state: "partial", amount: eur(100000), rubric: "cleaning" }, state: "paid", settlement: "bank", lock_version: 1,
+    },
+  ],
+  meta: {
+    ...paging,
+    tabs: { all: 1, to_approve: 0, to_pay: 0, paid: 1 },
+    kpis: { spent: { month: "2026-03", amount: eur(120000), count: 1 }, to_pay: none, to_approve: none, recoverable: { month: "2026-03", amount: eur(100000) } },
+    totals: { amount: eur(120000) },
+    choices: { categories: [], properties: [], mandants: [], suppliers: [] },
+  },
+};
+const statementOverview = {
+  data: [],
+  meta: {
+    ...paging, total: 0, year: 2025, years: [2025], tabs: { all: 0, draft: 0, sent: 0, settled: 0 },
+    kpis: { statements: { count: 0, sent: 0, settled: 0 }, to_claim: none, to_refund: none, drafts: { count: 0, units: [] } },
+    choices: { properties: [], mandants: [] },
+  },
+};
+
 function stubApi(role = "accountant") {
   const calls: string[] = [];
   const routes: Record<string, unknown> = {
     "/api/v1/me/profiles": { data: [{ space: "organization", label: "Agence Soleil", meta: { organization: ORG, kind: "agency", role } }] },
     [org("/charges/expenses")]: page([expense]),
+    [org("/charges/expenses/overview")]: expenseOverview,
+    [org("/charges/statements/overview")]: statementOverview,
     [org(`/charges/expenses/${EXPENSE}`)]: { data: expense },
     [org("/charges/exercises")]: page([exercise]),
     [org(`/charges/exercises/${EXERCISE}`)]: { data: { ...exercise, items: [], statements: [] } },
@@ -145,7 +174,7 @@ describe("charges de l'agence en mode api", () => {
     const table = await screen.findByRole("table", { name: "Dépenses" });
     expect((await within(table).findAllByText("Société Propreté Plus")).length).toBeGreaterThan(0);
     expect(table.textContent).toMatch(/1\s200/);
-    expect(calls).toContain(org("/charges/expenses"));
+    expect(calls).toContain(org("/charges/expenses/overview"));
     for (const text of DEMO_TEXTS) expect(document.body.textContent).not.toContain(text);
   });
 
@@ -167,12 +196,12 @@ describe("charges de l'agence en mode api", () => {
     expect(screen.getByRole("button", { name: "Enregistrer la dépense" })).toBeTruthy();
   });
 
-  it("sert les exercices et le détail d'un exercice", async () => {
+  it("sert les régularisations depuis l'API", async () => {
     const calls = stubApi();
 
     renderWith(<ExercicesRoute />);
-    expect(await screen.findByRole("table", { name: "Exercices de charges" })).toBeTruthy();
-    expect(calls).toContain(org("/charges/exercises"));
+    expect(await screen.findByText("Aucune régularisation pour 2025")).toBeTruthy();
+    expect(calls).toContain(org("/charges/statements/overview"));
   });
 
   it("sert le détail d'un exercice avec son éditeur de postes", async () => {
@@ -214,7 +243,7 @@ describe("charges de l'agence en mode api", () => {
     renderWith(<DepensesRoute />);
 
     await screen.findByRole("table", { name: "Dépenses" });
-    expect(screen.queryByRole("button", { name: "Exporter en CSV" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Exporter/ })).toBeNull();
   });
 });
 

@@ -11,7 +11,7 @@ import type { InsuranceSubmission } from './model';
 import { rejectSchema } from './schemas';
 import type { RejectInput, RejectValues } from './schemas';
 
-export function RejectDialog({ submission, tenant, onClose }: { submission: InsuranceSubmission | null; tenant: string; onClose: () => void }) {
+export function RejectDialog({ submission, tenant, onClose }: { submission: Pick<InsuranceSubmission, 'id'> | null; tenant: string; onClose: () => void }) {
   return (
     <Dialog open={submission !== null} onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent
@@ -25,7 +25,7 @@ export function RejectDialog({ submission, tenant, onClose }: { submission: Insu
   );
 }
 
-function RejectForm({ submission, onDone }: { submission: InsuranceSubmission; onDone: () => void }) {
+function RejectForm({ submission, onDone }: { submission: Pick<InsuranceSubmission, 'id'>; onDone: () => void }) {
   const reject = useRejectInsurance();
   const notify = useNotify();
   const [failure, setFailure] = useState<unknown>(null);

@@ -1,10 +1,11 @@
 import { ToastProvider, TooltipProvider } from "@eguardimmo/ui";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/app/providers";
 import InvitationApiPage from "./inviter/page";
+import EquipePage from "./page";
 import RolesPage from "./roles/page";
 
 const ORG = "01934f6e-0000-7000-8000-00000000000b";
@@ -159,5 +160,97 @@ describe("Invitation d'un membre en mode api", () => {
 
     expect(await screen.findByText(/n'est pas appliqué par le serveur : un membre y verrait tous les biens/)).toBeTruthy();
     expect(calls).toContain(`POST ${org("/members")}`);
+  });
+});
+
+const colleague = (suffix: string, first: string, last: string, changes: Record<string, unknown> = {}) => ({
+  ...team.data[0],
+  id: `01934f6e-0000-7000-8000-0000000000${suffix}`,
+  first_name: first,
+  last_name: last,
+  email: `${first.toLowerCase()}.${last.toLowerCase()}@example.com`,
+  role: "manager",
+  two_factor: "disabled",
+  self: false,
+  ...changes,
+});
+
+const agencyTeam = {
+  data: [
+    team.data[0],
+    colleague("b2", "Julien", "Marchand"),
+    colleague("b3", "Mathieu", "Garnier", { role: "accountant", status: "invited", two_factor: "pending", last_login_at: null, invited_at: "2026-11-15T09:00:00+00:00", joined_at: null }),
+  ],
+  meta: { two_factor_required: true, seat_limit: 3 },
+};
+
+const subscription = { data: { plan: { code: "gold", name: "Gold" } } };
+
+describe("Équipe en mode api", () => {
+  const rows = () => within(screen.getByRole("table", { name: "Membres de l'équipe" })).getAllByRole("row").slice(1);
+
+  it("liste les collaborateurs du serveur, les places de la formule et les actions de la planche", async () => {
+    const calls = stubApi({ [org("/members")]: agencyTeam, [org("/subscription")]: subscription });
+
+    renderWith(<EquipePage />);
+
+    expect(await screen.findByText("Formule Gold : 2 collaborateurs actifs sur 3. L'invitation en attente occupera la dernière place.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Rôles et droits" }).getAttribute("href")).toBe("/equipe/roles");
+    expect(screen.getByRole("link", { name: "Inviter un collaborateur" }).getAttribute("href")).toBe("/equipe/inviter");
+    expect(screen.getByRole("tab", { name: /Invitations/ }).textContent).toContain("1");
+    expect(screen.queryByRole("tab", { name: /Désactivés/ })).toBeNull();
+    expect(rows()).toHaveLength(3);
+    expect(within(screen.getByRole("row", { name: /En ligne/ })).getByText("En ligne")).toBeTruthy();
+    expect(screen.getAllByText("Tous les mandants")).toHaveLength(3);
+    expect(screen.getByText("Affichage de 1 à 3 sur 3")).toBeTruthy();
+    expect(calls.every((call) => call.startsWith("GET "))).toBe(true);
+  });
+
+  it("filtre par onglet et par recherche, et garde le renvoi dans le menu de la ligne", async () => {
+    const calls = stubApi({
+      [org("/members")]: agencyTeam,
+      [`POST ${org("/members/01934f6e-0000-7000-8000-0000000000b3/invitation")}`]: { data: agencyTeam.data[2] },
+    });
+    renderWith(<EquipePage />);
+    expect(await screen.findByText(/^Votre formule :/)).toBeTruthy();
+
+    await userEvent.type(screen.getByRole("searchbox", { name: "Rechercher un membre" }), "marchand");
+    expect(rows()).toHaveLength(1);
+    await userEvent.clear(screen.getByRole("searchbox", { name: "Rechercher un membre" }));
+    await userEvent.click(screen.getByRole("tab", { name: /Invitations/ }));
+    expect(rows()).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole("button", { name: "Plus d'actions pour Mathieu Garnier" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Renvoyer l'invitation" }));
+
+    await waitFor(() => { expect(calls).toContain(`POST ${org("/members/01934f6e-0000-7000-8000-0000000000b3/invitation")}`); });
+  });
+
+  it("annonce une équipe illisible sans liste inventée", async () => {
+    stubApi({ [org("/members")]: new Response(JSON.stringify({ code: "server_error", title: "Erreur", status: 500 }), { status: 500, headers: { "Content-Type": "application/json" } }) });
+
+    renderWith(<EquipePage />);
+
+    expect(await screen.findByText("L'équipe n'a pas pu être chargée", undefined, { timeout: 9000 })).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
+  }, 15000);
+});
+
+describe("Invitation d'un collaborateur : repères de la planche", () => {
+  it("montre les droits du rôle choisi, copie ceux d'un collaborateur et compte les champs remplis", async () => {
+    stubApi({ [org("/members")]: { ...agencyTeam, meta: { two_factor_required: true, seat_limit: null } } });
+
+    renderWith(<InvitationApiPage />);
+
+    const rights = await screen.findByRole("region", { name: "Droits du rôle" });
+    expect(await within(rights).findByText("Mandants et mandats")).toBeTruthy();
+    expect(screen.getByText("Double authentification exigée dès la première connexion.")).toBeTruthy();
+    expect(screen.getByText("1 champ obligatoire sur 4 rempli")).toBeTruthy();
+    expect(screen.getByRole("radio", { name: /Comptable/ })).toHaveProperty("checked", true);
+
+    await userEvent.click(screen.getByRole("combobox", { name: /Copier les droits/ }));
+    await userEvent.click(await screen.findByRole("option", { name: "Julien Marchand (Gestionnaire)" }));
+
+    expect(screen.getByRole("radio", { name: /Gestionnaire/ })).toHaveProperty("checked", true);
   });
 });

@@ -2,7 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../test/axe';
+import { norm } from '../../../test/lots';
 import * as api from './api/responses.fixtures';
+import { reportsBoard } from './board/fixtures';
 import { GeneratePage } from './GeneratePage';
 import { renderReporting, reportingUrl } from './testing';
 
@@ -22,6 +24,21 @@ const mandantBox = (name: string) => screen.findByRole('checkbox', { name }, SLO
 const generateButton = () => screen.getByRole('button', { name: /^Générer / });
 
 describe('génération par lot', () => {
+  it('complète les mandants et le récapitulatif avec les lots et montants de la période', async () => {
+    const { callsTo } = renderReporting(<GeneratePage />, { [`GET ${reportingUrl('/management-reports/overview')}`]: { body: reportsBoard } });
+    await userEvent.click(await mandantBox('Awa Diallo'));
+    await userEvent.click(await mandantBox('SCI Les Tilleuls'));
+    const mandants = screen.getByRole('region', { name: 'Mandants' });
+    await waitFor(() => { expect(norm(mandants.textContent)).toContain('Particulier · 2 lots'); }, SLOW);
+    expect(norm(mandants.textContent)).toContain('641,20 €');
+    const recap = within(screen.getByRole('region', { name: 'Récapitulatif' }));
+    expect(recap.getByText('Lots').nextElementSibling?.textContent).toBe('5');
+    expect(norm(recap.getByText('Net à reverser').nextElementSibling?.textContent)).toBe('1 557,20 €');
+    expect(recap.getByText('Quittances').nextElementSibling?.textContent).toBe('3');
+    expect(screen.getByText('2 champs obligatoires sur 2 remplis')).toBeTruthy();
+    expect(callsTo('GET', reportingUrl('/management-reports/overview'))[0]?.search.get('to')).toBe('2026-10-31');
+  });
+
   it('propose le mois écoulé et les mandants du serveur, sans rien sélectionner', async () => {
     const { container } = renderReporting(<GeneratePage />, {});
     await mandantBox('Awa Diallo');
@@ -36,7 +53,7 @@ describe('génération par lot', () => {
     renderReporting(<GeneratePage />, {});
     await mandantBox('Awa Diallo');
     const steps = screen.getByRole('list', { name: 'Étapes de la génération' });
-    expect(within(steps).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Période—', '2Mandants—', '3Contenu—', '4Diffusion—', '5Récapitulatif']);
+    expect(within(steps).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Période', '2Mandants', '3Contenu', '4Diffusion', '5Récapitulatif']);
     expect(within(steps).getByText('Mandants').closest('li')?.getAttribute('aria-current')).toBe('step');
     const recap = screen.getByRole('region', { name: 'Récapitulatif' });
     expect(within(recap).getByText('Documents').nextElementSibling?.textContent).toBe('0');

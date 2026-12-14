@@ -1,4 +1,5 @@
 export { ActivityJournalPage } from './ActivityJournalPage';
+export { AgencyJournalPage } from './agency/AgencyJournalPage';
 export { ActivityEntityHistory } from './ActivityEntityHistory';
 export type { ActivityEntityHistoryProps } from './ActivityEntityHistory';
 export { ActivitySourceProvider, useActivitySource } from './source';

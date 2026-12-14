@@ -1,5 +1,7 @@
 'use client';
 
+import type { Query } from '@eguardimmo/api';
+import type { ContactRegisterPage } from './agency/register';
 import { MissingSourceError, createSourceContext } from '../locataires/kit/sourceContext';
 import type { Page } from '../orgapi/model';
 import type {
@@ -22,6 +24,7 @@ import type {
 export interface DirectorySource {
   readonly organizationId: string | null;
   contacts: (query: ContactQuery) => Promise<Page<ContactSummary>>;
+  register: (query: Query) => Promise<ContactRegisterPage>;
   contact: (id: string) => Promise<ContactDetail>;
   createContact: (input: ContactInput, allowDuplicate: boolean) => Promise<ContactDetail>;
   updateContact: (id: string, lockVersion: number, fields: ContactFields) => Promise<ContactDetail>;

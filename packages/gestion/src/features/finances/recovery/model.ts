@@ -1,3 +1,4 @@
+import type { Address, NextStep, Reminders } from './debtModel';
 import type { InstallmentStatus, Money, Page } from '../rent/model';
 
 export type { Money, Page };
@@ -78,7 +79,7 @@ export interface AgedBalanceRow {
   name: string | null;
   leaseId: string;
   leaseReference: string;
-  unit: { id: string; reference: string; propertyId: string; propertyName: string } | null;
+  unit: { id: string; reference: string; address: Address; propertyId: string; propertyName: string } | null;
   mandant: { partyId: string; name: string | null } | null;
   outstanding: Money;
   buckets: Record<AgingBucket, Money>;
@@ -86,6 +87,10 @@ export interface AgedBalanceRow {
   oldestDueDate: string;
   daysOverdue: number;
   lastPaymentOn: string | null;
+  notDue: Money;
+  hasAccount: boolean;
+  reminders: Reminders;
+  nextStep: NextStep | null;
   followUp: { caseId: string; number: string; status: CaseStatus; lastAct: { type: ActType; performedOn: string } | null } | null;
 }
 
@@ -96,6 +101,7 @@ export interface AgedBalance {
   buckets: { bucket: AgingBucket; outstanding: Money; items: number }[];
   rows: AgedBalanceRow[];
   unassigned: { items: number; outstanding: Money };
+  notDue: Money;
 }
 
 export interface UnpaidQuery {

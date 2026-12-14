@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "../providers";
-import { debtorsResponse, leasesResponse, mandantsEmptyResponse, partiesResponse, tenanciesResponse, unitsResponse } from "@/features/recherche/responses.fixtures";
+import { debtorsResponse, leasesResponse, mandantsEmptyResponse, partiesResponse, portfolioResponse, tenanciesResponse } from "@/features/recherche/responses.fixtures";
 import { EspaceShell } from "./EspaceShell";
 
 const ORG = "01934f6e-0000-7000-8000-00000000000b";
@@ -140,7 +140,7 @@ describe("coquille de l'espace agence en mode api", () => {
 
     const side = await screen.findByRole("navigation", { name: "Navigation principale" });
     expect(await within(side).findByRole("link", { name: /Messages\s*3$/ })).toBeTruthy();
-    for (const label of ["Mandats", "Biens sous mandat", "Impayés", "Reversements", "Comptes rendus", "Interventions"]) {
+    for (const label of ["Mandats", "Biens sous mandat", "Impayés et dettes", "Reversements", "Comptes rendus", "Interventions"]) {
       expect(within(side).queryByRole("link", { name: new RegExp(`${label}\\s*\\d`) }), label).toBeNull();
     }
   });
@@ -261,7 +261,7 @@ describe("coquille de l'espace agence en mode api", () => {
       [`/api/v1/org/${ORG}/leases/tenancies`]: tenanciesResponse,
       [`/api/v1/org/${ORG}/mandates/mandants`]: mandantsEmptyResponse,
       [`/api/v1/org/${ORG}/recovery/debtors`]: debtorsResponse,
-      [`/api/v1/org/${ORG}/units`]: unitsResponse,
+      [`/api/v1/org/${ORG}/reporting/portfolio`]: portfolioResponse,
       [`/api/v1/org/${ORG}/leases`]: leasesResponse,
     });
 
@@ -276,8 +276,8 @@ describe("coquille de l'espace agence en mode api", () => {
     await userEvent.type(input, "Pelletier");
 
     const results = screen.getByRole("listbox", { name: "Résultats" });
-    const locataires = await within(results).findByRole("group", { name: "Locataires" });
-    expect(within(locataires).getByRole("option").textContent).toContain("Patrick Pelletier");
+    const best = await within(results).findByRole("group", { name: "Meilleur résultat" });
+    expect(within(best).getByRole("option").textContent).toContain("Patrick Pelletier");
     expect(within(within(results).getByRole("group", { name: "Dettes" })).getByRole("option").textContent).toContain("72 jours de retard");
     expect(within(results).getByRole("group", { name: "Biens" })).toBeTruthy();
     expect(within(results).getByRole("group", { name: "Baux" })).toBeTruthy();
@@ -300,7 +300,7 @@ describe("coquille de l'espace agence en mode api", () => {
     await userEvent.click(search);
     await userEvent.type(await screen.findByRole("combobox", { name: "Rechercher dans l’espace" }), "lieux");
 
-    expect(await screen.findByText(/Recherche indisponible pour : Dettes, Locataires et mandants, Biens, Baux\./)).toBeTruthy();
+    expect(await screen.findByText(/Recherche indisponible pour : Dettes, Locataires et mandants, Biens, Baux, Documents, Grand livre\./)).toBeTruthy();
     const pages = within(screen.getByRole("listbox", { name: "Résultats" })).getByRole("group", { name: "Pages" });
     expect(within(pages).getAllByRole("option").some((option) => option.textContent.includes("États des lieux"))).toBe(true);
   });

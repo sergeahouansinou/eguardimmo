@@ -39,11 +39,12 @@ describe('lot de reversements : lecture', () => {
     const rows = within(table).getAllByRole('row').slice(1).map((row) => norm(row.textContent));
     expect(rows[0]).toContain('1 068 €');
     expect(rows[0]).toContain('IBAN •••• 4321');
-    expect(rows).toHaveLength(1);
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toContain('Total1 068 €');
     const excluded = within(screen.getByRole('table', { name: 'Mandants non inclus dans ce lot' }));
     expect(excluded.getByText('SCI Les Tilleuls')).toBeTruthy();
     expect(excluded.getByText('Aucun compte de paiement valide')).toBeTruthy();
-    expect(screen.getByText('Lot de virements en préparation', { selector: 'h1' })).toBeTruthy();
+    await waitFor(() => { expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Lot de virements, novembre 2026À valider'); });
     expect(screen.getByRole('button', { name: 'Valider le lot' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Exporter/ })).toBeNull();
     await expectNoA11yViolations(container);
@@ -52,13 +53,34 @@ describe('lot de reversements : lecture', () => {
   it('résume le lot : virements, total à virer, honoraires, alerte et retour', async () => {
     renderOwnerFunds(<BatchPage />, batchRoutes(api.batchDraft), { search: lot(draftId) });
     await waitForTable();
-    expect(screen.getByText('1 virement · 1 068 €. Brouillon : le serveur relit chaque compte à la validation.')).toBeTruthy();
+    await waitFor(() => { expect(norm(document.body.textContent)).toContain('1 virement · 1 068 € · exécution le 05/12/2026. Brouillon : le serveur relit chaque compte à la validation.'); });
     expect(norm(screen.getByRole('region', { name: 'Virements' }).textContent)).toContain('1');
     expect(norm(screen.getByRole('region', { name: 'Total à virer' }).textContent)).toContain('1 068 €');
-    expect(norm(screen.getByRole('region', { name: 'Honoraires de l’agence' }).textContent)).toContain('96 €');
+    expect(norm(screen.getByRole('region', { name: 'Honoraires de l’agence' }).textContent)).toContain('Calculés à la validation');
     expect(screen.getByText('Un lot dont un virement est exécuté ne peut plus être annulé')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Retour aux reversements' }).getAttribute('href')).toBe(ownerFundsPaths.payouts);
     expect(screen.getByRole('region', { name: 'Non inclus dans ce lot' })).toBeTruthy();
+  });
+
+  it('détaille les bénéficiaires, les fonds du mois et les contrôles', async () => {
+    renderOwnerFunds(<BatchPage />, batchRoutes(api.batchValidated), { search: lot(validatedId) });
+    const table = await waitForTable();
+    await waitFor(() => { expect(within(table).getByText('Reversement RV-2026-0001')).toBeTruthy(); }, SLOW);
+    expect(within(table).getByText('MAN-2026-0001')).toBeTruthy();
+    expect(norm(screen.getByRole('region', { name: 'Honoraires de l’agence' }).textContent)).toContain('96 €');
+    expect(norm(screen.getByRole('region', { name: 'Exécution' }).textContent)).toContain('05/12/2026');
+    const funds = norm(screen.getByRole('region', { name: 'Fonds de novembre' }).textContent);
+    expect(funds).toContain('Loyers encaissés1 200 €');
+    expect(funds).toContain('Excédent du compte de tiers500 €');
+    expect(funds).toContain('•••• 9087');
+    expect(norm(screen.getByRole('region', { name: 'Contrôles' }).textContent)).toContain('Mandats en vigueur1 sur 1');
+  });
+
+  it('reste utilisable quand le résumé du lot est indisponible', async () => {
+    renderOwnerFunds(<BatchPage />, { [`GET ${batchUrl(draftId)}`]: { body: api.batchDraft } }, { search: lot(draftId) });
+    await waitForTable();
+    expect(screen.getByText('Lot de virements en préparation', { exact: false, selector: 'h1' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Valider le lot' })).toBeTruthy();
   });
 
   it('un lot validé n’affiche plus l’alerte du brouillon ni de section « non inclus »', async () => {
@@ -71,7 +93,8 @@ describe('lot de reversements : lecture', () => {
   it('un lot validé annonce le second approbateur requis', async () => {
     renderOwnerFunds(<BatchPage />, batchRoutes(api.batchValidated), { search: lot(validatedId) });
     expect(await screen.findByText('Second approbateur requis', {}, SLOW)).toBeTruthy();
-    expect(screen.getByText('Lot de virements RV-2026-0001', { selector: 'h1' })).toBeTruthy();
+    await waitFor(() => { expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Lot de virements, novembre 2026Validé'); });
+    expect(norm(document.body.textContent)).toContain('RV-2026-0001 · 1 virement');
     expect(screen.getByRole('button', { name: /Exporter en CSV/ })).toBeTruthy();
   });
 
