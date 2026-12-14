@@ -27,6 +27,7 @@ use App\Modules\Identity\Http\Controllers\ShowConsoleMeController;
 use App\Modules\Identity\Http\Controllers\ShowMeController;
 use App\Modules\Identity\Http\Controllers\ShowPasswordResetStatusController;
 use App\Modules\Identity\Http\Controllers\ShowSecurityController;
+use App\Modules\Identity\Http\Controllers\ShowSignInActivityController;
 use App\Modules\Identity\Http\Controllers\UpdateMeController;
 use App\Modules\Identity\Http\Controllers\UpdatePhoneController;
 use App\Modules\Identity\Http\Controllers\VerifyEmailFromLinkController;
@@ -43,6 +44,7 @@ Route::middleware(['auth:sanctum', 'no-operator-token'])->group(function (): voi
         Route::post('/me/email-change/confirmation', ConfirmEmailChangeController::class)->middleware('throttle:auth')->name('identity.email-change.confirm');
     });
     Route::get('/me/security', ShowSecurityController::class)->name('identity.security');
+    Route::get('/me/sign-in-activity', ShowSignInActivityController::class)->middleware('throttle:30,1,sign-in-activity')->name('identity.sign-in-activity');
     Route::get('/me/profiles', ListProfilesController::class)->name('identity.profiles');
     Route::get('/me/devices', ListDevicesController::class)->name('identity.devices.index');
     Route::delete('/me/devices/{device}', RevokeDeviceController::class)->whereUuid('device')->name('identity.devices.destroy');

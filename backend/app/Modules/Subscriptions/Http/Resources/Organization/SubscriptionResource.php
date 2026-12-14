@@ -24,6 +24,7 @@ final class SubscriptionResource extends JsonResource
             'plan' => ['code' => $plan->code, 'name' => $plan->name],
             'status' => $this->resource->status->value,
             'trial_ends_at' => $this->resource->trial_ends_at?->toIso8601String(),
+            'current_period_start' => $this->resource->current_period_start?->toIso8601String(),
             'current_period_end' => $this->resource->current_period_end?->toIso8601String(),
             'currency' => $this->resource->currency,
             'billing_interval' => $this->resource->billing_interval?->value,

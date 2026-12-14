@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Organizations\Models;
 
 use App\Modules\Identity\Models\User;
+use App\Modules\Organizations\Enums\Civility;
 use App\Modules\Organizations\Enums\MemberRole;
 use App\Modules\Organizations\Enums\MemberStatus;
 use App\Modules\Organizations\Enums\ScopeType;
@@ -23,6 +24,8 @@ use Illuminate\Support\Carbon;
  * @property string $email
  * @property string $first_name
  * @property string $last_name
+ * @property Civility|null $civility
+ * @property string|null $job_title
  * @property MemberRole $role
  * @property MemberStatus $status
  * @property ScopeType $scope_type
@@ -75,12 +78,13 @@ final class OrganizationMember extends Model
      */
     public function auditMasked(): array
     {
-        return ['email', 'message'];
+        return ['email', 'message', 'civility'];
     }
 
     protected function casts(): array
     {
         return [
+            'civility' => Civility::class,
             'role' => MemberRole::class,
             'status' => MemberStatus::class,
             'scope_type' => ScopeType::class,

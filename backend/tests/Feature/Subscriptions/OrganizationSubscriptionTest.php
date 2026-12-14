@@ -33,6 +33,7 @@ it('donne à tout membre la formule, le statut et la fin d’essai de son organi
             'plan' => ['code' => 'free', 'name' => 'Gratuit'],
             'status' => 'trialing',
             'trial_ends_at' => '2026-12-27T10:00:00+00:00',
+            'current_period_start' => null,
             'current_period_end' => null,
             'currency' => 'EUR',
             'billing_interval' => null,
@@ -46,6 +47,15 @@ it('suit le statut réel de l’abonnement', function (): void {
 
     $this->actingAs(L::titulaire($this->org))->getJson($this->url)
         ->assertOk()->assertJsonPath('data.status', SubscriptionStatus::Free->value)->assertJsonPath('data.plan.code', 'free');
+});
+
+it('sert les bornes de la période en cours', function (): void {
+    AcrossOrganizations::query(Subscription::class)->where('organization_id', $this->org->id)->update(['current_period_start' => '2026-11-13 00:00:00', 'current_period_end' => '2027-11-13 00:00:00']);
+
+    $this->actingAs(L::titulaire($this->org))->getJson($this->url)
+        ->assertOk()
+        ->assertJsonPath('data.current_period_start', '2026-11-13T00:00:00+00:00')
+        ->assertJsonPath('data.current_period_end', '2027-11-13T00:00:00+00:00');
 });
 
 it('répond 404 subscription_not_found pour une organisation sans abonnement', function (): void {

@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
  * @property string $user_id
  * @property string $fingerprint
  * @property Carbon $last_seen_at
+ * @property Carbon|null $created_at
  */
 final class UserDevice extends Model
 {

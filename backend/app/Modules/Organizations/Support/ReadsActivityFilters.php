@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Organizations\Support;
 
 use App\Modules\Organizations\Data\ActivityFilters;
+use App\Modules\Organizations\Enums\ActivityGroup;
 use App\Modules\Organizations\Enums\ActivityType;
 use App\Modules\Organizations\Enums\ErrorCode;
+use App\Modules\Organizations\Queries\ActivitySearch;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Http\FormRequest;
@@ -33,6 +35,10 @@ trait ReadsActivityFilters
             'type' => ['nullable', Rule::enum(ActivityType::class)],
             'subject_type' => ['nullable', 'required_with:subject_id', Rule::in(array_keys(Relation::morphMap()))],
             'subject_id' => ['nullable', 'required_with:subject_type', 'uuid'],
+            'group' => ['nullable', Rule::enum(ActivityGroup::class)],
+            'q' => ['nullable', 'string', 'max:100'],
+            'field' => ['nullable', Rule::in(ActivitySearch::FIELDS)],
+            'object_type' => ['nullable', Rule::in(array_keys(Relation::morphMap()))],
         ];
     }
 
@@ -41,7 +47,7 @@ trait ReadsActivityFilters
         return $this->filled('subject_type') && $this->filled('subject_id');
     }
 
-    public function filters(int $parPage = 25): ActivityFilters
+    public function filters(int $parPage = 25, bool $plusAnciens = false): ActivityFilters
     {
         $fuseau = OrganizationContext::organization($this)->timezone;
         $debut = $this->filled('from') ? CarbonImmutable::createFromFormat('!Y-m-d', (string) $this->validated('from'), $fuseau)?->utc() : null;
@@ -59,6 +65,11 @@ trait ReadsActivityFilters
             subjectType: $this->hasEntity() ? (string) $this->validated('subject_type') : null,
             subjectId: $this->hasEntity() ? (string) $this->validated('subject_id') : null,
             perPage: $parPage,
+            group: $this->filled('group') ? ActivityGroup::from((string) $this->validated('group')) : null,
+            search: $this->filled('q') ? trim((string) $this->validated('q')) : null,
+            searchField: $this->filled('field') ? (string) $this->validated('field') : 'all',
+            objectType: $this->filled('object_type') ? (string) $this->validated('object_type') : null,
+            oldestFirst: $plusAnciens,
         );
     }
 }

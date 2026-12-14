@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Http;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
 /**
@@ -44,12 +45,26 @@ final class ListWindow
      */
     public static function page(array $lignes, int $page, int $parPage, string $jour): array
     {
-        $total = count($lignes);
-
         return [
             'rows' => array_slice($lignes, ($page - 1) * $parPage, $parPage),
-            'meta' => ['page' => $page, 'per_page' => $parPage, 'total' => $total, 'last_page' => max(1, intdiv($total + $parPage - 1, $parPage)), 'as_of' => $jour],
+            'meta' => self::meta(count($lignes), $page, $parPage, $jour),
         ];
+    }
+
+    /**
+     * @return array{page: int, per_page: int, total: int, last_page: int, as_of: string}
+     */
+    public static function meta(int $total, int $page, int $parPage, string $jour): array
+    {
+        return ['page' => $page, 'per_page' => $parPage, 'total' => $total, 'last_page' => max(1, intdiv($total + $parPage - 1, $parPage)), 'as_of' => $jour];
+    }
+
+    /**
+     * Borne haute exclue d'une période dont le dernier jour (Y-m-d) est inclus.
+     */
+    public static function dayAfter(string $jour): string
+    {
+        return $jour >= '9999-12-31' ? '9999-12-31 23:59:59.999999' : CarbonImmutable::parse($jour)->addDay()->toDateString();
     }
 
     /**

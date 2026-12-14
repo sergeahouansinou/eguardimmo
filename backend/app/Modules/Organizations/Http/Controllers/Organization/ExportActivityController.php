@@ -29,6 +29,9 @@ final class ExportActivityController
             'from' => $request->filled('from') ? (string) $request->validated('from') : null,
             'to' => $request->filled('to') ? (string) $request->validated('to') : null,
             'rows' => $lignes,
+            'group' => $filtres->group?->value,
+            'object_type' => $filtres->objectType,
+            'searched' => $filtres->search !== null && $filtres->search !== '',
         ]);
 
         $fuseau = $organisation->timezone;

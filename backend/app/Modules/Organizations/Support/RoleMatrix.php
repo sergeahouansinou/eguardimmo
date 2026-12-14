@@ -35,7 +35,8 @@ final class RoleMatrix
     public static function domains(): array
     {
         return [
-            self::domain('team', ['organizations.*'], ['organizations.activity.*', 'organizations.saved-views.*'], 'wwrr'),
+            self::domain('team', ['organizations.*'], ['organizations.activity.*', 'organizations.saved-views.*', 'organizations.profile.*'], 'wwrr'),
+            self::domain('member_profile', ['organizations.profile.*'], [], 'wwww'),
             self::domain('saved_views', ['organizations.saved-views.*'], [], 'wwww'),
             self::domain('activity_log', ['organizations.activity.index'], [], 'rrr-'),
             self::domain('activity_detail', ['organizations.activity.show'], [], 'rr--'),
@@ -83,12 +84,12 @@ final class RoleMatrix
             self::domain('maintenance_invoices', ['maintenance.invoices.*'], [], 'wwww'),
             self::domain('maintenance_allocations', ['maintenance.allocations.*'], [], 'ww-w'),
             self::domain('maintenance_payments', ['maintenance.payments.*'], [], '22-2'),
-            self::domain('reporting', ['reporting.*'], ['reporting.reports.publish', 'reporting.reports.rectify', 'reporting.reports.unschedule', 'reporting.reports.lines', 'reporting.forecast.assumptions', 'reporting.finance.exports', ...self::REPORTING_REGISTERS], 'wwww'),
+            self::domain('reporting', ['reporting.*'], ['reporting.reports.publish', 'reporting.reports.rectify', 'reporting.reports.unschedule', 'reporting.reports.lines', 'reporting.forecast.assumptions', 'reporting.finance.exports', 'reporting.agencyAnalytics.export', ...self::REPORTING_REGISTERS], 'wwww'),
             self::domain('reporting_registers', self::REPORTING_REGISTERS, [], 'www-'),
             self::domain('reporting_publish', ['reporting.reports.publish', 'reporting.reports.rectify', 'reporting.reports.unschedule'], [], 'www-'),
             self::domain('reporting_export', ['reporting.reports.lines'], [], '22-2'),
             self::domain('reporting_assumptions', ['reporting.forecast.assumptions'], [], 'ww-w'),
-            self::domain('reporting_finance_export', ['reporting.finance.exports'], [], 'rr-r'),
+            self::domain('reporting_finance_export', ['reporting.finance.exports', 'reporting.agencyAnalytics.export'], [], 'rr-r'),
             self::domain('messaging_external', ['messaging.conversations.*'], ['messaging.conversations.mute', 'messaging.conversations.unmute'], 'www-', code: true),
             self::domain('messaging_moderation', ['messaging.conversations.mute', 'messaging.conversations.unmute'], [], '22--', code: true),
             self::domain('support_access', ['messaging.support_access.*'], [], '22--', code: true),

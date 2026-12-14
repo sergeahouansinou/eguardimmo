@@ -11,6 +11,7 @@ use App\Modules\Accounting\Data\ComponentCollectionData;
 use App\Modules\Accounting\Data\MovementData;
 use App\Modules\Accounting\Data\OwnerFundsBalanceData;
 use App\Modules\Accounting\Data\PartyStatementData;
+use App\Modules\Accounting\Data\TenantCollectionData;
 use App\Modules\Accounting\Data\ThirdPartyHoldingsData;
 use App\Modules\Accounting\Data\TrustCoverageData;
 use App\Modules\Accounting\Enums\AccountRole;
@@ -24,6 +25,7 @@ use App\Modules\Accounting\Queries\LeaseDues;
 use App\Modules\Accounting\Queries\LedgerAnomalies;
 use App\Modules\Accounting\Queries\Movements;
 use App\Modules\Accounting\Queries\PartyStatements;
+use App\Modules\Accounting\Queries\TenantCollections;
 use App\Modules\Accounting\Queries\ThirdPartyHoldings;
 use App\Shared\Tenancy\CurrentOrganization;
 use Carbon\CarbonImmutable;
@@ -45,6 +47,7 @@ final readonly class LedgerAggregates
         private ItemTotals $totauxParPiece,
         private CollectedByComponent $encaissements,
         private ThirdPartyHoldings $detentions,
+        private TenantCollections $loyersEncaisses,
         private CurrentOrganization $contexte,
     ) {}
 
@@ -78,6 +81,16 @@ final readonly class LedgerAggregates
     public function collections(array $roles, Currency $currency, CarbonImmutable $from, CarbonImmutable $to): array
     {
         return $this->agregats->collections($roles, $currency, $from, $to);
+    }
+
+    /**
+     * Encaissements des locataires par bail, lot et mois (Y-m) entre deux dates comptables incluses, en une requête.
+     *
+     * @return list<TenantCollectionData>
+     */
+    public function tenantCollections(Currency $currency, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        return $this->loyersEncaisses->between($currency, $from, $to);
     }
 
     /**

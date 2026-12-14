@@ -18,10 +18,18 @@ final class ListActivityController
     public function __invoke(ListActivityRequest $request, OrganizationActivity $journal): AnonymousResourceCollection
     {
         $vue = ActivityAccess::viewFor(OrganizationContext::member($request)->role, $request->hasEntity());
-        $page = $journal->list($request->filters($request->perPage()), $vue);
+        $filtres = $request->filters($request->perPage(), $request->input('sort') === 'oldest');
+        $page = $journal->list($filtres, $vue);
 
         $ressource = $vue === ActivityView::History ? ActivityHistoryResource::collection($page->entries) : ActivityRowResource::collection($page->entries);
 
-        return $ressource->additional(['meta' => ['has_more' => $page->hasMore, 'next_cursor' => $page->nextCursor]]);
+        $meta = ['has_more' => $page->hasMore, 'next_cursor' => $page->nextCursor];
+
+        if ($request->boolean('counts') && $vue !== ActivityView::History) {
+            $nombres = $journal->counts($filtres);
+            $meta = [...$meta, 'total' => $nombres[$filtres->group === null ? 'all' : $filtres->group->value], 'counts' => $nombres];
+        }
+
+        return $ressource->additional(['meta' => $meta]);
     }
 }

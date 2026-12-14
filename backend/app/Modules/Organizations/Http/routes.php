@@ -25,6 +25,7 @@ use App\Modules\Organizations\Http\Controllers\Organization\ShowOrganizationCont
 use App\Modules\Organizations\Http\Controllers\Organization\StoreSavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateLegalIdentityController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateMemberController;
+use App\Modules\Organizations\Http\Controllers\Organization\UpdateMemberProfileController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateOrganizationController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateSavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateSecurityController;
@@ -39,6 +40,7 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'verified'])->group(func
 Route::middleware(['auth:sanctum', 'space:organization', 'organization'])->prefix('org/{organization}')->group(function (): void {
     Route::get('/', ShowOrganizationController::class)->name('organizations.show');
     Route::get('/members', ListMembersController::class)->name('organizations.members.index');
+    Route::patch('/profile', UpdateMemberProfileController::class)->middleware('throttle:20,1,org-profile')->name('organizations.profile.update');
     Route::get('/roles', ListRolesController::class)->middleware('throttle:60,1,org-roles')->name('organizations.roles.index');
     Route::get('/legal-identity', ShowLegalIdentityController::class)->name('organizations.legal-identity.show');
     Route::get('/logo', ShowLogoController::class)->middleware('throttle:120,1,org-logo')->name('organizations.logo.show');

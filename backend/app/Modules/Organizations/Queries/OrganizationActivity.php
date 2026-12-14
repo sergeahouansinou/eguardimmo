@@ -8,6 +8,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Organizations\Data\ActivityEntryData;
 use App\Modules\Organizations\Data\ActivityFilters;
 use App\Modules\Organizations\Data\ActivityPageData;
+use App\Modules\Organizations\Enums\ActivityGroup;
 use App\Modules\Organizations\Enums\ActivityType;
 use App\Modules\Organizations\Enums\ActivityView;
 use App\Modules\Organizations\Enums\ErrorCode;
@@ -15,8 +16,10 @@ use App\Modules\Organizations\Enums\MemberStatus;
 use App\Modules\Organizations\Models\OrganizationMember;
 use App\Modules\Organizations\Support\ActivityCatalog;
 use App\Modules\Organizations\Support\ActivityRedactor;
+use App\Modules\Organizations\Support\ActivitySummary;
 use App\Shared\Audit\AuditLog;
 use App\Shared\Audit\AuditLogBuilder;
+use App\Shared\Audit\AuditSubjectLabels;
 use App\Shared\Audit\PreciseTimestamp;
 use App\Shared\Tenancy\CurrentOrganization;
 use Carbon\CarbonImmutable;
@@ -32,11 +35,12 @@ final readonly class OrganizationActivity
 
     private const int PAGE_EXPORT = 500;
 
-    public function __construct(private CurrentOrganization $contexte) {}
+    public function __construct(private CurrentOrganization $contexte, private ActivitySearch $recherche, private AuditSubjectLabels $objets) {}
 
     public function list(ActivityFilters $filtres, ActivityView $vue): ActivityPageData
     {
-        $page = $this->filtered($filtres)->select(self::COLONNES_LISTE)->newestFirst()->cursorPaginate($filtres->perPage);
+        $requete = $this->filtered($filtres)->select($vue === ActivityView::Rows ? [...self::COLONNES_LISTE, 'changes', 'metadata'] : self::COLONNES_LISTE);
+        $page = ($filtres->oldestFirst ? $requete->orderBy('occurred_at')->orderBy('id') : $requete->newestFirst())->cursorPaginate($filtres->perPage);
         /** @var list<AuditLog> $lignes */
         $lignes = $page->getCollection()->all();
 
@@ -56,6 +60,29 @@ final readonly class OrganizationActivity
     }
 
     /**
+     * Nombre d'entrées par onglet, les autres filtres appliqués.
+     *
+     * @return array{all: int, money: int, rights: int, documents: int}
+     */
+    public function counts(ActivityFilters $filtres): array
+    {
+        $nombres = ['all' => 0, 'money' => 0, 'rights' => 0, 'documents' => 0];
+
+        foreach ($this->filtered($filtres->withoutGroup())->toBase()->selectRaw('action, count(*) as total')->groupBy('action')->get() as $ligne) {
+            $type = ActivityCatalog::typeOf((string) $ligne->action);
+            $nombres['all'] += (int) $ligne->total;
+
+            foreach (ActivityGroup::cases() as $groupe) {
+                if (in_array($type, $groupe->types(), true)) {
+                    $nombres[$groupe->value] += (int) $ligne->total;
+                }
+            }
+        }
+
+        return $nombres;
+    }
+
+    /**
      * @param  callable(ActivityEntryData): void  $ligne
      */
     public function each(ActivityFilters $filtres, callable $ligne): void
@@ -67,7 +94,7 @@ final readonly class OrganizationActivity
             /** @var list<AuditLog> $lignes */
             $lignes = $page->getCollection()->all();
 
-            foreach ($this->hydrate($lignes, ActivityView::Rows) as $entree) {
+            foreach ($this->hydrate($lignes, ActivityView::Rows, false) as $entree) {
                 $ligne($entree);
             }
 
@@ -94,13 +121,30 @@ final readonly class OrganizationActivity
 
     private function filtered(ActivityFilters $filtres): AuditLogBuilder
     {
+        $requete = $this->selection($filtres)
+            ->when($filtres->group, fn (AuditLogBuilder $q, ActivityGroup $groupe): AuditLogBuilder => $q->where(function ($c) use ($groupe): void {
+                foreach ($groupe->types() as $type) {
+                    $c->orWhere(fn (AuditLogBuilder $b): AuditLogBuilder => $this->ofType($b, $type));
+                }
+            }));
+
+        if ($filtres->search !== null && $filtres->search !== '') {
+            $this->recherche->apply($requete, $filtres, fn (): AuditLogBuilder => $this->selection($filtres));
+        }
+
+        return $requete;
+    }
+
+    private function selection(ActivityFilters $filtres): AuditLogBuilder
+    {
         $debut = max($filtres->from, $this->fenetre());
 
         return $this->scoped()
             ->occurredBetween($debut, $filtres->to)
             ->when($filtres->actorId !== null, fn (AuditLogBuilder $q): AuditLogBuilder => $q->byActor((string) $filtres->actorId))
             ->when($filtres->subjectType !== null && $filtres->subjectId !== null, fn (AuditLogBuilder $q): AuditLogBuilder => $q->forSubject((string) $filtres->subjectType, (string) $filtres->subjectId))
-            ->when($filtres->type, fn (AuditLogBuilder $q, ActivityType $type): AuditLogBuilder => $this->ofType($q, $type));
+            ->when($filtres->type, fn (AuditLogBuilder $q, ActivityType $type): AuditLogBuilder => $this->ofType($q, $type))
+            ->when($filtres->objectType, fn (AuditLogBuilder $q, string $objet): AuditLogBuilder => $q->where('subject_type', $objet));
     }
 
     private function fenetre(): CarbonImmutable
@@ -151,13 +195,15 @@ final readonly class OrganizationActivity
      * @param  list<AuditLog>  $lignes
      * @return list<ActivityEntryData>
      */
-    private function hydrate(array $lignes, ActivityView $vue): array
+    private function hydrate(array $lignes, ActivityView $vue, bool $avecLibelles = true): array
     {
         $acteurs = array_values(array_unique(array_filter(array_map(fn (AuditLog $l): ?string => $l->actor_user_id, $lignes))));
         $noms = $acteurs === [] ? [] : User::withTrashed()->whereIn('id', $acteurs)->pluck('name', 'id')->all();
         $adhesions = $acteurs === [] ? [] : $this->adhesions($acteurs);
 
-        return array_map(function (AuditLog $l) use ($vue, $noms, $adhesions): ActivityEntryData {
+        $libelles = $avecLibelles && $vue !== ActivityView::History ? $this->libelles($lignes) : [];
+
+        return array_map(function (AuditLog $l) use ($vue, $noms, $adhesions, $libelles): ActivityEntryData {
             [$genre, $nom, $actif] = $this->acteur($l, $noms, $adhesions);
             $membre = $genre === 'member';
 
@@ -178,8 +224,33 @@ final readonly class OrganizationActivity
                 changes: $vue === ActivityView::Detail ? ActivityRedactor::changes($l->changes) : null,
                 metadata: $vue === ActivityView::Detail ? ActivityRedactor::metadata($l->action, $l->metadata) : null,
                 reference: $vue === ActivityView::Detail ? $l->request_id : null,
+                subjectLabel: $libelles[$l->subject_type][$l->subject_id] ?? null,
+                summary: $vue === ActivityView::Rows && array_key_exists('changes', $l->getAttributes()) ? ActivitySummary::of($l->action, $l->changes, $l->metadata) : null,
             );
         }, $lignes);
+    }
+
+    /**
+     * @param  list<AuditLog>  $lignes
+     * @return array<string, array<string, string>> libellé par type puis identifiant
+     */
+    private function libelles(array $lignes): array
+    {
+        $parType = [];
+
+        foreach ($lignes as $l) {
+            if ($l->subject_type !== null && $l->subject_id !== null) {
+                $parType[$l->subject_type][$l->subject_id] = true;
+            }
+        }
+
+        $libelles = [];
+
+        foreach ($parType as $type => $ids) {
+            $libelles[$type] = $this->objets->labels($type, array_keys($ids));
+        }
+
+        return $libelles;
     }
 
     /**

@@ -183,13 +183,14 @@ final class ActivityCatalog
      * @var array<string, list<string>>
      */
     private const array METADATA = [
-        'organizations.activity.exported' => ['from', 'to', 'rows'],
+        'organizations.activity.exported' => ['from', 'to', 'rows', 'group', 'object_type', 'searched'],
         'parties.party.imported' => ['count'],
         'parties.duplicate.allowed' => ['matches', 'reasons'],
         'planning.reminders.recomputed' => ['tasks', 'events', 'timezone'],
         'parties.party.anonymized' => ['reason'],
         'charges.export.generated' => ['kind', 'rows'],
-        'reporting.export.generated' => ['kind', 'rows'],
+        'reporting.export.generated' => ['kind', 'type', 'rows'],
+        'rent.payment.recorded' => ['method'],
         'organizations.member.scope_refused' => ['scope'],
     ];
 

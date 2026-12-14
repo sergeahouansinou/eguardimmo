@@ -30,7 +30,8 @@ final class ActivityRowResource extends JsonResource
             'label' => $e->label,
             'action' => $e->action,
             'actor' => ActivityShape::actor($e),
-            'subject' => ActivityShape::subject($e),
+            'subject' => ActivityShape::subject($e) === null ? null : [...ActivityShape::subject($e), 'label' => $e->subjectLabel],
+            'summary' => $e->summary,
             'ip' => $e->ip,
             'device' => $e->device,
         ];

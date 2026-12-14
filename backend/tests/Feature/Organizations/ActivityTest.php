@@ -389,6 +389,7 @@ it('fuseau : 401 sans jeton et 404 pour une autre organisation', function (): vo
 });
 
 it('classe « autre compte », sans identité ni origine, un locataire ou un mandant qui accepte son invitation (liste et export)', function (string $route, string $action): void {
+    $this->scene['owner']->update(['name' => 'Titulaire Fixe']);
     $invite = User::factory()->create(['name' => 'Camille Invitée']);
     $entree = A::entree($this->org, $action, ['actor_user_id' => $invite->id, 'route' => $route, 'ip' => '198.51.100.77', 'user_agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36']);
 

@@ -13,6 +13,7 @@ final readonly class ActivityEntryData
      * @param  'member'|'tenant'|'owner'|'support'|'system'|'other'  $actorKind
      * @param  array<string, array{old: mixed, new: mixed}>|null  $changes
      * @param  array<string, bool|int|float|string|null>|null  $metadata
+     * @param  array<string, mixed>|null  $summary
      */
     public function __construct(
         public string $id,
@@ -31,5 +32,7 @@ final readonly class ActivityEntryData
         public ?array $changes,
         public ?array $metadata,
         public ?string $reference,
+        public ?string $subjectLabel = null,
+        public ?array $summary = null,
     ) {}
 }

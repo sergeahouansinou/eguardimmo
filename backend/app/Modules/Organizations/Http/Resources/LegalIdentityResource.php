@@ -24,6 +24,8 @@ final class LegalIdentityResource extends JsonResource
         return [
             'legal_name' => $i->legal_name,
             'address' => $i->address,
+            'phone' => $i->phone,
+            'contact_email' => $i->contact_email,
             'siren' => $i->siren,
             'siret' => $i->siret,
             'vat_number' => $i->vat_number,

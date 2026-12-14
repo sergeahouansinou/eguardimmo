@@ -18,6 +18,8 @@ use Money\Money;
  * @property string $id
  * @property string $organization_id
  * @property string $legal_name
+ * @property string|null $phone
+ * @property string|null $contact_email
  * @property array{line1: string, line2?: string|null, postal_code: string, city: string, country: string} $address
  * @property string $siren
  * @property string|null $siret
@@ -49,7 +51,7 @@ final class OrganizationLegalIdentity extends Model
      */
     public function auditMasked(): array
     {
-        return ['legal_name', 'address', 'siren', 'siret', 'vat_number'];
+        return ['legal_name', 'address', 'siren', 'siret', 'vat_number', 'phone', 'contact_email'];
     }
 
     protected function casts(): array

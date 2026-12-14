@@ -40,6 +40,7 @@ final readonly class UpdateLegalIdentity
             'vat_regime' => $donnees->vatRegime,
             'vat_on_debits' => $donnees->vatOnDebits,
             'payment_terms_days' => $donnees->paymentTermsDays,
+            ...$donnees->contact,
         ];
 
         try {

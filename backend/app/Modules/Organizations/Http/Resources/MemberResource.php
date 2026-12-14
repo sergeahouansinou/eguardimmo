@@ -22,6 +22,7 @@ final class MemberResource extends JsonResource
     {
         $membre = $this->resource;
         $compte = $membre->user;
+        $soi = $compte !== null && $compte->id === $request->user()?->getAuthIdentifier();
 
         return [
             'id' => $membre->id,
@@ -40,7 +41,9 @@ final class MemberResource extends JsonResource
             'invited_at' => $membre->invited_at?->toIso8601String(),
             'joined_at' => $membre->joined_at?->toIso8601String(),
             'message' => $membre->message,
-            'self' => $compte !== null && $compte->id === $request->user()?->getAuthIdentifier(),
+            'self' => $soi,
+            'civility' => $soi ? $membre->civility?->value : null,
+            'job_title' => $soi ? $membre->job_title : null,
         ];
     }
 

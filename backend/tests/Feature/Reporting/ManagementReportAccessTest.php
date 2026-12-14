@@ -51,6 +51,8 @@ function routesReporting(): array
         ['name' => 'reporting.reports.unschedule', 'verb' => 'DELETE', 'path' => '/management-reports/{r}/schedule', 'level' => 'publish'],
         ['name' => 'reporting.reports.rectify', 'verb' => 'POST', 'path' => '/management-reports/{r}/rectify', 'level' => 'publish'],
         ['name' => 'reporting.reports.lines', 'verb' => 'GET', 'path' => '/management-reports/{r}/lines.csv', 'level' => 'export'],
+        ['name' => 'reporting.agencyAnalytics.show', 'verb' => 'GET', 'path' => '/agency-analytics?from=2026-01-01&to=2026-03-31', 'level' => 'read'],
+        ['name' => 'reporting.agencyAnalytics.export', 'verb' => 'GET', 'path' => '/agency-analytics/export?from=2026-01-01&to=2026-03-31', 'level' => 'export'],
     ];
 }
 

@@ -31,6 +31,8 @@ final class UpdateLegalIdentityRequest extends FormRequest
             'address.postal_code' => ['required', 'string', 'max:12'],
             'address.city' => ['required', 'string', 'max:120'],
             'address.country' => ['required', 'string', 'regex:/^[A-Z]{2}$/'],
+            'phone' => ['sometimes', 'nullable', 'string', 'max:32', 'regex:/^\+?[0-9 ().-]{6,31}$/'],
+            'contact_email' => ['sometimes', 'nullable', 'string', 'email:rfc', 'max:120'],
             'siren' => ['required', 'string', 'regex:/^[0-9]{9}$/'],
             'siret' => ['nullable', 'string', 'regex:/^[0-9]{14}$/'],
             'vat_number' => ['nullable', 'string', 'regex:/^[A-Z]{2}[A-Z0-9]{2,12}$/'],
@@ -76,6 +78,10 @@ final class UpdateLegalIdentityRequest extends FormRequest
             vatRegime: VatRegime::from((string) $v['vat_regime']),
             vatOnDebits: (bool) $v['vat_on_debits'],
             paymentTermsDays: isset($v['payment_terms_days']) ? (int) $v['payment_terms_days'] : null,
+            contact: array_map(
+                fn (mixed $valeur): ?string => is_string($valeur) && trim($valeur) !== '' ? trim($valeur) : null,
+                array_intersect_key($v, ['phone' => true, 'contact_email' => true]),
+            ),
         );
     }
 }

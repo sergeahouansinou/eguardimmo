@@ -22,7 +22,9 @@ final readonly class SupplierBills
     public function all(): array
     {
         $this->organisation->id();
-        $factures = SupplierInvoice::query()->where('status', '<>', SupplierInvoiceStatus::Cancelled->value)->get();
+        $factures = SupplierInvoice::query()
+            ->where('status', '<>', SupplierInvoiceStatus::Cancelled->value)
+            ->get(['id', 'intervention_id', 'supplier_party_id', 'number', 'invoice_on', 'due_on', 'currency', 'total_gross']);
 
         if ($factures->isEmpty()) {
             return [];
@@ -40,7 +42,10 @@ final readonly class SupplierBills
             $restes += $this->livre->supplierOutstandingMany($ids, Currencies::of($devise));
         }
 
-        $interventions = Intervention::query()->whereIn('id', $factures->pluck('intervention_id')->unique()->values()->all())->get()->keyBy('id');
+        $interventions = Intervention::query()
+            ->whereIn('id', $factures->pluck('intervention_id')->unique()->values()->all())
+            ->get(['id', 'title', 'property_id', 'unit_id', 'mandant_party_id', 'nature_term_id'])
+            ->keyBy('id');
         $resultat = [];
 
         foreach ($factures as $facture) {

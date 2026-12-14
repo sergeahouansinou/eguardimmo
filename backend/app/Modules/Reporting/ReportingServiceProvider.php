@@ -13,14 +13,31 @@ use App\Modules\Reporting\Http\Middleware\RequireLandlordOrganization;
 use App\Modules\Reporting\Models\ForecastAssumption;
 use App\Modules\Reporting\Models\ManagementReport;
 use App\Modules\Reporting\Models\ManagementReportLine;
+use App\Modules\Reporting\Support\AuditLabels;
+use App\Shared\Audit\AuditSubjectLabels;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 
 final class ReportingServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->singleton(AuditSubjectLabels::class);
+    }
+
     public function boot(Router $routeur): void
     {
+        $journal = $this->app->make(AuditSubjectLabels::class);
+
+        foreach (AuditLabels::TYPES as $type) {
+            $journal->register(
+                $type,
+                fn (array $ids): array => $this->app->make(AuditLabels::class)->labels($type, $ids),
+                fn (string $terme): array => $this->app->make(AuditLabels::class)->matching($type, $terme),
+            );
+        }
+
         $routeur->aliasMiddleware('reporting.agency', RequireAgencyOrganization::class);
         $routeur->aliasMiddleware('reporting.landlord', RequireLandlordOrganization::class);
         $routeur->aliasMiddleware('reporting.private', PrivateResponse::class);

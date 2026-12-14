@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Reporting\Http\Controllers\Console\ShowConsoleOverviewController;
 use App\Modules\Reporting\Http\Controllers\Organization\DiscardReportController;
 use App\Modules\Reporting\Http\Controllers\Organization\DownloadReportPdfController;
+use App\Modules\Reporting\Http\Controllers\Organization\ExportAgencyAnalyticsController;
 use App\Modules\Reporting\Http\Controllers\Organization\ExportFinanceController;
 use App\Modules\Reporting\Http\Controllers\Organization\ExportReportLinesController;
 use App\Modules\Reporting\Http\Controllers\Organization\GenerateReportController;
@@ -23,6 +24,7 @@ use App\Modules\Reporting\Http\Controllers\Organization\ListTenantsController;
 use App\Modules\Reporting\Http\Controllers\Organization\PublishReportController;
 use App\Modules\Reporting\Http\Controllers\Organization\RectifyReportController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowAgencyAlertsController;
+use App\Modules\Reporting\Http\Controllers\Organization\ShowAgencyAnalyticsController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowAgencyKpisController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowAgencyPayoutsController;
 use App\Modules\Reporting\Http\Controllers\Organization\ShowAgingController;
@@ -174,6 +176,14 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'r
         Route::get('/insurances', ListInsuranceRegisterController::class)->name('reporting.insurances.index');
         Route::get('/insurances/summary', ShowInsuranceSummaryController::class)->name('reporting.insurances.summary');
     });
+});
+
+Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'reporting.private', 'organization:owner,admin,manager,accountant', 'reporting.agency', 'entitled:reporting', 'entitled:mandates', 'throttle:composed-lists'])->prefix('org/{organization}/reporting')->group(function (): void {
+    Route::get('/agency-analytics', ShowAgencyAnalyticsController::class)->name('reporting.agencyAnalytics.show');
+});
+
+Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'reporting.private', 'organization:owner,admin,accountant', 'reporting.agency', 'entitled:reporting', 'entitled:mandates', 'throttle:composed-lists'])->prefix('org/{organization}/reporting')->group(function (): void {
+    Route::get('/agency-analytics/export', ExportAgencyAnalyticsController::class)->name('reporting.agencyAnalytics.export');
 });
 
 Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified', 'throttle:60,1,owner-reads'])->prefix('owner')->group(function (): void {
