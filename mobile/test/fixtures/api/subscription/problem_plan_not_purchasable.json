@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/plan_not_purchasable",
+  "title": "Formule indisponible",
+  "status": 422,
+  "detail": "Cette formule ne peut pas être souscrite en ligne.",
+  "code": "plan_not_purchasable",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

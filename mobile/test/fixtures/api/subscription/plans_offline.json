@@ -1,0 +1,15 @@
+{
+  "data": [
+    {
+      "code": "silver",
+      "name": "Silver",
+      "monthly": { "amount": 2900, "currency": "EUR" },
+      "yearly": { "amount": 29000, "currency": "EUR" },
+      "tax_behavior": "exclusive",
+      "entitlements": [
+        { "feature": "properties", "enabled": true, "limit": 50 }
+      ]
+    }
+  ],
+  "meta": { "currency": "EUR", "online_payment": false }
+}

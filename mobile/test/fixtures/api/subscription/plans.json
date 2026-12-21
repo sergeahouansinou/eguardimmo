@@ -1,0 +1,31 @@
+{
+  "data": [
+    {
+      "code": "silver",
+      "name": "Silver",
+      "monthly": { "amount": 2900, "currency": "EUR" },
+      "yearly": { "amount": 29000, "currency": "EUR" },
+      "tax_behavior": "exclusive",
+      "entitlements": [
+        { "feature": "properties", "enabled": true, "limit": 50 },
+        { "feature": "storage_mb", "enabled": true, "limit": 1024 },
+        { "feature": "campaigns", "enabled": true, "limit": null },
+        { "feature": "messaging", "enabled": false, "limit": null }
+      ]
+    },
+    {
+      "code": "gold",
+      "name": "Gold",
+      "monthly": { "amount": 7900, "currency": "EUR" },
+      "yearly": { "amount": 79000, "currency": "EUR" },
+      "tax_behavior": "exclusive",
+      "entitlements": [
+        { "feature": "properties", "enabled": true, "limit": 500 },
+        { "feature": "storage_mb", "enabled": true, "limit": 10240 },
+        { "feature": "campaigns", "enabled": true, "limit": null },
+        { "feature": "messaging", "enabled": true, "limit": null }
+      ]
+    }
+  ],
+  "meta": { "currency": "EUR", "online_payment": true }
+}

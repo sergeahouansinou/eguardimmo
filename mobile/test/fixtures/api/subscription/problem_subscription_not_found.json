@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/subscription_not_found",
+  "title": "Abonnement introuvable",
+  "status": 404,
+  "detail": "Aucun abonnement n’est associé à cette organisation.",
+  "code": "subscription_not_found",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}
