@@ -8,11 +8,14 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_section.dart';
-import '../../../core/widgets/coming_soon_card.dart';
 import '../../../core/widgets/key_value_row.dart';
 import '../../../core/widgets/stat_tile.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../profiles/widgets/profile_home_scaffold.dart';
+import '../home/models/home_blocks.dart';
+import '../home/viewmodels/agency_home_viewmodels.dart';
+import '../home/widgets/agency_home_blocks.dart';
+import '../home/widgets/optional_section.dart';
 import '../models/agency_dashboard.dart';
 import '../models/unpaid_item.dart';
 import '../viewmodels/agency_viewmodels.dart';
@@ -20,19 +23,18 @@ import '../widgets/agency_header.dart';
 import '../widgets/agency_headline.dart';
 
 class const AgencyHomeScreen({super.key}) extends StatelessWidget {
-  static const comingSoon = [
-    'Visites, engagement d’urgence, clôture et factures fournisseurs des interventions',
-    'Dépôt de pièces et de photos sur les interventions',
-    'Ouverture de dossiers de recouvrement et mises en demeure',
-    'Création et modification de biens et de baux',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final kpis = context.watch<AgencyKpisViewModel>();
     final payouts = context.watch<AgencyPayoutsViewModel>();
     final alerts = context.watch<AgencyAlertsViewModel>();
     final unpaid = context.watch<UnpaidViewModel>();
+    final park = context.watch<ParkHealthViewModel>();
+    final counters = context.watch<LandlordCountersViewModel>();
+    final spend = context.watch<MonthSpendViewModel>();
+    final week = context.watch<WeekViewModel>();
+    final live = context.watch<LiveViewModel>();
+    final unread = context.watch<MessagingUnreadViewModel>();
     return ProfileHomeScaffold(
       header: const AgencyHeader(),
       onRefresh: () => Future.wait([
@@ -40,9 +42,16 @@ class const AgencyHomeScreen({super.key}) extends StatelessWidget {
         payouts.load(),
         alerts.load(),
         unpaid.load(),
+        park.load(),
+        counters.load(),
+        spend.load(),
+        week.load(),
+        live.load(),
+        unread.load(),
       ]),
       children: [
         const AgencyHeadline(),
+        const HomeShortcuts(),
         AsyncSection<AgencyKpis>(
           title: 'Loyers du mois',
           state: kpis.state,
@@ -57,6 +66,30 @@ class const AgencyHomeScreen({super.key}) extends StatelessWidget {
           isEmpty: (items) => items.isEmpty,
           builder: (context, items) => _UnpaidBody(items: items),
         ),
+        if (!isWithheld(park.state))
+          OptionalSection<ParkHealth>(
+            title: 'Santé du parc',
+            state: park.state,
+            onRetry: park.load,
+            builder: (context, data) =>
+                ParkHealthBody(park: data, counters: counters.state.dataOrNull),
+          ),
+        if (!isWithheld(week.state))
+          OptionalSection<List<WeekEvent>>(
+            title: 'Cette semaine',
+            state: week.state,
+            onRetry: week.load,
+            emptyMessage: 'Rien de prévu dans les sept prochains jours.',
+            isEmpty: (events) => events.isEmpty,
+            builder: (context, events) => WeekBody(events: events),
+          ),
+        if (!isWithheld(spend.state))
+          OptionalSection<MonthSpend>(
+            title: 'Dépenses du mois',
+            state: spend.state,
+            onRetry: spend.load,
+            builder: (context, data) => SpendBody(spend: data),
+          ),
         AsyncSection<AgencyPayouts>(
           title: 'Reversements aux propriétaires',
           state: payouts.state,
@@ -69,7 +102,15 @@ class const AgencyHomeScreen({super.key}) extends StatelessWidget {
           onRetry: alerts.load,
           builder: (context, data) => _AlertsBody(alerts: data),
         ),
-        const ComingSoonCard(items: comingSoon),
+        if (!isWithheld(live.state))
+          OptionalSection<List<LiveEntry>>(
+            title: 'En direct',
+            state: live.state,
+            onRetry: live.load,
+            emptyMessage: 'Aucune activité récente.',
+            isEmpty: (entries) => entries.isEmpty,
+            builder: (context, entries) => LiveBody(entries: entries),
+          ),
       ],
     );
   }

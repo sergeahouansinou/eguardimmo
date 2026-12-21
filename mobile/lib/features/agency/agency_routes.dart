@@ -8,9 +8,12 @@ import '../../core/routes/app_routes.dart';
 import '../../core/routes/route_args.dart';
 import '../../core/routes/route_error_screen.dart';
 import '../../core/routes/route_pages.dart';
+import '../../core/services/app_clock.dart';
 import '../account/screens/account_screen.dart';
 import '../profiles/widgets/profile_route_gate.dart';
 import 'display/agency_display_specs.dart';
+import 'home/services/agency_home_service.dart';
+import 'home/viewmodels/agency_home_viewmodels.dart';
 import 'menu/agency_menu_screen.dart';
 import 'models/agency_intervention.dart';
 import 'models/portfolio.dart';
@@ -62,6 +65,43 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
       ),
       ChangeNotifierProvider(
         create: (_) => UnpaidViewModel(service, organization)..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) =>
+            ParkHealthViewModel(context.read<AgencyHomeService>(), organization)
+              ..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => LandlordCountersViewModel(
+          context.read<AgencyHomeService>(),
+          organization,
+          clock: context.read<AppClock>().now,
+        )..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => MonthSpendViewModel(
+          context.read<AgencyHomeService>(),
+          organization,
+          clock: context.read<AppClock>().now,
+        )..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => WeekViewModel(
+          context.read<AgencyHomeService>(),
+          organization,
+          clock: context.read<AppClock>().now,
+        )..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) =>
+            LiveViewModel(context.read<AgencyHomeService>(), organization)
+              ..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => MessagingUnreadViewModel(
+          context.read<AgencyHomeService>(),
+          organization,
+        )..load(),
       ),
     ],
     child: const AgencyHomeScreen(),

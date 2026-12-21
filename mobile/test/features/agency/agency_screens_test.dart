@@ -69,16 +69,45 @@ void main() {
     );
   });
 
-  testWidgets('accueil : « Bientôt disponible » liste les actions absentes', (
+  testWidgets('accueil : santé du parc, semaine, dépenses et en direct', (
     tester,
   ) async {
-    await _open(tester);
-    expect(find.text('Bientôt disponible'), findsOneWidget);
-    expect(
-      find.textContaining('Visites, engagement d’urgence'),
-      findsOneWidget,
+    final app = await _open(tester);
+    expect(find.text('Santé du parc'), findsOneWidget);
+    expect(find.text('90,9 %'), findsOneWidget);
+    expect(find.text('40 loués sur 44 lots'), findsOneWidget);
+    expect(find.text('Baux se terminant sous 90 jours'), findsOneWidget);
+    expect(find.text('Cette semaine'), findsOneWidget);
+    expect(find.text('Visite du T3 rue des Lilas'), findsOneWidget);
+    expect(find.text('Dépenses du mois'), findsOneWidget);
+    expect(find.text('En direct'), findsOneWidget);
+    expect(find.text('Paiement de loyer enregistré'), findsOneWidget);
+    expect(find.text('6 messages non lus'), findsOneWidget);
+    expect(find.textContaining('ientôt'), findsNothing);
+    final planning = app.api.calls.firstWhere(
+      (c) => c.path.endsWith('/planning/events'),
     );
-    expect(find.textContaining('Qualification, refus'), findsNothing);
+    expect(planning.query?['from'], '2026-11-15');
+  });
+
+  testWidgets('accueil : un bloc refusé (403) disparaît sans bruit', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      handler: (call) => call.path.endsWith('/activity')
+          ? problem(403, 'role_forbidden', 'Réservé aux administrateurs.')
+          : agencyApi(call),
+    );
+    expect(find.text('En direct'), findsNothing);
+    expect(find.text('Réservé aux administrateurs.'), findsNothing);
+    expect(find.text('Santé du parc'), findsOneWidget);
+  });
+
+  testWidgets('accueil : accès messagerie et notifications', (tester) async {
+    final app = await _open(tester);
+    await _tapText(tester, 'Messagerie');
+    expect(app.router.current, const AppLocation(RouteName.agencyMessages));
   });
 
   testWidgets('accueil à 320 px et texte agrandi : aucun débordement', (

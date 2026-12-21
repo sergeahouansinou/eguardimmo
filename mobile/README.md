@@ -144,13 +144,23 @@ Une réservation `pending_payment` s'affiche « Paiement à finaliser », jamais
 
 ## Écrans par profil
 
-Chaque espace lit l'API existante ; aucune donnée illustrative. Une fonction sans API mobile reste annoncée « Bientôt disponible » dans l'écran concerné.
+Chaque espace lit l'API existante ; aucune donnée illustrative. Une fonction sans API mobile n'est pas affichée.
 
 - Locataire (`/tenant/*`) : prochaine échéance et reste dû, échéances, paiements, quittances, demandes d'intervention (liste, détail, création, commentaire, annulation), documents du bail.
 - Propriétaire (`/owner/*`) : accueil (mois, reversements, dernier compte rendu, biens), reversements, relevé de compte mensuel, biens, documents ; sélecteur d'agence quand plusieurs accès.
 - Agence (`/org/{organisation}/*`, segment fourni par `/me/profiles`) : indicateurs du mois, reversements, alertes, impayés (avec relance par acte de recouvrement), interventions (fiche, qualification, refus, assignation, devis, décision d’approbation, annulation, commentaire), biens et baux (lecture).
 
 Non branché : paiement en ligne (aucun PSP), téléchargement des PDF (avis, quittances, documents, comptes rendus), assurance, état des lieux, charges, compte de versement, propriétaire en nom propre (espace `/org`), visites, urgence, clôture et factures fournisseurs, dépôt de pièces, ouverture de dossiers de recouvrement, création de biens et de baux. Congé (locataire), décision sur devis et fin de mandat (propriétaire) : routes derrière le middleware `web-session`, qui refuse les jetons personnels (`reauthentication_required`, ADR 0032 §5) et exige la double authentification ; inutilisables avec le jeton mobile.
+
+## Menu agence
+
+Onglet « Menu » de l'agence (`lib/features/agency/menu/`) : point d'accès unique à tous les domaines, sans passer par la barre d'onglets (Pouls, Impayés, Interventions, Biens, Menu). Le Compte s'ouvre depuis le menu ; il n'a plus d'onglet.
+
+Le menu est déclaratif : `agencyMenuDomains` dans `agency_menu_registry.dart` liste des domaines (`AgencyMenuDomain(id, title, entries)`), chacun avec des `AgencyMenuEntry(title, subtitle, icon, route)`. Un domaine sans entrée n'est pas affiché. Brancher un chantier = ajouter ses entrées dans la liste `entries` du domaine correspondant, rien d'autre (la route doit exister dans `app_routes.dart`, dans `DeepLinkGuard._fixedPaths` et dans le routeur du chantier).
+
+Domaines réservés, à remplir par les autres chantiers : `tenants` (locataires et recouvrement), `properties` (biens et baux), `maintenance` (visites, interventions, planning), `money` (argent), `documents` (documents et mandats), `reports` (rapports). Domaines remplis : `communication` (messagerie, notifications, campagnes), `agency` (informations, équipe, abonnement, journal), `account` (compte et sécurité, préférences de notification, langue et affichage, aide).
+
+Briques réutilisables ajoutées avec ce chantier : `core/widgets/field_sheet.dart` (feuille de saisie validée, erreurs du serveur par champ), `core/widgets/image_upload_zone.dart` (choix, contrôle du format réel et envoi d'une image), `core/reauth/guarded_write.dart` (écriture sous preuve d'identité : réussi, abandonné ou refusé), `core/services/attachment_picker.dart` (PDF et images, `file_picker`).
 
 ## Messages et support
 

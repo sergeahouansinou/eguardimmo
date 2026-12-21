@@ -4,6 +4,7 @@ import 'package:provider/single_child_widget.dart';
 
 import '../../features/account/services/account_service.dart';
 import '../../features/account/services/privacy_service.dart';
+import '../../features/agency/home/services/agency_home_service.dart';
 import '../../features/agency/services/agency_access_service.dart';
 import '../../features/agency/services/agency_maintenance_service.dart';
 import '../../features/agency/services/agency_service.dart';
@@ -198,6 +199,9 @@ final List<SingleChildWidget> dependentServices = [
   // Agence
   ProxyProvider<ApiClient, AgencyService>(
     update: (_, api, _) => AgencyService(api),
+  ),
+  ProxyProvider<ApiClient, AgencyHomeService>(
+    update: (_, api, _) => AgencyHomeService(api),
   ),
   ProxyProvider<ApiClient, AgencyMaintenanceService>(
     update: (_, api, _) => AgencyMaintenanceService(api),
