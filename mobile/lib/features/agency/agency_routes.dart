@@ -9,15 +9,15 @@ import '../../core/routes/route_error_screen.dart';
 import '../../core/routes/route_pages.dart';
 import '../profiles/widgets/profile_route_gate.dart';
 import 'display/agency_display_specs.dart';
+import 'leases/leases_routes.dart';
 import 'models/agency_intervention.dart';
 import 'models/portfolio.dart';
 import 'models/unpaid_item.dart';
+import 'properties/properties_routes.dart';
 import 'screens/agency_home_screen.dart';
 import 'screens/intervention_detail_screen.dart';
 import 'screens/interventions_screen.dart';
-import 'screens/lease_detail_screen.dart';
 import 'screens/portfolio_screen.dart';
-import 'screens/property_detail_screen.dart';
 import 'screens/unpaid_detail_screen.dart';
 import 'screens/unpaid_screen.dart';
 import 'services/agency_access_service.dart';
@@ -26,6 +26,7 @@ import 'services/agency_service.dart';
 import 'viewmodels/agency_access_viewmodels.dart';
 import 'viewmodels/agency_intervention_viewmodel.dart';
 import 'viewmodels/agency_viewmodels.dart';
+import 'visits/visits_routes.dart';
 import 'widgets/agency_gate.dart';
 
 Widget _page({
@@ -90,21 +91,6 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
       child: UnpaidDetailScreen(item: item),
     ),
   ),
-  RouteName.agencyProperty => _item<AgencyProperty>(
-    arguments,
-    (property) => ProfileRouteGate(
-      builder: (_) => AgencyGate(
-        builder: (_, _) => PropertyDetailScreen(property: property),
-      ),
-    ),
-  ),
-  RouteName.agencyLease => _item<AgencyLease>(
-    arguments,
-    (lease) => ProfileRouteGate(
-      builder: (_) =>
-          AgencyGate(builder: (_, _) => LeaseDetailScreen(lease: lease)),
-    ),
-  ),
   RouteName.agencyInterventions => _page(
     providers: (service, organization) => [
       ChangeNotifierProvider(
@@ -139,7 +125,10 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
     ],
     child: const PortfolioScreen(),
   ),
-  _ => null,
+  _ =>
+    propertiesPage(name, arguments) ??
+        leasesPage(name, arguments) ??
+        visitsPage(name, arguments),
 };
 
 Widget _item<T extends Object>(
