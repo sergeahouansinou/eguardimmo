@@ -36,7 +36,7 @@ class const ReminderFooter({
     }
     if (item.caseId == null) {
       return Text(
-        'Aucun dossier de recouvrement : ouvrez-le depuis le site pour relancer.',
+        'Aucun dossier de recouvrement n’est ouvert pour cette créance.',
         style: style,
       );
     }

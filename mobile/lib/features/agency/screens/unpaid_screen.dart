@@ -1,82 +1,54 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/display/display_list_view.dart';
+import '../../../core/display/list_display_controller.dart';
+import '../../../core/display/list_display_options.dart';
 import '../../../core/models/money.dart';
 import '../../../core/routes/app_routes.dart';
-import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/app_sheet.dart';
-import '../../../core/widgets/async_list_view.dart';
-import '../../../core/widgets/confirm_sheet.dart';
+import '../../../core/routes/route_args.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/widgets/compact_row.dart';
 import '../../../core/widgets/info_card.dart';
-import '../../../core/widgets/inline_message.dart';
 import '../../../core/widgets/key_value_row.dart';
 import '../../../core/widgets/sub_page_scaffold.dart';
-import '../../../core/widgets/write_reporting.dart';
-import '../models/intervention_commands.dart';
 import '../models/unpaid_item.dart';
-import '../viewmodels/agency_access_viewmodels.dart';
 import '../viewmodels/agency_viewmodels.dart';
 import '../widgets/agency_cards.dart';
-import '../widgets/intervention_forms.dart';
-import '../widgets/reminder_footer.dart';
 
-class const UnpaidScreen({super.key}) extends StatefulWidget {
-  @override
-  State<UnpaidScreen> createState() => _UnpaidScreenState();
-}
-
-class _UnpaidScreenState()
-    extends State<UnpaidScreen>
-    with WriteReporting<UnpaidScreen> {
-  Future<void> _remind(UnpaidViewModel viewModel, UnpaidItem item) async {
-    final command = await showAppSheet<ReminderCommand>(
-      context,
-      builder: (_) => ReminderSheet(today: viewModel.today),
-    );
-    if (command == null || !mounted) return;
-    final confirmed = await confirmAction(
-      context,
-      title: 'Enregistrer cette relance ?',
-      message:
-          '${command.kind.label} du ${Formatters.dateLong(command.performedOn)} pour ${item.partyName ?? 'ce locataire'}, dossier ${item.caseNumber}. '
-          'Elle est inscrite au dossier ; aucun message n’est envoyé.',
-      confirmLabel: 'Confirmer la relance',
-      keepLabel: 'Revenir',
-      destructive: false,
-    );
-    if (confirmed) {
-      await report(
-        () => viewModel.remind(item, command),
-        'Relance enregistrée.',
-      );
-    }
-  }
+class const UnpaidScreen({super.key}) extends StatelessWidget {
+  static String days(int count) => '$count jour${count > 1 ? 's' : ''}';
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<UnpaidViewModel>();
-    final access = context.watch<AgencyAccessViewModel>();
+    final display = context.read<ListDisplayController<UnpaidItem>>();
     final items = viewModel.state.dataOrNull ?? const <UnpaidItem>[];
+    void open(UnpaidItem item) => Navigator.pushNamed<Object?>(
+      context,
+      RouteName.agencyUnpaidItem,
+      arguments: ItemArgs(item),
+    );
     return SubPageScaffold(
       title: 'Impayés',
       fallbackRoute: RouteName.agencyHome,
-      body: AsyncListView<UnpaidItem>(
+      body: DisplayListView<UnpaidItem>(
+        controller: display,
         state: viewModel.state,
-        onRefresh: () => Future.wait([viewModel.load(), access.load()]),
+        onRefresh: viewModel.load,
         emptyMessage: 'Aucun impayé : toutes les échéances sont à jour.',
-        header: [
-          if (writeError case final message?) InlineMessage(message: message),
-          if (items.isNotEmpty) _Total(items: items),
-        ],
-        itemBuilder: (_, item) => UnpaidCard(
-          item: item,
-          footer: ReminderFooter(
-            item: item,
-            access: access.state,
-            busy: viewModel.busy,
-            onRemind: () => _remind(viewModel, item),
+        header: [if (items.isNotEmpty) _Total(items: items)],
+        itemBuilder: (context, item, mode) => switch (mode) {
+          DisplayMode.compact => CompactRow(
+            title: item.partyName ?? 'Locataire non renseigné',
+            subtitle:
+                '${days(item.daysOverdue)} de retard · ${item.leaseReference}',
+            trailing: item.outstanding.text,
+            trailingColor: context.palette.onDangerSoft,
+            onTap: () => open(item),
           ),
-        ),
+          _ => UnpaidCard(item: item, onTap: () => open(item)),
+        },
       ),
     );
   }

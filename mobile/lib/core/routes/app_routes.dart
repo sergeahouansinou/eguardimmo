@@ -27,7 +27,10 @@ abstract final class RouteName() {
   static const agencyUnpaid = '$agencyHome/impayes';
   static const agencyInterventions = '$agencyHome/interventions';
   static const agencyIntervention = '$agencyInterventions/detail';
+  static const agencyUnpaidItem = '$agencyUnpaid/creance';
   static const agencyPortfolio = '$agencyHome/portefeuille';
+  static const agencyProperty = '$agencyPortfolio/bien';
+  static const agencyLease = '$agencyPortfolio/bail';
 
   static const newConversation = '$messages/conversations/nouvelle';
   static const conversation = '$messages/conversations/detail';

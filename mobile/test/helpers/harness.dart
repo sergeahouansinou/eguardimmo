@@ -19,6 +19,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fakes.dart';
 import 'fixtures.dart';
@@ -67,7 +68,9 @@ Future<Harness> pumpApp(
   PhotoPicker? photoPicker,
   FakePaymentSheet? paymentSheet,
   DateTime? now,
+  Map<String, Object> preferences = const {},
 }) async {
+  SharedPreferences.setMockInitialValues(preferences);
   await initializeDateFormatting('fr_FR');
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
