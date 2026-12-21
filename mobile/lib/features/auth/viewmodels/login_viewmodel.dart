@@ -3,7 +3,10 @@ import 'package:flutter/foundation.dart';
 import '../../../core/services/api_exception.dart';
 import '../../../core/services/app_logger.dart';
 import '../models/login_result.dart';
+import '../models/registration_profile.dart';
+import '../models/social_credential.dart';
 import '../services/auth_service.dart';
+import '../services/social_sign_in.dart';
 import 'session_viewmodel.dart';
 
 enum LoginStage() {
@@ -14,6 +17,7 @@ enum LoginStage() {
 class LoginViewModel(
   final AuthService _auth,
   final SessionViewModel _session, {
+  final SocialSignIn? _social,
   final AppLogger _logger = const AppLogger(),
 }) extends ChangeNotifier {
   static const _genericFailure =
@@ -37,6 +41,33 @@ class LoginViewModel(
       await _handle(result);
     },
   );
+
+  bool isSocialAvailable(SocialProvider provider) =>
+      _social?.isAvailable(provider) ?? false;
+
+  /// Connexion (ou inscription, avec [registerAs]) par un fournisseur natif.
+  Future<void> signInWithSocial(
+    SocialProvider provider, {
+    RegistrationProfile? registerAs,
+  }) => _run(() async {
+    final social = _social;
+    if (social == null) return;
+    final SocialCredential? credential;
+    try {
+      credential = await social.authenticate(provider);
+    } on SocialSignInFailure catch (failure) {
+      _error = failure.message;
+      return;
+    }
+    if (credential == null) return;
+    await _handle(
+      await _auth.loginWithSocial(
+        provider: provider,
+        credential: credential,
+        registerAs: registerAs,
+      ),
+    );
+  });
 
   Future<void> submitCode(String value, {required bool recovery}) =>
       _run(() async {

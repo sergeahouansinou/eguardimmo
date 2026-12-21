@@ -11,6 +11,7 @@ AppConfig config({
   String termsUrl = 'https://example.fr/cgu',
   String privacyUrl = 'https://example.fr/confidentialite',
   String supportEmail = 'contact@example.fr',
+  String sebookUrl = 'https://sebook.example.fr',
   String apiPinsRaw = '$pinA,$pinB',
   String paymentHostsRaw = '',
 }) => AppConfig(
@@ -23,6 +24,7 @@ AppConfig config({
   appVersion: '1.0.0',
   apiPinsRaw: apiPinsRaw,
   paymentHostsRaw: paymentHostsRaw,
+  sebookUrl: sebookUrl,
 );
 
 void main() {
@@ -153,6 +155,14 @@ void main() {
   test('une URL sans hôte ou relative est refusée', () {
     expect(config(termsUrl: '/cgu').validate(), hasLength(1));
     expect(config(privacyUrl: 'https://').validate(), hasLength(1));
+  });
+
+  test('le lien public de SeBook doit être une URL HTTPS', () {
+    expect(config(sebookUrl: 'sebook').validate(), hasLength(1));
+    expect(
+      config(sebookUrl: 'http://sebook.example.fr').validate(),
+      contains('SEBOOK_URL doit être en HTTPS (hors debug).'),
+    );
   });
 
   test('un e-mail invalide est refusé', () {

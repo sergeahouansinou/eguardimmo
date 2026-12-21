@@ -16,7 +16,7 @@ Object? _market(RecordedCall call) {
 }
 
 Future<void> _fill(WidgetTester tester, int index, String text) async {
-  await tester.enterText(find.byType(TextFormField).at(index), text);
+  await tester.enterText(find.byType(TextField).at(index), text);
 }
 
 void main() {
@@ -90,12 +90,11 @@ void main() {
       expect(find.text('Vérification en deux étapes'), findsOneWidget);
       expect(app.tokens.token, isNull);
 
-      await _fill(tester, 0, '123456');
       app.api.handler = appHandler((call) {
         if (call.path == '/auth/token/two-factor') return Fixtures.loginToken();
         return _market(call);
       });
-      await tester.tap(find.text('Valider'));
+      await tester.enterText(find.byType(TextField), '123456');
       await tester.pumpAndSettle();
 
       final two = app.api.calls.singleWhere(
@@ -104,6 +103,33 @@ void main() {
       expect((two.body! as Map)['challenge'], 'c' * 64);
       expect((two.body! as Map)['code'], '123456');
       expect(app.tokens.token, Fixtures.token);
+    });
+
+    testWidgets('défi expiré après 5 minutes : reprise de la connexion', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        signedIn: false,
+        location: RouteName.login,
+        handler: (call) => call.path == '/auth/token'
+            ? Fixtures.loginChallenge()
+            : _market(call),
+      );
+      await _fill(tester, 0, 'jeanne@exemple.fr');
+      await _fill(tester, 1, 'motdepasse-solide');
+      await tester.tap(find.text('Se connecter').last);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Cette vérification expire dans 05:00.'),
+        findsOneWidget,
+      );
+
+      await tester.pump(const Duration(minutes: 5, seconds: 1));
+      expect(find.text('Vérification expirée'), findsOneWidget);
+      await tester.tap(find.text('Reprendre la connexion'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bon retour parmi nous'), findsOneWidget);
     });
 
     testWidgets('identifiants refusés : message du serveur, pas de jeton', (
@@ -234,7 +260,16 @@ void main() {
               : _market(call),
         );
         expect(app.tokens.token, isNull);
-        expect(find.text('Connexion requise'), findsOneWidget);
+        expect(find.text('Votre session a expiré'), findsOneWidget);
+        expect(find.text('Jeanne Martin'), findsOneWidget);
+
+        await tester.tap(find.text('Pourquoi cette déconnexion ?'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('12 heures au maximum'), findsOneWidget);
+
+        await tester.tap(find.text('Me reconnecter'));
+        await tester.pumpAndSettle();
+        expect(find.text('Bon retour parmi nous'), findsOneWidget);
       },
     );
   });

@@ -13,6 +13,9 @@ import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/core/services/token_storage.dart';
 import 'package:eguardimmo/core/services/url_opener.dart';
 import 'package:eguardimmo/core/theme/app_theme.dart';
+import 'package:eguardimmo/features/auth/services/auth_preferences_service.dart';
+import 'package:eguardimmo/features/auth/services/social_sign_in.dart';
+import 'package:eguardimmo/features/profiles/models/app_profile.dart';
 import 'package:eguardimmo/features/profiles/widgets/profile_menu_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -71,6 +74,7 @@ Future<Harness> pumpApp(
   FakePaymentSheet? paymentSheet,
   DateTime? now,
   Map<String, Object> preferences = const {},
+  SocialSignIn? social,
 }) async {
   SharedPreferences.setMockInitialValues(preferences);
   await initializeDateFormatting('fr_FR');
@@ -103,6 +107,10 @@ Future<Harness> pumpApp(
           Provider<FileSharer>.value(value: sharer),
           Provider<MediaCache>.value(value: MemoryMediaCache()),
           Provider<UrlOpener>.value(value: opener),
+          Provider<AuthPreferencesService>(
+            create: (_) => AuthPreferencesService(),
+          ),
+          Provider<SocialSignIn>.value(value: social ?? FakeSocialSignIn()),
           Provider<PaymentSheet>.value(value: sheet),
           Provider<PhotoPicker>.value(value: photoPicker ?? FakePhotoPicker()),
           Provider<AttachmentPicker>.value(
@@ -155,8 +163,19 @@ Future<void> receiveLink(WidgetTester tester, String location) async {
   await tester.pumpAndSettle();
 }
 
-/// Bouton de profil de l'en-tête, retrouvé par le profil affiché.
-Finder profileButton(String label) => find.descendant(
-  of: find.byType(ProfileMenuButton),
-  matching: find.text(label),
-);
+/// Bouton de profil de l'en-tête : le libellé du profil actif dans la barre
+/// de marque, ou le bouton d'icône de l'accueil SeBook (profil voyageur).
+Finder profileButton(String label) => find.byElementPredicate((element) {
+  final widget = element.widget;
+  if (widget is Tooltip) {
+    return widget.message == 'Changer de profil' &&
+        label == AppProfile.traveler.label;
+  }
+  if (widget is! Text || widget.data != label) return false;
+  var inside = false;
+  element.visitAncestorElements((ancestor) {
+    inside = ancestor.widget is ProfileMenuButton;
+    return !inside;
+  });
+  return inside;
+});

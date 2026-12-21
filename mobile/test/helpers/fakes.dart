@@ -13,6 +13,8 @@ import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/core/services/token_storage.dart';
 import 'package:eguardimmo/core/services/url_opener.dart';
 import 'package:eguardimmo/core/utils/image_header.dart';
+import 'package:eguardimmo/features/auth/models/social_credential.dart';
+import 'package:eguardimmo/features/auth/services/social_sign_in.dart';
 
 class MemoryTokenStorage([var String? token]) implements TokenStorage {
   @override
@@ -274,5 +276,25 @@ class FakeAttachmentPicker([var List<PickedAttachment> next = const []])
   }) async {
     calls += 1;
     return next;
+  }
+}
+
+/// Connexion native simulée : [available] la fournisseurs proposés, [result]
+/// la réponse (null : annulation), [failure] une panne.
+class FakeSocialSignIn({
+  final Set<SocialProvider> available = const {},
+  final SocialCredential? result,
+  final SocialSignInFailure? failure,
+}) implements SocialSignIn {
+  final List<SocialProvider> requested = [];
+
+  @override
+  bool isAvailable(SocialProvider provider) => available.contains(provider);
+
+  @override
+  Future<SocialCredential?> authenticate(SocialProvider provider) async {
+    requested.add(provider);
+    if (failure != null) throw failure!;
+    return result;
   }
 }

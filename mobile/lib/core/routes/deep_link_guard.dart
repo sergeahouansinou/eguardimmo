@@ -12,6 +12,8 @@ abstract final class DeepLinkGuard() {
     RouteName.messages,
     RouteName.account,
     RouteName.login,
+    RouteName.register,
+    RouteName.forgotPassword,
     RouteName.tenantHome,
     RouteName.tenantRent,
     RouteName.tenantRequests,
@@ -70,6 +72,7 @@ abstract final class DeepLinkGuard() {
   static AppLocation? resolve(Uri uri) {
     if (_fixedPaths.contains(uri.path)) return AppLocation(uri.path);
     return switch (_segments(uri)) {
+      ['mot-de-passe', 'nouveau'] => _resetPassword(uri),
       ['annonces', final ref] => _listing(ref),
       ['profil', 'locataire', 'loyers', final id] => _resource(
         RouteName.tenantInstallment,
@@ -112,6 +115,14 @@ abstract final class DeepLinkGuard() {
     } on FormatException {
       return null;
     }
+  }
+
+  static AppLocation? _resetPassword(Uri uri) {
+    final args = ResetPasswordArgs(
+      uri.queryParameters['email'] ?? '',
+      uri.queryParameters['jeton'] ?? '',
+    );
+    return args.isValid ? AppLocation(RouteName.newPassword, args) : null;
   }
 
   static AppLocation? _listing(String ref) {

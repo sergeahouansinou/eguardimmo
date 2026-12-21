@@ -11,7 +11,8 @@ sealed class const SessionState();
 
 final class const SessionChecking() extends SessionState;
 
-final class const SignedOut({final String? notice}) extends SessionState {}
+final class const SignedOut({final String? notice, final AppUser? lastUser})
+    extends SessionState {}
 
 final class const SignedIn(final AppUser user) extends SessionState {}
 
@@ -79,7 +80,7 @@ class SessionViewModel(
     if (isSignedIn) _emit(SignedIn(user));
   }
 
-  void expire() => _emit(const SignedOut(notice: expiredNotice));
+  void expire() => _emit(SignedOut(notice: expiredNotice, lastUser: user));
 
   Future<String?> _loadUser({required bool keepTokenOnFailure}) async {
     try {
@@ -87,7 +88,9 @@ class SessionViewModel(
       return null;
     } on ApiException catch (error) {
       if (error.isUnauthorized) {
-        if (_state is! SignedOut) _emit(const SignedOut(notice: expiredNotice));
+        if (_state is! SignedOut) {
+          _emit(SignedOut(notice: expiredNotice, lastUser: user));
+        }
         return error.message;
       }
       return _fail(error.message, keepTokenOnFailure: keepTokenOnFailure);

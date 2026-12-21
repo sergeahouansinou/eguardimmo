@@ -53,6 +53,7 @@ class ApiClient({
 
   final Dio _dio;
   SessionExpiredCallback? onSessionExpired;
+  String? acceptLanguage;
 
   Future<Object?> get(
     String path, {
@@ -228,6 +229,8 @@ class ApiClient({
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
+    final language = acceptLanguage;
+    if (language != null) options.headers['Accept-Language'] = language;
     if (options.extra[_skipAuthFlag] != true) {
       final token = await _tokenStorage.read();
       if (token != null) {

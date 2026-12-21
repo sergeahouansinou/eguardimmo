@@ -14,7 +14,10 @@ import '../../features/agency/services/agency_service.dart';
 import '../../features/agency/subscription/subscription_providers.dart';
 import '../../features/agency/team/team_providers.dart';
 import '../../features/agency/tenants/services/tenants_service.dart';
+import '../../features/auth/services/auth_preferences_service.dart';
 import '../../features/auth/services/auth_service.dart';
+import '../../features/auth/services/social_sign_in.dart';
+import '../../features/auth/viewmodels/auth_preferences_viewmodel.dart';
 import '../../features/auth/viewmodels/session_viewmodel.dart';
 import '../../features/messages/models/messaging_scope.dart';
 import '../../features/messages/services/threads_service.dart';
@@ -70,6 +73,10 @@ final List<SingleChildWidget> independentServices = [
   Provider<PhotoPicker>(create: (_) => PhotoPicker()),
   Provider<AttachmentPicker>(create: (_) => AttachmentPicker()),
   Provider<UrlOpener>(create: (_) => const UrlOpener()),
+  Provider<SocialSignIn>(
+    create: (_) => PlatformSocialSignIn(AppConfig.current),
+  ),
+  Provider<AuthPreferencesService>(create: (_) => AuthPreferencesService()),
   Provider<PaymentSheet>(create: (_) => const PaymentSheet()),
   Provider<PaymentRedirectPolicy>(
     create: (_) => PaymentRedirectPolicy(AppConfig.current.paymentHosts),
@@ -98,6 +105,12 @@ final List<SingleChildWidget> dependentServices = [
       return session..bootstrap();
     },
     update: (_, _, session) => session!,
+  ),
+  ChangeNotifierProvider<AuthPreferencesViewModel>(
+    create: (context) => AuthPreferencesViewModel(
+      context.read<AuthPreferencesService>(),
+      context.read<ApiClient>(),
+    )..load(),
   ),
   ProxyProvider3<ApiClient, MediaCache, SessionViewModel, MediaRepository>(
     create: (context) =>

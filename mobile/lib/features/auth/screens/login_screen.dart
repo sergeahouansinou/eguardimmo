@@ -4,13 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/utils/validators.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_icon_button.dart';
-import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/inline_message.dart';
+import '../models/auth_validation.dart';
+import '../models/social_credential.dart';
 import '../viewmodels/login_viewmodel.dart';
+import '../widgets/auth_blocks.dart';
+import '../widgets/auth_buttons.dart';
+import '../widgets/auth_exit.dart';
+import '../widgets/auth_hero.dart';
+import '../widgets/auth_scaffold.dart';
+import '../widgets/auth_style.dart';
+import '../widgets/auth_text_field.dart';
+import '../widgets/locale_footer.dart';
+import '../widgets/social_buttons.dart';
+import 'two_factor_view.dart';
 
 class const LoginScreen({super.key}) extends StatefulWidget {
   @override
@@ -18,160 +24,144 @@ class const LoginScreen({super.key}) extends StatefulWidget {
 }
 
 class _LoginScreenState() extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  final _code = TextEditingController();
-  bool _showPassword = false;
-  bool _recovery = false;
+  String? _emailError;
+  String? _passwordError;
 
   @override
   void dispose() {
     _email.dispose();
     _password.dispose();
-    _code.dispose();
     super.dispose();
   }
 
   Future<void> _submit(LoginViewModel viewModel) async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    if (viewModel.stage == LoginStage.credentials) {
-      await viewModel.submitCredentials(_email.text, _password.text);
-    } else {
-      await viewModel.submitCode(_code.text, recovery: _recovery);
-    }
-    if (!mounted) return;
-    if (viewModel.signedIn) _leave(true);
+    final emailError = AuthValidation.email(_email.text);
+    final passwordError = AuthValidation.password(_password.text);
+    setState(() {
+      _emailError = emailError;
+      _passwordError = passwordError;
+    });
+    if (emailError != null || passwordError != null) return;
+    await viewModel.submitCredentials(_email.text, _password.text);
+    _finish(viewModel);
   }
 
-  void _leave(bool signedIn) {
-    if (Navigator.canPop(context)) {
-      Navigator.pop<Object?>(context, signedIn);
-    } else {
-      unawaited(
-        Navigator.pushReplacementNamed<Object?, Object?>(
-          context,
-          RouteName.explore,
-        ),
-      );
-    }
+  Future<void> _social(
+    LoginViewModel viewModel,
+    SocialProvider provider,
+  ) async {
+    await viewModel.signInWithSocial(provider);
+    _finish(viewModel);
+  }
+
+  void _finish(LoginViewModel viewModel) {
+    if (mounted && viewModel.signedIn) leaveAuthFlow(context, signedIn: true);
   }
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<LoginViewModel>();
-    final twoFactor = viewModel.stage == LoginStage.twoFactor;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(twoFactor ? 'Vérification en deux étapes' : 'Connexion'),
-        leading: AppIconButton(
-          icon: Icons.arrow_back_rounded,
-          tooltip: 'Fermer',
-          onPressed: () => _leave(false),
+    if (viewModel.stage == LoginStage.twoFactor) {
+      return TwoFactorView(
+        viewModel: viewModel,
+        onSignedIn: () => leaveAuthFlow(context, signedIn: true),
+        onBack: viewModel.restart,
+      );
+    }
+    return AuthScaffold(
+      header: AuthHero(onBack: () => leaveAuthFlow(context, signedIn: false)),
+      footer: const LocaleFooter(),
+      children: [
+        const AuthTitleBlock(
+          gap: 2,
+          title: 'Bon retour parmi nous',
+          subtitle: 'Connectez-vous pour retrouver vos biens et vos loyers.',
         ),
-      ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenGutter),
-            children: [
-              if (twoFactor)
-                ..._twoFactorFields(viewModel)
-              else
-                ..._credentialFields(),
-              if (viewModel.error != null) ...[
-                const SizedBox(height: AppSpacing.lg),
-                InlineMessage(message: viewModel.error!),
-              ],
-              const SizedBox(height: AppSpacing.xl),
-              AppButton(
-                label: twoFactor ? 'Valider' : 'Se connecter',
-                expanded: true,
-                loading: viewModel.busy,
-                onPressed: () => _submit(viewModel),
-              ),
-              if (twoFactor) ...[
-                const SizedBox(height: AppSpacing.sm),
-                AppButton(
-                  label: 'Recommencer',
-                  expanded: true,
-                  style: AppButtonStyle.ghost,
-                  onPressed: viewModel.busy
-                      ? null
-                      : () {
-                          _code.clear();
-                          viewModel.restart();
-                        },
+        AuthTextField(
+          label: 'Adresse e-mail',
+          placeholder: 'nom@exemple.fr',
+          controller: _email,
+          icon: AuthIcons.mail,
+          errorText: _emailError,
+          keyboardType: TextInputType.emailAddress,
+          autocorrect: false,
+          autofillHints: const [AutofillHints.username, AutofillHints.email],
+          textInputAction: TextInputAction.next,
+          onChanged: (_) {
+            if (_emailError != null) setState(() => _emailError = null);
+          },
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AuthTextField(
+              label: 'Mot de passe',
+              placeholder: 'Votre mot de passe',
+              controller: _password,
+              icon: AuthIcons.lock,
+              password: true,
+              errorText: _passwordError,
+              autocorrect: false,
+              autofillHints: const [AutofillHints.password],
+              textInputAction: TextInputAction.done,
+              onChanged: (_) {
+                if (_passwordError != null) {
+                  setState(() => _passwordError = null);
+                }
+              },
+              onSubmitted: (_) => unawaited(_submit(viewModel)),
+            ),
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerRight,
+              child: AuthTextButton(
+                label: 'Mot de passe oublié ?',
+                small: true,
+                onPressed: () => unawaited(
+                  Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.forgotPassword,
+                  ),
                 ),
-              ],
-            ],
-          ),
+              ),
+            ),
+          ],
         ),
-      ),
+        if (viewModel.error != null) AuthAlert(message: viewModel.error!),
+        AuthButton(
+          label: 'Se connecter',
+          icon: AuthIcons.arrow,
+          loading: viewModel.busy,
+          onPressed: () => unawaited(_submit(viewModel)),
+        ),
+        SocialButtons(
+          verb: 'Continuer avec',
+          isAvailable: viewModel.isSocialAvailable,
+          busy: viewModel.busy,
+          onPressed: (provider) => unawaited(_social(viewModel, provider)),
+        ),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 2,
+          children: [
+            Text('Pas encore de compte ?', style: AuthText.alt),
+            AuthTextButton(
+              label: 'Créer un compte',
+              small: true,
+              bold: true,
+              onPressed: () => unawaited(
+                Navigator.pushReplacementNamed<Object?, Object?>(
+                  context,
+                  RouteName.register,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
-
-  List<Widget> _credentialFields() => [
-    AppTextField(
-      label: 'Adresse e-mail',
-      placeholder: 'prenom.nom@exemple.fr',
-      controller: _email,
-      keyboardType: TextInputType.emailAddress,
-      autofillHints: const [AutofillHints.username, AutofillHints.email],
-      textInputAction: TextInputAction.next,
-      validator: Validators.email,
-    ),
-    const SizedBox(height: AppSpacing.lg),
-    AppTextField(
-      label: 'Mot de passe',
-      placeholder: 'Votre mot de passe',
-      controller: _password,
-      obscureText: !_showPassword,
-      autofillHints: const [AutofillHints.password],
-      textInputAction: TextInputAction.done,
-      validator: Validators.password,
-      suffix: AppIconButton(
-        icon: _showPassword
-            ? Icons.visibility_off_outlined
-            : Icons.visibility_outlined,
-        tooltip: _showPassword
-            ? 'Masquer le mot de passe'
-            : 'Afficher le mot de passe',
-        onPressed: () => setState(() => _showPassword = !_showPassword),
-      ),
-    ),
-  ];
-
-  List<Widget> _twoFactorFields(LoginViewModel viewModel) => [
-    Text(
-      _recovery ? 'Saisissez l’un de vos codes de secours.' : 'Saisissez le code à 6 chiffres de votre application d’authentification.',
-      style: Theme.of(context).textTheme.bodyLarge,
-    ),
-    const SizedBox(height: AppSpacing.lg),
-    AppTextField(
-      label: _recovery ? 'Code de secours' : 'Code de vérification',
-      placeholder: _recovery ? 'xxxxx-xxxxx' : '123456',
-      controller: _code,
-      keyboardType: _recovery ? TextInputType.text : TextInputType.number,
-      autofillHints: const [AutofillHints.oneTimeCode],
-      textInputAction: TextInputAction.done,
-      validator: (value) =>
-          Validators.required(value, message: 'Code obligatoire'),
-    ),
-    const SizedBox(height: AppSpacing.sm),
-    Align(
-      alignment: Alignment.centerLeft,
-      child: AppButton(
-        label: _recovery
-            ? 'Utiliser le code de l’application'
-            : 'Utiliser un code de secours',
-        style: AppButtonStyle.ghost,
-        onPressed: () => setState(() {
-          _recovery = !_recovery;
-          _code.clear();
-        }),
-      ),
-    ),
-  ];
 }

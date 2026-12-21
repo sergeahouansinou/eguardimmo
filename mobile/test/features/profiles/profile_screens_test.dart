@@ -1,6 +1,7 @@
 import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
@@ -35,8 +36,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Changer de profil'), findsOneWidget);
-    expect(find.text('Locataire'), findsOneWidget);
-    expect(find.text('Agence Rhône Immo'), findsOneWidget);
+    final sheet = find.byType(BottomSheet);
+    expect(
+      find.descendant(of: sheet, matching: find.text('Locataire')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Agence Rhône Immo')),
+      findsOneWidget,
+    );
     expect(find.text('Console'), findsNothing);
   });
 

@@ -213,7 +213,7 @@ abstract final class RouterManager() {
   }
 
   static Widget? _page(String? name, Object? arguments) =>
-      authPage(name) ??
+      authPage(name, arguments) ??
       sebookPage(name, arguments) ??
       messagesPage(name, arguments) ??
       supportPage(name, arguments) ??

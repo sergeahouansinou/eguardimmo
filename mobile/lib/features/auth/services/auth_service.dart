@@ -4,6 +4,8 @@ import '../../../core/services/token_storage.dart';
 import '../../../core/utils/json_reader.dart';
 import '../models/app_user.dart';
 import '../models/login_result.dart';
+import '../models/registration_profile.dart';
+import '../models/social_credential.dart';
 
 class const AuthService(
   final ApiClient _api,
@@ -33,6 +35,93 @@ class const AuthService(
         'challenge': challenge,
         'code': ?code,
         'recovery_code': ?recoveryCode,
+      },
+    ),
+  );
+
+  Future<void> register({
+    required String name,
+    required String email,
+    required String password,
+    required RegistrationProfile profile,
+  }) async {
+    await _api.post(
+      '/auth/mobile/register',
+      authenticated: false,
+      body: {
+        'name': name,
+        'email': email,
+        'password': password,
+        'password_confirmation': password,
+        'intended_profile': profile.apiValue,
+      },
+    );
+  }
+
+  Future<void> resendVerification(String email) async {
+    await _api.post(
+      '/auth/email/verification-notification',
+      authenticated: false,
+      body: {'email': email},
+    );
+  }
+
+  Future<void> requestPasswordReset(String email) async {
+    await _api.post(
+      '/auth/mobile/password-reset',
+      authenticated: false,
+      body: {'email': email},
+    );
+  }
+
+  Future<bool> isPasswordResetLinkValid({
+    required String email,
+    required String token,
+  }) async {
+    final data = Json.data(
+      await _api.post(
+        '/auth/password-reset/status',
+        authenticated: false,
+        body: {'email': email, 'token': token},
+      ),
+      'état du lien',
+    );
+    return Json.string(data, 'status') == 'valid';
+  }
+
+  Future<void> confirmPasswordReset({
+    required String email,
+    required String token,
+    required String password,
+  }) async {
+    await _api.post(
+      '/auth/mobile/password-reset/confirm',
+      authenticated: false,
+      body: {
+        'email': email,
+        'token': token,
+        'password': password,
+        'password_confirmation': password,
+      },
+    );
+  }
+
+  Future<LoginResult> loginWithSocial({
+    required SocialProvider provider,
+    required SocialCredential credential,
+    RegistrationProfile? registerAs,
+  }) async => LoginResult.fromBody(
+    await _api.post(
+      '/auth/social/${provider.name}/token',
+      authenticated: false,
+      body: {
+        'id_token': credential.idToken,
+        'nonce': credential.nonce,
+        'authorization_code': ?credential.authorizationCode,
+        'device_name': deviceName,
+        'intent': registerAs == null ? 'login' : 'register',
+        'profile': ?registerAs?.apiValue,
+        'name': ?credential.fullName,
       },
     ),
   );

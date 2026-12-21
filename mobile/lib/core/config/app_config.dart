@@ -26,6 +26,10 @@ class const AppConfig({
   required final String appVersion,
   final String apiPinsRaw = '',
   final String paymentHostsRaw = '',
+  final String googleClientId = '',
+  final String googleServerClientId = '',
+  final bool appleSignInEnabled = false,
+  final String sebookUrl = 'https://example.com',
 }) {
   static const AppConfig current = AppConfig(
     environmentName: String.fromEnvironment('ENV', defaultValue: 'dev'),
@@ -49,6 +53,13 @@ class const AppConfig({
     appVersion: String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0'),
     apiPinsRaw: String.fromEnvironment('API_PINS'),
     paymentHostsRaw: String.fromEnvironment('PAYMENT_HOSTS'),
+    googleClientId: String.fromEnvironment('GOOGLE_CLIENT_ID'),
+    googleServerClientId: String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID'),
+    appleSignInEnabled: bool.fromEnvironment('APPLE_SIGN_IN'),
+    sebookUrl: String.fromEnvironment(
+      'SEBOOK_URL',
+      defaultValue: 'https://example.com',
+    ),
   );
 
   /// Empreintes SPKI SHA-256 (base64) acceptées pour l'API : courante puis
@@ -106,6 +117,7 @@ class const AppConfig({
       'API_BASE_URL': apiBaseUrl,
       'TERMS_URL': termsUrl,
       'PRIVACY_URL': privacyUrl,
+      'SEBOOK_URL': sebookUrl,
     };
     for (final MapEntry(:key, :value) in urls.entries) {
       final uri = Uri.tryParse(value);

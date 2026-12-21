@@ -4,6 +4,11 @@ abstract final class RouteName() {
   static const messages = '/messages';
   static const account = '/compte';
   static const login = '/connexion';
+  static const register = '/inscription';
+  static const activation = '$register/activation';
+  static const forgotPassword = '/mot-de-passe/oublie';
+  static const resetSent = '$forgotPassword/envoye';
+  static const newPassword = '/mot-de-passe/nouveau';
   static const listing = '/annonces/detail';
 
   static const tenantHome = '/profil/locataire';
