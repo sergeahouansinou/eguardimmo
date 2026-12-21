@@ -37,6 +37,7 @@ import '../security/payment_redirect_policy.dart';
 import '../security/pinned_transport.dart';
 import '../services/api_client.dart';
 import '../services/app_clock.dart';
+import '../services/attachment_picker.dart';
 import '../services/file_sharer.dart';
 import '../services/payment_sheet.dart';
 import '../services/photo_picker.dart';
@@ -56,6 +57,7 @@ final List<SingleChildWidget> independentServices = [
   Provider<MediaCache>(create: (_) => MediaCache()),
   Provider<PdfRenderer>(create: (_) => PdfRenderer()),
   Provider<PhotoPicker>(create: (_) => PhotoPicker()),
+  Provider<AttachmentPicker>(create: (_) => AttachmentPicker()),
   Provider<UrlOpener>(create: (_) => const UrlOpener()),
   Provider<PaymentSheet>(create: (_) => const PaymentSheet()),
   Provider<PaymentRedirectPolicy>(

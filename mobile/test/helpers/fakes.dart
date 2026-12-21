@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:eguardimmo/core/media/media_cache.dart';
 import 'package:eguardimmo/core/services/api_client.dart';
 import 'package:eguardimmo/core/services/api_exception.dart';
+import 'package:eguardimmo/core/services/attachment_picker.dart';
 import 'package:eguardimmo/core/services/file_sharer.dart';
 import 'package:eguardimmo/core/services/payment_sheet.dart';
 import 'package:eguardimmo/core/services/photo_picker.dart';
@@ -251,4 +252,18 @@ class MemoryMediaCache({super.memoryLimitBytes}) extends MediaCache {
 
   @override
   Future<void> remove(String key) async {}
+}
+
+/// Sélecteur de pièces jointes simulé : renvoie [next] à chaque choix.
+class FakeAttachmentPicker([var List<PickedAttachment> next = const []])
+    implements AttachmentPicker {
+  int calls = 0;
+
+  @override
+  Future<List<PickedAttachment>> pick({
+    Set<String> extensions = const {},
+  }) async {
+    calls += 1;
+    return next;
+  }
 }
