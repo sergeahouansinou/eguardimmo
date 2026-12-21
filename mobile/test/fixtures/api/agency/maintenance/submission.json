@@ -1,0 +1,80 @@
+{
+  "data": {
+    "quote": {
+      "id": "01a29877-64d1-739f-8887-ad51450e1d28",
+      "reference": "T-1",
+      "status": "received",
+      "kind": "supplement",
+      "issued_on": "2026-12-21",
+      "valid_until": null,
+      "message": null,
+      "lock_version": 1,
+      "file_id": "01a29877-627c-71f7-8a13-79315fed6759",
+      "lines": [
+        {
+          "position": 1,
+          "label": "Joint",
+          "quantity_milli": 2500,
+          "unit": "u",
+          "unit_price": {
+            "amount": 1000,
+            "currency": "EUR"
+          },
+          "net_amount": {
+            "amount": 2500,
+            "currency": "EUR"
+          },
+          "tax_rate_pcm": 20000,
+          "gross_amount": {
+            "amount": 3000,
+            "currency": "EUR"
+          }
+        }
+      ],
+      "total_net": {
+        "amount": 2500,
+        "currency": "EUR"
+      },
+      "total_tax": {
+        "amount": 500,
+        "currency": "EUR"
+      },
+      "total_gross": {
+        "amount": 3000,
+        "currency": "EUR"
+      }
+    },
+    "supplier": {
+      "id": "01a29876-e3c5-71b7-891e-e78f5775ff0a",
+      "name": "[TEST] Plomberie D",
+      "kind": "company"
+    },
+    "intervention": {
+      "id": "01a29877-52a0-70a2-931c-f53c87854975",
+      "reference": "INT-2026-0004",
+      "title": "[TEST] Fuite agent D",
+      "priority": "urgent",
+      "status": "invoiced",
+      "responsibility": "owner",
+      "unit": {
+        "id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+        "reference": "LOT-49335",
+        "property_name": "Résidence Le Roux"
+      }
+    },
+    "mandate": null,
+    "mandant": null,
+    "ceiling": {
+      "amount": null,
+      "committed_with_quote": {
+        "amount": 3000,
+        "currency": "EUR"
+      },
+      "exceeded_by": null,
+      "requires_approval": false
+    },
+    "approval": null,
+    "response_deadline_hours": 48,
+    "next_payout_on": null
+  }
+}

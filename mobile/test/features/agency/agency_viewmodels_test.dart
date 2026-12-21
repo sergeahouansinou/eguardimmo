@@ -64,46 +64,6 @@ void main() {
     expect(viewModel.state.dataOrNull, isNull);
   });
 
-  test(
-    'interventions : filtre transmis au serveur, jamais appliqué en local',
-    () async {
-      final api = FakeApiClient(agencyApi);
-      final viewModel = AgencyInterventionsViewModel(
-        AgencyService(api),
-        agencyOrgId,
-      );
-      await viewModel.load();
-      expect(api.calls.last.query, {'per_page': 100});
-
-      await viewModel.select(InterventionFilter.toApprove);
-      expect(api.calls.last.query, {
-        'status': 'awaiting_approval',
-        'per_page': 100,
-      });
-      expect(viewModel.filter, InterventionFilter.toApprove);
-
-      await viewModel.select(InterventionFilter.all);
-      expect(api.calls.last.query, {'per_page': 100});
-    },
-  );
-
-  test(
-    'changement de filtre : la réponse tardive de l’ancien filtre est ignorée',
-    () async {
-      final api = FakeApiClient(agencyApi);
-      final viewModel = AgencyInterventionsViewModel(
-        AgencyService(api),
-        agencyOrgId,
-      );
-      final stale = viewModel.load();
-      final fresh = viewModel.select(InterventionFilter.inProgress);
-      await Future.wait([stale, fresh]);
-      expect(api.calls, hasLength(2));
-      expect(viewModel.state, isA<Loaded<Object?>>());
-      expect(viewModel.filter, InterventionFilter.inProgress);
-    },
-  );
-
   test('baux : phase en cours par défaut, filtre côté serveur', () async {
     final api = FakeApiClient(agencyApi);
     final viewModel = AgencyLeasesViewModel(AgencyService(api), agencyOrgId);

@@ -1,0 +1,27 @@
+{
+  "data": {
+    "unit": {
+      "id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+      "reference": "LOT-49335",
+      "property_name": "Résidence Le Roux"
+    },
+    "property": {
+      "id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+      "name": "Résidence Le Roux"
+    },
+    "mandate": null,
+    "mandant": null,
+    "works_limit": null,
+    "lease": {
+      "id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+      "reference": "BL-2026-71891"
+    },
+    "tenants": [
+      {
+        "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+        "name": "Camille Hernandez",
+        "lease_id": "01a24d16-88da-72a2-89dd-24d63e1a7378"
+      }
+    ]
+  }
+}

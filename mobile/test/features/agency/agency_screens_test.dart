@@ -225,10 +225,7 @@ void main() {
           : agencyApi(call),
     );
     await _tapText(tester, 'En cours');
-    expect(
-      find.text('Aucune intervention ne correspond à ce filtre.'),
-      findsOneWidget,
-    );
+    expect(find.text('Aucune intervention avec ce statut.'), findsOneWidget);
   });
 
   testWidgets('portefeuille : biens puis baux filtrés par phase', (
