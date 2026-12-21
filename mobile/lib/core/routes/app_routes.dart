@@ -32,6 +32,28 @@ abstract final class RouteName() {
   static const agencyProperty = '$agencyPortfolio/bien';
   static const agencyLease = '$agencyPortfolio/bail';
 
+  static const agencyMaintenanceHome = '$agencyHome/maintenance';
+  static const agencyInterventionNew = '$agencyInterventions/nouvelle';
+  static const agencyInterventionEdit = '$agencyInterventions/modifier';
+  static const agencyInterventionQuoteForm = '$agencyInterventions/devis';
+  static const agencyInterventionQuoteCompare =
+      '$agencyInterventions/comparaison';
+  static const agencyInterventionInvoiceForm = '$agencyInterventions/facture';
+  static const agencyEmergency = '$agencyInterventions/urgence';
+  static const agencyTenantRequests = '$agencyMaintenanceHome/demandes';
+  static const agencyQuotes = '$agencyMaintenanceHome/devis';
+  static const agencyQuoteSubmission = '$agencyQuotes/soumission';
+  static const agencySuppliers = '$agencyMaintenanceHome/prestataires';
+  static const agencySupplier = '$agencySuppliers/detail';
+  static const agencySupplierForm = '$agencySuppliers/formulaire';
+  static const agencyPlanningHome = '$agencyHome/planning';
+  static const agencyPlanningEvent = '$agencyPlanningHome/evenement';
+  static const agencyPlanningEventForm =
+      '$agencyPlanningHome/evenement/formulaire';
+  static const agencyTasks = '$agencyPlanningHome/taches';
+  static const agencyTask = '$agencyTasks/detail';
+  static const agencyTaskForm = '$agencyTasks/formulaire';
+
   static const newConversation = '$messages/conversations/nouvelle';
   static const conversation = '$messages/conversations/detail';
   static const support = '$messages/support';

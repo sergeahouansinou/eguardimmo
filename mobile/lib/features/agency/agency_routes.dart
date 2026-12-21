@@ -6,14 +6,15 @@ import '../../core/display/list_display_controller.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/routes/route_args.dart';
 import '../../core/routes/route_error_screen.dart';
-import '../../core/routes/route_pages.dart';
 import '../profiles/widgets/profile_route_gate.dart';
 import 'display/agency_display_specs.dart';
+import 'maintenance/detail/intervention_detail_routes.dart';
+import 'maintenance/maintenance_routes.dart';
 import 'models/agency_intervention.dart';
 import 'models/portfolio.dart';
 import 'models/unpaid_item.dart';
+import 'planning/planning_routes.dart';
 import 'screens/agency_home_screen.dart';
-import 'screens/intervention_detail_screen.dart';
 import 'screens/interventions_screen.dart';
 import 'screens/lease_detail_screen.dart';
 import 'screens/portfolio_screen.dart';
@@ -21,10 +22,9 @@ import 'screens/property_detail_screen.dart';
 import 'screens/unpaid_detail_screen.dart';
 import 'screens/unpaid_screen.dart';
 import 'services/agency_access_service.dart';
-import 'services/agency_maintenance_service.dart';
 import 'services/agency_service.dart';
+import 'suppliers/suppliers_routes.dart';
 import 'viewmodels/agency_access_viewmodels.dart';
-import 'viewmodels/agency_intervention_viewmodel.dart';
 import 'viewmodels/agency_viewmodels.dart';
 import 'widgets/agency_gate.dart';
 
@@ -119,7 +119,6 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
     ],
     child: const AgencyInterventionsScreen(),
   ),
-  RouteName.agencyIntervention => resourcePage(arguments, _intervention),
   RouteName.agencyPortfolio => _page(
     providers: (service, organization) => [
       ChangeNotifierProvider(
@@ -139,7 +138,11 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
     ],
     child: const PortfolioScreen(),
   ),
-  _ => null,
+  _ =>
+    maintenancePage(name, arguments) ??
+        interventionDetailPage(name, arguments) ??
+        suppliersPage(name, arguments) ??
+        planningPage(name, arguments),
 };
 
 Widget _item<T extends Object>(
@@ -149,28 +152,3 @@ Widget _item<T extends Object>(
   ItemArgs<T>(:final item) => build(item),
   _ => const RouteErrorScreen(),
 };
-
-Widget _intervention(String id) => _page(
-  providers: (service, organization) => [
-    ChangeNotifierProvider(
-      key: ValueKey(id),
-      create: (c) => AgencyInterventionViewModel(
-        c.read<AgencyMaintenanceService>(),
-        organization,
-        id,
-      )..load(),
-    ),
-    ChangeNotifierProvider(
-      create: (c) =>
-          AgencyAccessViewModel(c.read<AgencyAccessService>(), organization)
-            ..load(),
-    ),
-    ChangeNotifierProvider(
-      create: (c) => AgencySuppliersViewModel(
-        c.read<AgencyMaintenanceService>(),
-        organization,
-      ),
-    ),
-  ],
-  child: const InterventionDetailScreen(),
-);
