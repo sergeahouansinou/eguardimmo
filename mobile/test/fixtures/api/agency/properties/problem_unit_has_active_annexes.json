@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/unit_has_active_annexes",
+  "title": "Annexes actives",
+  "status": 409,
+  "detail": "Ce lot a encore des annexes actives.",
+  "code": "unit_has_active_annexes",
+  "request_id": "01a1ef81-9999-7000-8000-0000000000aa"
+}

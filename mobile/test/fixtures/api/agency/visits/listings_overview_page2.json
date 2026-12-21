@@ -1,0 +1,72 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-6a00-7000-8000-0000000000a3",
+      "public_ref": "abcdefghjkmn",
+      "kind": "short_stay",
+      "category": "house",
+      "status": "archived",
+      "title": "Maison des Pins",
+      "description": "Studio calme, proche du marché.",
+      "city": {
+        "slug": "cotonou",
+        "name": "Cotonou",
+        "postal_code": null
+      },
+      "city_id": "01a1ef81-6b00-7000-8000-0000000000c1",
+      "neighbourhood": "Haie Vive",
+      "price": {
+        "amount": 25000,
+        "currency": "XOF"
+      },
+      "price_unit": "night",
+      "deposit": {
+        "amount": 50000,
+        "currency": "XOF"
+      },
+      "capacity": 4,
+      "area_m2": 45,
+      "rooms": 2,
+      "amenities": [
+        "wifi",
+        "kitchen"
+      ],
+      "min_nights": 2,
+      "cancellation_policy": "moderate",
+      "published_at": null,
+      "missing_for_publication": [],
+      "lock_version": 4,
+      "leads": {
+        "total": 1,
+        "new": 0
+      }
+    }
+  ],
+  "meta": {
+    "page": 2,
+    "per_page": 25,
+    "total": 3,
+    "last_page": 2,
+    "as_of": "2026-11-15"
+  },
+  "counts": {
+    "all": 3,
+    "draft": 1,
+    "published": 1,
+    "archived": 1
+  },
+  "kpis": {
+    "published": 1,
+    "drafts": 1,
+    "leads_this_month": 2,
+    "leads_new": 2
+  },
+  "facets": {
+    "cities": [
+      {
+        "id": "01a1ef81-6b00-7000-8000-0000000000c1",
+        "label": "Cotonou"
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-4fac-7000-8000-000000000001",
+      "vocabulary": "unit_type",
+      "key": "apartment",
+      "labels": {
+        "fr": "Appartement",
+        "en": "Appartement"
+      },
+      "semantic_key": "residential",
+      "parent_id": null,
+      "position": 1,
+      "metadata": {},
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a1ef81-4fac-7000-8000-000000000002",
+      "vocabulary": "unit_type",
+      "key": "parking",
+      "labels": {
+        "fr": "Parking",
+        "en": "Parking"
+      },
+      "semantic_key": "parking",
+      "parent_id": null,
+      "position": 4,
+      "metadata": {},
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a1ef81-4fac-7000-8000-000000000003",
+      "vocabulary": "unit_type",
+      "key": "house",
+      "labels": {
+        "fr": "Maison",
+        "en": "Maison"
+      },
+      "semantic_key": "residential",
+      "parent_id": null,
+      "position": 2,
+      "metadata": {},
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    }
+  ]
+}

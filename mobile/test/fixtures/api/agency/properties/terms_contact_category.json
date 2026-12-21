@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-4faf-7000-8000-000000000001",
+      "vocabulary": "contact_category",
+      "key": "syndic",
+      "labels": {
+        "fr": "Syndic",
+        "en": "Syndic"
+      },
+      "semantic_key": null,
+      "parent_id": null,
+      "position": 3,
+      "metadata": {},
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a1ef81-4faf-7000-8000-000000000002",
+      "vocabulary": "contact_category",
+      "key": "insurer",
+      "labels": {
+        "fr": "Assureur",
+        "en": "Assureur"
+      },
+      "semantic_key": null,
+      "parent_id": null,
+      "position": 4,
+      "metadata": {},
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    }
+  ]
+}

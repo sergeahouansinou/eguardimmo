@@ -1,0 +1,22 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-c500-7000-8000-0000000000e1",
+      "kind": "person",
+      "display_name": "Awa Diallo",
+      "primary_email": null,
+      "primary_phone": "06 12 34 56 78"
+    },
+    {
+      "id": "01a1ef81-c500-7000-8000-0000000000e2",
+      "kind": "person",
+      "display_name": "Koffi Mensah",
+      "primary_email": null,
+      "primary_phone": "06 12 34 56 78"
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

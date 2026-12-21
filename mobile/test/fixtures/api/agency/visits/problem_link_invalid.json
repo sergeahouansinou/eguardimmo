@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/planning_link_invalid",
+  "title": "Liens invalides",
+  "status": 422,
+  "detail": "Le bien ou le lot indiqué est invalide.",
+  "code": "planning_link_invalid",
+  "request_id": "01a1ef81-9999-7000-8000-000000000001"
+}

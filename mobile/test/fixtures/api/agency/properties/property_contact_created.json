@@ -1,0 +1,22 @@
+{
+  "data": {
+    "id": "01a1ef81-4fb0-7000-8000-000000000002",
+    "property_id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+    "property_name": "Résidence Roy",
+    "unit_id": "01a1ef81-4fa8-7000-8000-000000000001",
+    "unit_reference": "A-1",
+    "party": {
+      "id": "01a1ef81-4faa-7000-8000-000000000001",
+      "display_name": "Cabinet Syndic Lyon",
+      "kind": "company",
+      "is_anonymized": false
+    },
+    "category": {
+      "id": "01a1ef81-4faf-7000-8000-000000000001",
+      "key": "syndic",
+      "label": "Syndic",
+      "semantic_key": null
+    },
+    "created_at": "2026-11-03T10:30:00+00:00"
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-c100-7000-8000-0000000000a1",
+      "reference": "BAIL-2026-0001",
+      "jurisdiction": "FR",
+      "regime_key": "fr_unfurnished_residential",
+      "status": "signed",
+      "phase": "running",
+      "starts_on": "2026-01-01",
+      "end_date": "2028-12-31",
+      "duration_months": 36,
+      "tacit_renewal": false,
+      "periodicity": "monthly",
+      "currency": "EUR",
+      "main_unit": {
+        "id": "01a1ef81-c300-7000-8000-0000000000c1",
+        "reference": "A12",
+        "property": {
+          "id": "01a1ef81-c400-7000-8000-0000000000d1",
+          "name": "Résidence Les Tilleuls"
+        }
+      },
+      "tenants": [
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e1",
+          "display_name": "Awa Diallo",
+          "kind": "person",
+          "is_anonymized": false
+        },
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e2",
+          "display_name": "Koffi Mensah",
+          "kind": "person",
+          "is_anonymized": false
+        }
+      ],
+      "lock_version": 4,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-c100-7000-8000-0000000000a2",
+      "reference": "BAIL-2026-0002",
+      "jurisdiction": "FR",
+      "regime_key": "fr_unfurnished_residential",
+      "status": "draft",
+      "phase": "draft",
+      "starts_on": "2026-12-01",
+      "end_date": "2029-11-30",
+      "duration_months": 36,
+      "tacit_renewal": false,
+      "periodicity": "monthly",
+      "currency": "EUR",
+      "main_unit": {
+        "id": "01a1ef81-c300-7000-8000-0000000000c1",
+        "reference": "A12",
+        "property": {
+          "id": "01a1ef81-c400-7000-8000-0000000000d1",
+          "name": "Résidence Les Tilleuls"
+        }
+      },
+      "tenants": [
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e1",
+          "display_name": "Awa Diallo",
+          "kind": "person",
+          "is_anonymized": false
+        }
+      ],
+      "lock_version": 1,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-c100-7000-8000-0000000000a3",
+      "reference": "BAIL-2025-0014",
+      "jurisdiction": "FR",
+      "regime_key": "fr_unfurnished_residential",
+      "status": "signed",
+      "phase": "upcoming",
+      "starts_on": "2027-02-01",
+      "end_date": "2030-01-31",
+      "duration_months": 36,
+      "tacit_renewal": false,
+      "periodicity": "monthly",
+      "currency": "EUR",
+      "main_unit": {
+        "id": "01a1ef81-c300-7000-8000-0000000000c1",
+        "reference": "A12",
+        "property": {
+          "id": "01a1ef81-c400-7000-8000-0000000000d1",
+          "name": "Résidence Les Tilleuls"
+        }
+      },
+      "tenants": [
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e2",
+          "display_name": "Koffi Mensah",
+          "kind": "person",
+          "is_anonymized": false
+        }
+      ],
+      "lock_version": 2,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-c100-7000-8000-0000000000a5",
+      "reference": "BAIL-2023-0003",
+      "jurisdiction": "FR",
+      "regime_key": "fr_unfurnished_residential",
+      "status": "signed",
+      "phase": "running",
+      "starts_on": "2023-12-15",
+      "end_date": "2026-12-14",
+      "duration_months": 36,
+      "tacit_renewal": false,
+      "periodicity": "monthly",
+      "currency": "EUR",
+      "main_unit": {
+        "id": "01a1ef81-c300-7000-8000-0000000000c1",
+        "reference": "A12",
+        "property": {
+          "id": "01a1ef81-c400-7000-8000-0000000000d1",
+          "name": "Résidence Les Tilleuls"
+        }
+      },
+      "tenants": [
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e1",
+          "display_name": "Awa Diallo",
+          "kind": "person",
+          "is_anonymized": false
+        }
+      ],
+      "lock_version": 6,
+      "archived_at": null
+    }
+  ],
+  "meta": {
+    "has_more": true,
+    "next_cursor": "eyJpZCI6ImEzIn0"
+  }
+}

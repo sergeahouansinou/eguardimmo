@@ -1,0 +1,39 @@
+{
+  "data": {
+    "id": "01a1ef81-6a00-7000-8000-0000000000a2",
+    "public_ref": "abcdefghjkmn",
+    "kind": "short_stay",
+    "category": "studio",
+    "status": "draft",
+    "title": "Studio lumineux",
+    "description": "Studio calme, proche du marché.",
+    "city": {
+      "slug": "cotonou",
+      "name": "Cotonou",
+      "postal_code": null
+    },
+    "city_id": "01a1ef81-6b00-7000-8000-0000000000c1",
+    "neighbourhood": "Haie Vive",
+    "price": {
+      "amount": 25000,
+      "currency": "XOF"
+    },
+    "price_unit": "night",
+    "deposit": {
+      "amount": 50000,
+      "currency": "XOF"
+    },
+    "capacity": 4,
+    "area_m2": 45,
+    "rooms": 2,
+    "amenities": [
+      "wifi",
+      "kitchen"
+    ],
+    "min_nights": 2,
+    "cancellation_policy": "moderate",
+    "published_at": null,
+    "missing_for_publication": [],
+    "lock_version": 1
+  }
+}

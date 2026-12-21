@@ -1,0 +1,87 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-c900-7000-8000-0000000000b0",
+      "component": {
+        "id": "01a1ef81-c800-7000-8000-000000000001",
+        "key": "rent",
+        "label": "Loyer",
+        "semantic_key": "rent"
+      },
+      "amount": {
+        "amount": 80000,
+        "currency": "EUR"
+      },
+      "vat_bp": 0,
+      "indexed": true,
+      "valid_from": "2026-01-01",
+      "end_date": "2026-06-30",
+      "in_force": false,
+      "reason": "initial",
+      "replaces_id": null
+    },
+    {
+      "id": "01a1ef81-c900-7000-8000-0000000000b1",
+      "component": {
+        "id": "01a1ef81-c800-7000-8000-000000000001",
+        "key": "rent",
+        "label": "Loyer",
+        "semantic_key": "rent"
+      },
+      "amount": {
+        "amount": 85000,
+        "currency": "EUR"
+      },
+      "vat_bp": 0,
+      "indexed": true,
+      "valid_from": "2026-07-01",
+      "end_date": null,
+      "in_force": true,
+      "reason": "revision",
+      "replaces_id": "01a1ef81-c900-7000-8000-0000000000b0"
+    },
+    {
+      "id": "01a1ef81-c900-7000-8000-0000000000b2",
+      "component": {
+        "id": "01a1ef81-c800-7000-8000-000000000002",
+        "key": "charges",
+        "label": "Charges",
+        "semantic_key": "charges"
+      },
+      "amount": {
+        "amount": 5000,
+        "currency": "EUR"
+      },
+      "vat_bp": 0,
+      "indexed": false,
+      "valid_from": "2026-01-01",
+      "end_date": null,
+      "in_force": true,
+      "reason": "initial",
+      "replaces_id": null
+    },
+    {
+      "id": "01a1ef81-c900-7000-8000-0000000000b3",
+      "component": {
+        "id": "01a1ef81-c800-7000-8000-000000000003",
+        "key": "deposit",
+        "label": "Dépôt de garantie",
+        "semantic_key": "deposit"
+      },
+      "amount": {
+        "amount": 85000,
+        "currency": "EUR"
+      },
+      "vat_bp": 0,
+      "indexed": false,
+      "valid_from": "2026-01-01",
+      "end_date": null,
+      "in_force": true,
+      "reason": "initial",
+      "replaces_id": null
+    }
+  ],
+  "meta": {
+    "lock_version": 4
+  }
+}

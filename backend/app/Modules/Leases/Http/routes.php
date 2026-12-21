@@ -10,6 +10,7 @@ use App\Modules\Leases\Http\Controllers\Organization\ArchiveLeaseController;
 use App\Modules\Leases\Http\Controllers\Organization\CancelLeaseController;
 use App\Modules\Leases\Http\Controllers\Organization\CreateLeaseController;
 use App\Modules\Leases\Http\Controllers\Organization\DownloadInsuranceSubmissionController;
+use App\Modules\Leases\Http\Controllers\Organization\DownloadLeaseContractController;
 use App\Modules\Leases\Http\Controllers\Organization\DownloadNoticeProofController;
 use App\Modules\Leases\Http\Controllers\Organization\DuplicateLeaseController;
 use App\Modules\Leases\Http\Controllers\Organization\EndLeasePartyController;
@@ -81,6 +82,7 @@ Route::middleware(['auth:sanctum', 'space:organization'])->prefix('org/{organiza
         Route::post('/leases/{lease}/notice', RecordNoticeController::class)->whereUuid('lease')->name('leases.notice');
         Route::post('/leases/{lease}/terminate', TerminateLeaseController::class)->whereUuid('lease')->name('leases.terminate');
         Route::post('/leases/{lease}/renew', RenewLeaseController::class)->whereUuid('lease')->name('leases.renew');
+        Route::get('/leases/{lease}/contract', DownloadLeaseContractController::class)->whereUuid('lease')->middleware(['leases.private', 'throttle:30,1,lease-contract'])->name('leases.contract');
         Route::get('/leases/{lease}/documents', ListLeaseDocumentsController::class)->whereUuid('lease')->name('leases.documents.index');
         Route::post('/leases/{lease}/documents', ShareLeaseDocumentController::class)->whereUuid('lease')->name('leases.documents.store');
         Route::delete('/leases/{lease}/documents/{document}', UnshareLeaseDocumentController::class)->whereUuid(['lease', 'document'])->name('leases.documents.destroy');

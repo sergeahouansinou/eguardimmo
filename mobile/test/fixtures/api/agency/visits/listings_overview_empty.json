@@ -1,0 +1,25 @@
+{
+  "data": [],
+  "meta": {
+    "page": 1,
+    "per_page": 25,
+    "total": 0,
+    "last_page": 1,
+    "as_of": "2026-11-15"
+  },
+  "counts": {
+    "all": 0,
+    "draft": 0,
+    "published": 0,
+    "archived": 0
+  },
+  "kpis": {
+    "published": 0,
+    "drafts": 0,
+    "leads_this_month": 0,
+    "leads_new": 0
+  },
+  "facets": {
+    "cities": []
+  }
+}

@@ -30,7 +30,7 @@ final class UpdateEventRequest extends FormRequest
         $v = $this->validated();
         $champs = Arr::except($v, ['lock_version', 'attendees']);
 
-        foreach (['title', 'notes'] as $cle) {
+        foreach (['title', 'notes', 'visit_report', 'prospect_name', 'prospect_phone', 'prospect_email'] as $cle) {
             if (array_key_exists($cle, $champs)) {
                 $champs[$cle] = is_string($champs[$cle]) && trim($champs[$cle]) !== '' ? trim($champs[$cle]) : null;
             }

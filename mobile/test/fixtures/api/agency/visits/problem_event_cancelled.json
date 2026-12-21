@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/planning_event_cancelled",
+  "title": "Événement annulé",
+  "status": 409,
+  "detail": "Un événement annulé ne se modifie plus.",
+  "code": "planning_event_cancelled",
+  "request_id": "01a1ef81-9999-7000-8000-000000000001"
+}

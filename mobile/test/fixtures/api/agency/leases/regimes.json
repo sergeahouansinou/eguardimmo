@@ -1,0 +1,84 @@
+{
+  "data": [
+    {
+      "key": "fr_unfurnished_residential",
+      "label": "Logement vide (loi du 6 juillet 1989)",
+      "jurisdiction": "FR",
+      "currency": "EUR",
+      "defaults": {
+        "duration_months": 36,
+        "minimum_duration_months": 36,
+        "maximum_duration_months": null,
+        "tacit_renewal": true,
+        "renewal_months": 36,
+        "deposit_cap_months": 1,
+        "tenant_notice_months": 3,
+        "landlord_notice_months": 6
+      },
+      "jurisdiction_data_fields": [
+        {
+          "key": "revision_index",
+          "type": "enum",
+          "options": [
+            "irl"
+          ]
+        },
+        {
+          "key": "irl_reference_quarter",
+          "type": "string",
+          "options": []
+        },
+        {
+          "key": "tense_zone",
+          "type": "boolean",
+          "options": []
+        },
+        {
+          "key": "deposit_return_months",
+          "type": "integer",
+          "options": []
+        }
+      ]
+    },
+    {
+      "key": "fr_furnished_residential",
+      "label": "Logement meublé",
+      "jurisdiction": "FR",
+      "currency": "EUR",
+      "defaults": {
+        "duration_months": 12,
+        "minimum_duration_months": 12,
+        "maximum_duration_months": null,
+        "tacit_renewal": true,
+        "renewal_months": 12,
+        "deposit_cap_months": 2,
+        "tenant_notice_months": 3,
+        "landlord_notice_months": 6
+      },
+      "jurisdiction_data_fields": [
+        {
+          "key": "revision_index",
+          "type": "enum",
+          "options": [
+            "irl"
+          ]
+        },
+        {
+          "key": "irl_reference_quarter",
+          "type": "string",
+          "options": []
+        },
+        {
+          "key": "tense_zone",
+          "type": "boolean",
+          "options": []
+        },
+        {
+          "key": "deposit_return_months",
+          "type": "integer",
+          "options": []
+        }
+      ]
+    }
+  ]
+}

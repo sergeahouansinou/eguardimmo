@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/planning_range_too_wide",
+  "title": "Période trop large",
+  "status": 422,
+  "detail": "Réduisez la période demandée.",
+  "code": "planning_range_too_wide",
+  "request_id": "01a1ef81-9999-7000-8000-000000000001"
+}

@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/unit_photos_limit",
+  "title": "Limite atteinte",
+  "status": 409,
+  "detail": "12 photos au maximum.",
+  "code": "unit_photos_limit",
+  "request_id": "01a1ef81-9999-7000-8000-0000000000aa"
+}

@@ -60,6 +60,19 @@ abstract final class RouteName() {
   static const agencyRecoveryCase = '$agencyRecoveryHome/dossier';
   static const agencyRecoveryOpen = '$agencyRecoveryHome/ouvrir';
   static const agencyAgedBalance = '$agencyRecoveryHome/balance-agee';
+  static const agencyPropertiesHome = '$agencyHome/biens';
+  static const agencyPropertyForm = '$agencyPropertiesHome/formulaire';
+  static const agencyUnit = '$agencyPropertiesHome/lot';
+  static const agencyUnitForm = '$agencyUnit/formulaire';
+  static const agencyLeasesHome = '$agencyHome/baux';
+  static const agencyLeaseForm = '$agencyLeasesHome/formulaire';
+  static const agencyLeaseAction = '$agencyLeasesHome/action';
+  static const agencyVisitsHome = '$agencyHome/visites';
+  static const agencyVisit = '$agencyVisitsHome/detail';
+  static const agencyVisitForm = '$agencyVisitsHome/formulaire';
+  static const agencyListingsHome = '$agencyHome/annonces';
+  static const agencyListingItem = '$agencyListingsHome/detail';
+  static const agencyListingForm = '$agencyListingsHome/formulaire';
 
   static const newConversation = '$messages/conversations/nouvelle';
   static const conversation = '$messages/conversations/detail';

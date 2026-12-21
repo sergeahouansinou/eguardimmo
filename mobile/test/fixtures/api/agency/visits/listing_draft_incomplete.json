@@ -1,0 +1,31 @@
+{
+  "data": {
+    "id": "01a1ef81-6a00-7000-8000-0000000000a2",
+    "public_ref": "abcdefghjkmn",
+    "kind": "long_term",
+    "category": "apartment",
+    "status": "draft",
+    "title": null,
+    "description": null,
+    "city": null,
+    "city_id": null,
+    "neighbourhood": null,
+    "price": null,
+    "price_unit": "month",
+    "deposit": null,
+    "capacity": null,
+    "area_m2": null,
+    "rooms": null,
+    "amenities": [],
+    "min_nights": 1,
+    "cancellation_policy": "moderate",
+    "published_at": null,
+    "missing_for_publication": [
+      "title",
+      "price_minor",
+      "city_id",
+      "capacity"
+    ],
+    "lock_version": 1
+  }
+}
