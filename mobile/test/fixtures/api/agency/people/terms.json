@@ -1,0 +1,130 @@
+{
+ "data": [
+  {
+   "id": "01a24cd7-e4cf-7274-9023-60088321a72e",
+   "vocabulary": "contact_category",
+   "key": "bailiff",
+   "labels": {
+    "en": "Judicial officer (bailiff)",
+    "fr": "Commissaire de justice"
+   },
+   "semantic_key": "bailiff",
+   "parent_id": null,
+   "position": 0,
+   "metadata": {},
+   "platform": true,
+   "system": true,
+   "archived": false,
+   "hidden": false,
+   "overridden": false
+  },
+  {
+   "id": "01a24cd7-e4d1-7347-bd17-2cd5d2908425",
+   "vocabulary": "contact_category",
+   "key": "craftsman",
+   "labels": {
+    "en": "Tradesperson",
+    "fr": "Artisan"
+   },
+   "semantic_key": "craftsman",
+   "parent_id": null,
+   "position": 1,
+   "metadata": {},
+   "platform": true,
+   "system": true,
+   "archived": false,
+   "hidden": false,
+   "overridden": false
+  },
+  {
+   "id": "01a24cd7-e4d4-7091-8c3b-17bdc82931b6",
+   "vocabulary": "contact_category",
+   "key": "syndic",
+   "labels": {
+    "en": "Co-ownership managing agent",
+    "fr": "Syndic"
+   },
+   "semantic_key": "syndic",
+   "parent_id": null,
+   "position": 2,
+   "metadata": {},
+   "platform": true,
+   "system": true,
+   "archived": false,
+   "hidden": false,
+   "overridden": false
+  },
+  {
+   "id": "01a24cd7-e4d5-7310-88a9-e0bc5f826f9e",
+   "vocabulary": "contact_category",
+   "key": "insurer",
+   "labels": {
+    "en": "Insurer",
+    "fr": "Assureur"
+   },
+   "semantic_key": "insurer",
+   "parent_id": null,
+   "position": 3,
+   "metadata": {},
+   "platform": true,
+   "system": true,
+   "archived": false,
+   "hidden": false,
+   "overridden": false
+  },
+  {
+   "id": "01a24cd7-e4d7-7051-b197-ec07f7afd99c",
+   "vocabulary": "contact_category",
+   "key": "notary",
+   "labels": {
+    "en": "Notary",
+    "fr": "Notaire"
+   },
+   "semantic_key": "notary",
+   "parent_id": null,
+   "position": 4,
+   "metadata": {},
+   "platform": true,
+   "system": true,
+   "archived": false,
+   "hidden": false,
+   "overridden": false
+  },
+  {
+   "id": "01a24cd7-e4d9-70df-ba1b-063081738e15",
+   "vocabulary": "contact_category",
+   "key": "accountant",
+   "labels": {
+    "en": "Chartered accountant",
+    "fr": "Expert-comptable"
+   },
+   "semantic_key": "accountant",
+   "parent_id": null,
+   "position": 5,
+   "metadata": {},
+   "platform": true,
+   "system": true,
+   "archived": false,
+   "hidden": false,
+   "overridden": false
+  },
+  {
+   "id": "01a24cd7-e4db-7114-a5cb-cc14004d769b",
+   "vocabulary": "contact_category",
+   "key": "other",
+   "labels": {
+    "en": "Other",
+    "fr": "Autre"
+   },
+   "semantic_key": "other",
+   "parent_id": null,
+   "position": 6,
+   "metadata": {},
+   "platform": true,
+   "system": true,
+   "archived": false,
+   "hidden": false,
+   "overridden": false
+  }
+ ]
+}

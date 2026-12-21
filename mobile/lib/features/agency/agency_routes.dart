@@ -18,6 +18,7 @@ import 'menu/agency_menu_screen.dart';
 import 'models/agency_intervention.dart';
 import 'models/portfolio.dart';
 import 'models/unpaid_item.dart';
+import 'recovery/recovery_routes.dart';
 import 'screens/agency_home_screen.dart';
 import 'screens/intervention_detail_screen.dart';
 import 'screens/interventions_screen.dart';
@@ -29,6 +30,7 @@ import 'screens/unpaid_screen.dart';
 import 'services/agency_access_service.dart';
 import 'services/agency_maintenance_service.dart';
 import 'services/agency_service.dart';
+import 'tenants/tenants_routes.dart';
 import 'viewmodels/agency_access_viewmodels.dart';
 import 'viewmodels/agency_intervention_viewmodel.dart';
 import 'viewmodels/agency_viewmodels.dart';
@@ -192,6 +194,8 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
     builder: (_) => AgencyGate(builder: (_, _) => const AgencyMenuScreen()),
   ),
   _ => null,
+  _ =>
+    agencyRecoveryPage(name, arguments) ?? agencyTenantsPage(name, arguments),
 };
 
 Widget _item<T extends Object>(

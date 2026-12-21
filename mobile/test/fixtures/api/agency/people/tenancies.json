@@ -1,0 +1,30 @@
+{
+ "data": [
+  {
+   "party": {
+    "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+    "display_name": "Camille Hernandez",
+    "kind": "person",
+    "is_anonymized": false
+   },
+   "leases": [
+    {
+     "id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+     "reference": "BL-2026-71891",
+     "role": "tenant",
+     "phase": "running",
+     "main_unit": {
+      "id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+      "reference": "LOT-49335",
+      "property": {
+       "id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+       "name": "Résidence Le Roux"
+      }
+     },
+     "since": "2026-01-01",
+     "end_date": null
+    }
+   ]
+  }
+ ]
+}

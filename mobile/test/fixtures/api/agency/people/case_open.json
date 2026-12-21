@@ -1,0 +1,55 @@
+{
+ "data": {
+  "id": "01a2987f-a53a-72d4-9962-e1735b70e448",
+  "number": "RC-2026-0001",
+  "status": "open",
+  "lease": {
+   "id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+   "reference": "BL-2026-71891"
+  },
+  "debtor": {
+   "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+   "name": "Camille Hernandez"
+  },
+  "currency": "EUR",
+  "opened_on": "2026-12-21",
+  "closed_on": null,
+  "status_reason": null,
+  "items_count": 1,
+  "outstanding": {
+   "amount": 35000,
+   "currency": "EUR"
+  },
+  "items": [
+   {
+    "id": "01a2987f-a548-7046-8ba8-85d83f7d6385",
+    "type": "installment",
+    "item_id": "01a24d18-ded6-715b-955f-c2066e226b42",
+    "installment_id": "01a24d18-ded6-715b-955f-c2066e226b42",
+    "invoice_id": null,
+    "reference": null,
+    "period": {
+     "start": "2026-12-01",
+     "end": "2026-12-31"
+    },
+    "issued_on": null,
+    "due_date": "2026-12-05",
+    "total": {
+     "amount": 65000,
+     "currency": "EUR"
+    },
+    "amount_due_at_inclusion": {
+     "amount": 35000,
+     "currency": "EUR"
+    },
+    "outstanding": {
+     "amount": 35000,
+     "currency": "EUR"
+    },
+    "included_at": "2026-12-21T12:07:11+00:00",
+    "removed_at": null
+   }
+  ],
+  "bundles": []
+ }
+}

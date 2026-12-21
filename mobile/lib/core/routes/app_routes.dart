@@ -52,6 +52,14 @@ abstract final class RouteName() {
   static const accountPrivacy = '$account/donnees';
   static const accountDisplay = '$account/affichage';
   static const accountHelp = '$account/aide';
+  static const agencyTenantsHome = '$agencyHome/locataires';
+  static const agencyTenant = '$agencyTenantsHome/fiche';
+  static const agencyTenantNew = '$agencyTenantsHome/nouveau';
+  static const agencyTenantEdit = '$agencyTenantsHome/modifier';
+  static const agencyRecoveryHome = '$agencyHome/recouvrement';
+  static const agencyRecoveryCase = '$agencyRecoveryHome/dossier';
+  static const agencyRecoveryOpen = '$agencyRecoveryHome/ouvrir';
+  static const agencyAgedBalance = '$agencyRecoveryHome/balance-agee';
 
   static const newConversation = '$messages/conversations/nouvelle';
   static const conversation = '$messages/conversations/detail';

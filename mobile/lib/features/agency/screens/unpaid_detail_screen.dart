@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../../../core/routes/route_args.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_sheet.dart';
@@ -15,6 +16,7 @@ import '../../../core/widgets/sub_page_scaffold.dart';
 import '../../../core/widgets/write_reporting.dart';
 import '../models/intervention_commands.dart';
 import '../models/unpaid_item.dart';
+import '../recovery/models/open_case_target.dart';
 import '../viewmodels/agency_access_viewmodels.dart';
 import '../viewmodels/agency_viewmodels.dart';
 import '../widgets/intervention_forms.dart';
@@ -71,6 +73,18 @@ class _UnpaidDetailScreenState()
         access: access.state,
         busy: viewModel.busy,
         onRemind: () => _remind(viewModel),
+        onOpenCase: () => Navigator.pushNamed<Object?>(
+          context,
+          RouteName.agencyRecoveryOpen,
+          arguments: ItemArgs(OpenCaseTarget(item.partyId!, item.leaseId)),
+        ).then((_) => viewModel.load()),
+        onViewCase: item.caseId == null
+            ? null
+            : () => Navigator.pushNamed<Object?>(
+                context,
+                RouteName.agencyRecoveryCase,
+                arguments: ResourceArgs(item.caseId!),
+              ),
       ),
       body: RefreshIndicator(
         onRefresh: access.load,

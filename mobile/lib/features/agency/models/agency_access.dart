@@ -7,6 +7,7 @@ class const AgencyAccess({
   required final String role,
   required final bool maintenanceWrite,
   required final bool recoveryWrite,
+  final bool partiesWrite = false,
 }) {
   static const _writeLevels = {'prepare', 'write'};
 
@@ -16,13 +17,16 @@ class const AgencyAccess({
     for (final entry in Json.list(json['domains'], 'domains')) {
       final domain = Json.object(entry, 'domaine');
       final key = Json.string(domain, 'key');
-      if (key != 'maintenance' && key != 'recovery') continue;
+      if (key != 'maintenance' && key != 'recovery' && key != 'parties') {
+        continue;
+      }
       levels[key] = Json.string(Json.child(domain, 'levels'), role);
     }
     return AgencyAccess(
       role: role,
       maintenanceWrite: _writeLevels.contains(levels['maintenance']),
       recoveryWrite: _writeLevels.contains(levels['recovery']),
+      partiesWrite: _writeLevels.contains(levels['parties']),
     );
   }
 }

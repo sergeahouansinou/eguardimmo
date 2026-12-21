@@ -32,6 +32,11 @@ class const UnpaidScreen({super.key}) extends StatelessWidget {
     return SubPageScaffold(
       title: 'Impayés',
       fallbackRoute: RouteName.agencyHome,
+      action: TextButton(
+        onPressed: () =>
+            Navigator.pushNamed<Object?>(context, RouteName.agencyRecoveryHome),
+        child: const Text('Recouvrement'),
+      ),
       body: DisplayListView<UnpaidItem>(
         controller: display,
         state: viewModel.state,

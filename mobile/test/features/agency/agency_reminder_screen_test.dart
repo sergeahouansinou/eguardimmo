@@ -91,20 +91,16 @@ void main() {
       expect(find.text('Relance enregistrée.'), findsNothing);
     });
 
-    testWidgets('sans dossier de recouvrement : pas de bouton, raison dite', (
-      tester,
-    ) async {
-      await openIntervention(tester, path: RouteName.agencyUnpaid);
-      await _openFirst(tester);
-      expect(find.text('Relancer'), findsNothing);
-      expect(
-        find.text(
-          'Aucun dossier de recouvrement n’est ouvert pour cette créance.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('depuis le site'), findsNothing);
-    });
+    testWidgets(
+      'sans dossier de recouvrement : ouverture du dossier proposée',
+      (tester) async {
+        await openIntervention(tester, path: RouteName.agencyUnpaid);
+        await _openFirst(tester);
+        expect(find.text('Relancer'), findsNothing);
+        expect(find.text('Ouvrir un dossier de recouvrement'), findsOneWidget);
+        expect(find.textContaining('depuis le site'), findsNothing);
+      },
+    );
 
     testWidgets('comptable : lecture seule, pas de bouton', (tester) async {
       final server = ActionsApi()
