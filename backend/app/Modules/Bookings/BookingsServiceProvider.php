@@ -6,6 +6,8 @@ namespace App\Modules\Bookings;
 
 use App\Modules\Bookings\Console\SweepBookingsCommand;
 use App\Modules\Bookings\Models\Booking;
+use App\Modules\Bookings\Queries\CompletedStays;
+use App\Modules\Listings\PublicApi\StayVerifier;
 use App\Shared\Http\RateLimitIp;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -15,6 +17,11 @@ use Illuminate\Support\ServiceProvider;
 
 final class BookingsServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->bind(StayVerifier::class, CompletedStays::class);
+    }
+
     public function boot(): void
     {
         Relation::enforceMorphMap(['booking' => Booking::class]);

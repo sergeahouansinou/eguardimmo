@@ -3,23 +3,32 @@
 declare(strict_types=1);
 
 use App\Modules\Listings\Http\Controllers\Marketplace\AddFavoriteController;
+use App\Modules\Listings\Http\Controllers\Marketplace\CountListingsController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ListFavoritesController;
+use App\Modules\Listings\Http\Controllers\Marketplace\ListReviewsController;
 use App\Modules\Listings\Http\Controllers\Marketplace\RemoveFavoriteController;
 use App\Modules\Listings\Http\Controllers\Marketplace\SearchListingsController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ShowFavoriteController;
+use App\Modules\Listings\Http\Controllers\Marketplace\ShowListingPhotoController;
+use App\Modules\Listings\Http\Controllers\Marketplace\ShowMyReviewController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ShowPublicListingController;
+use App\Modules\Listings\Http\Controllers\Marketplace\StoreReportController;
+use App\Modules\Listings\Http\Controllers\Marketplace\StoreReviewController;
 use App\Modules\Listings\Http\Controllers\Marketplace\StoreVisitRequestController;
+use App\Modules\Listings\Http\Controllers\Organization\AddListingPhotoController;
 use App\Modules\Listings\Http\Controllers\Organization\AnswerLeadController;
 use App\Modules\Listings\Http\Controllers\Organization\ArchiveListingController;
 use App\Modules\Listings\Http\Controllers\Organization\ListLeadsController;
 use App\Modules\Listings\Http\Controllers\Organization\ListListingsController;
 use App\Modules\Listings\Http\Controllers\Organization\PublishListingController;
+use App\Modules\Listings\Http\Controllers\Organization\RemoveListingPhotoController;
 use App\Modules\Listings\Http\Controllers\Organization\SearchCitiesController;
 use App\Modules\Listings\Http\Controllers\Organization\ShowLeadController;
 use App\Modules\Listings\Http\Controllers\Organization\ShowListingController;
 use App\Modules\Listings\Http\Controllers\Organization\ShowListingOverviewController;
 use App\Modules\Listings\Http\Controllers\Organization\StoreListingController;
 use App\Modules\Listings\Http\Controllers\Organization\UpdateListingController;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Route;
 
 $ref = '[a-z2-9]{12}';
@@ -27,8 +36,12 @@ $ref = '[a-z2-9]{12}';
 Route::prefix('marketplace')->group(function () use ($ref): void {
     Route::middleware('throttle:marketplace-listings')->group(function () use ($ref): void {
         Route::get('/listings', SearchListingsController::class)->name('listings.index');
+        Route::get('/listings/count', CountListingsController::class)->name('listings.count');
         Route::get('/listings/{ref}', ShowPublicListingController::class)->where('ref', $ref)->name('listings.show');
+        Route::get('/listings/{ref}/reviews', ListReviewsController::class)->where('ref', $ref)->name('listings.reviews.index');
     });
+
+    Route::get('/listings/{ref}/photos/{photo}', ShowListingPhotoController::class)->where('ref', $ref)->whereUuid('photo')->middleware('throttle:marketplace-photos')->withoutMiddleware(ThrottleRequests::class.':api')->name('listings.photos.show');
 
     Route::middleware(['auth:sanctum', 'no-operator-token', 'marketplace.traveler'])->group(function () use ($ref): void {
         Route::middleware('throttle:marketplace-favorites')->group(function () use ($ref): void {
@@ -38,6 +51,9 @@ Route::prefix('marketplace')->group(function () use ($ref): void {
             Route::delete('/favorites/{ref}', RemoveFavoriteController::class)->where('ref', $ref)->name('listings.favorites.destroy');
         });
 
+        Route::get('/listings/{ref}/reviews/mine', ShowMyReviewController::class)->where('ref', $ref)->middleware('throttle:marketplace-reviews')->name('listings.reviews.mine');
+        Route::post('/listings/{ref}/reviews', StoreReviewController::class)->where('ref', $ref)->middleware('throttle:marketplace-review-submit')->name('listings.reviews.store');
+        Route::post('/listings/{ref}/reports', StoreReportController::class)->where('ref', $ref)->middleware('throttle:marketplace-report-submit')->name('listings.reports.store');
         Route::post('/listings/{ref}/visit-requests', StoreVisitRequestController::class)->where('ref', $ref)->middleware('throttle:marketplace-visit-requests')->name('listings.visit-requests.store');
     });
 });
@@ -54,4 +70,6 @@ Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,adm
     Route::patch('/{listing}', UpdateListingController::class)->whereUuid('listing')->name('listings.organization.update');
     Route::post('/{listing}/publish', PublishListingController::class)->whereUuid('listing')->name('listings.organization.publish');
     Route::post('/{listing}/archive', ArchiveListingController::class)->whereUuid('listing')->name('listings.organization.archive');
+    Route::post('/{listing}/photos', AddListingPhotoController::class)->whereUuid('listing')->middleware('throttle:30,1,listings-photo-write')->name('listings.organization.photos.store');
+    Route::delete('/{listing}/photos/{photo}', RemoveListingPhotoController::class)->whereUuid(['listing', 'photo'])->middleware('throttle:30,1,listings-photo-write')->name('listings.organization.photos.destroy');
 });

@@ -14,18 +14,29 @@ enum ErrorCode: string
     case ListingArchived = 'listing_archived';
     case ListingCityInvalid = 'listing_city_invalid';
     case LeadNotFound = 'lead_not_found';
+    case ReviewNotFound = 'review_not_found';
+    case ReviewAlreadySubmitted = 'review_already_submitted';
+    case ReviewForbidden = 'review_forbidden';
+    case ReportAlreadySubmitted = 'report_already_submitted';
+    case ReportForbidden = 'report_forbidden';
+    case PhotoNotFound = 'photo_not_found';
+    case PhotoLimitReached = 'photo_limit_reached';
+    case PhotoInvalid = 'photo_invalid';
+    case PhotoProcessingBusy = 'photo_processing_busy';
 
     public function problem(): ApiProblem
     {
-        return new ApiProblem($this->value, $this->status(), $this->title(), $this->detail());
+        return new ApiProblem($this->value, $this->status(), $this->title(), $this->detail(), $this === self::PhotoProcessingBusy ? ['Retry-After' => '5'] : []);
     }
 
     public function status(): int
     {
         return match ($this) {
-            self::ListingNotFound, self::LeadNotFound => 404,
-            self::ListingIncomplete, self::ListingCityInvalid => 422,
-            self::ListingStaleVersion, self::ListingArchived => 409,
+            self::ListingNotFound, self::LeadNotFound, self::ReviewNotFound, self::PhotoNotFound => 404,
+            self::ListingIncomplete, self::ListingCityInvalid, self::PhotoLimitReached, self::PhotoInvalid => 422,
+            self::ListingStaleVersion, self::ListingArchived, self::ReviewAlreadySubmitted, self::ReportAlreadySubmitted => 409,
+            self::ReviewForbidden, self::ReportForbidden => 403,
+            self::PhotoProcessingBusy => 503,
         };
     }
 
@@ -38,6 +49,15 @@ enum ErrorCode: string
             self::ListingArchived => 'Annonce archivée',
             self::ListingCityInvalid => 'Ville inconnue',
             self::LeadNotFound => 'Demande introuvable',
+            self::ReviewNotFound => 'Avis introuvable',
+            self::ReviewAlreadySubmitted => 'Avis déjà déposé',
+            self::ReviewForbidden => 'Avis impossible',
+            self::ReportAlreadySubmitted => 'Signalement déjà envoyé',
+            self::ReportForbidden => 'Signalement impossible',
+            self::PhotoNotFound => 'Photo introuvable',
+            self::PhotoLimitReached => 'Trop de photos',
+            self::PhotoInvalid => 'Photo refusée',
+            self::PhotoProcessingBusy => 'Traitement des photos saturé',
         };
     }
 
@@ -50,6 +70,15 @@ enum ErrorCode: string
             self::ListingArchived => 'Une annonce archivée ne se modifie plus : republiez-la d\'abord.',
             self::ListingCityInvalid => 'La ville indiquée n\'existe pas dans le référentiel.',
             self::LeadNotFound => 'Cette demande de visite n\'existe pas.',
+            self::ReviewNotFound => 'Vous n\'avez pas encore donné votre avis sur cette annonce.',
+            self::ReviewAlreadySubmitted => 'Vous avez déjà donné votre avis sur cette annonce.',
+            self::ReviewForbidden => 'Vous ne pouvez pas noter une annonce de votre propre organisation.',
+            self::ReportAlreadySubmitted => 'Vous avez déjà envoyé un signalement de ce type pour cette annonce.',
+            self::ReportForbidden => 'Vous ne pouvez pas signaler une annonce de votre propre organisation.',
+            self::PhotoNotFound => 'Cette photo n\'existe pas ou n\'est pas disponible.',
+            self::PhotoLimitReached => 'Une annonce porte douze photos au plus : supprimez-en une avant d\'en ajouter.',
+            self::PhotoProcessingBusy => 'Trop de photos sont en cours de traitement : réessayez dans quelques secondes.',
+            self::PhotoInvalid => 'Ce fichier n\'est pas une photo JPEG, PNG ou WebP exploitable.',
         };
     }
 }

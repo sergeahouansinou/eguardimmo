@@ -103,3 +103,43 @@ Listings : `listing_not_found` (404), `listing_incomplete` (422, extension `miss
 - Le plafond de 2 réservations en attente par compte est sérialisé par le verrou de l'annonce : deux demandes simultanées du même compte sur deux annonces différentes peuvent le dépasser tant qu'aucun verrou par compte n'existe ; le limiteur de 10 demandes par heure borne l'écart.
 - Listener Payments → `ConfirmBooking`, notifications de l'hôte et conversation Messaging pour les demandes de visite : à créer avec leurs modules.
 
+
+## Avis et photos d'annonce (2026-12-21)
+
+La ligne « Photos dans cette tranche » des options écartées est levée pour les photos ; les avis sont ajoutés. Liens inter-modules : amendement du même jour dans l'ADR 0005.
+
+### Routes (espace `/marketplace`, préfixe `/api/v1`)
+
+| Route | Accès |
+|---|---|
+| `GET /listings/{ref}/reviews` | public, `throttle:marketplace-listings` ; `per_page` (1 à 50, 20 par défaut), `cursor`, `rating` (5, 4 ou 3 = trois étoiles et moins), `sort` (`recent` ou `top`) |
+| `GET /listings/{ref}/reviews/mine` | `auth:sanctum`, `no-operator-token`, `marketplace.traveler`, `throttle:marketplace-reviews` |
+| `POST /listings/{ref}/reviews` | mêmes middlewares, `throttle:marketplace-review-submit` (10 par heure et par compte) |
+| `GET /listings/{ref}/photos/{photo}` | public, `throttle:marketplace-photos` (300 par minute et par IP, hors du limiteur `api`) |
+| `POST /org/{organization}/listings/{listing}/photos`, `DELETE …/photos/{photo}` | rôles owner, admin, manager ; 30 écritures par minute |
+
+### Règles
+
+- Avis : une note de 1 à 5, un commentaire de 1000 caractères au plus en texte brut (`PlainText`), un seul avis par couple (compte, annonce) (`review_already_submitted`, 409). Statut et `verified_stay` sont décidés par le serveur : un séjour terminé du compte sur l'annonce publie l'avis et le marque vérifié, sinon il reste `pending` (la modération n'existe pas encore : un avis `pending` n'est ni listé ni compté). Un membre de l'organisation de l'annonce reçoit `review_forbidden` (403). Le public ne voit que les avis publiés ; le résumé (`average` arrondie à une décimale, `count`, `distribution`) porte sur tous les avis publiés, jamais sur le filtre. Le nom affiché est le prénom et l'initiale du nom (« Marie L. »), `Voyageur` si le compte est supprimé ou sans nom. À la suppression du compte, le commentaire est effacé et la note reste dans la moyenne.
+- Photos : table `listing_photos` (12 par annonce au plus, `photo_limit_reached` 422, vérifié sous le verrou de l'annonce), disque privé `listing_photos` (`storage/app/listing-photos`, 0600), nom UUID v7 sans extension. Dépôt multipart `photo` : JPEG, PNG ou WebP lus sur le contenu, 5 Mo, de 200 à 8000 px ; l'image est réencodée sans EXIF et réduite à 2048 px (`photo_invalid` si elle est illisible). Lecture publique seulement si l'annonce est publiée : type relu sur le contenu, `nosniff`, CSP `sandbox`, `Cache-Control: public, max-age=300`. La fiche publique expose `photos` (`id`, `url` absolue, `position`) et la carte `cover_url` ; la fiche de gestion expose `photos`.
+- Codes d'erreur ajoutés (à reporter dans l'ADR 0014) : `review_not_found` (404), `review_already_submitted` (409), `review_forbidden` (403), `photo_not_found` (404), `photo_limit_reached` (422), `photo_invalid` (422).
+- Hors périmètre : modération des avis `pending`, réponse de l'hôte, réordonnancement des photos.
+
+## Signalement d'annonce (2026-12-21)
+
+- `POST /marketplace/listings/{ref}/reports` : `auth:sanctum`, `no-operator-token`, `marketplace.traveler`, `throttle:marketplace-report-submit` (10 par heure et par compte). Corps en liste blanche : `target` (`listing` ou `agency`), `reason` (`scam`, `duplicate_or_off_topic`, `misleading`, `offensive_or_illegal`, `already_published`, `other`), `details` (texte brut de 1000 caractères au plus, obligatoire et non vide après `trim` quand `reason` vaut `other`). Réponse 201 `{"data":{"id","target","reason","created_at"}}` : jamais les détails, le statut ni l'identifiant de l'annonce.
+- Table `listing_reports` (clé unique annonce, compte, cible ; statut `open`, `reviewed` ou `dismissed`, toujours `open` à la création, seule la modération le change). Aucune route publique ni voyageur ne relit un signalement, et la modération (console) reste à coder.
+- Erreurs : `listing_not_found` (404, annonce inconnue ou non publiée), `report_already_submitted` (409), `report_forbidden` (403, membre actif de l'organisation de l'annonce). À reporter dans l'ADR 0014.
+- Compte supprimé (`AccountDeleted`) : `details` est effacé, motif, cible et statut sont gardés.
+
+## Recherche par titre et compteur (2026-12-21)
+
+- `GET /marketplace/listings?q=` : 2 à 80 caractères après `trim`, texte brut (balises et caractères de contrôle refusés), sinon 422 ; un terme vide est ignoré. La recherche « contient » porte sur `listings.title_search`, copie du titre en minuscules, sans accents (`Str::ascii`) et à espaces réduits, recalculée à chaque écriture du titre (mutateur du modèle `Listing`, exclue du journal d'activité) et remplie pour les annonces existantes par la migration. Le même calcul s'applique au terme : la comparaison ne dépend pas de la collation de la base (SQLite des tests comme MySQL). Le motif est un paramètre lié ; `%`, `_` et le caractère d'échappement `!` saisis restent littéraux (`LIKE … ESCAPE '!'`). Compatible avec tous les filtres, tris et curseurs (`after`), dont les colonnes ne dépendent que du tri.
+- `GET /marketplace/listings/count` : public, `throttle:marketplace-listings`, mêmes filtres et mêmes règles de validation que la recherche (`q`, `place`, `kind`, `category`, `guests`, `min_price`, `max_price`, `amenities`), sans `per_page`, `after` ni `sort` (ignorés). Réponse 200 `{"data":{"count":<entier>}}`, calculé sur les annonces publiées. Route déclarée avant `/{ref}`.
+
+## Durcissement des photos et de la recherche (2026-12-21, revue de sécurité)
+
+- Dépôt de photo : le quota de douze est vérifié avant le décodage (refus rapide), puis de nouveau sous le verrou de l'annonce au moment de l'écriture. L'image est limitée à 16 millions de pixels, réduite à 2048 px avant d'être pivotée selon l'EXIF, et décodée au plus deux à la fois sur la plateforme (verrous atomiques du cache, `ListingPhotoGate`) : au-delà, `photo_processing_busy` (503, `Retry-After: 5`). Ce limiteur suppose un cache partagé qui prend en charge les verrous atomiques (Redis, base de données).
+- Sauvegarde : le dossier `storage/app/listing-photos` est créé par `install.sh` et archivé par `backup.sh` avec `documents` et `private`.
+- Paramètres : un tableau à la place d'une chaîne (`sort[]=x`) répond 422 sur la recherche, le compteur et les avis.
+- Recherche : `title_search` est tronquée à 255 caractères à l'écriture (la translittération peut allonger un titre) ; le terme, lui, n'est jamais tronqué. Un terme sans aucun caractère comparable après normalisation (idéogrammes, émojis) ne correspond à aucune annonce, pour la liste comme pour le compteur.

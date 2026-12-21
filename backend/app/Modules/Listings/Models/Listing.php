@@ -10,11 +10,13 @@ use App\Modules\Listings\Enums\ListingCategory;
 use App\Modules\Listings\Enums\ListingKind;
 use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Enums\PriceUnit;
+use App\Modules\Listings\Support\SearchText;
 use App\Shared\Audit\Auditable;
 use App\Shared\Audit\PreciseTimestamp;
 use App\Shared\Tenancy\BelongsToOrganization;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +29,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property ListingKind $kind
  * @property ListingCategory $category
  * @property string|null $title
+ * @property string|null $title_search
  * @property string|null $description
  * @property string|null $city_id
  * @property string|null $neighbourhood
@@ -72,6 +75,22 @@ final class Listing extends Model
             'city_id' => $this->city_id === null,
             'capacity' => $this->capacity === null || $this->capacity < 1,
         ]));
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function auditExcluded(): array
+    {
+        return ['title_search'];
+    }
+
+    /**
+     * @return Attribute<string|null, string|null>
+     */
+    protected function title(): Attribute
+    {
+        return Attribute::make(set: fn (?string $titre): array => ['title' => $titre, 'title_search' => $titre === null ? null : SearchText::forColumn($titre)]);
     }
 
     protected function casts(): array

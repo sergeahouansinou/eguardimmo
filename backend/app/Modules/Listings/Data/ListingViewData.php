@@ -17,6 +17,7 @@ final readonly class ListingViewData
     /**
      * @param  list<string>  $amenities
      * @param  list<string>  $missing  champs qui manquent pour publier
+     * @param  list<ListingPhotoData>  $photos  triées par position
      */
     public function __construct(
         public string $id,
@@ -42,5 +43,7 @@ final readonly class ListingViewData
         public int $lockVersion,
         public ?string $hostName,
         public array $missing,
+        public int $favoritesCount = 0,
+        public array $photos = [],
     ) {}
 }

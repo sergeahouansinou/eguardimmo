@@ -24,5 +24,6 @@ final readonly class ListingFilters
         public ListingSort $sort,
         public int $perPage,
         public ?string $after,
+        public ?string $query = null,
     ) {}
 }

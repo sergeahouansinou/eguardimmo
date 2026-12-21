@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Listings\Http\Resources;
 
+use App\Modules\Listings\Data\ListingPhotoData;
 use App\Modules\Listings\Data\ListingViewData;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -45,6 +46,7 @@ final class ListingResource extends JsonResource
             'published_at' => $a->publishedAt?->toIso8601String(),
             'missing_for_publication' => $a->missing,
             'lock_version' => $a->lockVersion,
+            'photos' => array_map(fn (ListingPhotoData $p): array => (new ListingPhotoResource($p))->toArray($request), $a->photos),
         ];
     }
 }

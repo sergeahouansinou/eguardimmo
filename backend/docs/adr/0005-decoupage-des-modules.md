@@ -169,3 +169,9 @@ Reporting lit les tables des autres modules en SQL (query builder ou vues), sans
 
 - Encaissements : la liste et la simulation de saisie composées (`GET /org/{organization}/reporting/collections` et `/collections/preview`) vivent dans Reporting, en lecture seule, réservées aux agences : Rent ne peut lire ni Banking ni OwnerFunds sans cycle. Aucun lien nouveau entre modules : Reporting n'importe toujours pas Banking, le pointage passe par `OwnerFunds\PublicApi\CollectionReconciliation` (OwnerFunds → Banking, lien existant, `BankReconciliationStatus::entryStates`). PublicApi ajoutées aussi : `Rent\PublicApi\PaymentDirectory` et `OwnerFunds\PublicApi\PaymentFeeEstimator` (honoraire proportionnel estimé, la facturation reste mensuelle). Aucune écriture et aucun cycle.
 - Paiements en ligne : liens nouveaux Payments → Parties (`PartyDirectory`) et Properties (`UnitDirectory`), en lecture seule, pour les noms de la liste composée `GET /org/{organization}/online-payments/overview`. Aucun cycle : Parties et Properties n'appellent pas Payments.
+
+## Amendement du 2026-12-21 (avis et photos d'annonce, ADR 0041)
+
+- Les avis des annonces (`listing_reviews`) sont hébergés par Listings, non par Bookings comme le tableau ci-dessus le prévoyait : ils se lisent et s'écrivent depuis la fiche publique, et un avis sans séjour reste possible.
+- Listings → Organizations (`MembershipDirectory::membershipsOf` : un membre d'une organisation ne note pas l'annonce de la sienne). Lecture seule.
+- Séjour vérifié sans cycle : Listings déclare le contrat `Listings\PublicApi\StayVerifier` (`hasCompletedStay`), Bookings l'implémente (`Bookings\Queries\CompletedStays`, réservation `completed` du compte sur l'annonce) et le lie dans son `BookingsServiceProvider`. Bookings → Listings reste le seul sens de dépendance ; Listings n'importe rien de Bookings.

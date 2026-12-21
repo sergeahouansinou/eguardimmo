@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Listings\Http\Resources;
 
 use App\Modules\Listings\Data\ListingViewData;
+use App\Modules\Listings\Support\ListingPhotoRules;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -37,6 +38,9 @@ final class ListingCardResource extends JsonResource
             'amenities' => $a->amenities,
             'min_nights' => $a->minNights,
             'host' => ['name' => $a->hostName],
+            'published_at' => $a->publishedAt?->toIso8601String(),
+            'favorites_count' => $a->favoritesCount,
+            'cover_url' => $a->photos === [] ? null : ListingPhotoRules::url($a->ref, $a->photos[0]->id),
         ];
     }
 }

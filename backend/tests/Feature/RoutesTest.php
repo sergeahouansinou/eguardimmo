@@ -25,6 +25,9 @@ const ROUTES_PUBLIQUES = [
     'api/v1/marketplace/places',
     'api/v1/marketplace/listings',
     'api/v1/marketplace/listings/{ref}',
+    'api/v1/marketplace/listings/count',
+    'api/v1/marketplace/listings/{ref}/reviews',
+    'api/v1/marketplace/listings/{ref}/photos/{photo}',
     'api/v1/marketplace/listings/{ref}/availability',
     'api/v1/marketplace/listings/{ref}/quote',
 ];
@@ -80,6 +83,9 @@ const LIMITEURS_PUBLICS_DEDIES = [
     'api/v1/marketplace/places' => 'throttle:marketplace-places',
     'api/v1/marketplace/listings' => 'throttle:marketplace-listings',
     'api/v1/marketplace/listings/{ref}' => 'throttle:marketplace-listings',
+    'api/v1/marketplace/listings/count' => 'throttle:marketplace-listings',
+    'api/v1/marketplace/listings/{ref}/reviews' => 'throttle:marketplace-listings',
+    'api/v1/marketplace/listings/{ref}/photos/{photo}' => 'throttle:marketplace-photos',
     'api/v1/marketplace/listings/{ref}/availability' => 'throttle:marketplace-availability',
     'api/v1/marketplace/listings/{ref}/quote' => 'throttle:marketplace-quote',
 ];

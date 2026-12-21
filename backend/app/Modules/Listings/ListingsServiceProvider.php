@@ -8,6 +8,9 @@ use App\Modules\Listings\Http\Middleware\EnsureTraveler;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Models\ListingFavorite;
 use App\Modules\Listings\Models\ListingLead;
+use App\Modules\Listings\Models\ListingPhoto;
+use App\Modules\Listings\Models\ListingReport;
+use App\Modules\Listings\Models\ListingReview;
 use App\Modules\Listings\Queries\ReminderTargets;
 use App\Shared\Http\RateLimitIp;
 use App\Shared\Http\SebookRelay;
@@ -30,6 +33,9 @@ final class ListingsServiceProvider extends ServiceProvider
             'listing' => Listing::class,
             'listing_favorite' => ListingFavorite::class,
             'listing_lead' => ListingLead::class,
+            'listing_review' => ListingReview::class,
+            'listing_report' => ListingReport::class,
+            'listing_photo' => ListingPhoto::class,
         ]);
 
         $rappels = $this->app->make(ReminderRegistry::class);
@@ -40,6 +46,10 @@ final class ListingsServiceProvider extends ServiceProvider
         // Clé = IP vue par Laravel (proxies de confiance seulement), jamais un en-tête du client ; seule exception, le relais de SeBook sous sa clé.
         RateLimiter::for('marketplace-listings', fn (Request $request): Limit => SebookRelay::limite($request) ?? Limit::perMinute(60)->by('marketplace-listings:'.RateLimitIp::of($request)));
         RateLimiter::for('marketplace-favorites', fn (Request $request): Limit => Limit::perMinute(60)->by('marketplace-favorites:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
+        RateLimiter::for('marketplace-photos', fn (Request $request): Limit => Limit::perMinute(300)->by('marketplace-photos:'.RateLimitIp::of($request)));
+        RateLimiter::for('marketplace-reviews', fn (Request $request): Limit => Limit::perMinute(60)->by('marketplace-reviews:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
+        RateLimiter::for('marketplace-review-submit', fn (Request $request): Limit => Limit::perHour(10)->by('marketplace-review-submit:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
+        RateLimiter::for('marketplace-report-submit', fn (Request $request): Limit => Limit::perHour(10)->by('marketplace-report-submit:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
         RateLimiter::for('marketplace-visit-requests', fn (Request $request): Limit => Limit::perHour(5)->by('marketplace-visit-requests:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
     }
 }

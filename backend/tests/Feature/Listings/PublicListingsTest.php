@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Listings\Enums\ListingStatus;
+use App\Modules\Listings\Models\ListingFavorite;
 use Illuminate\Support\Carbon;
 use Tests\Feature\Listings\MarketplaceContext as M;
 use Tests\Feature\Properties\PropertiesContext as C;
@@ -54,6 +55,22 @@ it('ne liste que les annonces publiées, toutes organisations confondues', funct
     $refs = collect($this->getJson('/api/v1/marketplace/listings')->assertOk()->json('data'))->pluck('ref')->sort()->values()->all();
 
     expect($refs)->toBe(collect([$a->public_ref, $b->public_ref])->sort()->values()->all());
+});
+
+it('expose la date de publication et le nombre de favoris sur la carte', function (): void {
+    Carbon::setTestNow('2026-12-21 09:00:00');
+    $annonce = M::annonce($this->org);
+    $autre = M::annonce($this->org);
+    foreach ([M::voyageur(), M::voyageur()] as $voyageur) {
+        ListingFavorite::query()->create(['user_id' => $voyageur->id, 'listing_id' => $annonce->id]);
+    }
+
+    $cartes = collect($this->getJson('/api/v1/marketplace/listings')->assertOk()->json('data'))->keyBy('ref');
+
+    expect($cartes[$annonce->public_ref]['favorites_count'])->toBe(2)
+        ->and($cartes[$autre->public_ref]['favorites_count'])->toBe(0)
+        ->and($cartes[$annonce->public_ref]['published_at'])->toStartWith('2026-12-21T09:00:00');
+    Carbon::setTestNow();
 });
 
 it('filtre par lieu, type, catégorie, voyageurs, prix et équipements', function (): void {

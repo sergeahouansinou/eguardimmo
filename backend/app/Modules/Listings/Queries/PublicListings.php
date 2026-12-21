@@ -13,6 +13,7 @@ use App\Modules\Listings\Enums\ListingSort;
 use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Support\PublicRef;
+use App\Modules\Listings\Support\SearchText;
 use App\Shared\Tenancy\AcrossOrganizations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\Cursor;
@@ -37,24 +38,17 @@ final readonly class PublicListings
         return $this->vues->one($this->published($ref), true);
     }
 
+    public function count(ListingFilters $filtres): int
+    {
+        return $this->filtered($filtres)?->count() ?? 0;
+    }
+
     public function search(ListingFilters $filtres): ListingPageData
     {
-        $ville = $filtres->place === null ? null : $this->villes->findBySlug($filtres->place);
+        $requete = $this->filtered($filtres);
 
-        if ($filtres->place !== null && $ville === null) {
+        if ($requete === null) {
             return new ListingPageData([], false, null);
-        }
-
-        $requete = self::base()
-            ->when($ville !== null, fn (Builder $q) => $q->where('city_id', $ville?->id))
-            ->when($filtres->kind !== null, fn (Builder $q) => $q->where('kind', $filtres->kind?->value))
-            ->when($filtres->category !== null, fn (Builder $q) => $q->where('category', $filtres->category?->value))
-            ->when($filtres->guests !== null, fn (Builder $q) => $q->where('capacity', '>=', $filtres->guests))
-            ->when($filtres->minPrice !== null, fn (Builder $q) => $q->where('price_minor', '>=', $filtres->minPrice))
-            ->when($filtres->maxPrice !== null, fn (Builder $q) => $q->where('price_minor', '<=', $filtres->maxPrice));
-
-        foreach ($filtres->amenities as $equipement) {
-            $requete->whereJsonContains('amenities', $equipement);
         }
 
         [$colonnes, $requete] = $this->tri($requete, $filtres->sort);
@@ -82,6 +76,39 @@ final readonly class PublicListings
             ListingSort::PriceAsc, ListingSort::PriceDesc => ['price_minor' => 'integer', 'id' => 'uuid'],
             ListingSort::Relevance, ListingSort::Recent => ['published_at' => 'date', 'id' => 'uuid'],
         };
+    }
+
+    /**
+     * Null quand aucune annonce ne peut correspondre : lieu inconnu, ou terme sans aucun caractère comparable (idéogrammes, émojis), qui ne doit jamais valoir « tout ».
+     *
+     * @return Builder<Listing>|null
+     */
+    private function filtered(ListingFilters $filtres): ?Builder
+    {
+        $ville = $filtres->place === null ? null : $this->villes->findBySlug($filtres->place);
+
+        if ($filtres->place !== null && $ville === null) {
+            return null;
+        }
+
+        if ($filtres->query !== null && SearchText::normalize($filtres->query) === '') {
+            return null;
+        }
+
+        $requete = self::base()
+            ->when($ville !== null, fn (Builder $q) => $q->where('city_id', $ville?->id))
+            ->when($filtres->kind !== null, fn (Builder $q) => $q->where('kind', $filtres->kind?->value))
+            ->when($filtres->category !== null, fn (Builder $q) => $q->where('category', $filtres->category?->value))
+            ->when($filtres->guests !== null, fn (Builder $q) => $q->where('capacity', '>=', $filtres->guests))
+            ->when($filtres->minPrice !== null, fn (Builder $q) => $q->where('price_minor', '>=', $filtres->minPrice))
+            ->when($filtres->maxPrice !== null, fn (Builder $q) => $q->where('price_minor', '<=', $filtres->maxPrice))
+            ->when($filtres->query !== null, fn (Builder $q) => $q->whereRaw('title_search LIKE ? ESCAPE \''.SearchText::ESCAPE.'\'', [SearchText::contains((string) $filtres->query)]));
+
+        foreach ($filtres->amenities as $equipement) {
+            $requete->whereJsonContains('amenities', $equipement);
+        }
+
+        return $requete;
     }
 
     /**
