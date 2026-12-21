@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Identity\Http\Controllers\CancelEmailChangeController;
 use App\Modules\Identity\Http\Controllers\CompleteMobileTwoFactorController;
 use App\Modules\Identity\Http\Controllers\ConfirmEmailChangeController;
+use App\Modules\Identity\Http\Controllers\ConfirmMobilePasswordResetController;
 use App\Modules\Identity\Http\Controllers\ConfirmTwoFactorSetupController;
 use App\Modules\Identity\Http\Controllers\Console\ListActivityController;
 use App\Modules\Identity\Http\Controllers\Console\ListOperatorsController;
@@ -23,8 +24,10 @@ use App\Modules\Identity\Http\Controllers\ListDevicesController;
 use App\Modules\Identity\Http\Controllers\ListProfilesController;
 use App\Modules\Identity\Http\Controllers\ReauthenticateTokenController;
 use App\Modules\Identity\Http\Controllers\RegenerateRecoveryCodesController;
+use App\Modules\Identity\Http\Controllers\RegisterMobileController;
 use App\Modules\Identity\Http\Controllers\RemoveAvatarController;
 use App\Modules\Identity\Http\Controllers\RequestEmailChangeController;
+use App\Modules\Identity\Http\Controllers\RequestMobilePasswordResetController;
 use App\Modules\Identity\Http\Controllers\ResendEmailVerificationController;
 use App\Modules\Identity\Http\Controllers\RevokeCurrentTokenController;
 use App\Modules\Identity\Http\Controllers\RevokeDeviceController;
@@ -75,6 +78,15 @@ Route::middleware('throttle:auth')->group(function (): void {
         ->middleware('throttle:verification-resend')
         ->name('identity.email.resend');
     Route::post('/auth/password-reset/status', ShowPasswordResetStatusController::class)->name('identity.password-reset.status');
+    Route::post('/auth/mobile/register', RegisterMobileController::class)
+        ->middleware('throttle:mobile-register')
+        ->name('identity.mobile.register');
+    Route::post('/auth/mobile/password-reset', RequestMobilePasswordResetController::class)
+        ->middleware('throttle:mobile-password-reset')
+        ->name('identity.mobile.password-reset.store');
+    Route::post('/auth/mobile/password-reset/confirm', ConfirmMobilePasswordResetController::class)
+        ->middleware('throttle:mobile-password-reset-confirm')
+        ->name('identity.mobile.password-reset.confirm');
     Route::post('/auth/token', IssueMobileTokenController::class)->name('identity.token.store');
     Route::post('/auth/token/two-factor', CompleteMobileTwoFactorController::class)->name('identity.token.two-factor');
     Route::post('/auth/social/{provider}/token', IssueSocialMobileTokenController::class)

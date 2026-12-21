@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Route as Routes;
 // Toute route publique est une décision explicite : elle doit figurer ici.
 const ROUTES_PUBLIQUES = [
     'api/v1/auth/token',
+    'api/v1/auth/mobile/register',
+    'api/v1/auth/mobile/password-reset',
+    'api/v1/auth/mobile/password-reset/confirm',
     'api/v1/auth/email/verify/{id}/{hash}',
     'api/v1/auth/email/verification-notification',
     'api/v1/auth/password-reset/status',

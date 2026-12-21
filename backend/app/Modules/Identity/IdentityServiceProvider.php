@@ -92,6 +92,16 @@ final class IdentityServiceProvider extends ServiceProvider
 
     private const RENVOIS_PAR_ADRESSE_PAR_HEURE = 5;
 
+    private const REINITIALISATIONS_PAR_ADRESSE_PAR_MINUTE = 5;
+
+    private const REINITIALISATIONS_PAR_IP_PAR_MINUTE = 10;
+
+    private const REINITIALISATIONS_PAR_ADRESSE_PAR_HEURE = 10;
+
+    private const INSCRIPTIONS_PAR_IP_PAR_MINUTE = 5;
+
+    private const INSCRIPTIONS_PAR_ADRESSE_PAR_HEURE = 3;
+
     public function register(): void
     {
         $this->app->singleton(ProfileRegistry::class);
@@ -113,6 +123,7 @@ final class IdentityServiceProvider extends ServiceProvider
         $this->configurerFortify();
         $this->configurerRoutes();
         $this->configurerLimiteRenvoi();
+        $this->configurerLimitesReinitialisationMobile();
         $this->configurerLimitesConsole();
         $this->enregistrerProfils();
         $this->app->make(AccountApprovalHandlers::class)->register($this->app->make(ApprovalHandlers::class));
@@ -201,6 +212,33 @@ final class IdentityServiceProvider extends ServiceProvider
                 Limit::perHour(self::RENVOIS_PAR_ADRESSE_PAR_HEURE)->by('verification-resend-heure:'.$cle),
             ];
         });
+    }
+
+    private function configurerLimitesReinitialisationMobile(): void
+    {
+        $adresse = static function (Request $request): string {
+            $saisie = $request->input('email');
+
+            return hash('sha256', is_string($saisie) ? Str::lower(trim($saisie)) : '');
+        };
+
+        // La demande plafonne aussi par adresse seule (heure) : le courtier n'envoie qu'un e-mail par minute.
+        RateLimiter::for('mobile-password-reset', fn (Request $request): array => [
+            Limit::perMinute(self::REINITIALISATIONS_PAR_ADRESSE_PAR_MINUTE)->by('mobile-password-reset:email-ip:'.$adresse($request).':'.RateLimitIp::of($request)),
+            Limit::perHour(self::REINITIALISATIONS_PAR_ADRESSE_PAR_HEURE)->by('mobile-password-reset:email-heure:'.$adresse($request)),
+            Limit::perMinute(self::REINITIALISATIONS_PAR_IP_PAR_MINUTE)->by('mobile-password-reset:ip:'.RateLimitIp::of($request)),
+        ]);
+
+        // La confirmation n'a aucune clé par adresse seule : un tiers ne peut pas bloquer le titulaire.
+        RateLimiter::for('mobile-password-reset-confirm', fn (Request $request): array => [
+            Limit::perMinute(self::REINITIALISATIONS_PAR_ADRESSE_PAR_MINUTE)->by('mobile-password-reset-confirm:email-ip:'.$adresse($request).':'.RateLimitIp::of($request)),
+            Limit::perMinute(self::REINITIALISATIONS_PAR_IP_PAR_MINUTE)->by('mobile-password-reset-confirm:ip:'.RateLimitIp::of($request)),
+        ]);
+
+        RateLimiter::for('mobile-register', fn (Request $request): array => [
+            Limit::perMinute(self::INSCRIPTIONS_PAR_IP_PAR_MINUTE)->by('mobile-register:ip:'.RateLimitIp::of($request)),
+            Limit::perHour(self::INSCRIPTIONS_PAR_ADRESSE_PAR_HEURE)->by('mobile-register:email-heure:'.$adresse($request)),
+        ]);
     }
 
     /**
