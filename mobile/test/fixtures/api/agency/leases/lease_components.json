@@ -1,0 +1,61 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-c800-7000-8000-000000000001",
+      "vocabulary": "lease_component",
+      "key": "rent",
+      "labels": {
+        "fr": "Loyer",
+        "en": "Loyer"
+      },
+      "semantic_key": "rent",
+      "parent_id": null,
+      "position": 1,
+      "metadata": {},
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a1ef81-c800-7000-8000-000000000002",
+      "vocabulary": "lease_component",
+      "key": "charges",
+      "labels": {
+        "fr": "Charges",
+        "en": "Charges"
+      },
+      "semantic_key": "charges",
+      "parent_id": null,
+      "position": 2,
+      "metadata": {},
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a1ef81-c800-7000-8000-000000000003",
+      "vocabulary": "lease_component",
+      "key": "deposit",
+      "labels": {
+        "fr": "Dépôt de garantie",
+        "en": "Dépôt de garantie"
+      },
+      "semantic_key": "deposit",
+      "parent_id": null,
+      "position": 3,
+      "metadata": {},
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    }
+  ],
+  "meta": {
+    "next_cursor": null
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "https://api.eguardimmo.test/problems/validation_failed",
+  "title": "Données invalides",
+  "status": 422,
+  "detail": "Le champ starts on est invalide.",
+  "code": "validation_failed",
+  "request_id": "01a1ef81-9999-7000-8000-000000000003",
+  "errors": {
+    "starts_on": [
+      "La date de début est invalide."
+    ],
+    "terms.0.amount": [
+      "Le montant doit être positif."
+    ]
+  }
+}

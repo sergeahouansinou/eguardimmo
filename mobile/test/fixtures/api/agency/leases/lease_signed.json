@@ -1,0 +1,183 @@
+{
+  "data": {
+    "id": "01a1ef81-c100-7000-8000-0000000000a1",
+    "reference": "BAIL-2026-0001",
+    "jurisdiction": "FR",
+    "regime_key": "fr_unfurnished_residential",
+    "status": "signed",
+    "phase": "running",
+    "starts_on": "2026-01-01",
+    "end_date": "2028-12-31",
+    "duration_months": 36,
+    "tacit_renewal": false,
+    "periodicity": "monthly",
+    "currency": "EUR",
+    "main_unit": {
+      "id": "01a1ef81-c300-7000-8000-0000000000c1",
+      "reference": "A12",
+      "property": {
+        "id": "01a1ef81-c400-7000-8000-0000000000d1",
+        "name": "Résidence Les Tilleuls"
+      }
+    },
+    "tenants": [
+      {
+        "id": "01a1ef81-c500-7000-8000-0000000000e1",
+        "display_name": "Awa Diallo",
+        "kind": "person",
+        "is_anonymized": false
+      },
+      {
+        "id": "01a1ef81-c500-7000-8000-0000000000e2",
+        "display_name": "Koffi Mensah",
+        "kind": "person",
+        "is_anonymized": false
+      }
+    ],
+    "lock_version": 4,
+    "archived_at": null,
+    "billing_timing": "advance",
+    "due_day": 5,
+    "payment_method": "transfer",
+    "signed_on": "2026-01-01",
+    "signed_file_id": "01a1ef81-ca00-7000-8000-000000000001",
+    "notice": null,
+    "jurisdiction_data": {
+      "revision_index": "irl",
+      "irl_reference_quarter": "2025-T4"
+    },
+    "custom_fields": {},
+    "note": "Clés remises le 2 janvier.",
+    "units": [
+      {
+        "id": "01a1ef81-c700-7000-8000-000000000001",
+        "unit": {
+          "id": "01a1ef81-c300-7000-8000-0000000000c1",
+          "reference": "A12",
+          "property": {
+            "id": "01a1ef81-c400-7000-8000-0000000000d1",
+            "name": "Résidence Les Tilleuls"
+          }
+        },
+        "is_main": true,
+        "valid_from": "2026-01-01",
+        "end_date": null
+      }
+    ],
+    "parties": [
+      {
+        "id": "01a1ef81-c600-7000-8000-0000000000f1",
+        "party": {
+          "id": "01a1ef81-c500-7000-8000-0000000000e1",
+          "display_name": "Awa Diallo",
+          "kind": "person",
+          "is_anonymized": false
+        },
+        "role": "tenant",
+        "joint_liability": true,
+        "guarantees_party_id": null,
+        "guarantee": null,
+        "valid_from": "2026-01-01",
+        "end_date": null
+      },
+      {
+        "id": "01a1ef81-c600-7000-8000-0000000000f2",
+        "party": {
+          "id": "01a1ef81-c500-7000-8000-0000000000e2",
+          "display_name": "Koffi Mensah",
+          "kind": "person",
+          "is_anonymized": false
+        },
+        "role": "tenant",
+        "joint_liability": true,
+        "guarantees_party_id": null,
+        "guarantee": null,
+        "valid_from": "2026-01-01",
+        "end_date": null
+      },
+      {
+        "id": "01a1ef81-c600-7000-8000-0000000000f3",
+        "party": {
+          "id": "01a1ef81-c500-7000-8000-0000000000e3",
+          "display_name": "Mamadou Diallo",
+          "kind": "person",
+          "is_anonymized": false
+        },
+        "role": "guarantor",
+        "joint_liability": false,
+        "guarantees_party_id": "01a1ef81-c500-7000-8000-0000000000e1",
+        "guarantee": {
+          "limit": {
+            "amount": 500000,
+            "currency": "EUR"
+          },
+          "ends_on": "2028-12-31"
+        },
+        "valid_from": "2026-01-01",
+        "end_date": null
+      }
+    ],
+    "terms": [
+      {
+        "id": "01a1ef81-c900-7000-8000-0000000000b1",
+        "component": {
+          "id": "01a1ef81-c800-7000-8000-000000000001",
+          "key": "rent",
+          "label": "Loyer",
+          "semantic_key": "rent"
+        },
+        "amount": {
+          "amount": 85000,
+          "currency": "EUR"
+        },
+        "vat_bp": 0,
+        "indexed": true,
+        "valid_from": "2026-07-01",
+        "end_date": null,
+        "in_force": true,
+        "reason": "revision",
+        "replaces_id": "01a1ef81-c900-7000-8000-0000000000b0"
+      },
+      {
+        "id": "01a1ef81-c900-7000-8000-0000000000b2",
+        "component": {
+          "id": "01a1ef81-c800-7000-8000-000000000002",
+          "key": "charges",
+          "label": "Charges",
+          "semantic_key": "charges"
+        },
+        "amount": {
+          "amount": 5000,
+          "currency": "EUR"
+        },
+        "vat_bp": 0,
+        "indexed": false,
+        "valid_from": "2026-01-01",
+        "end_date": null,
+        "in_force": true,
+        "reason": "initial",
+        "replaces_id": null
+      },
+      {
+        "id": "01a1ef81-c900-7000-8000-0000000000b3",
+        "component": {
+          "id": "01a1ef81-c800-7000-8000-000000000003",
+          "key": "deposit",
+          "label": "Dépôt de garantie",
+          "semantic_key": "deposit"
+        },
+        "amount": {
+          "amount": 85000,
+          "currency": "EUR"
+        },
+        "vat_bp": 0,
+        "indexed": false,
+        "valid_from": "2026-01-01",
+        "end_date": null,
+        "in_force": true,
+        "reason": "initial",
+        "replaces_id": null
+      }
+    ]
+  }
+}
