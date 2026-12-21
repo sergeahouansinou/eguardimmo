@@ -150,7 +150,17 @@ Chaque espace lit l'API existante ; aucune donnée illustrative. Une fonction sa
 - Propriétaire (`/owner/*`) : accueil (mois, reversements, dernier compte rendu, biens), reversements, relevé de compte mensuel, biens, documents ; sélecteur d'agence quand plusieurs accès.
 - Agence (`/org/{organisation}/*`, segment fourni par `/me/profiles`) : indicateurs du mois, reversements, alertes, impayés (avec relance par acte de recouvrement), interventions (fiche, qualification, refus, assignation, devis, décision d’approbation, annulation, commentaire), biens et baux (lecture).
 
-Non branché : paiement en ligne (aucun PSP), téléchargement des PDF (avis, quittances, documents, comptes rendus), assurance, état des lieux, charges, compte de versement, propriétaire en nom propre (espace `/org`), visites, urgence, clôture et factures fournisseurs, dépôt de pièces, ouverture de dossiers de recouvrement, création de biens et de baux. Congé (locataire), décision sur devis et fin de mandat (propriétaire) : routes derrière le middleware `web-session`, qui refuse les jetons personnels (`reauthentication_required`, ADR 0032 §5) et exige la double authentification ; inutilisables avec le jeton mobile.
+Non branché : paiement en ligne (aucun PSP), téléchargement des PDF (avis, quittances, documents, comptes rendus), assurance, charges, compte de versement, propriétaire en nom propre (espace `/org`), visites, urgence, clôture et factures fournisseurs, ouverture de dossiers de recouvrement, création de biens et de baux. Congé (locataire), décision sur devis et fin de mandat (propriétaire) : routes derrière le middleware `web-session`, qui refuse les jetons personnels (`reauthentication_required`, ADR 0032 §5) et exige la double authentification ; inutilisables avec le jeton mobile.
+
+## Agence : documents, conformité, états des lieux, mandats, rapports
+
+Code sous `lib/features/agency/{documents,compliance,inspections,mandates,reports}/` (services, viewmodels, écrans et tests propres à chaque domaine ; routes `agencyDocumentsHome`, `agencyFolders`, `agencyCompliance`, `agencyInspections`, `agencyMandatesHome`, `agencyReportsHome`, `agencyAttestations`…). Fixtures sous `test/fixtures/api/agency/<domaine>/`.
+
+- **Documents** (module Documents) : bibliothèque à curseur avec recherche, tri, filtres et analyse antivirale visible ; dépôt par appareil photo, photothèque ou fichier (PDF, JPEG, PNG, WebP, 10 Mo ; type, taille et premiers octets contrôlés avant l'envoi) ; dossiers par bien, bail, locataire, mandat ou agence ; l'API n'a pas de suppression : « Archiver » et « Restaurer ».
+- **Conformité** : certificats et diagnostics, couverture, échéances, renouvellement, historique de remplacement.
+- **États des lieux** (module Inspections) : le serveur ne stocke qu'un PDF et des métadonnées (ADR 0036 §6). La saisie sur l'appareil (pièces, éléments, photos, signatures tactiles, refus motivé) génère le PDF envoyé ; la comparaison entrée/sortie porte sur les métadonnées et les deux PDF, pas élément par élément.
+- **Mandats** (module Mandates) : liste, fiche, création, modification (`lock_version`), activation, suspension, renouvellement, avenant d'honoraires, fin de mandat avec aperçu de clôture, biens, documents partagés, mandants, honoraires par défaut.
+- **Rapports** (module Reporting) : comptes rendus de gestion (génération, publication, rectification, PDF), analytique, registres (contacts, assurances, préavis, documents), attestations de loyer et de domicile (`POST /org/{organisation}/reporting/leases/{bail}/attestations`, abonnement `reporting`). Une fiche de bail ouvre l'écran avec `AttestationArgs(leaseId)`.
 
 ## Messages et support
 
