@@ -1,0 +1,165 @@
+{
+  "data": [
+    {
+      "id": "01a24cd7-e558-737a-95e0-565fa44006b5",
+      "vocabulary": "intervention_nature",
+      "key": "plumbing",
+      "labels": {
+        "en": "Plumbing",
+        "fr": "Plomberie"
+      },
+      "semantic_key": "plumbing",
+      "parent_id": null,
+      "position": 0,
+      "metadata": {
+        "expense_semantic": "expense.repairs",
+        "tenant_chargeable": false,
+        "insurance_required": true,
+        "default_responsibility": "owner"
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e55a-731c-ac99-a91920d0732e",
+      "vocabulary": "intervention_nature",
+      "key": "electrical",
+      "labels": {
+        "en": "Electrical",
+        "fr": "Électricité"
+      },
+      "semantic_key": "electrical",
+      "parent_id": null,
+      "position": 1,
+      "metadata": {
+        "expense_semantic": "expense.repairs",
+        "tenant_chargeable": false,
+        "insurance_required": true,
+        "default_responsibility": "owner"
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e55d-7005-99f8-2b00299c473a",
+      "vocabulary": "intervention_nature",
+      "key": "heating",
+      "labels": {
+        "en": "Heating",
+        "fr": "Chauffage"
+      },
+      "semantic_key": "heating",
+      "parent_id": null,
+      "position": 2,
+      "metadata": {
+        "expense_semantic": "expense.maintenance",
+        "tenant_chargeable": true,
+        "insurance_required": true,
+        "default_responsibility": "shared"
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e55f-71aa-bb6c-cd391c4c07f4",
+      "vocabulary": "intervention_nature",
+      "key": "locksmith",
+      "labels": {
+        "en": "Locksmithing",
+        "fr": "Serrurerie"
+      },
+      "semantic_key": "locksmith",
+      "parent_id": null,
+      "position": 3,
+      "metadata": {
+        "expense_semantic": "expense.repairs",
+        "tenant_chargeable": true,
+        "insurance_required": false,
+        "default_responsibility": "undetermined"
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e561-7299-9b3a-8448de352464",
+      "vocabulary": "intervention_nature",
+      "key": "humidity",
+      "labels": {
+        "en": "Damp",
+        "fr": "Humidité"
+      },
+      "semantic_key": "humidity",
+      "parent_id": null,
+      "position": 4,
+      "metadata": {
+        "expense_semantic": "expense.repairs",
+        "tenant_chargeable": false,
+        "insurance_required": false,
+        "default_responsibility": "owner"
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e563-71df-8644-ee80b7f760b3",
+      "vocabulary": "intervention_nature",
+      "key": "pests",
+      "labels": {
+        "en": "Pests",
+        "fr": "Nuisibles"
+      },
+      "semantic_key": "pests",
+      "parent_id": null,
+      "position": 5,
+      "metadata": {
+        "expense_semantic": "expense.maintenance",
+        "tenant_chargeable": false,
+        "insurance_required": false,
+        "default_responsibility": "undetermined"
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e565-72ea-936e-a3522839c5c1",
+      "vocabulary": "intervention_nature",
+      "key": "other",
+      "labels": {
+        "en": "Other",
+        "fr": "Autre"
+      },
+      "semantic_key": "other",
+      "parent_id": null,
+      "position": 6,
+      "metadata": {
+        "expense_semantic": "expense.other",
+        "tenant_chargeable": false,
+        "insurance_required": false,
+        "default_responsibility": "undetermined"
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    }
+  ]
+}

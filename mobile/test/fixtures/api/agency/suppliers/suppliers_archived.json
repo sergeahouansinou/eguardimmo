@@ -1,0 +1,34 @@
+{
+  "data": [
+    {
+      "id": "01a29878-e0e8-70cf-ba02-8d0cc5b1df16",
+      "party": {
+        "id": "01a29878-a70c-735b-b542-1f430b16bad5",
+        "name": "[TEST] Plomberie Mobile",
+        "is_anonymized": false
+      },
+      "status": "archived",
+      "preferred": false,
+      "payment_terms_days": 45,
+      "internal_note": "Facturation par virement.",
+      "trade_term_ids": [
+        "01a24cd7-e558-737a-95e0-565fa44006b5",
+        "01a24cd7-e55d-7005-99f8-2b00299c473a"
+      ],
+      "custom_fields": null,
+      "lock_version": 5
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api-stagging.eguardimmo.com/api/v1/org/01a24d16-8731-7119-9802-102cb12e1d58/suppliers",
+    "per_page": 25,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

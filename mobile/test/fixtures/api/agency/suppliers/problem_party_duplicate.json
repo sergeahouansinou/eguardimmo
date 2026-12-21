@@ -1,0 +1,18 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/party_possible_duplicate",
+  "title": "Doublon possible",
+  "status": 409,
+  "detail": "Un contact de votre organisation ressemble à celui-ci : ouvrez la fiche existante, ou renvoyez la demande avec allow_duplicate pour créer quand même.",
+  "code": "party_possible_duplicate",
+  "candidates": [
+    {
+      "id": "01a29878-a70c-735b-b542-1f430b16bad5",
+      "display_name": "[TEST] Plomberie Mobile",
+      "reasons": [
+        "email",
+        "name"
+      ]
+    }
+  ],
+  "request_id": "01a29878-b8b3-7050-aca7-9c16685b09f2"
+}

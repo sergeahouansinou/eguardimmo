@@ -1,0 +1,25 @@
+{
+  "data": {
+    "id": "01a29879-0946-71dd-b934-91dd15be98df",
+    "subject": {
+      "type": "party",
+      "id": "01a29878-a70c-735b-b542-1f430b16bad5"
+    },
+    "type": {
+      "id": "01a24cd7-e513-708c-9796-09b482eb582c",
+      "key": "professional_liability",
+      "label": "Responsabilité civile professionnelle",
+      "semantic_key": "professional_liability"
+    },
+    "reference": "RC-2026-118",
+    "issuer_party_id": null,
+    "issued_on": "2026-11-01",
+    "expires_on": "2027-10-31",
+    "state": "valid",
+    "values": {},
+    "stored_file_id": "01a29879-0680-71f5-bfa5-4b5c67e0eaa3",
+    "replaces_id": null,
+    "replaced_by_id": null,
+    "issuer": null
+  }
+}
