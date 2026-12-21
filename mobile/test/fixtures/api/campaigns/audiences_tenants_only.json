@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "audience": "tenants",
+      "label": "Tous les locataires",
+      "detail": "Locataires des baux signés en cours, par immeuble au choix",
+      "count": 120,
+      "without_email": 8,
+      "buildings": [
+        {
+          "id": "0193f100-0000-7000-8000-000000000001",
+          "name": "Résidence Exemple",
+          "count": 12,
+          "without_email": 1
+        }
+      ]
+    }
+  ]
+}

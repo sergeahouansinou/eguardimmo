@@ -1,0 +1,32 @@
+{
+  "data": [],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "http://localhost/api/v1/org/0193d2a0-0000-7000-8000-0000000000aa/campaigns",
+    "per_page": 25,
+    "next_cursor": null,
+    "prev_cursor": null
+  },
+  "counts": {
+    "all": 0,
+    "draft": 0,
+    "scheduled": 0,
+    "sending": 0,
+    "sent": 0,
+    "cancelled": 0
+  },
+  "stats": {
+    "this_month": 0,
+    "scheduled": 0,
+    "sent_count": 0,
+    "read_count": 0,
+    "read_rate_percent": null,
+    "failures": 0,
+    "skipped_no_email": 0
+  }
+}
