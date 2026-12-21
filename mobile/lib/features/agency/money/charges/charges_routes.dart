@@ -1,7 +1,12 @@
 import 'package:flutter/widgets.dart';
 
-Widget? chargesPage(String? name, Object? arguments) => switch (name) {
-  _ => null,
-};
+import 'expenses/expenses_pages.dart';
+import 'regularization/regularization_pages.dart';
 
-const Map<String, String> chargesParents = {};
+Widget? chargesPage(String? name, Object? arguments) =>
+    expensesPage(name, arguments) ?? regularizationPage(name, arguments);
+
+const Map<String, String> chargesParents = {
+  ...expensesParents,
+  ...regularizationParents,
+};
