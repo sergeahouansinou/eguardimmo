@@ -16,7 +16,9 @@ final class DownloadExpenseFileController
     public function __invoke(string $expense, string $file, Expenses $depenses, DocumentStore $documents): StreamedResponse
     {
         $depense = $depenses->get($expense);
-        $ligne = Str::isUuid($file) ? ExpenseFile::query()->whereKey($file)->where('expense_id', $depense->id)->first() : null;
+        $ligne = Str::isUuid($file)
+            ? ExpenseFile::query()->where('expense_id', $depense->id)->where(fn ($q) => $q->whereKey($file)->orWhere('stored_file_id', $file))->first()
+            : null;
 
         return $documents->stream(($ligne ?? throw ErrorCode::FileNotFound->problem())->stored_file_id);
     }
