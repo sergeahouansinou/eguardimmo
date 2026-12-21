@@ -67,7 +67,7 @@ fi
 install -d -m 0755 "$BASE" "$BASE/shared" "$BASE/releases" "$ETC" "$ETC/build" /etc/nginx/eguardimmo
 install -d -m 0755 -o eg-deploy -g eg-deploy "$BASE/repo.git"
 install -d -m 0750 -o eg-api -g eg-api "$BASE/shared/storage" \
-  "$BASE/shared/storage/app" "$BASE/shared/storage/app/private" "$BASE/shared/storage/app/public" "$BASE/shared/storage/app/documents" \
+  "$BASE/shared/storage/app" "$BASE/shared/storage/app/private" "$BASE/shared/storage/app/public" "$BASE/shared/storage/app/documents" "$BASE/shared/storage/app/listing-photos" \
   "$BASE/shared/storage/framework" "$BASE/shared/storage/framework/cache" "$BASE/shared/storage/framework/cache/data" \
   "$BASE/shared/storage/framework/sessions" "$BASE/shared/storage/framework/views" "$BASE/shared/storage/logs"
 install -d -m 0700 "$ETC/runtime" /var/backups/eguardimmo
