@@ -43,7 +43,8 @@
       "custom_fields": null,
       "lock_version": 1,
       "created_at": "2026-11-18T14:04:00+00:00",
-      "visits": []
+      "visits": [],
+      "pending_quote": null
     },
     {
       "id": "01a1ef81-508b-7159-bcb5-3ec8b29c4721",
@@ -88,7 +89,8 @@
       "custom_fields": null,
       "lock_version": 2,
       "created_at": "2026-11-18T13:03:00+00:00",
-      "visits": []
+      "visits": [],
+      "pending_quote": null
     },
     {
       "id": "01a1ef81-507e-7374-ba32-35b066a08ab8",
@@ -133,7 +135,8 @@
       "custom_fields": null,
       "lock_version": 2,
       "created_at": "2026-11-18T12:02:00+00:00",
-      "visits": []
+      "visits": [],
+      "pending_quote": null
     },
     {
       "id": "01a1ef81-4fe1-7045-b621-ec6cf711d928",
@@ -197,7 +200,8 @@
           "slot": "afternoon",
           "status": "done"
         }
-      ]
+      ],
+      "pending_quote": null
     }
   ],
   "links": {
@@ -210,6 +214,26 @@
     "path": "https://api.eguardimmo.test/api/v1/org/01a1ef81-4fa4-73ad-ab23-9b20322e4204/interventions",
     "per_page": 25,
     "next_cursor": null,
-    "prev_cursor": null
+    "prev_cursor": null,
+    "tabs": {
+      "open": 1,
+      "done": 1,
+      "archived": 2
+    },
+    "kpis": {
+      "open": {
+        "count": 1,
+        "urgent": 0
+      },
+      "quotes_to_submit": {
+        "count": 0,
+        "first": null
+      },
+      "completed_last_month": {
+        "month": "2026-11",
+        "count": 1,
+        "average_days": 6
+      }
+    }
   }
 }

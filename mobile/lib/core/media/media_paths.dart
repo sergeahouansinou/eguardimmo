@@ -25,6 +25,14 @@ abstract final class MediaPaths() {
   static String unitPhoto(String organization, String unit, String photo) =>
       '${unitPhotos(organization, unit)}/${PathIds.segment(photo)}/file';
 
+  /// Pièce d'une intervention de l'espace agence (photo, devis, rapport…).
+  static String interventionFile(
+    String organization,
+    String intervention,
+    String file,
+  ) =>
+      '/org/${PathIds.segment(organization)}/interventions/${PathIds.segment(intervention)}/files/${PathIds.segment(file)}';
+
   static String? logoVersionOf(String? logoUrl) {
     if (logoUrl == null || logoUrl.isEmpty) return null;
     return Uri.tryParse(logoUrl)?.queryParameters['v'] ?? 'logo';

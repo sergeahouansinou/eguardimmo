@@ -1,0 +1,19 @@
+{
+  "data": {
+    "id": "01a29878-e0e8-70cf-ba02-8d0cc5b1df16",
+    "party": {
+      "id": "01a29878-a70c-735b-b542-1f430b16bad5",
+      "name": "[TEST] Plomberie Mobile",
+      "is_anonymized": false
+    },
+    "status": "active",
+    "preferred": true,
+    "payment_terms_days": 30,
+    "internal_note": "Intervient sous 24 h.",
+    "trade_term_ids": [
+      "01a24cd7-e558-737a-95e0-565fa44006b5"
+    ],
+    "custom_fields": null,
+    "lock_version": 1
+  }
+}

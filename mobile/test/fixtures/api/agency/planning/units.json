@@ -1,0 +1,39 @@
+{
+  "data": [
+    {
+      "id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+      "property": {
+        "id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+        "name": "Résidence Le Roux"
+      },
+      "parent_unit_id": null,
+      "unit_type": {
+        "id": "01a24cd7-e4dd-720d-92b0-7467d6acfc17",
+        "key": "apartment",
+        "label": "Appartement",
+        "semantic_key": "residential"
+      },
+      "reference": "LOT-49335",
+      "floor": 1,
+      "surface_hundredths": 5200,
+      "characteristics": {},
+      "custom_fields": {},
+      "photo_count": 0,
+      "cover_photo_id": null,
+      "lock_version": 1,
+      "archived_at": null
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api-stagging.eguardimmo.com/api/v1/org/01a24d16-8731-7119-9802-102cb12e1d58/units",
+    "per_page": 100,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

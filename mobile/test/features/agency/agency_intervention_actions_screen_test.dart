@@ -106,6 +106,7 @@ void main() {
           after: 'agency/intervention_awaiting_approval',
         ),
       );
+      await tapText(tester, 'Devis');
       expect(find.text('DEV-2026-0007'), findsOneWidget);
       await tapText(tester, 'Accepter ce devis');
       expect(find.text('Accepter ce devis ?'), findsOneWidget);
@@ -125,6 +126,7 @@ void main() {
       server.script['POST /interventions/$interventionId/quotes/$quoteId/accept'] =
           [apiProblem('agency/problem_approval_required', status: 422)];
       await openIntervention(tester, server: server);
+      await tapText(tester, 'Devis');
       await tapText(tester, 'Accepter ce devis');
       await tapText(tester, 'Confirmer l’acceptation');
       expect(find.text('Accord du mandant requis.'), findsOneWidget);
@@ -136,6 +138,7 @@ void main() {
         tester,
         server: serverWith('agency/intervention_quoting'),
       );
+      await tapText(tester, 'Devis');
       await tapText(tester, 'Accepter ce devis');
       await tapText(tester, 'Revenir');
       expect(postsOf(app), isEmpty);
@@ -150,6 +153,7 @@ void main() {
         tester,
         server: serverWith('agency/intervention_awaiting_approval'),
       );
+      await tapText(tester, 'Devis');
       await tapText(tester, 'Enregistrer la décision');
       expect(find.text('Décision du propriétaire'), findsOneWidget);
       await tester.enterText(sheetField(), 'Accord par courrier.');
@@ -171,18 +175,20 @@ void main() {
       expect(find.text('Décision enregistrée.'), findsOneWidget);
     });
 
-    testWidgets('sans pièce écrite : bouton désactivé et raison dite', (
+    testWidgets('sans pièce écrite : le dépôt est proposé, pas de décision', (
       tester,
     ) async {
       final fixture = apiObject('agency/intervention_awaiting_approval');
       (fixture['data']! as Map<String, Object?>)['files'] = <Object?>[];
       final server = ActionsApi()..detail = fixture;
-      await openIntervention(tester, server: server);
-      final button = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Enregistrer la décision'),
-      );
-      expect(button.onPressed, isNull);
-      expect(find.textContaining('Aucune pièce écrite'), findsOneWidget);
+      final (app, _) = await openIntervention(tester, server: server);
+      await tapText(tester, 'Devis');
+      await tapText(tester, 'Enregistrer la décision');
+      expect(find.text('Déposer une pièce'), findsOneWidget);
+      await tapText(tester, 'Continuer');
+      expect(find.textContaining('Ajoutez la pièce écrite'), findsOneWidget);
+      expect(find.text('Enregistrer cette décision ?'), findsNothing);
+      expect(postsOf(app), isEmpty);
     });
 
     testWidgets('422 pièce requise : message du serveur', (tester) async {
@@ -190,6 +196,7 @@ void main() {
       server.script['POST /interventions/$interventionId/approvals/$approvalId/record-decision'] =
           [apiProblem('agency/problem_proof_required', status: 422)];
       await openIntervention(tester, server: server);
+      await tapText(tester, 'Devis');
       await tapText(tester, 'Enregistrer la décision');
       await tapText(tester, 'Continuer');
       await tapText(tester, 'Confirmer la décision');
@@ -202,6 +209,7 @@ void main() {
         tester,
         server: serverWith('agency/intervention_awaiting_approval'),
       );
+      await tapText(tester, 'Devis');
       await tapText(tester, 'Retirer la demande d’accord');
       expect(find.text('Retirer la demande d’accord ?'), findsOneWidget);
       expect(postsOf(app), isEmpty);
@@ -218,6 +226,7 @@ void main() {
       server.script['POST /interventions/$interventionId/approvals/$approvalId/withdraw'] =
           [apiProblem('agency/problem_transition_invalid', status: 409)];
       await openIntervention(tester, server: server);
+      await tapText(tester, 'Devis');
       await tapText(tester, 'Retirer la demande d’accord');
       await tapText(tester, 'Confirmer le retrait');
       expect(find.text('Transition d\'état interdite.'), findsOneWidget);
@@ -230,6 +239,7 @@ void main() {
       tester,
     ) async {
       final (app, _) = await openIntervention(tester);
+      await tapText(tester, 'Suivi');
       await tester.enterText(
         find.byType(TextFormField).first,
         'Prestataire prévenu.',
@@ -256,6 +266,7 @@ void main() {
       tester,
     ) async {
       final (app, _) = await openIntervention(tester);
+      await tapText(tester, 'Suivi');
       await tapText(tester, 'Publier le commentaire');
       expect(
         find.text('Écrivez un commentaire avant de publier.'),
@@ -273,6 +284,7 @@ void main() {
         networkFailure(),
       ];
       final (app, _) = await openIntervention(tester, server: server);
+      await tapText(tester, 'Suivi');
       await tester.enterText(
         find.byType(TextFormField).first,
         'Passage jeudi.',

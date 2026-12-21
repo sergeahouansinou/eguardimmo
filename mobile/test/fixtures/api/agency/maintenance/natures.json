@@ -1,0 +1,27 @@
+{
+  "data": [
+    {
+      "id": "01a24cd7-e558-737a-95e0-565fa44006b5",
+      "vocabulary": "intervention_nature",
+      "key": "plumbing",
+      "labels": {
+        "en": "Plumbing",
+        "fr": "Plomberie"
+      },
+      "semantic_key": "plumbing",
+      "parent_id": null,
+      "position": 0,
+      "metadata": {
+        "expense_semantic": "expense.repairs",
+        "tenant_chargeable": false,
+        "insurance_required": true,
+        "default_responsibility": "owner"
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    }
+  ]
+}

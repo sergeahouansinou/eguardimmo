@@ -1,0 +1,22 @@
+{
+  "data": {
+    "id": "01a29878-f563-71ef-a1e0-3eb2044e10f0",
+    "kind": "reminder",
+    "title": "[TEST] a annuler",
+    "notes": null,
+    "starts_on": "2026-12-30",
+    "start_time": "09:00",
+    "timezone": "Europe/Paris",
+    "all_day": false,
+    "recurrence": "none",
+    "recurrence_until": null,
+    "reminder_offset_minutes": null,
+    "property_id": null,
+    "unit_id": null,
+    "lease_id": null,
+    "attendees": [],
+    "created_by_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+    "cancelled_at": "2026-12-21T11:59:54+00:00",
+    "lock_version": 2
+  }
+}

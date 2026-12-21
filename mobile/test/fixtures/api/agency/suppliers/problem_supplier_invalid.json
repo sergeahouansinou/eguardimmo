@@ -1,0 +1,13 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/validation_failed",
+  "title": "Données invalides",
+  "status": 422,
+  "detail": "Certaines informations sont invalides.",
+  "code": "validation_failed",
+  "errors": {
+    "payment_terms_days": [
+      "Le champ payment terms days ne doit pas être supérieur à 365."
+    ]
+  },
+  "request_id": "01a29878-dd75-72e6-a27d-0ed2174c4630"
+}

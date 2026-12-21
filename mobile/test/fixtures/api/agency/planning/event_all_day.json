@@ -1,0 +1,22 @@
+{
+  "data": {
+    "id": "01a29877-50a6-712b-81b9-3a62f0c615c6",
+    "kind": "deadline",
+    "title": "[TEST] Echeance journee",
+    "notes": null,
+    "starts_on": "2026-12-24",
+    "start_time": null,
+    "timezone": null,
+    "all_day": true,
+    "recurrence": "none",
+    "recurrence_until": null,
+    "reminder_offset_minutes": null,
+    "property_id": null,
+    "unit_id": null,
+    "lease_id": null,
+    "attendees": [],
+    "created_by_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+    "cancelled_at": null,
+    "lock_version": 1
+  }
+}
