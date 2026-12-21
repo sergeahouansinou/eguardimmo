@@ -10,6 +10,8 @@ import '../../features/auth/viewmodels/session_viewmodel.dart';
 import '../../features/messages/models/messaging_scope.dart';
 import '../../features/messages/services/threads_service.dart';
 import '../../features/messages/viewmodels/thread_list_viewmodel.dart';
+import '../../features/notifications/services/notifications_service.dart';
+import '../../features/notifications/viewmodels/unread_count_viewmodel.dart';
 import '../../features/owner/services/owner_service.dart';
 import '../../features/owner/viewmodels/owner_access_viewmodel.dart';
 import '../../features/profiles/models/profile_space.dart';
@@ -198,6 +200,19 @@ final List<SingleChildWidget> dependentServices = [
   ),
   ProxyProvider<ApiClient, AgencyAccessService>(
     update: (_, api, _) => AgencyAccessService(api),
+  ),
+  // Notifications
+  ProxyProvider<ApiClient, NotificationsService>(
+    update: (_, api, _) => NotificationsService(api),
+  ),
+  ChangeNotifierProxyProvider2<
+    NotificationsService,
+    SessionViewModel,
+    UnreadCountViewModel
+  >(
+    create: (context) =>
+        UnreadCountViewModel(context.read<NotificationsService>()),
+    update: (_, _, session, viewModel) => viewModel!..bind(session.user?.id),
   ),
 ];
 

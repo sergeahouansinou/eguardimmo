@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "id": "0193e000-0000-7000-8000-000000000003",
+      "type": "message.received",
+      "tone": "info",
+      "title": "Nouveau message de Awa Koné",
+      "detail": "Bonjour, le robinet fuit toujours.",
+      "unread": true,
+      "href": "/messages/0193e000-0000-7000-8000-0000000000b2",
+      "organization_id": "0193d2a0-0000-7000-8000-0000000000aa",
+      "created_at": "2026-11-13T08:00:00+00:00",
+      "read_at": null
+    }
+  ],
+  "meta": { "has_more": false, "next_cursor": null }
+}

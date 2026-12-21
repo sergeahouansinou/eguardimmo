@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../features/agency/agency_routes.dart';
 import '../../features/auth/auth_routes.dart';
 import '../../features/messages/messages_routes.dart';
+import '../../features/notifications/notifications_routes.dart';
 import '../../features/owner/owner_routes.dart';
 import '../../features/sebook/sebook_routes.dart';
 import '../../features/support/support_routes.dart';
@@ -150,6 +151,7 @@ abstract final class RouterManager() {
       supportPage(name, arguments) ??
       tenantPage(name, arguments) ??
       ownerPage(name) ??
+      notificationsPage(name) ??
       agencyPage(name, arguments);
 
   static Widget _tabPage(AppTab tab) => switch (tab) {
