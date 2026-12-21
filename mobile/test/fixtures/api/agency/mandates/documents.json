@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-6200-7000-8000-000000000001",
+      "mandate_id": "01a1ef81-6000-7000-8000-000000000001",
+      "stored_file_id": "01a1ef82-0006-7000-8000-000000000004",
+      "kind": "mandate",
+      "uploaded_by_kind": "agency",
+      "shared_by_user_id": "01a1ef81-4f00-7000-8000-0000000000d1",
+      "shared_at": "2026-01-02T10:00:00+00:00",
+      "revoked_at": null
+    },
+    {
+      "id": "01a1ef81-6200-7000-8000-000000000002",
+      "mandate_id": "01a1ef81-6000-7000-8000-000000000001",
+      "stored_file_id": "01a1ef82-0006-7000-8000-000000000005",
+      "kind": "insurance",
+      "uploaded_by_kind": "owner",
+      "shared_by_user_id": null,
+      "shared_at": "2026-02-02T10:00:00+00:00",
+      "revoked_at": "2026-03-01T10:00:00+00:00"
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api.eguardimmo.test/api/v1/org/0193d2a0-0000-7000-8000-0000000000aa/mandates",
+    "per_page": 100,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

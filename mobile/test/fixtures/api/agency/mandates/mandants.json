@@ -1,0 +1,64 @@
+{
+  "data": [
+    {
+      "mandant": {
+        "id": "01a1ef81-4fb3-73be-8cc0-2f2e71a78af1",
+        "display_name": "SCI Delmas",
+        "type": "company",
+        "legal_form": null,
+        "email": "contact@delmas.example.test",
+        "is_archived": false
+      },
+      "state": "active",
+      "mandate": {
+        "id": "01a1ef81-6000-7000-8000-000000000001",
+        "reference": "MD-2026-0001",
+        "end_date": "2028-12-31"
+      },
+      "running_mandate_count": 1,
+      "unit_count": 1,
+      "monthly_rent": {
+        "amount": 85000,
+        "currency": "EUR"
+      },
+      "payable": {
+        "amount": 62000,
+        "currency": "EUR"
+      },
+      "debt": null,
+      "iban_last4": "1234"
+    },
+    {
+      "mandant": {
+        "id": "01a1ef81-4fb3-73be-8cc0-2f2e71a78ae5",
+        "display_name": "Édouard Gillet",
+        "type": "individual",
+        "legal_form": null,
+        "email": null,
+        "is_archived": false
+      },
+      "state": "draft",
+      "mandate": {
+        "id": "01a1ef81-6000-7000-8000-000000000002",
+        "reference": "MD-2026-0002",
+        "end_date": "2029-02-28"
+      },
+      "running_mandate_count": 0,
+      "unit_count": 1,
+      "monthly_rent": {
+        "amount": 60000,
+        "currency": "EUR"
+      },
+      "payable": null,
+      "debt": null,
+      "iban_last4": "1234"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 100,
+    "total": 2,
+    "last_page": 1,
+    "as_of": "2026-12-21"
+  }
+}

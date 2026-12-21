@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/mandate_term_defaults_not_found",
+  "title": "Honoraires par défaut absents",
+  "status": 404,
+  "detail": "L'agence n'a pas défini d'honoraires par défaut.",
+  "code": "mandate_term_defaults_not_found",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

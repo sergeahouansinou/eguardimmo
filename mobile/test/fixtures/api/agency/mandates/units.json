@@ -1,0 +1,62 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-4fa8-7008-9649-57ef36d615d7",
+      "property": {
+        "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+        "name": "Résidence Roy"
+      },
+      "parent_unit_id": null,
+      "unit_type": {
+        "id": "01a1ef81-4f10-7000-8000-0000000000e1",
+        "key": "apartment",
+        "label": "Appartement",
+        "semantic_key": "dwelling"
+      },
+      "reference": "LOT-28755",
+      "floor": "2",
+      "surface_hundredths": 6500,
+      "characteristics": {},
+      "custom_fields": {},
+      "photo_count": 0,
+      "cover_photo_id": null,
+      "lock_version": 1,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-4fa8-7008-9649-57ef36d615d8",
+      "property": {
+        "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+        "name": "Résidence Roy"
+      },
+      "parent_unit_id": null,
+      "unit_type": {
+        "id": "01a1ef81-4f10-7000-8000-0000000000e1",
+        "key": "apartment",
+        "label": "Appartement",
+        "semantic_key": "dwelling"
+      },
+      "reference": "LOT-28756",
+      "floor": "2",
+      "surface_hundredths": 6500,
+      "characteristics": {},
+      "custom_fields": {},
+      "photo_count": 0,
+      "cover_photo_id": null,
+      "lock_version": 1,
+      "archived_at": null
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api.eguardimmo.test/api/v1/org/0193d2a0-0000-7000-8000-0000000000aa/mandates",
+    "per_page": 100,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}
