@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "id": "0193e200-0000-7000-8000-000000000001",
+      "kind": "access",
+      "channel": "account",
+      "status": "completed",
+      "received_at": "2026-10-01T10:00:00+00:00",
+      "due_at": "2026-11-01T23:59:59+00:00",
+      "extended_until": null,
+      "deadline": "2026-11-01T23:59:59+00:00",
+      "refusal_reason": null,
+      "completed_at": "2026-10-20T10:00:00+00:00",
+      "export": { "available": true, "expires_at": "2026-11-19T10:00:00+00:00", "downloaded_at": null }
+    }
+  ]
+}

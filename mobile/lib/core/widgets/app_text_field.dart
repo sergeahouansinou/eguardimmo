@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_spacing.dart';
 
@@ -15,6 +16,10 @@ class const AppTextField({
   final int maxLines = 1,
   final int? maxLength,
   final Widget? suffix,
+  final String? errorText,
+  final ValueChanged<String>? onChanged,
+  final bool enabled = true,
+  final List<TextInputFormatter>? inputFormatters,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -26,16 +31,21 @@ class const AppTextField({
         TextFormField(
           controller: controller,
           validator: validator,
+          forceErrorText: errorText,
+          onChanged: onChanged,
+          enabled: enabled,
           keyboardType: keyboardType,
           obscureText: obscureText,
           autofillHints: autofillHints,
           textInputAction: textInputAction,
           maxLines: obscureText ? 1 : maxLines,
           maxLength: maxLength,
+          inputFormatters: inputFormatters,
           buildCounter: _nearLimit,
           decoration: InputDecoration(
             hintText: placeholder,
             suffixIcon: suffix,
+            errorText: errorText,
           ),
         ),
       ],

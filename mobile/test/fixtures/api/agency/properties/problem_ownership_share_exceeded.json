@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/ownership_share_exceeded",
+  "title": "Parts dépassées",
+  "status": 409,
+  "detail": "Les parts dépassent 100 %.",
+  "code": "ownership_share_exceeded",
+  "request_id": "01a1ef81-9999-7000-8000-0000000000aa"
+}

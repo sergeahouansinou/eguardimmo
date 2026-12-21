@@ -1,0 +1,13 @@
+{
+  "type": "https://api.eguardimmo.test/problems/validation_failed",
+  "title": "Données invalides",
+  "status": 422,
+  "detail": "Certaines informations sont invalides.",
+  "code": "validation_failed",
+  "errors": {
+    "mandant_ids": [
+      "Le champ mandant ids est obligatoire."
+    ]
+  },
+  "request_id": "01a29880-f63b-73ee-94fe-4ab48d574915"
+}

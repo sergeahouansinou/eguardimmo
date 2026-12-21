@@ -74,6 +74,11 @@ class SessionViewModel(
     return revoked;
   }
 
+  /// Remplace le compte affiché après une modification confirmée par le serveur.
+  void replaceUser(AppUser user) {
+    if (isSignedIn) _emit(SignedIn(user));
+  }
+
   void expire() => _emit(const SignedOut(notice: expiredNotice));
 
   Future<String?> _loadUser({required bool keepTokenOnFailure}) async {

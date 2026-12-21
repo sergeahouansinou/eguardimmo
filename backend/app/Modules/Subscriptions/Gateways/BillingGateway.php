@@ -20,7 +20,7 @@ interface BillingGateway
 
     public function ensureCustomer(string $organizationId, ?string $existingCustomerId, string $email): string;
 
-    public function startCheckout(string $organizationId, string $customerId, BillingPriceData $price, string $returnUrl): BillingCheckoutData;
+    public function startCheckout(string $organizationId, string $customerId, BillingPriceData $price, string $returnUrl, bool $hosted = false): BillingCheckoutData;
 
     public function hasLiveSubscription(string $customerId): bool;
 

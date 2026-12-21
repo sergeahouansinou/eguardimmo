@@ -2,14 +2,25 @@ import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import '../../features/account/services/account_service.dart';
+import '../../features/account/services/privacy_service.dart';
+import '../../features/agency/campaigns/campaigns_providers.dart';
+import '../../features/agency/home/services/agency_home_service.dart';
+import '../../features/agency/organization/organization_providers.dart';
+import '../../features/agency/recovery/services/recovery_service.dart';
 import '../../features/agency/services/agency_access_service.dart';
 import '../../features/agency/services/agency_maintenance_service.dart';
 import '../../features/agency/services/agency_service.dart';
+import '../../features/agency/subscription/subscription_providers.dart';
+import '../../features/agency/team/team_providers.dart';
+import '../../features/agency/tenants/services/tenants_service.dart';
 import '../../features/auth/services/auth_service.dart';
 import '../../features/auth/viewmodels/session_viewmodel.dart';
 import '../../features/messages/models/messaging_scope.dart';
 import '../../features/messages/services/threads_service.dart';
 import '../../features/messages/viewmodels/thread_list_viewmodel.dart';
+import '../../features/notifications/services/notifications_service.dart';
+import '../../features/notifications/viewmodels/unread_count_viewmodel.dart';
 import '../../features/owner/services/owner_service.dart';
 import '../../features/owner/viewmodels/owner_access_viewmodel.dart';
 import '../../features/profiles/models/profile_space.dart';
@@ -33,6 +44,7 @@ import '../security/payment_redirect_policy.dart';
 import '../security/pinned_transport.dart';
 import '../services/api_client.dart';
 import '../services/app_clock.dart';
+import '../services/attachment_picker.dart';
 import '../services/file_sharer.dart';
 import '../services/payment_sheet.dart';
 import '../services/photo_picker.dart';
@@ -43,6 +55,10 @@ import 'app_config.dart';
 final List<SingleChildWidget> providers = [
   ...independentServices,
   ...dependentServices,
+  ...organizationProviders,
+  ...teamProviders,
+  ...subscriptionProviders,
+  ...campaignsProviders,
 ];
 
 final List<SingleChildWidget> independentServices = [
@@ -52,6 +68,7 @@ final List<SingleChildWidget> independentServices = [
   Provider<MediaCache>(create: (_) => MediaCache()),
   Provider<PdfRenderer>(create: (_) => PdfRenderer()),
   Provider<PhotoPicker>(create: (_) => PhotoPicker()),
+  Provider<AttachmentPicker>(create: (_) => AttachmentPicker()),
   Provider<UrlOpener>(create: (_) => const UrlOpener()),
   Provider<PaymentSheet>(create: (_) => const PaymentSheet()),
   Provider<PaymentRedirectPolicy>(
@@ -193,11 +210,40 @@ final List<SingleChildWidget> dependentServices = [
   ProxyProvider<ApiClient, AgencyService>(
     update: (_, api, _) => AgencyService(api),
   ),
+  ProxyProvider<ApiClient, AgencyHomeService>(
+    update: (_, api, _) => AgencyHomeService(api),
+  ),
   ProxyProvider<ApiClient, AgencyMaintenanceService>(
     update: (_, api, _) => AgencyMaintenanceService(api),
   ),
   ProxyProvider<ApiClient, AgencyAccessService>(
     update: (_, api, _) => AgencyAccessService(api),
+  ),
+  // Compte
+  ProxyProvider<ApiClient, AccountService>(
+    update: (_, api, _) => AccountService(api),
+  ),
+  ProxyProvider<ApiClient, PrivacyService>(
+    update: (_, api, _) => PrivacyService(api),
+  ),
+  // Notifications
+  ProxyProvider<ApiClient, NotificationsService>(
+    update: (_, api, _) => NotificationsService(api),
+  ),
+  ChangeNotifierProxyProvider2<
+    NotificationsService,
+    SessionViewModel,
+    UnreadCountViewModel
+  >(
+    create: (context) =>
+        UnreadCountViewModel(context.read<NotificationsService>()),
+    update: (_, _, session, viewModel) => viewModel!..bind(session.user?.id),
+  ),
+  ProxyProvider<ApiClient, TenantsService>(
+    update: (_, api, _) => TenantsService(api),
+  ),
+  ProxyProvider<ApiClient, RecoveryService>(
+    update: (_, api, _) => RecoveryService(api),
   ),
 ];
 

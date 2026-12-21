@@ -1,20 +1,27 @@
 import '../../../core/state/list_page.dart';
 import '../../../core/state/polled_list_viewmodel.dart';
 import '../models/messaging_scope.dart';
+import '../models/team_recipient.dart';
 import '../models/thread.dart';
 import '../services/threads_service.dart';
 
 /// Boîte de conversations du profil actif, interrogée toutes les 30 s tant
-/// que l'écran est visible (ADR 0033, décision 3).
+/// que l'écran est visible (ADR 0033, décision 3). L'équipe d'une
+/// organisation y ajoute la recherche et les compteurs de non lus.
 class ThreadListViewModel(final ThreadsService _service, {super.logger})
     extends PolledListViewModel<ThreadSummary> {
   MessagingScope? _scope;
   ThreadKind? _kind;
   ThreadFilter _filter = ThreadFilter.all;
+  String _search = '';
+  UnreadCounts? _unread;
 
   MessagingScope? get scope => _scope;
   ThreadKind? get kind => _kind;
   ThreadFilter get filter => _filter;
+  String get search => _search;
+  bool get searching => _search.isNotEmpty;
+  UnreadCounts? get unread => _unread;
 
   ThreadsEndpoint? get endpoint {
     final scope = _scope;
@@ -29,6 +36,8 @@ class ThreadListViewModel(final ThreadsService _service, {super.logger})
     _scope = scope;
     _kind = scope?.kinds.firstOrNull;
     _filter = ThreadFilter.all;
+    _search = '';
+    _unread = null;
     resetContext();
   }
 
@@ -37,6 +46,8 @@ class ThreadListViewModel(final ThreadsService _service, {super.logger})
     super.resetForKeyChange();
     _kind = _scope?.kinds.firstOrNull;
     _filter = ThreadFilter.all;
+    _search = '';
+    _unread = null;
   }
 
   Future<void> selectKind(ThreadKind kind) async {
@@ -51,9 +62,39 @@ class ThreadListViewModel(final ThreadsService _service, {super.logger})
     await load(keepPrevious: false);
   }
 
+  Future<void> setSearch(String query) async {
+    final clean = query.trim();
+    if (clean == _search) return;
+    _search = clean;
+    await load(keepPrevious: false);
+  }
+
   @override
-  Future<ListPage<ThreadSummary>> fetchPage(String? cursor) =>
-      _service.list(endpoint!, filter: _filter, cursor: cursor);
+  Future<ListPage<ThreadSummary>> fetchPage(String? cursor) async {
+    final target = endpoint!;
+    if (cursor != null || !target.scope.isStaff) return _page(target, cursor);
+    final counting = _refreshUnread(target);
+    final page = await _page(target, cursor);
+    await counting;
+    return page;
+  }
+
+  Future<ListPage<ThreadSummary>> _page(
+    ThreadsEndpoint target,
+    String? cursor,
+  ) => searching && _kind != ThreadKind.internal
+      ? _service.search(target, query: _search, cursor: cursor)
+      : _service.list(target, filter: _filter, cursor: cursor, search: _search);
+
+  /// Les pastilles sont un confort : leur échec est journalisé, la boîte
+  /// reste lisible.
+  Future<void> _refreshUnread(ThreadsEndpoint target) async {
+    try {
+      _unread = await _service.unread(target);
+    } on Exception catch (error) {
+      logger.warning('Compteurs de non lus indisponibles', error: error);
+    }
+  }
 
   @override
   String idOf(ThreadSummary item) => item.id;

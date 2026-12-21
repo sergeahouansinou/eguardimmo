@@ -1,0 +1,13 @@
+{
+  "data": {
+    "plan": { "code": "silver", "name": "Silver" },
+    "status": "trialing",
+    "trial_ends_at": "2026-12-28T00:00:00+00:00",
+    "current_period_start": "2026-12-14T00:00:00+00:00",
+    "current_period_end": "2026-12-28T00:00:00+00:00",
+    "currency": "EUR",
+    "billing_interval": null,
+    "cancel_at_period_end": false,
+    "paid": false
+  }
+}

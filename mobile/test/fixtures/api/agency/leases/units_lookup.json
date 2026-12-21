@@ -1,0 +1,56 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-c300-7000-8000-0000000000c1",
+      "property": {
+        "id": "01a1ef81-c400-7000-8000-0000000000d1",
+        "name": "Résidence Les Tilleuls"
+      },
+      "parent_unit_id": null,
+      "unit_type": {
+        "id": "01a1ef81-5200-7000-8000-0000000000b1",
+        "key": "apartment",
+        "label": "Appartement",
+        "semantic_key": "dwelling"
+      },
+      "reference": "A12",
+      "floor": 2,
+      "surface_hundredths": 6500,
+      "characteristics": {},
+      "custom_fields": {},
+      "photo_count": 0,
+      "cover_photo_id": null,
+      "lock_version": 1,
+      "archived_at": null,
+      "tags": []
+    },
+    {
+      "id": "01a1ef81-c300-7000-8000-0000000000c2",
+      "property": {
+        "id": "01a1ef81-c400-7000-8000-0000000000d1",
+        "name": "Résidence Les Tilleuls"
+      },
+      "parent_unit_id": null,
+      "unit_type": {
+        "id": "01a1ef81-5200-7000-8000-0000000000b1",
+        "key": "apartment",
+        "label": "Appartement",
+        "semantic_key": "dwelling"
+      },
+      "reference": "B07",
+      "floor": 2,
+      "surface_hundredths": 6500,
+      "characteristics": {},
+      "custom_fields": {},
+      "photo_count": 0,
+      "cover_photo_id": null,
+      "lock_version": 1,
+      "archived_at": null,
+      "tags": []
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

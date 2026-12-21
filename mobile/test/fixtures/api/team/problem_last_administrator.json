@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/last_administrator",
+  "title": "Conflit",
+  "status": 409,
+  "detail": "Il doit rester au moins un administrateur dans l'organisation.",
+  "code": "last_administrator",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

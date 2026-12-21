@@ -1,0 +1,5 @@
+{"data": {"month": "2026-11", "currency": "EUR",
+  "rent_called": {"amount": 1280000, "currency": "EUR"},
+  "rent_collected": {"amount": 1243000, "currency": "EUR"},
+  "collection_rate_basis_points": 9710,
+  "leases_ending": 4, "vacant_units": 4, "open_interventions": 7, "certificates_to_renew": 5}}

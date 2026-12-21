@@ -148,8 +148,12 @@ final class Balances
         return $soldes;
     }
 
-    public function statement(string $leaseId, Currency $currency, CarbonImmutable $from, CarbonImmutable $to): LeaseStatementData
+    /**
+     * @param  ?int  $exportLimit  plafond de lignes d'un export ; dépassé, l'erreur est ExportTooLarge au lieu de StatementTooLong
+     */
+    public function statement(string $leaseId, Currency $currency, CarbonImmutable $from, CarbonImmutable $to, ?int $exportLimit = null): LeaseStatementData
     {
+        $plafond = $exportLimit ?? self::RELEVE_LIGNES_MAX;
         $role = AccountRole::TenantReceivable;
         $ouverture = $this->solde(
             $this->lignes($currency, $role)->where('journal_lines.lease_id', $leaseId),
@@ -172,11 +176,11 @@ final class Balances
                 'journal_entries.id as entry_id', 'journal_entries.fiscal_year', 'journal_entries.number',
                 'journal_entries.journal', 'journal_entries.entry_date', 'journal_entries.label',
             ])
-            ->limit(self::RELEVE_LIGNES_MAX + 1)
+            ->limit($plafond + 1)
             ->toBase()->get();
 
-        if ($rows->count() > self::RELEVE_LIGNES_MAX) {
-            throw ErrorCode::StatementTooLong->problem();
+        if ($rows->count() > $plafond) {
+            throw ($exportLimit === null ? ErrorCode::StatementTooLong : ErrorCode::ExportTooLarge)->problem();
         }
 
         foreach ($rows as $row) {

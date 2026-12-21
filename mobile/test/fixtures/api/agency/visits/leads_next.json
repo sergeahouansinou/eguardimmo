@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-8a00-7000-8000-0000000000b3",
+      "status": "new",
+      "listing": {
+        "id": "01a1ef81-6a00-7000-8000-0000000000a1",
+        "public_ref": "abcdefghjkmn",
+        "title": "Maison des Pins"
+      },
+      "requested_slot": "Lundi soir",
+      "message": "Merci de me rappeler.",
+      "created_at": "2026-11-14T08:30:00+00:00",
+      "answered_at": null,
+      "event_id": null,
+      "requester": {
+        "display_name": "Paul A."
+      }
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

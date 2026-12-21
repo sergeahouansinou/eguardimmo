@@ -1,0 +1,23 @@
+{
+  "data": {
+    "id": "0198a000-0000-7000-8000-000000000001",
+    "user_id": "0198b000-0000-7000-8000-000000000001",
+    "first_name": "Awa",
+    "last_name": "Diallo-Kone",
+    "email": "awa@agence.bj",
+    "role": "owner",
+    "status": "active",
+    "scope": {
+      "type": "all",
+      "property_ids": []
+    },
+    "two_factor": "enabled",
+    "last_login_at": "2026-12-20T08:11:00+00:00",
+    "invited_at": null,
+    "joined_at": "2026-11-02T09:00:00+00:00",
+    "message": null,
+    "self": true,
+    "civility": null,
+    "job_title": "Cheffe d'agence"
+  }
+}

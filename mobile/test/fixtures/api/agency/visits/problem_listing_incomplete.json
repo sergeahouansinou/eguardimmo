@@ -1,0 +1,14 @@
+{
+  "type": "https://api.eguardimmo.test/problems/listing_incomplete",
+  "title": "Annonce incomplète",
+  "status": 422,
+  "detail": "Pour publier, renseignez le titre, le prix, la ville et la capacité d'accueil.",
+  "code": "listing_incomplete",
+  "request_id": "01a1ef81-9999-7000-8000-000000000002",
+  "missing": [
+    "title",
+    "price_minor",
+    "city_id",
+    "capacity"
+  ]
+}

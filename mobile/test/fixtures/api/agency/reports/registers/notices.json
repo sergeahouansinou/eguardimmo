@@ -1,0 +1,110 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-7300-7000-8000-000000000001",
+      "notice_request_id": null,
+      "state": "in_progress",
+      "lease": { "id": "01a1ef81-7300-7000-8000-000000000001", "reference": "BAIL-2026-001" },
+      "tenants": [
+        { "id": "01a1ef81-7400-7000-8000-000000000001", "display_name": "Koffi Mensah" }
+      ],
+      "unit": {
+        "id": "01a1ef81-7500-7000-8000-000000000001",
+        "reference": "A12",
+        "property": { "id": "01a1ef81-7200-7000-8000-000000000001", "name": "Résidence des Palmiers" },
+        "address": {
+          "line1": "12 avenue de la Marina",
+          "city": "Cotonou",
+          "postal_code": "01 BP 100",
+          "country": "BJ"
+        },
+        "unit_type": { "key": "apartment", "semantic_key": "residential" },
+        "surface_hundredths": 6500,
+        "floor": "2"
+      },
+      "mandant": { "id": "01a1ef81-7700-7000-8000-000000000001", "display_name": "Société Immobilière Hounkpatin" },
+      "received_on": "2026-11-20",
+      "departure_on": "2027-02-20",
+      "given_by": "tenant",
+      "reason_key": "job_transfer",
+      "notice_months": 3,
+      "submitted_by": null,
+      "exit_inspection": null
+    },
+    {
+      "id": "01a1ef81-7800-7000-8000-000000000001",
+      "notice_request_id": "01a1ef81-7800-7000-8000-000000000001",
+      "state": "to_validate",
+      "lease": { "id": "01a1ef81-7300-7000-8000-000000000002", "reference": "BAIL-2026-002" },
+      "tenants": [
+        { "id": "01a1ef81-7400-7000-8000-000000000002", "display_name": "Mariam Sanni" }
+      ],
+      "unit": {
+        "id": "01a1ef81-7500-7000-8000-000000000002",
+        "reference": "B04",
+        "property": { "id": "01a1ef81-7200-7000-8000-000000000001", "name": "Résidence des Palmiers" },
+        "address": {
+          "line1": "12 avenue de la Marina",
+          "line2": "Bâtiment B",
+          "city": "Cotonou",
+          "postal_code": "01 BP 100",
+          "country": "BJ"
+        },
+        "unit_type": { "key": "studio", "semantic_key": "residential" },
+        "surface_hundredths": null,
+        "floor": null
+      },
+      "mandant": null,
+      "received_on": "2026-12-15",
+      "departure_on": "2027-03-15",
+      "given_by": "tenant",
+      "reason_key": "health",
+      "notice_months": 3,
+      "submitted_by": "Mariam Sanni",
+      "exit_inspection": null
+    },
+    {
+      "id": "01a1ef81-7300-7000-8000-000000000004",
+      "notice_request_id": null,
+      "state": "done",
+      "lease": { "id": "01a1ef81-7300-7000-8000-000000000004", "reference": "BAIL-2025-014" },
+      "tenants": [
+        { "id": "01a1ef81-7400-7000-8000-000000000004", "display_name": "Rachidatou Alao" }
+      ],
+      "unit": null,
+      "mandant": null,
+      "received_on": "2026-06-01",
+      "departure_on": "2026-09-01",
+      "given_by": "landlord",
+      "reason_key": null,
+      "notice_months": null,
+      "submitted_by": null,
+      "exit_inspection": {
+        "id": "01a1ef81-7900-7000-8000-000000000001",
+        "performed_on": "2026-09-01",
+        "published_on": "2026-09-03"
+      }
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 100,
+    "total": 3,
+    "last_page": 1,
+    "as_of": "2026-12-21"
+  },
+  "counts": { "current": 2, "to_validate": 1, "done": 1, "all": 3 },
+  "kpis": {
+    "current": { "count": 2, "last_departure_on": "2027-03-15" },
+    "to_validate": { "count": 1, "first_tenant": "Mariam Sanni" },
+    "listings_to_publish": {
+      "count": 1,
+      "units": [{ "id": "01a1ef81-7500-7000-8000-000000000001", "reference": "A12" }]
+    },
+    "inspections_to_plan": { "count": 2 }
+  },
+  "facets": {
+    "mandants": [{ "id": "01a1ef81-7700-7000-8000-000000000001", "label": "Société Immobilière Hounkpatin" }],
+    "properties": [{ "id": "01a1ef81-7200-7000-8000-000000000001", "label": "Résidence des Palmiers" }]
+  }
+}

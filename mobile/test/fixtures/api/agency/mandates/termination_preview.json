@@ -1,0 +1,60 @@
+{
+  "data": {
+    "notice_months": 3,
+    "notice_given_on": "2026-12-21",
+    "earliest_effective_on": "2027-03-21",
+    "effective_on": "2027-03-31",
+    "fees_due_until": "2027-03-31",
+    "final_payout_on": "2027-04-05",
+    "leases": [
+      {
+        "id": "01a1ef81-6700-7000-8000-000000000001",
+        "reference": "BAIL-2026-001",
+        "units": [
+          {
+            "id": "01a1ef81-4fa8-7008-9649-57ef36d615d7",
+            "reference": "LOT-28755"
+          }
+        ],
+        "tenants": [
+          {
+            "id": "01a1ef81-4fb3-73be-8cc0-2f2e71a78b01",
+            "display_name": "Camille Martin"
+          }
+        ],
+        "overdue": {
+          "amount": 85000,
+          "currency": "EUR"
+        },
+        "deposit_held": {
+          "amount": 85000,
+          "currency": "EUR"
+        }
+      }
+    ],
+    "totals": {
+      "lease_count": 1,
+      "overdue": {
+        "amount": 85000,
+        "currency": "EUR"
+      },
+      "deposits_held": {
+        "amount": 85000,
+        "currency": "EUR"
+      }
+    },
+    "payable": {
+      "amount": 62000,
+      "currency": "EUR"
+    },
+    "pending_payouts": [
+      {
+        "id": "01a1ef81-6500-7000-8000-000000000002",
+        "amount": {
+          "amount": 62000,
+          "currency": "EUR"
+        }
+      }
+    ]
+  }
+}

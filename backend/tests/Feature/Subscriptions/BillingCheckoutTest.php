@@ -261,3 +261,57 @@ it('liste les formules dans la devise de l’abonnement, hors taxes, pour tout m
     config(['subscriptions.billing.gateway' => 'none']);
     $this->getJson("{$this->url}/plans")->assertOk()->assertJsonPath('meta.online_payment', false);
 });
+
+it('ouvre le paiement hébergé Stripe pour une application native', function (): void {
+    $this->stripe->on('POST', '/v1/checkout/sessions', S::fixture('Billing/checkout_session_hosted'));
+    ($this->ouvrir)();
+
+    $this->postJson("{$this->url}/hosted-checkout", ['plan' => 'silver', 'interval' => 'year'])
+        ->assertOk()
+        ->assertHeader('Cache-Control', 'no-store, private')
+        ->assertExactJson(['data' => ['url' => 'https://checkout.stripe.com/c/pay/cs_test_a0jmsFrCWq5awjPrqObIhsLJothpDdUpajZhNP9HNeEqcH0xXr9TtU4yc9']]);
+
+    $params = $this->stripe->calls('POST', '/v1/checkout/sessions')[0]['params'];
+    expect($params)->toMatchArray([
+        'mode' => 'subscription',
+        'ui_mode' => 'hosted_page',
+        'customer' => F::CUSTOMER,
+        'billing_address_collection' => 'required',
+        'client_reference_id' => $this->org->id,
+    ])
+        ->and($params)->toHaveKeys(['success_url', 'cancel_url'])
+        ->and($params)->not->toHaveKeys(['return_url', 'redirect_on_completion'])
+        ->and($params['success_url'])->toContain('session_id={CHECKOUT_SESSION_ID}')
+        ->and(F::local($this->org)->isPaid())->toBeFalse();
+});
+
+it('refuse une URL de paiement hébergé qui n’est pas en https', function (): void {
+    $this->stripe->on('POST', '/v1/checkout/sessions', S::fixture('Billing/checkout_session_hosted', ['url' => 'http://checkout.example/pay']));
+    ($this->ouvrir)();
+
+    $this->postJson("{$this->url}/hosted-checkout", ['plan' => 'silver', 'interval' => 'month'])
+        ->assertStatus(502)->assertJsonPath('code', 'billing_provider_error');
+});
+
+it('protège le paiement hébergé : preuve, rôle, abonnement déjà payé et autre organisation', function (): void {
+    $this->flushSession();
+    $this->postJson("{$this->url}/hosted-checkout", ['plan' => 'silver', 'interval' => 'month'])->assertForbidden()->assertJsonPath('code', 'reauthentication_required');
+
+    $manager = L::membre($this->org, MemberRole::Manager);
+    activerDeuxFacteurs($manager);
+    $this->actingAs($manager);
+    B::reauthentifier($this);
+    $this->postJson("{$this->url}/hosted-checkout", ['plan' => 'silver', 'interval' => 'month'])->assertForbidden();
+
+    $this->actingAs(L::titulaire(Q::organisation()));
+    B::reauthentifier($this);
+    $this->postJson("{$this->url}/hosted-checkout", ['plan' => 'silver', 'interval' => 'month'])->assertNotFound();
+
+    $this->actingAs(L::titulaire($this->org));
+    B::reauthentifier($this);
+    F::payant($this->org);
+    $this->postJson("{$this->url}/hosted-checkout", ['plan' => 'gold', 'interval' => 'month'])
+        ->assertStatus(409)->assertJsonPath('code', 'subscription_already_paid');
+
+    expect($this->stripe->requests)->toBeEmpty();
+});

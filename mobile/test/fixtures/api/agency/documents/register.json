@@ -1,0 +1,63 @@
+{
+  "data": [
+    {
+      "id": "01a1ef82-0005-7000-8000-000000000004",
+      "kind": "diagnostic",
+      "description": "Valable pour le lot LOT-28755",
+      "archived_at": null,
+      "lock_version": 1,
+      "created_at": "2026-12-18T09:30:00+00:00",
+      "file": {
+        "id": "01a1ef82-0006-7000-8000-000000000004",
+        "name": "Diagnostic électricité.pdf",
+        "mime_type": "application/pdf",
+        "size_bytes": 245760,
+        "scan_status": "clean"
+      },
+      "subject": {
+        "type": "unit",
+        "id": "01a1ef81-4fa8-7008-9649-57ef36d615d7",
+        "label": "Résidence Roy · LOT-28755"
+      },
+      "sharing": {
+        "mandant": false,
+        "tenant": true
+      }
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 1,
+    "total": 5,
+    "last_page": 5,
+    "as_of": "2026-12-21"
+  },
+  "counts": {
+    "active": 5,
+    "archived": 1
+  },
+  "facets": {
+    "subjects": [
+      {
+        "type": "lease",
+        "id": "01a1ef81-4fb4-70fa-a070-6b296b02b3e9",
+        "label": "BL-2026-76772"
+      },
+      {
+        "type": "mandate",
+        "id": "01a1ef81-5000-7000-8000-0000000000c1",
+        "label": "MD-2026-0001 · SCI Delmas"
+      },
+      {
+        "type": "party",
+        "id": "01a1ef81-4fb3-73be-8cc0-2f2e71a78ae5",
+        "label": "Édouard Gillet"
+      },
+      {
+        "type": "unit",
+        "id": "01a1ef81-4fa8-7008-9649-57ef36d615d7",
+        "label": "Résidence Roy · LOT-28755"
+      }
+    ]
+  }
+}

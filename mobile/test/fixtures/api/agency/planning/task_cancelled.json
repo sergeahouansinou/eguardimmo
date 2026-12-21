@@ -1,0 +1,24 @@
+{
+  "data": {
+    "id": "01a29878-b6a3-710c-84e4-192f823b9a6b",
+    "title": "[TEST] Tache a annuler",
+    "due_on": "2026-12-31",
+    "status": "cancelled",
+    "is_overdue": false,
+    "assignee_user_id": null,
+    "assignee_active": null,
+    "assignee": null,
+    "priority": "normal",
+    "done_at": null,
+    "done_by_user_id": null,
+    "remind_days_before": null,
+    "property_id": null,
+    "unit_id": null,
+    "lease_id": null,
+    "property": null,
+    "unit": null,
+    "tenants": [],
+    "created_by_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+    "lock_version": 2
+  }
+}

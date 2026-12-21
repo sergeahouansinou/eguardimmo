@@ -1,0 +1,17 @@
+{
+    "data": {
+        "id": "01a2987d-990f-71bb-8e05-446e77002f29",
+        "lease_id": "01a2987d-98c2-71b4-a8f0-ccb86d017019",
+        "kind": "exit",
+        "performed_on": "2026-11-10",
+        "performed_by": "agent",
+        "signatories": [],
+        "exit_matches_entry": false,
+        "stored_file_id": "01a2987d-990e-73f3-a305-1f18ff7c59e0",
+        "published_at": "2026-11-16T10:00:00+00:00",
+        "published_by_user_id": "01a2987d-98c7-73a0-8ee1-d14953708084",
+        "created_by_user_id": "01a2987d-98c7-73a0-8ee1-d14953708084",
+        "lock_version": 2,
+        "created_at": "2026-11-16T10:00:00+00:00"
+    }
+}

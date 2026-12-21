@@ -1,0 +1,84 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-7001-7000-8000-000000000001",
+      "display_name": "Plomberie Dossou",
+      "kind": "company",
+      "profession": "Plombier",
+      "is_archived": false,
+      "categories": [
+        {
+          "id": "01a1ef81-7100-7000-8000-000000000001",
+          "key": "craftsman",
+          "label": "Artisan",
+          "semantic_key": "craftsman"
+        }
+      ],
+      "is_guarantor": false,
+      "phone": "+22997000111",
+      "email": "contact@plomberie-dossou.example",
+      "properties": { "count": 1, "label": "Résidence des Palmiers" }
+    },
+    {
+      "id": "01a1ef81-7001-7000-8000-000000000002",
+      "display_name": "Cabinet Syndic Cotonou",
+      "kind": "company",
+      "profession": null,
+      "is_archived": false,
+      "categories": [
+        {
+          "id": "01a1ef81-7100-7000-8000-000000000002",
+          "key": "syndic",
+          "label": "Syndic",
+          "semantic_key": "syndic"
+        },
+        {
+          "id": "01a1ef81-7100-7000-8000-000000000003",
+          "key": "other",
+          "label": "Autre",
+          "semantic_key": "other"
+        }
+      ],
+      "is_guarantor": false,
+      "phone": null,
+      "email": "syndic@cotonou.example",
+      "properties": { "count": 2, "label": null }
+    },
+    {
+      "id": "01a1ef81-7001-7000-8000-000000000003",
+      "display_name": "Awa Kpossou",
+      "kind": "person",
+      "profession": "Enseignante",
+      "is_archived": false,
+      "categories": [],
+      "is_guarantor": true,
+      "phone": "+22996000222",
+      "email": null,
+      "properties": { "count": 0, "label": null }
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 100,
+    "total": 3,
+    "last_page": 1,
+    "as_of": "2026-12-21"
+  },
+  "counts": {
+    "all": 3,
+    "craftsman": 1,
+    "syndic": 1,
+    "guarantor": 1,
+    "other": 1
+  },
+  "facets": {
+    "categories": [
+      { "id": "01a1ef81-7100-7000-8000-000000000001", "label": "Artisan" },
+      { "id": "01a1ef81-7100-7000-8000-000000000002", "label": "Syndic" }
+    ],
+    "properties": [
+      { "id": "01a1ef81-7200-7000-8000-000000000001", "label": "Résidence des Palmiers" }
+    ],
+    "professions": ["Enseignante", "Plombier"]
+  }
+}

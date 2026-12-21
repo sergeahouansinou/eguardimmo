@@ -38,6 +38,13 @@ final class EventResource extends JsonResource
             'attendees' => $e->attendees,
             'created_by_user_id' => $e->createdByUserId,
             'cancelled_at' => $e->cancelledAt?->toIso8601String(),
+            'duration_minutes' => $e->durationMinutes,
+            'visit_status' => $e->visitStatus?->value,
+            'visit_report' => $e->visitReport,
+            'visit_reported_at' => $e->visitReportedAt?->toIso8601String(),
+            'prospect_name' => $e->prospectName,
+            'prospect_phone' => $e->prospectPhone,
+            'prospect_email' => $e->prospectEmail,
             'lock_version' => $e->lockVersion,
         ];
     }

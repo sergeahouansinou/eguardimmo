@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/listing_stale_version",
+  "title": "Modifiée entre-temps",
+  "status": 409,
+  "detail": "L'annonce a été modifiée depuis sa lecture : rechargez-la avant de renvoyer vos changements.",
+  "code": "listing_stale_version",
+  "request_id": "01a1ef81-9999-7000-8000-000000000002"
+}

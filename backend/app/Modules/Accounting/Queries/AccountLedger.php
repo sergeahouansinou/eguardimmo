@@ -31,14 +31,17 @@ final readonly class AccountLedger
 
     public function __construct(private PartyDirectory $parties) {}
 
-    public function of(string $accountId, Currency $currency, CarbonImmutable $from, CarbonImmutable $to, ?string $partyId): AccountLedgerData
+    /**
+     * @param  ?int  $exportLimit  plafond de lignes d'un export ; dépassé, l'erreur est ExportTooLarge au lieu de StatementTooLong
+     */
+    public function of(string $accountId, Currency $currency, CarbonImmutable $from, CarbonImmutable $to, ?string $partyId, ?int $exportLimit = null): AccountLedgerData
     {
         $compte = Account::query()->find($accountId) ?? throw ErrorCode::AccountNotFound->problem();
         $cote = $compte->role->normalSide();
         $zero = new Money(0, $currency);
 
         $ouvertures = $this->ouvertures($compte, $currency, $from, $partyId);
-        $lignes = $this->lignes($compte, $currency, $from, $to, $partyId);
+        $lignes = $this->lignes($compte, $currency, $from, $to, $partyId, $exportLimit);
 
         $cles = array_map(strval(...), array_values(array_unique([...array_keys($lignes), ...array_keys($ouvertures)])));
         $noms = $this->noms(array_values(array_filter($cles, fn (string $cle): bool => $cle !== '')));
@@ -115,8 +118,9 @@ final readonly class AccountLedger
     /**
      * @return array<string, list<stdClass>> lignes de la période par partie
      */
-    private function lignes(Account $compte, Currency $currency, CarbonImmutable $from, CarbonImmutable $to, ?string $partyId): array
+    private function lignes(Account $compte, Currency $currency, CarbonImmutable $from, CarbonImmutable $to, ?string $partyId, ?int $exportLimit): array
     {
+        $plafond = $exportLimit ?? self::LIGNES_MAX;
         $rows = $this->base($compte, $currency, $partyId)
             ->leftJoin('ledger_match_lines as ml', fn (JoinClause $j) => $j->on('ml.journal_line_id', '=', 'journal_lines.id')->on('ml.organization_id', '=', 'journal_lines.organization_id'))
             ->leftJoin('ledger_matches as m', fn (JoinClause $j) => $j->on('m.id', '=', 'ml.ledger_match_id')->on('m.organization_id', '=', 'ml.organization_id'))
@@ -128,11 +132,11 @@ final readonly class AccountLedger
                 'e.id as entry_id', 'e.fiscal_year', 'e.number', 'e.entry_date', 'e.journal', 'e.label',
                 'm.id as match_id', 'm.sequence as match_sequence',
             ])
-            ->limit(self::LIGNES_MAX + 1)
+            ->limit($plafond + 1)
             ->toBase()->get();
 
-        if ($rows->count() > self::LIGNES_MAX) {
-            throw ErrorCode::StatementTooLong->problem();
+        if ($rows->count() > $plafond) {
+            throw ($exportLimit === null ? ErrorCode::StatementTooLong : ErrorCode::ExportTooLarge)->problem();
         }
 
         $parPartie = [];

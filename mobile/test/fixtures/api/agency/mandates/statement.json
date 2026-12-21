@@ -1,0 +1,60 @@
+{
+  "mandant": {
+    "party_id": "01a1ef81-4fb3-73be-8cc0-2f2e71a78af1",
+    "name": "SCI Delmas"
+  },
+  "from": "2026-01-01",
+  "to": "2026-12-21",
+  "opening_balance": {
+    "amount": 0,
+    "currency": "EUR"
+  },
+  "closing_balance": {
+    "amount": 62000,
+    "currency": "EUR"
+  },
+  "lines": [
+    {
+      "date": "2026-12-01",
+      "reference": "LOY-2026-12",
+      "label": "Loyer de décembre",
+      "source": "rent",
+      "unit_id": "01a1ef81-4fa8-7008-9649-57ef36d615d7",
+      "lease_id": null,
+      "is_reversal": false,
+      "debit": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "credit": {
+        "amount": 85000,
+        "currency": "EUR"
+      },
+      "balance": {
+        "amount": 85000,
+        "currency": "EUR"
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "reference": "RV-2026-12",
+      "label": "Reversement",
+      "source": "payout",
+      "unit_id": null,
+      "lease_id": null,
+      "is_reversal": false,
+      "debit": {
+        "amount": 23000,
+        "currency": "EUR"
+      },
+      "credit": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "balance": {
+        "amount": 62000,
+        "currency": "EUR"
+      }
+    }
+  ]
+}

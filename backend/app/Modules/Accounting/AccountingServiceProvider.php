@@ -30,5 +30,7 @@ final class AccountingServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([VerifyLedgerCommand::class]);
         }
+
+        $this->loadViewsFrom(__DIR__.'/Views', 'accounting');
     }
 }

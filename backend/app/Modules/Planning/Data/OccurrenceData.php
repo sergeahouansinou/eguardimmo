@@ -6,6 +6,7 @@ namespace App\Modules\Planning\Data;
 
 use App\Modules\Planning\Enums\EventKind;
 use App\Modules\Planning\Enums\Recurrence;
+use App\Modules\Planning\Enums\VisitStatus;
 use Carbon\CarbonImmutable;
 
 final readonly class OccurrenceData
@@ -30,5 +31,8 @@ final readonly class OccurrenceData
         public ?string $unitReference = null,
         public array $attendees = [],
         public array $tenants = [],
+        public ?int $durationMinutes = null,
+        public ?VisitStatus $visitStatus = null,
+        public ?string $prospectName = null,
     ) {}
 }

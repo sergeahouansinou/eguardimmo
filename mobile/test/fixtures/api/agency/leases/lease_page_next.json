@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-c100-7000-8000-0000000000a4",
+      "reference": "BAIL-2022-0009",
+      "jurisdiction": "FR",
+      "regime_key": "fr_unfurnished_residential",
+      "status": "terminated",
+      "phase": "ended",
+      "starts_on": "2022-01-01",
+      "end_date": "2024-12-31",
+      "duration_months": 36,
+      "tacit_renewal": false,
+      "periodicity": "monthly",
+      "currency": "EUR",
+      "main_unit": {
+        "id": "01a1ef81-c300-7000-8000-0000000000c1",
+        "reference": "A12",
+        "property": {
+          "id": "01a1ef81-c400-7000-8000-0000000000d1",
+          "name": "Résidence Les Tilleuls"
+        }
+      },
+      "tenants": [
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e2",
+          "display_name": "Koffi Mensah",
+          "kind": "person",
+          "is_anonymized": false
+        }
+      ],
+      "lock_version": 5,
+      "archived_at": null
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

@@ -46,7 +46,81 @@ class const AgencyMaintenanceService(final ApiClient _api) {
     'priority': command.priority.name,
     'responsibility': command.responsibility.key,
     if (command.dueOn case final due?) 'due_on': Formatters.isoDate(due),
-    'estimated_amount': ?estimatedAmount,
+    'estimated_amount': ?(command.estimatedAmount ?? estimatedAmount),
+  }, idempotencyKey);
+
+  Future<InterventionDetail> create(
+    String organization,
+    NewIntervention command, {
+    required String idempotencyKey,
+  }) async => InterventionDetail.fromJson(
+    Json.data(
+      await _api.post(
+        '${_org(organization)}/interventions',
+        body: command.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+      'intervention',
+    ),
+  );
+
+  /// `fields` ne porte que les champs modifiés ; `null` explicite autorisé
+  /// pour `room`, `availability`, `due_on` et `estimated_amount`.
+  Future<void> update(
+    String organization,
+    String id,
+    Map<String, Object?> fields, {
+    required int lockVersion,
+  }) async {
+    await _api.patch(
+      _path(organization, id),
+      body: {'lock_version': lockVersion, ...fields},
+    );
+  }
+
+  Future<void> engage(
+    String organization,
+    String id,
+    EngageCommand command, {
+    required int lockVersion,
+    required String idempotencyKey,
+  }) => _post('${_path(organization, id)}/engage', {
+    'lock_version': lockVersion,
+    'basis': command.basis.key,
+    if (command.reason.isNotEmpty) 'reason': command.reason,
+  }, idempotencyKey);
+
+  Future<void> complete(
+    String organization,
+    String id,
+    CompleteCommand command, {
+    required int lockVersion,
+    required String idempotencyKey,
+  }) => _post('${_path(organization, id)}/complete', {
+    'lock_version': lockVersion,
+    'completed_on': Formatters.isoDate(command.completedOn),
+    'note': command.note,
+  }, idempotencyKey);
+
+  Future<void> close(
+    String organization,
+    String id,
+    CloseCommand command, {
+    required int lockVersion,
+    required String idempotencyKey,
+  }) => _post('${_path(organization, id)}/close', {
+    'lock_version': lockVersion,
+    if (command.noInvoiceReason.isNotEmpty)
+      'no_invoice_reason': command.noInvoiceReason,
+  }, idempotencyKey);
+
+  Future<void> reopen(
+    String organization,
+    String id, {
+    required int lockVersion,
+    required String idempotencyKey,
+  }) => _post('${_path(organization, id)}/reopen', {
+    'lock_version': lockVersion,
   }, idempotencyKey);
 
   Future<void> decline(

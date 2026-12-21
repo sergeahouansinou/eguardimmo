@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/house_single_unit",
+  "title": "Maison à lot unique",
+  "status": 409,
+  "detail": "Une maison n’a qu’un lot principal.",
+  "code": "house_single_unit",
+  "request_id": "01a1ef81-9999-7000-8000-0000000000aa"
+}

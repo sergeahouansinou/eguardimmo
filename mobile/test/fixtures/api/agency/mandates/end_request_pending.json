@@ -1,0 +1,12 @@
+{
+  "data": {
+    "id": "01a1ef81-6400-7000-8000-000000000001",
+    "mandate_id": "01a1ef81-6000-7000-8000-000000000001",
+    "status": "pending",
+    "reason": "Je vends mon bien",
+    "requested_at": "2026-12-10T09:00:00+00:00",
+    "cancelled_at": null,
+    "decided_at": null,
+    "decision_note": null
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/validation_failed",
+  "title": "Données invalides",
+  "status": 422,
+  "detail": "Certaines informations sont invalides.",
+  "code": "validation_failed",
+  "errors": {
+    "title": [
+      "Le format du champ title est invalide."
+    ],
+    "remind_days_before": [
+      "Le champ remind days before ne doit pas être supérieur à 90."
+    ]
+  },
+  "request_id": "01a29878-c330-71ad-b781-093d40ff132b"
+}

@@ -1,0 +1,38 @@
+{
+ "data": [
+  {
+   "id": "01a2987f-a53a-72d4-9962-e1735b70e448",
+   "number": "RC-2026-0001",
+   "status": "in_plan",
+   "lease": {
+    "id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+    "reference": "BL-2026-71891"
+   },
+   "debtor": {
+    "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+    "name": "Camille Hernandez"
+   },
+   "currency": "EUR",
+   "opened_on": "2026-12-21",
+   "closed_on": null,
+   "status_reason": "Plan convenu",
+   "items_count": 1,
+   "outstanding": {
+    "amount": 35000,
+    "currency": "EUR"
+   }
+  }
+ ],
+ "links": {
+  "first": null,
+  "last": null,
+  "prev": null,
+  "next": null
+ },
+ "meta": {
+  "path": "https://api.example.test/api/v1/org/01a24d16-8731-7119-9802-102cb12e1d58/recovery/cases",
+  "per_page": 25,
+  "next_cursor": null,
+  "prev_cursor": null
+ }
+}

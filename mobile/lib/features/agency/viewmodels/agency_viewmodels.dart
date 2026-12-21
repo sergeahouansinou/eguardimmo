@@ -1,7 +1,6 @@
 import '../../../core/state/async_view_model.dart';
 import '../../../core/state/idempotent_writes.dart';
 import '../models/agency_dashboard.dart';
-import '../models/agency_intervention.dart';
 import '../models/intervention_commands.dart';
 import '../models/portfolio.dart';
 import '../models/unpaid_item.dart';
@@ -61,33 +60,6 @@ class UnpaidViewModel(
           _service.addAct(organization, caseId, command, idempotencyKey: key),
     );
   }
-}
-
-enum InterventionFilter(final String label, final InterventionStatus? status) {
-  all('Toutes', null),
-  toQualify('À qualifier', InterventionStatus.reported),
-  toApprove('Devis à approuver', InterventionStatus.awaitingApproval),
-  inProgress('En cours', InterventionStatus.inProgress),
-}
-
-class AgencyInterventionsViewModel(
-  final AgencyService _service,
-  final String organization, {
-  super.logger,
-}) extends AsyncViewModel<List<AgencyIntervention>> {
-  InterventionFilter _filter = InterventionFilter.all;
-
-  InterventionFilter get filter => _filter;
-
-  Future<void> select(InterventionFilter filter) {
-    if (filter == _filter) return Future.value();
-    _filter = filter;
-    return load(keepPrevious: false);
-  }
-
-  @override
-  Future<List<AgencyIntervention>> fetch() =>
-      _service.interventions(organization, status: _filter.status?.key);
 }
 
 class AgencyPropertiesViewModel(

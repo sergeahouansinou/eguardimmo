@@ -1,0 +1,16 @@
+{
+  "type": "https://api.eguardimmo.test/problems/validation_failed",
+  "title": "Données invalides",
+  "status": 422,
+  "detail": "Le champ prospect name est trop long.",
+  "code": "validation_failed",
+  "request_id": "01a1ef81-9999-7000-8000-000000000001",
+  "errors": {
+    "prospect_name": [
+      "Le nom du prospect est trop long."
+    ],
+    "starts_on": [
+      "La date est invalide."
+    ]
+  }
+}

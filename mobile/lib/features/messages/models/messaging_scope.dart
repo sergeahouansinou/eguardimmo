@@ -1,9 +1,14 @@
 import '../../../core/utils/path_ids.dart';
 import '../../profiles/models/profile_space.dart';
 
-enum ThreadKind(final String wire, final String label) {
-  tenant('tenant', 'Locataires'),
-  owner('owner', 'Mandants'),
+enum ThreadKind(
+  final String wire,
+  final String label,
+  final String recipientLabel,
+) {
+  tenant('tenant', 'Locataires', 'Locataire'),
+  owner('owner', 'Mandants', 'Propriétaire'),
+  internal('internal', 'Équipe', 'Équipe'),
 }
 
 /// Ce que le profil actif peut faire avec les conversations. L'écriture du
@@ -33,6 +38,13 @@ class const MessagingScope({
   bool get canMarkRead => space != SpaceKind.owner;
   bool get canOpenThread => space == SpaceKind.tenant;
   bool get canCloseThread => isStaff;
+  bool get canCompose => canOpenThread || isStaff;
+  bool get canAttach => isStaff;
+
+  /// Onglets de la boîte : l'équipe d'une organisation y ajoute ses fils
+  /// internes.
+  List<ThreadKind> get inboxKinds =>
+      isStaff ? [...kinds, ThreadKind.internal] : kinds;
 
   String get key => '${space.apiSpace}:${organizationId ?? ''}';
 }
@@ -57,4 +69,11 @@ class const ThreadsEndpoint(
   String attachment(String id) =>
       '$_base/conversation-attachments/${PathIds.segment(id)}';
   String get options => '$conversations/options';
+  String get external => '$conversations/external';
+  String get unread => '$conversations/unread';
+  String get recipients => '$conversations/recipients';
+  String redaction(String id, String messageId) =>
+      '${messages(id)}/${PathIds.segment(messageId)}/redaction';
+  String mute(String id) => '${conversation(id)}/mute';
+  String reporting(String resource) => '$_base/reporting/$resource';
 }

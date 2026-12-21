@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/listing_city_invalid",
+  "title": "Ville inconnue",
+  "status": 422,
+  "detail": "La ville indiquée n'existe pas dans le référentiel.",
+  "code": "listing_city_invalid",
+  "request_id": "01a1ef81-9999-7000-8000-000000000002"
+}

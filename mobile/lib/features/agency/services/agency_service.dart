@@ -3,7 +3,6 @@ import '../../../core/utils/cursor_pages.dart';
 import '../../../core/utils/json_reader.dart';
 import '../../../core/utils/path_ids.dart';
 import '../models/agency_dashboard.dart';
-import '../models/agency_intervention.dart';
 import '../models/intervention_commands.dart';
 import '../models/portfolio.dart';
 import '../models/unpaid_item.dart';
@@ -74,16 +73,6 @@ class const AgencyService(final ApiClient _api) {
       headers: {'Idempotency-Key': idempotencyKey},
     );
   }
-
-  Future<List<AgencyIntervention>> interventions(
-    String organization, {
-    String? status,
-  }) => _all(
-    organization,
-    '/interventions',
-    AgencyIntervention.fromJson,
-    filters: {'status': ?status},
-  );
 
   Future<List<AgencyProperty>> properties(String organization) =>
       _all(organization, '/properties', AgencyProperty.fromJson);

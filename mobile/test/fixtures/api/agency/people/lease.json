@@ -1,0 +1,98 @@
+{
+ "data": {
+  "id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+  "reference": "BL-2026-71891",
+  "jurisdiction": "FR",
+  "regime_key": "fr.residential.unfurnished",
+  "status": "signed",
+  "phase": "running",
+  "starts_on": "2026-01-01",
+  "end_date": "2028-12-31",
+  "duration_months": 36,
+  "tacit_renewal": true,
+  "periodicity": "monthly",
+  "currency": "EUR",
+  "main_unit": {
+   "id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+   "reference": "LOT-49335",
+   "property": {
+    "id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+    "name": "Résidence Le Roux"
+   }
+  },
+  "tenants": [
+   {
+    "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+    "display_name": "Camille Hernandez",
+    "kind": "person",
+    "is_anonymized": false
+   }
+  ],
+  "lock_version": 1,
+  "archived_at": null,
+  "billing_timing": "advance",
+  "due_day": 5,
+  "payment_method": null,
+  "signed_on": "2025-12-15",
+  "signed_file_id": null,
+  "notice": null,
+  "jurisdiction_data": {},
+  "custom_fields": {},
+  "note": null,
+  "units": [
+   {
+    "id": "01a24d16-88f2-710d-96b1-0a8bd6333836",
+    "unit": {
+     "id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+     "reference": "LOT-49335",
+     "property": {
+      "id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+      "name": "Résidence Le Roux"
+     }
+    },
+    "is_main": true,
+    "valid_from": "2026-01-01",
+    "end_date": null
+   }
+  ],
+  "parties": [
+   {
+    "id": "01a24d16-8902-7151-b489-64867bb25af9",
+    "party": {
+     "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+     "display_name": "Camille Hernandez",
+     "kind": "person",
+     "is_anonymized": false
+    },
+    "role": "tenant",
+    "joint_liability": true,
+    "guarantees_party_id": null,
+    "guarantee": null,
+    "valid_from": "2026-01-01",
+    "end_date": null
+   }
+  ],
+  "terms": [
+   {
+    "id": "01a24d16-88fc-73cc-bab1-15e3bfac25d7",
+    "component": {
+     "id": "01a24cd7-e4ef-715a-8765-233a755eb29d",
+     "key": "rent",
+     "label": "Loyer",
+     "semantic_key": "rent"
+    },
+    "amount": {
+     "amount": 65000,
+     "currency": "EUR"
+    },
+    "vat_bp": 0,
+    "indexed": true,
+    "valid_from": "2026-01-01",
+    "end_date": null,
+    "in_force": true,
+    "reason": "initial",
+    "replaces_id": null
+   }
+  ]
+ }
+}

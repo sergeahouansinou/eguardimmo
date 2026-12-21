@@ -16,11 +16,11 @@ use LogicException;
 
 final class LeasesSecurityContext
 {
-    public const PREFIXES_EQUIPE = ['leases.documents.', 'leases.insurance', 'leases.notice-requests.'];
+    public const PREFIXES_EQUIPE = ['leases.documents.', 'leases.insurance', 'leases.notice-requests.', 'leases.contract'];
 
     /**
      * Toutes les routes d'organisation nommées `leases.*`, lues dans le routeur : une route ajoutée plus tard entre d'elle-même dans les contrôles.
-     * Les routes de l'équipe de gestion seule (documents, assurance, demandes de congé : lecture comprise) ont leurs contrôles dans LeasesTeamSpaceSecurityTest. Les routes `leases.tenant.*` (espace locataire, ADR 0024) ont leurs propres contrôles dans tests/Feature/Tenant, les routes `leases.owner.*` dans tests/Feature/Owner.
+     * Les routes de l'équipe de gestion seule (documents, assurance, demandes de congé, fiche PDF du bail : lecture comprise) ont leurs contrôles dans LeasesTeamSpaceSecurityTest. Les routes `leases.tenant.*` (espace locataire, ADR 0024) ont leurs propres contrôles dans tests/Feature/Tenant, les routes `leases.owner.*` dans tests/Feature/Owner.
      *
      * @return list<array{name: string, method: string, write: bool}>
      */

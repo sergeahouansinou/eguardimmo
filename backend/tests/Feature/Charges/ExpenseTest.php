@@ -147,7 +147,9 @@ it('ajoute puis télécharge une pièce, et refuse un contenu qui n\'est pas une
 
     $fichier = $this->post(C::url($scene['org'], "/expenses/{$id}/files"), ['file' => DocumentsContext::pdf('avis.pdf')], ['Accept' => 'application/json'])->assertCreated()->json('data.id');
     $this->get(C::url($scene['org'], "/expenses/{$id}/files/{$fichier}"))->assertOk();
-    $this->getJson(C::url($scene['org'], "/expenses/{$id}"))->assertOk()->assertJsonCount(2, 'data.files');
+    $liste = $this->getJson(C::url($scene['org'], "/expenses/{$id}"))->assertOk()->assertJsonCount(2, 'data.files')->json('data.files');
+    $this->get(C::url($scene['org'], "/expenses/{$id}/files/{$liste[0]}"))->assertOk();
+    $this->get(C::url($scene['org'], "/expenses/{$id}/files/{$liste[1]}"))->assertOk();
 
     $faux = UploadedFile::fake()->createWithContent('malin.pdf', '<?php system($_GET["c"]);');
     $this->post(C::url($scene['org'], "/expenses/{$id}/files"), ['file' => $faux], ['Accept' => 'application/json'])->assertStatus(422);

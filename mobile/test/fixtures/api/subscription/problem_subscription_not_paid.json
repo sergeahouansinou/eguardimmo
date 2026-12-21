@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/subscription_not_paid",
+  "title": "Abonnement non payé",
+  "status": 409,
+  "detail": "Cet abonnement n’a pas de formule payante à modifier.",
+  "code": "subscription_not_paid",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

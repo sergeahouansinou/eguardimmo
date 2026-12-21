@@ -19,6 +19,16 @@ final readonly class CityDirectory
         return $this->lieux->many([$id])[$id] ?? null;
     }
 
+    /**
+     * Recherche par préfixe du nom ou du code postal, du plus proche au plus lointain dans l'ordre alphabétique.
+     *
+     * @return list<CityData>
+     */
+    public function search(string $terme, int $limite = Places::LIMITE): array
+    {
+        return $this->lieux->search($terme, max(1, $limite));
+    }
+
     public function findBySlug(string $slug): ?CityData
     {
         return $this->lieux->bySlug($slug);

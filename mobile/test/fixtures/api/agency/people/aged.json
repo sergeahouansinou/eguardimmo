@@ -1,0 +1,119 @@
+{
+ "data": [
+  {
+   "party": {
+    "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+    "name": "Camille Hernandez"
+   },
+   "lease": {
+    "id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+    "reference": "BL-2026-71891"
+   },
+   "unit": {
+    "id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+    "reference": "LOT-49335",
+    "address": {
+     "city": "Marseille",
+     "line1": "12 rue du Port",
+     "country": "FR",
+     "postal_code": "13002"
+    },
+    "property": {
+     "id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+     "name": "Résidence Le Roux"
+    }
+   },
+   "mandant": null,
+   "outstanding": {
+    "amount": 35000,
+    "currency": "EUR"
+   },
+   "not_due": {
+    "amount": 0,
+    "currency": "EUR"
+   },
+   "buckets": {
+    "0_30": {
+     "amount": 35000,
+     "currency": "EUR"
+    },
+    "31_60": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "61_90": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "over_90": {
+     "amount": 0,
+     "currency": "EUR"
+    }
+   },
+   "items": 1,
+   "oldest_due_date": "2026-12-05",
+   "days_overdue": 16,
+   "last_payment_on": "2026-12-04",
+   "has_account": true,
+   "reminders": {
+    "count": 0,
+    "last_on": null
+   },
+   "next_step": "first_reminder",
+   "case": null
+  }
+ ],
+ "meta": {
+  "as_of": "2026-12-21",
+  "total": {
+   "amount": 35000,
+   "currency": "EUR"
+  },
+  "items": 1,
+  "buckets": [
+   {
+    "bucket": "0_30",
+    "outstanding": {
+     "amount": 35000,
+     "currency": "EUR"
+    },
+    "items": 1
+   },
+   {
+    "bucket": "31_60",
+    "outstanding": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "items": 0
+   },
+   {
+    "bucket": "61_90",
+    "outstanding": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "items": 0
+   },
+   {
+    "bucket": "over_90",
+    "outstanding": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "items": 0
+   }
+  ],
+  "unassigned": {
+   "items": 0,
+   "outstanding": {
+    "amount": 0,
+    "currency": "EUR"
+   }
+  },
+  "not_due": {
+   "amount": 0,
+   "currency": "EUR"
+  }
+ }
+}

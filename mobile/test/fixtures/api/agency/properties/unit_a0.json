@@ -1,0 +1,26 @@
+{
+  "data": {
+    "id": "01a1ef81-4fa8-7000-8000-000000000005",
+    "property": {
+      "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+      "name": "Résidence Roy"
+    },
+    "parent_unit_id": null,
+    "unit_type": {
+      "id": "01a1ef81-4fac-7000-8000-000000000001",
+      "key": "apartment",
+      "label": "Appartement",
+      "semantic_key": "residential"
+    },
+    "reference": "A-0",
+    "floor": 0,
+    "surface_hundredths": 4000,
+    "characteristics": {},
+    "custom_fields": {},
+    "photo_count": 0,
+    "cover_photo_id": null,
+    "lock_version": 5,
+    "archived_at": "2026-09-12T08:00:00+00:00",
+    "tags": []
+  }
+}

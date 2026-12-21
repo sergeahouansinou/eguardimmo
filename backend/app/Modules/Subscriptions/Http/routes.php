@@ -17,6 +17,7 @@ use App\Modules\Subscriptions\Http\Controllers\Organization\OpenBillingPortalCon
 use App\Modules\Subscriptions\Http\Controllers\Organization\ResumeSubscriptionController;
 use App\Modules\Subscriptions\Http\Controllers\Organization\ShowSubscriptionController;
 use App\Modules\Subscriptions\Http\Controllers\Organization\ShowSubscriptionUsageController;
+use App\Modules\Subscriptions\Http\Controllers\Organization\StartHostedSubscriptionCheckoutController;
 use App\Modules\Subscriptions\Http\Controllers\Organization\StartSubscriptionCheckoutController;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +50,7 @@ Route::middleware(['auth:sanctum', 'space:organization'])->prefix('/org/{organiz
     Route::middleware(['organization:owner,admin', 'throttle:30,1,org-subscription-factures'])->get('/invoices', ListBillingInvoicesController::class)->name('subscriptions.organization.invoices');
     Route::middleware(['organization:owner,admin', 'two-factor', 'reauthenticated:two-factor', 'throttle:10,1,org-subscription-ecriture'])->group(function (): void {
         Route::post('/checkout', StartSubscriptionCheckoutController::class)->name('subscriptions.organization.checkout');
+        Route::post('/hosted-checkout', StartHostedSubscriptionCheckoutController::class)->name('subscriptions.organization.hosted-checkout');
         Route::post('/change', ChangeSubscriptionPlanController::class)->name('subscriptions.organization.change');
         Route::post('/cancel', CancelSubscriptionController::class)->name('subscriptions.organization.cancel');
         Route::post('/resume', ResumeSubscriptionController::class)->name('subscriptions.organization.resume');

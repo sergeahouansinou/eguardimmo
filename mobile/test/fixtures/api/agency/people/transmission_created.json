@@ -1,0 +1,18 @@
+{
+ "data": {
+  "id": "01a29880-efcf-70cd-b22e-2d2776d47a7c",
+  "bundle_id": "01a2987f-c814-722f-8cc7-449d3b48e85f",
+  "recipient": {
+   "party_id": "01a29880-d679-7375-bad5-f6e85121f287",
+   "email": "etude@martin-mobile.test"
+  },
+  "state": "active",
+  "expires_at": "2026-12-28T12:08:36+00:00",
+  "revoked_at": null,
+  "sent_at": null,
+  "first_downloaded_at": null,
+  "download_count": 0,
+  "replaces_id": null,
+  "created_at": "2026-12-21T12:08:36+00:00"
+ }
+}

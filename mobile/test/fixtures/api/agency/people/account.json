@@ -1,0 +1,143 @@
+{
+ "data": {
+  "party": {
+   "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+   "name": "Camille Hernandez"
+  },
+  "has_account": true,
+  "tenant_since": "2026-01-01",
+  "balance_due": {
+   "amount": 35000,
+   "currency": "EUR"
+  },
+  "oldest_due_date": "2026-12-05",
+  "days_overdue": 16,
+  "last_payment": {
+   "amount": {
+    "amount": 30000,
+    "currency": "EUR"
+   },
+   "received_on": "2026-12-04",
+   "method": "transfer"
+  },
+  "next_installment": null,
+  "on_time": {
+   "on_time": 0,
+   "total": 1
+  },
+  "leases": [
+   {
+    "party": {
+     "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+     "name": "Camille Hernandez"
+    },
+    "lease": {
+     "id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+     "reference": "BL-2026-71891"
+    },
+    "unit": {
+     "id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+     "reference": "LOT-49335",
+     "address": {
+      "city": "Marseille",
+      "line1": "12 rue du Port",
+      "country": "FR",
+      "postal_code": "13002"
+     },
+     "property": {
+      "id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+      "name": "Résidence Le Roux"
+     }
+    },
+    "mandant": null,
+    "outstanding": {
+     "amount": 35000,
+     "currency": "EUR"
+    },
+    "items": 1,
+    "oldest_due_date": "2026-12-05",
+    "days_overdue": 16,
+    "has_account": true,
+    "reminders": {
+     "count": 0,
+     "last_on": null
+    },
+    "next_step": "first_reminder",
+    "case": null,
+    "receivables": [
+     {
+      "type": "installment",
+      "item_id": "01a24d18-ded6-715b-955f-c2066e226b42",
+      "reference": null,
+      "period": {
+       "start": "2026-12-01",
+       "end": "2026-12-31"
+      },
+      "issued_on": null,
+      "due_date": "2026-12-05",
+      "days_overdue": 16,
+      "total": {
+       "amount": 65000,
+       "currency": "EUR"
+      },
+      "outstanding": {
+       "amount": 35000,
+       "currency": "EUR"
+      },
+      "rent": {
+       "amount": 65000,
+       "currency": "EUR"
+      },
+      "charges": {
+       "amount": 0,
+       "currency": "EUR"
+      }
+     }
+    ],
+    "rent": {
+     "rent": {
+      "amount": 65000,
+      "currency": "EUR"
+     },
+     "charges": {
+      "amount": 0,
+      "currency": "EUR"
+     }
+    },
+    "last_payment": {
+     "amount": {
+      "amount": 30000,
+      "currency": "EUR"
+     },
+     "received_on": "2026-12-04",
+     "method": "transfer"
+    },
+    "next_installment": null,
+    "on_time": {
+     "on_time": 0,
+     "total": 1
+    },
+    "deposit_held": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "guarantors": [],
+    "insured_until": null,
+    "timeline": [
+     {
+      "kind": "due",
+      "date": "2026-12-05",
+      "type": "installment",
+      "amount": {
+       "amount": 35000,
+       "currency": "EUR"
+      },
+      "note": null,
+      "reference": null,
+      "author": null
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/inspection_published",
+  "title": "État des lieux déjà publié",
+  "status": 409,
+  "detail": "Un état des lieux publié ne se modifie plus.",
+  "code": "inspection_published",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

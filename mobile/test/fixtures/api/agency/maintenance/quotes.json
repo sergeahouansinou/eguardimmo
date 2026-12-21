@@ -1,0 +1,48 @@
+{
+  "data": [
+    {
+      "id": "01a29877-64d1-739f-8887-ad51450e1d28",
+      "intervention_id": "01a29877-52a0-70a2-931c-f53c87854975",
+      "supplier_party_id": "01a29876-e3c5-71b7-891e-e78f5775ff0a",
+      "reference": "T-1",
+      "kind": "supplement",
+      "status": "received",
+      "issued_on": "2026-12-21",
+      "valid_until": null,
+      "proposed_on": null,
+      "message": null,
+      "total_net": {
+        "amount": 2500,
+        "currency": "EUR"
+      },
+      "total_tax": {
+        "amount": 500,
+        "currency": "EUR"
+      },
+      "total_gross": {
+        "amount": 3000,
+        "currency": "EUR"
+      },
+      "lock_version": 1,
+      "intervention": {
+        "id": "01a29877-52a0-70a2-931c-f53c87854975",
+        "reference": "INT-2026-0004",
+        "status": "invoiced",
+        "unit_id": "01a24d16-88eb-73a3-a01e-8c727acc2c23"
+      },
+      "approval": null
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api.eguardimmo.test/api/v1/quotes",
+    "per_page": 100,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

@@ -7,9 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/agency_api.dart';
+import '../../helpers/api_fixtures.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/fixtures.dart';
 import '../../helpers/harness.dart';
+import 'properties/properties_api.dart';
 
 Future<Harness> _open(
   WidgetTester tester, {
@@ -42,6 +44,33 @@ Future<Harness> _open(
   return app;
 }
 
+Object? _withLeaseDetail(RecordedCall call) {
+  final path = call.path;
+  if (call.method == 'GET' &&
+      RegExp(r'/leases/[0-9a-f-]{36}$').hasMatch(path)) {
+    return apiFixture('agency/leases/lease_signed');
+  }
+  if (call.method == 'GET' &&
+      RegExp(r'/leases/[0-9a-f-]{36}/terms$').hasMatch(path)) {
+    return apiFixture('agency/leases/lease_terms');
+  }
+  return agencyApi(call);
+}
+
+Object? Function(RecordedCall) _propertyDetailHandler() {
+  final properties = PropertiesApi();
+  return (call) {
+    if (call.method == 'GET' &&
+        RegExp(r'/properties/[0-9a-f-]{36}$').hasMatch(call.path)) {
+      return propertiesFixture('property_roy');
+    }
+    if (call.method == 'GET' && call.path.endsWith('/properties')) {
+      return agencyApi(call);
+    }
+    return properties.call(call);
+  };
+}
+
 Future<void> _tapText(WidgetTester tester, String text) async {
   final finder = find.text(text);
   await tester.ensureVisible(finder);
@@ -69,16 +98,45 @@ void main() {
     );
   });
 
-  testWidgets('accueil : « Bientôt disponible » liste les actions absentes', (
+  testWidgets('accueil : santé du parc, semaine, dépenses et en direct', (
     tester,
   ) async {
-    await _open(tester);
-    expect(find.text('Bientôt disponible'), findsOneWidget);
-    expect(
-      find.textContaining('Visites, engagement d’urgence'),
-      findsOneWidget,
+    final app = await _open(tester);
+    expect(find.text('Santé du parc'), findsOneWidget);
+    expect(find.text('90,9 %'), findsOneWidget);
+    expect(find.text('40 loués sur 44 lots'), findsOneWidget);
+    expect(find.text('Baux se terminant sous 90 jours'), findsOneWidget);
+    expect(find.text('Cette semaine'), findsOneWidget);
+    expect(find.text('Visite du T3 rue des Lilas'), findsOneWidget);
+    expect(find.text('Dépenses du mois'), findsOneWidget);
+    expect(find.text('En direct'), findsOneWidget);
+    expect(find.text('Paiement de loyer enregistré'), findsOneWidget);
+    expect(find.text('6 messages non lus'), findsOneWidget);
+    expect(find.textContaining('ientôt'), findsNothing);
+    final planning = app.api.calls.firstWhere(
+      (c) => c.path.endsWith('/planning/events'),
     );
-    expect(find.textContaining('Qualification, refus'), findsNothing);
+    expect(planning.query?['from'], '2026-11-15');
+  });
+
+  testWidgets('accueil : un bloc refusé (403) disparaît sans bruit', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      handler: (call) => call.path.endsWith('/activity')
+          ? problem(403, 'role_forbidden', 'Réservé aux administrateurs.')
+          : agencyApi(call),
+    );
+    expect(find.text('En direct'), findsNothing);
+    expect(find.text('Réservé aux administrateurs.'), findsNothing);
+    expect(find.text('Santé du parc'), findsOneWidget);
+  });
+
+  testWidgets('accueil : accès messagerie et notifications', (tester) async {
+    final app = await _open(tester);
+    await _tapText(tester, 'Messagerie');
+    expect(app.router.current, const AppLocation(RouteName.agencyMessages));
   });
 
   testWidgets('accueil à 320 px et texte agrandi : aucun débordement', (
@@ -196,8 +254,8 @@ void main() {
     tester,
   ) async {
     final app = await _open(tester, path: RouteName.agencyInterventions);
-    expect(find.text('Signalée'), findsOneWidget);
-    expect(find.text('Facturée'), findsOneWidget);
+    expect(find.text('Signalée'), findsWidgets);
+    expect(find.text('Facturée'), findsWidgets);
     expect(find.text('Ramonage du Port SARL'), findsNothing);
     expect(find.textContaining('Ramonage du Port SARL'), findsOneWidget);
     expect(find.textContaining('Lecture seule'), findsNothing);
@@ -220,15 +278,17 @@ void main() {
               call.query?['status'] == 'in_progress'
           ? {
               'data': <Object?>[],
-              'meta': {'next_cursor': null},
+              'meta':
+                  (apiObject('agency/interventions')['meta']!
+                      as Map<String, Object?>),
             }
           : agencyApi(call),
     );
-    await _tapText(tester, 'En cours');
-    expect(
-      find.text('Aucune intervention ne correspond à ce filtre.'),
-      findsOneWidget,
-    );
+    final chip = find.widgetWithText(AppChoiceChip, 'En cours');
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(find.text('Aucune intervention avec ce statut.'), findsOneWidget);
   });
 
   testWidgets('portefeuille : biens puis baux filtrés par phase', (
@@ -251,41 +311,38 @@ void main() {
     expect(ended.query?['phase'], 'ended');
   });
 
-  testWidgets(
-    'barre d’onglets : Pouls, Impayés, Interventions, Biens, Compte',
-    (tester) async {
-      final app = await _open(tester);
-      final bar = find.byType(NavigationBar);
-      for (final label in [
-        'Pouls',
-        'Impayés',
-        'Interventions',
-        'Biens',
-        'Compte',
-      ]) {
-        expect(
-          find.descendant(of: bar, matching: find.text(label)),
-          findsOneWidget,
-        );
-      }
-      await tester.tap(
-        find.descendant(of: bar, matching: find.text('Impayés')),
-      );
-      await tester.pumpAndSettle();
-      expect(app.router.current, const AppLocation(RouteName.agencyUnpaid));
-      await tester.tap(
-        find.descendant(of: bar, matching: find.text('Interventions')),
-      );
-      await tester.pumpAndSettle();
+  testWidgets('barre d’onglets : Pouls, Impayés, Interventions, Biens, Menu', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    final bar = find.byType(NavigationBar);
+    for (final label in [
+      'Pouls',
+      'Impayés',
+      'Interventions',
+      'Biens',
+      'Menu',
+    ]) {
       expect(
-        app.router.current,
-        const AppLocation(RouteName.agencyInterventions),
+        find.descendant(of: bar, matching: find.text(label)),
+        findsOneWidget,
       );
-      await tester.tap(find.descendant(of: bar, matching: find.text('Biens')));
-      await tester.pumpAndSettle();
-      expect(app.router.current, const AppLocation(RouteName.agencyPortfolio));
-    },
-  );
+    }
+    await tester.tap(find.descendant(of: bar, matching: find.text('Impayés')));
+    await tester.pumpAndSettle();
+    expect(app.router.current, const AppLocation(RouteName.agencyUnpaid));
+    await tester.tap(
+      find.descendant(of: bar, matching: find.text('Interventions')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      app.router.current,
+      const AppLocation(RouteName.agencyInterventions),
+    );
+    await tester.tap(find.descendant(of: bar, matching: find.text('Biens')));
+    await tester.pumpAndSettle();
+    expect(app.router.current, const AppLocation(RouteName.agencyPortfolio));
+  });
 
   testWidgets('accueil : « Voir les impayés » ouvre l’onglet Impayés', (
     tester,
@@ -368,7 +425,11 @@ void main() {
     });
 
     testWidgets('biens : fiche du bien au toucher', (tester) async {
-      await _open(tester, path: RouteName.agencyPortfolio);
+      await _open(
+        tester,
+        path: RouteName.agencyPortfolio,
+        handler: _propertyDetailHandler(),
+      );
       await tester.tap(find.text('Résidence Roy'));
       await tester.pumpAndSettle();
       expect(find.text('Adresse'), findsOneWidget);
@@ -376,11 +437,16 @@ void main() {
     });
 
     testWidgets('baux : fiche du bail au toucher', (tester) async {
-      await _open(tester, path: RouteName.agencyPortfolio);
+      await _open(
+        tester,
+        path: RouteName.agencyPortfolio,
+        handler: _withLeaseDetail,
+      );
       await _tapText(tester, 'Baux');
       await tester.tap(find.text('Édouard Gillet, Léa Gillet'));
       await tester.pumpAndSettle();
-      expect(find.text('Référence'), findsOneWidget);
+      expect(find.text('Bail BAIL-2026-0001'), findsOneWidget);
+      expect(find.text('Régime'), findsOneWidget);
       expect(find.text('Début'), findsOneWidget);
     });
 

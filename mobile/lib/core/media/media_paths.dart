@@ -11,6 +11,10 @@ abstract final class MediaPaths() {
         : '$path?v=${Uri.encodeQueryComponent(version)}';
   }
 
+  static String userAvatar({String? version}) => version == null
+      ? '/me/avatar'
+      : '/me/avatar?v=${Uri.encodeQueryComponent(version)}';
+
   /// Fichier de la bibliothèque documentaire d'une agence (PDF, image…).
   static String orgDocument(String organization, String file) =>
       '/org/${PathIds.segment(organization)}/documents/files/${PathIds.segment(file)}/download';
@@ -20,6 +24,14 @@ abstract final class MediaPaths() {
 
   static String unitPhoto(String organization, String unit, String photo) =>
       '${unitPhotos(organization, unit)}/${PathIds.segment(photo)}/file';
+
+  /// Pièce d'une intervention de l'espace agence (photo, devis, rapport…).
+  static String interventionFile(
+    String organization,
+    String intervention,
+    String file,
+  ) =>
+      '/org/${PathIds.segment(organization)}/interventions/${PathIds.segment(intervention)}/files/${PathIds.segment(file)}';
 
   static String? logoVersionOf(String? logoUrl) {
     if (logoUrl == null || logoUrl.isEmpty) return null;

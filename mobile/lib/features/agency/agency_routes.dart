@@ -2,30 +2,42 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/display/list_display_controller.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/routes/route_args.dart';
 import '../../core/routes/route_error_screen.dart';
-import '../../core/routes/route_pages.dart';
+import '../../core/services/app_clock.dart';
+import '../account/screens/account_screen.dart';
 import '../profiles/widgets/profile_route_gate.dart';
+import 'compliance/compliance_routes.dart';
 import 'display/agency_display_specs.dart';
-import 'models/agency_intervention.dart';
+import 'documents/documents_routes.dart';
+import 'home/services/agency_home_service.dart';
+import 'home/viewmodels/agency_home_viewmodels.dart';
+import 'inspections/inspections_routes.dart';
+import 'leases/leases_routes.dart';
+import 'maintenance/detail/intervention_detail_routes.dart';
+import 'maintenance/maintenance_routes.dart';
+import 'mandates/mandates_routes.dart';
+import 'menu/agency_menu_screen.dart';
 import 'models/portfolio.dart';
 import 'models/unpaid_item.dart';
+import 'planning/planning_routes.dart';
+import 'properties/properties_routes.dart';
+import 'recovery/recovery_routes.dart';
+import 'reports/reports_routes.dart';
 import 'screens/agency_home_screen.dart';
-import 'screens/intervention_detail_screen.dart';
-import 'screens/interventions_screen.dart';
-import 'screens/lease_detail_screen.dart';
 import 'screens/portfolio_screen.dart';
-import 'screens/property_detail_screen.dart';
 import 'screens/unpaid_detail_screen.dart';
 import 'screens/unpaid_screen.dart';
 import 'services/agency_access_service.dart';
-import 'services/agency_maintenance_service.dart';
 import 'services/agency_service.dart';
+import 'suppliers/suppliers_routes.dart';
+import 'tenants/tenants_routes.dart';
 import 'viewmodels/agency_access_viewmodels.dart';
-import 'viewmodels/agency_intervention_viewmodel.dart';
 import 'viewmodels/agency_viewmodels.dart';
+import 'visits/visits_routes.dart';
 import 'widgets/agency_gate.dart';
 
 Widget _page({
@@ -60,6 +72,43 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
       ChangeNotifierProvider(
         create: (_) => UnpaidViewModel(service, organization)..load(),
       ),
+      ChangeNotifierProvider(
+        create: (context) =>
+            ParkHealthViewModel(context.read<AgencyHomeService>(), organization)
+              ..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => LandlordCountersViewModel(
+          context.read<AgencyHomeService>(),
+          organization,
+          clock: context.read<AppClock>().now,
+        )..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => MonthSpendViewModel(
+          context.read<AgencyHomeService>(),
+          organization,
+          clock: context.read<AppClock>().now,
+        )..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => WeekViewModel(
+          context.read<AgencyHomeService>(),
+          organization,
+          clock: context.read<AppClock>().now,
+        )..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) =>
+            LiveViewModel(context.read<AgencyHomeService>(), organization)
+              ..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (context) => MessagingUnreadViewModel(
+          context.read<AgencyHomeService>(),
+          organization,
+        )..load(),
+      ),
     ],
     child: const AgencyHomeScreen(),
   ),
@@ -90,36 +139,6 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
       child: UnpaidDetailScreen(item: item),
     ),
   ),
-  RouteName.agencyProperty => _item<AgencyProperty>(
-    arguments,
-    (property) => ProfileRouteGate(
-      builder: (_) => AgencyGate(
-        builder: (_, _) => PropertyDetailScreen(property: property),
-      ),
-    ),
-  ),
-  RouteName.agencyLease => _item<AgencyLease>(
-    arguments,
-    (lease) => ProfileRouteGate(
-      builder: (_) =>
-          AgencyGate(builder: (_, _) => LeaseDetailScreen(lease: lease)),
-    ),
-  ),
-  RouteName.agencyInterventions => _page(
-    providers: (service, organization) => [
-      ChangeNotifierProvider(
-        create: (_) =>
-            AgencyInterventionsViewModel(service, organization)..load(),
-      ),
-      ChangeNotifierProvider(
-        create: (_) =>
-            ListDisplayController<AgencyIntervention>(interventionsDisplay)
-              ..load(),
-      ),
-    ],
-    child: const AgencyInterventionsScreen(),
-  ),
-  RouteName.agencyIntervention => resourcePage(arguments, _intervention),
   RouteName.agencyPortfolio => _page(
     providers: (service, organization) => [
       ChangeNotifierProvider(
@@ -139,7 +158,30 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
     ],
     child: const PortfolioScreen(),
   ),
-  _ => null,
+  RouteName.agencyAccount => ProfileRouteGate(
+    builder: (_) => const AccountScreen(
+      config: AppConfig.current,
+      fallbackRoute: RouteName.agencyMenu,
+    ),
+  ),
+  RouteName.agencyMenu => ProfileRouteGate(
+    builder: (_) => AgencyGate(builder: (_, _) => const AgencyMenuScreen()),
+  ),
+  _ =>
+    propertiesPage(name, arguments) ??
+        leasesPage(name, arguments) ??
+        visitsPage(name, arguments) ??
+        agencyRecoveryPage(name, arguments) ??
+        agencyTenantsPage(name, arguments) ??
+        maintenancePage(name, arguments) ??
+        interventionDetailPage(name, arguments) ??
+        suppliersPage(name, arguments) ??
+        planningPage(name, arguments) ??
+        agencyDocumentsPage(name, arguments) ??
+        agencyCompliancePage(name, arguments) ??
+        agencyInspectionsPage(name, arguments) ??
+        agencyMandatesPage(name, arguments) ??
+        agencyReportsPage(name, arguments),
 };
 
 Widget _item<T extends Object>(
@@ -149,28 +191,3 @@ Widget _item<T extends Object>(
   ItemArgs<T>(:final item) => build(item),
   _ => const RouteErrorScreen(),
 };
-
-Widget _intervention(String id) => _page(
-  providers: (service, organization) => [
-    ChangeNotifierProvider(
-      key: ValueKey(id),
-      create: (c) => AgencyInterventionViewModel(
-        c.read<AgencyMaintenanceService>(),
-        organization,
-        id,
-      )..load(),
-    ),
-    ChangeNotifierProvider(
-      create: (c) =>
-          AgencyAccessViewModel(c.read<AgencyAccessService>(), organization)
-            ..load(),
-    ),
-    ChangeNotifierProvider(
-      create: (c) => AgencySuppliersViewModel(
-        c.read<AgencyMaintenanceService>(),
-        organization,
-      ),
-    ),
-  ],
-  child: const InterventionDetailScreen(),
-);

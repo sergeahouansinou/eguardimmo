@@ -1,0 +1,111 @@
+{
+ "data": [],
+ "meta": {
+  "as_of": "2026-12-21",
+  "page": 1,
+  "per_page": 100,
+  "total": 0,
+  "total_outstanding": {
+   "amount": 0,
+   "currency": "EUR"
+  },
+  "tabs": {
+   "current": 1,
+   "plan": 0,
+   "procedure": 0,
+   "settled": 0
+  },
+  "summary": {
+   "total": {
+    "amount": 35000,
+    "currency": "EUR"
+   },
+   "debts": 1,
+   "tenants": 1,
+   "mandants": 0,
+   "buckets": [
+    {
+     "bucket": "0_30",
+     "outstanding": {
+      "amount": 35000,
+      "currency": "EUR"
+     },
+     "items": 1,
+     "debts": 1
+    },
+    {
+     "bucket": "31_90",
+     "outstanding": {
+      "amount": 0,
+      "currency": "EUR"
+     },
+     "items": 0,
+     "debts": 0
+    },
+    {
+     "bucket": "over_90",
+     "outstanding": {
+      "amount": 0,
+      "currency": "EUR"
+     },
+     "items": 0,
+     "debts": 0
+    }
+   ],
+   "distribution": [
+    {
+     "segment": "lt_10",
+     "outstanding": {
+      "amount": 0,
+      "currency": "EUR"
+     },
+     "items": 0,
+     "debts": 0
+    },
+    {
+     "segment": "10_19",
+     "outstanding": {
+      "amount": 35000,
+      "currency": "EUR"
+     },
+     "items": 1,
+     "debts": 1
+    },
+    {
+     "segment": "20_30",
+     "outstanding": {
+      "amount": 0,
+      "currency": "EUR"
+     },
+     "items": 0,
+     "debts": 0
+    },
+    {
+     "segment": "over_30",
+     "outstanding": {
+      "amount": 0,
+      "currency": "EUR"
+     },
+     "items": 0,
+     "debts": 0
+    }
+   ],
+   "unassigned": {
+    "items": 0,
+    "outstanding": {
+     "amount": 0,
+     "currency": "EUR"
+    }
+   }
+  },
+  "choices": {
+   "mandants": [],
+   "properties": [
+    {
+     "id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+     "name": "Résidence Le Roux"
+    }
+   ]
+  }
+ }
+}

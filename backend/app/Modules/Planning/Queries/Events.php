@@ -66,6 +66,13 @@ final readonly class Events
             $evenement->created_by_user_id,
             $evenement->cancelled_at,
             $evenement->lock_version,
+            $evenement->duration_minutes,
+            $evenement->visit_status,
+            $evenement->visit_report,
+            $evenement->visit_reported_at,
+            $evenement->prospect_name,
+            $evenement->prospect_phone,
+            $evenement->prospect_email,
         );
     }
 
@@ -83,6 +90,7 @@ final readonly class Events
         $requete = PlanningEvent::query()
             ->whereNull('cancelled_at')
             ->when($filtres->kind !== null, fn (Builder $q) => $q->where('kind', $filtres->kind?->value))
+            ->when($filtres->visitStatus !== null, fn (Builder $q) => $q->where('visit_status', $filtres->visitStatus?->value))
             ->when($filtres->propertyId !== null, fn (Builder $q) => $q->where('property_id', $filtres->propertyId))
             ->when($filtres->unitId !== null, fn (Builder $q) => $q->where('unit_id', $filtres->unitId))
             ->when($filtres->collaboratorUserId !== null, fn (Builder $q) => $q->where(fn (Builder $c) => $c->where('created_by_user_id', $filtres->collaboratorUserId)
@@ -158,6 +166,9 @@ final readonly class Events
                 $evenement->unit_id === null ? null : ($libelles->units[$evenement->unit_id]->reference ?? null),
                 $participants[$evenement->id] ?? [],
                 $evenement->lease_id === null ? [] : ($libelles->tenants[$evenement->lease_id] ?? []),
+                $evenement->duration_minutes,
+                $evenement->visit_status,
+                $evenement->prospect_name,
             );
         }, $retenues);
     }

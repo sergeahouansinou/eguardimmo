@@ -6,6 +6,7 @@ namespace App\Modules\Planning\Data;
 
 use App\Modules\Planning\Enums\EventKind;
 use App\Modules\Planning\Enums\Recurrence;
+use App\Modules\Planning\Enums\VisitStatus;
 use Carbon\CarbonInterface;
 
 final readonly class EventViewData
@@ -31,5 +32,12 @@ final readonly class EventViewData
         public string $createdByUserId,
         public ?CarbonInterface $cancelledAt,
         public int $lockVersion,
+        public ?int $durationMinutes = null,
+        public ?VisitStatus $visitStatus = null,
+        public ?string $visitReport = null,
+        public ?CarbonInterface $visitReportedAt = null,
+        public ?string $prospectName = null,
+        public ?string $prospectPhone = null,
+        public ?string $prospectEmail = null,
     ) {}
 }

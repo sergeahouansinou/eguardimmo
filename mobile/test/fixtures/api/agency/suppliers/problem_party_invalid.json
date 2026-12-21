@@ -1,0 +1,13 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/validation_failed",
+  "title": "Données invalides",
+  "status": 422,
+  "detail": "Certaines informations sont invalides.",
+  "code": "validation_failed",
+  "errors": {
+    "company_name": [
+      "Ce champ est obligatoire pour ce type de contact."
+    ]
+  },
+  "request_id": "01a29878-bb4e-70b0-a016-70cae982e804"
+}

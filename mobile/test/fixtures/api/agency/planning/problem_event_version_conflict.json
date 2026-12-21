@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/planning_version_conflict",
+  "title": "Modifié entre-temps",
+  "status": 409,
+  "detail": "L'élément a été modifié depuis sa lecture : rechargez-le avant de renvoyer vos changements.",
+  "code": "planning_version_conflict",
+  "request_id": "01a29878-ef8b-72e8-b71e-75abb824319f"
+}

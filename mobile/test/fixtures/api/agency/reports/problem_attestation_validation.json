@@ -1,0 +1,13 @@
+{
+  "type": "https://api.eguardimmo.test/problems/validation_failed",
+  "title": "Données invalides",
+  "status": 422,
+  "detail": "Certaines informations sont invalides.",
+  "code": "validation_failed",
+  "errors": {
+    "period_start": [
+      "Le champ period start doit être une date antérieure ou égale à period end."
+    ]
+  },
+  "request_id": "01a29881-3272-72aa-b8e7-066b0358fa81"
+}

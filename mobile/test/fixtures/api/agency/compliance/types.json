@@ -1,0 +1,152 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-6000-7000-8000-000000000001",
+      "vocabulary": "certificate_type",
+      "key": "professional_card",
+      "labels": {
+        "fr": "Carte professionnelle",
+        "en": "professional_card"
+      },
+      "semantic_key": "professional_card",
+      "parent_id": null,
+      "position": 1,
+      "metadata": {
+        "default_validity_months": 120,
+        "reminder_days": 60,
+        "retention_years": 10,
+        "data_schema": []
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a1ef81-6000-7000-8000-000000000002",
+      "vocabulary": "certificate_type",
+      "key": "financial_guarantee",
+      "labels": {
+        "fr": "Garantie financière",
+        "en": "financial_guarantee"
+      },
+      "semantic_key": "financial_guarantee",
+      "parent_id": null,
+      "position": 2,
+      "metadata": {
+        "default_validity_months": 12,
+        "reminder_days": 60,
+        "retention_years": 10,
+        "data_schema": {
+          "guaranteed_amount": {
+            "type": "integer",
+            "required": true,
+            "min": 0
+          }
+        }
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a1ef81-6000-7000-8000-000000000003",
+      "vocabulary": "certificate_type",
+      "key": "professional_liability",
+      "labels": {
+        "fr": "Responsabilité civile professionnelle",
+        "en": "professional_liability"
+      },
+      "semantic_key": "professional_liability",
+      "parent_id": null,
+      "position": 3,
+      "metadata": {
+        "default_validity_months": 12,
+        "reminder_days": 60,
+        "retention_years": 10,
+        "data_schema": []
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a1ef81-6000-7000-8000-000000000004",
+      "vocabulary": "certificate_type",
+      "key": "energy_performance",
+      "labels": {
+        "fr": "Diagnostic de performance énergétique",
+        "en": "energy_performance"
+      },
+      "semantic_key": "energy_performance",
+      "parent_id": null,
+      "position": 4,
+      "metadata": {
+        "default_validity_months": 120,
+        "reminder_days": 90,
+        "retention_years": 10,
+        "data_schema": {
+          "energy_class": {
+            "type": "string",
+            "required": true,
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G"
+            ]
+          },
+          "ghg_class": {
+            "type": "string",
+            "required": false,
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G"
+            ]
+          }
+        }
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a1ef81-6000-7000-8000-000000000005",
+      "vocabulary": "certificate_type",
+      "key": "asbestos",
+      "labels": {
+        "fr": "Diagnostic amiante",
+        "en": "asbestos"
+      },
+      "semantic_key": null,
+      "parent_id": null,
+      "position": 5,
+      "metadata": {
+        "default_validity_months": null,
+        "reminder_days": 30,
+        "retention_years": 10,
+        "data_schema": []
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    }
+  ]
+}

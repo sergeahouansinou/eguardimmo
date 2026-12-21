@@ -23,6 +23,7 @@ final class RoleMatrix
 
     private const array SUBSCRIPTION_BILLING = [
         'subscriptions.organization.checkout',
+        'subscriptions.organization.hosted-checkout',
         'subscriptions.organization.change',
         'subscriptions.organization.cancel',
         'subscriptions.organization.resume',
@@ -55,8 +56,8 @@ final class RoleMatrix
             self::domain('properties', ['properties.*'], [], 'wwwr'),
             self::domain('planning', ['planning.*'], ['planning.tasks.complete', 'planning.tasks.reopen'], 'wwwr'),
             self::domain('planning_task_progress', ['planning.tasks.complete', 'planning.tasks.reopen'], [], 'wwww', code: true),
-            self::domain('leases', ['leases.*'], ['leases.documents.*', 'leases.insurance*', 'leases.notice-requests.*'], 'wwwr'),
-            self::domain('leases_followup', ['leases.documents.*', 'leases.insurance*', 'leases.notice-requests.*'], [], 'www-'),
+            self::domain('leases', ['leases.*'], ['leases.documents.*', 'leases.insurance*', 'leases.notice-requests.*', 'leases.contract'], 'wwwr'),
+            self::domain('leases_followup', ['leases.documents.*', 'leases.insurance*', 'leases.notice-requests.*', 'leases.contract'], [], 'www-'),
             self::domain('inspections', ['inspections.*'], [], 'www-'),
             self::domain('rent_collection', ['rent.payments.index', 'rent.payments.show', 'rent.payments.store', 'rent.installments.index', 'rent.installments.show', 'rent.installments.notice.download', 'rent.leases.balance', 'rent.receipts.index', 'rent.receipts.show', 'rent.receipts.download', 'rent.overview'], [], 'wwwp'),
             self::domain('rent_operations', ['rent.installments.cancel', 'rent.installments.issue', 'rent.installments.issue-due', 'rent.installments.receipt', 'rent.leases.installments.generate', 'rent.payments.cancel', 'rent.receipts.issue-pending'], [], 'www-'),
@@ -118,7 +119,7 @@ final class RoleMatrix
         'ownerFunds.trust.deposits.confirm', 'ownerFunds.trust.deposits.store', 'ownerFunds.trust.withdrawals.store',
     ];
 
-    private const array REPORTING_REGISTERS = ['reporting.notices.*', 'reporting.inspections.*', 'reporting.insurances.*'];
+    private const array REPORTING_REGISTERS = ['reporting.notices.*', 'reporting.inspections.*', 'reporting.insurances.*', 'reporting.attestations.*'];
 
     private const array CHARGES_THIRD_PARTY = ['charges.exercises.statements.export', 'charges.expenses.approve', 'charges.expenses.export'];
 

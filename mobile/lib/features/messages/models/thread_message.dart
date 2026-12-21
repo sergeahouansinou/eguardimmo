@@ -79,6 +79,28 @@ class const ThreadMessage({
     );
   }
 
+  /// Message d'un fil interne : seul l'identifiant de l'auteur est donné,
+  /// son nom vient des participants du fil.
+  factory ThreadMessage.fromInternal(
+    Map<String, Object?> json, {
+    required String viewerId,
+    required Map<String, String> names,
+  }) {
+    final authorId = Json.string(json, 'author_id');
+    final mine = authorId == viewerId;
+    return ThreadMessage(
+      id: Json.string(json, 'id'),
+      clientId: null,
+      authorName: names[authorId] ?? 'Collègue',
+      side: mine ? MessageSide.me : MessageSide.team,
+      mine: mine,
+      body: Json.string(json, 'body'),
+      sentAt: Json.date(json, 'sent_at'),
+      redacted: false,
+      attachments: _attachments(json),
+    );
+  }
+
   static List<ThreadAttachment> _attachments(Map<String, Object?> json) => [
     for (final entry in Json.list(json['attachments'], 'attachments'))
       ThreadAttachment.fromJson(Json.object(entry, 'attachments')),

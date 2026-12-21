@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/subject_not_found",
+  "title": "Objet introuvable",
+  "status": 404,
+  "detail": "Cet objet n'existe pas dans votre organisation ou ne peut pas porter de pièce.",
+  "code": "subject_not_found",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

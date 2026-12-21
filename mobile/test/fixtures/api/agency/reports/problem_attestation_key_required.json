@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/report_idempotency_key_required",
+  "title": "Clé d'idempotence requise",
+  "status": 422,
+  "detail": "L'en-tête Idempotency-Key est obligatoire pour cette action.",
+  "code": "report_idempotency_key_required",
+  "request_id": "01a29881-326a-71c2-ae9f-51c7bd4f022b"
+}

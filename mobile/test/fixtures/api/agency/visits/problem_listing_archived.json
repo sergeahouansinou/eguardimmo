@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/listing_archived",
+  "title": "Annonce archivée",
+  "status": 409,
+  "detail": "Une annonce archivée ne se modifie plus : republiez-la d'abord.",
+  "code": "listing_archived",
+  "request_id": "01a1ef81-9999-7000-8000-000000000002"
+}

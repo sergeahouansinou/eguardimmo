@@ -27,6 +27,8 @@ class const ThreadSummary({
   required final DateTime? counterpartReadAt,
   required final DateTime? mutedUntil,
   required final bool canReply,
+  final String? mutedReason,
+  final bool internal = false,
 }) {
   /// `CounterpartThreadResource` (locataire et mandant) : l'agence est le nom
   /// affiché, `can_reply` vient du serveur (fil fermé, restreint, mandat
@@ -98,9 +100,39 @@ class const ThreadSummary({
       hasAttachments: Json.boolean(json, 'has_attachments'),
       counterpartReadAt: Json.dateOrNull(json, 'counterpart_last_read_at'),
       mutedUntil: Json.dateOrNull(json, 'muted_until'),
+      mutedReason: Json.stringOrNull(json, 'muted_reason'),
       canReply: true,
     );
   }
+
+  /// `ConversationSummaryResource` (fil interne de l'équipe) : pas d'état ni
+  /// de bail ; `viewerId` dit quel auteur est la personne connectée.
+  factory ThreadSummary.fromInternal(
+    Map<String, Object?> json, {
+    required String viewerId,
+  }) => ThreadSummary(
+    id: Json.string(json, 'id'),
+    subject: Json.string(json, 'subject'),
+    status: ThreadStatus.open,
+    counterpartName: Json.stringOrNull(
+      Json.childOrNull(json, 'counterpart') ?? const {},
+      'name',
+    ),
+    reference: null,
+    preview: Json.string(json, 'preview'),
+    lastMessageAt: Json.date(json, 'last_message_at'),
+    lastAuthor: Json.stringOrNull(json, 'last_author_id') == viewerId
+        ? MessageSide.me
+        : MessageSide.team,
+    unread: Json.boolean(json, 'unread'),
+    awaitingReply: Json.boolean(json, 'awaiting_reply'),
+    messageCount: Json.integer(json, 'message_count'),
+    hasAttachments: Json.boolean(json, 'has_attachments'),
+    counterpartReadAt: null,
+    mutedUntil: null,
+    canReply: true,
+    internal: true,
+  );
 
   static String? _reference(String label, String? reference) =>
       reference == null ? null : '$label $reference';
@@ -116,6 +148,9 @@ class const ThreadSummary({
     String? preview,
     MessageSide? lastAuthor,
     int? messageCount,
+    DateTime? mutedUntil,
+    String? mutedReason,
+    bool clearMuted = false,
   }) => ThreadSummary(
     id: id,
     subject: subject,
@@ -130,8 +165,10 @@ class const ThreadSummary({
     messageCount: messageCount ?? this.messageCount,
     hasAttachments: hasAttachments,
     counterpartReadAt: counterpartReadAt ?? this.counterpartReadAt,
-    mutedUntil: mutedUntil,
+    mutedUntil: clearMuted ? null : mutedUntil ?? this.mutedUntil,
+    mutedReason: clearMuted ? null : mutedReason ?? this.mutedReason,
     canReply: canReply ?? this.canReply,
+    internal: internal,
   );
 }
 

@@ -1,0 +1,61 @@
+{
+  "data": [
+    {
+      "id": "01a29881-3251-7268-8a55-fa046be3f039",
+      "number": "ATT-000001",
+      "type": "rent",
+      "lease_id": "01a29881-314c-7377-b11c-38753626b8e0",
+      "lease_reference": "BL-2026-57630",
+      "period": {
+        "start": "2026-11-01",
+        "end": "2026-11-30"
+      },
+      "as_of": null,
+      "currency": "EUR",
+      "totals": {
+        "rent": {
+          "amount": 65000,
+          "currency": "EUR"
+        },
+        "charges": {
+          "amount": 5000,
+          "currency": "EUR"
+        },
+        "total": {
+          "amount": 70000,
+          "currency": "EUR"
+        }
+      },
+      "tenants": [
+        {
+          "party_id": "01a29881-3151-71a9-9a71-5c1845c56420",
+          "name": "Alix Pelletier"
+        }
+      ],
+      "unit": {
+        "id": "01a29881-3150-7246-826b-80b047b6d0e0",
+        "reference": "LOT-71916",
+        "property_name": "Résidence Lombard",
+        "address": {
+          "line1": "12 rue du Port",
+          "postal_code": "13002",
+          "city": "Marseille",
+          "country": "FR"
+        }
+      },
+      "issued_at": "2026-12-05T10:00:00+00:00"
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api.eguardimmo.test/api/v1/org/01a29881-3138-7377-9c99-9590ae2a86cf/reporting/leases/01a29881-314c-7377-b11c-38753626b8e0/attestations",
+    "per_page": 25,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

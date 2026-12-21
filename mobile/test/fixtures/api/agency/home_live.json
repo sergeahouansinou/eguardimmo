@@ -1,0 +1,8 @@
+{"data": [
+  {"id": "0192a0a0-0000-7000-8000-0000000000c1", "occurred_at": "2026-11-30T08:12:44+00:00", "type": "paiement",
+   "label": "Paiement de loyer enregistré", "action": "rent.payment.recorded",
+   "actor": {"kind": "member", "id": "0192a0a0-0000-7000-8000-0000000000d1", "name": "Awa Traoré", "active": true},
+   "subject": {"type": "rent_payment", "id": "0192a0a0-0000-7000-8000-0000000000e1", "label": null},
+   "summary": null, "ip": null, "device": null}
+ ],
+ "meta": {"has_more": false, "next_cursor": null}}

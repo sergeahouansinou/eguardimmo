@@ -1,0 +1,100 @@
+{
+  "data": [
+    {
+      "id": "01a1ef80-1111-7000-8000-000000000b01",
+      "reference": "B-2026-014",
+      "phase": "running",
+      "state": "running",
+      "letting": "unfurnished",
+      "regime_key": "fr_habitation",
+      "start_date": "2025-03-01",
+      "end_date": "2028-02-29",
+      "departure_on": null,
+      "currency": "XOF",
+      "is_archived": false,
+      "unit": {
+        "id": "01a1ef80-4444-7000-8000-000000000e01",
+        "reference": "A12",
+        "property": {
+          "id": "01a1ef80-5555-7000-8000-000000000f01",
+          "name": "Résidence Lagune"
+        },
+        "address": "12 rue des Palmiers, Cotonou",
+        "unit_type": {
+          "key": "apartment",
+          "semantic_key": "apartment"
+        },
+        "surface_hundredths": 6500,
+        "floor": 2
+      },
+      "tenants": [
+        {
+          "id": "01a1ef80-2222-7000-8000-0000000000c1",
+          "display_name": "Awa Kpossou"
+        }
+      ],
+      "mandant": null,
+      "rent": null,
+      "debt": null,
+      "next_revision_on": null,
+      "insurance": {
+        "state": "valid",
+        "until": "2027-03-01"
+      }
+    },
+    {
+      "id": "01a1ef80-1111-7000-8000-000000000b02",
+      "reference": "B-2026-027",
+      "phase": "running",
+      "state": "running",
+      "letting": "unfurnished",
+      "regime_key": "fr_habitation",
+      "start_date": "2025-03-01",
+      "end_date": "2028-02-29",
+      "departure_on": null,
+      "currency": "XOF",
+      "is_archived": false,
+      "unit": {
+        "id": "01a1ef80-4444-7000-8000-000000000e01",
+        "reference": "A12",
+        "property": {
+          "id": "01a1ef80-5555-7000-8000-000000000f01",
+          "name": "Résidence du Port"
+        },
+        "address": "12 rue des Palmiers, Cotonou",
+        "unit_type": {
+          "key": "apartment",
+          "semantic_key": "apartment"
+        },
+        "surface_hundredths": 6500,
+        "floor": 2
+      },
+      "tenants": [
+        {
+          "id": "01a1ef80-2222-7000-8000-0000000000c1",
+          "display_name": "Awa Kpossou"
+        }
+      ],
+      "mandant": null,
+      "rent": null,
+      "debt": null,
+      "next_revision_on": null,
+      "insurance": {
+        "state": "valid",
+        "until": "2027-03-01"
+      }
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 20,
+    "total": 2,
+    "last_page": 1,
+    "as_of": "2026-11-20"
+  },
+  "counts": {
+    "all": 2
+  },
+  "kpis": {},
+  "facets": {}
+}

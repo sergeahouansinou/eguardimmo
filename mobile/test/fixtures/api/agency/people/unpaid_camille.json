@@ -1,0 +1,39 @@
+{
+ "data": [
+  {
+   "type": "installment",
+   "item_id": "01a24d18-ded6-715b-955f-c2066e226b42",
+   "installment_id": "01a24d18-ded6-715b-955f-c2066e226b42",
+   "invoice_id": null,
+   "reference": null,
+   "lease": {
+    "id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+    "reference": "BL-2026-71891"
+   },
+   "party": {
+    "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+    "name": "Camille Hernandez"
+   },
+   "period": {
+    "start": "2026-12-01",
+    "end": "2026-12-31"
+   },
+   "issued_on": null,
+   "due_date": "2026-12-05",
+   "days_overdue": 16,
+   "status": "partially_paid",
+   "total": {
+    "amount": 65000,
+    "currency": "EUR"
+   },
+   "outstanding": {
+    "amount": 35000,
+    "currency": "EUR"
+   },
+   "case": null
+  }
+ ],
+ "meta": {
+  "next_after": null
+ }
+}

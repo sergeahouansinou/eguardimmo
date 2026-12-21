@@ -1,0 +1,88 @@
+{
+ "data": {
+  "id": "01a2987f-c814-722f-8cc7-449d3b48e85f",
+  "case_id": "01a2987f-a53a-72d4-9962-e1735b70e448",
+  "number": "EP-2026-0001",
+  "generated_on": "2026-12-21",
+  "size_bytes": 87987,
+  "sha256": "7fb455f92935a241e16fd640457807a89f74230fc4b1898322fc8411bbdeef24",
+  "total_due": {
+   "amount": 35000,
+   "currency": "EUR"
+  },
+  "pieces": [
+   {
+    "kind": "statement",
+    "label": "Décompte des sommes dues",
+    "number": "DEC-000001",
+    "sha256": "dd2c3c19f050944295b94e9a96308883f071639cf60013ba0f19822c96b00efe",
+    "item_id": null,
+    "file_name": "decompte-EP-2026-0001.pdf"
+   },
+   {
+    "kind": "rent_notice",
+    "label": "Avis d'échéance",
+    "number": "AV-2026-0001",
+    "sha256": "bfb77f9248c79f826f7b014cf2513d4128217125c2f084e517687455d4043599",
+    "item_id": "01a24d18-ded6-715b-955f-c2066e226b42",
+    "file_name": "avis-echeance-AV-2026-0001.pdf"
+   },
+   {
+    "kind": "lease",
+    "label": "Fiche du bail",
+    "number": "BL-2026-71891",
+    "sha256": "6bab34aa605990562f9e034f5b1664712e54739bbcf28fb03712db5803203930",
+    "item_id": null,
+    "file_name": "fiche-bail-BL-2026-71891.pdf"
+   },
+   {
+    "kind": "ledger_extract",
+    "label": "Extrait du grand livre",
+    "number": null,
+    "sha256": "c467b304a2fbc262fe61e0bfa78f71aecc2da44fb5b6f6f2eb1c5ef06db4db9f",
+    "item_id": null,
+    "file_name": "extrait-grand-livre-BL-2026-71891.pdf"
+   }
+  ],
+  "statement": {
+   "case": {
+    "number": "RC-2026-0001",
+    "opened_on": "2026-12-21"
+   },
+   "kind": "recovery_statement",
+   "lease": {
+    "id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+    "reference": "BL-2026-71891"
+   },
+   "lines": [
+    {
+     "type": "installment",
+     "total": 65000,
+     "item_id": "01a24d18-ded6-715b-955f-c2066e226b42",
+     "due_date": "2026-12-05",
+     "issued_on": null,
+     "reference": null,
+     "period_end": "2026-12-31",
+     "outstanding": 35000,
+     "period_start": "2026-12-01"
+    }
+   ],
+   "debtor": {
+    "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+    "name": "Camille Hernandez"
+   },
+   "issuer": {
+    "name": "Agence de test eGuardImmo"
+   },
+   "totals": {
+    "called": 65000,
+    "outstanding": 35000
+   },
+   "currency": "EUR",
+   "generated_on": "2026-12-21",
+   "bundle_number": "EP-2026-0001",
+   "template_version": "recovery-2"
+  },
+  "transmissions": []
+ }
+}

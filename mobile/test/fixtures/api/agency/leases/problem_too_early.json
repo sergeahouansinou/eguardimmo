@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/lease_revision_too_early",
+  "title": "Révision trop tôt",
+  "status": 409,
+  "detail": "Une révision est possible un an après.",
+  "code": "lease_revision_too_early",
+  "request_id": "01a1ef81-9999-7000-8000-000000000003"
+}

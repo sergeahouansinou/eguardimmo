@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-cb00-7000-8000-000000000001",
+      "entity": "lease",
+      "key": "parking",
+      "labels": {
+        "fr": "Place de parking",
+        "en": "Parking"
+      },
+      "type": "text",
+      "vocabulary": null,
+      "options": null,
+      "required": false,
+      "position": 1,
+      "type_locked": false,
+      "archived": false
+    }
+  ],
+  "meta": {
+    "next_cursor": null
+  }
+}

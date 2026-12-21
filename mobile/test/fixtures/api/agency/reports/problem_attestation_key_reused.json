@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/attestation_idempotency_key_reused",
+  "title": "Clé d'idempotence déjà utilisée",
+  "status": 409,
+  "detail": "Cette clé d'idempotence a déjà servi pour une demande d'attestation différente.",
+  "code": "attestation_idempotency_key_reused",
+  "request_id": "01a29881-3263-706e-b506-b78d2dcec057"
+}

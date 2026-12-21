@@ -1,0 +1,44 @@
+{
+  "data": {
+    "id": "0193f200-0000-7000-8000-000000000003",
+    "subject": "Assemblée des mandants",
+    "body": "Bonjour {{ Prénom }}, l'assemblée se tient en janvier.",
+    "audience": "mandants",
+    "audience_label": "Tous les mandants",
+    "building_ids": [],
+    "building_names": [],
+    "estimated_recipient_count": null,
+    "status": "sent",
+    "copy_to_history": true,
+    "scheduled_at": null,
+    "sending_started_at": "2026-11-05T08:00:00+00:00",
+    "sent_at": "2026-11-05T08:04:00+00:00",
+    "cancelled_at": null,
+    "content_purged": false,
+    "recipient_count": 42,
+    "failed_count": 1,
+    "metrics": {
+      "queued": 0,
+      "sending": 0,
+      "sent": 38,
+      "unknown": 0,
+      "bounced": 1,
+      "failed": 1,
+      "suppressed": 0,
+      "skipped_no_email": 2,
+      "read": 19,
+      "unsubscribed": 1
+    },
+    "attachments": [
+      {
+        "id": "0193f300-0000-7000-8000-000000000001",
+        "name": "convocation.pdf",
+        "size_bytes": 81234
+      }
+    ],
+    "created_by_user_id": "0193d2a0-0000-7000-8000-0000000000c1",
+    "lock_version": 1,
+    "created_at": "2026-11-10T09:00:00+00:00",
+    "updated_at": "2026-11-10T09:30:00+00:00"
+  }
+}

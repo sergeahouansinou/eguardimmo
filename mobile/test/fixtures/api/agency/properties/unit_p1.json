@@ -1,0 +1,29 @@
+{
+  "data": {
+    "id": "01a1ef81-4fa8-7000-8000-000000000003",
+    "property": {
+      "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+      "name": "Résidence Roy"
+    },
+    "parent_unit_id": "01a1ef81-4fa8-7000-8000-000000000001",
+    "unit_type": {
+      "id": "01a1ef81-4fac-7000-8000-000000000002",
+      "key": "parking",
+      "label": "Parking",
+      "semantic_key": "parking"
+    },
+    "reference": "P-1",
+    "floor": -1,
+    "surface_hundredths": null,
+    "characteristics": {
+      "spot_number": "12",
+      "covered": true
+    },
+    "custom_fields": {},
+    "photo_count": 0,
+    "cover_photo_id": null,
+    "lock_version": 1,
+    "archived_at": null,
+    "tags": []
+  }
+}

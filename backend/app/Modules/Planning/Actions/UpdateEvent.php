@@ -7,6 +7,8 @@ namespace App\Modules\Planning\Actions;
 use App\Modules\Organizations\PublicApi\OrganizationDirectory;
 use App\Modules\Planning\Data\EventChangesData;
 use App\Modules\Planning\Enums\ErrorCode;
+use App\Modules\Planning\Enums\EventKind;
+use App\Modules\Planning\Enums\VisitStatus;
 use App\Modules\Planning\Models\PlanningEvent;
 use App\Modules\Planning\Support\ActiveSeries;
 use App\Modules\Planning\Support\EventAttendees;
@@ -19,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 
 final readonly class UpdateEvent
 {
-    private const array CHAMPS = ['kind', 'title', 'notes', 'starts_on', 'start_time', 'recurrence', 'recurrence_until', 'reminder_offset_minutes', 'property_id', 'unit_id', 'lease_id'];
+    private const array CHAMPS = ['kind', 'title', 'notes', 'starts_on', 'start_time', 'recurrence', 'recurrence_until', 'reminder_offset_minutes', 'property_id', 'unit_id', 'lease_id', ...EventRules::CHAMPS_VISITE];
 
     private const array LIENS = ['property_id', 'unit_id', 'lease_id'];
 
@@ -53,6 +55,16 @@ final readonly class UpdateEvent
             $evenement->fill($champs);
 
             EventRules::assertCoherent($evenement->starts_on->toDateString(), $evenement->recurrence, $evenement->recurrence_until?->toDateString());
+
+            EventRules::assertVisitFieldsFit($evenement, array_keys($champs));
+
+            if ($evenement->kind === EventKind::Visit && $evenement->visit_status === null) {
+                $evenement->visit_status = VisitStatus::Planned;
+            }
+
+            if ($evenement->isDirty('visit_report')) {
+                $evenement->visit_reported_at = $evenement->visit_report === null ? null : CarbonImmutable::now();
+            }
 
             $etaitActive || $this->series->assertRoomFor($evenement);
 

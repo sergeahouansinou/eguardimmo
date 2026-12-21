@@ -25,7 +25,7 @@ it('décrit un compte sans 2FA ni compte lié', function (): void {
             'email' => 'jeanne@exemple.fr',
             'email_verified' => true,
             'has_password' => true,
-            'two_factor' => ['enabled' => false, 'enabled_at' => null, 'backup_codes_remaining' => 0, 'backup_codes_total' => 0],
+            'two_factor' => ['enabled' => false, 'enabled_at' => null, 'backup_codes_remaining' => 0, 'backup_codes_total' => 0, 'pending' => false, 'pending_expires_at' => null],
             'linked_accounts' => [
                 ['provider' => 'google', 'linked' => false, 'email' => null, 'linked_at' => null],
                 ['provider' => 'apple', 'linked' => false, 'email' => null, 'linked_at' => null],

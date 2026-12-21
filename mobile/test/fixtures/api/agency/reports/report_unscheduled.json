@@ -1,0 +1,147 @@
+{
+  "data": {
+    "id": "01a29880-f61d-71ce-8499-193870c53762",
+    "number": null,
+    "status": "generated",
+    "mandant": {
+      "party_id": "01a29880-f4a6-7318-9665-73e4695561d2",
+      "name": "William Gimenez"
+    },
+    "period": {
+      "kind": "monthly",
+      "start": "2026-12-01",
+      "end": "2026-12-31"
+    },
+    "currency": "EUR",
+    "sections": [
+      "rent",
+      "fees"
+    ],
+    "options": {
+      "letterhead": true,
+      "reminder_detail": false,
+      "receipts_attached": false
+    },
+    "totals": {
+      "opening_balance": {
+        "amount": 70000,
+        "currency": "EUR"
+      },
+      "collected": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "fees": {
+        "amount": 5880,
+        "currency": "EUR"
+      },
+      "works": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "payout": {
+        "amount": 64120,
+        "currency": "EUR"
+      },
+      "adjustments": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "closing_balance": {
+        "amount": 0,
+        "currency": "EUR"
+      }
+    },
+    "template_version": "CRG-1",
+    "supersedes_id": null,
+    "rectification_reason": null,
+    "scheduled_for": null,
+    "notify": false,
+    "generated_at": "2027-01-10T10:00:00+00:00",
+    "published_at": null,
+    "first_read_at": null,
+    "lock_version": 5,
+    "created_at": "2027-01-10T10:00:00+00:00",
+    "lines": [
+      {
+        "position": 1,
+        "kind": "fee",
+        "date": "2026-12-10",
+        "unit_id": null,
+        "lease_id": null,
+        "mandate_id": null,
+        "label": "Règlement de la facture FA-2026-0001",
+        "amount": {
+          "amount": 4900,
+          "currency": "EUR"
+        },
+        "direction": "debit"
+      },
+      {
+        "position": 2,
+        "kind": "fee_vat",
+        "date": "2026-12-10",
+        "unit_id": null,
+        "lease_id": null,
+        "mandate_id": null,
+        "label": "TVA sur honoraires",
+        "amount": {
+          "amount": 980,
+          "currency": "EUR"
+        },
+        "direction": "debit"
+      },
+      {
+        "position": 3,
+        "kind": "payout",
+        "date": "2026-12-10",
+        "unit_id": null,
+        "lease_id": null,
+        "mandate_id": null,
+        "label": "Reversement validé",
+        "amount": {
+          "amount": 64120,
+          "currency": "EUR"
+        },
+        "direction": "debit"
+      }
+    ],
+    "units": [
+      {
+        "id": "01a29880-f49f-705f-b36c-89e96ff3294e",
+        "reference": "LOT-33979",
+        "property_name": "Résidence Pruvost",
+        "address": {
+          "line1": "12 rue du Port",
+          "postal_code": "13002",
+          "city": "Marseille",
+          "country": "FR"
+        },
+        "mandate_id": "01a29880-f4a7-7013-b669-669bfa9d1897",
+        "lease_id": "01a29880-f49d-721c-84a0-9c07b335689a",
+        "lease_reference": "BL-2026-65509",
+        "tenants": [
+          "Frédérique Dubois"
+        ]
+      }
+    ],
+    "mandates": [
+      {
+        "id": "01a29880-f4a7-7013-b669-669bfa9d1897",
+        "reference": "M-2026-37056",
+        "status": "active",
+        "fee_kind": "percentage",
+        "fee_basis_points": 700,
+        "fee_flat_amount": null,
+        "fee_base": "rent_and_charges",
+        "fee_minimum_amount": 0,
+        "fee_tax_mode": "excl_tax",
+        "unit_ids": [
+          "01a29880-f49f-705f-b36c-89e96ff3294e"
+        ]
+      }
+    ],
+    "receipts": [],
+    "recovery_cases": []
+  }
+}

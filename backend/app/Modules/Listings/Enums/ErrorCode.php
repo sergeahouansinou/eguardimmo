@@ -13,6 +13,7 @@ enum ErrorCode: string
     case ListingStaleVersion = 'listing_stale_version';
     case ListingArchived = 'listing_archived';
     case ListingCityInvalid = 'listing_city_invalid';
+    case LeadNotFound = 'lead_not_found';
 
     public function problem(): ApiProblem
     {
@@ -22,7 +23,7 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::ListingNotFound => 404,
+            self::ListingNotFound, self::LeadNotFound => 404,
             self::ListingIncomplete, self::ListingCityInvalid => 422,
             self::ListingStaleVersion, self::ListingArchived => 409,
         };
@@ -36,6 +37,7 @@ enum ErrorCode: string
             self::ListingStaleVersion => 'Modifiée entre-temps',
             self::ListingArchived => 'Annonce archivée',
             self::ListingCityInvalid => 'Ville inconnue',
+            self::LeadNotFound => 'Demande introuvable',
         };
     }
 
@@ -47,6 +49,7 @@ enum ErrorCode: string
             self::ListingStaleVersion => 'L\'annonce a été modifiée depuis sa lecture : rechargez-la avant de renvoyer vos changements.',
             self::ListingArchived => 'Une annonce archivée ne se modifie plus : republiez-la d\'abord.',
             self::ListingCityInvalid => 'La ville indiquée n\'existe pas dans le référentiel.',
+            self::LeadNotFound => 'Cette demande de visite n\'existe pas.',
         };
     }
 }

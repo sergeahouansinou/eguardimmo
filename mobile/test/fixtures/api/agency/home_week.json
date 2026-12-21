@@ -1,0 +1,10 @@
+{"data": [
+  {"event_id": "0192a0a0-0000-7000-8000-000000000001", "occurrence_on": "2026-11-30", "kind": "visit", "title": "Visite du T3 rue des Lilas",
+   "start_time": "10:00", "timezone": "Europe/Paris", "all_day": false, "starts_at": "2026-11-30T09:00:00Z", "recurrence": "none",
+   "property_id": "0192a0a0-0000-7000-8000-0000000000a1", "unit_id": "0192a0a0-0000-7000-8000-0000000000b1", "lease_id": null,
+   "property": {"id": "0192a0a0-0000-7000-8000-0000000000a1", "name": "Résidence Les Lilas"},
+   "unit": {"id": "0192a0a0-0000-7000-8000-0000000000b1", "reference": "A-12"}, "attendees": [], "tenants": []},
+  {"event_id": "0192a0a0-0000-7000-8000-000000000002", "occurrence_on": "2026-12-02", "kind": "deadline", "title": "Échéance de la garantie décennale",
+   "start_time": null, "timezone": "Europe/Paris", "all_day": true, "starts_at": null, "recurrence": "none",
+   "property_id": null, "unit_id": null, "lease_id": null, "property": null, "unit": null, "attendees": [], "tenants": []}
+]}

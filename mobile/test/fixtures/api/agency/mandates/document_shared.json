@@ -1,0 +1,12 @@
+{
+  "data": {
+    "id": "01a1ef81-6200-7000-8000-000000000003",
+    "mandate_id": "01a1ef81-6000-7000-8000-000000000001",
+    "stored_file_id": "01a1ef82-0006-7000-8000-000000000006",
+    "kind": "diagnostic",
+    "uploaded_by_kind": "agency",
+    "shared_by_user_id": "01a1ef81-4f00-7000-8000-0000000000d1",
+    "shared_at": "2026-12-21T10:00:00+00:00",
+    "revoked_at": null
+  }
+}

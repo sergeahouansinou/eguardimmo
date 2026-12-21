@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import '../../../core/services/api_exception.dart';
+import '../../../core/services/attachment_picker.dart';
 import '../../../core/state/async_view_model.dart';
 import '../../../core/utils/api_error_text.dart';
 import '../../../core/utils/idempotency_key.dart';
 import '../../../core/utils/poller.dart';
+import '../models/attachment_rules.dart';
 import '../models/messaging_scope.dart';
 import '../models/thread.dart';
 import '../models/thread_message.dart';
@@ -21,7 +23,9 @@ class ThreadViewModel(
   super.logger,
   final Duration pollInterval = const Duration(seconds: 10),
   final String Function() newClientId = IdempotencyKey.generate,
+  final Future<String> Function()? loadRole,
 }) extends AsyncViewModel<ThreadDetail> {
+  static const _restrictRoles = {'owner', 'admin'};
   static const _maxCatchUpPages = 5;
   static const _reloadCodes = {
     'conversation_closed',
@@ -34,6 +38,9 @@ class ThreadViewModel(
   bool _sending = false;
   bool _loadingEarlier = false;
   bool _closing = false;
+  bool _redacting = false;
+  bool _canRestrict = false;
+  bool _roleResolved = false;
   String? _pollNotice;
   String? _sendError;
   String? _actionError;
@@ -44,6 +51,12 @@ class ThreadViewModel(
   bool get sending => _sending;
   bool get loadingEarlier => _loadingEarlier;
   bool get closing => _closing;
+  bool get redacting => _redacting;
+
+  /// Réservé au propriétaire et à l'administrateur, sur un fil avec
+  /// contrepartie ; le serveur reste juge (403 `role_forbidden`).
+  bool get canRestrict =>
+      _canRestrict && !(state.dataOrNull?.summary.internal ?? true);
   String? get pollNotice => _pollNotice;
   String? get sendError => _sendError;
   String? get actionError => _actionError;
@@ -61,6 +74,7 @@ class ThreadViewModel(
   Future<void> load({bool keepPrevious = true}) async {
     await super.load(keepPrevious: keepPrevious);
     if (state.dataOrNull?.summary.unread ?? false) unawaited(_markRead());
+    unawaited(_resolveRole());
   }
 
   Future<void> loadEarlier() async {
@@ -97,12 +111,24 @@ class ThreadViewModel(
 
   /// Renvoie vrai quand le message est parti : l'appelant peut alors vider son
   /// brouillon. Sinon [sendError] dit pourquoi et le texte reste à renvoyer.
-  Future<bool> send(String text) async {
+  /// Un renvoi identique (texte et fichiers) garde le même `client_id`.
+  Future<bool> send(
+    String text, {
+    List<PickedAttachment> attachments = const [],
+  }) async {
     final body = text.trim();
     final current = state.dataOrNull;
     if (_sending || body.isEmpty || current == null) return false;
-    if (_draft != body) {
-      _draft = body;
+    final problem = AttachmentRules.problem(attachments);
+    if (problem != null) {
+      _sendError = problem;
+      notifySafely();
+      return false;
+    }
+    final fingerprint =
+        '$body|${[for (final f in attachments) '${f.name}:${f.bytes.length}']}';
+    if (_draft != fingerprint) {
+      _draft = fingerprint;
       _draftClientId = newClientId();
     }
     _sending = true;
@@ -114,6 +140,8 @@ class ThreadViewModel(
         threadId,
         body: body,
         clientId: _draftClientId!,
+        attachments: attachments,
+        internal: current.summary.internal,
       );
       _draft = null;
       _draftClientId = null;
@@ -162,6 +190,80 @@ class ThreadViewModel(
     }
   }
 
+  /// Retire un de ses messages (15 minutes après l'envoi, côté serveur).
+  Future<void> redact(ThreadMessage message) async {
+    final current = state.dataOrNull;
+    if (current == null || _redacting) return;
+    _redacting = true;
+    _actionError = null;
+    notifySafely();
+    try {
+      final redacted = await _service.redact(_endpoint, threadId, message.id);
+      final latest = state.dataOrNull ?? current;
+      replaceData(
+        latest.copyWith(
+          messages: [
+            for (final item in latest.messages)
+              item.id == redacted.id ? redacted : item,
+          ],
+        ),
+      );
+    } on ApiException catch (error) {
+      _actionError = ApiErrorText.of(error);
+    } on Exception catch (error, stack) {
+      logger.error('Retrait impossible', error: error, stack: stack);
+      _actionError = AsyncViewModel.genericFailure;
+    } finally {
+      _redacting = false;
+      notifySafely();
+    }
+  }
+
+  /// Écritures sous preuve d'identité : l'erreur remonte à l'appelant
+  /// (`guardedWrite`) qui rejoue après la confirmation.
+  Future<void> restrictCounterpart({
+    required int days,
+    required String reason,
+  }) async {
+    final summary = await _service.mute(
+      _endpoint,
+      threadId,
+      days: days,
+      reason: reason,
+    );
+    _applyMute(summary);
+  }
+
+  Future<void> restoreCounterpart() async {
+    _applyMute(await _service.unmute(_endpoint, threadId));
+  }
+
+  void _applyMute(ThreadSummary summary) {
+    final current = state.dataOrNull;
+    if (current == null) return;
+    replaceData(
+      current.copyWith(
+        summary: current.summary.copyWith(
+          mutedUntil: summary.mutedUntil,
+          mutedReason: summary.mutedReason,
+          clearMuted: summary.mutedUntil == null,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _resolveRole() async {
+    final loader = loadRole;
+    if (loader == null || _roleResolved) return;
+    _roleResolved = true;
+    try {
+      _canRestrict = _restrictRoles.contains(await loader());
+      notifySafely();
+    } on Exception catch (error, stack) {
+      logger.error('Rôle illisible', error: error, stack: stack);
+    }
+  }
+
   Future<Uint8List> downloadAttachment(ThreadAttachment attachment) =>
       _service.downloadAttachment(_endpoint, attachment.id);
 
@@ -183,6 +285,7 @@ class ThreadViewModel(
   Future<void> _poll() async {
     final current = state.dataOrNull;
     if (current == null || state.isLoading || _sending) return;
+    if (current.summary.internal) return _pollInternal(current);
     var after = current.latest?.id;
     for (var page = 0; page < _maxCatchUpPages; page++) {
       final MessagesPage result;
@@ -200,6 +303,15 @@ class ThreadViewModel(
       if (!result.hasMore || result.items.isEmpty) return;
       after = result.items.last.id;
     }
+  }
+
+  /// Un fil interne n'a pas de route de messages : le fil entier est relu
+  /// (200 messages au plus) et seuls les nouveaux s'ajoutent.
+  Future<void> _pollInternal(ThreadDetail current) async {
+    final fresh = await _service.show(_endpoint, threadId);
+    _pollNotice = null;
+    final known = {for (final message in current.messages) message.id};
+    _merge(fresh.messages.where((m) => !known.contains(m.id)).toList());
   }
 
   void _merge(List<ThreadMessage> incoming, {MessagesPage? page}) {

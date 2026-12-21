@@ -1,0 +1,16 @@
+{
+  "type": "https://api.eguardimmo.test/problems/validation_failed",
+  "title": "Données invalides",
+  "status": 422,
+  "detail": "Certaines informations sont invalides.",
+  "code": "validation_failed",
+  "errors": {
+    "values.energy_class": [
+      "La classe énergétique doit être l’une des valeurs suivantes : A, B, C, D, E, F, G."
+    ],
+    "expires_on": [
+      "La date d’échéance doit être postérieure à la date d’émission."
+    ]
+  },
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

@@ -1,0 +1,65 @@
+{
+ "data": [
+  {
+   "id": "01a24d18-ded6-715b-955f-c2066e226b42",
+   "lease": {
+    "id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+    "reference": "BL-2026-71891"
+   },
+   "party_id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+   "unit_id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+   "period": {
+    "start": "2026-12-01",
+    "end": "2026-12-31"
+   },
+   "due_date": "2026-12-05",
+   "status": "partially_paid",
+   "is_overdue": true,
+   "amounts": {
+    "rent": {
+     "amount": 65000,
+     "currency": "EUR"
+    },
+    "charges": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "vat": {
+     "amount": 0,
+     "currency": "EUR"
+    },
+    "total": {
+     "amount": 65000,
+     "currency": "EUR"
+    }
+   },
+   "outstanding": {
+    "amount": 35000,
+    "currency": "EUR"
+   },
+   "issued_on": "2026-12-06",
+   "cancelled_on": null,
+   "cancellation_reason": null,
+   "notice": {
+    "id": "01a24d23-dad5-70d9-b8b5-fc473248843a",
+    "number": "AV-2026-0001",
+    "issued_on": "2026-12-06",
+    "fingerprint": "bfb77f9248c79f826f7b014cf2513d4128217125c2f084e517687455d4043599"
+   },
+   "receipt": null,
+   "receipt_state": "not_due"
+  }
+ ],
+ "links": {
+  "first": null,
+  "last": null,
+  "prev": null,
+  "next": null
+ },
+ "meta": {
+  "path": "https://api.example.test/api/v1/org/01a24d16-8731-7119-9802-102cb12e1d58/rent/installments",
+  "per_page": 25,
+  "next_cursor": null,
+  "prev_cursor": null
+ }
+}

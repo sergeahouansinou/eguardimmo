@@ -29,7 +29,7 @@ final readonly class StartSubscriptionCheckout
     /**
      * Ouvre une session de paiement pour une première formule payante. L'abonnement local ne change qu'à réception du webhook.
      */
-    public function handle(string $email, string $planCode, BillingInterval $interval): BillingCheckoutData
+    public function handle(string $email, string $planCode, BillingInterval $interval, bool $hosted = false): BillingCheckoutData
     {
         $abonnement = Subscription::query()->first() ?? throw ErrorCode::SubscriptionNotFound->problem();
 
@@ -51,7 +51,7 @@ final readonly class StartSubscriptionCheckout
             }
         });
 
-        $session = DB::transaction(function () use ($organisation, $client, $prix, $retour): BillingCheckoutData {
+        $session = DB::transaction(function () use ($organisation, $client, $prix, $retour, $hosted): BillingCheckoutData {
             Subscription::query()->lockForUpdate()->firstOrFail();
             $this->passerelle->expireOpenCheckouts($client);
 
@@ -59,9 +59,9 @@ final readonly class StartSubscriptionCheckout
                 throw ErrorCode::SubscriptionAlreadyPaid->problem();
             }
 
-            return $this->passerelle->startCheckout($organisation, $client, $prix, $retour);
+            return $this->passerelle->startCheckout($organisation, $client, $prix, $retour, $hosted);
         });
-        $this->audit->handle('subscriptions.billing.checkout_started', metadata: ['plan' => $prix->planCode, 'interval' => $interval->value], subject: $abonnement);
+        $this->audit->handle('subscriptions.billing.checkout_started', metadata: ['plan' => $prix->planCode, 'interval' => $interval->value, 'hosted' => $hosted], subject: $abonnement);
 
         return $session;
     }

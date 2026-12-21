@@ -1,0 +1,284 @@
+{
+  "data": [
+    {
+      "id": "01a24cd7-e4fd-702a-83a0-a2a48a1f3b9a",
+      "vocabulary": "certificate_type",
+      "key": "energy_performance",
+      "labels": {
+        "en": "Energy performance certificate (DPE)",
+        "fr": "Diagnostic de performance énergétique (DPE)"
+      },
+      "semantic_key": "energy_performance",
+      "parent_id": null,
+      "position": 0,
+      "metadata": {
+        "data_schema": {
+          "ghg_class": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G"
+            ],
+            "type": "string"
+          },
+          "energy_class": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G"
+            ],
+            "type": "string",
+            "required": true
+          }
+        },
+        "reminder_days": 90,
+        "default_validity_months": 120
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e4ff-7277-9f02-dd5ff73769fa",
+      "vocabulary": "certificate_type",
+      "key": "electricity",
+      "labels": {
+        "en": "Electrical safety report",
+        "fr": "Diagnostic électricité"
+      },
+      "semantic_key": null,
+      "parent_id": null,
+      "position": 1,
+      "metadata": {
+        "reminder_days": 90,
+        "default_validity_months": 72
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e501-70e3-b783-633cf96a5799",
+      "vocabulary": "certificate_type",
+      "key": "gas",
+      "labels": {
+        "en": "Gas safety report",
+        "fr": "Diagnostic gaz"
+      },
+      "semantic_key": null,
+      "parent_id": null,
+      "position": 2,
+      "metadata": {
+        "reminder_days": 90,
+        "default_validity_months": 72
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e504-7329-af33-6b6fcfd8a941",
+      "vocabulary": "certificate_type",
+      "key": "natural_risks",
+      "labels": {
+        "en": "Environmental risk statement",
+        "fr": "État des risques"
+      },
+      "semantic_key": null,
+      "parent_id": null,
+      "position": 3,
+      "metadata": {
+        "reminder_days": 30,
+        "default_validity_months": 6
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e506-73e5-ae87-f8af1d66fdef",
+      "vocabulary": "certificate_type",
+      "key": "asbestos",
+      "labels": {
+        "en": "Asbestos survey",
+        "fr": "Diagnostic amiante"
+      },
+      "semantic_key": null,
+      "parent_id": null,
+      "position": 4,
+      "metadata": {},
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e509-72b6-aca7-bbb3c48238fe",
+      "vocabulary": "certificate_type",
+      "key": "lead",
+      "labels": {
+        "en": "Lead exposure risk report",
+        "fr": "Constat de risque d'exposition au plomb"
+      },
+      "semantic_key": null,
+      "parent_id": null,
+      "position": 5,
+      "metadata": {},
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e50b-7120-a4cc-2d4ff7c17bf6",
+      "vocabulary": "certificate_type",
+      "key": "boiler_service",
+      "labels": {
+        "en": "Boiler service",
+        "fr": "Entretien de la chaudière"
+      },
+      "semantic_key": null,
+      "parent_id": null,
+      "position": 6,
+      "metadata": {
+        "reminder_days": 30,
+        "default_validity_months": 12
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e50d-7378-9406-181329de5ae4",
+      "vocabulary": "certificate_type",
+      "key": "elevator_inspection",
+      "labels": {
+        "en": "Lift inspection",
+        "fr": "Contrôle de l'ascenseur"
+      },
+      "semantic_key": null,
+      "parent_id": null,
+      "position": 7,
+      "metadata": {
+        "reminder_days": 90,
+        "default_validity_months": 60
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e50f-704a-bb56-c4c73ddfc8bd",
+      "vocabulary": "certificate_type",
+      "key": "professional_card",
+      "labels": {
+        "en": "Professional licence card",
+        "fr": "Carte professionnelle"
+      },
+      "semantic_key": "professional_card",
+      "parent_id": null,
+      "position": 8,
+      "metadata": {
+        "reminder_days": 90,
+        "default_validity_months": 36
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e511-7304-a041-b94f4e13173b",
+      "vocabulary": "certificate_type",
+      "key": "financial_guarantee",
+      "labels": {
+        "en": "Financial guarantee",
+        "fr": "Garantie financière"
+      },
+      "semantic_key": "financial_guarantee",
+      "parent_id": null,
+      "position": 9,
+      "metadata": {
+        "data_schema": {
+          "guaranteed_amount": {
+            "min": 0,
+            "type": "integer",
+            "required": true
+          }
+        },
+        "reminder_days": 60,
+        "default_validity_months": 12
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e513-708c-9796-09b482eb582c",
+      "vocabulary": "certificate_type",
+      "key": "professional_liability",
+      "labels": {
+        "en": "Professional liability insurance",
+        "fr": "Responsabilité civile professionnelle"
+      },
+      "semantic_key": "professional_liability",
+      "parent_id": null,
+      "position": 10,
+      "metadata": {
+        "reminder_days": 60,
+        "default_validity_months": 12
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    },
+    {
+      "id": "01a24cd7-e515-7162-8ee1-15dc500b7d0a",
+      "vocabulary": "certificate_type",
+      "key": "home_insurance",
+      "labels": {
+        "en": "Tenant's home insurance",
+        "fr": "Assurance habitation du locataire"
+      },
+      "semantic_key": "home_insurance",
+      "parent_id": null,
+      "position": 11,
+      "metadata": {
+        "reminder_days": 30,
+        "default_validity_months": 12
+      },
+      "platform": true,
+      "system": true,
+      "archived": false,
+      "hidden": false,
+      "overridden": false
+    }
+  ]
+}

@@ -19,7 +19,62 @@ class const QualifyCommand({
   required final InterventionPriority priority,
   required final Responsibility responsibility,
   final DateTime? dueOn,
+  final int? estimatedAmount,
 }) {}
+
+enum EngageBasis(final String label, final String key) {
+  underCeiling('Sous le plafond du mandat', 'under_ceiling'),
+  emergency('Urgence', 'emergency'),
+}
+
+class const EngageCommand({
+  required final EngageBasis basis,
+  final String reason = '',
+}) {}
+
+class const CompleteCommand({
+  required final DateTime completedOn,
+  required final String note,
+}) {}
+
+class const CloseCommand({final String noInvoiceReason = ''}) {}
+
+enum ReportedUrgency(final String label, final String key) {
+  urgent('Urgente', 'urgent'),
+  soon('Rapidement', 'soon'),
+  normal('Normale', 'normal'),
+}
+
+class const NewIntervention({
+  required final String natureTermId,
+  required final String title,
+  required final String description,
+  final String? unitId,
+  final String? leaseId,
+  final String? mandateId,
+  final bool commonArea = false,
+  final String room = '',
+  final String availability = '',
+  final InterventionPriority priority = InterventionPriority.normal,
+  final ReportedUrgency? reportedUrgency,
+}) {
+  Map<String, Object?> toJson() => {
+    'nature_term_id': natureTermId,
+    'title': title,
+    'description': description,
+    'unit_id': ?unitId,
+    'lease_id': ?leaseId,
+    'mandate_id': ?mandateId,
+    if (commonArea) 'common_area': true,
+    if (room.isNotEmpty) 'room': room,
+    if (availability.isNotEmpty) 'availability': availability,
+    'priority': priority.name,
+    'reported_urgency': ?reportedUrgency?.key,
+  };
+
+  String get fingerprint =>
+      '$natureTermId|$title|$description|$unitId|$leaseId|$mandateId|$commonArea|$room|$availability|${priority.name}|${reportedUrgency?.key}';
+}
 
 class const DeclineCommand({
   required final DeclineReason reason,

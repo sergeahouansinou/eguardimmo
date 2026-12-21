@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../reauth/reauth_guard.dart';
 import '../services/api_exception.dart';
 import '../utils/api_error_text.dart';
 import '../utils/idempotency_key.dart';
@@ -51,6 +52,8 @@ mixin IdempotentWrites<T> on AsyncViewModel<T> {
         status: error.statusCode,
         fieldErrors: error.fieldErrors,
       );
+    } on ReauthDeclined {
+      return const WriteIgnored();
     } on Exception catch (error, stack) {
       logger.error('Écriture impossible', error: error, stack: stack);
       return const WriteRefused(AsyncViewModel.genericFailure);

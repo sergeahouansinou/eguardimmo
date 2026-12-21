@@ -74,6 +74,12 @@ enum AppTab(
     'Biens',
     Icons.apartment_outlined,
     Icons.apartment_rounded,
+  ),
+  agencyMenu(
+    RouteName.agencyMenu,
+    'Menu',
+    Icons.grid_view_outlined,
+    Icons.grid_view_rounded,
   );
 
   static AppTab? named(String? route) {
@@ -100,7 +106,7 @@ enum AppSpace(final List<AppTab> tabs) {
     AppTab.agencyUnpaid,
     AppTab.agencyInterventions,
     AppTab.agencyPortfolio,
-    AppTab.account,
+    AppTab.agencyMenu,
   ]);
 
   static AppSpace of(AppTab tab) {

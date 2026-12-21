@@ -1,0 +1,119 @@
+{
+  "data": {
+    "id": "01a1ef81-6000-7000-8000-000000000001",
+    "reference": "MD-2026-0001",
+    "status": "active",
+    "mandant": {
+      "id": "01a1ef81-4fb3-73be-8cc0-2f2e71a78af1",
+      "display_name": "SCI Delmas",
+      "kind": "company",
+      "is_anonymized": false
+    },
+    "mandate_type": {
+      "id": "01a1ef81-4f20-7000-8000-0000000000e2",
+      "key": "management",
+      "label": "Gestion",
+      "semantic_key": null
+    },
+    "starts_on": "2026-01-01",
+    "end_date": "2028-12-31",
+    "tacit_renewal": true,
+    "currency": "EUR",
+    "units": [
+      {
+        "id": "01a1ef81-6100-7000-8000-000000000001",
+        "unit": {
+          "id": "01a1ef81-4fa8-7008-9649-57ef36d615d7",
+          "reference": "LOT-28755",
+          "property": {
+            "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+            "name": "Résidence Roy"
+          }
+        },
+        "valid_from": "2026-01-01",
+        "end_date": null
+      }
+    ],
+    "terms": {
+      "id": "01a1ef81-6300-7000-8000-000000000002",
+      "fee_kind": "percentage",
+      "fee_basis_points": 700,
+      "fee_flat_amount": null,
+      "payout_day": 5,
+      "works_limit_amount": {
+        "amount": 50000,
+        "currency": "EUR"
+      },
+      "fee_base": "rent",
+      "fee_minimum_amount": {
+        "amount": 2000,
+        "currency": "EUR"
+      },
+      "fee_tax_mode": "excl_tax",
+      "letting_fee_basis_points": null,
+      "works_fee_basis_points": null,
+      "signed_file_id": null,
+      "valid_from": "2026-07-01",
+      "valid_to": null,
+      "reason": "amendment"
+    },
+    "has_end_request": true,
+    "lock_version": 3,
+    "archived_at": null,
+    "renewal_months": 12,
+    "notice_months": 3,
+    "signed_on": "2026-01-01",
+    "signed_file_id": "01a1ef82-0006-7000-8000-000000000004",
+    "termination": null,
+    "note": "Mandat de gestion locative",
+    "custom_fields": {},
+    "terms_history": [
+      {
+        "id": "01a1ef81-6300-7000-8000-000000000001",
+        "fee_kind": "percentage",
+        "fee_basis_points": 800,
+        "fee_flat_amount": null,
+        "payout_day": 5,
+        "works_limit_amount": {
+          "amount": 50000,
+          "currency": "EUR"
+        },
+        "fee_base": "rent",
+        "fee_minimum_amount": {
+          "amount": 2000,
+          "currency": "EUR"
+        },
+        "fee_tax_mode": "excl_tax",
+        "letting_fee_basis_points": null,
+        "works_fee_basis_points": null,
+        "signed_file_id": null,
+        "valid_from": "2026-01-01",
+        "valid_to": "2026-06-30",
+        "reason": "initial"
+      },
+      {
+        "id": "01a1ef81-6300-7000-8000-000000000002",
+        "fee_kind": "percentage",
+        "fee_basis_points": 700,
+        "fee_flat_amount": null,
+        "payout_day": 5,
+        "works_limit_amount": {
+          "amount": 50000,
+          "currency": "EUR"
+        },
+        "fee_base": "rent",
+        "fee_minimum_amount": {
+          "amount": 2000,
+          "currency": "EUR"
+        },
+        "fee_tax_mode": "excl_tax",
+        "letting_fee_basis_points": null,
+        "works_fee_basis_points": null,
+        "signed_file_id": null,
+        "valid_from": "2026-07-01",
+        "valid_to": null,
+        "reason": "amendment"
+      }
+    ]
+  }
+}

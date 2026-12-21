@@ -1,0 +1,98 @@
+{
+  "data": [
+    {
+      "lease": { "id": "01a1ef81-7300-7000-8000-000000000001", "reference": "BAIL-2026-001" },
+      "tenants": [
+        { "id": "01a1ef81-7400-7000-8000-000000000001", "display_name": "Koffi Mensah" }
+      ],
+      "unit": {
+        "id": "01a1ef81-7500-7000-8000-000000000001",
+        "reference": "A12",
+        "property": { "id": "01a1ef81-7200-7000-8000-000000000001", "name": "Résidence des Palmiers" },
+        "address": {
+          "line1": "12 avenue de la Marina",
+          "city": "Cotonou",
+          "postal_code": "01 BP 100",
+          "country": "BJ"
+        }
+      },
+      "insurer": "Assurances Atlantique",
+      "ends_on": "2027-06-30",
+      "state": "conforming",
+      "rejected": false,
+      "pending_submission_id": null,
+      "last_reminded_at": null,
+      "remind_available_on": null
+    },
+    {
+      "lease": { "id": "01a1ef81-7300-7000-8000-000000000002", "reference": "BAIL-2026-002" },
+      "tenants": [
+        { "id": "01a1ef81-7400-7000-8000-000000000002", "display_name": "Mariam Sanni" },
+        { "id": "01a1ef81-7400-7000-8000-000000000003", "display_name": "Yves Sanni" }
+      ],
+      "unit": {
+        "id": "01a1ef81-7500-7000-8000-000000000002",
+        "reference": "B04",
+        "property": { "id": "01a1ef81-7200-7000-8000-000000000001", "name": "Résidence des Palmiers" },
+        "address": {
+          "line1": "12 avenue de la Marina",
+          "line2": "Bâtiment B",
+          "city": "Cotonou",
+          "postal_code": "01 BP 100",
+          "country": "BJ"
+        }
+      },
+      "insurer": "NSIA Bénin",
+      "ends_on": "2027-01-10",
+      "state": "expiring",
+      "rejected": false,
+      "pending_submission_id": "01a1ef81-7600-7000-8000-000000000001",
+      "last_reminded_at": "2026-12-18T09:30:00+00:00",
+      "remind_available_on": "2026-12-25"
+    },
+    {
+      "lease": { "id": "01a1ef81-7300-7000-8000-000000000003", "reference": "BAIL-2026-003" },
+      "tenants": [],
+      "unit": {
+        "id": "01a1ef81-7500-7000-8000-000000000003",
+        "reference": "C07",
+        "property": { "id": "01a1ef81-7200-7000-8000-000000000002", "name": "Villa Fidjrossè" },
+        "address": {
+          "line1": "5 rue des Cocotiers",
+          "city": "Cotonou",
+          "postal_code": "02 BP 40",
+          "country": "BJ"
+        }
+      },
+      "insurer": null,
+      "ends_on": null,
+      "state": "missing",
+      "rejected": true,
+      "pending_submission_id": null,
+      "last_reminded_at": null,
+      "remind_available_on": null
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 100,
+    "total": 3,
+    "last_page": 1,
+    "as_of": "2026-12-21"
+  },
+  "counts": { "to_process": 2, "all": 3 },
+  "kpis": {
+    "total": 4,
+    "conforming": 1,
+    "missing": { "count": 1, "names": [], "lease_ids": ["01a1ef81-7300-7000-8000-000000000003"] },
+    "expiring": { "count": 1, "names": ["Mariam Sanni"], "days": 30 },
+    "reminders_this_month": 1,
+    "pending_submissions": 1
+  },
+  "facets": {
+    "properties": [
+      { "id": "01a1ef81-7200-7000-8000-000000000001", "label": "Résidence des Palmiers" },
+      { "id": "01a1ef81-7200-7000-8000-000000000002", "label": "Villa Fidjrossè" }
+    ]
+  }
+}

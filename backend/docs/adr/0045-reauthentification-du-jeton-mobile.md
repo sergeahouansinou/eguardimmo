@@ -73,3 +73,31 @@ Routes `reauthenticated` déjà déclarées côté agence, sans changement de co
 - Constat de revue sans correctif : `POST /owner/payout-account/contest` (« ce n'est pas moi », retenue sur les versements) reste sous `two-factor` seul, comme décidé à l'ADR 0032 : un jeton volé peut geler des versements, jamais les détourner ; ajouter `reauthenticated:two-factor` si le produit préfère bloquer cette nuisance au prix d'un geste de plus dans l'urgence.
 - Reste à faire : activation de la 2FA depuis le mobile (enrôlement avec secret lié au jeton, dans l'esprit de `PendingTwoFactorSetup`), sans quoi un compte sans 2FA reçoit `two_factor_required` sur les écritures de fonds ; liaison Google/Apple depuis le mobile.
 - Tests : `tests/Feature/Identity/TokenReauthenticationTest.php` (401, jeton opérateur, session, TOTP nominal, code de secours, rejeu, preuve expirée à 10 min, autre jeton, jeton révoqué, 2FA sans mot de passe, débit, verrou, audit), `OwnerWriteRoutesSecurityTest` (chaque écriture propriétaire), `PrivacyExportReauthTest`, `AccountProfileTest` (changement d'adresse par jeton).
+
+## Amendement : gestion du compte depuis le jeton
+
+Statut : proposé (2026-12-21). Lève la mention « restent web » de la gestion du second facteur (§ 3) et le premier point du « reste à faire » : le mobile active, désactive et régénère les codes de secours sans passer par le web. La liaison Google/Apple par redirection reste web. Toutes les routes ci-dessous : `auth:sanctum`, `no-operator-token`, préfixe `/api/v1`, un limiteur nommé par route (5 par minute et par compte pour les écritures sensibles), audit.
+
+### 1. Mot de passe : `PUT /me/password`
+
+- `reauthenticated` ; corps `current_password` (absent si le compte n'a pas de mot de passe), `password`, `password_confirmation` ; mêmes règles que le web (`Password::defaults()`).
+- Le mot de passe actuel se vérifie sur un compte relu, avec le verrou de preuve du compte (`session-proof:{user}`) : un jeton volé ne verrouille pas la connexion du titulaire.
+- Révoque les autres jetons et sessions, garde le jeton courant ; audit `auth.password.updated`, notification `PasswordChangedNotification` (action `UpdatePassword` partagée avec le web).
+
+### 2. Double authentification liée au jeton
+
+- `POST /me/two-factor` (`reauthenticated`) : crée un secret non confirmé **lié à l'identifiant du jeton**, chiffré en cache (`identity:token-two-factor-setup:{id}`, 10 minutes, `identity.two_factor_setup_minutes`). Rien n'est écrit sur le compte avant la confirmation : le secret en attente d'un autre jeton ou d'une session web n'est ni lu, ni réutilisé, ni divulgué. Rappeler la route en génère un neuf pour ce jeton. 409 `two_factor_already_enabled` si la 2FA est confirmée.
+- `POST /me/two-factor/confirmation` : code TOTP à 6 chiffres, anti-rejeu 150 s (même clé que la connexion, donc le code de confirmation ne sert pas de preuve ailleurs), 5 codes faux détruisent le secret. Le compte est verrouillé puis relu : une 2FA confirmée entre-temps donne 409 sans écraser le facteur. Contrairement au web (qui révoque tous les jetons), les **autres** jetons et sessions sont révoqués et le jeton courant est gardé et reçoit une preuve par code. Codes de secours rendus une seule fois ; audit `auth.two_factor.enabled`, notification.
+- `DELETE /me/two-factor` et `POST /me/two-factor/recovery-codes` : `two-factor` + `reauthenticated:two-factor` (code ou code de secours, jamais le mot de passe). Désactivation : autres jetons et sessions révoqués, audit `auth.two_factor.disabled`, notification. Comme le web, la désactivation n'est pas refusée quand une organisation impose la 2FA : l'accès à cette organisation est alors refusé (`EnterOrganization`), Identity ne dépendant d'aucun module (ADR 0005).
+- Un opérateur actif (même avec un jeton mobile) reçoit 403 `operator_two_factor_server_only` ; un jeton console reçoit 403 `operator_token_forbidden`. Chaque écriture relit le compte sous verrou (pièges de l'ADR 0004) ; aucune transaction n'enveloppe une vérification qui peut échouer.
+- Écarté : réutiliser les routes Fortify (leurs événements révoquent tous les jetons et le secret en attente est lié à la session) ; écrire le secret en attente sur le compte (il serait visible des sessions web et réutilisable).
+
+### 3. Appareils : `DELETE /me/devices`
+
+- `reauthenticated` ; révoque les jetons mobiles autres que le courant (ni jeton console, ni autre compte) ; réponse `{"data": {"revoked": n}}` ; audit `auth.token.revoked_others`.
+
+### 4. Photo de profil : `GET|POST|DELETE /me/avatar`
+
+- Stockage privé hors racine web (disque `avatars`, `storage/app/avatars`, 0600), nom régénéré (UUID v7), colonne `users.avatar_file_id` (migration additive). Identity n'utilise pas le module Documents (stockage de l'organisation courante, lien interdit par l'ADR 0005).
+- Dépôt multipart `file` : JPEG, PNG ou WebP lus sur le contenu, 2 Mo, de 32 à 4096 px, code (`<?php`, `<script`, `<svg`, `<html`) refusé ; l'image est réencodée sans EXIF et réduite à 1024 px. Lecture : octets, `private, max-age=3600`, `nosniff`, CSP `sandbox`, `Vary: Authorization`, URL versionnée par `avatar_url` (`GET /me`). Le compte ne lit que sa propre photo ; la photo d'un compte supprimé est effacée (`AccountDeleted`).
+- Tests : `TokenTwoFactorTest`, `TokenAccountSecurityTest`, `AvatarTest`.

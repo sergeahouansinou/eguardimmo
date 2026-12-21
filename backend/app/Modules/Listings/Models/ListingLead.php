@@ -20,6 +20,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $message
  * @property LeadStatus $status
  * @property Carbon|null $created_at
+ * @property Carbon|null $answered_at
+ * @property string|null $event_id
  */
 final class ListingLead extends Model
 {
@@ -41,6 +43,6 @@ final class ListingLead extends Model
 
     protected function casts(): array
     {
-        return ['status' => LeadStatus::class];
+        return ['status' => LeadStatus::class, 'answered_at' => 'datetime'];
     }
 }

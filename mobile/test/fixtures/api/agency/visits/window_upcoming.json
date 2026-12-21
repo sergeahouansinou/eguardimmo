@@ -1,0 +1,97 @@
+{
+  "data": [
+    {
+      "event_id": "01a1ef81-7a00-7000-8000-0000000000e1",
+      "occurrence_on": "2026-11-16",
+      "kind": "visit",
+      "title": "Visite — Mme Koffi — A12",
+      "start_time": "14:30",
+      "timezone": "Africa/Porto-Novo",
+      "all_day": false,
+      "starts_at": "2026-11-16T13:30:00Z",
+      "recurrence": "none",
+      "property_id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+      "unit_id": "01a1ef81-5100-7000-8000-0000000000a1",
+      "lease_id": null,
+      "property": {
+        "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+        "name": "Résidence Roy"
+      },
+      "unit": {
+        "id": "01a1ef81-5100-7000-8000-0000000000a1",
+        "reference": "A12"
+      },
+      "attendees": [
+        {
+          "user_id": "01a1ef81-0000-7000-8000-000000000001",
+          "party_id": null,
+          "name": "Awa K."
+        }
+      ],
+      "tenants": [],
+      "duration_minutes": 45,
+      "visit_status": "planned",
+      "prospect_name": "Mme Koffi"
+    },
+    {
+      "event_id": "01a1ef81-7a00-7000-8000-0000000000e2",
+      "occurrence_on": "2026-11-16",
+      "kind": "visit",
+      "title": "Visite — M. Dossou — A12",
+      "start_time": "16:00",
+      "timezone": "Africa/Porto-Novo",
+      "all_day": false,
+      "starts_at": "2026-11-16T15:00:00Z",
+      "recurrence": "none",
+      "property_id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+      "unit_id": "01a1ef81-5100-7000-8000-0000000000a1",
+      "lease_id": null,
+      "property": {
+        "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+        "name": "Résidence Roy"
+      },
+      "unit": {
+        "id": "01a1ef81-5100-7000-8000-0000000000a1",
+        "reference": "A12"
+      },
+      "attendees": [
+        {
+          "user_id": "01a1ef81-0000-7000-8000-000000000001",
+          "party_id": null,
+          "name": "Awa K."
+        }
+      ],
+      "tenants": [],
+      "duration_minutes": 60,
+      "visit_status": "confirmed",
+      "prospect_name": "M. Dossou"
+    },
+    {
+      "event_id": "01a1ef81-7a00-7000-8000-0000000000e3",
+      "occurrence_on": "2026-11-20",
+      "kind": "visit",
+      "title": "Visite — Mme Agbo",
+      "start_time": null,
+      "timezone": "Africa/Porto-Novo",
+      "all_day": true,
+      "starts_at": null,
+      "recurrence": "none",
+      "property_id": null,
+      "unit_id": null,
+      "lease_id": null,
+      "property": null,
+      "unit": null,
+      "attendees": [
+        {
+          "user_id": "01a1ef81-0000-7000-8000-000000000001",
+          "party_id": null,
+          "name": "Awa K."
+        }
+      ],
+      "tenants": [],
+      "duration_minutes": null,
+      "visit_status": "planned",
+      "prospect_name": "Mme Agbo"
+    }
+  ]
+}

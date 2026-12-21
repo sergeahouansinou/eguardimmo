@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "mandant_id": "01a29880-f4a6-7318-9665-73e4695561d2",
+      "outcome": "failed",
+      "report": null,
+      "error": {
+        "code": "report_period_overlap",
+        "status": 409,
+        "detail": "Un compte rendu vivant ou publié couvre déjà tout ou partie de cette période pour ce mandant."
+      }
+    }
+  ]
+}

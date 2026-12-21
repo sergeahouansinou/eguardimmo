@@ -1,0 +1,17 @@
+{
+ "type": "https://api.example.test/problems/party_possible_duplicate",
+ "title": "Doublon possible",
+ "status": 409,
+ "detail": "Un contact de votre organisation ressemble à celui-ci : ouvrez la fiche existante, ou renvoyez la demande avec allow_duplicate pour créer quand même.",
+ "code": "party_possible_duplicate",
+ "candidates": [
+  {
+   "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+   "display_name": "Camille Hernandez",
+   "reasons": [
+    "email"
+   ]
+  }
+ ],
+ "request_id": "01a29897-a752-7030-bfc2-fd8372e3c869"
+}

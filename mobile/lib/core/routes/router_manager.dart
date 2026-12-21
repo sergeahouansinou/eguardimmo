@@ -1,8 +1,15 @@
 import 'package:flutter/widgets.dart';
 
+import '../../features/account/account_routes.dart';
 import '../../features/agency/agency_routes.dart';
+import '../../features/agency/campaigns/campaigns_routes.dart';
+import '../../features/agency/money/money_routes.dart';
+import '../../features/agency/organization/organization_routes.dart';
+import '../../features/agency/subscription/subscription_routes.dart';
+import '../../features/agency/team/team_routes.dart';
 import '../../features/auth/auth_routes.dart';
 import '../../features/messages/messages_routes.dart';
+import '../../features/notifications/notifications_routes.dart';
 import '../../features/owner/owner_routes.dart';
 import '../../features/sebook/sebook_routes.dart';
 import '../../features/support/support_routes.dart';
@@ -35,6 +42,86 @@ abstract final class RouterManager() {
     RouteName.agencyUnpaidItem: RouteName.agencyUnpaid,
     RouteName.agencyProperty: RouteName.agencyPortfolio,
     RouteName.agencyLease: RouteName.agencyPortfolio,
+    RouteName.agencyAccount: RouteName.agencyMenu,
+    RouteName.agencyMessages: RouteName.agencyMenu,
+    RouteName.agencyOrganization: RouteName.agencyMenu,
+    RouteName.agencyTeam: RouteName.agencyOrganization,
+    RouteName.agencyMember: RouteName.agencyTeam,
+    RouteName.agencySubscription: RouteName.agencyOrganization,
+    RouteName.agencyActivity: RouteName.agencyOrganization,
+    RouteName.agencyCampaigns: RouteName.agencyMenu,
+    RouteName.agencyCampaign: RouteName.agencyCampaigns,
+    RouteName.agencyNewCampaign: RouteName.agencyCampaigns,
+    RouteName.notifications: RouteName.account,
+    RouteName.accountProfile: RouteName.account,
+    RouteName.accountSecurity: RouteName.account,
+    RouteName.accountTwoFactor: RouteName.accountSecurity,
+    RouteName.accountDevices: RouteName.accountSecurity,
+    RouteName.accountNotificationPrefs: RouteName.account,
+    RouteName.accountPrivacy: RouteName.account,
+    RouteName.accountHelp: RouteName.account,
+    RouteName.accountDisplay: RouteName.account,
+    RouteName.agencyTenantsHome: RouteName.agencyHome,
+    RouteName.agencyTenant: RouteName.agencyTenantsHome,
+    RouteName.agencyTenantNew: RouteName.agencyTenantsHome,
+    RouteName.agencyTenantEdit: RouteName.agencyTenantsHome,
+    RouteName.agencyRecoveryHome: RouteName.agencyHome,
+    RouteName.agencyRecoveryCase: RouteName.agencyRecoveryHome,
+    RouteName.agencyRecoveryOpen: RouteName.agencyRecoveryHome,
+    RouteName.agencyAgedBalance: RouteName.agencyRecoveryHome,
+    RouteName.agencyPropertiesHome: RouteName.agencyHome,
+    RouteName.agencyLeasesHome: RouteName.agencyHome,
+    RouteName.agencyVisitsHome: RouteName.agencyHome,
+    RouteName.agencyListingsHome: RouteName.agencyHome,
+    RouteName.agencyPropertyForm: RouteName.agencyPropertiesHome,
+    RouteName.agencyUnit: RouteName.agencyPropertiesHome,
+    RouteName.agencyUnitForm: RouteName.agencyPropertiesHome,
+    RouteName.agencyLeaseForm: RouteName.agencyLeasesHome,
+    RouteName.agencyLeaseAction: RouteName.agencyLeasesHome,
+    RouteName.agencyVisit: RouteName.agencyVisitsHome,
+    RouteName.agencyVisitForm: RouteName.agencyVisitsHome,
+    RouteName.agencyListingItem: RouteName.agencyListingsHome,
+    RouteName.agencyListingForm: RouteName.agencyListingsHome,
+    RouteName.agencyMaintenanceHome: RouteName.agencyHome,
+    RouteName.agencyInterventionNew: RouteName.agencyInterventions,
+    RouteName.agencyInterventionEdit: RouteName.agencyInterventions,
+    RouteName.agencyInterventionQuoteForm: RouteName.agencyInterventions,
+    RouteName.agencyInterventionQuoteCompare: RouteName.agencyInterventions,
+    RouteName.agencyInterventionInvoiceForm: RouteName.agencyInterventions,
+    RouteName.agencyEmergency: RouteName.agencyInterventions,
+    RouteName.agencyTenantRequests: RouteName.agencyMaintenanceHome,
+    RouteName.agencyQuotes: RouteName.agencyMaintenanceHome,
+    RouteName.agencyQuoteSubmission: RouteName.agencyQuotes,
+    RouteName.agencySuppliers: RouteName.agencyMaintenanceHome,
+    RouteName.agencySupplier: RouteName.agencySuppliers,
+    RouteName.agencySupplierForm: RouteName.agencySuppliers,
+    RouteName.agencyPlanningHome: RouteName.agencyHome,
+    RouteName.agencyPlanningEvent: RouteName.agencyPlanningHome,
+    RouteName.agencyPlanningEventForm: RouteName.agencyPlanningHome,
+    RouteName.agencyTasks: RouteName.agencyPlanningHome,
+    RouteName.agencyTask: RouteName.agencyTasks,
+    RouteName.agencyTaskForm: RouteName.agencyTasks,
+    ...moneyParents,
+    RouteName.agencyDocumentsHome: RouteName.agencyHome,
+    RouteName.agencyDocument: RouteName.agencyDocumentsHome,
+    RouteName.agencyDocumentUpload: RouteName.agencyDocumentsHome,
+    RouteName.agencyFolders: RouteName.agencyDocumentsHome,
+    RouteName.agencyFolder: RouteName.agencyFolders,
+    RouteName.agencyCompliance: RouteName.agencyDocumentsHome,
+    RouteName.agencyCertificate: RouteName.agencyCompliance,
+    RouteName.agencyCertificateNew: RouteName.agencyCompliance,
+    RouteName.agencyInspections: RouteName.agencyHome,
+    RouteName.agencyInspection: RouteName.agencyInspections,
+    RouteName.agencyInspectionNew: RouteName.agencyInspections,
+    RouteName.agencyMandatesHome: RouteName.agencyHome,
+    RouteName.agencyMandate: RouteName.agencyMandatesHome,
+    RouteName.agencyMandateNew: RouteName.agencyMandatesHome,
+    RouteName.agencyMandants: RouteName.agencyMandatesHome,
+    RouteName.agencyMandateTerms: RouteName.agencyMandatesHome,
+    RouteName.agencyReportsHome: RouteName.agencyHome,
+    RouteName.agencyReport: RouteName.agencyReportsHome,
+    RouteName.agencyAnalytics: RouteName.agencyReportsHome,
+    RouteName.agencyAttestations: RouteName.agencyReportsHome,
     RouteName.newConversation: RouteName.messages,
     RouteName.conversation: RouteName.messages,
     RouteName.support: RouteName.messages,
@@ -132,7 +219,14 @@ abstract final class RouterManager() {
       supportPage(name, arguments) ??
       tenantPage(name, arguments) ??
       ownerPage(name) ??
-      agencyPage(name, arguments);
+      notificationsPage(name) ??
+      accountPage(name) ??
+      agencyOrganizationPage(name, arguments) ??
+      agencyTeamPage(name, arguments) ??
+      agencySubscriptionPage(name, arguments) ??
+      agencyCampaignsPage(name, arguments) ??
+      agencyPage(name, arguments) ??
+      moneyPage(name, arguments);
 
   static Widget _tabPage(AppTab tab) => switch (tab) {
     AppTab.explore => exploreTab(),
@@ -145,6 +239,7 @@ abstract final class RouterManager() {
     AppTab.agencyHome ||
     AppTab.agencyUnpaid ||
     AppTab.agencyInterventions ||
-    AppTab.agencyPortfolio => agencyPage(tab.route, null)!,
+    AppTab.agencyPortfolio ||
+    AppTab.agencyMenu => agencyPage(tab.route, null)!,
   };
 }

@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/legal_identity_not_found",
+  "title": "Identité légale non renseignée",
+  "status": 404,
+  "detail": "Le siège de cette organisation n'a pas encore renseigné son identité légale.",
+  "code": "legal_identity_not_found",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c2"
+}

@@ -1,0 +1,27 @@
+{
+  "data": {
+    "id": "01a1ef81-4faa-7000-8000-000000000001",
+    "kind": "person",
+    "display_name": "Awa Diallo",
+    "last_name": "Diallo",
+    "first_name": "Awa",
+    "company_name": null,
+    "legal_form_term_id": null,
+    "birth_date": null,
+    "profession": null,
+    "address": null,
+    "language": "fr",
+    "note": null,
+    "has_account": false,
+    "custom_fields": {},
+    "lock_version": 1,
+    "is_anonymized": false,
+    "anonymized_at": null,
+    "archived_at": null,
+    "categories": [],
+    "tags": [],
+    "contact_points": [],
+    "identifiers": [],
+    "bank_accounts": []
+  }
+}

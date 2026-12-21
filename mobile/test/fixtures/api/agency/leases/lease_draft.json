@@ -1,0 +1,121 @@
+{
+  "data": {
+    "id": "01a1ef81-c100-7000-8000-0000000000a2",
+    "reference": "BAIL-2026-0002",
+    "jurisdiction": "FR",
+    "regime_key": "fr_unfurnished_residential",
+    "status": "draft",
+    "phase": "draft",
+    "starts_on": "2026-12-01",
+    "end_date": "2029-11-30",
+    "duration_months": 36,
+    "tacit_renewal": false,
+    "periodicity": "monthly",
+    "currency": "EUR",
+    "main_unit": {
+      "id": "01a1ef81-c300-7000-8000-0000000000c1",
+      "reference": "A12",
+      "property": {
+        "id": "01a1ef81-c400-7000-8000-0000000000d1",
+        "name": "Résidence Les Tilleuls"
+      }
+    },
+    "tenants": [
+      {
+        "id": "01a1ef81-c500-7000-8000-0000000000e1",
+        "display_name": "Awa Diallo",
+        "kind": "person",
+        "is_anonymized": false
+      }
+    ],
+    "lock_version": 1,
+    "archived_at": null,
+    "billing_timing": "advance",
+    "due_day": 5,
+    "payment_method": null,
+    "signed_on": null,
+    "signed_file_id": null,
+    "notice": null,
+    "jurisdiction_data": {
+      "revision_index": "irl",
+      "irl_reference_quarter": "2025-T4"
+    },
+    "custom_fields": {},
+    "note": null,
+    "units": [
+      {
+        "id": "01a1ef81-c700-7000-8000-000000000001",
+        "unit": {
+          "id": "01a1ef81-c300-7000-8000-0000000000c1",
+          "reference": "A12",
+          "property": {
+            "id": "01a1ef81-c400-7000-8000-0000000000d1",
+            "name": "Résidence Les Tilleuls"
+          }
+        },
+        "is_main": true,
+        "valid_from": "2026-01-01",
+        "end_date": null
+      }
+    ],
+    "parties": [
+      {
+        "id": "01a1ef81-c600-7000-8000-0000000000f1",
+        "party": {
+          "id": "01a1ef81-c500-7000-8000-0000000000e1",
+          "display_name": "Awa Diallo",
+          "kind": "person",
+          "is_anonymized": false
+        },
+        "role": "tenant",
+        "joint_liability": true,
+        "guarantees_party_id": null,
+        "guarantee": null,
+        "valid_from": "2026-01-01",
+        "end_date": null
+      }
+    ],
+    "terms": [
+      {
+        "id": "01a1ef81-c900-7000-8000-0000000000b1",
+        "component": {
+          "id": "01a1ef81-c800-7000-8000-000000000001",
+          "key": "rent",
+          "label": "Loyer",
+          "semantic_key": "rent"
+        },
+        "amount": {
+          "amount": 85000,
+          "currency": "EUR"
+        },
+        "vat_bp": 0,
+        "indexed": true,
+        "valid_from": "2026-07-01",
+        "end_date": null,
+        "in_force": true,
+        "reason": "revision",
+        "replaces_id": "01a1ef81-c900-7000-8000-0000000000b0"
+      },
+      {
+        "id": "01a1ef81-c900-7000-8000-0000000000b2",
+        "component": {
+          "id": "01a1ef81-c800-7000-8000-000000000002",
+          "key": "charges",
+          "label": "Charges",
+          "semantic_key": "charges"
+        },
+        "amount": {
+          "amount": 5000,
+          "currency": "EUR"
+        },
+        "vat_bp": 0,
+        "indexed": false,
+        "valid_from": "2026-01-01",
+        "end_date": null,
+        "in_force": true,
+        "reason": "initial",
+        "replaces_id": null
+      }
+    ]
+  }
+}

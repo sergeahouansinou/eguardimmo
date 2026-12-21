@@ -1,0 +1,9 @@
+{
+  "data": [
+    { "feature": "properties", "used": 12, "limit": 50, "unit": "count" },
+    { "feature": "storage_mb", "used": 340, "limit": 1024, "unit": "megabytes" },
+    { "feature": "tenants", "used": 7, "limit": null, "unit": "count" },
+    { "feature": "inspections", "used": 0, "limit": 0, "unit": "count" },
+    { "feature": "users", "used": 5, "limit": 5, "unit": "count" }
+  ]
+}

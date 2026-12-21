@@ -1,0 +1,27 @@
+{
+  "data": {
+    "id": "01a29878-ae31-73f7-9b52-1f5cb2239526",
+    "title": "[TEST] Tache a terminer",
+    "due_on": "2026-12-30",
+    "status": "done",
+    "is_overdue": false,
+    "assignee_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+    "assignee_active": true,
+    "assignee": {
+      "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+      "name": "Agence Test"
+    },
+    "priority": "normal",
+    "done_at": "2026-12-21T11:59:36+00:00",
+    "done_by_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+    "remind_days_before": null,
+    "property_id": null,
+    "unit_id": null,
+    "lease_id": null,
+    "property": null,
+    "unit": null,
+    "tenants": [],
+    "created_by_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+    "lock_version": 2
+  }
+}

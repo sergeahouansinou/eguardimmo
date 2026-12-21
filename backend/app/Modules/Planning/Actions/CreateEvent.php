@@ -6,6 +6,8 @@ namespace App\Modules\Planning\Actions;
 
 use App\Modules\Organizations\PublicApi\OrganizationDirectory;
 use App\Modules\Planning\Data\NewEventData;
+use App\Modules\Planning\Enums\EventKind;
+use App\Modules\Planning\Enums\VisitStatus;
 use App\Modules\Planning\Models\PlanningEvent;
 use App\Modules\Planning\Support\ActiveSeries;
 use App\Modules\Planning\Support\EventAttendees;
@@ -48,9 +50,17 @@ final readonly class CreateEvent
                 'property_id' => $liens->propertyId,
                 'unit_id' => $liens->unitId,
                 'lease_id' => $liens->leaseId,
+                'duration_minutes' => $donnees->durationMinutes,
+                'visit_status' => $donnees->kind === EventKind::Visit ? ($donnees->visitStatus ?? VisitStatus::Planned) : $donnees->visitStatus,
+                'visit_report' => $donnees->visitReport,
+                'visit_reported_at' => $donnees->visitReport === null ? null : CarbonImmutable::now(),
+                'prospect_name' => $donnees->prospectName,
+                'prospect_phone' => $donnees->prospectPhone,
+                'prospect_email' => $donnees->prospectEmail,
                 'created_by_user_id' => $userId,
                 'lock_version' => 1,
             ]);
+            EventRules::assertVisitFieldsFit($evenement, EventRules::CHAMPS_VISITE);
             $this->series->assertRoomFor($evenement);
             $evenement->next_reminder_at = Reminders::eventAfter($evenement, CarbonImmutable::now(), $fuseau)?->at;
             $evenement->save();
