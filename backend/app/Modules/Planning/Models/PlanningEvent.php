@@ -7,6 +7,7 @@ namespace App\Modules\Planning\Models;
 use App\Modules\Planning\Database\Factories\PlanningEventFactory;
 use App\Modules\Planning\Enums\EventKind;
 use App\Modules\Planning\Enums\Recurrence;
+use App\Modules\Planning\Enums\VisitStatus;
 use App\Shared\Audit\Auditable;
 use App\Shared\Tenancy\BelongsToOrganization;
 use Carbon\CarbonInterface;
@@ -37,6 +38,13 @@ use Illuminate\Support\Carbon;
  * @property string|null $lease_id
  * @property string $created_by_user_id
  * @property Carbon|null $cancelled_at
+ * @property int|null $duration_minutes
+ * @property VisitStatus|null $visit_status
+ * @property string|null $visit_report
+ * @property CarbonInterface|null $visit_reported_at
+ * @property string|null $prospect_name
+ * @property string|null $prospect_phone
+ * @property string|null $prospect_email
  * @property int $lock_version
  */
 #[UseFactory(PlanningEventFactory::class)]
@@ -59,7 +67,7 @@ final class PlanningEvent extends Model
      */
     public function auditMasked(): array
     {
-        return ['title', 'notes'];
+        return ['title', 'notes', 'visit_report', 'prospect_name', 'prospect_phone', 'prospect_email'];
     }
 
     /**
@@ -93,6 +101,9 @@ final class PlanningEvent extends Model
             'reminder_offset_minutes' => 'integer',
             'next_reminder_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'duration_minutes' => 'integer',
+            'visit_status' => VisitStatus::class,
+            'visit_reported_at' => 'datetime',
             'lock_version' => 'integer',
         ];
     }

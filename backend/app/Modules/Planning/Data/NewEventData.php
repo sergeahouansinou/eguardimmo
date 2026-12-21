@@ -6,6 +6,7 @@ namespace App\Modules\Planning\Data;
 
 use App\Modules\Planning\Enums\EventKind;
 use App\Modules\Planning\Enums\Recurrence;
+use App\Modules\Planning\Enums\VisitStatus;
 
 final readonly class NewEventData
 {
@@ -27,5 +28,11 @@ final readonly class NewEventData
         public ?string $leaseId,
         public array $attendeeUserIds,
         public array $attendeePartyIds,
+        public ?int $durationMinutes = null,
+        public ?VisitStatus $visitStatus = null,
+        public ?string $visitReport = null,
+        public ?string $prospectName = null,
+        public ?string $prospectPhone = null,
+        public ?string $prospectEmail = null,
     ) {}
 }
