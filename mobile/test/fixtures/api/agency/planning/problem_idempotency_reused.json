@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/idempotency_key_reused",
+  "title": "Clé d'idempotence réutilisée",
+  "status": 409,
+  "detail": "Cette clé a déjà servi pour une demande différente.",
+  "code": "idempotency_key_reused",
+  "request_id": "01a29878-c000-72e4-ae73-a7441b8c2fa9"
+}

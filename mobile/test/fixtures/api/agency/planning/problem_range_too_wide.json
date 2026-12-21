@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/planning_range_too_wide",
+  "title": "Période trop large",
+  "status": 422,
+  "detail": "La période demandée dépasse 62 jours ou contient plus de 500 occurrences : réduisez-la.",
+  "code": "planning_range_too_wide",
+  "request_id": "01a29878-e59d-723a-b76e-7d5b1825be60"
+}

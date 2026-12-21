@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/planning_task_not_found",
+  "title": "Tâche introuvable",
+  "status": 404,
+  "detail": "Cette tâche n'existe pas dans votre organisation.",
+  "code": "planning_task_not_found",
+  "request_id": "01a29878-cd7b-705f-b530-7809cecfa670"
+}

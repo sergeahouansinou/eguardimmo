@@ -1,0 +1,59 @@
+{
+  "data": [
+    {
+      "id": "01a24d16-8737-7075-a9bf-f207af7e33bf",
+      "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+      "first_name": "Agence",
+      "last_name": "Test",
+      "email": "agence.test@exemple.fr",
+      "role": "owner",
+      "status": "active",
+      "scope": {"type": "all", "property_ids": []},
+      "two_factor": "enabled",
+      "last_login_at": "2026-12-21T11:56:51+00:00",
+      "invited_at": null,
+      "joined_at": "2026-12-06T20:40:51+00:00",
+      "message": null,
+      "self": true,
+      "civility": null,
+      "job_title": null
+    },
+    {
+      "id": "01a24d16-8738-7a11-8c21-0d2b6a1c9f10",
+      "user_id": "01a24d16-8716-7a22-9d33-b55bcc6e9471",
+      "first_name": "Esther",
+      "last_name": "Sossoukpé",
+      "email": "esther@exemple.fr",
+      "role": "manager",
+      "status": "active",
+      "scope": {"type": "all", "property_ids": []},
+      "two_factor": "disabled",
+      "last_login_at": null,
+      "invited_at": "2026-12-07T08:00:00+00:00",
+      "joined_at": "2026-12-08T09:30:00+00:00",
+      "message": null,
+      "self": false,
+      "civility": null,
+      "job_title": null
+    },
+    {
+      "id": "01a24d16-8739-7b33-8e44-1e3c7b2d0a21",
+      "user_id": null,
+      "first_name": "Samson",
+      "last_name": "Kadja",
+      "email": "samson@exemple.fr",
+      "role": "accountant",
+      "status": "invited",
+      "scope": {"type": "all", "property_ids": []},
+      "two_factor": "disabled",
+      "last_login_at": null,
+      "invited_at": "2026-12-15T08:00:00+00:00",
+      "joined_at": null,
+      "message": null,
+      "self": false,
+      "civility": null,
+      "job_title": null
+    }
+  ],
+  "meta": {"two_factor_required": false, "seat_limit": null}
+}

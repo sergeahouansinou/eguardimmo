@@ -1,0 +1,82 @@
+{
+  "data": [
+    {
+      "event_id": "01a29877-4db0-70c8-96e1-754286bd6a39",
+      "occurrence_on": "2026-12-23",
+      "kind": "appointment",
+      "title": "[TEST] Rendez-vous mobile",
+      "start_time": "10:30",
+      "timezone": "Europe/Paris",
+      "all_day": false,
+      "starts_at": "2026-12-23T09:30:00Z",
+      "recurrence": "weekly",
+      "property_id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+      "unit_id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+      "lease_id": null,
+      "property": {
+        "id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+        "name": "Résidence Le Roux"
+      },
+      "unit": {
+        "id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+        "reference": "LOT-49335"
+      },
+      "attendees": [
+        {
+          "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+          "party_id": null,
+          "name": "Agence Test"
+        }
+      ],
+      "tenants": []
+    },
+    {
+      "event_id": "01a29877-50a6-712b-81b9-3a62f0c615c6",
+      "occurrence_on": "2026-12-24",
+      "kind": "deadline",
+      "title": "[TEST] Echeance journee",
+      "start_time": null,
+      "timezone": null,
+      "all_day": true,
+      "starts_at": null,
+      "recurrence": "none",
+      "property_id": null,
+      "unit_id": null,
+      "lease_id": null,
+      "property": null,
+      "unit": null,
+      "attendees": [],
+      "tenants": []
+    },
+    {
+      "event_id": "01a29877-4db0-70c8-96e1-754286bd6a39",
+      "occurrence_on": "2026-12-30",
+      "kind": "appointment",
+      "title": "[TEST] Rendez-vous mobile",
+      "start_time": "10:30",
+      "timezone": "Europe/Paris",
+      "all_day": false,
+      "starts_at": "2026-12-30T09:30:00Z",
+      "recurrence": "weekly",
+      "property_id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+      "unit_id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+      "lease_id": null,
+      "property": {
+        "id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+        "name": "Résidence Le Roux"
+      },
+      "unit": {
+        "id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+        "reference": "LOT-49335"
+      },
+      "attendees": [
+        {
+          "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+          "party_id": null,
+          "name": "Agence Test"
+        }
+      ],
+      "tenants": []
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "data": [
+    {
+      "id": "01a29876-e3c5-71b7-891e-e78f5775ff0a",
+      "kind": "company",
+      "display_name": "[TEST] Plomberie D",
+      "primary_email": null,
+      "primary_phone": null,
+      "is_anonymized": false,
+      "archived_at": null
+    },
+    {
+      "id": "01a29878-a70c-735b-b542-1f430b16bad5",
+      "kind": "company",
+      "display_name": "[TEST] Plomberie Mobile",
+      "primary_email": "contact@plomberie-mobile.test",
+      "primary_phone": "+22997000011",
+      "is_anonymized": false,
+      "archived_at": null
+    },
+    {
+      "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+      "kind": "person",
+      "display_name": "Camille Hernandez",
+      "primary_email": "locataire.test@eguardimmo.com",
+      "primary_phone": null,
+      "is_anonymized": false,
+      "archived_at": null
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api-stagging.eguardimmo.com/api/v1/org/01a24d16-8731-7119-9802-102cb12e1d58/parties",
+    "per_page": 100,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

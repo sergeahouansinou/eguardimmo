@@ -1,0 +1,13 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/validation_failed",
+  "title": "Données invalides",
+  "status": 422,
+  "detail": "Certaines informations sont invalides.",
+  "code": "validation_failed",
+  "errors": {
+    "recurrence_until": [
+      "Une fin de récurrence suppose un événement récurrent."
+    ]
+  },
+  "request_id": "01a29878-f1f2-712f-9588-b85eff561b18"
+}

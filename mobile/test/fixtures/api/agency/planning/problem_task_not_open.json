@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/planning_task_not_open",
+  "title": "Tâche déjà clôturée",
+  "status": 409,
+  "detail": "Cette tâche est déjà terminée ou annulée : rouvrez-la d'abord.",
+  "code": "planning_task_not_open",
+  "request_id": "01a29878-b314-73c7-8139-9e342bad1544"
+}
