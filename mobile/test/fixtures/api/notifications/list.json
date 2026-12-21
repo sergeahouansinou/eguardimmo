@@ -1,0 +1,29 @@
+{
+  "data": [
+    {
+      "id": "0193e000-0000-7000-8000-000000000001",
+      "type": "intervention.created",
+      "tone": "warning",
+      "title": "Nouvelle intervention : fuite sous l’évier",
+      "detail": "Appartement 12, résidence Les Tilleuls",
+      "unread": true,
+      "href": "/interventions/0193e000-0000-7000-8000-0000000000a1",
+      "organization_id": "0193d2a0-0000-7000-8000-0000000000aa",
+      "created_at": "2026-11-15T09:30:00+00:00",
+      "read_at": null
+    },
+    {
+      "id": "0193e000-0000-7000-8000-000000000002",
+      "type": "payment.received",
+      "tone": "success",
+      "title": "Loyer reçu",
+      "detail": null,
+      "unread": false,
+      "href": "/finances/virements-inconnus",
+      "organization_id": "0193d2a0-0000-7000-8000-0000000000aa",
+      "created_at": "2026-11-14T08:00:00+00:00",
+      "read_at": "2026-11-14T09:00:00+00:00"
+    }
+  ],
+  "meta": { "has_more": true, "next_cursor": "c2" }
+}

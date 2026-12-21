@@ -8,6 +8,7 @@ use App\Modules\Identity\Enums\SocialProvider;
 use App\Modules\Identity\Http\Middleware\EnsureRecentReauthentication;
 use App\Modules\Identity\Models\PersonalAccessToken;
 use App\Modules\Identity\Models\User;
+use App\Modules\Identity\Security\PendingTokenTwoFactorSetup;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -38,6 +39,7 @@ final class SecurityResource extends JsonResource
         $parMotDePasse = EnsureRecentReauthentication::confirmedUntil($request, EnsureRecentReauthentication::CLE_MOT_DE_PASSE);
         $parCode = EnsureRecentReauthentication::confirmedUntil($request, EnsureRecentReauthentication::CLE_2FA);
         $courant = $request->user()?->currentAccessToken();
+        $enAttente = $courant instanceof PersonalAccessToken && ! $deuxFacteurs ? app(PendingTokenTwoFactorSetup::class)->expiresAt($courant) : null;
 
         return [
             'email' => $user->email,
@@ -48,6 +50,8 @@ final class SecurityResource extends JsonResource
                 'enabled_at' => $deuxFacteurs ? $user->two_factor_confirmed_at?->toIso8601String() : null,
                 'backup_codes_remaining' => $deuxFacteurs ? count($user->recoveryCodes()) : 0,
                 'backup_codes_total' => $deuxFacteurs ? self::CODES_DE_SECOURS_TOTAL : 0,
+                'pending' => $enAttente !== null,
+                'pending_expires_at' => $enAttente?->toIso8601String(),
             ],
             'linked_accounts' => array_map(function (SocialProvider $fournisseur) use ($user): array {
                 $identite = $user->socialIdentities->firstWhere('provider', $fournisseur);

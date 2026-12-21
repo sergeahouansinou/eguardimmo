@@ -1,0 +1,52 @@
+{
+  "data": {
+    "id": "01a1ef81-0000-7000-8000-000000000011",
+    "subject": "Planning des visites",
+    "counterpart": {
+      "id": "01a1ef80-3333-7000-8000-000000000d02",
+      "name": "Awa Traoré"
+    },
+    "preview": "Merci, à tout à l'heure.",
+    "last_message_at": "2026-11-20T11:00:00+00:00",
+    "last_author_id": "01a1ef80-3333-7000-8000-000000000d01",
+    "unread": false,
+    "archived": false,
+    "awaiting_reply": false,
+    "message_count": 3,
+    "has_attachments": false,
+    "viewer_id": "01a1ef80-3333-7000-8000-000000000d01",
+    "participants": [
+      {
+        "id": "01a1ef80-3333-7000-8000-000000000d01",
+        "name": "Marc Dossou"
+      },
+      {
+        "id": "01a1ef80-3333-7000-8000-000000000d02",
+        "name": "Awa Traoré"
+      }
+    ],
+    "messages": [
+      {
+        "id": "01a1ef82-0000-7000-8000-000000000101",
+        "author_id": "01a1ef80-3333-7000-8000-000000000d01",
+        "body": "Peux-tu faire la visite de 14 h ?",
+        "sent_at": "2026-11-20T10:30:00+00:00",
+        "attachments": []
+      },
+      {
+        "id": "01a1ef82-0000-7000-8000-000000000102",
+        "author_id": "01a1ef80-3333-7000-8000-000000000d02",
+        "body": "J'y vais à 14 h.",
+        "sent_at": "2026-11-20T10:42:11+00:00",
+        "attachments": []
+      },
+      {
+        "id": "01a1ef82-0000-7000-8000-000000000103",
+        "author_id": "01a1ef80-3333-7000-8000-000000000d01",
+        "body": "Merci, à tout à l'heure.",
+        "sent_at": "2026-11-20T11:00:00+00:00",
+        "attachments": []
+      }
+    ]
+  }
+}

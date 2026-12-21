@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/owner_immutable",
+  "title": "Conflit",
+  "status": 409,
+  "detail": "Le titulaire de l'organisation ne peut pas être modifié.",
+  "code": "owner_immutable",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

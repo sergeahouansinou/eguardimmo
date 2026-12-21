@@ -6,9 +6,17 @@ import 'app_logger.dart';
 /// reçue de l'API ou d'un lien profond sans cette liste blanche.
 class const UrlOpener({final AppLogger logger = const AppLogger()}) {
   static const _allowedSchemes = {'https', 'mailto'};
+  static const _authenticatorSchemes = {'otpauth'};
 
-  Future<bool> open(Uri uri) async {
-    if (!_allowedSchemes.contains(uri.scheme)) {
+  Future<bool> open(Uri uri) => _launch(uri, _allowedSchemes);
+
+  /// Enregistre un secret TOTP dans l'application d'authentification de
+  /// l'appareil (lien `otpauth://`, jamais un autre schéma).
+  Future<bool> openAuthenticator(Uri uri) =>
+      _launch(uri, _authenticatorSchemes);
+
+  Future<bool> _launch(Uri uri, Set<String> schemes) async {
+    if (!schemes.contains(uri.scheme)) {
       logger.warning('Schéma refusé : ${uri.scheme}');
       return false;
     }

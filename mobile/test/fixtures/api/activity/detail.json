@@ -1,0 +1,24 @@
+{
+  "data": {
+    "id": "0193f000-0000-7000-8000-000000000003",
+    "occurred_at": "2026-12-18T08:00:00+00:00",
+    "type": "droits",
+    "label": "Rôle d’un membre modifié",
+    "action": "organization_member.role_changed",
+    "actor": {
+      "kind": "member",
+      "id": "0193d2a0-0000-7000-8000-0000000000a1",
+      "name": "Awa Diallo",
+      "active": true
+    },
+    "subject": {
+      "type": "organization_member",
+      "id": "0193d2a0-0000-7000-8000-0000000000a2"
+    },
+    "ip": "203.0.113.0/24",
+    "device": "Chrome sur macOS",
+    "reference": "REF-2026-0042",
+    "changes": { "role": { "old": "manager", "new": "admin" } },
+    "metadata": { "method": "web", "count": 1 }
+  }
+}

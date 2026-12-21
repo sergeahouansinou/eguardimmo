@@ -1,0 +1,13 @@
+{
+  "data": {
+    "plan": { "code": "free", "name": "Gratuit" },
+    "status": "free",
+    "trial_ends_at": null,
+    "current_period_start": null,
+    "current_period_end": null,
+    "currency": "EUR",
+    "billing_interval": null,
+    "cancel_at_period_end": false,
+    "paid": false
+  }
+}

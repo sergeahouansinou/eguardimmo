@@ -1,0 +1,8 @@
+{
+  "data": {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "otpauth_uri": "otpauth://totp/eGuardImmo:jeanne%40exemple.fr?secret=JBSWY3DPEHPK3PXP&issuer=eGuardImmo",
+    "qr_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>",
+    "expires_at": "2026-11-15T12:30:00+00:00"
+  }
+}

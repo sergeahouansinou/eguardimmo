@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/two_factor_required",
+  "title": "Double authentification requise",
+  "status": 403,
+  "detail": "Activez la double authentification pour effectuer cette action.",
+  "code": "two_factor_required",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

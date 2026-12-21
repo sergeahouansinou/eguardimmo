@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/services/attachment_picker.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/chat/chat_composer.dart';
@@ -8,6 +9,7 @@ import '../../../core/widgets/status_pill.dart';
 import '../messages_copy.dart';
 import '../models/thread.dart';
 import '../viewmodels/thread_viewmodel.dart';
+import 'attachment_tray.dart';
 
 /// Bas de l'écran d'un fil : la saisie, ou la raison honnête pour laquelle elle
 /// n'est pas proposée (mandant sur mobile, fil fermé ou restreint).
@@ -22,6 +24,7 @@ class const ThreadComposerArea({
 
 class _ThreadComposerAreaState() extends State<ThreadComposerArea> {
   final _controller = TextEditingController();
+  List<PickedAttachment> _files = const [];
 
   @override
   void dispose() {
@@ -30,8 +33,14 @@ class _ThreadComposerAreaState() extends State<ThreadComposerArea> {
   }
 
   Future<void> _send() async {
-    final sent = await widget.viewModel.send(_controller.text);
-    if (sent && mounted) _controller.clear();
+    final sent = await widget.viewModel.send(
+      _controller.text,
+      attachments: _files,
+    );
+    if (sent && mounted) {
+      _controller.clear();
+      setState(() => _files = const []);
+    }
   }
 
   String? _readOnlyReason() {
@@ -77,6 +86,17 @@ class _ThreadComposerAreaState() extends State<ThreadComposerArea> {
               notANoticeText,
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: context.palette.textMuted),
+            ),
+          ),
+        if (scope.canAttach)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.screenGutter,
+            ),
+            child: AttachmentTray(
+              files: _files,
+              enabled: !widget.viewModel.sending,
+              onChanged: (files) => setState(() => _files = files),
             ),
           ),
         ChatComposer(

@@ -23,6 +23,7 @@ final class RoleMatrix
 
     private const array SUBSCRIPTION_BILLING = [
         'subscriptions.organization.checkout',
+        'subscriptions.organization.hosted-checkout',
         'subscriptions.organization.change',
         'subscriptions.organization.cancel',
         'subscriptions.organization.resume',

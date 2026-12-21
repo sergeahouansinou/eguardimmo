@@ -1,0 +1,9 @@
+{
+  "type": "https://api.eguardimmo.test/problems/member_invitation_resend_too_soon",
+  "title": "Trop de demandes",
+  "status": 429,
+  "detail": "Une invitation vient d'être envoyée. Patientez avant de la renvoyer.",
+  "code": "member_invitation_resend_too_soon",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1",
+  "retry_after": 45
+}

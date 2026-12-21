@@ -178,7 +178,11 @@ void main() {
         handler: _market,
         location: RouteName.account,
       );
-      await tester.ensureVisible(find.text('Se déconnecter'));
+      await tester.scrollUntilVisible(
+        find.text('Se déconnecter'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Se déconnecter'));
       await tester.pumpAndSettle();
 
@@ -201,7 +205,11 @@ void main() {
           handler: (call) =>
               call.method == 'DELETE' ? networkFailure() : _market(call),
         );
-        await tester.ensureVisible(find.text('Se déconnecter'));
+        await tester.scrollUntilVisible(
+          find.text('Se déconnecter'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.tap(find.text('Se déconnecter'));
         await tester.pumpAndSettle();
 

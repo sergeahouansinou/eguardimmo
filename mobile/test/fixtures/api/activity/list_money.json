@@ -1,0 +1,34 @@
+{
+  "data": [
+    {
+      "id": "0193f000-0000-7000-8000-000000000002",
+      "occurred_at": "2026-12-19T14:05:00+00:00",
+      "type": "paiement",
+      "label": "Paiement de loyer enregistré",
+      "action": "rent_payment.recorded",
+      "actor": {
+        "kind": "system",
+        "id": null,
+        "name": null,
+        "active": false
+      },
+      "subject": {
+        "type": "rent_payment",
+        "id": "0193d2a0-0000-7000-8000-0000000000c1",
+        "label": "Loyer de décembre"
+      },
+      "summary": {
+        "amount": { "amount": 85000, "currency": "EUR" },
+        "method": "card"
+      },
+      "ip": null,
+      "device": null
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null,
+    "total": 1,
+    "counts": { "all": 3, "money": 1, "rights": 1, "documents": 1 }
+  }
+}

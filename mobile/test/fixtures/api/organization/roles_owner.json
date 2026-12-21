@@ -1,0 +1,9 @@
+{
+  "data": {
+    "current_role": "owner",
+    "domains": [
+      { "key": "team", "levels": { "owner": "write", "admin": "write", "manager": "read", "accountant": "read" }, "two_factor": false },
+      { "key": "subscription_billing", "levels": { "owner": "write_two_factor", "admin": "write_two_factor", "manager": "none", "accountant": "none" }, "two_factor": true }
+    ]
+  }
+}

@@ -1,8 +1,14 @@
 import 'package:flutter/widgets.dart';
 
+import '../../features/account/account_routes.dart';
 import '../../features/agency/agency_routes.dart';
+import '../../features/agency/campaigns/campaigns_routes.dart';
+import '../../features/agency/organization/organization_routes.dart';
+import '../../features/agency/subscription/subscription_routes.dart';
+import '../../features/agency/team/team_routes.dart';
 import '../../features/auth/auth_routes.dart';
 import '../../features/messages/messages_routes.dart';
+import '../../features/notifications/notifications_routes.dart';
 import '../../features/owner/owner_routes.dart';
 import '../../features/sebook/sebook_routes.dart';
 import '../../features/support/support_routes.dart';
@@ -35,6 +41,25 @@ abstract final class RouterManager() {
     RouteName.agencyUnpaidItem: RouteName.agencyUnpaid,
     RouteName.agencyProperty: RouteName.agencyPortfolio,
     RouteName.agencyLease: RouteName.agencyPortfolio,
+    RouteName.agencyAccount: RouteName.agencyMenu,
+    RouteName.agencyMessages: RouteName.agencyMenu,
+    RouteName.agencyOrganization: RouteName.agencyMenu,
+    RouteName.agencyTeam: RouteName.agencyOrganization,
+    RouteName.agencyMember: RouteName.agencyTeam,
+    RouteName.agencySubscription: RouteName.agencyOrganization,
+    RouteName.agencyActivity: RouteName.agencyOrganization,
+    RouteName.agencyCampaigns: RouteName.agencyMenu,
+    RouteName.agencyCampaign: RouteName.agencyCampaigns,
+    RouteName.agencyNewCampaign: RouteName.agencyCampaigns,
+    RouteName.notifications: RouteName.account,
+    RouteName.accountProfile: RouteName.account,
+    RouteName.accountSecurity: RouteName.account,
+    RouteName.accountTwoFactor: RouteName.accountSecurity,
+    RouteName.accountDevices: RouteName.accountSecurity,
+    RouteName.accountNotificationPrefs: RouteName.account,
+    RouteName.accountPrivacy: RouteName.account,
+    RouteName.accountHelp: RouteName.account,
+    RouteName.accountDisplay: RouteName.account,
     RouteName.newConversation: RouteName.messages,
     RouteName.conversation: RouteName.messages,
     RouteName.support: RouteName.messages,
@@ -132,6 +157,12 @@ abstract final class RouterManager() {
       supportPage(name, arguments) ??
       tenantPage(name, arguments) ??
       ownerPage(name) ??
+      notificationsPage(name) ??
+      accountPage(name) ??
+      agencyOrganizationPage(name, arguments) ??
+      agencyTeamPage(name, arguments) ??
+      agencySubscriptionPage(name, arguments) ??
+      agencyCampaignsPage(name, arguments) ??
       agencyPage(name, arguments);
 
   static Widget _tabPage(AppTab tab) => switch (tab) {
@@ -145,6 +176,7 @@ abstract final class RouterManager() {
     AppTab.agencyHome ||
     AppTab.agencyUnpaid ||
     AppTab.agencyInterventions ||
-    AppTab.agencyPortfolio => agencyPage(tab.route, null)!,
+    AppTab.agencyPortfolio ||
+    AppTab.agencyMenu => agencyPage(tab.route, null)!,
   };
 }

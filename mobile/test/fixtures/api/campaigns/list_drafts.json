@@ -1,0 +1,69 @@
+{
+  "data": [
+    {
+      "id": "0193f200-0000-7000-8000-000000000001",
+      "subject": "Coupure d'eau mardi",
+      "body": "Bonjour {{ Prénom }}, l'eau sera coupée mardi pour {{ Bien }}.",
+      "audience": "tenants",
+      "audience_label": "Tous les locataires",
+      "building_ids": [],
+      "building_names": [],
+      "estimated_recipient_count": 42,
+      "status": "draft",
+      "copy_to_history": true,
+      "scheduled_at": null,
+      "sending_started_at": null,
+      "sent_at": null,
+      "cancelled_at": null,
+      "content_purged": false,
+      "recipient_count": 0,
+      "failed_count": 0,
+      "metrics": {
+        "queued": 0,
+        "sending": 0,
+        "sent": 0,
+        "unknown": 0,
+        "bounced": 0,
+        "failed": 0,
+        "suppressed": 0,
+        "skipped_no_email": 0,
+        "read": 0,
+        "unsubscribed": 0
+      },
+      "attachments": [],
+      "created_by_user_id": "0193d2a0-0000-7000-8000-0000000000c1",
+      "lock_version": 1,
+      "created_at": "2026-11-10T09:00:00+00:00",
+      "updated_at": "2026-11-10T09:30:00+00:00"
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "http://localhost/api/v1/org/0193d2a0-0000-7000-8000-0000000000aa/campaigns",
+    "per_page": 25,
+    "next_cursor": null,
+    "prev_cursor": null
+  },
+  "counts": {
+    "all": 12,
+    "draft": 2,
+    "scheduled": 1,
+    "sending": 0,
+    "sent": 8,
+    "cancelled": 1
+  },
+  "stats": {
+    "this_month": 3,
+    "scheduled": 1,
+    "sent_count": 420,
+    "read_count": 210,
+    "read_rate_percent": 50,
+    "failures": 2,
+    "skipped_no_email": 5
+  }
+}

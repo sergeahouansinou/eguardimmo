@@ -31,6 +31,27 @@ abstract final class RouteName() {
   static const agencyPortfolio = '$agencyHome/portefeuille';
   static const agencyProperty = '$agencyPortfolio/bien';
   static const agencyLease = '$agencyPortfolio/bail';
+  static const agencyMenu = '$agencyHome/menu';
+  static const agencyAccount = '$agencyHome/compte';
+  static const agencyMessages = '$agencyHome/messagerie';
+  static const agencyOrganization = '$agencyHome/agence';
+  static const agencyTeam = '$agencyOrganization/equipe';
+  static const agencyMember = '$agencyTeam/membre';
+  static const agencySubscription = '$agencyOrganization/abonnement';
+  static const agencyActivity = '$agencyOrganization/journal';
+  static const agencyCampaigns = '$agencyHome/campagnes';
+  static const agencyCampaign = '$agencyCampaigns/detail';
+  static const agencyNewCampaign = '$agencyCampaigns/nouvelle';
+
+  static const notifications = '/notifications';
+  static const accountProfile = '$account/profil';
+  static const accountSecurity = '$account/securite';
+  static const accountTwoFactor = '$accountSecurity/double-authentification';
+  static const accountDevices = '$accountSecurity/appareils';
+  static const accountNotificationPrefs = '$account/notifications';
+  static const accountPrivacy = '$account/donnees';
+  static const accountDisplay = '$account/affichage';
+  static const accountHelp = '$account/aide';
 
   static const newConversation = '$messages/conversations/nouvelle';
   static const conversation = '$messages/conversations/detail';

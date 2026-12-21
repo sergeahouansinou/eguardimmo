@@ -11,6 +11,10 @@ abstract final class MediaPaths() {
         : '$path?v=${Uri.encodeQueryComponent(version)}';
   }
 
+  static String userAvatar({String? version}) => version == null
+      ? '/me/avatar'
+      : '/me/avatar?v=${Uri.encodeQueryComponent(version)}';
+
   /// Fichier de la bibliothèque documentaire d'une agence (PDF, image…).
   static String orgDocument(String organization, String file) =>
       '/org/${PathIds.segment(organization)}/documents/files/${PathIds.segment(file)}/download';

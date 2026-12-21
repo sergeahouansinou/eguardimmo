@@ -7,16 +7,15 @@ import '../../../core/state/list_page.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/active_polling.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/async_body.dart';
 import '../../../core/widgets/inline_message.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/state_message.dart';
-import '../../../core/widgets/status_pill.dart';
 import '../models/messaging_scope.dart';
 import '../models/thread.dart';
 import '../services/threads_service.dart';
 import '../viewmodels/thread_list_viewmodel.dart';
+import 'inbox_controls.dart';
 import 'support_entry_card.dart';
 import 'thread_tile.dart';
 
@@ -49,7 +48,7 @@ class const InboxView({super.key}) extends StatelessWidget {
                       child: SupportEntryCard(),
                     ),
                     if (scope != null)
-                      _Controls(viewModel: viewModel, scope: scope),
+                      InboxControls(viewModel: viewModel, scope: scope),
                   ],
                 ),
               ),
@@ -75,96 +74,6 @@ class const InboxView({super.key}) extends StatelessWidget {
   static const _maxHeaderShare = 0.5;
 }
 
-class const _Controls({
-  required final ThreadListViewModel viewModel,
-  required final MessagingScope scope,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final unreadOnly = viewModel.filter == ThreadFilter.unread;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (scope.kinds.length > 1)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenGutter,
-              vertical: AppSpacing.sm,
-            ),
-            child: ChipRow(
-              children: [
-                for (final kind in scope.kinds)
-                  AppChoiceChip(
-                    label: kind.label,
-                    selected: viewModel.kind == kind,
-                    onSelected: () => viewModel.selectKind(kind),
-                  ),
-              ],
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.screenGutter,
-            vertical: AppSpacing.sm,
-          ),
-          child: ChipRow(
-            children: [
-              AppChoiceChip(
-                label: 'Toutes',
-                selected: !unreadOnly,
-                onSelected: () => viewModel.selectFilter(ThreadFilter.all),
-              ),
-              AppChoiceChip(
-                label: 'Non lues',
-                selected: unreadOnly,
-                onSelected: () => viewModel.selectFilter(ThreadFilter.unread),
-              ),
-            ],
-          ),
-        ),
-        if (scope.canOpenThread)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenGutter,
-              vertical: AppSpacing.xs,
-            ),
-            child: AppButton(
-              label: 'Nouveau message',
-              expanded: true,
-              onPressed: () => Navigator.pushNamed<Object?>(
-                context,
-                RouteName.newConversation,
-              ),
-            ),
-          ),
-        if (!scope.canWrite)
-          const Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenGutter,
-              vertical: AppSpacing.xs,
-            ),
-            child: InlineMessage(
-              tone: PillTone.info,
-              message: 'Sur mobile, vos conversations avec l’agence sont en lecture seule. Pour écrire, utilisez le site eGuardImmo.',
-            ),
-          ),
-        if (viewModel.pollNotice != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenGutter,
-              vertical: AppSpacing.xs,
-            ),
-            child: InlineMessage(
-              tone: PillTone.warning,
-              message:
-                  'Actualisation automatique en pause. ${viewModel.pollNotice}',
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class const _Threads({
   required final ThreadListViewModel viewModel,
   required final MessagingScope scope,
@@ -180,19 +89,25 @@ class const _Threads({
         onRetry: viewModel.load,
         isEmpty: (page) => page.items.isEmpty,
         emptyTitle: 'Aucune conversation',
-        emptyMessage: unreadOnly
+        emptyMessage: viewModel.searching
+            ? 'Aucune conversation ne correspond à « ${viewModel.search} ».'
+            : unreadOnly
             ? 'Aucune conversation non lue.'
-            : _emptyHint(scope),
+            : _emptyHint(scope, viewModel.kind),
         builder: (context, page) => _List(viewModel: viewModel, page: page),
       ),
     );
   }
 
-  String _emptyHint(MessagingScope scope) => switch (scope.space.apiSpace) {
-    'tenant' => 'Écrivez à votre agence depuis « Nouveau message » : l’échange reste dans votre historique.',
-    'owner' => 'Vos échanges avec vos agences apparaîtront ici.',
-    _ => 'Les échanges avec vos locataires et vos mandants apparaîtront ici.',
-  };
+  String _emptyHint(MessagingScope scope, ThreadKind? kind) =>
+      switch (scope.space.apiSpace) {
+        'tenant' => 'Écrivez à votre agence depuis « Nouveau message » : l’échange reste dans votre historique.',
+        'owner' => 'Vos échanges avec vos agences apparaîtront ici.',
+        _ when kind == ThreadKind.internal =>
+          'Les échanges avec votre équipe apparaîtront ici.',
+        _ =>
+          'Les échanges avec vos locataires et vos mandants apparaîtront ici.',
+      };
 }
 
 class const _List({
@@ -213,7 +128,9 @@ class const _List({
           return ThreadTile(
             thread: thread,
             now: now,
-            fallbackName: viewModel.scope?.isStaff ?? false
+            fallbackName: viewModel.kind == ThreadKind.internal
+                ? 'Équipe'
+                : viewModel.scope?.isStaff ?? false
                 ? 'Contact'
                 : 'Agence',
             onOpen: () => Navigator.pushNamed<Object?>(

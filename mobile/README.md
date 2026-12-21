@@ -144,13 +144,25 @@ Une réservation `pending_payment` s'affiche « Paiement à finaliser », jamais
 
 ## Écrans par profil
 
-Chaque espace lit l'API existante ; aucune donnée illustrative. Une fonction sans API mobile reste annoncée « Bientôt disponible » dans l'écran concerné.
+Chaque espace lit l'API existante ; aucune donnée illustrative. Une fonction sans API mobile n'est pas affichée.
 
 - Locataire (`/tenant/*`) : prochaine échéance et reste dû, échéances, paiements, quittances, demandes d'intervention (liste, détail, création, commentaire, annulation), documents du bail.
 - Propriétaire (`/owner/*`) : accueil (mois, reversements, dernier compte rendu, biens), reversements, relevé de compte mensuel, biens, documents ; sélecteur d'agence quand plusieurs accès.
 - Agence (`/org/{organisation}/*`, segment fourni par `/me/profiles`) : indicateurs du mois, reversements, alertes, impayés (avec relance par acte de recouvrement), interventions (fiche, qualification, refus, assignation, devis, décision d’approbation, annulation, commentaire), biens et baux (lecture).
 
 Non branché : paiement en ligne (aucun PSP), téléchargement des PDF (avis, quittances, documents, comptes rendus), assurance, état des lieux, charges, compte de versement, propriétaire en nom propre (espace `/org`), visites, urgence, clôture et factures fournisseurs, dépôt de pièces, ouverture de dossiers de recouvrement, création de biens et de baux. Congé (locataire), décision sur devis et fin de mandat (propriétaire) : routes derrière le middleware `web-session`, qui refuse les jetons personnels (`reauthentication_required`, ADR 0032 §5) et exige la double authentification ; inutilisables avec le jeton mobile.
+- Agence, compte et réglages (chantier 6) : Pouls enrichi (santé du parc, semaine, dépenses, en direct, non lus) ; Compte (profil et photo, e-mail et téléphone sous `ReauthGuard`, mot de passe, double authentification et codes de secours, appareils, préférences de notification, export et suppression des données, aide) ; agence (identité, logo, fuseau, exigence 2FA), équipe et rôles (invitation, rôle, désactivation, retrait, matrice des droits), abonnement (formule, achat par Checkout hébergé `POST …/subscription/hosted-checkout`, portail de facturation, factures, quotas), journal d'activité, diffusions (rédaction, test, envoi, programmation sous `ReauthGuard`), centre de notifications, messagerie.
+- Pas d'API pour les horaires d'ouverture : aucun écran inventé. Le nom commercial de l'agence n'est pas modifiable depuis l'API mobile (identité légale et fuseau seulement).
+
+## Menu agence
+
+Onglet « Menu » de l'agence (`lib/features/agency/menu/`) : point d'accès unique à tous les domaines, sans passer par la barre d'onglets (Pouls, Impayés, Interventions, Biens, Menu). Le Compte s'ouvre depuis le menu ; il n'a plus d'onglet.
+
+Le menu est déclaratif : `agencyMenuDomains` dans `agency_menu_registry.dart` liste des domaines (`AgencyMenuDomain(id, title, entries)`), chacun avec des `AgencyMenuEntry(title, subtitle, icon, route)`. Un domaine sans entrée n'est pas affiché. Brancher un chantier = ajouter ses entrées dans la liste `entries` du domaine correspondant, rien d'autre (la route doit exister dans `app_routes.dart`, dans `DeepLinkGuard._fixedPaths` et dans le routeur du chantier).
+
+Domaines réservés, à remplir par les autres chantiers : `tenants` (locataires et recouvrement), `properties` (biens et baux), `maintenance` (visites, interventions, planning), `money` (argent), `documents` (documents et mandats), `reports` (rapports). Domaines remplis : `communication` (messagerie, notifications, campagnes), `agency` (informations, équipe, abonnement, journal), `account` (compte et sécurité, préférences de notification, langue et affichage, aide).
+
+Briques réutilisables ajoutées avec ce chantier : `core/widgets/field_sheet.dart` (feuille de saisie validée, erreurs du serveur par champ), `core/widgets/image_upload_zone.dart` (choix, contrôle du format réel et envoi d'une image), `core/reauth/guarded_write.dart` (écriture sous preuve d'identité : réussi, abandonné ou refusé), `core/services/attachment_picker.dart` (PDF et images, `file_picker`).
 
 ## Messages et support
 
@@ -160,13 +172,17 @@ Routes : `/messages` (onglet, selon le profil actif), `/messages/conversations/{
 
 - Locataire (`/tenant/conversations`) : liste, filtre non lues, fil, envoi, ouverture d'un fil (bail choisi parmi `/options`).
 - Propriétaire mandant (`/owner/conversations`) : lecture seule. Le serveur refuse toute écriture à un jeton personnel (`web-session`, ADR 0032) ; l'application le dit au lieu de proposer une saisie vouée à l'échec.
-- Agence ou bailleur autonome (`/org/{organisation}/conversations`) : liste par type de fil (locataires, mandants pour une agence), réponse, fermeture et réouverture. Pas d'ouverture de fil : aucune API de destinataires utilisable depuis le mobile.
+- Agence ou bailleur autonome (`/org/{organisation}/conversations`) : onglets Locataires, Mandants (agence) et Équipe avec leurs non lus (`/conversations/unread`), recherche par nom ou sujet (`/conversations/external?q=`, `search` pour l'équipe), réponse avec pièces jointes, fermeture et réouverture.
+  - Nouveau message (`/messages/conversations/nouvelle`) : à un locataire (fiche `reporting/tenants?q=`, puis bail `reporting/leases?tenant=`), à un propriétaire mandant (`reporting/mandants?q=`, mandat principal joint) ou à un collègue (`/conversations/recipients`, fil interne). Le serveur ne dit pas si la fiche a un compte joignable : `recipient_not_found` n'arrive qu'à l'envoi et s'affiche.
+  - Fils internes : pagination par page, détail sans `messages_meta`, pas de route `/messages` (interrogation 10 s par relecture du fil), pas de fermeture.
+  - Restriction de la contrepartie (`POST|DELETE …/mute`), propriétaire du compte et administrateur seulement (rôle lu sur `/org/{organisation}/roles`) : sous `guardedWrite(reauth: true)` ; sans 2FA, le serveur répond `two_factor_required` et la feuille mène à la sécurité du compte.
+  - Retrait d'un de ses messages dans les 15 minutes (`…/messages/{id}/redaction`), après confirmation.
 - Support (`/support/*`) : disponibilité lue sur `/support/status`, mes demandes, ouverture (5 par heure et 20 par jour, affichées), fil, réponse. Répondre à une demande résolue la rouvre 14 jours. Le demandeur ne change pas l'état (seul `{read: true}` est accepté).
 
 Interrogation (pas de WebSocket, ADR 0033) : fil 10 s, boîte et demandes 30 s, recul exponentiel jusqu'à 5 min, `Retry-After` respecté ; 401, 403 et 404 arrêtent l'interrogation et sont affichés. Elle se met en pause quand l'onglet ou l'écran n'est pas visible et quand l'application passe en arrière-plan.
 
 Envoi idempotent : `client_id` stable tant que le texte ne change pas, brouillon conservé après un échec (429 avec attente, 403, 409, réseau). Contenu toujours en texte brut : ni HTML, ni Markdown, aucun lien cliquable.
 
-Pièces jointes : affichage et aperçu d'image (JPEG, PNG, WebP, 10 Mo au plus) par téléchargement authentifié (`ApiClient.download`, octets jamais écrits sur disque ni exécutés) ; les PDF ne sont pas ouverts. L'envoi de pièces jointes n'est pas implémenté : il demande un sélecteur de fichiers (paquet à choisir).
+Pièces jointes : affichage par téléchargement authentifié (`ApiClient.download`, octets jamais écrits sur disque ni exécutés) ; image en aperçu, PDF dans la visionneuse de documents. Envoi réservé à l'équipe d'une organisation : `AttachmentPicker`, 5 fichiers de 10 Mo au plus (PDF, JPEG, PNG, WebP), `multipart/form-data` avec un champ `attachments[]` par fichier (JSON sans pièce jointe).
 
-Non couvert : notifications push, pastille de non lus sur l'onglet, retrait de message, archivage et sourdine, conversations internes d'une organisation, opérations de la console.
+Non couvert : notifications push, archivage, assignation, boîte unifiée par onglets du serveur (`tab=unread|owner|tenant`), accès du support, opérations de la console.

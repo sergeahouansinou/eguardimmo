@@ -1,0 +1,11 @@
+{
+  "type": "https://api.eguardimmo.test/problems/plan_quota_reached",
+  "title": "Limite de la formule atteinte",
+  "status": 409,
+  "detail": "Votre formule ne permet pas d'ajouter d'autres membres.",
+  "code": "plan_quota_reached",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1",
+  "feature": "seats",
+  "limit": 5,
+  "current": 5
+}

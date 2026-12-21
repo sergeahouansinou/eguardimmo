@@ -4,7 +4,7 @@ import 'json_reader.dart';
 class const ListTruncatedException({
   final String message =
       'Liste partielle : trop d’éléments pour être affichés en entier. '
-      'Réessayez plus tard ou consultez le site.',
+      'Réessayez plus tard ou affinez les filtres.',
 }) implements Exception {
   @override
   String toString() => 'ListTruncatedException: $message';

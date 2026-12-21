@@ -82,11 +82,10 @@ final readonly class StripeBillingGateway implements BillingGateway
         return $client->id;
     }
 
-    public function startCheckout(string $organizationId, string $customerId, BillingPriceData $price, string $returnUrl): BillingCheckoutData
+    public function startCheckout(string $organizationId, string $customerId, BillingPriceData $price, string $returnUrl, bool $hosted = false): BillingCheckoutData
     {
-        $session = $this->call(fn () => $this->stripe->checkout->sessions->create([
+        $commune = [
             'mode' => 'subscription',
-            'ui_mode' => 'embedded_page',
             'customer' => $customerId,
             'customer_update' => ['address' => 'auto', 'name' => 'auto'],
             'billing_address_collection' => 'required',
@@ -95,9 +94,20 @@ final readonly class StripeBillingGateway implements BillingGateway
             'line_items' => [['price' => $this->priceId($price), 'quantity' => 1]],
             'client_reference_id' => $organizationId,
             'subscription_data' => ['metadata' => ['organization_id' => $organizationId]],
-            'redirect_on_completion' => 'if_required',
-            'return_url' => $returnUrl.(str_contains($returnUrl, '?') ? '&' : '?').'session_id={CHECKOUT_SESSION_ID}',
-        ]));
+        ];
+        $retour = $returnUrl.(str_contains($returnUrl, '?') ? '&' : '?').'session_id={CHECKOUT_SESSION_ID}';
+
+        $session = $this->call(fn () => $this->stripe->checkout->sessions->create($hosted
+            ? [...$commune, 'ui_mode' => 'hosted_page', 'success_url' => $retour, 'cancel_url' => $returnUrl]
+            : [...$commune, 'ui_mode' => 'embedded_page', 'redirect_on_completion' => 'if_required', 'return_url' => $retour]));
+
+        if ($hosted) {
+            if (! is_string($session->url) || ! str_starts_with($session->url, 'https://')) {
+                throw ErrorCode::BillingProviderError->problem();
+            }
+
+            return new BillingCheckoutData($session->id, '', $session->url);
+        }
 
         if (! is_string($session->client_secret) || $session->client_secret === '') {
             throw ErrorCode::BillingProviderError->problem();

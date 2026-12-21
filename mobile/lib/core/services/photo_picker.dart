@@ -15,7 +15,10 @@ class PhotoPicker({final ImagePicker? _picker}) {
   static const maxDimension = 2048.0;
   static const quality = 82;
 
-  Future<PickedPhoto?> pick(PhotoSource source) async {
+  Future<PickedPhoto?> pick(
+    PhotoSource source, {
+    double maxDimension = PhotoPicker.maxDimension,
+  }) async {
     final file = await (_picker ?? ImagePicker()).pickImage(
       source: switch (source) {
         PhotoSource.camera => ImageSource.camera,

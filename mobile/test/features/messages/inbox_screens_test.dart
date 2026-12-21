@@ -165,7 +165,7 @@ void main() {
       expect(find.text('Locataires'), findsOneWidget);
       expect(find.text('Mandants'), findsOneWidget);
       expect(find.text('Réponse attendue'), findsOneWidget);
-      expect(find.text('Nouveau message'), findsNothing);
+      expect(find.text('Nouveau message'), findsOneWidget);
       await tester.tap(find.text('Mandants'));
       await tester.pumpAndSettle();
       final last = harness.api.calls.lastWhere(

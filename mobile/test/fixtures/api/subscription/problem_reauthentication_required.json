@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/reauthentication_required",
+  "title": "Confirmation requise",
+  "status": 403,
+  "detail": "Confirmez votre identité pour continuer.",
+  "code": "reauthentication_required",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

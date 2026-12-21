@@ -47,6 +47,7 @@ use Laravel\Sanctum\TransientToken;
  * @property Carbon|null $deleted_at
  * @property Carbon|null $suspended_at
  * @property SuspensionReason|null $suspension_reason
+ * @property string|null $avatar_file_id
  * @property string|null $suspended_by_user_id
  * @property string|null $suspension_reviewed_by_user_id
  * @property Carbon|null $suspension_reviewed_at
@@ -77,6 +78,7 @@ final class User extends Authenticatable implements MustVerifyEmail
         'previous_login_at' => null,
         'phone' => null,
         'phone_verified_at' => null,
+        'avatar_file_id' => null,
         'suspended_at' => null,
         'suspension_reason' => null,
         'suspended_by_user_id' => null,
@@ -206,7 +208,7 @@ final class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes',
-            'two_factor_confirmed_at', 'email_verified_at', 'last_login_at', 'previous_login_at', 'phone_verified_at',
+            'two_factor_confirmed_at', 'email_verified_at', 'last_login_at', 'previous_login_at', 'phone_verified_at', 'avatar_file_id',
             'suspended_at', 'suspension_reason', 'suspended_by_user_id', 'suspension_reviewed_by_user_id', 'suspension_reviewed_at',
         ];
     }

@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:eguardimmo/core/media/media_cache.dart';
 import 'package:eguardimmo/core/services/api_client.dart';
 import 'package:eguardimmo/core/services/api_exception.dart';
+import 'package:eguardimmo/core/services/attachment_picker.dart';
 import 'package:eguardimmo/core/services/file_sharer.dart';
 import 'package:eguardimmo/core/services/payment_sheet.dart';
 import 'package:eguardimmo/core/services/photo_picker.dart';
@@ -182,6 +183,12 @@ class FakeUrlOpener({var bool opens = true}) extends UrlOpener {
     opened.add(uri);
     return opens;
   }
+
+  @override
+  Future<bool> openAuthenticator(Uri uri) async {
+    opened.add(uri);
+    return opens;
+  }
 }
 
 class FakePaymentSheet({
@@ -200,7 +207,10 @@ class FakePhotoPicker([var PickedPhoto? next]) implements PhotoPicker {
   final List<PhotoSource> sources = [];
 
   @override
-  Future<PickedPhoto?> pick(PhotoSource source) async {
+  Future<PickedPhoto?> pick(
+    PhotoSource source, {
+    double maxDimension = PhotoPicker.maxDimension,
+  }) async {
     sources.add(source);
     return next;
   }
@@ -245,4 +255,18 @@ class MemoryMediaCache({super.memoryLimitBytes}) extends MediaCache {
 
   @override
   Future<void> remove(String key) async {}
+}
+
+/// Sélecteur de pièces jointes simulé : renvoie [next] à chaque choix.
+class FakeAttachmentPicker([var List<PickedAttachment> next = const []])
+    implements AttachmentPicker {
+  int calls = 0;
+
+  @override
+  Future<List<PickedAttachment>> pick({
+    Set<String> extensions = const {},
+  }) async {
+    calls += 1;
+    return next;
+  }
 }

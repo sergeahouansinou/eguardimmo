@@ -50,6 +50,9 @@ enum ErrorCode: string
     case TwoFactorNotEnabled = 'two_factor_not_enabled';
     case TwoFactorAlreadyEnabled = 'two_factor_already_enabled';
     case TwoFactorSetupExpired = 'two_factor_setup_expired';
+    case TwoFactorCodeInvalid = 'two_factor_code_invalid';
+    case AvatarNotFound = 'avatar_not_found';
+    case AvatarInvalid = 'avatar_invalid';
     case SuspensionReviewForbidden = 'suspension_review_forbidden';
     case LastOperatorAdministrator = 'last_operator_administrator';
 
@@ -65,9 +68,9 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::NoAccount, self::TenantInvitationInvalid, self::OwnerInvitationInvalid, self::AccountNotFound => 404,
+            self::NoAccount, self::TenantInvitationInvalid, self::OwnerInvitationInvalid, self::AccountNotFound, self::AvatarNotFound => 404,
             self::AccountExistsLinkRequired, self::IdentityAlreadyLinked, self::ProviderAlreadyLinked, self::TenantAccessAlreadyGranted, self::AccountAlreadySuspended, self::AccountNotSuspended, self::TwoFactorNotEnabled, self::TwoFactorAlreadyEnabled, self::TwoFactorSetupExpired, self::LastOperatorAdministrator => 409,
-            self::EmailRequired, self::InvalidIdToken, self::NoTokenToRevoke, self::ReauthenticationInvalid, self::ReauthenticationTokenRequired, self::TenantInvitationConsentRequired, self::OwnerInvitationCodeInvalid, self::OwnerInvitationConsentRequired, self::EmailChangeCodeInvalid, self::PhoneInvalid, self::OperatorProofRequired, self::OperatorProofInvalid => 422,
+            self::EmailRequired, self::InvalidIdToken, self::NoTokenToRevoke, self::ReauthenticationInvalid, self::ReauthenticationTokenRequired, self::TenantInvitationConsentRequired, self::OwnerInvitationCodeInvalid, self::OwnerInvitationConsentRequired, self::EmailChangeCodeInvalid, self::PhoneInvalid, self::OperatorProofRequired, self::OperatorProofInvalid, self::TwoFactorCodeInvalid, self::AvatarInvalid => 422,
             self::InvitationDailyLimitReached, self::EmailChangeAttemptsExceeded => 429,
             self::ProviderUnavailable => 503,
             self::ProviderError => 502,
@@ -120,6 +123,9 @@ enum ErrorCode: string
             self::TwoFactorNotEnabled => 'Double authentification non activée',
             self::TwoFactorAlreadyEnabled => 'Double authentification déjà activée',
             self::TwoFactorSetupExpired => 'Activation à reprendre',
+            self::TwoFactorCodeInvalid => 'Code de double authentification invalide',
+            self::AvatarNotFound => 'Photo de profil non renseignée',
+            self::AvatarInvalid => 'Image refusée',
             self::SuspensionReviewForbidden => 'Revue de suspension refusée',
             self::LastOperatorAdministrator => 'Dernier administrateur de la console',
         };
@@ -171,6 +177,9 @@ enum ErrorCode: string
             self::TwoFactorAlreadyEnabled => 'La double authentification est déjà confirmée : désactivez-la avant d\'en créer une nouvelle.',
             self::TwoFactorSetupExpired => 'La clé de configuration n\'est plus valable pour cette session : relancez l\'activation et scannez la nouvelle clé.',
             self::LastOperatorAdministrator => 'Ce changement retirerait le dernier opérateur administrateur : la console n\'aurait plus personne pour attribuer les rôles et valider. Ajoutez d\'abord un autre administrateur, ou confirmez avec --force.',
+            self::TwoFactorCodeInvalid => 'Ce code est incorrect ou a déjà été utilisé. Saisissez le code actuel de votre application.',
+            self::AvatarNotFound => 'Ce compte n\'a pas de photo de profil.',
+            self::AvatarInvalid => 'Cette image est illisible ou trop grande. Envoyez une photo JPEG, PNG ou WebP.',
             self::SuspensionReviewForbidden => 'La revue d\'une suspension revient à un autre opérateur que celui qui l\'a prononcée.',
         };
     }

@@ -1,0 +1,23 @@
+{
+  "data": {
+    "id": "0198a000-0000-7000-8000-000000000004",
+    "user_id": "0198b000-0000-7000-8000-000000000004",
+    "first_name": "Koffi",
+    "last_name": "Mensah",
+    "email": "koffi.mensah@agence.bj",
+    "role": "accountant",
+    "status": "active",
+    "scope": {
+      "type": "all",
+      "property_ids": []
+    },
+    "two_factor": "enabled",
+    "last_login_at": "2026-11-30T16:45:00+00:00",
+    "invited_at": null,
+    "joined_at": "2026-11-10T08:00:00+00:00",
+    "message": null,
+    "self": false,
+    "civility": null,
+    "job_title": null
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "data": {
+    "types": [
+      {
+        "type": "intervention.created",
+        "label": "Nouvelle intervention",
+        "group": "Interventions",
+        "audience": "organization",
+        "channels": [
+          { "channel": "in_app", "label": "Dans l’application", "enabled": true, "locked": true },
+          { "channel": "email", "label": "Par e-mail", "enabled": true, "locked": false },
+          { "channel": "push", "label": "Notification mobile", "enabled": false, "locked": false }
+        ]
+      },
+      {
+        "type": "payment.received",
+        "label": "Paiement reçu",
+        "group": "Finances",
+        "audience": "organization",
+        "channels": [
+          { "channel": "in_app", "label": "Dans l’application", "enabled": true, "locked": false },
+          { "channel": "email", "label": "Par e-mail", "enabled": false, "locked": false },
+          { "channel": "push", "label": "Notification mobile", "enabled": true, "locked": false }
+        ]
+      }
+    ]
+  }
+}
