@@ -27,6 +27,10 @@ Architecture : par feature (`models`, `services`, `viewmodels`, `screens`, `widg
 - Ajouter un écran : définir le spec, fournir le contrôleur dans les providers de la route, rendre une carte (modes liste et cartes) et une `CompactRow`, ouvrir la fiche au toucher. Exemples : `features/agency/display/agency_display_specs.dart`, `screens/unpaid_screen.dart`.
 - Fiche ouverte depuis une liste chargée : `Navigator.pushNamed(..., arguments: ItemArgs(item))`, sans lien profond.
 
+**Action protégée par réauthentification** (`core/reauth/`)
+- `ReauthGuard.run<T>(context, () => api.post(...))` exécute l'action ; sur 403 `reauthentication_required` il ouvre `ReauthSheet` (code à 6 chiffres, code de secours ou mot de passe), appelle `POST /auth/reauthentication`, puis rejoue l'action une fois. Renvoie null si l'utilisateur renonce ; toute autre erreur (dont `two_factor_required`) remonte.
+- À utiliser pour toute écriture sensible : compte de paiement, comptes bancaires de tiers, abonnement, changement d'e-mail ou de téléphone, fonds de tiers. La preuve dure 10 minutes pour le jeton.
+
 ## Configuration
 
 Toute valeur variable vient de `env/<env>.json` (`--dart-define-from-file`), lue uniquement par `AppConfig`. Aucun secret dedans : le fichier est compilé dans l'application.
