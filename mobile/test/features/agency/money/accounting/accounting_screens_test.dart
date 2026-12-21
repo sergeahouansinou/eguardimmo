@@ -222,9 +222,7 @@ void main() {
     expect(find.text('Ouverte'), findsWidgets);
   });
 
-  testWidgets('balance : feuille d’export PDF et CSV proposée', (
-    tester,
-  ) async {
+  testWidgets('balance : feuille d’export PDF et CSV proposée', (tester) async {
     await _open(tester, MoneyRoutes.trialBalance);
     await tester.tap(find.byTooltip('Exporter la balance'));
     await tester.pumpAndSettle();

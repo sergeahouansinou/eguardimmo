@@ -77,7 +77,7 @@ abstract final class LinesCsv() {
     final text = [
       header,
       for (final line in lines) row(line),
-    ].map((cells) => _join(cells)).join('\r\n');
+    ].map(_join).join('\r\n');
     return Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode('$text\r\n')]);
   }
 }
