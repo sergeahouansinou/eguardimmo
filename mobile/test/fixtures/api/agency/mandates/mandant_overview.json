@@ -1,0 +1,90 @@
+{
+  "data": {
+    "mandant": {
+      "id": "01a1ef81-4fb3-73be-8cc0-2f2e71a78af1",
+      "display_name": "SCI Delmas",
+      "type": "company",
+      "legal_form": null,
+      "email": "contact@delmas.example.test",
+      "is_archived": false,
+      "phone": "+33 4 72 00 00 00",
+      "address": {
+        "line1": "12 rue de la République",
+        "line2": null,
+        "postal_code": "69002",
+        "city": "Lyon",
+        "country": "FR"
+      },
+      "since": "2025-01-01",
+      "iban_last4": "1234"
+    },
+    "counts": {
+      "units": 1,
+      "mandates": 2
+    },
+    "month": "2026-12",
+    "payable": {
+      "amount": {
+        "amount": 62000,
+        "currency": "EUR"
+      },
+      "in_transit": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "next_payout_on": "2027-01-05"
+    },
+    "overdue": {
+      "total": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "items": []
+    },
+    "units": [],
+    "mandates": [
+      {
+        "id": "01a1ef81-6000-7000-8000-000000000001",
+        "reference": "MD-2026-0001",
+        "state": "active",
+        "start_date": "2026-01-01",
+        "end_date": "2028-12-31",
+        "unit_count": 1,
+        "fee": {
+          "kind": "percentage",
+          "basis_points": 700,
+          "base": "rent",
+          "flat_amount": null
+        },
+        "payout_day": 5
+      },
+      {
+        "id": "01a1ef81-6000-7000-8000-000000000003",
+        "reference": "MD-2025-0007",
+        "state": "ended",
+        "start_date": "2025-01-01",
+        "end_date": "2025-12-31",
+        "unit_count": 0,
+        "fee": null,
+        "payout_day": null
+      }
+    ],
+    "payouts": [
+      {
+        "id": "01a1ef81-6500-7000-8000-000000000001",
+        "batch": {
+          "id": "01a1ef81-6600-7000-8000-000000000001",
+          "number": "RV-2026-12"
+        },
+        "status": "paid",
+        "executed_on": "2026-12-05",
+        "execution_on": "2026-12-05",
+        "net": {
+          "amount": 61000,
+          "currency": "EUR"
+        }
+      }
+    ],
+    "documents": []
+  }
+}

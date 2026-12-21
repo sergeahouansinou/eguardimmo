@@ -1,0 +1,41 @@
+{
+  "data": {
+    "id": "01a1ef81-6000-7000-8000-000000000003",
+    "reference": "MD-2025-0007",
+    "status": "terminated",
+    "mandant": {
+      "id": "01a1ef81-4fb3-73be-8cc0-2f2e71a78af1",
+      "display_name": "SCI Delmas",
+      "kind": "company",
+      "is_anonymized": false
+    },
+    "mandate_type": {
+      "id": "01a1ef81-4f20-7000-8000-0000000000e2",
+      "key": "management",
+      "label": "Gestion",
+      "semantic_key": null
+    },
+    "starts_on": "2025-01-01",
+    "end_date": "2025-12-31",
+    "tacit_renewal": true,
+    "currency": "EUR",
+    "units": [],
+    "terms": null,
+    "has_end_request": false,
+    "lock_version": 5,
+    "archived_at": "2026-11-02T10:00:00+00:00",
+    "renewal_months": 12,
+    "notice_months": 3,
+    "signed_on": null,
+    "signed_file_id": null,
+    "termination": {
+      "notice_given_on": "2025-09-01",
+      "effective_on": "2025-12-31",
+      "reason": "Vente du bien",
+      "note": null
+    },
+    "note": null,
+    "custom_fields": {},
+    "terms_history": []
+  }
+}

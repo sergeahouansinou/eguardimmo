@@ -1,0 +1,13 @@
+{
+  "data": {
+    "id": "01a1ef81-8000-7000-8000-000000000099",
+    "name": "dpe.pdf",
+    "mime_type": "application/pdf",
+    "size_bytes": 1024,
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "category": "certificate",
+    "subject": null,
+    "retention_until": null,
+    "created_at": "2026-12-21T09:00:00+00:00"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/report_not_generated",
+  "title": "Compte rendu non généré",
+  "status": 409,
+  "detail": "Ce compte rendu n'a pas encore de chiffres : générez-le d'abord.",
+  "code": "report_not_generated",
+  "request_id": "01a29880-f62d-7157-8e7d-e8aea0597bc1"
+}

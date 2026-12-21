@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/inspection_not_publishable",
+  "title": "État des lieux non publiable",
+  "status": 409,
+  "detail": "Indiquez d'abord si l'état des lieux de sortie est conforme à celui d'entrée.",
+  "code": "inspection_not_publishable",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

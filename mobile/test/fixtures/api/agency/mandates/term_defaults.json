@@ -1,0 +1,22 @@
+{
+  "data": {
+    "fee_kind": "percentage",
+    "fee_basis_points": 800,
+    "fee_flat_amount": null,
+    "fee_base": "rent",
+    "fee_minimum_amount": {
+      "amount": 2000,
+      "currency": "EUR"
+    },
+    "fee_tax_mode": "excl_tax",
+    "payout_day": 5,
+    "works_limit_amount": {
+      "amount": 50000,
+      "currency": "EUR"
+    },
+    "letting_fee_basis_points": null,
+    "works_fee_basis_points": null,
+    "currency": "EUR",
+    "lock_version": 2
+  }
+}

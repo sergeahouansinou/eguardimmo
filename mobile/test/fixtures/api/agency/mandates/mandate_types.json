@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-4f20-7000-8000-0000000000e2",
+      "key": "management",
+      "labels": {
+        "fr": "Gestion"
+      },
+      "archived": false
+    },
+    {
+      "id": "01a1ef81-4f20-7000-8000-0000000000e3",
+      "key": "old",
+      "labels": {
+        "fr": "Ancien type"
+      },
+      "archived": true
+    }
+  ]
+}

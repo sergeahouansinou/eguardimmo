@@ -10,18 +10,23 @@ import '../../core/routes/route_error_screen.dart';
 import '../../core/services/app_clock.dart';
 import '../account/screens/account_screen.dart';
 import '../profiles/widgets/profile_route_gate.dart';
+import 'compliance/compliance_routes.dart';
 import 'display/agency_display_specs.dart';
+import 'documents/documents_routes.dart';
 import 'home/services/agency_home_service.dart';
 import 'home/viewmodels/agency_home_viewmodels.dart';
+import 'inspections/inspections_routes.dart';
 import 'leases/leases_routes.dart';
 import 'maintenance/detail/intervention_detail_routes.dart';
 import 'maintenance/maintenance_routes.dart';
+import 'mandates/mandates_routes.dart';
 import 'menu/agency_menu_screen.dart';
 import 'models/portfolio.dart';
 import 'models/unpaid_item.dart';
 import 'planning/planning_routes.dart';
 import 'properties/properties_routes.dart';
 import 'recovery/recovery_routes.dart';
+import 'reports/reports_routes.dart';
 import 'screens/agency_home_screen.dart';
 import 'screens/portfolio_screen.dart';
 import 'screens/unpaid_detail_screen.dart';
@@ -171,7 +176,12 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
         maintenancePage(name, arguments) ??
         interventionDetailPage(name, arguments) ??
         suppliersPage(name, arguments) ??
-        planningPage(name, arguments),
+        planningPage(name, arguments) ??
+        agencyDocumentsPage(name, arguments) ??
+        agencyCompliancePage(name, arguments) ??
+        agencyInspectionsPage(name, arguments) ??
+        agencyMandatesPage(name, arguments) ??
+        agencyReportsPage(name, arguments),
 };
 
 Widget _item<T extends Object>(

@@ -164,6 +164,16 @@ Domaines réservés, à remplir par les autres chantiers : `tenants` (locataires
 
 Briques réutilisables ajoutées avec ce chantier : `core/widgets/field_sheet.dart` (feuille de saisie validée, erreurs du serveur par champ), `core/widgets/image_upload_zone.dart` (choix, contrôle du format réel et envoi d'une image), `core/reauth/guarded_write.dart` (écriture sous preuve d'identité : réussi, abandonné ou refusé), `core/services/attachment_picker.dart` (PDF et images, `file_picker`).
 
+## Agence : documents, conformité, états des lieux, mandats, rapports
+
+Code sous `lib/features/agency/{documents,compliance,inspections,mandates,reports}/` (services, viewmodels, écrans et tests propres à chaque domaine ; routes `agencyDocumentsHome`, `agencyFolders`, `agencyCompliance`, `agencyInspections`, `agencyMandatesHome`, `agencyReportsHome`, `agencyAttestations`…). Fixtures sous `test/fixtures/api/agency/<domaine>/`.
+
+- **Documents** (module Documents) : bibliothèque à curseur avec recherche, tri, filtres et analyse antivirale visible ; dépôt par appareil photo, photothèque ou fichier (PDF, JPEG, PNG, WebP, 10 Mo ; type, taille et premiers octets contrôlés avant l'envoi) ; dossiers par bien, bail, locataire, mandat ou agence ; l'API n'a pas de suppression : « Archiver » et « Restaurer ».
+- **Conformité** : certificats et diagnostics, couverture, échéances, renouvellement, historique de remplacement.
+- **États des lieux** (module Inspections) : le serveur ne stocke qu'un PDF et des métadonnées (ADR 0036 §6). La saisie sur l'appareil (pièces, éléments, photos, signatures tactiles, refus motivé) génère le PDF envoyé ; la comparaison entrée/sortie porte sur les métadonnées et les deux PDF, pas élément par élément.
+- **Mandats** (module Mandates) : liste, fiche, création, modification (`lock_version`), activation, suspension, renouvellement, avenant d'honoraires, fin de mandat avec aperçu de clôture, biens, documents partagés, mandants, honoraires par défaut.
+- **Rapports** (module Reporting) : comptes rendus de gestion (génération, publication, rectification, PDF), analytique, registres (contacts, assurances, préavis, documents), attestations de loyer et de domicile (`POST /org/{organisation}/reporting/leases/{bail}/attestations`, abonnement `reporting`). Une fiche de bail ouvre l'écran avec `AttestationArgs(leaseId)`.
+
 ## Messages et support
 
 Code dans `lib/features/messages/` et `lib/features/support/` ; briques communes dans `lib/core/widgets/chat/`, `lib/core/utils/poller.dart` et `lib/core/state/polled_list_viewmodel.dart`. Fixtures exactes sous `test/fixtures/api/messages/` et `test/fixtures/api/support/` (formes de `CounterpartThreadResource`, `ExternalThreadResource`, `TicketSummaryResource`, `TicketDetailResource`, `SupportMessageResource`).

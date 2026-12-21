@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/attachment_not_ready",
+  "title": "Pièce en cours d'analyse",
+  "status": 409,
+  "detail": "Cette pièce n'a pas encore été analysée : réessayez dans quelques instants.",
+  "code": "attachment_not_ready",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

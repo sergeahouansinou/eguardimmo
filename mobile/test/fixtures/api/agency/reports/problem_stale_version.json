@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/report_stale_version",
+  "title": "Compte rendu modifié entre-temps",
+  "status": 409,
+  "detail": "Ce compte rendu a été modifié depuis votre lecture : rechargez-le.",
+  "code": "report_stale_version",
+  "request_id": "01a29880-f620-7143-b2ea-e77b43de03cc"
+}

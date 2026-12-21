@@ -35,6 +35,12 @@ enum ErrorCode: string
     case ExportTypeUnknown = 'export_type_unknown';
     case OwnerMandantNotFound = 'owner_mandant_not_found';
     case OwnerAgencyRequired = 'owner_agency_required';
+    case AttestationNotFound = 'attestation_not_found';
+    case AttestationKeyReused = 'attestation_idempotency_key_reused';
+    case AttestationNothingPaid = 'attestation_nothing_paid';
+    case AttestationNotResident = 'attestation_not_resident';
+    case AttestationPeriodInvalid = 'attestation_period_invalid';
+    case AttestationTenantUnavailable = 'attestation_tenant_unavailable';
 
     public function problem(?string $detail = null): ApiProblem
     {
@@ -46,9 +52,9 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::ReportNotFound, self::MandantNotFound, self::OwnerReportNotFound, self::ExportTypeUnknown, self::OwnerMandantNotFound => 404,
+            self::ReportNotFound, self::MandantNotFound, self::OwnerReportNotFound, self::ExportTypeUnknown, self::OwnerMandantNotFound, self::AttestationNotFound => 404,
             self::AgencyOnly, self::LandlordOnly => 403,
-            self::PeriodInvalid, self::IdempotencyKeyRequired, self::IssuerIncomplete, self::StatementTooLong, self::ExportTooLarge, self::JurisdictionUnsupported, self::ProfitabilityPeriodInvalid, self::FinanceTooLarge, self::OwnerAgencyRequired => 422,
+            self::PeriodInvalid, self::IdempotencyKeyRequired, self::IssuerIncomplete, self::StatementTooLong, self::ExportTooLarge, self::JurisdictionUnsupported, self::ProfitabilityPeriodInvalid, self::FinanceTooLarge, self::OwnerAgencyRequired, self::AttestationNothingPaid, self::AttestationNotResident, self::AttestationPeriodInvalid, self::AttestationTenantUnavailable => 422,
             self::PdfUnavailable => 503,
             default => 409,
         };
@@ -81,6 +87,12 @@ enum ErrorCode: string
             self::ExportTypeUnknown => 'Export inconnu',
             self::OwnerMandantNotFound => 'Mandant introuvable',
             self::OwnerAgencyRequired => 'Agence à préciser',
+            self::AttestationNotFound => 'Attestation introuvable',
+            self::AttestationKeyReused => 'Clé d\'idempotence déjà utilisée',
+            self::AttestationNothingPaid => 'Aucun loyer payé sur la période',
+            self::AttestationNotResident => 'Locataire non résident',
+            self::AttestationPeriodInvalid => 'Période d\'attestation invalide',
+            self::AttestationTenantUnavailable => 'Locataire indisponible',
         };
     }
 
@@ -111,6 +123,12 @@ enum ErrorCode: string
             self::ExportTypeUnknown => 'Ce type d\'export n\'existe pas.',
             self::OwnerMandantNotFound => 'Aucun mandant lisible n\'est rattaché à votre compte.',
             self::OwnerAgencyRequired => 'Plusieurs mandants sont rattachés à votre compte : précisez l\'agence avec le paramètre agency.',
+            self::AttestationNotFound => 'Cette attestation n\'existe pas dans votre organisation.',
+            self::AttestationKeyReused => 'Cette clé d\'idempotence a déjà servi pour une demande d\'attestation différente.',
+            self::AttestationNothingPaid => 'Aucun encaissement de loyer n\'est imputé à ce bail sur la période demandée.',
+            self::AttestationNotResident => 'Ce bail n\'est pas signé ou aucun locataire n\'y réside à la date demandée.',
+            self::AttestationTenantUnavailable => 'La fiche d\'un locataire de ce bail est introuvable ou archivée : rétablissez-la avant d\'émettre l\'attestation.',
+            self::AttestationPeriodInvalid => 'La période doit commencer au plus tôt à l\'entrée en vigueur du bail, être terminée et ne pas dépasser 24 mois.',
             self::FinanceTooLarge => 'Cette vue dépasse le nombre de lots autorisé : réduisez la période ou contactez le support.',
         };
     }

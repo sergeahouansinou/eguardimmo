@@ -1,0 +1,45 @@
+{
+  "data": {
+    "as_of": "2026-11-15",
+    "currency": "EUR",
+    "buckets": [
+      {
+        "bucket": "0_30",
+        "amount": {
+          "amount": 120000,
+          "currency": "EUR"
+        },
+        "count": 2
+      },
+      {
+        "bucket": "31_60",
+        "amount": {
+          "amount": 60000,
+          "currency": "EUR"
+        },
+        "count": 1
+      },
+      {
+        "bucket": "61_90",
+        "amount": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "count": 0
+      },
+      {
+        "bucket": "over_90",
+        "amount": {
+          "amount": 35000,
+          "currency": "EUR"
+        },
+        "count": 1
+      }
+    ],
+    "total": {
+      "amount": 215000,
+      "currency": "EUR"
+    },
+    "count": 4
+  }
+}

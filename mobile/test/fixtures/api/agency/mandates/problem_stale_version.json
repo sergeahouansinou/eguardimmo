@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/mandate_stale_version",
+  "title": "Mandat modifié entre-temps",
+  "status": 409,
+  "detail": "Le mandat a été modifié entre-temps.",
+  "code": "mandate_stale_version",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

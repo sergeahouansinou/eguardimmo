@@ -1,0 +1,15 @@
+{
+  "data": {
+    "id": "01a1ef82-0006-7000-8000-000000000020",
+    "name": "Avenant signé.pdf",
+    "mime_type": "application/pdf",
+    "size_bytes": 2048,
+    "scan_status": "pending",
+    "category": "supporting",
+    "subject": {
+      "type": "mandate",
+      "id": "01a1ef81-6000-7000-8000-000000000001"
+    },
+    "retention_until": null
+  }
+}

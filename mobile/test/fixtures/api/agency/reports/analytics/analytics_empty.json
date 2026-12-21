@@ -1,0 +1,175 @@
+{
+  "data": {
+    "from": "2025-12-01",
+    "to": "2026-11-30",
+    "currency": "EUR",
+    "kpis": {
+      "rent_collected": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "rent_collected_change_bp": null,
+      "expenses": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "expense_ratio_bp": null,
+      "collection_rate_bp": null,
+      "outstanding": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "reletting": {
+        "average_days": null,
+        "count": 0
+      }
+    },
+    "months": [
+      {
+        "month": "2025-12",
+        "rent_collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-01",
+        "rent_collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-02",
+        "rent_collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-03",
+        "rent_collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-04",
+        "rent_collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-05",
+        "rent_collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-06",
+        "rent_collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-07",
+        "rent_collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-08",
+        "rent_collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-09",
+        "rent_collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-10",
+        "rent_collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-11",
+        "rent_collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      }
+    ],
+    "occupancy": {
+      "on": "2026-11-15",
+      "units": 0,
+      "occupied": 0,
+      "notice": 0,
+      "vacant": 0,
+      "rate_bp": null
+    },
+    "mandants": [],
+    "facets": {
+      "mandants": [],
+      "properties": []
+    }
+  }
+}
