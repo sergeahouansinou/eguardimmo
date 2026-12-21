@@ -35,6 +35,24 @@ abstract final class RouterManager() {
     RouteName.agencyUnpaidItem: RouteName.agencyUnpaid,
     RouteName.agencyProperty: RouteName.agencyPortfolio,
     RouteName.agencyLease: RouteName.agencyPortfolio,
+    RouteName.agencyAccount: RouteName.agencyMenu,
+    RouteName.agencyMessages: RouteName.agencyMenu,
+    RouteName.agencyOrganization: RouteName.agencyMenu,
+    RouteName.agencyTeam: RouteName.agencyOrganization,
+    RouteName.agencyMember: RouteName.agencyTeam,
+    RouteName.agencySubscription: RouteName.agencyOrganization,
+    RouteName.agencyActivity: RouteName.agencyOrganization,
+    RouteName.agencyCampaigns: RouteName.agencyMenu,
+    RouteName.agencyCampaign: RouteName.agencyCampaigns,
+    RouteName.agencyNewCampaign: RouteName.agencyCampaigns,
+    RouteName.notifications: RouteName.account,
+    RouteName.accountProfile: RouteName.account,
+    RouteName.accountSecurity: RouteName.account,
+    RouteName.accountTwoFactor: RouteName.accountSecurity,
+    RouteName.accountDevices: RouteName.accountSecurity,
+    RouteName.accountNotificationPrefs: RouteName.account,
+    RouteName.accountPrivacy: RouteName.account,
+    RouteName.accountHelp: RouteName.account,
     RouteName.newConversation: RouteName.messages,
     RouteName.conversation: RouteName.messages,
     RouteName.support: RouteName.messages,
@@ -145,6 +163,7 @@ abstract final class RouterManager() {
     AppTab.agencyHome ||
     AppTab.agencyUnpaid ||
     AppTab.agencyInterventions ||
-    AppTab.agencyPortfolio => agencyPage(tab.route, null)!,
+    AppTab.agencyPortfolio ||
+    AppTab.agencyMenu => agencyPage(tab.route, null)!,
   };
 }

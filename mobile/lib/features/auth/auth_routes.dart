@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/routes/app_routes.dart';
-import 'screens/account_screen.dart';
+import '../account/screens/account_screen.dart';
 import 'screens/login_screen.dart';
 import 'services/auth_service.dart';
 import 'viewmodels/login_viewmodel.dart';

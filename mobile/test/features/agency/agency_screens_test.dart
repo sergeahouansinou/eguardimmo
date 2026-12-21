@@ -252,7 +252,7 @@ void main() {
   });
 
   testWidgets(
-    'barre d’onglets : Pouls, Impayés, Interventions, Biens, Compte',
+    'barre d’onglets : Pouls, Impayés, Interventions, Biens, Menu',
     (tester) async {
       final app = await _open(tester);
       final bar = find.byType(NavigationBar);
@@ -261,7 +261,7 @@ void main() {
         'Impayés',
         'Interventions',
         'Biens',
-        'Compte',
+        'Menu',
       ]) {
         expect(
           find.descendant(of: bar, matching: find.text(label)),

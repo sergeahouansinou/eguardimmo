@@ -2,13 +2,16 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/display/list_display_controller.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/routes/route_args.dart';
 import '../../core/routes/route_error_screen.dart';
 import '../../core/routes/route_pages.dart';
+import '../account/screens/account_screen.dart';
 import '../profiles/widgets/profile_route_gate.dart';
 import 'display/agency_display_specs.dart';
+import 'menu/agency_menu_screen.dart';
 import 'models/agency_intervention.dart';
 import 'models/portfolio.dart';
 import 'models/unpaid_item.dart';
@@ -138,6 +141,15 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
       ),
     ],
     child: const PortfolioScreen(),
+  ),
+  RouteName.agencyAccount => ProfileRouteGate(
+    builder: (_) => const AccountScreen(
+      config: AppConfig.current,
+      fallbackRoute: RouteName.agencyMenu,
+    ),
+  ),
+  RouteName.agencyMenu => ProfileRouteGate(
+    builder: (_) => AgencyGate(builder: (_, _) => const AgencyMenuScreen()),
   ),
   _ => null,
 };
