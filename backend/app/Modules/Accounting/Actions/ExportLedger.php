@@ -25,6 +25,6 @@ final readonly class ExportLedger
 
         $donnees = $this->livre->of($accountId, $currency, $from, $to, $partyId, ExportDelivery::maxRows());
 
-        return $this->livraison->deliver(LedgerDocument::build($donnees), $format, 'ledger', 'grand-livre', $from, $to);
+        return $this->livraison->deliver(LedgerDocument::build($donnees), $format, 'ledger', 'grand-livre', $from, $to, ['account_id' => $accountId, 'party_id' => $partyId]);
     }
 }

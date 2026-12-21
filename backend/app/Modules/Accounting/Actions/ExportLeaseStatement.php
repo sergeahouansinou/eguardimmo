@@ -25,6 +25,6 @@ final readonly class ExportLeaseStatement
 
         $situation = $this->soldes->statement($leaseId, $currency, $from, $to, ExportDelivery::maxRows());
 
-        return $this->livraison->deliver(LeaseStatementDocument::build($situation), $format, 'lease_statement', 'situation-bail', $from, $to);
+        return $this->livraison->deliver(LeaseStatementDocument::build($situation), $format, 'lease_statement', 'situation-bail', $from, $to, ['lease_id' => $leaseId]);
     }
 }

@@ -368,10 +368,11 @@ it('journalise chaque export sans donnée personnelle', function (): void {
 
     expect($journal)->toHaveCount(3)
         ->and($journal->map(fn (AuditLog $ligne): array => $ligne->metadata)->all())->toBe([
-            ['type' => 'ledger', 'format' => 'csv', 'rows' => 4],
-            ['type' => 'trial_balance', 'format' => 'pdf', 'rows' => 3],
-            ['type' => 'lease_statement', 'format' => 'csv', 'rows' => 3],
+            ['account_id' => $journal[0]->metadata['account_id'], 'party_id' => null, 'type' => 'ledger', 'format' => 'csv', 'rows' => 4, 'from' => '2026-10-01', 'to' => '2026-11-30'],
+            ['type' => 'trial_balance', 'format' => 'pdf', 'rows' => 3, 'from' => '2026-10-01', 'to' => '2026-11-30'],
+            ['lease_id' => $journal[2]->metadata['lease_id'], 'type' => 'lease_statement', 'format' => 'csv', 'rows' => 3, 'from' => '2026-10-01', 'to' => '2026-11-30'],
         ])
+        ->and(Str::isUuid($journal[0]->metadata['account_id']) && Str::isUuid($journal[2]->metadata['lease_id']))->toBeTrue()
         ->and($journal->every(fn (AuditLog $ligne): bool => $ligne->organization_id === $this->org->id && $ligne->actor_user_id === comptaTitulaire($this->org)->id))->toBeTrue()
         ->and($journal->pluck('route')->all())->toBe(['accounting.ledger.export', 'accounting.accounts.export', 'accounting.leases.statement-export'])
         ->and((string) $journal->pluck('metadata')->toJson())->not->toContain('Anaïs')->not->toContain('Roux');

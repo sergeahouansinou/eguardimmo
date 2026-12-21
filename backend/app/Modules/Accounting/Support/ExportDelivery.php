@@ -34,9 +34,10 @@ final readonly class ExportDelivery
     }
 
     /**
+     * @param  array<string, string|null>  $scope  identifiants (UUID) du compte, du tiers ou du bail exporté
      * @param  string  $type  ledger, trial_balance ou lease_statement (journal d'audit, sans donnée personnelle)
      */
-    public function deliver(ExportDocumentData $document, ExportFormat $format, string $type, string $filenamePrefix, CarbonImmutable $from, CarbonImmutable $to): ExportFileData
+    public function deliver(ExportDocumentData $document, ExportFormat $format, string $type, string $filenamePrefix, CarbonImmutable $from, CarbonImmutable $to, array $scope = []): ExportFileData
     {
         if ($document->lineCount > self::maxRows()) {
             throw ErrorCode::ExportTooLarge->problem();
@@ -44,7 +45,7 @@ final readonly class ExportDelivery
 
         $contenu = $format === ExportFormat::Pdf ? $this->pdf->render($this->html->render($document)) : ExportCsv::render($document);
 
-        $this->audit->handle('accounting.export.generated', metadata: ['type' => $type, 'format' => $format->value, 'rows' => $document->lineCount]);
+        $this->audit->handle('accounting.export.generated', metadata: [...$scope, 'type' => $type, 'format' => $format->value, 'rows' => $document->lineCount, 'from' => $from->format('Y-m-d'), 'to' => $to->format('Y-m-d')]);
 
         return new ExportFileData($contenu, $format->mimeType(), sprintf('%s-%s-%s.%s', $filenamePrefix, $from->format('Y-m-d'), $to->format('Y-m-d'), $format->value));
     }

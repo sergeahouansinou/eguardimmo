@@ -25,13 +25,15 @@ void main() {
     test('séparateur, guillemets et retours à la ligne sont protégés', () {
       expect(LinesCsv.field('a;b'), '"a;b"');
       expect(LinesCsv.field('dit "oui"'), '"dit ""oui"""');
-      expect(LinesCsv.field('ligne\nsuite'), '"ligne\nsuite"');
+      expect(LinesCsv.field('ligne\nsuite'), 'ligne suite');
       expect(LinesCsv.field('simple'), 'simple');
     });
 
     test('un libellé qui ressemble à une formule est neutralisé', () {
       for (final risky in ['=1+1', '+33', '-5', '@SOMME(A1)']) {
         expect(LinesCsv.field(risky), "'$risky");
+        expect(LinesCsv.field(' $risky'), "'$risky");
+        expect(LinesCsv.field('\n$risky'), "'$risky");
       }
     });
   });

@@ -25,10 +25,15 @@ abstract final class LinesCsv() {
 
   static const _formulaStarts = {'=', '+', '-', '@', '\t', '\r'};
 
+  static const _amountColumns = {6, 7, 8};
+
   static String field(String value) {
-    final safe = value.isNotEmpty && _formulaStarts.contains(value[0])
-        ? "'$value"
-        : value;
+    final flat = value
+        .replaceAll(RegExp(r'[\r\n]+'), ' ')
+        .replaceFirst(RegExp(r'^\s+'), '');
+    final safe = flat.isNotEmpty && _formulaStarts.contains(flat[0])
+        ? "'$flat"
+        : flat;
     final needsQuotes = safe.contains(RegExp(r'[;"\r\n]'));
     return needsQuotes ? '"${safe.replaceAll('"', '""')}"' : safe;
   }
@@ -63,11 +68,16 @@ abstract final class LinesCsv() {
     line.isReversal ? 'Oui' : '',
   ];
 
+  static String _join(List<String> cells) => [
+    for (var i = 0; i < cells.length; i++)
+      _amountColumns.contains(i) ? cells[i] : field(cells[i]),
+  ].join(';');
+
   static Uint8List encode(List<JournalLine> lines) {
     final text = [
       header,
       for (final line in lines) row(line),
-    ].map((cells) => cells.map(field).join(';')).join('\r\n');
+    ].map((cells) => _join(cells)).join('\r\n');
     return Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode('$text\r\n')]);
   }
 }
