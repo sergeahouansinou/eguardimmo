@@ -40,7 +40,7 @@ class _PropertiesHomeScreenState() extends State<PropertiesHomeScreen> {
 
   Future<void> _createProperty() async {
     final properties = context.read<PropertiesListViewModel>();
-    final id = await Navigator.pushNamed<String>(
+    final id = await Navigator.pushNamed<Object?>(
       context,
       RouteName.agencyPropertyForm,
       arguments: PropertyFormArgs(
@@ -50,7 +50,7 @@ class _PropertiesHomeScreenState() extends State<PropertiesHomeScreen> {
     );
     if (!mounted) return;
     unawaited(_reload(context));
-    if (id != null) {
+    if (id is String) {
       await Navigator.pushNamed<Object?>(
         context,
         RouteName.agencyProperty,
@@ -61,14 +61,14 @@ class _PropertiesHomeScreenState() extends State<PropertiesHomeScreen> {
   }
 
   Future<void> _createUnit() async {
-    final id = await Navigator.pushNamed<String>(
+    final id = await Navigator.pushNamed<Object?>(
       context,
       RouteName.agencyUnitForm,
       arguments: const UnitFormArgs(),
     );
     if (!mounted) return;
     unawaited(_reload(context));
-    if (id != null) {
+    if (id is String) {
       await Navigator.pushNamed<Object?>(
         context,
         RouteName.agencyUnit,

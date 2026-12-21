@@ -40,7 +40,7 @@ class _UnitScreenState() extends State<UnitScreen> {
   }
 
   Future<void> _edit(UnitPage page) async {
-    await Navigator.pushNamed<String>(
+    await Navigator.pushNamed<Object?>(
       context,
       RouteName.agencyUnitForm,
       arguments: UnitFormArgs(unitId: page.unit.id),
@@ -49,7 +49,7 @@ class _UnitScreenState() extends State<UnitScreen> {
   }
 
   Future<void> _addAnnex(UnitPage page) async {
-    await Navigator.pushNamed<String>(
+    await Navigator.pushNamed<Object?>(
       context,
       RouteName.agencyUnitForm,
       arguments: UnitFormArgs(

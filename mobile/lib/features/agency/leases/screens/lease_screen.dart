@@ -56,7 +56,7 @@ class _LeaseScreenState() extends State<LeaseScreen> {
 
   Future<void> _push(String route, Object arguments, bool team) async {
     setState(() => _error = null);
-    final done = await Navigator.pushNamed<bool>(
+    final done = await Navigator.pushNamed<Object?>(
       context,
       route,
       arguments: arguments,

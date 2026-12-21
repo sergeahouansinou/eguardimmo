@@ -38,7 +38,7 @@ class _PropertyScreenState() extends State<PropertyScreen> {
 
   Future<void> _edit(PropertyPage page) async {
     final viewModel = context.read<PropertyViewModel>();
-    final saved = await Navigator.pushNamed<String>(
+    final saved = await Navigator.pushNamed<Object?>(
       context,
       RouteName.agencyPropertyForm,
       arguments: PropertyFormArgs(propertyId: page.detail.id),
@@ -75,7 +75,7 @@ class _PropertyScreenState() extends State<PropertyScreen> {
   Future<void> _addUnit(PropertyPage page) async {
     final units = context.read<UnitListViewModel>();
     final viewModel = context.read<PropertyViewModel>();
-    await Navigator.pushNamed<String>(
+    await Navigator.pushNamed<Object?>(
       context,
       RouteName.agencyUnitForm,
       arguments: UnitFormArgs(
