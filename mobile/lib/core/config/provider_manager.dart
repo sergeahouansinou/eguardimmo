@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import '../../features/account/services/account_service.dart';
+import '../../features/account/services/privacy_service.dart';
 import '../../features/agency/services/agency_access_service.dart';
 import '../../features/agency/services/agency_maintenance_service.dart';
 import '../../features/agency/services/agency_service.dart';
@@ -200,6 +202,13 @@ final List<SingleChildWidget> dependentServices = [
   ),
   ProxyProvider<ApiClient, AgencyAccessService>(
     update: (_, api, _) => AgencyAccessService(api),
+  ),
+  // Compte
+  ProxyProvider<ApiClient, AccountService>(
+    update: (_, api, _) => AccountService(api),
+  ),
+  ProxyProvider<ApiClient, PrivacyService>(
+    update: (_, api, _) => PrivacyService(api),
   ),
   // Notifications
   ProxyProvider<ApiClient, NotificationsService>(

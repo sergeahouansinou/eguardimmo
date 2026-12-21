@@ -1,0 +1,22 @@
+{
+  "data": {
+    "email": "jeanne@exemple.fr",
+    "email_verified": true,
+    "has_password": true,
+    "two_factor": {
+      "enabled": true,
+      "enabled_at": "2026-11-01T10:00:00+00:00",
+      "backup_codes_remaining": 6,
+      "backup_codes_total": 8,
+      "pending": false,
+      "pending_expires_at": null
+    },
+    "linked_accounts": [
+      { "provider": "google", "linked": false, "email": null, "linked_at": null },
+      { "provider": "apple", "linked": false, "email": null, "linked_at": null }
+    ],
+    "devices": [],
+    "confirmed_until": null,
+    "confirmed_with_code_until": null
+  }
+}

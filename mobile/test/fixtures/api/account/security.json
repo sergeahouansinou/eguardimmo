@@ -1,0 +1,24 @@
+{
+  "data": {
+    "email": "jeanne@exemple.fr",
+    "email_verified": true,
+    "has_password": true,
+    "two_factor": {
+      "enabled": false,
+      "enabled_at": null,
+      "backup_codes_remaining": 0,
+      "backup_codes_total": 0,
+      "pending": false,
+      "pending_expires_at": null
+    },
+    "linked_accounts": [
+      { "provider": "google", "linked": true, "email": "jeanne@gmail.com", "linked_at": "2026-11-20T09:00:00+00:00" },
+      { "provider": "apple", "linked": false, "email": null, "linked_at": null }
+    ],
+    "devices": [
+      { "id": "0193e100-0000-7000-8000-000000000001", "name": "iPhone de Jeanne", "type": "mobile", "last_activity_at": "2026-11-15T08:12:00+00:00", "current": true }
+    ],
+    "confirmed_until": null,
+    "confirmed_with_code_until": null
+  }
+}

@@ -50,6 +50,7 @@ abstract final class RouteName() {
   static const accountDevices = '$accountSecurity/appareils';
   static const accountNotificationPrefs = '$account/notifications';
   static const accountPrivacy = '$account/donnees';
+  static const accountDisplay = '$account/affichage';
   static const accountHelp = '$account/aide';
 
   static const newConversation = '$messages/conversations/nouvelle';

@@ -130,6 +130,12 @@ class _AccountBodyState() extends State<_AccountBody> {
               onTap: () => _open(RouteName.notifications),
             ),
             NavTile(
+              icon: Icons.language_rounded,
+              title: 'Langue et affichage',
+              subtitle: 'Langue, affichage des listes',
+              onTap: () => _open(RouteName.accountDisplay),
+            ),
+            NavTile(
               icon: Icons.lock_outline_rounded,
               title: 'Données personnelles',
               subtitle: 'Export, suppression du compte',

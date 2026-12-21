@@ -1,3 +1,4 @@
+import '../../../core/media/media_paths.dart';
 import '../../../core/utils/json_reader.dart';
 
 class const AppUser({
@@ -14,8 +15,12 @@ class const AppUser({
     email: Json.string(json, 'email'),
     emailVerifiedAt: Json.dateOrNull(json, 'email_verified_at'),
     phone: Json.stringOrNull(json, 'phone'),
-    avatarPath: Json.stringOrNull(json, 'avatar_url'),
+    avatarPath: _avatar(Json.stringOrNull(json, 'avatar_url')),
   );
+
+  static String? _avatar(String? url) => url == null || url.isEmpty
+      ? null
+      : MediaPaths.userAvatar(version: MediaPaths.logoVersionOf(url));
 
   bool get emailVerified => emailVerifiedAt != null;
 }

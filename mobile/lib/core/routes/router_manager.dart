@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../features/account/account_routes.dart';
 import '../../features/agency/agency_routes.dart';
 import '../../features/auth/auth_routes.dart';
 import '../../features/messages/messages_routes.dart';
@@ -54,6 +55,7 @@ abstract final class RouterManager() {
     RouteName.accountNotificationPrefs: RouteName.account,
     RouteName.accountPrivacy: RouteName.account,
     RouteName.accountHelp: RouteName.account,
+    RouteName.accountDisplay: RouteName.account,
     RouteName.newConversation: RouteName.messages,
     RouteName.conversation: RouteName.messages,
     RouteName.support: RouteName.messages,
@@ -152,6 +154,7 @@ abstract final class RouterManager() {
       tenantPage(name, arguments) ??
       ownerPage(name) ??
       notificationsPage(name) ??
+      accountPage(name) ??
       agencyPage(name, arguments);
 
   static Widget _tabPage(AppTab tab) => switch (tab) {
