@@ -1,0 +1,21 @@
+{
+  "data": {
+    "legal_name": "Cabinet Delmas",
+    "address": { "line1": "24 avenue de la République", "line2": null, "postal_code": "75011", "city": "Paris", "country": "FR" },
+    "phone": "+33 1 00 00 00 21",
+    "contact_email": "contact@delmas.example",
+    "siren": "912345678",
+    "siret": "91234567800012",
+    "vat_number": "FR12345678901",
+    "legal_form": "SAS",
+    "share_capital": { "amount": 1000000, "currency": "EUR" },
+    "registry_city": "Paris",
+    "professional_card_number": "CPI 7501 2018 000 000 123",
+    "professional_card_issuer": "CCI Paris Île-de-France",
+    "guarantee_provider": "Galian assurances",
+    "guarantee_amount": { "amount": 11000050, "currency": "EUR" },
+    "vat_regime": "normal",
+    "vat_on_debits": false,
+    "payment_terms_days": 30
+  }
+}

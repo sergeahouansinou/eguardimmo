@@ -1,0 +1,12 @@
+{
+  "data": {
+    "id": "0193d2a0-0000-7000-8000-0000000000aa",
+    "kind": "agency",
+    "name": "Agence du Port",
+    "country": "FR",
+    "currency": "EUR",
+    "timezone": "Europe/Paris",
+    "two_factor_required": false,
+    "logo_url": null
+  }
+}

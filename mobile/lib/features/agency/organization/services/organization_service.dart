@@ -1,0 +1,105 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+
+import '../../../../core/services/api_client.dart';
+import '../../../../core/services/api_exception.dart';
+import '../../../../core/utils/json_reader.dart';
+import '../../../../core/utils/path_ids.dart';
+import '../models/legal_identity.dart';
+import '../models/organization.dart';
+import '../models/organization_snapshot.dart';
+
+class const OrganizationService(final ApiClient _api) {
+  static const legalIdentityMissingCode = 'legal_identity_not_found';
+
+  Future<OrganizationSnapshot> snapshot(String organization) async {
+    final base = _base(organization);
+    final results = await Future.wait<Object?>([
+      _api.get(base),
+      _legalIdentity(base),
+      _api.get('$base/roles'),
+    ]);
+    final legal = results[1];
+    return OrganizationSnapshot(
+      organization: _organization(results[0]),
+      legalIdentity: legal == null
+          ? null
+          : LegalIdentity.fromJson(Json.data(legal, 'identité légale')),
+      role: Json.string(Json.data(results[2], 'droits'), 'current_role'),
+    );
+  }
+
+  Future<Organization> updateTimezone(
+    String organization,
+    String timezone,
+  ) async => _organization(
+    await _api.patch(_base(organization), body: {'timezone': timezone}),
+  );
+
+  Future<Organization> requireTwoFactor(
+    String organization,
+    bool enabled,
+  ) async => _organization(
+    await _api.put(
+      '${_base(organization)}/security',
+      body: {'two_factor_required': enabled},
+    ),
+  );
+
+  Future<Organization> uploadLogo(
+    String organization,
+    Uint8List bytes, {
+    required String mimeType,
+  }) async => _organization(
+    await _api.post(
+      '${_base(organization)}/logo',
+      body: FormData.fromMap({
+        'file': MultipartFile.fromBytes(
+          bytes,
+          filename: 'logo.${_extension(mimeType)}',
+          contentType: DioMediaType.parse(mimeType),
+        ),
+      }),
+    ),
+  );
+
+  Future<Organization> removeLogo(String organization) async =>
+      _organization(await _api.delete('${_base(organization)}/logo'));
+
+  Future<LegalIdentity> saveLegalIdentity(
+    String organization,
+    LegalIdentity identity,
+  ) async => LegalIdentity.fromJson(
+    Json.data(
+      await _api.put(
+        '${_base(organization)}/legal-identity',
+        body: identity.toJson(),
+      ),
+      'identité légale',
+    ),
+  );
+
+  Future<Object?> _legalIdentity(String base) async {
+    try {
+      return await _api.get('$base/legal-identity');
+    } on ApiException catch (error) {
+      if (error.isNotFound && error.code == legalIdentityMissingCode) {
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  static String _base(String organization) =>
+      '/org/${PathIds.segment(organization)}';
+
+  static Organization _organization(Object? body) =>
+      Organization.fromJson(Json.data(body, 'organisation'));
+
+  static String _extension(String mimeType) => switch (mimeType) {
+    'image/png' => 'png',
+    'image/webp' => 'webp',
+    _ => 'jpg',
+  };
+}
