@@ -11,6 +11,15 @@ import '../models/intervention_list.dart';
 import '../viewmodels/interventions_list_viewmodel.dart';
 import '../widgets/interventions_list.dart';
 
+Future<void> _openThenReload(
+  BuildContext context,
+  String route,
+  AgencyInterventionsViewModel model,
+) async {
+  await Navigator.pushNamed<Object?>(context, route);
+  await model.load();
+}
+
 class const AgencyInterventionsScreen({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -33,9 +42,10 @@ class const AgencyInterventionsScreen({super.key}) extends StatelessWidget {
           AppButton(
             label: 'Nouvelle',
             style: AppButtonStyle.ghost,
-            onPressed: () => Navigator.pushNamed<Object?>(
+            onPressed: () => _openThenReload(
               context,
               RouteName.agencyInterventionNew,
+              model,
             ),
           ),
         ],

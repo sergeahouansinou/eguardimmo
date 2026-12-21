@@ -167,107 +167,109 @@ class _NewInterventionScreenState() extends State<NewInterventionScreen> {
 
         builder: (context, natures) => Form(
           key: _form,
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.screenGutter),
-            children: [
-              UnitField(
-                unit: _unit,
-                context: model.context,
-                loading: model.contextLoading,
-                failure: model.contextFailure,
-                error: _unitError,
-                onPick: () => _pickUnit(model),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _commonArea,
-                title: const Text('Parties communes de l’immeuble'),
-                onChanged: (value) => setState(() => _commonArea = value),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text('Nature', style: theme.textTheme.labelLarge),
-              const SizedBox(height: AppSpacing.sm),
-              ChoiceWrap(
-                children: [
-                  for (final nature in natures)
-                    AppChoiceChip(
-                      label: nature.label,
-                      selected: nature == _nature,
-                      onSelected: () => setState(() => _nature = nature),
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                label: 'Titre',
-                placeholder: 'Ex. : Fuite sous l’évier de la cuisine',
-                controller: _title,
-                maxLength: 120,
-                validator: (v) => _lengthRule(v, 'Titre', 3, 120, 'title'),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                label: 'Description',
-                placeholder:
-                    'Ex. : l’eau coule depuis hier soir, robinet d’arrêt fermé',
-                controller: _description,
-                maxLines: 4,
-                maxLength: 1000,
-                validator: (v) =>
-                    _lengthRule(v, 'Description', 3, 1000, 'description'),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                label: 'Pièce (facultatif)',
-                placeholder: 'Ex. : cuisine',
-                controller: _room,
-                maxLength: 80,
-                validator: (_) => _server('room'),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                label: 'Disponibilités (facultatif)',
-                placeholder: 'Ex. : en semaine après 17 h',
-                controller: _availability,
-                maxLength: 200,
-                validator: (_) => _server('availability'),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text('Priorité', style: theme.textTheme.labelLarge),
-              const SizedBox(height: AppSpacing.sm),
-              ChoiceWrap(
-                children: [
-                  for (final priority in InterventionPriority.values)
-                    AppChoiceChip(
-                      label: priority.label,
-                      selected: priority == _priority,
-                      onSelected: () => setState(() => _priority = priority),
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text('Urgence signalée', style: theme.textTheme.labelLarge),
-              const SizedBox(height: AppSpacing.sm),
-              ChoiceWrap(
-                children: [
-                  AppChoiceChip(
-                    label: 'Non précisée',
-                    selected: _urgency == null,
-                    onSelected: () => setState(() => _urgency = null),
-                  ),
-                  for (final urgency in ReportedUrgency.values)
-                    AppChoiceChip(
-                      label: urgency.label,
-                      selected: urgency == _urgency,
-                      onSelected: () => setState(() => _urgency = urgency),
-                    ),
-                ],
-              ),
-              if (_refusal case final message?) ...[
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                UnitField(
+                  unit: _unit,
+                  context: model.context,
+                  loading: model.contextLoading,
+                  failure: model.contextFailure,
+                  error: _unitError,
+                  onPick: () => _pickUnit(model),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _commonArea,
+                  title: const Text('Parties communes de l’immeuble'),
+                  onChanged: (value) => setState(() => _commonArea = value),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text('Nature', style: theme.textTheme.labelLarge),
+                const SizedBox(height: AppSpacing.sm),
+                ChoiceWrap(
+                  children: [
+                    for (final nature in natures)
+                      AppChoiceChip(
+                        label: nature.label,
+                        selected: nature == _nature,
+                        onSelected: () => setState(() => _nature = nature),
+                      ),
+                  ],
+                ),
                 const SizedBox(height: AppSpacing.md),
-                InlineMessage(message: message),
+                AppTextField(
+                  label: 'Titre',
+                  placeholder: 'Ex. : Fuite sous l’évier de la cuisine',
+                  controller: _title,
+                  maxLength: 120,
+                  validator: (v) => _lengthRule(v, 'Titre', 3, 120, 'title'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  label: 'Description',
+                  placeholder: 'Ex. : l’eau coule depuis hier soir, robinet d’arrêt fermé',
+                  controller: _description,
+                  maxLines: 4,
+                  maxLength: 1000,
+                  validator: (v) =>
+                      _lengthRule(v, 'Description', 3, 1000, 'description'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  label: 'Pièce (facultatif)',
+                  placeholder: 'Ex. : cuisine',
+                  controller: _room,
+                  maxLength: 80,
+                  validator: (_) => _server('room'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  label: 'Disponibilités (facultatif)',
+                  placeholder: 'Ex. : en semaine après 17 h',
+                  controller: _availability,
+                  maxLength: 200,
+                  validator: (_) => _server('availability'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text('Priorité', style: theme.textTheme.labelLarge),
+                const SizedBox(height: AppSpacing.sm),
+                ChoiceWrap(
+                  children: [
+                    for (final priority in InterventionPriority.values)
+                      AppChoiceChip(
+                        label: priority.label,
+                        selected: priority == _priority,
+                        onSelected: () => setState(() => _priority = priority),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text('Urgence signalée', style: theme.textTheme.labelLarge),
+                const SizedBox(height: AppSpacing.sm),
+                ChoiceWrap(
+                  children: [
+                    AppChoiceChip(
+                      label: 'Non précisée',
+                      selected: _urgency == null,
+                      onSelected: () => setState(() => _urgency = null),
+                    ),
+                    for (final urgency in ReportedUrgency.values)
+                      AppChoiceChip(
+                        label: urgency.label,
+                        selected: urgency == _urgency,
+                        onSelected: () => setState(() => _urgency = urgency),
+                      ),
+                  ],
+                ),
+                if (_refusal case final message?) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  InlineMessage(message: message),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

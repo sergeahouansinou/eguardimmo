@@ -1,10 +1,10 @@
 import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/router_manager.dart';
+import 'package:eguardimmo/core/widgets/app_choice_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../helpers/agency_api.dart';
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/harness.dart';
 import '../../../helpers/maintenance_api.dart';
@@ -78,7 +78,7 @@ void main() {
 
     await _tap(tester, find.text('Terminées (1)'));
     expect(app.api.calls.last.query, containsPair('tab', 'done'));
-    await _tap(tester, find.text('Facturée'));
+    await _tap(tester, find.widgetWithText(AppChoiceChip, 'Facturée'));
     expect(app.api.calls.last.query, containsPair('status', 'invoiced'));
   });
 

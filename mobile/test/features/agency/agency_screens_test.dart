@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/agency_api.dart';
+import '../../helpers/api_fixtures.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/fixtures.dart';
 import '../../helpers/harness.dart';
@@ -196,8 +197,8 @@ void main() {
     tester,
   ) async {
     final app = await _open(tester, path: RouteName.agencyInterventions);
-    expect(find.text('Signalée'), findsOneWidget);
-    expect(find.text('Facturée'), findsOneWidget);
+    expect(find.text('Signalée'), findsWidgets);
+    expect(find.text('Facturée'), findsWidgets);
     expect(find.text('Ramonage du Port SARL'), findsNothing);
     expect(find.textContaining('Ramonage du Port SARL'), findsOneWidget);
     expect(find.textContaining('Lecture seule'), findsNothing);
@@ -220,11 +221,16 @@ void main() {
               call.query?['status'] == 'in_progress'
           ? {
               'data': <Object?>[],
-              'meta': {'next_cursor': null},
+              'meta':
+                  (apiObject('agency/interventions')['meta']!
+                      as Map<String, Object?>),
             }
           : agencyApi(call),
     );
-    await _tapText(tester, 'En cours');
+    final chip = find.widgetWithText(AppChoiceChip, 'En cours');
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
     expect(find.text('Aucune intervention avec ce statut.'), findsOneWidget);
   });
 

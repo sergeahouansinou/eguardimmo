@@ -20,11 +20,15 @@ class const InterventionsList({
   @override
   Widget build(BuildContext context) {
     final display = context.read<ListDisplayController<AgencyIntervention>>();
-    void open(AgencyIntervention item) => Navigator.pushNamed<Object?>(
-      context,
-      RouteName.agencyIntervention,
-      arguments: ResourceArgs(item.id),
-    );
+    Future<void> open(AgencyIntervention item) async {
+      await Navigator.pushNamed<Object?>(
+        context,
+        RouteName.agencyIntervention,
+        arguments: ResourceArgs(item.id),
+      );
+      await model.load();
+    }
+
     return DisplayListView<AgencyIntervention>(
       controller: display,
       state: model.state.map((page) => page.items),
