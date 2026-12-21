@@ -11,6 +11,7 @@ import '../auth/widgets/session_gate.dart';
 import '../profiles/models/profile_space.dart';
 import '../profiles/viewmodels/profiles_viewmodel.dart';
 import 'models/messaging_scope.dart';
+import 'screens/messages_page_screen.dart';
 import 'screens/messages_screen.dart';
 import 'screens/new_thread_screen.dart';
 import 'screens/thread_screen.dart';
@@ -21,6 +22,7 @@ import 'viewmodels/thread_viewmodel.dart';
 Widget messagesTab() => const MessagesScreen();
 
 Widget? messagesPage(String? name, Object? arguments) => switch (name) {
+  RouteName.agencyMessages => const MessagesPageScreen(),
   RouteName.newConversation => _scoped(
     (scope) => scope.canOpenThread,
     (scope) => ChangeNotifierProvider(
