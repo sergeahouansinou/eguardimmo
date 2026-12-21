@@ -17,7 +17,7 @@ final class Places
      *
      * @return list<CityData>
      */
-    public function search(string $terme): array
+    public function search(string $terme, int $limite = self::LIMITE): array
     {
         $prefixe = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($terme)).'%';
 
@@ -26,7 +26,7 @@ final class Places
             ->where(fn (Builder $q) => $q->whereRaw("name like ? escape '!'", [$prefixe])->orWhereRaw("postal_code like ? escape '!'", [$prefixe]))
             ->orderBy('name')
             ->orderBy('postal_code')
-            ->limit(self::LIMITE)
+            ->limit($limite)
             ->get()
             ->map(self::data(...));
 
