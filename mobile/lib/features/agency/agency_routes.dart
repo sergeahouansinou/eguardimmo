@@ -9,9 +9,13 @@ import '../../core/routes/route_error_screen.dart';
 import '../../core/routes/route_pages.dart';
 import '../profiles/widgets/profile_route_gate.dart';
 import 'display/agency_display_specs.dart';
+import 'documents/documents_routes.dart';
+import 'inspections/inspections_routes.dart';
+import 'mandates/mandates_routes.dart';
 import 'models/agency_intervention.dart';
 import 'models/portfolio.dart';
 import 'models/unpaid_item.dart';
+import 'reports/reports_routes.dart';
 import 'screens/agency_home_screen.dart';
 import 'screens/intervention_detail_screen.dart';
 import 'screens/interventions_screen.dart';
@@ -139,7 +143,11 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
     ],
     child: const PortfolioScreen(),
   ),
-  _ => null,
+  _ =>
+    agencyDocumentsPage(name, arguments) ??
+        agencyInspectionsPage(name, arguments) ??
+        agencyMandatesPage(name, arguments) ??
+        agencyReportsPage(name, arguments),
 };
 
 Widget _item<T extends Object>(
