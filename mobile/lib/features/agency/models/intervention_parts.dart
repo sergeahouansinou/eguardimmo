@@ -1,5 +1,10 @@
 import '../../../core/models/money.dart';
 import '../../../core/utils/json_reader.dart';
+import '../maintenance/detail/models/event_kind.dart';
+import '../maintenance/detail/models/quote_line.dart';
+
+export '../maintenance/detail/models/event_kind.dart';
+export '../maintenance/detail/models/quote_line.dart';
 
 enum QuoteStatus(final String label, final String key) {
   received('Reçu', 'received'),
@@ -42,18 +47,39 @@ class const InterventionQuote({
   required final Money totalGross,
   final DateTime? validUntil,
   final String? message,
+  final QuoteKind kind = QuoteKind.initial,
+  final String? supplierPartyId,
+  final String? supplierName,
+  final DateTime? proposedOn,
+  final Money? totalNet,
+  final Money? totalTax,
+  final List<QuoteLine> lines = const [],
 }) {
   factory InterventionQuote.fromJson(Map<String, Object?> json) =>
       InterventionQuote(
         id: Json.string(json, 'id'),
         reference: Json.string(json, 'reference'),
         status: QuoteStatus.parse(Json.string(json, 'status')),
+        kind: QuoteKind.parse(Json.string(json, 'kind')),
+        supplierPartyId: Json.stringOrNull(json, 'supplier_party_id'),
+        supplierName: Json.stringOrNull(json, 'supplier_name'),
         issuedOn: Json.day(json, 'issued_on'),
         validUntil: json['valid_until'] == null
             ? null
             : Json.day(json, 'valid_until'),
+        proposedOn: json['proposed_on'] == null
+            ? null
+            : Json.day(json, 'proposed_on'),
         message: Json.stringOrNull(json, 'message'),
+        totalNet: Money.fromJsonOrNull(json, 'total_net'),
+        totalTax: Money.fromJsonOrNull(json, 'total_tax'),
         totalGross: Money.fromJson(json, 'total_gross'),
+        lines: json['lines'] == null
+            ? const []
+            : [
+                for (final line in Json.list(json['lines'], 'lines'))
+                  QuoteLine.fromJson(Json.object(line, 'lines')),
+              ],
       );
 }
 
@@ -96,6 +122,7 @@ enum EventActor(final String label, final String key) {
 
 class const InterventionEvent({
   required final String id,
+  required final EventKind kind,
   required final EventActor actor,
   required final String text,
   required final DateTime createdAt,
@@ -105,6 +132,7 @@ class const InterventionEvent({
   factory InterventionEvent.fromJson(Map<String, Object?> json) =>
       InterventionEvent(
         id: Json.string(json, 'id'),
+        kind: EventKind.parse(Json.string(json, 'kind')),
         actor: EventActor.parse(Json.string(json, 'actor_kind')),
         text: Json.string(json, 'text'),
         createdAt: Json.date(json, 'created_at'),
@@ -113,19 +141,56 @@ class const InterventionEvent({
       );
 }
 
+enum FileKind(final String key, final String label) {
+  photoBefore('photo_before', 'Photo avant'),
+  photoAfter('photo_after', 'Photo après'),
+  quote('quote', 'Devis'),
+  invoice('invoice', 'Facture'),
+  report('report', 'Rapport'),
+  proof('proof', 'Preuve d’accord'),
+  other('other', 'Autre pièce');
+
+  static FileKind? tryParse(String value) {
+    for (final kind in values) {
+      if (kind.key == value) return kind;
+    }
+    return null;
+  }
+}
+
 class const InterventionFile({
   required final String id,
   required final String kind,
   final DateTime? createdAt,
+  final bool visibleToOwner = false,
+  final bool visibleToTenant = false,
+  final EventActor? uploadedBy,
+  final String? name,
+  final String? mimeType,
+  final int? sizeBytes,
 }) {
   static const proofKind = 'proof';
 
-  factory InterventionFile.fromJson(Map<String, Object?> json) =>
-      InterventionFile(
-        id: Json.string(json, 'id'),
-        kind: Json.string(json, 'kind'),
-        createdAt: Json.dateOrNull(json, 'created_at'),
-      );
+  factory InterventionFile.fromJson(Map<String, Object?> json) {
+    final uploader = Json.stringOrNull(json, 'uploaded_by_kind');
+    return InterventionFile(
+      id: Json.string(json, 'id'),
+      kind: Json.string(json, 'kind'),
+      createdAt: Json.dateOrNull(json, 'created_at'),
+      visibleToOwner: json['visible_to_owner'] == true,
+      visibleToTenant: json['visible_to_tenant'] == true,
+      uploadedBy: uploader == null ? null : EventActor.parse(uploader),
+      name: Json.stringOrNull(json, 'name'),
+      mimeType: Json.stringOrNull(json, 'mime_type'),
+      sizeBytes: Json.integerOrNull(json, 'size_bytes'),
+    );
+  }
 
   bool get isProof => kind == proofKind;
+
+  FileKind? get fileKind => FileKind.tryParse(kind);
+
+  bool get isImage => (mimeType ?? '').startsWith('image/');
+
+  bool get isPdf => mimeType == 'application/pdf';
 }

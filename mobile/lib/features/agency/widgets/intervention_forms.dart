@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/amount_input.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_choice_chip.dart';
@@ -9,7 +10,6 @@ import '../../../core/widgets/form_sheet.dart';
 import '../models/agency_intervention.dart';
 import '../models/intervention_commands.dart';
 import '../models/intervention_detail.dart';
-import '../models/intervention_parts.dart';
 import '../viewmodels/agency_access_viewmodels.dart';
 
 class const QualifySheet({super.key, required final InterventionDetail detail})
@@ -22,6 +22,36 @@ class _QualifySheetState() extends State<QualifySheet> {
   late InterventionPriority _priority = widget.detail.priority;
   late Responsibility _responsibility = widget.detail.responsibility;
   late DateTime? _due = widget.detail.dueOn;
+  final _estimate = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _estimate.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final text = _estimate.text.trim();
+    final minor = text.isEmpty
+        ? null
+        : AmountInput.parseMinor(text, widget.detail.currency);
+    if (text.isNotEmpty && minor == null) {
+      setState(
+        () => _error =
+            'Estimation invalide : saisissez un montant en ${widget.detail.currency}.',
+      );
+      return;
+    }
+    Navigator.of(context).pop(
+      QualifyCommand(
+        priority: _priority,
+        responsibility: _responsibility,
+        dueOn: _due,
+        estimatedAmount: minor,
+      ),
+    );
+  }
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
@@ -39,13 +69,8 @@ class _QualifySheetState() extends State<QualifySheet> {
     final theme = Theme.of(context);
     return FormSheet(
       title: 'Qualifier l’intervention',
-      onSubmit: () => Navigator.of(context).pop(
-        QualifyCommand(
-          priority: _priority,
-          responsibility: _responsibility,
-          dueOn: _due,
-        ),
-      ),
+      error: _error,
+      onSubmit: _submit,
       children: [
         Text('Priorité', style: theme.textTheme.labelLarge),
         ChoiceWrap(
@@ -77,6 +102,12 @@ class _QualifySheetState() extends State<QualifySheet> {
           style: AppButtonStyle.outline,
           expanded: true,
           onPressed: _pickDate,
+        ),
+        AppTextField(
+          label: 'Estimation en ${widget.detail.currency} (facultative)',
+          placeholder: 'Ex. : 150',
+          controller: _estimate,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
       ],
     );
@@ -196,81 +227,6 @@ class _AssignSheetState() extends State<AssignSheet> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class const DecisionSheet({
-  super.key,
-  required final InterventionApproval approval,
-  required final List<InterventionFile> proofs,
-}) extends StatefulWidget {
-  @override
-  State<DecisionSheet> createState() => _DecisionSheetState();
-}
-
-class _DecisionSheetState() extends State<DecisionSheet> {
-  final _comment = TextEditingController();
-  ApprovalDecision _decision = ApprovalDecision.accept;
-  late InterventionFile _proof = widget.proofs.first;
-
-  @override
-  void dispose() {
-    _comment.dispose();
-    super.dispose();
-  }
-
-  String _proofLabel(InterventionFile file) => file.createdAt == null
-      ? 'Pièce écrite'
-      : 'Pièce du ${Formatters.dateLong(file.createdAt!.toLocal())}';
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return FormSheet(
-      title: 'Décision du propriétaire',
-      onSubmit: () => Navigator.of(context).pop(
-        DecisionCommand(
-          approvalId: widget.approval.id,
-          decision: _decision,
-          proofFileId: _proof.id,
-          comment: _comment.text.trim(),
-        ),
-      ),
-      children: [
-        Text(
-          'Montant soumis : ${widget.approval.amount.text}',
-          style: theme.textTheme.bodyLarge,
-        ),
-        ChoiceWrap(
-          children: [
-            for (final decision in ApprovalDecision.values)
-              AppChoiceChip(
-                label: decision.label,
-                selected: decision == _decision,
-                onSelected: () => setState(() => _decision = decision),
-              ),
-          ],
-        ),
-        Text('Pièce écrite du propriétaire', style: theme.textTheme.labelLarge),
-        ChoiceWrap(
-          children: [
-            for (final file in widget.proofs)
-              AppChoiceChip(
-                label: _proofLabel(file),
-                selected: file.id == _proof.id,
-                onSelected: () => setState(() => _proof = file),
-              ),
-          ],
-        ),
-        AppTextField(
-          label: 'Commentaire (facultatif)',
-          placeholder: 'Ex. : accord reçu par courrier',
-          controller: _comment,
-          maxLines: 2,
-          maxLength: 500,
-        ),
-      ],
     );
   }
 }

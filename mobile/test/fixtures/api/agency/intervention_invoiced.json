@@ -1,0 +1,378 @@
+{
+  "data": {
+    "id": "01a29877-52a0-70a2-931c-f53c87854975",
+    "reference": "INT-2026-0004",
+    "origin": "team",
+    "status": "invoiced",
+    "priority": "urgent",
+    "reported_urgency": null,
+    "nature_term_id": "01a24cd7-e565-72ea-936e-a3522839c5c1",
+    "title": "[TEST] Fuite agent D",
+    "description": "Test des formes de fiche",
+    "room": null,
+    "availability": null,
+    "property_id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+    "unit_id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+    "unit": {
+      "id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
+      "reference": "LOT-49335",
+      "property_name": "Résidence Le Roux"
+    },
+    "property": {
+      "id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
+      "name": "Résidence Le Roux"
+    },
+    "lease_id": null,
+    "mandate_id": null,
+    "mandant": null,
+    "reporter": null,
+    "supplier": {
+      "id": "01a29876-e3c5-71b7-891e-e78f5775ff0a",
+      "name": "[TEST] Plomberie D"
+    },
+    "responsibility": "owner",
+    "reported_on": "2026-12-21",
+    "due_on": null,
+    "estimated_amount": {
+      "amount": 100000,
+      "currency": "EUR"
+    },
+    "ceiling_amount": null,
+    "approval_basis": "emergency",
+    "emergency_reason": "[TEST] urgence",
+    "decline_reason": null,
+    "decline_note": null,
+    "completed_on": "2026-12-21",
+    "completion_note": "[TEST] travaux faits",
+    "closed_at": null,
+    "follows_intervention_id": null,
+    "custom_fields": null,
+    "lock_version": 8,
+    "created_at": "2026-12-21T11:58:06+00:00",
+    "pending_quote": {
+      "id": "01a29877-64d1-739f-8887-ad51450e1d28",
+      "supplier_party_id": "01a29876-e3c5-71b7-891e-e78f5775ff0a",
+      "supplier_name": "[TEST] Plomberie D",
+      "issued_on": "2026-12-21",
+      "total_gross": {
+        "amount": 3000,
+        "currency": "EUR"
+      }
+    },
+    "committed_amount": {
+      "amount": 100000,
+      "currency": "EUR"
+    },
+    "events": [
+      {
+        "id": "01a29877-52aa-72a1-9564-8a800074dc13",
+        "kind": "reported",
+        "actor_kind": "team",
+        "text": "Demande signalée.",
+        "metadata": null,
+        "visible_to_owner": false,
+        "visible_to_tenant": true,
+        "created_at": "2026-12-21T11:58:06+00:00"
+      },
+      {
+        "id": "01a29877-553f-7292-ab1d-95acd7b80bea",
+        "kind": "qualified",
+        "actor_kind": "team",
+        "text": "Demande qualifiée.",
+        "metadata": null,
+        "visible_to_owner": false,
+        "visible_to_tenant": false,
+        "created_at": "2026-12-21T11:58:07+00:00"
+      },
+      {
+        "id": "01a29877-5541-7236-b190-43068ede3658",
+        "kind": "updated",
+        "actor_kind": "system",
+        "text": "Votre demande a été prise en charge.",
+        "metadata": null,
+        "visible_to_owner": false,
+        "visible_to_tenant": true,
+        "created_at": "2026-12-21T11:58:07+00:00"
+      },
+      {
+        "id": "01a29877-579e-708a-ad61-7537ab7415dd",
+        "kind": "supplier_assigned",
+        "actor_kind": "team",
+        "text": "Prestataire désigné.",
+        "metadata": null,
+        "visible_to_owner": false,
+        "visible_to_tenant": false,
+        "created_at": "2026-12-21T11:58:07+00:00"
+      },
+      {
+        "id": "01a29877-5a4e-70d2-8618-1666d509565f",
+        "kind": "emergency_engaged",
+        "actor_kind": "team",
+        "text": "Engagement en urgence.",
+        "metadata": null,
+        "visible_to_owner": false,
+        "visible_to_tenant": false,
+        "created_at": "2026-12-21T11:58:08+00:00"
+      },
+      {
+        "id": "01a29877-5d66-705d-b426-f951bd560ba0",
+        "kind": "visit_proposed",
+        "actor_kind": "team",
+        "text": "Rendez-vous proposé.",
+        "metadata": {
+          "visit_id": "01a29877-5d5f-7014-8fce-493d572f1f6f"
+        },
+        "visible_to_owner": false,
+        "visible_to_tenant": true,
+        "created_at": "2026-12-21T11:58:09+00:00"
+      },
+      {
+        "id": "01a29877-5fe8-71a3-a831-4590651b75ed",
+        "kind": "visit_confirmed",
+        "actor_kind": "team",
+        "text": "Rendez-vous confirmé.",
+        "metadata": {
+          "visit_id": "01a29877-5d5f-7014-8fce-493d572f1f6f"
+        },
+        "visible_to_owner": false,
+        "visible_to_tenant": true,
+        "created_at": "2026-12-21T11:58:09+00:00"
+      },
+      {
+        "id": "01a29877-6281-7127-9d09-b30af3ca1244",
+        "kind": "file_added",
+        "actor_kind": "team",
+        "text": "Une pièce a été ajoutée.",
+        "metadata": null,
+        "visible_to_owner": false,
+        "visible_to_tenant": false,
+        "created_at": "2026-12-21T11:58:10+00:00"
+      },
+      {
+        "id": "01a29877-64e0-72a4-9c30-6ea9d9a721ea",
+        "kind": "quote_recorded",
+        "actor_kind": "team",
+        "text": "Devis reçu.",
+        "metadata": {
+          "quote_id": "01a29877-64d1-739f-8887-ad51450e1d28"
+        },
+        "visible_to_owner": false,
+        "visible_to_tenant": false,
+        "created_at": "2026-12-21T11:58:11+00:00"
+      },
+      {
+        "id": "01a29877-9d1e-73b4-98d5-79263c099423",
+        "kind": "started",
+        "actor_kind": "team",
+        "text": "Intervention en cours.",
+        "metadata": null,
+        "visible_to_owner": false,
+        "visible_to_tenant": true,
+        "created_at": "2026-12-21T11:58:25+00:00"
+      },
+      {
+        "id": "01a29877-9d20-7097-ae3d-fd33fe62d175",
+        "kind": "visit_done",
+        "actor_kind": "team",
+        "text": "Visite effectuée.",
+        "metadata": {
+          "visit_id": "01a29877-5d5f-7014-8fce-493d572f1f6f"
+        },
+        "visible_to_owner": false,
+        "visible_to_tenant": false,
+        "created_at": "2026-12-21T11:58:25+00:00"
+      },
+      {
+        "id": "01a29877-a1a6-7118-8e2e-f48cab2dbba3",
+        "kind": "completed",
+        "actor_kind": "team",
+        "text": "Intervention terminée.",
+        "metadata": null,
+        "visible_to_owner": false,
+        "visible_to_tenant": true,
+        "created_at": "2026-12-21T11:58:26+00:00"
+      },
+      {
+        "id": "01a29877-a4d3-72a0-a954-925646a0786c",
+        "kind": "file_added",
+        "actor_kind": "team",
+        "text": "Une pièce a été ajoutée.",
+        "metadata": null,
+        "visible_to_owner": false,
+        "visible_to_tenant": false,
+        "created_at": "2026-12-21T11:58:27+00:00"
+      },
+      {
+        "id": "01a29877-a75f-729f-b766-f58216795434",
+        "kind": "invoiced",
+        "actor_kind": "team",
+        "text": "Facture reçue enregistrée.",
+        "metadata": {
+          "invoice_id": "01a29877-a734-73ad-99e4-1c32215aee45"
+        },
+        "visible_to_owner": false,
+        "visible_to_tenant": false,
+        "created_at": "2026-12-21T11:58:28+00:00"
+      }
+    ],
+    "address": {
+      "city": "Marseille",
+      "line1": "12 rue du Port",
+      "country": "FR",
+      "postal_code": "13002"
+    },
+    "mandate": null,
+    "tenants": [
+      {
+        "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+        "name": "Camille Hernandez",
+        "lease_id": "01a24d16-88da-72a2-89dd-24d63e1a7378"
+      }
+    ],
+    "supplier_contact": {
+      "name": "[TEST] Plomberie D",
+      "phone": null,
+      "email": null
+    },
+    "files": [
+      {
+        "id": "01a29877-627c-71f7-8a13-79315fed6759",
+        "intervention_id": "01a29877-52a0-70a2-931c-f53c87854975",
+        "kind": "quote",
+        "uploaded_by_kind": "team",
+        "visible_to_owner": false,
+        "visible_to_tenant": false,
+        "created_at": "2026-12-21T11:58:10+00:00",
+        "name": "doc.pdf",
+        "mime_type": "application/pdf",
+        "size_bytes": 193
+      },
+      {
+        "id": "01a29877-a4ce-73d2-bd14-b21ded6247d2",
+        "intervention_id": "01a29877-52a0-70a2-931c-f53c87854975",
+        "kind": "invoice",
+        "uploaded_by_kind": "team",
+        "visible_to_owner": false,
+        "visible_to_tenant": false,
+        "created_at": "2026-12-21T11:58:27+00:00",
+        "name": "doc.pdf",
+        "mime_type": "application/pdf",
+        "size_bytes": 193
+      }
+    ],
+    "visits": [
+      {
+        "id": "01a29877-5d5f-7014-8fce-493d572f1f6f",
+        "intervention_id": "01a29877-52a0-70a2-931c-f53c87854975",
+        "supplier_party_id": "01a29876-e3c5-71b7-891e-e78f5775ff0a",
+        "scheduled_on": "2026-12-22",
+        "slot": "morning",
+        "presence_required": true,
+        "status": "done",
+        "requested_on": null,
+        "requested_slot": null,
+        "contact_name": "Jean",
+        "contact_phone": "+33 6 12 34 56 78",
+        "lock_version": 3
+      }
+    ],
+    "quotes": [
+      {
+        "id": "01a29877-64d1-739f-8887-ad51450e1d28",
+        "intervention_id": "01a29877-52a0-70a2-931c-f53c87854975",
+        "supplier_party_id": "01a29876-e3c5-71b7-891e-e78f5775ff0a",
+        "reference": "T-1",
+        "kind": "supplement",
+        "status": "received",
+        "issued_on": "2026-12-21",
+        "valid_until": null,
+        "proposed_on": null,
+        "message": null,
+        "total_net": {
+          "amount": 2500,
+          "currency": "EUR"
+        },
+        "total_tax": {
+          "amount": 500,
+          "currency": "EUR"
+        },
+        "total_gross": {
+          "amount": 3000,
+          "currency": "EUR"
+        },
+        "lines": [
+          {
+            "position": 1,
+            "label": "Joint",
+            "quantity_milli": 2500,
+            "unit": "u",
+            "unit_price": 1000,
+            "net_amount": 2500,
+            "tax_category": "S",
+            "tax_rate_pcm": 20000
+          }
+        ],
+        "lock_version": 1,
+        "supplier_name": "[TEST] Plomberie D"
+      }
+    ],
+    "approvals": [],
+    "invoices": [
+      {
+        "id": "01a29877-a734-73ad-99e4-1c32215aee45",
+        "intervention_id": "01a29877-52a0-70a2-931c-f53c87854975",
+        "supplier_party_id": "01a29876-e3c5-71b7-891e-e78f5775ff0a",
+        "billed_party_id": null,
+        "number": "F-T1",
+        "invoice_on": "2026-12-21",
+        "due_on": null,
+        "total_net": {
+          "amount": 2500,
+          "currency": "EUR"
+        },
+        "total_tax": {
+          "amount": 500,
+          "currency": "EUR"
+        },
+        "total_gross": {
+          "amount": 3000,
+          "currency": "EUR"
+        },
+        "status": "recorded",
+        "exceeds_approved_amount": false,
+        "taxes": [
+          {
+            "category": "S",
+            "rate_pcm": 20000,
+            "base_amount": 2500,
+            "tax_amount": 500
+          }
+        ],
+        "allocations": [
+          {
+            "id": "01a29877-a984-717e-8df9-c1ff0fb8087c",
+            "supplier_invoice_id": "01a29877-a734-73ad-99e4-1c32215aee45",
+            "target": "owner",
+            "party_id": null,
+            "lease_id": null,
+            "share_amount": {
+              "amount": 1000,
+              "currency": "EUR"
+            },
+            "wear_basis_points": 0,
+            "charged_amount": {
+              "amount": 1000,
+              "currency": "EUR"
+            },
+            "basis_note": "[TEST]",
+            "cancelled_at": null,
+            "replayed": null
+          }
+        ],
+        "payments": [],
+        "lock_version": 1,
+        "replayed": null
+      }
+    ]
+  }
+}

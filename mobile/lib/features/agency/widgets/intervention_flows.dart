@@ -4,6 +4,11 @@ import '../../../core/state/idempotent_writes.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/confirm_sheet.dart';
+import '../maintenance/detail/models/detail_commands.dart';
+import '../maintenance/detail/viewmodels/intervention_work_actions.dart';
+import '../maintenance/detail/widgets/attachment_picker.dart';
+import '../maintenance/detail/widgets/decision_sheet.dart';
+import '../maintenance/detail/widgets/status_sheets.dart';
 import '../models/intervention_commands.dart';
 import '../models/intervention_detail.dart';
 import '../models/intervention_parts.dart';
@@ -23,6 +28,7 @@ class const InterventionFlows(
   final AgencyInterventionViewModel viewModel,
   final AgencySuppliersViewModel suppliers,
   final ReportWrite report,
+  final InterventionWorkActions work,
 ) {
   Future<void> qualify(BuildContext context, InterventionDetail detail) async {
     final command = await showAppSheet<QualifyCommand>(
@@ -36,7 +42,8 @@ class const InterventionFlows(
       title: 'Qualifier cette intervention ?',
       message:
           'Priorité : ${command.priority.label}. Responsabilité : ${command.responsibility.label}.'
-          '${due == null ? '' : ' Échéance : ${Formatters.dateLong(due)}.'}',
+          '${due == null ? '' : ' Échéance : ${Formatters.dateLong(due)}.'}'
+          '${command.estimatedAmount == null ? '' : ' Estimation : ${Formatters.money(command.estimatedAmount!, currency: detail.currency)}.'}',
       confirmLabel: 'Confirmer la qualification',
       keepLabel: 'Revenir',
       destructive: false,
@@ -126,8 +133,11 @@ class const InterventionFlows(
   ) async {
     final command = await showAppSheet<DecisionCommand>(
       context,
-      builder: (_) =>
-          DecisionSheet(approval: approval, proofs: detail.availableProofs),
+      builder: (_) => DecisionSheet(
+        approval: approval,
+        proofs: detail.availableProofs,
+        onUpload: () => _uploadProof(context),
+      ),
     );
     if (command == null || !context.mounted) return;
     final confirmed = await confirmAction(
@@ -144,6 +154,105 @@ class const InterventionFlows(
         () => viewModel.recordDecision(command),
         'Décision enregistrée.',
       );
+    }
+  }
+
+  Future<({InterventionFile? file, String? error})> _uploadProof(
+    BuildContext context,
+  ) async {
+    const none = (file: null, error: null);
+    final source = await chooseAttachmentSource(
+      context,
+      title: 'Pièce écrite du propriétaire',
+      documents: true,
+    );
+    if (source == null || !context.mounted) return none;
+    final picked = await pickAttachment(context, source);
+    if (picked == null) return none;
+    final file = picked.file;
+    if (file == null) return (file: null, error: picked.error);
+    return work.upload(
+      bytes: file.bytes,
+      fileName: file.name,
+      mimeType: file.mimeType,
+      kind: UploadKind.proof,
+    );
+  }
+
+  Future<void> engage(BuildContext context, InterventionDetail detail) async {
+    final command = await showAppSheet<EngageCommand>(
+      context,
+      builder: (_) => EngageSheet(detail: detail),
+    );
+    if (command == null || !context.mounted) return;
+    final emergency = command.basis == EngageBasis.emergency;
+    final confirmed = await confirmAction(
+      context,
+      title: 'Engager les travaux ?',
+      message: emergency
+          ? 'Engagement en urgence : « ${command.reason} ». Le propriétaire en est informé et les avenants repasseront par son accord.'
+          : 'Les travaux sont engagés sous le plafond du mandat, sans devis à accepter.',
+      confirmLabel: 'Confirmer l’engagement',
+      keepLabel: 'Revenir',
+      destructive: false,
+    );
+    if (confirmed) {
+      await report(() => viewModel.engage(command), 'Travaux engagés.');
+    }
+  }
+
+  Future<void> complete(BuildContext context, InterventionDetail detail) async {
+    final command = await showAppSheet<CompleteCommand>(
+      context,
+      builder: (_) => CompleteSheet(detail: detail),
+    );
+    if (command == null || !context.mounted) return;
+    final confirmed = await confirmAction(
+      context,
+      title: 'Terminer cette intervention ?',
+      message:
+          'Fin des travaux le ${Formatters.dateLong(command.completedOn)} : « ${command.note} »',
+      confirmLabel: 'Confirmer la fin des travaux',
+      keepLabel: 'Revenir',
+      destructive: false,
+    );
+    if (confirmed) {
+      await report(() => viewModel.complete(command), 'Intervention terminée.');
+    }
+  }
+
+  Future<void> close(BuildContext context, InterventionDetail detail) async {
+    final command = await showAppSheet<CloseCommand>(
+      context,
+      builder: (_) => CloseSheet(detail: detail),
+    );
+    if (command == null || !context.mounted) return;
+    final confirmed = await confirmAction(
+      context,
+      title: 'Clôturer cette intervention ?',
+      message: command.noInvoiceReason.isEmpty
+          ? 'La clôture est définitive : l’intervention ne pourra plus être modifiée.'
+          : 'Clôture sans facture : « ${command.noInvoiceReason} ». Elle est définitive.',
+      confirmLabel: 'Confirmer la clôture',
+      keepLabel: 'Revenir',
+    );
+    if (confirmed) {
+      await report(() => viewModel.close(command), 'Intervention clôturée.');
+    }
+  }
+
+  Future<void> reopen(BuildContext context) async {
+    final confirmed = await confirmAction(
+      context,
+      title: 'Rouvrir cette intervention ?',
+      message:
+          'Elle repasse « En cours » ; la note de fin de travaux est effacée.',
+      confirmLabel: 'Confirmer la réouverture',
+      keepLabel: 'Revenir',
+      destructive: false,
+    );
+    if (confirmed) {
+      await report(viewModel.reopen, 'Intervention rouverte.');
     }
   }
 
