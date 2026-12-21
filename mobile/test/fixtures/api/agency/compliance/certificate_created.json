@@ -1,0 +1,27 @@
+{
+  "data": {
+    "id": "01a1ef81-7000-7000-8000-000000000031",
+    "subject": {
+      "type": "lease",
+      "id": "01a1ef81-4fb4-70fa-a070-6b296b02b3e9"
+    },
+    "type": {
+      "id": "01a1ef81-6000-7000-8000-000000000004",
+      "key": "energy_performance",
+      "label": "Diagnostic de performance énergétique",
+      "semantic_key": "energy_performance"
+    },
+    "reference": "DPE-2026-501",
+    "issuer_party_id": null,
+    "issued_on": "2026-12-21",
+    "expires_on": "2036-12-21",
+    "state": "valid",
+    "values": {
+      "energy_class": "C"
+    },
+    "stored_file_id": "01a1ef81-8000-7000-8000-000000000099",
+    "replaces_id": null,
+    "replaced_by_id": null,
+    "issuer": null
+  }
+}

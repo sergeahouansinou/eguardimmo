@@ -1,0 +1,116 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-7000-7000-8000-000000000002",
+      "subject": {
+        "type": "organization",
+        "id": "0193d2a0-0000-7000-8000-0000000000aa"
+      },
+      "type": {
+        "id": "01a1ef81-6000-7000-8000-000000000002",
+        "key": "financial_guarantee",
+        "label": "Garantie financière",
+        "semantic_key": "financial_guarantee"
+      },
+      "reference": "GF-2026-44",
+      "issuer_party_id": "01a1ef81-4fb3-73be-8cc0-2f2e71a78ae5",
+      "issued_on": "2026-01-15",
+      "expires_on": "2027-01-15",
+      "state": "to_renew",
+      "values": {
+        "guaranteed_amount": 110000
+      },
+      "stored_file_id": "01a1ef81-8000-7000-8000-000000000002",
+      "replaces_id": null,
+      "replaced_by_id": null,
+      "issuer": {
+        "id": "01a1ef81-4fb3-73be-8cc0-2f2e71a78ae5",
+        "name": "Édouard Gillet"
+      }
+    },
+    {
+      "id": "01a1ef81-7000-7000-8000-000000000003",
+      "subject": {
+        "type": "lease",
+        "id": "01a1ef81-4fb4-70fa-a070-6b296b02b3e9"
+      },
+      "type": {
+        "id": "01a1ef81-6000-7000-8000-000000000004",
+        "key": "energy_performance",
+        "label": "Diagnostic de performance énergétique",
+        "semantic_key": "energy_performance"
+      },
+      "reference": "DPE-2016-118",
+      "issuer_party_id": null,
+      "issued_on": "2016-12-01",
+      "expires_on": "2026-12-01",
+      "state": "expired",
+      "values": {
+        "energy_class": "D",
+        "ghg_class": "C"
+      },
+      "stored_file_id": "01a1ef81-8000-7000-8000-000000000003",
+      "replaces_id": null,
+      "replaced_by_id": null,
+      "issuer": null
+    },
+    {
+      "id": "01a1ef81-7000-7000-8000-000000000001",
+      "subject": {
+        "type": "organization",
+        "id": "0193d2a0-0000-7000-8000-0000000000aa"
+      },
+      "type": {
+        "id": "01a1ef81-6000-7000-8000-000000000001",
+        "key": "professional_card",
+        "label": "Carte professionnelle",
+        "semantic_key": "professional_card"
+      },
+      "reference": "CPI-6901-2023-000-123",
+      "issuer_party_id": null,
+      "issued_on": "2023-03-01",
+      "expires_on": "2033-03-01",
+      "state": "valid",
+      "values": {},
+      "stored_file_id": "01a1ef81-8000-7000-8000-000000000001",
+      "replaces_id": null,
+      "replaced_by_id": null,
+      "issuer": null
+    },
+    {
+      "id": "01a1ef81-7000-7000-8000-000000000004",
+      "subject": {
+        "type": "unit",
+        "id": "01a1ef81-4fa8-7008-9649-57ef36d615d7"
+      },
+      "type": {
+        "id": "01a1ef81-6000-7000-8000-000000000005",
+        "key": "asbestos",
+        "label": "Diagnostic amiante",
+        "semantic_key": null
+      },
+      "reference": null,
+      "issuer_party_id": null,
+      "issued_on": "2025-06-10",
+      "expires_on": null,
+      "state": "valid",
+      "values": {},
+      "stored_file_id": null,
+      "replaces_id": null,
+      "replaced_by_id": null,
+      "issuer": null
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api.eguardimmo.test/api/v1/org/0193d2a0-0000-7000-8000-0000000000aa/documents/certificates",
+    "per_page": 100,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

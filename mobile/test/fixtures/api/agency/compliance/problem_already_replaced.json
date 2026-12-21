@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/certificate_already_replaced",
+  "title": "Pièce déjà remplacée",
+  "status": 409,
+  "detail": "Cette pièce a déjà été remplacée par une version plus récente.",
+  "code": "certificate_already_replaced",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}
