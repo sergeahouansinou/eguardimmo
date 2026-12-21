@@ -22,6 +22,22 @@ void main() {
     expect(listing.priceUnit.label, 'par nuit');
   });
 
+  test('annonce : mots-clics durée, catégorie et ville sans séparateurs', () {
+    final long = ListingSummary.fromJson(
+      Fixtures.listing(
+        kind: 'long_term',
+        category: 'apartment',
+        city: const {'slug': 'boissy', 'name': 'Boissy-Saint-Léger'},
+      ),
+    );
+    expect(long.tags, ['#LongueDurée', '#Appartement', '#BoissySaintLéger']);
+    expect(long.priceUnit.short, '/mois');
+
+    final short = ListingSummary.fromJson(Fixtures.listing(city: null));
+    expect(short.tags, ['#CourteDurée', '#Studio']);
+    expect(short.priceUnit.short, '/nuit');
+  });
+
   test('annonce : champ obligatoire manquant ou de mauvais type refusé', () {
     final broken = {...Fixtures.listing()}..remove('price');
     expect(() => ListingSummary.fromJson(broken), throwsFormatException);

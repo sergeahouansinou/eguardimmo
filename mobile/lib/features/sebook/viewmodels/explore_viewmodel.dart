@@ -29,6 +29,11 @@ class ExploreViewModel(final MarketplaceService _service, {super.logger})
     return load();
   }
 
+  Future<void> clearFilters() {
+    _filters = ListingFilters.empty;
+    return load();
+  }
+
   Future<void> selectCategory(ListingCategory? category) {
     _filters = _filters.withCategory(category);
     return load();

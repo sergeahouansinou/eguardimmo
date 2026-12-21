@@ -13,6 +13,8 @@ class const ListingFilters({
   ListingFilters withCategory(ListingCategory? value) =>
       ListingFilters(place: place, category: value);
 
+  int get activeCount => (place == null ? 0 : 1) + (category == null ? 0 : 1);
+
   Map<String, Object?> toQuery() => {
     'kind': ListingKind.shortStay.wire,
     'place': ?place?.slug,

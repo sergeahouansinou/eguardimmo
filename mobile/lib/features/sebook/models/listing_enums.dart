@@ -24,9 +24,9 @@ enum ListingCategory(
   );
 }
 
-enum PriceUnit(final String wire, final String label) {
-  night('night', 'par nuit'),
-  month('month', 'par mois');
+enum PriceUnit(final String wire, final String label, final String short) {
+  night('night', 'par nuit', '/nuit'),
+  month('month', 'par mois', '/mois');
 
   static PriceUnit parse(String value) => values.firstWhere(
     (unit) => unit.wire == value,

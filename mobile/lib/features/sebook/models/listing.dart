@@ -52,6 +52,15 @@ class const ListingSummary({
     );
   }
 
+  /// Mots-clics de la carte d'accueil : durée, catégorie, ville.
+  List<String> get tags => [
+    kind == ListingKind.longTerm ? '#LongueDurée' : '#CourteDurée',
+    '#${category.singular}',
+    if (city != null) '#${city!.name.replaceAll(_nonWord, '')}',
+  ];
+
+  static final RegExp _nonWord = RegExp(r'[^\p{L}\p{N}]', unicode: true);
+
   String? get place {
     final parts = [?city?.name, ?neighbourhood];
     return parts.isEmpty ? null : parts.join(' · ');

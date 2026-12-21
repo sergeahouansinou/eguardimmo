@@ -44,6 +44,19 @@ void main() {
       });
     });
 
+    test('effacer les filtres retire lieu et catégorie', () async {
+      final api = FakeApiClient((_) => Fixtures.listingsPage([]));
+      final viewModel = ExploreViewModel(MarketplaceService(api));
+      await viewModel.selectPlace(Place.fromJson(Fixtures.place()));
+      await viewModel.selectCategory(ListingCategory.studio);
+      expect(viewModel.filters.activeCount, 2);
+
+      await viewModel.clearFilters();
+
+      expect(viewModel.filters.activeCount, 0);
+      expect(api.calls.last.query, {'kind': 'short_stay', 'per_page': 12});
+    });
+
     test('page suivante ajoutée avec le curseur `after`', () async {
       final api = FakeApiClient((call) {
         return call.query!['after'] == 'curseur-1'

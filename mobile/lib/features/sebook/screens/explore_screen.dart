@@ -3,23 +3,22 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/routes/app_routes.dart';
-import '../../../core/routes/route_args.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/async_sliver_body.dart';
-import '../../../core/widgets/brand_header.dart';
 import '../../../core/widgets/inline_message.dart';
 import '../../../core/widgets/skeleton.dart';
-import '../../profiles/widgets/profile_menu_button.dart';
 import '../models/listing.dart';
-import '../models/listing_enums.dart';
 import '../models/place.dart';
 import '../viewmodels/explore_viewmodel.dart';
 import '../viewmodels/place_search_viewmodel.dart';
-import '../widgets/listing_card.dart';
-import '../widgets/place_search_field.dart';
+import '../widgets/home/active_filters_bar.dart';
+import '../widgets/home/home_category_chips.dart';
+import '../widgets/home/home_featured_carousel.dart';
+import '../widgets/home/home_header.dart';
+import '../widgets/home/home_listing_post.dart';
+import '../widgets/home/home_search_field.dart';
+import '../widgets/home/home_section_title.dart';
+import '../widgets/home/home_style.dart';
 import '../widgets/place_suggestions.dart';
 
 class const ExploreScreen({super.key}) extends StatefulWidget {
@@ -28,6 +27,8 @@ class const ExploreScreen({super.key}) extends StatefulWidget {
 }
 
 class _ExploreScreenState() extends State<ExploreScreen> {
+  static const _featuredCount = 3;
+
   final _destination = TextEditingController();
   bool _searching = false;
 
@@ -50,6 +51,13 @@ class _ExploreScreenState() extends State<ExploreScreen> {
     unawaited(context.read<ExploreViewModel>().selectPlace(place));
   }
 
+  void _clearFilters() {
+    context.read<PlaceSearchViewModel>().clear();
+    _destination.clear();
+    setState(() => _searching = false);
+    unawaited(context.read<ExploreViewModel>().clearFilters());
+  }
+
   void _submit() {
     final search = context.read<PlaceSearchViewModel>();
     if (search.status == PlaceSearchStatus.results &&
@@ -63,110 +71,122 @@ class _ExploreScreenState() extends State<ExploreScreen> {
     final explore = context.watch<ExploreViewModel>();
     final search = context.watch<PlaceSearchViewModel>();
     final filters = explore.filters;
+    final page = explore.state.dataOrNull;
     return Scaffold(
+      backgroundColor: HomeColors.background,
       body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: explore.load,
-          child: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: BrandHeader(
-                  trailing: const ProfileMenuButton(),
-                  child: PlaceSearchField(
-                    controller: _destination,
-                    onChanged: _onChanged,
-                    onSubmitted: _submit,
-                  ),
+        bottom: false,
+        child: Column(
+          children: [
+            const HomeHeader(),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: explore.load,
+                child: CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(
+                        HomeLayout.headerGutter,
+                        6,
+                        HomeLayout.headerGutter,
+                        10,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: HomeSearchField(
+                          controller: _destination,
+                          onChanged: _onChanged,
+                          onSubmitted: _submit,
+                        ),
+                      ),
+                    ),
+                    if (_searching)
+                      SliverToBoxAdapter(
+                        child: PlaceSuggestions(
+                          status: search.status,
+                          places: search.places,
+                          failure: search.failure,
+                          onSelected: _pick,
+                          onRetry: search.retry,
+                        ),
+                      )
+                    else ...[
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          HomeLayout.screenInset,
+                          0,
+                          HomeLayout.screenInset,
+                          18,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: HomeCategoryChips(
+                            selected: filters.category,
+                            onSelected: explore.selectCategory,
+                          ),
+                        ),
+                      ),
+                      if (filters.activeCount > 0)
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(
+                            HomeLayout.contentGutter,
+                            0,
+                            HomeLayout.contentGutter,
+                            8,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: ActiveFiltersBar(
+                              count: filters.activeCount,
+                              onClear: _clearFilters,
+                            ),
+                          ),
+                        ),
+                      if (page != null && page.items.isNotEmpty)
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(
+                            HomeLayout.contentGutter,
+                            2,
+                            HomeLayout.contentGutter,
+                            8,
+                          ),
+                          sliver: SliverToBoxAdapter(
+                            child: HomeFeaturedCarousel(
+                              listings: page.items
+                                  .take(_featuredCount)
+                                  .toList(growable: false),
+                            ),
+                          ),
+                        ),
+                      SliverToBoxAdapter(
+                        child: HomeSectionTitle(
+                          title: filters.activeCount == 0
+                              ? 'Annonces récentes'
+                              : 'Résultats',
+                          loading: explore.state.isLoading && page != null,
+                        ),
+                      ),
+                      AsyncSliverBody<ListingPage>(
+                        skeleton: SkeletonKind.list,
+                        state: explore.state,
+                        onRetry: explore.load,
+                        emptyTitle: 'Aucune annonce',
+                        emptyMessage:
+                            'Aucune annonce ne correspond à votre recherche.',
+                        isEmpty: (page) => page.items.isEmpty,
+                        builder: (context, page) =>
+                            _FeedSliver(page: page, explore: explore),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              if (_searching)
-                SliverToBoxAdapter(
-                  child: PlaceSuggestions(
-                    status: search.status,
-                    places: search.places,
-                    failure: search.failure,
-                    onSelected: _pick,
-                    onRetry: search.retry,
-                  ),
-                )
-              else ...[
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screenGutter,
-                    AppSpacing.md,
-                    AppSpacing.screenGutter,
-                    AppSpacing.sm,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ChipRow(
-                          children: [
-                            AppChoiceChip(
-                              label: 'Tout',
-                              selected: filters.category == null,
-                              onSelected: () => explore.selectCategory(null),
-                            ),
-                            for (final category in ListingCategory.values)
-                              AppChoiceChip(
-                                label: category.plural,
-                                selected: filters.category == category,
-                                onSelected: () =>
-                                    explore.selectCategory(category),
-                              ),
-                          ],
-                        ),
-                        if (filters.place != null) ...[
-                          const SizedBox(height: AppSpacing.sm),
-                          InputChip(
-                            label: Text(filters.place!.label),
-                            onDeleted: () => _pick(null),
-                            deleteButtonTooltipMessage:
-                                'Retirer le lieu : ${filters.place!.name}',
-                          ),
-                        ],
-                        const SizedBox(height: AppSpacing.md),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            filters.place == null && filters.category == null
-                                ? 'Séjours à la une'
-                                : 'Résultats',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                        ),
-                        if (explore.state.isLoading &&
-                            explore.state.dataOrNull != null)
-                          const Padding(
-                            padding: EdgeInsets.only(top: AppSpacing.sm),
-                            child: LinearProgressIndicator(),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                AsyncSliverBody<ListingPage>(
-                  skeleton: SkeletonKind.list,
-                  state: explore.state,
-                  onRetry: explore.load,
-                  emptyTitle: 'Aucune annonce',
-                  emptyMessage:
-                      'Aucune annonce ne correspond à votre recherche.',
-                  isEmpty: (page) => page.items.isEmpty,
-                  builder: (context, page) =>
-                      _ListingsSliver(page: page, explore: explore),
-                ),
-              ],
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class const _ListingsSliver({
+class const _FeedSliver({
   required final ListingPage page,
   required final ExploreViewModel explore,
 }) extends StatelessWidget {
@@ -174,41 +194,32 @@ class const _ListingsSliver({
   Widget build(BuildContext context) {
     final extra = (page.hasMore || page.moreFailure != null) ? 1 : 0;
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenGutter,
-        0,
-        AppSpacing.screenGutter,
-        AppSpacing.xl,
-      ),
-      sliver: SliverList.separated(
+      padding: const EdgeInsets.only(bottom: 24),
+      sliver: SliverList.builder(
         itemCount: page.items.length + extra,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, index) {
           if (index < page.items.length) {
-            final listing = page.items[index];
-            return ListingCard(
-              listing: listing,
-              onTap: () => Navigator.pushNamed<Object?>(
-                context,
-                RouteName.listing,
-                arguments: ListingArgs(listing.ref),
-              ),
-            );
+            return HomeListingPost(listing: page.items[index]);
           }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (page.moreFailure != null) ...[
-                InlineMessage(message: page.moreFailure!),
-                const SizedBox(height: AppSpacing.sm),
+          return Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: HomeLayout.contentGutter,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (page.moreFailure != null) ...[
+                  InlineMessage(message: page.moreFailure!),
+                  const SizedBox(height: 8),
+                ],
+                AppButton(
+                  label: 'Afficher plus d’annonces',
+                  style: AppButtonStyle.outline,
+                  loading: page.loadingMore,
+                  onPressed: explore.loadMore,
+                ),
               ],
-              AppButton(
-                label: 'Afficher plus d’annonces',
-                style: AppButtonStyle.outline,
-                loading: page.loadingMore,
-                onPressed: explore.loadMore,
-              ),
-            ],
+            ),
           );
         },
       ),

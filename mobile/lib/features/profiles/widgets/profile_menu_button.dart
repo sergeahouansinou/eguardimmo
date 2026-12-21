@@ -30,7 +30,7 @@ class const ProfileMenuButton({super.key}) extends StatelessWidget {
     }
     final active = context.watch<ProfilesViewModel>().active;
     return TextButton(
-      onPressed: () => _openMenu(context),
+      onPressed: () => openProfileMenu(context),
       style: _style(p),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -58,35 +58,35 @@ class const ProfileMenuButton({super.key}) extends StatelessWidget {
     );
   }
 
-  String _homeOf(ProfileKind kind) => switch (kind) {
-    ProfileKind.traveler => RouteName.explore,
-    ProfileKind.tenant => RouteName.tenantHome,
-    ProfileKind.owner => RouteName.ownerHome,
-    ProfileKind.agency => RouteName.agencyHome,
-  };
-
   ButtonStyle _style(AppPalette p) => TextButton.styleFrom(
     foregroundColor: p.link,
     padding: const EdgeInsets.only(left: AppSpacing.sm),
   );
+}
 
-  Future<void> _openMenu(BuildContext context) {
-    final viewModel = context.read<ProfilesViewModel>();
-    final navigator = Navigator.of(context);
-    return showAppSheet<void>(
-      context,
-      builder: (sheetContext) => ChangeNotifierProvider.value(
-        value: viewModel,
-        child: _ProfileSheet(
-          onSelected: (profile) {
-            viewModel.select(profile);
-            Navigator.of(sheetContext).pop();
-            RouterManager.go(navigator, _homeOf(profile.kind));
-          },
-        ),
+String _homeOf(ProfileKind kind) => switch (kind) {
+  ProfileKind.traveler => RouteName.explore,
+  ProfileKind.tenant => RouteName.tenantHome,
+  ProfileKind.owner => RouteName.ownerHome,
+  ProfileKind.agency => RouteName.agencyHome,
+};
+
+Future<void> openProfileMenu(BuildContext context) {
+  final viewModel = context.read<ProfilesViewModel>();
+  final navigator = Navigator.of(context);
+  return showAppSheet<void>(
+    context,
+    builder: (sheetContext) => ChangeNotifierProvider.value(
+      value: viewModel,
+      child: _ProfileSheet(
+        onSelected: (profile) {
+          viewModel.select(profile);
+          Navigator.of(sheetContext).pop();
+          RouterManager.go(navigator, _homeOf(profile.kind));
+        },
       ),
-    );
-  }
+    ),
+  );
 }
 
 class const _ProfileSheet({required final ValueChanged<AppProfile> onSelected})
