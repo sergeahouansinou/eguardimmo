@@ -57,6 +57,7 @@ abstract final class DeepLinkGuard() {
     RouteName.agencySuppliers,
     RouteName.agencyPlanningHome,
     RouteName.agencyTasks,
+    RouteName.agencyMoneyHome,
     RouteName.agencyDocumentsHome,
     RouteName.agencyInspections,
     RouteName.agencyMandatesHome,

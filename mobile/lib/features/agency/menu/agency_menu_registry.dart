@@ -10,17 +10,117 @@ const List<AgencyMenuDomain> agencyMenuDomains = [
   AgencyMenuDomain(
     id: 'tenants',
     title: 'Locataires et recouvrement',
-    entries: [],
+    entries: [
+      AgencyMenuEntry(
+        title: 'Locataires',
+        subtitle: 'Fiches, coordonnées et historique',
+        icon: Icons.people_outline_rounded,
+        route: RouteName.agencyTenantsHome,
+      ),
+      AgencyMenuEntry(
+        title: 'Recouvrement',
+        subtitle: 'Dossiers, relances et balance âgée',
+        icon: Icons.gavel_rounded,
+        route: RouteName.agencyRecoveryHome,
+      ),
+    ],
   ),
-  AgencyMenuDomain(id: 'properties', title: 'Biens et baux', entries: []),
+  AgencyMenuDomain(
+    id: 'properties',
+    title: 'Biens et baux',
+    entries: [
+      AgencyMenuEntry(
+        title: 'Biens et lots',
+        subtitle: 'Parc, lots et caractéristiques',
+        icon: Icons.apartment_outlined,
+        route: RouteName.agencyPropertiesHome,
+      ),
+      AgencyMenuEntry(
+        title: 'Baux',
+        subtitle: 'Contrats, échéances et renouvellements',
+        icon: Icons.description_outlined,
+        route: RouteName.agencyLeasesHome,
+      ),
+      AgencyMenuEntry(
+        title: 'Annonces',
+        subtitle: 'Publications et demandes reçues',
+        icon: Icons.campaign_outlined,
+        route: RouteName.agencyListingsHome,
+      ),
+    ],
+  ),
   AgencyMenuDomain(
     id: 'maintenance',
     title: 'Visites, interventions et planning',
-    entries: [],
+    entries: [
+      AgencyMenuEntry(
+        title: 'Visites',
+        subtitle: 'Rendez-vous et comptes rendus',
+        icon: Icons.event_available_outlined,
+        route: RouteName.agencyVisitsHome,
+      ),
+      AgencyMenuEntry(
+        title: 'Maintenance',
+        subtitle: 'Interventions, devis et prestataires',
+        icon: Icons.build_outlined,
+        route: RouteName.agencyMaintenanceHome,
+      ),
+      AgencyMenuEntry(
+        title: 'Planning',
+        subtitle: 'Agenda et tâches de l’équipe',
+        icon: Icons.calendar_month_outlined,
+        route: RouteName.agencyPlanningHome,
+      ),
+    ],
   ),
-  AgencyMenuDomain(id: 'money', title: 'Argent', entries: []),
-  AgencyMenuDomain(id: 'documents', title: 'Documents et mandats', entries: []),
-  AgencyMenuDomain(id: 'reports', title: 'Rapports', entries: []),
+  AgencyMenuDomain(
+    id: 'money',
+    title: 'Argent',
+    entries: [
+      AgencyMenuEntry(
+        title: 'Argent',
+        subtitle: 'Loyers, factures, charges, banque et comptabilité',
+        icon: Icons.account_balance_wallet_outlined,
+        route: RouteName.agencyMoneyHome,
+      ),
+    ],
+  ),
+  AgencyMenuDomain(
+    id: 'documents',
+    title: 'Documents et mandats',
+    entries: [
+      AgencyMenuEntry(
+        title: 'Documents',
+        subtitle: 'Bibliothèque et dossiers',
+        icon: Icons.folder_open_outlined,
+        route: RouteName.agencyDocumentsHome,
+      ),
+      AgencyMenuEntry(
+        title: 'États des lieux',
+        subtitle: 'Entrées, sorties et incidents',
+        icon: Icons.fact_check_outlined,
+        route: RouteName.agencyInspections,
+      ),
+      AgencyMenuEntry(
+        title: 'Mandats',
+        subtitle: 'Mandats de gestion et propriétaires',
+        icon: Icons.handshake_outlined,
+        route: RouteName.agencyMandatesHome,
+      ),
+    ],
+  ),
+  AgencyMenuDomain(
+    id: 'reports',
+    title: 'Rapports',
+    entries: [
+      AgencyMenuEntry(
+        title: 'Rapports et attestations',
+        subtitle: 'Registres, synthèses et attestations',
+        icon: Icons.assessment_outlined,
+        route: RouteName.agencyReportsHome,
+      ),
+    ],
+  ),
   AgencyMenuDomain(
     id: 'communication',
     title: 'Communication',

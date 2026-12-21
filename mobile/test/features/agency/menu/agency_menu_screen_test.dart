@@ -37,6 +37,9 @@ void main() {
   testWidgets('la recherche ignore les accents et filtre les entrées', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(800, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(agencyMenuDomains));
     expect(find.text('Équipe et rôles'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'equipe');
@@ -55,7 +58,7 @@ void main() {
       for (final entry in domain.entries) {
         final text = '${entry.title} ${entry.subtitle}'.toLowerCase();
         expect(text.contains('bientôt'), isFalse);
-        expect(text.contains('site'), isFalse);
+        expect(RegExp(r'\bsite\b').hasMatch(text), isFalse);
       }
     }
   });

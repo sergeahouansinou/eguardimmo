@@ -55,7 +55,10 @@ void main() {
 
     testWidgets('une panne réseau propose de réessayer', (tester) async {
       final server = VisitsApi();
-      server.script['GET /planning/events'] = [networkFailure()];
+      server.script['GET /planning/events'] = [
+        networkFailure(),
+        networkFailure(),
+      ];
       await openVisits(tester, server: server);
       expect(find.text('Réessayer'), findsWidgets);
     });
