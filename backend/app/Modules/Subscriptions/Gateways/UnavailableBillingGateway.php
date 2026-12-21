@@ -43,7 +43,7 @@ final class UnavailableBillingGateway implements BillingGateway
         throw $this->indisponible();
     }
 
-    public function startCheckout(string $organizationId, string $customerId, BillingPriceData $price, string $returnUrl): BillingCheckoutData
+    public function startCheckout(string $organizationId, string $customerId, BillingPriceData $price, string $returnUrl, bool $hosted = false): BillingCheckoutData
     {
         throw $this->indisponible();
     }
