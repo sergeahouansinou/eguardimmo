@@ -4,10 +4,14 @@ import 'package:provider/single_child_widget.dart';
 
 import '../../features/account/services/account_service.dart';
 import '../../features/account/services/privacy_service.dart';
+import '../../features/agency/campaigns/campaigns_providers.dart';
 import '../../features/agency/home/services/agency_home_service.dart';
+import '../../features/agency/organization/organization_providers.dart';
 import '../../features/agency/services/agency_access_service.dart';
 import '../../features/agency/services/agency_maintenance_service.dart';
 import '../../features/agency/services/agency_service.dart';
+import '../../features/agency/subscription/subscription_providers.dart';
+import '../../features/agency/team/team_providers.dart';
 import '../../features/auth/services/auth_service.dart';
 import '../../features/auth/viewmodels/session_viewmodel.dart';
 import '../../features/messages/models/messaging_scope.dart';
@@ -49,6 +53,10 @@ import 'app_config.dart';
 final List<SingleChildWidget> providers = [
   ...independentServices,
   ...dependentServices,
+  ...organizationProviders,
+  ...teamProviders,
+  ...subscriptionProviders,
+  ...campaignsProviders,
 ];
 
 final List<SingleChildWidget> independentServices = [

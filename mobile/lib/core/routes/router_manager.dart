@@ -2,6 +2,10 @@ import 'package:flutter/widgets.dart';
 
 import '../../features/account/account_routes.dart';
 import '../../features/agency/agency_routes.dart';
+import '../../features/agency/campaigns/campaigns_routes.dart';
+import '../../features/agency/organization/organization_routes.dart';
+import '../../features/agency/subscription/subscription_routes.dart';
+import '../../features/agency/team/team_routes.dart';
 import '../../features/auth/auth_routes.dart';
 import '../../features/messages/messages_routes.dart';
 import '../../features/notifications/notifications_routes.dart';
@@ -155,6 +159,10 @@ abstract final class RouterManager() {
       ownerPage(name) ??
       notificationsPage(name) ??
       accountPage(name) ??
+      agencyOrganizationPage(name, arguments) ??
+      agencyTeamPage(name, arguments) ??
+      agencySubscriptionPage(name, arguments) ??
+      agencyCampaignsPage(name, arguments) ??
       agencyPage(name, arguments);
 
   static Widget _tabPage(AppTab tab) => switch (tab) {
