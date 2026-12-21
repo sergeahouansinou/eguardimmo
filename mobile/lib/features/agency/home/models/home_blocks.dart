@@ -55,8 +55,8 @@ class const MonthSpend({
   factory MonthSpend.fromJson(Map<String, Object?> json) {
     final totals = Json.child(json, 'totals');
     return MonthSpend(
-      revenue: Money.fromJson(Json.child(totals, 'revenue'), 'total'),
-      expenses: Money.fromJson(Json.child(totals, 'expenses'), 'total'),
+      revenue: Money.fromJson(totals, 'revenue'),
+      expenses: Money.fromJson(totals, 'expenses'),
       net: Money.fromJson(totals, 'net_before_financing'),
     );
   }

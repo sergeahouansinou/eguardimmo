@@ -1,10 +1,32 @@
-{"data": {"from": "2026-11-01", "to": "2026-11-30", "currency": "EUR", "basis": "ledger",
-  "months": [],
-  "units": [],
-  "totals": {
-    "revenue": {"rent": {"amount": 1243000, "currency": "EUR"}, "charges": {"amount": 90000, "currency": "EUR"}, "fees": {"amount": 0, "currency": "EUR"}, "total": {"amount": 1333000, "currency": "EUR"}},
-    "expenses": {"ledger": {"amount": 210000, "currency": "EUR"}, "declared": {"amount": 30000, "currency": "EUR"}, "total": {"amount": 240000, "currency": "EUR"}},
-    "financing": {"interest": {"amount": 0, "currency": "EUR"}, "insurance": {"amount": 0, "currency": "EUR"}, "total": {"amount": 0, "currency": "EUR"}},
-    "net_before_financing": {"amount": 1093000, "currency": "EUR"},
-    "net_after_financing": {"amount": 1093000, "currency": "EUR"}
-  }}}
+{
+  "data": {
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "currency": "EUR",
+    "basis": "ledger",
+    "months": [],
+    "units": [],
+    "totals": {
+      "revenue": {
+        "amount": 1333000,
+        "currency": "EUR"
+      },
+      "expenses": {
+        "amount": 240000,
+        "currency": "EUR"
+      },
+      "financing": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "net_before_financing": {
+        "amount": 1093000,
+        "currency": "EUR"
+      },
+      "net_after_financing": {
+        "amount": 1093000,
+        "currency": "EUR"
+      }
+    }
+  }
+}
