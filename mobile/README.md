@@ -170,13 +170,17 @@ Routes : `/messages` (onglet, selon le profil actif), `/messages/conversations/{
 
 - Locataire (`/tenant/conversations`) : liste, filtre non lues, fil, envoi, ouverture d'un fil (bail choisi parmi `/options`).
 - Propriétaire mandant (`/owner/conversations`) : lecture seule. Le serveur refuse toute écriture à un jeton personnel (`web-session`, ADR 0032) ; l'application le dit au lieu de proposer une saisie vouée à l'échec.
-- Agence ou bailleur autonome (`/org/{organisation}/conversations`) : liste par type de fil (locataires, mandants pour une agence), réponse, fermeture et réouverture. Pas d'ouverture de fil : aucune API de destinataires utilisable depuis le mobile.
+- Agence ou bailleur autonome (`/org/{organisation}/conversations`) : onglets Locataires, Mandants (agence) et Équipe avec leurs non lus (`/conversations/unread`), recherche par nom ou sujet (`/conversations/external?q=`, `search` pour l'équipe), réponse avec pièces jointes, fermeture et réouverture.
+  - Nouveau message (`/messages/conversations/nouvelle`) : à un locataire (fiche `reporting/tenants?q=`, puis bail `reporting/leases?tenant=`), à un propriétaire mandant (`reporting/mandants?q=`, mandat principal joint) ou à un collègue (`/conversations/recipients`, fil interne). Le serveur ne dit pas si la fiche a un compte joignable : `recipient_not_found` n'arrive qu'à l'envoi et s'affiche.
+  - Fils internes : pagination par page, détail sans `messages_meta`, pas de route `/messages` (interrogation 10 s par relecture du fil), pas de fermeture.
+  - Restriction de la contrepartie (`POST|DELETE …/mute`), propriétaire du compte et administrateur seulement (rôle lu sur `/org/{organisation}/roles`) : sous `guardedWrite(reauth: true)` ; sans 2FA, le serveur répond `two_factor_required` et la feuille mène à la sécurité du compte.
+  - Retrait d'un de ses messages dans les 15 minutes (`…/messages/{id}/redaction`), après confirmation.
 - Support (`/support/*`) : disponibilité lue sur `/support/status`, mes demandes, ouverture (5 par heure et 20 par jour, affichées), fil, réponse. Répondre à une demande résolue la rouvre 14 jours. Le demandeur ne change pas l'état (seul `{read: true}` est accepté).
 
 Interrogation (pas de WebSocket, ADR 0033) : fil 10 s, boîte et demandes 30 s, recul exponentiel jusqu'à 5 min, `Retry-After` respecté ; 401, 403 et 404 arrêtent l'interrogation et sont affichés. Elle se met en pause quand l'onglet ou l'écran n'est pas visible et quand l'application passe en arrière-plan.
 
 Envoi idempotent : `client_id` stable tant que le texte ne change pas, brouillon conservé après un échec (429 avec attente, 403, 409, réseau). Contenu toujours en texte brut : ni HTML, ni Markdown, aucun lien cliquable.
 
-Pièces jointes : affichage et aperçu d'image (JPEG, PNG, WebP, 10 Mo au plus) par téléchargement authentifié (`ApiClient.download`, octets jamais écrits sur disque ni exécutés) ; les PDF ne sont pas ouverts. L'envoi de pièces jointes n'est pas implémenté : il demande un sélecteur de fichiers (paquet à choisir).
+Pièces jointes : affichage par téléchargement authentifié (`ApiClient.download`, octets jamais écrits sur disque ni exécutés) ; image en aperçu, PDF dans la visionneuse de documents. Envoi réservé à l'équipe d'une organisation : `AttachmentPicker`, 5 fichiers de 10 Mo au plus (PDF, JPEG, PNG, WebP), `multipart/form-data` avec un champ `attachments[]` par fichier (JSON sans pièce jointe).
 
-Non couvert : notifications push, pastille de non lus sur l'onglet, retrait de message, archivage et sourdine, conversations internes d'une organisation, opérations de la console.
+Non couvert : notifications push, archivage, assignation, boîte unifiée par onglets du serveur (`tab=unread|owner|tenant`), accès du support, opérations de la console.

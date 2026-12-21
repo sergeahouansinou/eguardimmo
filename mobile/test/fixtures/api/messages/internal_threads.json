@@ -1,0 +1,44 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-0000-7000-8000-000000000011",
+      "subject": "Planning des visites",
+      "counterpart": {
+        "id": "01a1ef80-3333-7000-8000-000000000d02",
+        "name": "Awa Traoré"
+      },
+      "preview": "J'y vais à 14 h.",
+      "last_message_at": "2026-11-20T10:42:11+00:00",
+      "last_author_id": "01a1ef80-3333-7000-8000-000000000d02",
+      "unread": true,
+      "archived": false,
+      "awaiting_reply": false,
+      "message_count": 2,
+      "has_attachments": false
+    }
+  ],
+  "links": {
+    "first": "http://api.eguardimmo.test/api/v1/org/o/conversations?page=1",
+    "last": "http://api.eguardimmo.test/api/v1/org/o/conversations?page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "current_page": 1,
+    "from": 1,
+    "last_page": 1,
+    "path": "http://api.eguardimmo.test/api/v1/org/o/conversations",
+    "per_page": 20,
+    "to": 1,
+    "total": 1,
+    "links": []
+  },
+  "viewer_id": "01a1ef80-3333-7000-8000-000000000d01",
+  "counts": {
+    "all": 1,
+    "unread": 1,
+    "awaiting": 0,
+    "sent": 0,
+    "archived": 0
+  }
+}

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/services/app_clock.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/chat/attachment_chip.dart';
 import '../../../core/widgets/chat/attachment_preview_sheet.dart';
 import '../../../core/widgets/chat/chat_bubble.dart';
+import '../../../core/widgets/confirm_sheet.dart';
 import '../../../core/widgets/inline_message.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../models/thread.dart';
@@ -38,6 +42,7 @@ class const ThreadMessages({
           child: _Message(
             viewModel: viewModel,
             message: message,
+            canRedact: _canRedact(context, detail.summary, message),
             footnote: message.id == lastMineId
                 ? _receipt(detail.summary, message)
                 : null,
@@ -46,6 +51,22 @@ class const ThreadMessages({
       },
     );
   }
+
+  /// Retrait de son propre message dans les 15 minutes : l'affichage anticipe
+  /// la règle, le serveur la tranche (409 `message_redaction_expired`).
+  bool _canRedact(
+    BuildContext context,
+    ThreadSummary summary,
+    ThreadMessage message,
+  ) =>
+      viewModel.scope.isStaff &&
+      !summary.internal &&
+      message.mine &&
+      !message.redacted &&
+      context.read<AppClock>().now().difference(message.sentAt) <=
+          _redactionWindow;
+
+  static const _redactionWindow = Duration(minutes: 15);
 
   String _receipt(ThreadSummary summary, ThreadMessage message) {
     final readAt = summary.counterpartReadAt;
@@ -58,10 +79,39 @@ class const ThreadMessages({
 class const _Message({
   required final ThreadViewModel viewModel,
   required final ThreadMessage message,
+  required final bool canRedact,
   final String? footnote,
 }) extends StatelessWidget {
+  Future<void> _redact(BuildContext context) async {
+    final confirmed = await confirmAction(
+      context,
+      title: 'Retirer ce message ?',
+      message: 'Le texte et les pièces jointes ne seront plus visibles pour personne. Cette action est définitive.',
+      confirmLabel: 'Retirer le message',
+      keepLabel: 'Conserver',
+    );
+    if (confirmed) await viewModel.redact(message);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bubble = _bubble(context);
+    if (!canRedact) return bubble;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        bubble,
+        AppButton(
+          label: 'Retirer ce message',
+          style: AppButtonStyle.ghost,
+          loading: viewModel.redacting,
+          onPressed: () => _redact(context),
+        ),
+      ],
+    );
+  }
+
+  Widget _bubble(BuildContext context) {
     return ChatBubble(
       author: message.mine ? 'Vous' : message.authorName,
       body: message.redacted ? 'Message retiré.' : message.body,
@@ -122,6 +172,10 @@ class const _Header({
             const SizedBox(height: AppSpacing.sm),
             const StatusPill(label: 'Conversation fermée'),
           ],
+          if (viewModel.scope.isStaff && summary.mutedUntil != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            InlineMessage(tone: PillTone.warning, message: _mutedText(summary)),
+          ],
           if (viewModel.pollNotice != null) ...[
             const SizedBox(height: AppSpacing.md),
             InlineMessage(
@@ -147,4 +201,10 @@ class const _Header({
       ),
     );
   }
+}
+
+String _mutedText(ThreadSummary summary) {
+  final until = Formatters.dateLong(summary.mutedUntil!.toLocal());
+  final reason = summary.mutedReason;
+  return 'Contrepartie restreinte jusqu’au $until : elle peut lire, sans ouvrir de fil ni répondre.${reason == null ? '' : ' Motif : $reason'}';
 }

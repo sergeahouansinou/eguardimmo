@@ -5,7 +5,9 @@ import '../../core/routes/app_routes.dart';
 import '../../core/routes/route_args.dart';
 import '../../core/routes/route_pages.dart';
 import '../../core/routes/router_manager.dart';
+import '../../core/services/api_client.dart';
 import '../../core/widgets/state_message.dart';
+import '../agency/services/agency_access_service.dart';
 import '../auth/viewmodels/session_viewmodel.dart';
 import '../auth/widgets/session_gate.dart';
 import '../profiles/models/profile_space.dart';
@@ -13,9 +15,12 @@ import '../profiles/viewmodels/profiles_viewmodel.dart';
 import 'models/messaging_scope.dart';
 import 'screens/messages_page_screen.dart';
 import 'screens/messages_screen.dart';
+import 'screens/new_staff_thread_screen.dart';
 import 'screens/new_thread_screen.dart';
 import 'screens/thread_screen.dart';
+import 'services/compose_directory_service.dart';
 import 'services/threads_service.dart';
+import 'viewmodels/new_staff_thread_viewmodel.dart';
 import 'viewmodels/new_thread_viewmodel.dart';
 import 'viewmodels/thread_viewmodel.dart';
 
@@ -24,18 +29,31 @@ Widget messagesTab() => const MessagesScreen();
 Widget? messagesPage(String? name, Object? arguments) => switch (name) {
   RouteName.agencyMessages => const MessagesPageScreen(),
   RouteName.newConversation => _scoped(
-    (scope) => scope.canOpenThread,
-    (scope) => ChangeNotifierProvider(
-      create: (context) => NewThreadViewModel(
-        context.read<ThreadsService>(),
-        ThreadsEndpoint(scope),
-      )..load(),
-      child: NewThreadScreen(
-        leaseId: arguments is ResourceArgs && arguments.isValid
-            ? arguments.id
-            : null,
-      ),
-    ),
+    (scope) => scope.canCompose,
+    (scope) => scope.isStaff
+        ? ChangeNotifierProvider(
+            key: ValueKey('new|${scope.key}'),
+            create: (context) => NewStaffThreadViewModel(
+              context.read<ThreadsService>(),
+              ComposeDirectoryService(context.read<ApiClient>()),
+              ThreadsEndpoint(scope),
+              initialKind: arguments is ThreadKind
+                  ? arguments
+                  : ThreadKind.tenant,
+            )..start(),
+            child: const NewStaffThreadScreen(),
+          )
+        : ChangeNotifierProvider(
+            create: (context) => NewThreadViewModel(
+              context.read<ThreadsService>(),
+              ThreadsEndpoint(scope),
+            )..load(),
+            child: NewThreadScreen(
+              leaseId: arguments is ResourceArgs && arguments.isValid
+                  ? arguments.id
+                  : null,
+            ),
+          ),
   ),
   RouteName.conversation => resourcePage(
     arguments,
@@ -47,6 +65,11 @@ Widget? messagesPage(String? name, Object? arguments) => switch (name) {
           context.read<ThreadsService>(),
           ThreadsEndpoint(scope),
           id,
+          loadRole: scope.isStaff
+              ? () async => (await context.read<AgencyAccessService>().access(
+                  scope.organizationId ?? '',
+                )).role
+              : null,
         )..load(),
         child: const ThreadScreen(),
       ),

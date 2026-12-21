@@ -1,0 +1,44 @@
+{
+  "data": [
+    {
+      "mandant": {
+        "id": "01a1ef80-2222-7000-8000-0000000000d1",
+        "display_name": "SCI Les Palmiers",
+        "type": "civil_company",
+        "legal_form": {
+          "key": "sci",
+          "label": "SCI"
+        },
+        "email": null,
+        "is_archived": false
+      },
+      "state": "active",
+      "mandate": {
+        "id": "01a1ef80-6666-7000-8000-000000000a01",
+        "reference": "M-2025-003",
+        "end_date": "2028-12-31"
+      },
+      "running_mandate_count": 1,
+      "unit_count": 4,
+      "monthly_rent": {
+        "amount": 1200000,
+        "currency": "XOF"
+      },
+      "payable": null,
+      "debt": null,
+      "iban_last4": null
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 20,
+    "total": 1,
+    "last_page": 1,
+    "as_of": "2026-11-20"
+  },
+  "counts": {
+    "all": 1
+  },
+  "kpis": {},
+  "facets": {}
+}

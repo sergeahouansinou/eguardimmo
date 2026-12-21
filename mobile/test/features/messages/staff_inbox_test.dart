@@ -1,0 +1,159 @@
+import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/fakes.dart';
+import 'staff_api.dart';
+
+Future<void> _openTeamTab(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Équipe (2)'));
+  await tester.tap(find.text('Équipe (2)'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('boîte de l’agence', () {
+    testWidgets('onglets avec non lus, bouton d’écriture, rien sur le site', (
+      tester,
+    ) async {
+      final harness = await pumpAgency(tester, StaffBackend().handle);
+      expect(find.text('Locataires (3)'), findsOneWidget);
+      expect(find.text('Mandants (1)'), findsOneWidget);
+      expect(find.text('Équipe (2)'), findsOneWidget);
+      expect(find.text('Nouveau message'), findsOneWidget);
+      expect(find.textContaining('Pas d’ouverture'), findsNothing);
+      expect(find.textContaining('site'), findsNothing);
+      expect(
+        harness.api.calls.where((c) => c.path == '$base/unread'),
+        isNotEmpty,
+      );
+    });
+
+    testWidgets('compteurs indisponibles : la boîte reste lisible', (
+      tester,
+    ) async {
+      final backend = StaffBackend()
+        ..override = (call) => call.path == '$base/unread'
+            ? problem(503, 'service_unavailable', 'Service indisponible.')
+            : null;
+      await pumpAgency(tester, backend.handle);
+      expect(find.text("Fuite sous l'évier"), findsOneWidget);
+      expect(find.text('Locataires'), findsOneWidget);
+      expect(find.text('Service indisponible.'), findsNothing);
+    });
+
+    testWidgets('recherche : /external avec q et le type, filtres masqués', (
+      tester,
+    ) async {
+      final harness = await pumpAgency(tester, StaffBackend().handle);
+      expect(find.text('Non lues'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Kpossou');
+      await tester.tap(find.byTooltip('Rechercher'));
+      await tester.pumpAndSettle();
+      final search = harness.api.calls.lastWhere(
+        (c) => c.path == '$base/external',
+      );
+      expect(search.query?['q'], 'Kpossou');
+      expect(search.query?['tab'], 'tenant');
+      expect(search.query?['page'], 1);
+      expect(find.text("Fuite sous l'évier"), findsOneWidget);
+      expect(find.text('Non lues'), findsNothing);
+      await tester.tap(find.byTooltip('Effacer la recherche'));
+      await tester.pumpAndSettle();
+      expect(find.text('Non lues'), findsOneWidget);
+      final list = harness.api.calls.lastWhere((c) => c.path == base);
+      expect(list.query?['kind'], 'tenant');
+    });
+
+    testWidgets('recherche sans résultat : message dédié', (tester) async {
+      final backend = StaffBackend()
+        ..override = (call) => call.path == '$base/external'
+            ? {
+                'data': <Object?>[],
+                'meta': {'page': 1, 'per_page': 25, 'total': 0, 'last_page': 1},
+              }
+            : null;
+      await pumpAgency(tester, backend.handle);
+      await tester.enterText(find.byType(TextField), 'Zzz');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('ne correspond à « Zzz »'), findsOneWidget);
+    });
+
+    testWidgets('onglet Équipe : fils internes lus par page', (tester) async {
+      final harness = await pumpAgency(tester, StaffBackend().handle);
+      await _openTeamTab(tester);
+      final list = harness.api.calls.lastWhere((c) => c.path == base);
+      expect(list.query?['kind'], 'internal');
+      expect(list.query?['page'], 1);
+      expect(list.query?.containsKey('cursor'), isFalse);
+      expect(find.text('Planning des visites'), findsOneWidget);
+      expect(find.textContaining('Awa Traoré'), findsOneWidget);
+    });
+
+    testWidgets('recherche dans l’équipe : paramètre search du fil interne', (
+      tester,
+    ) async {
+      final harness = await pumpAgency(tester, StaffBackend().handle);
+      await _openTeamTab(tester);
+      await tester.enterText(find.byType(TextField), 'Planning');
+      await tester.tap(find.byTooltip('Rechercher'));
+      await tester.pumpAndSettle();
+      final list = harness.api.calls.lastWhere((c) => c.path == base);
+      expect(list.query?['kind'], 'internal');
+      expect(list.query?['search'], 'Planning');
+      expect(
+        harness.api.calls.where((c) => c.path == '$base/external'),
+        isEmpty,
+      );
+    });
+
+    testWidgets('rôle sans droit : message du serveur et reprise', (
+      tester,
+    ) async {
+      final backend = StaffBackend()
+        ..override = (call) => call.path == base && call.method == 'GET'
+            ? problem(
+                403,
+                'role_forbidden',
+                'Votre rôle ne permet pas cette action.',
+              )
+            : null;
+      await pumpAgency(tester, backend.handle);
+      expect(
+        find.text('Votre rôle ne permet pas cette action.'),
+        findsOneWidget,
+      );
+      expect(find.text('Réessayer'), findsOneWidget);
+    });
+
+    testWidgets('Nouveau message ouvre l’écran avec le type affiché', (
+      tester,
+    ) async {
+      final harness = await pumpAgency(tester, StaffBackend().handle);
+      await tester.tap(find.text('Mandants (1)'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nouveau message'));
+      await tester.pumpAndSettle();
+      expect(harness.router.current.name, RouteName.newConversation);
+      expect(
+        harness.api.calls.any((c) => c.path == '/org/$org/reporting/mandants'),
+        isTrue,
+      );
+    });
+
+    for (final size in const [Size(320, 640), Size(375, 667)]) {
+      testWidgets('${size.width.toInt()} px, texte x1,6 : aucun débordement', (
+        tester,
+      ) async {
+        await pumpAgency(
+          tester,
+          StaffBackend().handle,
+          size: size,
+          textScale: 1.6,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+}

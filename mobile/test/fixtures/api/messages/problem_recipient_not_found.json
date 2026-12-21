@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/recipient_not_found",
+  "title": "Destinataire introuvable",
+  "status": 422,
+  "detail": "Ce destinataire n’a pas de compte joignable : le message ne peut pas lui être remis.",
+  "code": "recipient_not_found",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

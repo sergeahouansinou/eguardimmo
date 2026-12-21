@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "id": "01a1ef80-3333-7000-8000-000000000d02",
+      "name": "Awa Traoré",
+      "role": "manager"
+    },
+    {
+      "id": "01a1ef80-3333-7000-8000-000000000d03",
+      "name": "Marc Chevalier",
+      "role": "admin"
+    }
+  ]
+}
