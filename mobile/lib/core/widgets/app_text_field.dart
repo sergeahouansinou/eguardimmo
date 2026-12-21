@@ -15,6 +15,7 @@ class const AppTextField({
   final int maxLines = 1,
   final int? maxLength,
   final Widget? suffix,
+  final ValueChanged<String>? onChanged,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -26,6 +27,7 @@ class const AppTextField({
         TextFormField(
           controller: controller,
           validator: validator,
+          onChanged: onChanged,
           keyboardType: keyboardType,
           obscureText: obscureText,
           autofillHints: autofillHints,
