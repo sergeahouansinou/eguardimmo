@@ -12,7 +12,7 @@ use Illuminate\Database\Query\JoinClause;
  */
 final readonly class AuditLabels
 {
-    public const array TYPES = ['lease', 'unit', 'property', 'mandate', 'invoice', 'intervention', 'expense', 'recovery_case', 'management_report', 'rent_receipt', 'rent_notice', 'installment', 'rent_payment'];
+    public const array TYPES = ['lease', 'unit', 'property', 'mandate', 'invoice', 'intervention', 'expense', 'recovery_case', 'management_report', 'rent_receipt', 'rent_notice', 'installment', 'rent_payment', 'lease_attestation'];
 
     private const int MATCHES_MAX = 500;
 
@@ -27,6 +27,7 @@ final readonly class AuditLabels
         'management_report' => ['management_reports', 'number', 'Compte rendu '],
         'rent_receipt' => ['rent_receipts', 'number', 'Quittance '],
         'rent_notice' => ['rent_notices', 'number', 'Avis '],
+        'lease_attestation' => ['lease_attestations', 'number', 'Attestation '],
     ];
 
     private const array THROUGH_LEASE = ['installment' => 'installments', 'rent_payment' => 'rent_payments'];

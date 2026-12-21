@@ -96,6 +96,16 @@ function routesReportingRegistres(): array
     return ['reporting.insurances.index', 'reporting.insurances.summary', 'reporting.documents.index', 'reporting.contacts.index'];
 }
 
+/**
+ * Attestations de loyer et de domicile : accès couvert par LeaseAttestationTest.
+ *
+ * @return list<string>
+ */
+function routesReportingAttestations(): array
+{
+    return ['reporting.attestations.index', 'reporting.attestations.lease', 'reporting.attestations.store', 'reporting.attestations.pdf'];
+}
+
 function appelerReporting(object $test, array $route, object $org): TestResponse
 {
     $chemin = str_replace(['{r}', '{m}'], [(string) Str::uuid(), (string) Str::uuid()], $route['path']);
@@ -109,7 +119,7 @@ beforeEach(function (): void {
 });
 
 it('couvre toutes les routes reporting.* du routeur', function (): void {
-    $noms = collect(Route::getRoutes()->getRoutes())->map(fn ($r) => $r->getName())->filter(fn ($n) => is_string($n) && str_starts_with($n, 'reporting.') && ! str_starts_with($n, 'reporting.owner.') && ! str_starts_with($n, 'reporting.console.') && ! in_array($n, [...routesReportingBailleur(), ...routesReportingLocation(), ...routesReportingEncaissements(), ...routesReportingRegistres(), 'reporting.portfolio.show'], true))->values()->all();
+    $noms = collect(Route::getRoutes()->getRoutes())->map(fn ($r) => $r->getName())->filter(fn ($n) => is_string($n) && str_starts_with($n, 'reporting.') && ! str_starts_with($n, 'reporting.owner.') && ! str_starts_with($n, 'reporting.console.') && ! in_array($n, [...routesReportingBailleur(), ...routesReportingLocation(), ...routesReportingEncaissements(), ...routesReportingRegistres(), ...routesReportingAttestations(), 'reporting.portfolio.show'], true))->values()->all();
 
     expect(array_diff($noms, array_column($this->routes, 'name')))->toBe([])->and(array_diff(array_column($this->routes, 'name'), $noms))->toBe([]);
 });

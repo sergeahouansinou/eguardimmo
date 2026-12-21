@@ -11,6 +11,7 @@ use App\Modules\Reporting\Http\Middleware\PrivateResponse;
 use App\Modules\Reporting\Http\Middleware\RequireAgencyOrganization;
 use App\Modules\Reporting\Http\Middleware\RequireLandlordOrganization;
 use App\Modules\Reporting\Models\ForecastAssumption;
+use App\Modules\Reporting\Models\LeaseAttestation;
 use App\Modules\Reporting\Models\ManagementReport;
 use App\Modules\Reporting\Models\ManagementReportLine;
 use App\Modules\Reporting\Support\AuditLabels;
@@ -50,6 +51,7 @@ final class ReportingServiceProvider extends ServiceProvider
             'management_report' => ManagementReport::class,
             'management_report_line' => ManagementReportLine::class,
             'forecast_assumption' => ForecastAssumption::class,
+            'lease_attestation' => LeaseAttestation::class,
         ]);
 
         $this->loadViewsFrom(__DIR__.'/Views', 'reporting');
