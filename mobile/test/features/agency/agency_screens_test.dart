@@ -86,7 +86,7 @@ void main() {
     expect(app.router.current, const AppLocation(RouteName.agencyHome));
     expect(find.text('Novembre 2026'), findsOneWidget);
     expect(find.text('Période clôturée'), findsOneWidget);
-    expect(find.text('97,1 % du dû'), findsOneWidget);
+    expect(find.text('97,1 % de l’appelé'), findsOneWidget);
     expect(find.text('Awa Diallo'), findsOneWidget);
     expect(find.text('Propriétaire sans nom'), findsOneWidget);
     expect(find.text('Mandats à renouveler'), findsOneWidget);
@@ -156,7 +156,7 @@ void main() {
             : agencyApi(call),
       );
       expect(find.text('Rôle insuffisant pour cette carte.'), findsOneWidget);
-      expect(find.text('97,1 % du dû'), findsOneWidget);
+      expect(find.text('97,1 % de l’appelé'), findsOneWidget);
       expect(find.text('Awa Diallo'), findsNothing);
     },
   );
@@ -170,11 +170,11 @@ void main() {
           : agencyApi(call),
     );
     expect(find.textContaining('Connexion impossible'), findsOneWidget);
-    expect(find.text('97,1 % du dû'), findsNothing);
+    expect(find.text('97,1 % de l’appelé'), findsNothing);
     fail = false;
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
-    expect(find.text('97,1 % du dû'), findsOneWidget);
+    expect(find.text('97,1 % de l’appelé'), findsOneWidget);
   });
 
   testWidgets('aucune alerte : « Rien à signaler »', (tester) async {

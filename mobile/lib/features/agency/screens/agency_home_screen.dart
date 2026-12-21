@@ -53,7 +53,7 @@ class const AgencyHomeScreen({super.key}) extends StatelessWidget {
         const AgencyHeadline(),
         const HomeShortcuts(),
         AsyncSection<AgencyKpis>(
-          title: 'Loyers du mois',
+          title: 'Appelé et encaissé du mois (écritures)',
           state: kpis.state,
           onRetry: kpis.load,
           builder: (context, data) => _KpisBody(kpis: data),
@@ -129,7 +129,7 @@ class const _KpisBody({required final AgencyKpis kpis})
             value: kpis.rentCollected.text,
             detail: kpis.collectionRateText == null
                 ? 'Aucun loyer appelé'
-                : '${kpis.collectionRateText} du dû',
+                : '${kpis.collectionRateText} de l’appelé',
           ),
           right: StatTile(
             label: 'Appelé',
