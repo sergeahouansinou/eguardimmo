@@ -26,6 +26,7 @@ import '../../features/tenant/services/tenant_leases_service.dart';
 import '../../features/tenant/services/tenant_maintenance_service.dart';
 import '../../features/tenant/services/tenant_payments_service.dart';
 import '../../features/tenant/services/tenant_rent_service.dart';
+import '../documents/pdf_renderer.dart';
 import '../media/media_cache.dart';
 import '../media/media_repository.dart';
 import '../security/payment_redirect_policy.dart';
@@ -49,6 +50,7 @@ final List<SingleChildWidget> independentServices = [
   Provider<AppClock>(create: (_) => const AppClock()),
   Provider<FileSharer>(create: (_) => FileSharer()),
   Provider<MediaCache>(create: (_) => MediaCache()),
+  Provider<PdfRenderer>(create: (_) => PdfRenderer()),
   Provider<PhotoPicker>(create: (_) => PhotoPicker()),
   Provider<UrlOpener>(create: (_) => const UrlOpener()),
   Provider<PaymentSheet>(create: (_) => const PaymentSheet()),

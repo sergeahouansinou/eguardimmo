@@ -158,10 +158,8 @@ class const _Page({
   State<_Page> createState() => _PageState();
 }
 
-class _PageState() extends State<_Page> with SingleTickerProviderStateMixin {
-  final _controller = TransformationController();
+class _PageState() extends State<_Page> {
   late Future<Uint8List> _bytes = _fetch();
-  Offset _tap = Offset.zero;
 
   Future<Uint8List> _fetch() async {
     final bytes = await widget.image.load();
@@ -170,31 +168,6 @@ class _PageState() extends State<_Page> with SingleTickerProviderStateMixin {
     }
     widget.onLoaded(bytes);
     return bytes;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.addListener(
-      () => widget.onZoom(_controller.value.getMaxScaleOnAxis() > 1.01),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _toggleZoom() {
-    if (_controller.value.getMaxScaleOnAxis() > 1.01) {
-      _controller.value = Matrix4.identity();
-      return;
-    }
-    const scale = 2.5;
-    _controller.value = Matrix4.identity()
-      ..translateByDouble(-_tap.dx * (scale - 1), -_tap.dy * (scale - 1), 0, 1)
-      ..scaleByDouble(scale, scale, 1, 1);
   }
 
   @override
@@ -235,23 +208,74 @@ class _PageState() extends State<_Page> with SingleTickerProviderStateMixin {
             ),
           );
         }
-        return GestureDetector(
-          onDoubleTapDown: (details) => _tap = details.localPosition,
-          onDoubleTap: _toggleZoom,
-          child: InteractiveViewer(
-            transformationController: _controller,
-            maxScale: ImageViewer.maxScale,
-            child: Center(
-              child: Image.memory(
-                data,
-                fit: BoxFit.contain,
-                semanticLabel: widget.image.title,
-                gaplessPlayback: true,
-              ),
-            ),
-          ),
+        return ZoomableImage(
+          bytes: data,
+          semanticLabel: widget.image.title,
+          onZoom: widget.onZoom,
         );
       },
+    );
+  }
+}
+
+/// Image affichée en entier, zoomable au pincement (jusqu'à 500 %) et par
+/// double toucher. [onZoom] signale si l'image est agrandie.
+class const ZoomableImage({
+  super.key,
+  required final Uint8List bytes,
+  required final String semanticLabel,
+  final ValueChanged<bool>? onZoom,
+}) extends StatefulWidget {
+  @override
+  State<ZoomableImage> createState() => _ZoomableImageState();
+}
+
+class _ZoomableImageState() extends State<ZoomableImage> {
+  final _controller = TransformationController();
+  Offset _tap = Offset.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(
+      () => widget.onZoom?.call(_controller.value.getMaxScaleOnAxis() > 1.01),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _toggleZoom() {
+    if (_controller.value.getMaxScaleOnAxis() > 1.01) {
+      _controller.value = Matrix4.identity();
+      return;
+    }
+    const scale = 2.5;
+    _controller.value = Matrix4.identity()
+      ..translateByDouble(-_tap.dx * (scale - 1), -_tap.dy * (scale - 1), 0, 1)
+      ..scaleByDouble(scale, scale, 1, 1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onDoubleTapDown: (details) => _tap = details.localPosition,
+      onDoubleTap: _toggleZoom,
+      child: InteractiveViewer(
+        transformationController: _controller,
+        maxScale: ImageViewer.maxScale,
+        child: Center(
+          child: Image.memory(
+            widget.bytes,
+            fit: BoxFit.contain,
+            semanticLabel: widget.semanticLabel,
+            gaplessPlayback: true,
+          ),
+        ),
+      ),
     );
   }
 }

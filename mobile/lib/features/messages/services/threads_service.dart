@@ -158,7 +158,10 @@ class const ThreadsService(final ApiClient _api) {
   Future<Uint8List> downloadAttachment(
     ThreadsEndpoint endpoint,
     String attachmentId,
-  ) => _api.download(endpoint.attachment(attachmentId));
+  ) => _api.download(
+    endpoint.attachment(attachmentId),
+    allowedContentTypes: ApiClient.attachmentContentTypes,
+  );
 
   ThreadDetail _detail(MessagingScope scope, Map<String, Object?> json) {
     final meta = Json.child(json, 'messages_meta');

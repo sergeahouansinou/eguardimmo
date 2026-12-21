@@ -116,5 +116,8 @@ class const SupportService(final ApiClient _api) {
   );
 
   Future<Uint8List> downloadAttachment(TicketAttachment attachment) =>
-      _api.download('/support/attachments/${PathIds.segment(attachment.id)}');
+      _api.download(
+        '/support/attachments/${PathIds.segment(attachment.id)}',
+        allowedContentTypes: ApiClient.attachmentContentTypes,
+      );
 }
