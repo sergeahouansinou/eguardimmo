@@ -1,0 +1,19 @@
+{
+  "data": {
+    "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bf0",
+    "name": "Ancien entrepôt",
+    "type": "building",
+    "address": {
+      "line1": "8 quai du Port",
+      "line2": "Entrepôt B",
+      "postal_code": null,
+      "city": "Cotonou",
+      "country": "BJ"
+    },
+    "active_units_count": 0,
+    "archived_at": "2026-10-02T09:15:00+00:00",
+    "custom_fields": {},
+    "lock_version": 2,
+    "tags": []
+  }
+}

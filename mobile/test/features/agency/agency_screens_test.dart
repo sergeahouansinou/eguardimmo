@@ -7,9 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/agency_api.dart';
+import '../../helpers/api_fixtures.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/fixtures.dart';
 import '../../helpers/harness.dart';
+import 'properties/properties_api.dart';
 
 Future<Harness> _open(
   WidgetTester tester, {
@@ -40,6 +42,33 @@ Future<Harness> _open(
     await tester.pumpAndSettle();
   }
   return app;
+}
+
+Object? _withLeaseDetail(RecordedCall call) {
+  final path = call.path;
+  if (call.method == 'GET' &&
+      RegExp(r'/leases/[0-9a-f-]{36}$').hasMatch(path)) {
+    return apiFixture('agency/leases/lease_signed');
+  }
+  if (call.method == 'GET' &&
+      RegExp(r'/leases/[0-9a-f-]{36}/terms$').hasMatch(path)) {
+    return apiFixture('agency/leases/lease_terms');
+  }
+  return agencyApi(call);
+}
+
+Object? Function(RecordedCall) _propertyDetailHandler() {
+  final properties = PropertiesApi();
+  return (call) {
+    if (call.method == 'GET' &&
+        RegExp(r'/properties/[0-9a-f-]{36}$').hasMatch(call.path)) {
+      return propertiesFixture('property_roy');
+    }
+    if (call.method == 'GET' && call.path.endsWith('/properties')) {
+      return agencyApi(call);
+    }
+    return properties.call(call);
+  };
 }
 
 Future<void> _tapText(WidgetTester tester, String text) async {
@@ -368,7 +397,11 @@ void main() {
     });
 
     testWidgets('biens : fiche du bien au toucher', (tester) async {
-      await _open(tester, path: RouteName.agencyPortfolio);
+      await _open(
+        tester,
+        path: RouteName.agencyPortfolio,
+        handler: _propertyDetailHandler(),
+      );
       await tester.tap(find.text('Résidence Roy'));
       await tester.pumpAndSettle();
       expect(find.text('Adresse'), findsOneWidget);
@@ -376,11 +409,16 @@ void main() {
     });
 
     testWidgets('baux : fiche du bail au toucher', (tester) async {
-      await _open(tester, path: RouteName.agencyPortfolio);
+      await _open(
+        tester,
+        path: RouteName.agencyPortfolio,
+        handler: _withLeaseDetail,
+      );
       await _tapText(tester, 'Baux');
       await tester.tap(find.text('Édouard Gillet, Léa Gillet'));
       await tester.pumpAndSettle();
-      expect(find.text('Référence'), findsOneWidget);
+      expect(find.text('Bail BAIL-2026-0001'), findsOneWidget);
+      expect(find.text('Régime'), findsOneWidget);
       expect(find.text('Début'), findsOneWidget);
     });
 

@@ -1,0 +1,29 @@
+{
+  "data": {
+    "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+    "name": "Résidence Roy",
+    "type": "building",
+    "address": {
+      "line1": "12 rue des Lilas",
+      "line2": null,
+      "postal_code": "69003",
+      "city": "Lyon",
+      "country": "FR"
+    },
+    "active_units_count": 2,
+    "archived_at": null,
+    "custom_fields": {
+      "syndic_ref": "SY-204",
+      "floors_count": 5
+    },
+    "lock_version": 3,
+    "tags": [
+      {
+        "id": "01a1ef81-4fad-7000-8000-000000000001",
+        "name": "Centre-ville",
+        "slug": "centre-ville",
+        "color": "#2563eb"
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-4fb3-7000-8000-000000000003",
+      "entity": "unit",
+      "key": "orientation",
+      "labels": {
+        "fr": "Orientation"
+      },
+      "type": "select",
+      "vocabulary": null,
+      "options": [
+        {
+          "key": "sud",
+          "labels": {
+            "fr": "Sud"
+          }
+        },
+        {
+          "key": "nord",
+          "labels": {
+            "fr": "Nord"
+          }
+        }
+      ],
+      "required": false,
+      "position": 1,
+      "type_locked": false,
+      "archived": false
+    }
+  ]
+}

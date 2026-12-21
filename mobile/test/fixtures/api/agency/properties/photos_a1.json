@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-4fa9-7000-8000-000000000001",
+      "caption": "Salon",
+      "is_cover": true,
+      "position": 0,
+      "content_type": "image/jpeg",
+      "size_bytes": 245000
+    },
+    {
+      "id": "01a1ef81-4fa9-7000-8000-000000000002",
+      "caption": null,
+      "is_cover": false,
+      "position": 1,
+      "content_type": "image/jpeg",
+      "size_bytes": 245000
+    }
+  ]
+}

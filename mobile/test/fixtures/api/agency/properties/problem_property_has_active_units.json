@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/property_has_active_units",
+  "title": "Lots actifs",
+  "status": 409,
+  "detail": "Ce bien a encore des lots actifs.",
+  "code": "property_has_active_units",
+  "request_id": "01a1ef81-9999-7000-8000-0000000000aa"
+}

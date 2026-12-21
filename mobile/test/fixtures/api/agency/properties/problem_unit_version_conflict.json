@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/unit_version_conflict",
+  "title": "Lot modifié entre-temps",
+  "status": 409,
+  "detail": "Ce lot a été modifié entre-temps.",
+  "code": "unit_version_conflict",
+  "request_id": "01a1ef81-9999-7000-8000-0000000000aa"
+}

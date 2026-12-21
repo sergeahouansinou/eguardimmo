@@ -1,0 +1,70 @@
+{
+  "data": [
+    {
+      "unit": {
+        "id": "01a1ef81-4fa8-7000-8000-000000000001",
+        "reference": "A-1",
+        "property": {
+          "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+          "name": "Résidence Roy"
+        }
+      },
+      "vacant": false,
+      "since": "2026-03-01",
+      "lease": {
+        "id": "01a1ef81-4fb2-7000-8000-000000000001",
+        "reference": "BAIL-2026-0007",
+        "phase": "running",
+        "starts_on": "2026-03-01",
+        "end_date": "2029-02-28",
+        "tenants": [
+          {
+            "id": "01a1ef81-4fb1-7000-8000-000000000001",
+            "display_name": "Awa Diallo",
+            "kind": "person",
+            "is_anonymized": false
+          }
+        ]
+      }
+    },
+    {
+      "unit": {
+        "id": "01a1ef81-4fa8-7000-8000-000000000002",
+        "reference": "A-2",
+        "property": {
+          "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+          "name": "Résidence Roy"
+        }
+      },
+      "vacant": true,
+      "since": null,
+      "lease": null
+    },
+    {
+      "unit": {
+        "id": "01a1ef81-4fa8-7000-8000-000000000003",
+        "reference": "P-1",
+        "property": {
+          "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+          "name": "Résidence Roy"
+        }
+      },
+      "vacant": true,
+      "since": null,
+      "lease": null
+    },
+    {
+      "unit": {
+        "id": "01a1ef81-4fa8-7000-8000-000000000004",
+        "reference": "V-1",
+        "property": {
+          "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bef",
+          "name": "Villa des Pins"
+        }
+      },
+      "vacant": true,
+      "since": null,
+      "lease": null
+    }
+  ]
+}
