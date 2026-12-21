@@ -4,6 +4,7 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/key_value_row.dart';
 import '../../../core/widgets/ruled.dart';
+import '../../../core/widgets/ruled_facts.dart';
 import '../../../core/widgets/sub_page_scaffold.dart';
 import '../models/portfolio.dart';
 
@@ -23,7 +24,7 @@ class const PropertyDetailScreen({
           Text(property.name, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpacing.xl),
           const SectionLabel(title: 'Bien'),
-          RuledGroup(
+          RuledFacts(
             children: [
               KeyValueRow(label: 'Type', value: property.kind.label),
               KeyValueRow(
@@ -34,7 +35,7 @@ class const PropertyDetailScreen({
           ),
           const SizedBox(height: AppSpacing.section),
           const SectionLabel(title: 'Adresse'),
-          RuledGroup(
+          RuledFacts(
             children: [
               KeyValueRow(label: 'Rue', value: address.line1),
               if (address.line2 case final line?)

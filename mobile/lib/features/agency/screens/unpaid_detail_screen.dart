@@ -9,6 +9,7 @@ import '../../../core/widgets/confirm_sheet.dart';
 import '../../../core/widgets/inline_message.dart';
 import '../../../core/widgets/key_value_row.dart';
 import '../../../core/widgets/ruled.dart';
+import '../../../core/widgets/ruled_facts.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/sub_page_scaffold.dart';
 import '../../../core/widgets/write_reporting.dart';
@@ -94,7 +95,7 @@ class _UnpaidDetailScreenState()
             ),
             const SizedBox(height: AppSpacing.xl),
             const SectionLabel(title: 'Créance'),
-            RuledGroup(
+            RuledFacts(
               children: [
                 KeyValueRow(
                   label: 'Reste dû',
@@ -116,7 +117,7 @@ class _UnpaidDetailScreenState()
             ),
             const SizedBox(height: AppSpacing.section),
             const SectionLabel(title: 'Rattachement'),
-            RuledGroup(
+            RuledFacts(
               children: [
                 KeyValueRow(label: 'Bail', value: item.leaseReference),
                 KeyValueRow(

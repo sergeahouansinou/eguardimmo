@@ -38,10 +38,17 @@ final class PdfRendererChannel {
     }
   }
 
+  private static let allowedRoots: [String] = {
+    var roots = [URL(fileURLWithPath: NSTemporaryDirectory())]
+    roots += FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)
+    return roots.map { $0.resolvingSymlinksInPath().standardizedFileURL.path }
+  }()
+
   private func open(_ path: String) -> PDFDocument? {
-    let file = URL(fileURLWithPath: path).standardizedFileURL
-    let root = URL(fileURLWithPath: NSTemporaryDirectory()).standardizedFileURL.path
-    guard file.path.hasPrefix(root + "/") else { return nil }
+    let file = URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL
+    guard Self.allowedRoots.contains(where: { file.path.hasPrefix($0 + "/") }) else {
+      return nil
+    }
     return PDFDocument(url: file)
   }
 

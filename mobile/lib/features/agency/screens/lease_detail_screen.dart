@@ -5,6 +5,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/key_value_row.dart';
 import '../../../core/widgets/ruled.dart';
+import '../../../core/widgets/ruled_facts.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/sub_page_scaffold.dart';
 import '../models/portfolio.dart';
@@ -31,7 +32,7 @@ class const LeaseDetailScreen({super.key, required final AgencyLease lease})
           StatusPill(label: lease.phase.label, tone: leaseTone(lease.phase)),
           const SizedBox(height: AppSpacing.xl),
           const SectionLabel(title: 'Bail'),
-          RuledGroup(
+          RuledFacts(
             children: [
               KeyValueRow(label: 'Référence', value: lease.reference),
               if (lease.unitLabel case final unit?)
@@ -51,7 +52,7 @@ class const LeaseDetailScreen({super.key, required final AgencyLease lease})
           if (lease.tenantNames.length > 1) ...[
             const SizedBox(height: AppSpacing.section),
             const SectionLabel(title: 'Locataires'),
-            RuledGroup(
+            RuledFacts(
               children: [
                 for (final name in lease.tenantNames)
                   KeyValueRow(label: 'Locataire', value: name),
