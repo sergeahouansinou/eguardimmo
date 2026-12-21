@@ -251,41 +251,38 @@ void main() {
     expect(ended.query?['phase'], 'ended');
   });
 
-  testWidgets(
-    'barre d’onglets : Pouls, Impayés, Interventions, Biens, Menu',
-    (tester) async {
-      final app = await _open(tester);
-      final bar = find.byType(NavigationBar);
-      for (final label in [
-        'Pouls',
-        'Impayés',
-        'Interventions',
-        'Biens',
-        'Menu',
-      ]) {
-        expect(
-          find.descendant(of: bar, matching: find.text(label)),
-          findsOneWidget,
-        );
-      }
-      await tester.tap(
-        find.descendant(of: bar, matching: find.text('Impayés')),
-      );
-      await tester.pumpAndSettle();
-      expect(app.router.current, const AppLocation(RouteName.agencyUnpaid));
-      await tester.tap(
-        find.descendant(of: bar, matching: find.text('Interventions')),
-      );
-      await tester.pumpAndSettle();
+  testWidgets('barre d’onglets : Pouls, Impayés, Interventions, Biens, Menu', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    final bar = find.byType(NavigationBar);
+    for (final label in [
+      'Pouls',
+      'Impayés',
+      'Interventions',
+      'Biens',
+      'Menu',
+    ]) {
       expect(
-        app.router.current,
-        const AppLocation(RouteName.agencyInterventions),
+        find.descendant(of: bar, matching: find.text(label)),
+        findsOneWidget,
       );
-      await tester.tap(find.descendant(of: bar, matching: find.text('Biens')));
-      await tester.pumpAndSettle();
-      expect(app.router.current, const AppLocation(RouteName.agencyPortfolio));
-    },
-  );
+    }
+    await tester.tap(find.descendant(of: bar, matching: find.text('Impayés')));
+    await tester.pumpAndSettle();
+    expect(app.router.current, const AppLocation(RouteName.agencyUnpaid));
+    await tester.tap(
+      find.descendant(of: bar, matching: find.text('Interventions')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      app.router.current,
+      const AppLocation(RouteName.agencyInterventions),
+    );
+    await tester.tap(find.descendant(of: bar, matching: find.text('Biens')));
+    await tester.pumpAndSettle();
+    expect(app.router.current, const AppLocation(RouteName.agencyPortfolio));
+  });
 
   testWidgets('accueil : « Voir les impayés » ouvre l’onglet Impayés', (
     tester,

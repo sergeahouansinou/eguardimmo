@@ -182,6 +182,12 @@ class FakeUrlOpener({var bool opens = true}) extends UrlOpener {
     opened.add(uri);
     return opens;
   }
+
+  @override
+  Future<bool> openAuthenticator(Uri uri) async {
+    opened.add(uri);
+    return opens;
+  }
 }
 
 class FakePaymentSheet({
