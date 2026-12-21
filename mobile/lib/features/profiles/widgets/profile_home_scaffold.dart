@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/brand_header.dart';
+import '../../notifications/widgets/notification_bell.dart';
 import 'profile_menu_button.dart';
 
 /// Page d'accueil d'un profil : en-tête de marque avec le sélecteur de
@@ -10,7 +11,15 @@ class const ProfileHomeScaffold({
   super.key,
   required final List<Widget> children,
   required final Future<void> Function() onRefresh,
-  final Widget header = const BrandHeader(trailing: ProfileMenuButton()),
+  final Widget header = const BrandHeader(
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        NotificationBell(),
+        Flexible(child: ProfileMenuButton()),
+      ],
+    ),
+  ),
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

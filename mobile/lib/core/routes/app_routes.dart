@@ -1,5 +1,8 @@
 abstract final class RouteName() {
   static const explore = '/explorer';
+  static const listings = '/annonces';
+  static const videos = '/videos';
+  static const map = '/carte';
   static const stays = '/sejours';
   static const messages = '/messages';
   static const account = '/compte';
@@ -10,6 +13,8 @@ abstract final class RouteName() {
   static const resetSent = '$forgotPassword/envoye';
   static const newPassword = '/mot-de-passe/nouveau';
   static const listing = '/annonces/detail';
+  static const listingPhotos = '$listing/photos';
+  static const listingReviews = '$listing/avis';
 
   static const tenantHome = '/profil/locataire';
   static const tenantLeases = '$tenantHome/biens';

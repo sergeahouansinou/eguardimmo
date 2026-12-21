@@ -32,7 +32,7 @@ void main() {
           return _market(call);
         },
       );
-      await tester.tap(find.text('Se connecter'));
+      await tester.tap(find.byTooltip('Se connecter'));
       await tester.pumpAndSettle();
       expect(app.router.current, const AppLocation(RouteName.login));
 
@@ -209,6 +209,8 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Se déconnecter'));
       await tester.pumpAndSettle();
 
@@ -236,6 +238,8 @@ void main() {
           200,
           scrollable: find.byType(Scrollable).first,
         );
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Se déconnecter'));
         await tester.pumpAndSettle();
 

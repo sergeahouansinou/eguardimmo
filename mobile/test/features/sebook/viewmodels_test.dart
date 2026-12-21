@@ -1,6 +1,7 @@
 import 'package:eguardimmo/core/state/load_state.dart';
 import 'package:eguardimmo/features/sebook/models/listing.dart';
 import 'package:eguardimmo/features/sebook/models/listing_enums.dart';
+import 'package:eguardimmo/features/sebook/models/listing_filters.dart';
 import 'package:eguardimmo/features/sebook/models/place.dart';
 import 'package:eguardimmo/features/sebook/services/marketplace_service.dart';
 import 'package:eguardimmo/features/sebook/viewmodels/explore_viewmodel.dart';
@@ -14,22 +15,19 @@ import '../../helpers/fixtures.dart';
 
 void main() {
   group('Explorer', () {
-    test(
-      'première page filtrée sur les séjours courts, curseur conservé',
-      () async {
-        final api = FakeApiClient(
-          (_) => Fixtures.listingsPage([Fixtures.listing()], next: 'curseur-1'),
-        );
-        final viewModel = ExploreViewModel(MarketplaceService(api));
-        await viewModel.load();
+    test('première page sans filtre de durée, curseur conservé', () async {
+      final api = FakeApiClient(
+        (_) => Fixtures.listingsPage([Fixtures.listing()], next: 'curseur-1'),
+      );
+      final viewModel = ExploreViewModel(MarketplaceService(api));
+      await viewModel.load();
 
-        final page = viewModel.state.dataOrNull!;
-        expect(page.items, hasLength(1));
-        expect(page.hasMore, isTrue);
-        expect(api.calls.single.path, '/marketplace/listings');
-        expect(api.calls.single.query, {'kind': 'short_stay', 'per_page': 12});
-      },
-    );
+      final page = viewModel.state.dataOrNull!;
+      expect(page.items, hasLength(1));
+      expect(page.hasMore, isTrue);
+      expect(api.calls.single.path, '/marketplace/listings');
+      expect(api.calls.single.query, {'per_page': 12});
+    });
 
     test('filtre de catégorie et de lieu transmis au serveur', () async {
       final api = FakeApiClient((_) => Fixtures.listingsPage([]));
@@ -37,11 +35,38 @@ void main() {
       await viewModel.selectPlace(Place.fromJson(Fixtures.place()));
       await viewModel.selectCategory(ListingCategory.studio);
       expect(api.calls.last.query, {
-        'kind': 'short_stay',
         'place': 'lyon',
         'category': 'studio',
         'per_page': 12,
       });
+    });
+
+    test('tous les filtres de la feuille sont transmis, montants en unités mineures', () async {
+      final api = FakeApiClient((_) => Fixtures.listingsPage([]));
+      final viewModel = ExploreViewModel(MarketplaceService(api));
+      await viewModel.applyFilters(
+        const ListingFilters(
+          kind: ListingKind.longTerm,
+          category: ListingCategory.apartment,
+          guests: 3,
+          minPriceMajor: 500,
+          maxPriceMajor: 900,
+          amenities: {'wifi', 'balcony'},
+          sort: ListingSort.priceAsc,
+        ),
+      );
+
+      expect(api.calls.last.query, {
+        'kind': 'long_term',
+        'category': 'apartment',
+        'guests': 3,
+        'min_price': 50000,
+        'max_price': 90000,
+        'amenities[]': ['balcony', 'wifi'],
+        'sort': 'price_asc',
+        'per_page': 12,
+      });
+      expect(viewModel.filters.activeCount, 6);
     });
 
     test('effacer les filtres retire lieu et catégorie', () async {
@@ -54,7 +79,7 @@ void main() {
       await viewModel.clearFilters();
 
       expect(viewModel.filters.activeCount, 0);
-      expect(api.calls.last.query, {'kind': 'short_stay', 'per_page': 12});
+      expect(api.calls.last.query, {'per_page': 12});
     });
 
     test('page suivante ajoutée avec le curseur `after`', () async {

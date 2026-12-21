@@ -3,6 +3,7 @@ import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
 import 'package:eguardimmo/core/routes/router_manager.dart';
 import 'package:eguardimmo/core/widgets/app_shell.dart';
+import 'package:eguardimmo/core/widgets/tab_bar/shell_tab_bar.dart';
 import 'package:eguardimmo/features/sebook/screens/explore_screen.dart';
 import 'package:eguardimmo/features/tenant/screens/tenant_home_screen.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,9 @@ Object? _market(RecordedCall call) {
 
 int _calls(Harness app, String path) =>
     app.api.calls.where((call) => call.path == path).length;
+
+Finder _tab(String label) =>
+    find.descendant(of: find.byType(ShellTabBar), matching: find.text(label));
 
 void main() {
   group('hiérarchie', () {
@@ -204,7 +208,9 @@ void main() {
       final app = await pumpApp(tester, handler: _market);
       expect(_calls(app, '/marketplace/bookings'), 0);
 
-      await tester.tap(find.text('Séjours'));
+      await tester.tap(_tab('Compte'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mes séjours'));
       await tester.pumpAndSettle();
       expect(_calls(app, '/marketplace/bookings'), 1);
       expect(app.router.current, const AppLocation(RouteName.stays));
@@ -238,7 +244,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(app.router.stack, const [AppLocation(RouteName.stays)]);
 
-      await tester.tap(find.text('Explorer'));
+      await tester.tap(_tab('Accueil'));
       await tester.pumpAndSettle();
       expect(tester.state(find.byType(ExploreScreen)), same(explore));
       expect(_calls(app, '/marketplace/listings'), 1);

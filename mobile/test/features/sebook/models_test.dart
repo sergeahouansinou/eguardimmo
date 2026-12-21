@@ -2,6 +2,7 @@ import 'package:eguardimmo/features/sebook/models/amenity.dart';
 import 'package:eguardimmo/features/sebook/models/booking.dart';
 import 'package:eguardimmo/features/sebook/models/listing.dart';
 import 'package:eguardimmo/features/sebook/models/listing_enums.dart';
+import 'package:eguardimmo/features/sebook/models/listing_filters.dart';
 import 'package:eguardimmo/features/sebook/models/place.dart';
 import 'package:eguardimmo/features/sebook/models/quote.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,6 +37,23 @@ void main() {
     final short = ListingSummary.fromJson(Fixtures.listing(city: null));
     expect(short.tags, ['#CourteDurée', '#Studio']);
     expect(short.priceUnit.short, '/nuit');
+  });
+
+  test('annonce : date de publication et nombre de favoris facultatifs', () {
+    final recent = ListingSummary.fromJson(
+      Fixtures.listing(
+        extra: const {
+          'published_at': '2026-12-21T09:30:00+00:00',
+          'favorites_count': 12,
+        },
+      ),
+    );
+    expect(recent.publishedAt, DateTime.utc(2026, 12, 21, 9, 30));
+    expect(recent.favoritesCount, 12);
+
+    final legacy = ListingSummary.fromJson(Fixtures.listing());
+    expect(legacy.publishedAt, isNull);
+    expect(legacy.favoritesCount, isNull);
   });
 
   test('annonce : champ obligatoire manquant ou de mauvais type refusé', () {
@@ -213,6 +231,21 @@ void main() {
         () => Booking.fromJson(Fixtures.booking(checkIn: '12/12/2026')),
         throwsFormatException,
       );
+    });
+  });
+
+  group('filtres d’annonces', () {
+    test('recherche par titre : paramètre q, compté comme filtre', () {
+      const filters = ListingFilters(query: 'loft', guests: 2);
+      expect(filters.toQuery(), containsPair('q', 'loft'));
+      expect(filters.activeCount, 2);
+      expect(ListingFilters.empty.toQuery().containsKey('q'), isFalse);
+    });
+
+    test('copyWith(query: null) retire la recherche', () {
+      final cleared = const ListingFilters(query: 'loft').copyWith(query: null);
+      expect(cleared.query, isNull);
+      expect(cleared.activeCount, 0);
     });
   });
 }

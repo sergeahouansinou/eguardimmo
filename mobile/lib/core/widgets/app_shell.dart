@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../routes/app_tab.dart';
 import '../theme/app_palette.dart';
+import 'tab_bar/shell_tab_bar.dart';
+import 'tab_bar/tab_item.dart';
 
 /// Navigation basse des onglets d'un espace. Un onglet n'est construit qu'à
 /// sa première visite à l'écran, puis garde son état (pile indexée).
 class const AppShell({
   super.key,
   required final ValueNotifier<AppTab> tab,
-  required final List<AppTab> tabs,
+  required final AppSpace space,
   required final Widget Function(AppTab tab) pageFor,
 }) extends StatefulWidget {
   @override
@@ -17,6 +19,51 @@ class const AppShell({
 
 class _AppShellState() extends State<AppShell> {
   final _visited = <AppTab, Widget>{};
+
+  Widget _floatingShell(BuildContext context, Widget pages, AppTab selected) {
+    final tabs = widget.space.tabs;
+    final shown = tabs.contains(selected) ? selected : AppTab.account;
+    final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets.bottom > 0;
+    final reserve = keyboard ? 0.0 : ShellTabBar.reserve(context);
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: MediaQuery(
+              data: media.copyWith(
+                padding: media.padding.copyWith(bottom: reserve),
+                viewPadding: media.viewPadding.copyWith(bottom: reserve),
+              ),
+              child: pages,
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Visibility(
+              visible: !keyboard,
+              maintainState: true,
+              child: ShellTabBar(
+                items: [
+                  for (final tab in tabs)
+                    TabItem(
+                      icon: tab.icon,
+                      activeIcon: tab.selectedIcon,
+                      label: tab.label,
+                    ),
+                ],
+                index: tabs.indexOf(shown),
+                onChanged: (index) => widget.tab.value = tabs[index],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,30 +75,34 @@ class _AppShellState() extends State<AppShell> {
           _visited.putIfAbsent(selected, () => widget.pageFor(selected));
         }
         final p = context.palette;
+        final all = widget.space.all;
+        final floating = widget.space == AppSpace.general;
+        final pages = IndexedStack(
+          index: all.indexOf(selected),
+          children: [
+            for (final tab in all)
+              TickerMode(
+                enabled: tab == selected,
+                child: _visited[tab] ?? const SizedBox.shrink(),
+              ),
+          ],
+        );
+        if (floating) return _floatingShell(context, pages, selected);
         return Scaffold(
-          body: IndexedStack(
-            index: widget.tabs.indexOf(selected),
-            children: [
-              for (final tab in widget.tabs)
-                TickerMode(
-                  enabled: tab == selected,
-                  child: _visited[tab] ?? const SizedBox.shrink(),
-                ),
-            ],
-          ),
+          body: pages,
           bottomNavigationBar: DecoratedBox(
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: p.border)),
             ),
             child: NavigationBar(
-              selectedIndex: widget.tabs.indexOf(selected),
+              selectedIndex: widget.space.tabs.indexOf(selected),
               backgroundColor: p.navBackground,
               surfaceTintColor: Colors.transparent,
               labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
               onDestinationSelected: (index) =>
-                  widget.tab.value = widget.tabs[index],
+                  widget.tab.value = widget.space.tabs[index],
               destinations: [
-                for (final tab in widget.tabs)
+                for (final tab in widget.space.tabs)
                   NavigationDestination(
                     icon: Icon(tab.icon),
                     selectedIcon: Icon(tab.selectedIcon, color: p.link),

@@ -15,5 +15,10 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PdfRendererChannel") {
       PdfRendererChannel.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NativeTabBar") {
+      registrar.register(
+        NativeTabBarFactory(messenger: registrar.messenger()),
+        withId: "eguard/native_tab_bar")
+    }
   }
 }

@@ -3,6 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../core/routes/app_tab.dart';
+import '../../../core/routes/page_routes.dart';
+import '../../../core/routes/router_manager.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_button.dart';
@@ -14,6 +17,7 @@ import '../../../core/widgets/sub_page_scaffold.dart';
 import '../../auth/models/app_user.dart';
 import '../../auth/viewmodels/session_viewmodel.dart';
 import '../../auth/widgets/session_gate.dart';
+import '../../notifications/widgets/notification_bell.dart';
 import '../widgets/user_avatar.dart';
 
 class const AccountScreen({
@@ -26,6 +30,7 @@ class const AccountScreen({
     return SubPageScaffold(
       title: 'Compte',
       fallbackRoute: fallbackRoute,
+      action: const NotificationBell(),
       body: SessionGate(
         signedOutMessage: 'Connectez-vous pour accéder à votre compte.',
         builder: (context, user) => _AccountBody(user: user, config: config),
@@ -64,12 +69,19 @@ class _AccountBodyState() extends State<_AccountBody> {
 
   void _open(String route) => Navigator.pushNamed<Object?>(context, route);
 
+  bool get _inTravelerSpace {
+    final route = ModalRoute.of(context);
+    return route is ShellRoute && route.space == AppSpace.general;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final user = widget.user;
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screenGutter),
+      padding: const EdgeInsets.all(AppSpacing.screenGutter).copyWith(
+        bottom: AppSpacing.screenGutter + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         Row(
           children: [
@@ -108,6 +120,28 @@ class _AccountBodyState() extends State<_AccountBody> {
           ),
         ],
         const SizedBox(height: AppSpacing.section),
+        if (_inTravelerSpace) ...[
+          const SectionLabel(title: 'Mes activités'),
+          RuledGroup(
+            children: [
+              NavTile(
+                icon: Icons.calendar_month_outlined,
+                title: 'Mes séjours',
+                subtitle: 'Réservations à venir et passées',
+                onTap: () =>
+                    RouterManager.go(Navigator.of(context), RouteName.stays),
+              ),
+              NavTile(
+                icon: Icons.chat_bubble_outline_rounded,
+                title: 'Messages',
+                subtitle: 'Conversations et support',
+                onTap: () =>
+                    RouterManager.go(Navigator.of(context), RouteName.messages),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.section),
+        ],
         const SectionLabel(title: 'Mon compte'),
         RuledGroup(
           children: [

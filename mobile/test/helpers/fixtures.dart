@@ -85,6 +85,7 @@ abstract final class Fixtures() {
     },
     String? hostName = 'Agence Rhône Immo',
     int? minNights = 2,
+    Map<String, Object?> extra = const {},
   }) => {
     'ref': ref,
     'kind': kind,
@@ -100,6 +101,7 @@ abstract final class Fixtures() {
     'amenities': ['wifi', 'kitchen'],
     'min_nights': minNights,
     'host': {'name': hostName},
+    ...extra,
   };
 
   static Map<String, Object?> listingDetail({

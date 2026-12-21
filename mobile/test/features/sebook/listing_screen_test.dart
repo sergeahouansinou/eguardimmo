@@ -1,5 +1,6 @@
 import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/features/sebook/widgets/home/home_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,32 +33,74 @@ FakeHandler _handler({
 void main() {
   const location = '/annonces/k3m7q9x2v8nb';
 
-  testWidgets('fiche : titre, agence, onglet Conditions', (tester) async {
-    await pumpApp(tester, handler: _handler(), location: location);
-
-    expect(find.text('Studio lumineux, Presqu’île'), findsOneWidget);
-    expect(find.text('Visite'), findsOneWidget);
-    expect(find.text('Réserver'), findsOneWidget);
-    expect(find.textContaining('Studio de 28'), findsOneWidget);
-
-    await tester.tap(find.text('Conditions'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Studio de 28'), findsNothing);
-  });
-
-  testWidgets('fiche : équipements du référentiel, hôte, conditions', (
+  testWidgets('fiche : titre, adresse, badges, repères et prix', (
     tester,
   ) async {
     await pumpApp(tester, handler: _handler(), location: location);
+
+    expect(find.text('Studio lumineux, Presqu’île'), findsOneWidget);
+    expect(find.text('Détails'), findsOneWidget);
+    expect(find.text('Presqu’île, Lyon (69002)'), findsWidgets);
+    expect(find.byIcon(HomeIcons.pin), findsWidgets);
+    expect(find.text('Studio'), findsWidgets);
+    expect(find.text('Courte durée'), findsOneWidget);
+    expect(find.text('Annulation'), findsOneWidget);
+    expect(find.text('Modérée'), findsWidgets);
+    expect(find.text('Visite'), findsOneWidget);
+    expect(find.text('Réserver'), findsOneWidget);
+    expect(find.textContaining('Studio de 28'), findsOneWidget);
+  });
+
+  testWidgets('fiche : équipements, hôte, conditions financières', (
+    tester,
+  ) async {
+    await pumpApp(tester, handler: _handler(), location: location);
+    expect(find.text('Ce que propose ce logement'), findsOneWidget);
     expect(find.text('Wi-Fi'), findsOneWidget);
     expect(find.text('Cuisine équipée'), findsOneWidget);
     expect(find.text('Agence Rhône Immo'), findsOneWidget);
 
-    await tester.tap(find.text('Conditions'));
-    await tester.pumpAndSettle();
-    expect(find.text('Séjour minimum : 2 nuits'), findsOneWidget);
-    expect(find.textContaining('Dépôt de garantie : 300'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Conditions financières'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Séjour minimum'), findsOneWidget);
+    expect(find.text('2 nuits'), findsOneWidget);
+    expect(find.text('Dépôt de garantie'), findsOneWidget);
     expect(find.textContaining('Annulation modérée'), findsOneWidget);
+  });
+
+  testWidgets('fiche : caractéristiques et localisation', (tester) async {
+    final app = await pumpApp(tester, handler: _handler(), location: location);
+    await tester.scrollUntilVisible(
+      find.text('Voir sur la carte'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Caractéristiques'), findsOneWidget);
+    expect(find.text('Référence'), findsOneWidget);
+    expect(find.text('Publiée le'), findsOneWidget);
+    expect(find.textContaining('adresse exacte'), findsOneWidget);
+
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Voir sur la carte'));
+    await tester.pumpAndSettle();
+    expect(app.router.current, const AppLocation(RouteName.map));
+  });
+
+  testWidgets('en-tête : favori et options sans lien vers la fiche', (
+    tester,
+  ) async {
+    await pumpApp(tester, handler: _handler(), location: location);
+    expect(find.byTooltip('Retour'), findsOneWidget);
+    expect(find.byTooltip('Ajouter aux favoris'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Plus d’options'));
+    await tester.pumpAndSettle();
+    expect(find.text('Voir les détails'), findsNothing);
+    expect(find.text('Partager l’annonce'), findsWidgets);
   });
 
   testWidgets('ville et hôte absents : fiche affichée sans carte d’hôte', (
@@ -114,7 +157,7 @@ void main() {
       handler: _handler(kind: 'long_term'),
       location: location,
     );
-    expect(find.text('Visite'), findsOneWidget);
+    expect(find.text('Demander une visite'), findsOneWidget);
     expect(find.text('Réserver'), findsNothing);
   });
 

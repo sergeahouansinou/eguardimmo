@@ -119,7 +119,9 @@ class const _List({
     final now = DateTime.now();
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.screenGutter),
+      padding: const EdgeInsets.all(AppSpacing.screenGutter).copyWith(
+        bottom: AppSpacing.screenGutter + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: page.items.length + 1,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
       itemBuilder: (context, index) {

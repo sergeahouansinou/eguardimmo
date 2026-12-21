@@ -11,9 +11,27 @@ enum AppTab(
 ) {
   explore(
     RouteName.explore,
+    'Accueil',
+    IconData(0xf447, fontFamily: 'AuthIcons'),
+    IconData(0xf6ca, fontFamily: 'AuthIcons'),
+  ),
+  listings(
+    RouteName.listings,
+    'Annonces',
+    IconData(0xf804, fontFamily: 'AuthIcons'),
+    IconData(0xf804, fontFamily: 'AuthIcons'),
+  ),
+  videos(
+    RouteName.videos,
+    'Vidéos',
+    IconData(0xf771, fontFamily: 'AuthIcons'),
+    IconData(0xf772, fontFamily: 'AuthIcons'),
+  ),
+  map(
+    RouteName.map,
     'Explorer',
-    Icons.search_rounded,
-    Icons.search_rounded,
+    IconData(0xf703, fontFamily: 'AuthIcons'),
+    IconData(0xf704, fontFamily: 'AuthIcons'),
   ),
   stays(
     RouteName.stays,
@@ -30,8 +48,8 @@ enum AppTab(
   account(
     RouteName.account,
     'Compte',
-    Icons.person_outline_rounded,
-    Icons.person_rounded,
+    IconData(0xf47d, fontFamily: 'AuthIcons'),
+    IconData(0xf47e, fontFamily: 'AuthIcons'),
   ),
   tenantHome(
     RouteName.tenantHome,
@@ -91,9 +109,19 @@ enum AppTab(
 }
 
 /// Jeu d'onglets d'une coquille : Messages et Compte sont communs, le reste
-/// dépend de l'espace (voyageur ou locataire).
-enum AppSpace(final List<AppTab> tabs) {
-  general([AppTab.explore, AppTab.stays, AppTab.messages, AppTab.account]),
+/// dépend de l'espace (voyageur ou locataire). [hidden] liste les écrans de
+/// l'espace servis dans la même coquille sans figurer dans la barre.
+enum AppSpace(final List<AppTab> tabs, {final List<AppTab> hidden = const []}) {
+  general(
+    [
+      AppTab.explore,
+      AppTab.listings,
+      AppTab.videos,
+      AppTab.map,
+      AppTab.account,
+    ],
+    hidden: [AppTab.stays, AppTab.messages],
+  ),
   tenant([
     AppTab.tenantHome,
     AppTab.tenantRent,
@@ -109,8 +137,10 @@ enum AppSpace(final List<AppTab> tabs) {
     AppTab.agencyMenu,
   ]);
 
+  List<AppTab> get all => [...tabs, ...hidden];
+
   static AppSpace of(AppTab tab) {
-    if (general.tabs.contains(tab)) return general;
+    if (general.all.contains(tab)) return general;
     return tenant.tabs.contains(tab) ? tenant : agency;
   }
 }

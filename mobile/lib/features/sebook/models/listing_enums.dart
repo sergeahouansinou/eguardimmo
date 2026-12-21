@@ -1,6 +1,6 @@
-enum ListingKind(final String wire) {
-  shortStay('short_stay'),
-  longTerm('long_term');
+enum ListingKind(final String wire, final String label) {
+  shortStay('short_stay', 'Courte durée'),
+  longTerm('long_term', 'Longue durée');
 
   static ListingKind parse(String value) => values.firstWhere(
     (kind) => kind.wire == value,
@@ -35,17 +35,24 @@ enum PriceUnit(final String wire, final String label, final String short) {
 }
 
 /// Politiques d'annulation : seul le serveur calcule le remboursement.
-enum CancellationPolicy(final String wire, final String description) {
+enum CancellationPolicy(
+  final String wire,
+  final String label,
+  final String description,
+) {
   flexible(
     'flexible',
+    'Flexible',
     'Annulation flexible : remboursement intégral jusqu’à 1 jour avant l’arrivée.',
   ),
   moderate(
     'moderate',
+    'Modérée',
     'Annulation modérée : remboursement intégral jusqu’à 5 jours avant l’arrivée.',
   ),
   strict(
     'strict',
+    'Stricte',
     'Annulation stricte : remboursement de 50 % jusqu’à 7 jours avant l’arrivée.',
   );
 
@@ -54,4 +61,11 @@ enum CancellationPolicy(final String wire, final String description) {
     orElse: () =>
         throw FormatException('« cancellation_policy » inconnue : $value'),
   );
+}
+
+enum ListingSort(final String wire, final String label) {
+  relevance('relevance', 'Pertinence'),
+  priceAsc('price_asc', 'Prix croissant'),
+  priceDesc('price_desc', 'Prix décroissant'),
+  recent('recent', 'Plus récentes'),
 }

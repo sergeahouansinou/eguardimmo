@@ -1,6 +1,7 @@
 import '../../../core/utils/json_reader.dart';
 import 'listing_enums.dart';
 import 'money.dart';
+import 'review.dart';
 
 class const ListingCity({
   required final String slug,
@@ -31,6 +32,8 @@ class const ListingSummary({
   required final List<String> amenities,
   required final int? minNights,
   required final String? hostName,
+  final DateTime? publishedAt,
+  final int? favoritesCount,
 }) {
   factory ListingSummary.fromJson(Map<String, Object?> json) {
     final city = Json.childOrNull(json, 'city');
@@ -49,6 +52,8 @@ class const ListingSummary({
       amenities: Json.strings(json, 'amenities'),
       minNights: Json.integerOrNull(json, 'min_nights'),
       hostName: Json.stringOrNull(Json.child(json, 'host'), 'name'),
+      publishedAt: Json.dateOrNull(json, 'published_at'),
+      favoritesCount: Json.integerOrNull(json, 'favorites_count'),
     );
   }
 
@@ -60,6 +65,14 @@ class const ListingSummary({
   ];
 
   static final RegExp _nonWord = RegExp(r'[^\p{L}\p{N}]', unicode: true);
+
+  String? get address {
+    final cityName = city?.name;
+    final zone = [?neighbourhood, ?cityName].join(', ');
+    if (zone.isEmpty) return null;
+    final postalCode = city?.postalCode;
+    return postalCode == null ? zone : '$zone ($postalCode)';
+  }
 
   String? get place {
     final parts = [?city?.name, ?neighbourhood];
@@ -73,9 +86,16 @@ class const ListingDetail({
   required final String description,
   required final Money? deposit,
   required final CancellationPolicy cancellationPolicy,
+  final List<ListingPhoto> photos = const [],
 }) {
   factory ListingDetail.fromJson(Map<String, Object?> json) => ListingDetail(
     summary: ListingSummary.fromJson(json),
+    photos: json['photos'] == null
+        ? const []
+        : [
+            for (final entry in Json.list(json['photos'], 'photos'))
+              ListingPhoto.fromJson(Json.object(entry, 'photo')),
+          ],
     description: Json.string(json, 'description'),
     deposit: Money.fromJsonOrNull(json, 'deposit'),
     cancellationPolicy: CancellationPolicy.parse(

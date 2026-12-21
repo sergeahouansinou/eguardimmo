@@ -14,6 +14,8 @@ import '../viewmodels/place_search_viewmodel.dart';
 import '../widgets/home/active_filters_bar.dart';
 import '../widgets/home/home_category_chips.dart';
 import '../widgets/home/home_featured_carousel.dart';
+import '../widgets/home/home_filter_button.dart';
+import '../widgets/home/home_filters_sheet.dart';
 import '../widgets/home/home_header.dart';
 import '../widgets/home/home_listing_post.dart';
 import '../widgets/home/home_search_field.dart';
@@ -58,6 +60,31 @@ class _ExploreScreenState() extends State<ExploreScreen> {
     unawaited(context.read<ExploreViewModel>().clearFilters());
   }
 
+  Future<void> _more(ExploreViewModel explore) async {
+    final page = explore.state.dataOrNull;
+    if (page == null) return;
+    if (page.hasMore) {
+      await explore.loadMore();
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        const SnackBar(content: Text('Toutes les annonces sont affichées.')),
+      );
+  }
+
+  Future<void> _openFilters(ExploreViewModel explore) async {
+    final chosen = await showHomeFiltersSheet(
+      context,
+      initial: explore.filters,
+    );
+    if (chosen == null || !mounted) return;
+    _destination.clear();
+    setState(() => _searching = false);
+    await explore.applyFilters(chosen);
+  }
+
   void _submit() {
     final search = context.read<PlaceSearchViewModel>();
     if (search.status == PlaceSearchStatus.results &&
@@ -92,10 +119,21 @@ class _ExploreScreenState() extends State<ExploreScreen> {
                         10,
                       ),
                       sliver: SliverToBoxAdapter(
-                        child: HomeSearchField(
-                          controller: _destination,
-                          onChanged: _onChanged,
-                          onSubmitted: _submit,
+                        child: Row(
+                          spacing: 8,
+                          children: [
+                            Expanded(
+                              child: HomeSearchField(
+                                controller: _destination,
+                                onChanged: _onChanged,
+                                onSubmitted: _submit,
+                              ),
+                            ),
+                            HomeFilterButton(
+                              count: filters.activeCount,
+                              onTap: () => _openFilters(explore),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -161,6 +199,7 @@ class _ExploreScreenState() extends State<ExploreScreen> {
                               ? 'Annonces récentes'
                               : 'Résultats',
                           loading: explore.state.isLoading && page != null,
+                          onMore: page == null ? null : () => _more(explore),
                         ),
                       ),
                       AsyncSliverBody<ListingPage>(
@@ -194,7 +233,9 @@ class const _FeedSliver({
   Widget build(BuildContext context) {
     final extra = (page.hasMore || page.moreFailure != null) ? 1 : 0;
     return SliverPadding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: EdgeInsets.only(
+        bottom: 24 + MediaQuery.paddingOf(context).bottom,
+      ),
       sliver: SliverList.builder(
         itemCount: page.items.length + extra,
         itemBuilder: (context, index) {

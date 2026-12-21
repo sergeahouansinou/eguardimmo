@@ -1,13 +1,16 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/services/api_client.dart';
+import '../../../core/services/api_exception.dart';
 import '../../../core/utils/cursor_pages.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/json_reader.dart';
 import '../models/listing.dart';
 import '../models/listing_filters.dart';
+import '../models/listing_report.dart';
 import '../models/place.dart';
 import '../models/quote.dart';
+import '../models/review.dart';
 
 /// `/api/v1/marketplace` : lectures publiques, favoris, demandes de visite,
 /// devis et disponibilités.
@@ -36,6 +39,21 @@ class const MarketplaceService(final ApiClient _api) {
       query: {...filters.toQuery(), 'per_page': pageSize, 'after': ?after},
       cancelToken: cancelToken,
     ),
+  );
+
+  Future<int> countListings(
+    ListingFilters filters, {
+    CancelToken? cancelToken,
+  }) async => Json.integer(
+    Json.data(
+      await _api.get(
+        '/marketplace/listings/count',
+        query: {...filters.toQuery()}..remove('sort'),
+        cancelToken: cancelToken,
+      ),
+      'compteur',
+    ),
+    'count',
   );
 
   Future<ListingDetail> listing(String ref) async => ListingDetail.fromJson(
@@ -106,4 +124,69 @@ class const MarketplaceService(final ApiClient _api) {
       'devis',
     ),
   );
+
+  Future<ReviewsPage> reviews(
+    String ref, {
+    ReviewFilter filter = ReviewFilter.all,
+    ReviewSort sort = ReviewSort.recent,
+    String? cursor,
+    int perPage = 20,
+    CancelToken? cancelToken,
+  }) async => ReviewsPage.fromBody(
+    await _api.get(
+      '/marketplace/listings/$ref/reviews',
+      query: {
+        'per_page': perPage,
+        'sort': sort.wire,
+        'rating': ?filter.rating,
+        'cursor': ?cursor,
+      },
+      cancelToken: cancelToken,
+    ),
+  );
+
+  /// Avis du compte courant sur l'annonce, `null` s'il n'en a pas déposé.
+  Future<ListingReview?> myReview(String ref) async {
+    try {
+      return ListingReview.fromJson(
+        Json.data(
+          await _api.get('/marketplace/listings/$ref/reviews/mine'),
+          'mon avis',
+        ),
+      );
+    } on ApiException catch (error) {
+      if (error.isNotFound) return null;
+      rethrow;
+    }
+  }
+
+  Future<ListingReview> submitReview(
+    String ref, {
+    required int rating,
+    required String comment,
+  }) async => ListingReview.fromJson(
+    Json.data(
+      await _api.post(
+        '/marketplace/listings/$ref/reviews',
+        body: {'rating': rating, if (comment.isNotEmpty) 'comment': comment},
+      ),
+      'avis',
+    ),
+  );
+
+  Future<void> reportListing(
+    String ref, {
+    required ReportTarget target,
+    required ReportReason reason,
+    required String details,
+  }) async {
+    await _api.post(
+      '/marketplace/listings/$ref/reports',
+      body: {
+        'target': target.wire,
+        'reason': reason.wire,
+        if (details.isNotEmpty) 'details': details,
+      },
+    );
+  }
 }

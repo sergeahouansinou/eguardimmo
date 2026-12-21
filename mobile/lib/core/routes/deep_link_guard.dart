@@ -8,6 +8,9 @@ import 'route_args.dart';
 abstract final class DeepLinkGuard() {
   static const _fixedPaths = {
     RouteName.explore,
+    RouteName.listings,
+    RouteName.videos,
+    RouteName.map,
     RouteName.stays,
     RouteName.messages,
     RouteName.account,

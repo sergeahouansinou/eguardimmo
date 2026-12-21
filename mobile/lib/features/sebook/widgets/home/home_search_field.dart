@@ -39,7 +39,7 @@ class const HomeSearchField({
                 color: HomeColors.text,
               ),
               decoration: const InputDecoration(
-                hintText: 'Rechercher une ville, un code postal…',
+                hintText: 'Rechercher une ville…',
                 semanticCounterText: '',
                 counterText: '',
                 isDense: true,

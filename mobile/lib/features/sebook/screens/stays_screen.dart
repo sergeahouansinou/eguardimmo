@@ -43,6 +43,7 @@ class _StaysScreenState() extends State<StaysScreen> {
     final p = context.palette;
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             ColoredBox(
@@ -124,7 +125,11 @@ class const _Bookings({
           final bookings = showUpcoming ? viewModel.upcoming : viewModel.past;
           return ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(AppSpacing.screenGutter),
+            padding: const EdgeInsets.all(AppSpacing.screenGutter).copyWith(
+              bottom:
+                  AppSpacing.screenGutter +
+                  MediaQuery.paddingOf(context).bottom,
+            ),
             itemCount: bookings.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, index) {

@@ -28,7 +28,7 @@ class const HomeCategoryChips({
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final (label, category) = entries[index];
-          return _Chip(
+          return HomeChoiceChip(
             label: label,
             selected: selected == category,
             onTap: () => onSelected(category),
@@ -39,13 +39,16 @@ class const HomeCategoryChips({
   }
 }
 
-class const _Chip({
+class const HomeChoiceChip({
+  super.key,
   required final String label,
   required final bool selected,
   required final VoidCallback onTap,
+  final bool danger = false,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final tone = danger ? HomeColors.error : HomeColors.accent;
     return Semantics(
       button: true,
       selected: selected,
@@ -57,11 +60,11 @@ class const _Chip({
           padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? HomeColors.chipSelected : HomeColors.white,
+            color: selected
+                ? (danger ? const Color(0x14B42318) : HomeColors.chipSelected)
+                : HomeColors.white,
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(
-              color: selected ? HomeColors.accent : HomeColors.control,
-            ),
+            border: Border.all(color: selected ? tone : HomeColors.control),
           ),
           child: Text(
             label,
@@ -69,7 +72,9 @@ class const _Chip({
               fontSize: 13,
               height: 20 / 13,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected ? HomeColors.accentDark : HomeColors.text2,
+              color: selected
+                  ? (danger ? HomeColors.error : HomeColors.accentDark)
+                  : HomeColors.text2,
             ),
           ),
         ),

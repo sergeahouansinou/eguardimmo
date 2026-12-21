@@ -29,6 +29,8 @@ abstract final class RouterManager() {
 
   static const _parents = {
     RouteName.listing: RouteName.explore,
+    RouteName.listingPhotos: RouteName.listing,
+    RouteName.listingReviews: RouteName.listing,
     RouteName.login: RouteName.explore,
     RouteName.tenantInstallment: RouteName.tenantRent,
     RouteName.tenantNewRequest: RouteName.tenantRequests,
@@ -137,7 +139,7 @@ abstract final class RouterManager() {
       return ShellRoute(
         selected,
         space,
-        AppShell(tab: selected, tabs: space.tabs, pageFor: _tabPage),
+        AppShell(tab: selected, space: space, pageFor: _tabPage),
         settings: settings,
       );
     }
@@ -173,7 +175,7 @@ abstract final class RouterManager() {
     var alreadyOpen = false;
     navigator.popUntil((route) {
       if (route is ShellRoute) {
-        if (tab == null || !route.space.tabs.contains(tab)) {
+        if (tab == null || !route.space.all.contains(tab)) {
           return route.isFirst;
         }
         route.tab.value = tab;
@@ -230,6 +232,9 @@ abstract final class RouterManager() {
 
   static Widget _tabPage(AppTab tab) => switch (tab) {
     AppTab.explore => exploreTab(),
+    AppTab.listings => listingsTab(),
+    AppTab.videos => videosTab(),
+    AppTab.map => mapTab(),
     AppTab.stays => staysTab(),
     AppTab.messages => messagesTab(),
     AppTab.account => accountTab(),

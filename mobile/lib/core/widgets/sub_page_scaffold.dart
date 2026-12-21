@@ -45,7 +45,7 @@ class const SubPageScaffold({
         null => null,
       },
       body: SafeArea(
-        bottom: footer == null,
+        bottom: footer == null && !isTab,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

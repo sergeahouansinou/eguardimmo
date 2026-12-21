@@ -2,38 +2,41 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_icon_button.dart';
+import '../../../core/routes/route_args.dart';
+import '../../../core/routes/router_manager.dart';
 import '../../../core/widgets/async_body.dart';
-import '../../../core/widgets/underline_tabs.dart';
 import '../../auth/widgets/require_sign_in.dart';
 import '../models/listing.dart';
-import '../models/listing_enums.dart';
+import '../models/listing_requests.dart';
 import '../viewmodels/listing_detail_viewmodel.dart';
-import '../widgets/favorite_button.dart';
-import '../widgets/listing_sections.dart';
+import '../widgets/detail/detail_dock.dart';
+import '../widgets/detail/detail_hero.dart';
+import '../widgets/detail/detail_sections.dart';
+import '../widgets/detail/detail_summary.dart';
+import '../widgets/detail/detail_top_bar.dart';
+import '../widgets/home/home_style.dart';
 import '../widgets/reserve_sheet.dart';
+import '../widgets/review/detail_reviews.dart';
 import '../widgets/visit_sheet.dart';
 
-class const ListingScreen({super.key}) extends StatefulWidget {
-  @override
-  State<ListingScreen> createState() => _ListingScreenState();
-}
-
-class _ListingScreenState() extends State<ListingScreen> {
-  int _tab = 0;
-
-  Future<void> _visit(ListingDetail listing) async {
-    if (!await requireSignIn(context) || !mounted) return;
+class const ListingScreen({super.key}) extends StatelessWidget {
+  Future<void> _visit(BuildContext context, ListingDetail listing) async {
+    if (!await requireSignIn(context) || !context.mounted) return;
     await showVisitSheet(context, listingRef: listing.summary.ref);
   }
 
-  Future<void> _reserve(ListingDetail listing) async {
-    if (!await requireSignIn(context) || !mounted) return;
+  Future<void> _reserve(BuildContext context, ListingDetail listing) async {
+    if (!await requireSignIn(context) || !context.mounted) return;
     await showReserveSheet(context, listing: listing);
+  }
+
+  void _back(BuildContext context) {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      RouterManager.go(navigator, RouteName.explore);
+    }
   }
 
   @override
@@ -41,153 +44,97 @@ class _ListingScreenState() extends State<ListingScreen> {
     final viewModel = context.watch<ListingDetailViewModel>();
     final listing = viewModel.state.dataOrNull;
     return Scaffold(
-      appBar: AppBar(
-        leading: AppIconButton(
-          icon: Icons.arrow_back_rounded,
-          tooltip: 'Retour',
-          onPressed: () => Navigator.canPop(context)
-              ? Navigator.pop(context)
-              : Navigator.pushReplacementNamed<Object?, Object?>(
-                  context,
-                  RouteName.explore,
-                ),
-        ),
-        actions: [
-          if (listing != null)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
-              child: FavoriteButton(
-                listingRef: listing.summary.ref,
-                title: listing.summary.title,
-              ),
-            ),
-        ],
-      ),
+      backgroundColor: HomeColors.background,
       body: SafeArea(
-        child: AsyncBody<ListingDetail>(
-          state: viewModel.state,
-          onRetry: viewModel.load,
-          builder: (context, listing) => ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenGutter),
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  listing.summary.title,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
+        bottom: false,
+        child: Column(
+          children: [
+            DetailTopBar(
+              listing: listing?.summary,
+              onBack: () => _back(context),
+            ),
+            Expanded(
+              child: Stack(
+                children: [
+                  AsyncBody<ListingDetail>(
+                    state: viewModel.state,
+                    onRetry: viewModel.load,
+                    builder: (context, listing) => _Content(listing: listing),
+                  ),
+                  if (listing != null)
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: MediaQuery.paddingOf(context).bottom
+                          .clamp(12, 24),
+                      child: DetailDock(
+                        listing: listing.summary,
+                        onVisit: () => _visit(context, listing),
+                        onReserve: () => _reserve(context, listing),
+                      ),
+                    ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                _facts(listing.summary),
-                style: Theme.of(context).textTheme.bodyLarge
-                    ?.copyWith(color: context.palette.textMuted),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              if (listing.summary.hostName != null) ...[
-                HostCard(name: listing.summary.hostName!),
-                const SizedBox(height: AppSpacing.lg),
-              ],
-              UnderlineTabs(
-                labels: const ['Description', 'Conditions'],
-                selectedIndex: _tab,
-                onChanged: (index) => setState(() => _tab = index),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              if (_tab == 0)
-                ListingDescription(listing: listing)
-              else
-                ListingConditions(listing: listing),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-      bottomNavigationBar: listing == null
-          ? null
-          : _ActionBar(
-              listing: listing,
-              onVisit: () => _visit(listing),
-              onReserve: () => _reserve(listing),
-            ),
     );
-  }
-
-  static String _facts(ListingSummary listing) {
-    final parts = [
-      ?listing.place,
-      '${listing.capacity} voyageur${listing.capacity > 1 ? 's' : ''}',
-      if (listing.areaM2 != null) '${listing.areaM2} m²',
-      if (listing.rooms != null)
-        '${listing.rooms} pièce${listing.rooms! > 1 ? 's' : ''}',
-    ];
-    return parts.join(' · ');
   }
 }
 
-class const _ActionBar({
-  required final ListingDetail listing,
-  required final VoidCallback onVisit,
-  required final VoidCallback onReserve,
-}) extends StatelessWidget {
+class const _Content({required final ListingDetail listing})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final theme = Theme.of(context);
     final summary = listing.summary;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: p.surface,
-        border: Border(top: BorderSide(color: p.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+    final host = summary.hostName;
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        DetailHero(
+          listing: listing,
+          onOpen: (index) => Navigator.pushNamed<Object?>(
+            context,
+            RouteName.listingPhotos,
+            arguments: ItemArgs(
+              ListingPhotosRequest(listing: listing, index: index),
+            ),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            10,
+            16,
+            96 + MediaQuery.paddingOf(context).bottom,
+          ),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
             children: [
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: Formatters.moneyCompact(
-                        summary.price.minor,
-                        currency: summary.price.currency,
-                      ),
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    TextSpan(
-                      text: ' ${summary.priceUnit.label}',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: p.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
+              DetailTitleCard(listing: listing),
+              DetailFacts(listing: listing),
+              DetailPriceRow(listing: summary),
+              if (host != null) DetailHost(name: host),
+              if (summary.amenities.isNotEmpty)
+                DetailAmenities(amenities: summary.amenities),
+              DetailDescription(text: listing.description),
+              DetailCharacteristics(listing: listing),
+              DetailFinancials(listing: listing),
+              DetailReviews(
+                listingRef: summary.ref,
+                listingTitle: summary.title,
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Row(
-                children: [
-                  Expanded(
-                    child: AppButton(
-                      label: 'Visite',
-                      style: AppButtonStyle.outline,
-                      onPressed: onVisit,
-                    ),
-                  ),
-                  if (summary.kind == ListingKind.shortStay) ...[
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: AppButton(label: 'Réserver', onPressed: onReserve),
-                    ),
-                  ],
-                ],
+              DetailLocation(
+                address: summary.address,
+                onMap: () =>
+                    RouterManager.go(Navigator.of(context), RouteName.map),
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../auth/viewmodels/session_viewmodel.dart';
+import '../../notifications/widgets/notification_bell.dart';
 import '../../profiles/widgets/profile_menu_button.dart';
 
 /// En-tête de l'accueil agence : la personne connectée à gauche, l'agence
@@ -35,6 +36,7 @@ class const AgencyHeader({super.key}) extends StatelessWidget {
                       ?.copyWith(color: p.navText, fontWeight: FontWeight.w600),
                 ),
               ),
+              const NotificationBell(),
               const Flexible(child: ProfileMenuButton()),
             ],
           ),
