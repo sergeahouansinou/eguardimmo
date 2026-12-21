@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/attestation_not_resident",
+  "title": "Locataire non résident",
+  "status": 422,
+  "detail": "Ce bail n'est pas signé ou aucun locataire n'y réside à la date demandée.",
+  "code": "attestation_not_resident",
+  "request_id": "01a29881-3278-706c-8f01-060a0c109e01"
+}

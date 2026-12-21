@@ -1,0 +1,251 @@
+{
+  "data": {
+    "from": "2025-12-01",
+    "to": "2026-11-30",
+    "currency": "EUR",
+    "kpis": {
+      "rent_collected": {
+        "amount": 7845000,
+        "currency": "EUR"
+      },
+      "rent_collected_change_bp": 420,
+      "expenses": {
+        "amount": 835000,
+        "currency": "EUR"
+      },
+      "expense_ratio_bp": 1064,
+      "collection_rate_bp": 9714,
+      "outstanding": {
+        "amount": 215000,
+        "currency": "EUR"
+      },
+      "reletting": {
+        "average_days": 23,
+        "count": 3
+      }
+    },
+    "months": [
+      {
+        "month": "2025-12",
+        "rent_collected": {
+          "amount": 640000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 80000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-01",
+        "rent_collected": {
+          "amount": 650000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 120000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-02",
+        "rent_collected": {
+          "amount": 650000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 60000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-03",
+        "rent_collected": {
+          "amount": 650000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-04",
+        "rent_collected": {
+          "amount": 650000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 45000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-05",
+        "rent_collected": {
+          "amount": 655000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 210000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-06",
+        "rent_collected": {
+          "amount": 655000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 30000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-07",
+        "rent_collected": {
+          "amount": 655000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-08",
+        "rent_collected": {
+          "amount": 660000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 75000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-09",
+        "rent_collected": {
+          "amount": 660000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 90000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-10",
+        "rent_collected": {
+          "amount": 660000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-11",
+        "rent_collected": {
+          "amount": 660000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 125000,
+          "currency": "EUR"
+        }
+      }
+    ],
+    "occupancy": {
+      "on": "2026-11-15",
+      "units": 8,
+      "occupied": 5,
+      "notice": 1,
+      "vacant": 2,
+      "rate_bp": 7500
+    },
+    "mandants": [
+      {
+        "mandant_id": "01a1ef81-7000-7000-8000-000000000001",
+        "name": "Awa Diallo",
+        "unit_count": 3,
+        "revenue": {
+          "amount": 3960000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 400000,
+          "currency": "EUR"
+        },
+        "net": {
+          "amount": 3560000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "mandant_id": "01a1ef81-7000-7000-8000-000000000002",
+        "name": "Société Immo Sud",
+        "unit_count": 4,
+        "revenue": {
+          "amount": 3185000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 435000,
+          "currency": "EUR"
+        },
+        "net": {
+          "amount": 2750000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "mandant_id": "01a1ef81-7000-7000-8000-000000000003",
+        "name": null,
+        "unit_count": 1,
+        "revenue": {
+          "amount": 700000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "net": {
+          "amount": 700000,
+          "currency": "EUR"
+        }
+      }
+    ],
+    "facets": {
+      "mandants": [
+        {
+          "id": "01a1ef81-7000-7000-8000-000000000001",
+          "name": "Awa Diallo"
+        },
+        {
+          "id": "01a1ef81-7000-7000-8000-000000000002",
+          "name": "Société Immo Sud"
+        },
+        {
+          "id": "01a1ef81-7000-7000-8000-000000000003",
+          "name": null
+        }
+      ],
+      "properties": [
+        {
+          "id": "01a1ef81-7100-7000-8000-000000000001",
+          "name": "Résidence Les Cèdres",
+          "city": "Lyon"
+        },
+        {
+          "id": "01a1ef81-7100-7000-8000-000000000002",
+          "name": "Immeuble du Port",
+          "city": "Marseille"
+        }
+      ]
+    }
+  }
+}

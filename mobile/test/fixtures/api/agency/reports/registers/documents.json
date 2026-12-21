@@ -1,0 +1,55 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-7a00-7000-8000-000000000001",
+      "kind": "lease",
+      "description": "Contrat signé",
+      "archived_at": null,
+      "lock_version": 1,
+      "created_at": "2026-12-10T08:15:00+00:00",
+      "file": {
+        "id": "01a1ef81-7b00-7000-8000-000000000001",
+        "name": "bail-a12.pdf",
+        "mime_type": "application/pdf",
+        "size_bytes": 482133,
+        "scan_status": "clean"
+      },
+      "subject": {
+        "type": "lease",
+        "id": "01a1ef81-7300-7000-8000-000000000001",
+        "label": "BAIL-2026-001"
+      },
+      "sharing": { "mandant": true, "tenant": false }
+    },
+    {
+      "id": "01a1ef81-7a00-7000-8000-000000000002",
+      "kind": "diagnostic",
+      "description": null,
+      "archived_at": null,
+      "lock_version": 2,
+      "created_at": "2026-11-02T14:00:00+00:00",
+      "file": {
+        "id": "01a1ef81-7b00-7000-8000-000000000002",
+        "name": "diagnostic-electricite.jpg",
+        "mime_type": "image/jpeg",
+        "size_bytes": 1450000,
+        "scan_status": "pending"
+      },
+      "subject": null,
+      "sharing": { "mandant": false, "tenant": false }
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 100,
+    "total": 2,
+    "last_page": 1,
+    "as_of": "2026-12-21"
+  },
+  "counts": { "active": 2, "archived": 1 },
+  "facets": {
+    "subjects": [
+      { "type": "lease", "id": "01a1ef81-7300-7000-8000-000000000001", "label": "BAIL-2026-001" }
+    ]
+  }
+}

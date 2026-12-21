@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/attestation_nothing_paid",
+  "title": "Aucun loyer payé sur la période",
+  "status": 422,
+  "detail": "Aucun encaissement de loyer n'est imputé à ce bail sur la période demandée.",
+  "code": "attestation_nothing_paid",
+  "request_id": "01a29881-326d-7263-9182-d1b70e08ef68"
+}

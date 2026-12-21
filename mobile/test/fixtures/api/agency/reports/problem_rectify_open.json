@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/report_not_editable",
+  "title": "Compte rendu non modifiable",
+  "status": 409,
+  "detail": "Un rectificatif est déjà en cours pour ce compte rendu.",
+  "code": "report_not_editable",
+  "request_id": "01a29880-f67c-712f-845e-93c045bb18fd"
+}

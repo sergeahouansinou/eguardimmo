@@ -1,0 +1,244 @@
+{
+  "data": {
+    "from": "2026-09-01",
+    "to": "2026-11-30",
+    "currency": "EUR",
+    "basis": "ledger",
+    "months": [
+      {
+        "month": "2026-09",
+        "revenue": {
+          "rent": {
+            "amount": 300000,
+            "currency": "EUR"
+          },
+          "charges": {
+            "amount": 40000,
+            "currency": "EUR"
+          },
+          "fees": {
+            "amount": 12000,
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": 352000,
+            "currency": "EUR"
+          }
+        },
+        "expenses": {
+          "ledger": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "declared": {
+            "amount": 25000,
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": 25000,
+            "currency": "EUR"
+          }
+        },
+        "financing": {
+          "interest": {
+            "amount": 50000,
+            "currency": "EUR"
+          },
+          "insurance": {
+            "amount": 5000,
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": 55000,
+            "currency": "EUR"
+          }
+        },
+        "net_before_financing": {
+          "amount": 327000,
+          "currency": "EUR"
+        },
+        "net_after_financing": {
+          "amount": 272000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-10",
+        "revenue": {
+          "rent": {
+            "amount": 300000,
+            "currency": "EUR"
+          },
+          "charges": {
+            "amount": 40000,
+            "currency": "EUR"
+          },
+          "fees": {
+            "amount": 12000,
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": 352000,
+            "currency": "EUR"
+          }
+        },
+        "expenses": {
+          "ledger": {
+            "amount": 45000,
+            "currency": "EUR"
+          },
+          "declared": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": 45000,
+            "currency": "EUR"
+          }
+        },
+        "financing": {
+          "interest": {
+            "amount": 50000,
+            "currency": "EUR"
+          },
+          "insurance": {
+            "amount": 5000,
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": 55000,
+            "currency": "EUR"
+          }
+        },
+        "net_before_financing": {
+          "amount": 307000,
+          "currency": "EUR"
+        },
+        "net_after_financing": {
+          "amount": 252000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "month": "2026-11",
+        "revenue": {
+          "rent": {
+            "amount": 310000,
+            "currency": "EUR"
+          },
+          "charges": {
+            "amount": 40000,
+            "currency": "EUR"
+          },
+          "fees": {
+            "amount": 12500,
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": 362500,
+            "currency": "EUR"
+          }
+        },
+        "expenses": {
+          "ledger": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "declared": {
+            "amount": 60000,
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": 60000,
+            "currency": "EUR"
+          }
+        },
+        "financing": {
+          "interest": {
+            "amount": 50000,
+            "currency": "EUR"
+          },
+          "insurance": {
+            "amount": 5000,
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": 55000,
+            "currency": "EUR"
+          }
+        },
+        "net_before_financing": {
+          "amount": 302500,
+          "currency": "EUR"
+        },
+        "net_after_financing": {
+          "amount": 247500,
+          "currency": "EUR"
+        }
+      }
+    ],
+    "units": [
+      {
+        "unit_id": "01a1ef81-7200-7000-8000-000000000001",
+        "unit_reference": "LOT-A1",
+        "property_name": "Résidence Les Cèdres",
+        "revenue": {
+          "amount": 600000,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 70000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "unit_id": "01a1ef81-7200-7000-8000-000000000002",
+        "unit_reference": "LOT-B2",
+        "property_name": "Immeuble du Port",
+        "revenue": {
+          "amount": 466500,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 60000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "unit_id": null,
+        "unit_reference": null,
+        "property_name": null,
+        "revenue": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "expenses": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      }
+    ],
+    "totals": {
+      "revenue": {
+        "amount": 1066500,
+        "currency": "EUR"
+      },
+      "expenses": {
+        "amount": 130000,
+        "currency": "EUR"
+      },
+      "financing": {
+        "amount": 165000,
+        "currency": "EUR"
+      },
+      "net_before_financing": {
+        "amount": 936500,
+        "currency": "EUR"
+      },
+      "net_after_financing": {
+        "amount": 771500,
+        "currency": "EUR"
+      }
+    }
+  }
+}
