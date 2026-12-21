@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-6b00-7000-8000-0000000000c1",
+      "name": "Cotonou",
+      "postal_code": null,
+      "country": "BJ"
+    },
+    {
+      "id": "01a1ef81-6b00-7000-8000-0000000000c2",
+      "name": "Cotonou-Nord",
+      "postal_code": "01 BP",
+      "country": "BJ"
+    }
+  ]
+}

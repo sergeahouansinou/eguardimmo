@@ -1,0 +1,37 @@
+{
+  "data": [
+    {
+      "event_id": "01a1ef81-7a00-7000-8000-0000000000e4",
+      "occurrence_on": "2027-02-02",
+      "kind": "visit",
+      "title": "Visite — M. Tossou — A12",
+      "start_time": "09:00",
+      "timezone": "Africa/Porto-Novo",
+      "all_day": false,
+      "starts_at": "2027-02-02T08:00:00Z",
+      "recurrence": "none",
+      "property_id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+      "unit_id": "01a1ef81-5100-7000-8000-0000000000a1",
+      "lease_id": null,
+      "property": {
+        "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+        "name": "Résidence Roy"
+      },
+      "unit": {
+        "id": "01a1ef81-5100-7000-8000-0000000000a1",
+        "reference": "A12"
+      },
+      "attendees": [
+        {
+          "user_id": "01a1ef81-0000-7000-8000-000000000001",
+          "party_id": null,
+          "name": "Awa K."
+        }
+      ],
+      "tenants": [],
+      "duration_minutes": 30,
+      "visit_status": "planned",
+      "prospect_name": "M. Tossou"
+    }
+  ]
+}

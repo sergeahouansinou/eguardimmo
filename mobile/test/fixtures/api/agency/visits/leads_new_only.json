@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-8a00-7000-8000-0000000000b1",
+      "status": "new",
+      "listing": {
+        "id": "01a1ef81-6a00-7000-8000-0000000000a1",
+        "public_ref": "abcdefghjkmn",
+        "title": "Studio lumineux"
+      },
+      "requested_slot": "Samedi matin",
+      "message": "Bonjour, je souhaite visiter ce studio ce week-end avec mon conjoint. Est-il toujours disponible ?",
+      "created_at": "2026-11-14T08:30:00+00:00",
+      "answered_at": null,
+      "event_id": null,
+      "requester": {
+        "display_name": "Marie K."
+      }
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}
