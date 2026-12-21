@@ -26,6 +26,9 @@ abstract final class DeepLinkGuard() {
     RouteName.agencyUnpaid,
     RouteName.agencyInterventions,
     RouteName.agencyPortfolio,
+    RouteName.agencyTenantsHome,
+    RouteName.agencyRecoveryHome,
+    RouteName.agencyAgedBalance,
     RouteName.newConversation,
     RouteName.support,
     RouteName.newSupportTicket,
@@ -45,6 +48,14 @@ abstract final class DeepLinkGuard() {
       ),
       ['profil', 'agence', 'interventions', final id] => _resource(
         RouteName.agencyIntervention,
+        id,
+      ),
+      ['profil', 'agence', 'locataires', 'fiche', final id] => _resource(
+        RouteName.agencyTenant,
+        id,
+      ),
+      ['profil', 'agence', 'recouvrement', 'dossier', final id] => _resource(
+        RouteName.agencyRecoveryCase,
         id,
       ),
       ['messages', 'conversations', final id] => _resource(

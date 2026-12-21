@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import '../../features/agency/recovery/services/recovery_service.dart';
 import '../../features/agency/services/agency_access_service.dart';
 import '../../features/agency/services/agency_maintenance_service.dart';
 import '../../features/agency/services/agency_service.dart';
+import '../../features/agency/tenants/services/tenants_service.dart';
 import '../../features/auth/services/auth_service.dart';
 import '../../features/auth/viewmodels/session_viewmodel.dart';
 import '../../features/messages/models/messaging_scope.dart';
@@ -198,6 +200,12 @@ final List<SingleChildWidget> dependentServices = [
   ),
   ProxyProvider<ApiClient, AgencyAccessService>(
     update: (_, api, _) => AgencyAccessService(api),
+  ),
+  ProxyProvider<ApiClient, TenantsService>(
+    update: (_, api, _) => TenantsService(api),
+  ),
+  ProxyProvider<ApiClient, RecoveryService>(
+    update: (_, api, _) => RecoveryService(api),
   ),
 ];
 
