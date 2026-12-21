@@ -22,6 +22,8 @@ enum ErrorCode: string
     case OperatorTokenRequired = 'operator_token_required';
     case OperatorTokenForbidden = 'operator_token_forbidden';
     case ReauthenticationRequired = 'reauthentication_required';
+    case ReauthenticationInvalid = 'reauthentication_invalid';
+    case ReauthenticationTokenRequired = 'reauthentication_token_required';
     case NoTokenToRevoke = 'no_token_to_revoke';
     case EmailVerificationLinkInvalid = 'email_verification_link_invalid';
     case TenantInvitationInvalid = 'tenant_invitation_invalid';
@@ -65,7 +67,7 @@ enum ErrorCode: string
         return match ($this) {
             self::NoAccount, self::TenantInvitationInvalid, self::OwnerInvitationInvalid, self::AccountNotFound => 404,
             self::AccountExistsLinkRequired, self::IdentityAlreadyLinked, self::ProviderAlreadyLinked, self::TenantAccessAlreadyGranted, self::AccountAlreadySuspended, self::AccountNotSuspended, self::TwoFactorNotEnabled, self::TwoFactorAlreadyEnabled, self::TwoFactorSetupExpired, self::LastOperatorAdministrator => 409,
-            self::EmailRequired, self::InvalidIdToken, self::NoTokenToRevoke, self::TenantInvitationConsentRequired, self::OwnerInvitationCodeInvalid, self::OwnerInvitationConsentRequired, self::EmailChangeCodeInvalid, self::PhoneInvalid, self::OperatorProofRequired, self::OperatorProofInvalid => 422,
+            self::EmailRequired, self::InvalidIdToken, self::NoTokenToRevoke, self::ReauthenticationInvalid, self::ReauthenticationTokenRequired, self::TenantInvitationConsentRequired, self::OwnerInvitationCodeInvalid, self::OwnerInvitationConsentRequired, self::EmailChangeCodeInvalid, self::PhoneInvalid, self::OperatorProofRequired, self::OperatorProofInvalid => 422,
             self::InvitationDailyLimitReached, self::EmailChangeAttemptsExceeded => 429,
             self::ProviderUnavailable => 503,
             self::ProviderError => 502,
@@ -90,6 +92,8 @@ enum ErrorCode: string
             self::OperatorTokenRequired => 'Jeton console requis',
             self::OperatorTokenForbidden => 'Jeton console non autorisé',
             self::ReauthenticationRequired => 'Confirmation requise',
+            self::ReauthenticationInvalid => 'Confirmation refusée',
+            self::ReauthenticationTokenRequired => 'Jeton requis',
             self::NoTokenToRevoke => 'Aucun jeton à révoquer',
             self::EmailVerificationLinkInvalid => 'Lien de confirmation invalide',
             self::TenantInvitationInvalid => 'Invitation invalide',
@@ -138,6 +142,8 @@ enum ErrorCode: string
             self::OperatorTokenRequired => 'Un jeton console est requis.',
             self::OperatorTokenForbidden => 'Un jeton console ne donne accès qu\'à la console.',
             self::ReauthenticationRequired => 'Confirmez votre identité pour continuer.',
+            self::ReauthenticationInvalid => 'Le code, le mot de passe ou la preuve du fournisseur est invalide.',
+            self::ReauthenticationTokenRequired => 'Cette requête utilise une session : confirmez votre identité depuis la session.',
             self::NoTokenToRevoke => 'Cette requête utilise une session : aucun jeton à révoquer.',
             self::EmailVerificationLinkInvalid => 'Ce lien est invalide, expiré ou déjà utilisé.',
             self::TenantInvitationInvalid => 'Cette invitation est invalide, expirée ou déjà utilisée.',

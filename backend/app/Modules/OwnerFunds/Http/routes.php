@@ -88,11 +88,11 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'o
 Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified'])->prefix('owner/payout-account')->group(function (): void {
     Route::get('/', ShowOwnerPayoutAccountController::class)->middleware('throttle:60,1,owner-reads')->name('ownerFunds.owner.account.show');
 
-    Route::middleware(['web-session', 'throttle:3,60,owner-payout-request', 'two-factor', 'reauthenticated:two-factor'])->group(function (): void {
+    Route::middleware(['throttle:3,60,owner-payout-request', 'two-factor', 'reauthenticated:two-factor'])->group(function (): void {
         Route::post('/requests', StoreOwnerPayoutRequestController::class)->name('ownerFunds.owner.requests.store');
     });
 
-    Route::middleware(['web-session', 'throttle:10,1,owner-payout-sensible', 'two-factor'])->group(function (): void {
+    Route::middleware(['throttle:10,1,owner-payout-sensible', 'two-factor'])->group(function (): void {
         Route::post('/requests/{payoutRequest}/confirm', ConfirmOwnerPayoutRequestController::class)->whereUuid('payoutRequest')->name('ownerFunds.owner.requests.confirm');
         Route::delete('/requests/{payoutRequest}', WithdrawOwnerPayoutRequestController::class)->whereUuid('payoutRequest')->name('ownerFunds.owner.requests.destroy');
         Route::post('/contest', ContestOwnerPayoutAccountController::class)->name('ownerFunds.owner.contest');

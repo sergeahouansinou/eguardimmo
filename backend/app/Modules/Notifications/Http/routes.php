@@ -120,7 +120,7 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified
         Route::get('/', ListOwnerAnnouncementsController::class)->name('notifications.owner.announcements.index');
         Route::get('/{campaign}', ShowOwnerAnnouncementController::class)->whereUuid('campaign')->name('notifications.owner.announcements.show');
     });
-    Route::post('/{campaign}/read', ReadOwnerAnnouncementController::class)->whereUuid('campaign')->middleware(['web-session', 'throttle:120,1,owner-announcements-read-mark'])->name('notifications.owner.announcements.read');
+    Route::post('/{campaign}/read', ReadOwnerAnnouncementController::class)->whereUuid('campaign')->middleware('throttle:120,1,owner-announcements-read-mark')->name('notifications.owner.announcements.read');
     Route::get('/{campaign}/attachments/{attachment}', DownloadOwnerAnnouncementAttachmentController::class)->whereUuid(['campaign', 'attachment'])->middleware('throttle:30,1,owner-announcements-download')->name('notifications.owner.announcements.attachments.show');
 });
 

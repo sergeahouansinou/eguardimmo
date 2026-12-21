@@ -199,7 +199,7 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified
     Route::get('/management-reports/{report}/pdf', DownloadOwnerReportPdfController::class)->whereUuid('report')->name('reporting.owner.reports.pdf');
 });
 
-Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified', 'web-session', 'throttle:60,1,owner-report-read'])->prefix('owner')->group(function (): void {
+Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified', 'throttle:60,1,owner-report-read'])->prefix('owner')->group(function (): void {
     Route::post('/management-reports/{report}/read', MarkOwnerReportReadController::class)->whereUuid('report')->name('reporting.owner.reports.read');
 });
 

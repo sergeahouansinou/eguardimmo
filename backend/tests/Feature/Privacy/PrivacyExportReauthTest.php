@@ -46,11 +46,22 @@ it('refuse l\'export à une preuve vieille de plus de dix minutes', function ():
     expect(($this->telechargements)())->toBe(0);
 });
 
-it('refuse l\'export à un jeton mobile, preuve de session ou non', function (): void {
+it('refuse l\'export à un jeton mobile sans preuve propre, même avec une preuve de session', function (): void {
     $jeton = $this->demandeur->createToken('mobile')->plainTextToken;
 
     T::comme($this, null);
     P::navigateur($this)->withToken($jeton)->withSession([Reauth::CLE_MOT_DE_PASSE => now()->getTimestamp()])->getJson($this->url)
         ->assertForbidden()->assertJsonPath('code', 'reauthentication_required');
     expect(($this->telechargements)())->toBe(0);
+});
+
+it('livre l\'export à un jeton mobile qui a prouvé son identité par mot de passe', function (): void {
+    $jeton = $this->demandeur->createToken('mobile')->plainTextToken;
+
+    T::comme($this, null);
+    app('auth')->forgetGuards();
+    $this->withToken($jeton)->postJson('/api/v1/auth/reauthentication', ['password' => 'password'])->assertOk();
+    app('auth')->forgetGuards();
+    P::navigateur($this)->withToken($jeton)->getJson($this->url)->assertOk();
+    expect(($this->telechargements)())->toBe(1);
 });

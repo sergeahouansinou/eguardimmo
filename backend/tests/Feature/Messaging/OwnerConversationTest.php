@@ -200,7 +200,7 @@ it('retire seulement son propre message, dans les 15 minutes', function (): void
     ecrireProprietaire($this, $this->moi['user'], 'post', "/conversations/{$fil->id}/messages/{$mien}/redaction")->assertConflict()->assertJsonPath('code', 'message_redaction_expired');
 });
 
-it('exige une session sur toute écriture et un client_id', function (): void {
+it('exige une authentification sur toute écriture et un client_id, et accepte le jeton mobile', function (): void {
     $fil = M::filMandant($this->org, $this->equipe, $this->moi['party']->id);
     O::comme($this, null);
     $this->postJson('/api/v1/owner/conversations', ouvertureProprietaire($this))->assertUnauthorized();
@@ -208,9 +208,10 @@ it('exige une session sur toute écriture et un client_id', function (): void {
 
     O::comme($this, $this->moi['user']);
     $this->flushHeaders();
-    $jeton = $this->moi['user']->createToken('mobile')->plainTextToken;
+    $jeton = $this->moi['user']->createToken('mobile', ['mobile'])->plainTextToken;
     O::comme($this, null);
-    $this->withToken($jeton)->postJson("/api/v1/owner/conversations/{$fil->id}/messages", ['body' => 'x', 'client_id' => M::cle()])->assertForbidden()->assertJsonPath('code', 'reauthentication_required');
+    $this->withToken($jeton)->postJson("/api/v1/owner/conversations/{$fil->id}/messages", ['body' => 'Bonjour depuis le mobile', 'client_id' => M::cle()])->assertCreated();
+    $this->withToken($jeton)->postJson("/api/v1/owner/conversations/{$fil->id}/messages", ['body' => 'x'])->assertUnprocessable()->assertJsonValidationErrors('client_id');
 
     ecrireProprietaire($this, $this->moi['user'], 'post', "/conversations/{$fil->id}/messages", ['body' => 'x'])->assertUnprocessable()->assertJsonValidationErrors('client_id');
 });
