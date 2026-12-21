@@ -28,12 +28,13 @@ beforeEach(function (): void {
     };
 });
 
-it('couvre toutes les routes de gestion des documents, de l\'assurance et des demandes de congé', function (): void {
+it('couvre toutes les routes de gestion des documents, de l\'assurance, des demandes de congé et de la fiche du bail', function (): void {
     expect(array_column($this->routes, 'name'))->toEqualCanonicalizing([
         'leases.documents.index', 'leases.documents.store', 'leases.documents.destroy',
         'leases.insurance-submissions.index', 'leases.insurance-submissions.download', 'leases.insurance-submissions.accept', 'leases.insurance-submissions.reject',
         'leases.insurance.show', 'leases.insurance.reminder', 'leases.insurance-reminders.store',
         'leases.notice-requests.index', 'leases.notice-requests.show', 'leases.notice-requests.proof', 'leases.notice-requests.acknowledge',
+        'leases.contract',
     ]);
 });
 

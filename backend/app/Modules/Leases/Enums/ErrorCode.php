@@ -59,6 +59,7 @@ enum ErrorCode: string
     case InsuranceReminderTooSoon = 'insurance_reminder_too_soon';
     case IdempotencyKeyReused = 'idempotency_key_reused';
     case NoticeLetterUnavailable = 'notice_letter_unavailable';
+    case LeaseContractUnavailable = 'lease_contract_unavailable';
 
     public function problem(?string $detail = null): ApiProblem
     {
@@ -71,7 +72,7 @@ enum ErrorCode: string
             self::LeaseNotFound, self::LeaseUnitNotFound, self::LeasePartyNotFound, self::LeaseTermNotFound, self::OwnerLeaseNotFound,
             self::LeaseDocumentNotFound, self::NoticeRequestNotFound, self::InsuranceSubmissionNotFound => 404,
             self::InsuranceReminderTooSoon => 429,
-            self::NoticeLetterUnavailable => 503,
+            self::NoticeLetterUnavailable, self::LeaseContractUnavailable => 503,
             self::LeaseDocumentInvalid, self::NoticeDepartureTooEarly, self::NoticeReasonUnsupported, self::NoticeProofRequired,
             self::LeaseJurisdictionUnsupported, self::InsurancePeriodInvalid => 422,
             self::LeasePeriodInvalid, self::LeaseNoMainUnit, self::LeaseNoTenant, self::LeaseNoRent, self::LeaseSignatureInvalid,
@@ -133,6 +134,7 @@ enum ErrorCode: string
             self::InsurancePeriodInvalid => 'Période d\'assurance invalide',
             self::InsuranceReminderTooSoon => 'Relance trop proche',
             self::NoticeLetterUnavailable => 'Lettre de congé indisponible',
+            self::LeaseContractUnavailable => 'Fiche du bail indisponible',
             self::IdempotencyKeyReused => 'Clé d\'idempotence réutilisée',
         };
     }
@@ -190,6 +192,7 @@ enum ErrorCode: string
             self::InsurancePeriodInvalid => 'La fin de la période doit suivre son début et ne pas être déjà passée.',
             self::InsuranceReminderTooSoon => 'Une relance d\'assurance a déjà été envoyée pour ce bail ces 7 derniers jours.',
             self::NoticeLetterUnavailable => 'La lettre de congé n\'a pas pu être produite : rien n\'a été enregistré, réessayez dans quelques instants.',
+            self::LeaseContractUnavailable => 'La fiche du bail n\'a pas pu être produite : réessayez dans quelques instants.',
             self::IdempotencyKeyReused => 'Cette clé a déjà servi pour une demande différente.',
         };
     }
