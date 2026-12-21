@@ -1,0 +1,17 @@
+{
+ "data": [
+  {
+   "lease_id": "01a24d16-88da-72a2-89dd-24d63e1a7378",
+   "party_id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+   "status": "queued",
+   "reminded_on": "2026-12-21",
+   "case_id": "01a2987f-a53a-72d4-9962-e1735b70e448"
+  }
+ ],
+ "meta": {
+  "queued": 1,
+  "already_reminded": 0,
+  "no_account": 0,
+  "nothing_due": 0
+ }
+}

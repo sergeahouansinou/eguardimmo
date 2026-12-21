@@ -1,0 +1,35 @@
+{
+ "data": {
+  "id": "01a24d16-88d1-729b-9006-87f05f2ef6a3",
+  "kind": "person",
+  "display_name": "Camille Hernandez",
+  "last_name": "Test",
+  "first_name": "Locataire",
+  "company_name": null,
+  "legal_form_term_id": null,
+  "birth_date": null,
+  "profession": null,
+  "address": null,
+  "language": "fr",
+  "note": null,
+  "has_account": true,
+  "custom_fields": {},
+  "lock_version": 1,
+  "is_anonymized": false,
+  "anonymized_at": null,
+  "archived_at": null,
+  "categories": [],
+  "tags": [],
+  "contact_points": [
+   {
+    "id": "01a24d16-891f-71d0-81fa-731cfffdd3a8",
+    "type": "email",
+    "value": "locataire.test@example.test",
+    "label": null,
+    "is_primary": true
+   }
+  ],
+  "identifiers": [],
+  "bank_accounts": []
+ }
+}

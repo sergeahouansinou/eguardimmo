@@ -1,0 +1,25 @@
+{
+ "data": [
+  {
+   "id": "01a29880-d679-7375-bad5-f6e85121f287",
+   "kind": "company",
+   "display_name": "[TEST] Étude Martin mobile",
+   "primary_email": "etude@martin-mobile.test",
+   "primary_phone": null,
+   "is_anonymized": false,
+   "archived_at": null
+  }
+ ],
+ "links": {
+  "first": null,
+  "last": null,
+  "prev": null,
+  "next": null
+ },
+ "meta": {
+  "path": "https://api.example.test/api/v1/org/01a24d16-8731-7119-9802-102cb12e1d58/parties",
+  "per_page": 100,
+  "next_cursor": null,
+  "prev_cursor": null
+ }
+}

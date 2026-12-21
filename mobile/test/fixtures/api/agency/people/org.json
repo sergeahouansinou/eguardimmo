@@ -1,0 +1,12 @@
+{
+ "data": {
+  "id": "01a24d16-8731-7119-9802-102cb12e1d58",
+  "kind": "agency",
+  "name": "Agence de test eGuardImmo",
+  "country": "FR",
+  "currency": "EUR",
+  "timezone": "Europe/Paris",
+  "two_factor_required": false,
+  "logo_url": null
+ }
+}

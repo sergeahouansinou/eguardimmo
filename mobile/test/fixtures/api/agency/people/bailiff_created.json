@@ -1,0 +1,42 @@
+{
+ "data": {
+  "id": "01a29880-d679-7375-bad5-f6e85121f287",
+  "kind": "company",
+  "display_name": "[TEST] Étude Martin mobile",
+  "last_name": null,
+  "first_name": null,
+  "company_name": "[TEST] Étude Martin mobile",
+  "legal_form_term_id": null,
+  "birth_date": null,
+  "profession": null,
+  "address": null,
+  "language": "fr",
+  "note": null,
+  "has_account": false,
+  "custom_fields": {},
+  "lock_version": 1,
+  "is_anonymized": false,
+  "anonymized_at": null,
+  "archived_at": null,
+  "categories": [
+   {
+    "id": "01a24cd7-e4cf-7274-9023-60088321a72e",
+    "key": "bailiff",
+    "label": "Commissaire de justice",
+    "semantic_key": "bailiff"
+   }
+  ],
+  "tags": [],
+  "contact_points": [
+   {
+    "id": "01a29880-d68f-730a-9e2c-63ea7a2e62e1",
+    "type": "email",
+    "value": "etude@martin-mobile.test",
+    "label": null,
+    "is_primary": true
+   }
+  ],
+  "identifiers": [],
+  "bank_accounts": []
+ }
+}
