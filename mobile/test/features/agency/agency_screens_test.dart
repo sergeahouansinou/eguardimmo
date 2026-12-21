@@ -52,7 +52,7 @@ void main() {
     expect(app.router.current, const AppLocation(RouteName.agencyHome));
     expect(find.text('Novembre 2026'), findsOneWidget);
     expect(find.text('Période clôturée'), findsOneWidget);
-    expect(find.text('97,1 %'), findsOneWidget);
+    expect(find.text('97,1 % du dû'), findsOneWidget);
     expect(find.text('Awa Diallo'), findsOneWidget);
     expect(find.text('Propriétaire sans nom'), findsOneWidget);
     expect(find.text('Mandats à renouveler'), findsOneWidget);
@@ -93,7 +93,7 @@ void main() {
             : agencyApi(call),
       );
       expect(find.text('Rôle insuffisant pour cette carte.'), findsOneWidget);
-      expect(find.text('97,1 %'), findsOneWidget);
+      expect(find.text('97,1 % du dû'), findsOneWidget);
       expect(find.text('Awa Diallo'), findsNothing);
     },
   );
@@ -107,11 +107,11 @@ void main() {
           : agencyApi(call),
     );
     expect(find.textContaining('Connexion impossible'), findsOneWidget);
-    expect(find.text('97,1 %'), findsNothing);
+    expect(find.text('97,1 % du dû'), findsNothing);
     fail = false;
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
-    expect(find.text('97,1 %'), findsOneWidget);
+    expect(find.text('97,1 % du dû'), findsOneWidget);
   });
 
   testWidgets('aucune alerte : « Rien à signaler »', (tester) async {
@@ -246,18 +246,61 @@ void main() {
     expect(ended.query?['phase'], 'ended');
   });
 
-  testWidgets('navigation depuis l’accueil vers les trois parcours', (
+  testWidgets(
+    'barre d’onglets : Pouls, Impayés, Interventions, Biens, Compte',
+    (tester) async {
+      final app = await _open(tester);
+      final bar = find.byType(NavigationBar);
+      for (final label in [
+        'Pouls',
+        'Impayés',
+        'Interventions',
+        'Biens',
+        'Compte',
+      ]) {
+        expect(
+          find.descendant(of: bar, matching: find.text(label)),
+          findsOneWidget,
+        );
+      }
+      await tester.tap(
+        find.descendant(of: bar, matching: find.text('Impayés')),
+      );
+      await tester.pumpAndSettle();
+      expect(app.router.current, const AppLocation(RouteName.agencyUnpaid));
+      await tester.tap(
+        find.descendant(of: bar, matching: find.text('Interventions')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        app.router.current,
+        const AppLocation(RouteName.agencyInterventions),
+      );
+      await tester.tap(find.descendant(of: bar, matching: find.text('Biens')));
+      await tester.pumpAndSettle();
+      expect(app.router.current, const AppLocation(RouteName.agencyPortfolio));
+    },
+  );
+
+  testWidgets('accueil : « Voir les impayés » ouvre l’onglet Impayés', (
     tester,
   ) async {
     final app = await _open(tester);
-    await _tapText(tester, 'Échéances et factures en retard');
+    await _tapText(tester, 'Voir les impayés');
     expect(app.router.current, const AppLocation(RouteName.agencyUnpaid));
-    app.router.pop();
-    await tester.pumpAndSettle();
-    await _tapText(tester, 'À qualifier, devis à approuver, en cours');
+  });
+
+  testWidgets('accueil : en-tête de la personne, phrase du jour, sans SeBook', (
+    tester,
+  ) async {
+    await _open(tester);
+    expect(find.text('Jeanne Martin'), findsOneWidget);
+    expect(find.text('JM'), findsOneWidget);
+    expect(find.text('SeBook'), findsNothing);
+    expect(find.textContaining('Bonjour Jeanne,'), findsOneWidget);
     expect(
-      app.router.current,
-      const AppLocation(RouteName.agencyInterventions),
+      find.textContaining('1 locataire en retard, 1 mandat à renouveler.'),
+      findsOneWidget,
     );
   });
 

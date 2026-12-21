@@ -47,6 +47,9 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
       ChangeNotifierProvider(
         create: (_) => AgencyAlertsViewModel(service, organization)..load(),
       ),
+      ChangeNotifierProvider(
+        create: (_) => UnpaidViewModel(service, organization)..load(),
+      ),
     ],
     child: const AgencyHomeScreen(),
   ),

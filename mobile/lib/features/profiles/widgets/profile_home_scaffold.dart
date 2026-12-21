@@ -10,6 +10,7 @@ class const ProfileHomeScaffold({
   super.key,
   required final List<Widget> children,
   required final Future<void> Function() onRefresh,
+  final Widget header = const BrandHeader(trailing: ProfileMenuButton()),
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -17,7 +18,7 @@ class const ProfileHomeScaffold({
       body: SafeArea(
         child: Column(
           children: [
-            const BrandHeader(trailing: ProfileMenuButton()),
+            header,
             Expanded(
               child: RefreshIndicator(
                 onRefresh: onRefresh,

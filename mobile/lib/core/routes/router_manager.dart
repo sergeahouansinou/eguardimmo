@@ -31,10 +31,7 @@ abstract final class RouterManager() {
     RouteName.ownerStatement: RouteName.ownerHome,
     RouteName.ownerProperties: RouteName.ownerHome,
     RouteName.ownerDocuments: RouteName.ownerHome,
-    RouteName.agencyUnpaid: RouteName.agencyHome,
-    RouteName.agencyInterventions: RouteName.agencyHome,
     RouteName.agencyIntervention: RouteName.agencyInterventions,
-    RouteName.agencyPortfolio: RouteName.agencyHome,
     RouteName.newConversation: RouteName.messages,
     RouteName.conversation: RouteName.messages,
     RouteName.support: RouteName.messages,
@@ -142,5 +139,9 @@ abstract final class RouterManager() {
     AppTab.tenantHome ||
     AppTab.tenantRent ||
     AppTab.tenantRequests => tenantPage(tab.route, null)!,
+    AppTab.agencyHome ||
+    AppTab.agencyUnpaid ||
+    AppTab.agencyInterventions ||
+    AppTab.agencyPortfolio => agencyPage(tab.route, null)!,
   };
 }

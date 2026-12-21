@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/models/money.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../core/routes/router_manager.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_section.dart';
 import '../../../core/widgets/coming_soon_card.dart';
 import '../../../core/widgets/key_value_row.dart';
-import '../../../core/widgets/nav_tile.dart';
-import '../../../core/widgets/ruled.dart';
+import '../../../core/widgets/stat_tile.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../profiles/widgets/profile_home_scaffold.dart';
 import '../models/agency_dashboard.dart';
+import '../models/unpaid_item.dart';
 import '../viewmodels/agency_viewmodels.dart';
+import '../widgets/agency_header.dart';
+import '../widgets/agency_headline.dart';
 
 class const AgencyHomeScreen({super.key}) extends StatelessWidget {
   static const comingSoon = [
@@ -28,15 +32,30 @@ class const AgencyHomeScreen({super.key}) extends StatelessWidget {
     final kpis = context.watch<AgencyKpisViewModel>();
     final payouts = context.watch<AgencyPayoutsViewModel>();
     final alerts = context.watch<AgencyAlertsViewModel>();
+    final unpaid = context.watch<UnpaidViewModel>();
     return ProfileHomeScaffold(
-      onRefresh: () =>
-          Future.wait([kpis.load(), payouts.load(), alerts.load()]),
+      header: const AgencyHeader(),
+      onRefresh: () => Future.wait([
+        kpis.load(),
+        payouts.load(),
+        alerts.load(),
+        unpaid.load(),
+      ]),
       children: [
+        const AgencyHeadline(),
         AsyncSection<AgencyKpis>(
           title: 'Loyers du mois',
           state: kpis.state,
           onRetry: kpis.load,
           builder: (context, data) => _KpisBody(kpis: data),
+        ),
+        AsyncSection<List<UnpaidItem>>(
+          title: 'Impayés',
+          state: unpaid.state,
+          onRetry: unpaid.load,
+          emptyMessage: 'Aucun impayé : toutes les échéances sont à jour.',
+          isEmpty: (items) => items.isEmpty,
+          builder: (context, items) => _UnpaidBody(items: items),
         ),
         AsyncSection<AgencyPayouts>(
           title: 'Reversements aux propriétaires',
@@ -49,43 +68,6 @@ class const AgencyHomeScreen({super.key}) extends StatelessWidget {
           state: alerts.state,
           onRetry: alerts.load,
           builder: (context, data) => _AlertsBody(alerts: data),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SectionLabel(title: 'Accès rapides'),
-            RuledGroup(
-              children: [
-                NavTile(
-                  icon: Icons.warning_amber_rounded,
-                  title: 'Impayés',
-                  subtitle: 'Échéances et factures en retard',
-                  onTap: () => Navigator.pushNamed<Object?>(
-                    context,
-                    RouteName.agencyUnpaid,
-                  ),
-                ),
-                NavTile(
-                  icon: Icons.build_circle_outlined,
-                  title: 'Interventions',
-                  subtitle: 'À qualifier, devis à approuver, en cours',
-                  onTap: () => Navigator.pushNamed<Object?>(
-                    context,
-                    RouteName.agencyInterventions,
-                  ),
-                ),
-                NavTile(
-                  icon: Icons.apartment_rounded,
-                  title: 'Portefeuille',
-                  subtitle: 'Biens et baux',
-                  onTap: () => Navigator.pushNamed<Object?>(
-                    context,
-                    RouteName.agencyPortfolio,
-                  ),
-                ),
-              ],
-            ),
-          ],
         ),
         const ComingSoonCard(items: comingSoon),
       ],
@@ -100,27 +82,72 @@ class const _KpisBody({required final AgencyKpis kpis})
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: AppSpacing.sm,
-          children: [
-            StatusPill(
-              label: kpis.periodClosed ? 'Période clôturée' : 'Période ouverte',
-              tone: kpis.periodClosed ? PillTone.success : PillTone.info,
-            ),
-          ],
+        StatTilePair(
+          left: StatTile(
+            label: 'Encaissé',
+            value: kpis.rentCollected.text,
+            detail: kpis.collectionRateText == null
+                ? 'Aucun loyer appelé'
+                : '${kpis.collectionRateText} du dû',
+          ),
+          right: StatTile(
+            label: 'Appelé',
+            value: kpis.rentCalled.text,
+            detail: kpis.periodClosed ? 'Période clôturée' : 'Période ouverte',
+            detailTone: kpis.periodClosed ? PillTone.success : PillTone.info,
+          ),
         ),
         KeyValueRow(
           label: 'Période',
           value: Formatters.monthYear(kpis.monthStart),
         ),
-        KeyValueRow(label: 'Loyers appelés', value: kpis.rentCalled.text),
-        KeyValueRow(label: 'Loyers encaissés', value: kpis.rentCollected.text),
-        KeyValueRow(
-          label: 'Taux d’encaissement',
-          value: kpis.collectionRateText ?? 'Aucun loyer appelé',
-          emphasized: true,
-        ),
         KeyValueRow(label: 'Honoraires nets', value: kpis.feesNet.text),
+      ],
+    );
+  }
+}
+
+class const _UnpaidBody({required final List<UnpaidItem> items})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final totals = <String, int>{};
+    for (final item in items) {
+      totals.update(
+        item.outstanding.currency,
+        (sum) => sum + item.outstanding.minor,
+        ifAbsent: () => item.outstanding.minor,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StatTilePair(
+          left: StatTile(
+            label: 'Reste dû',
+            value: [
+              for (final MapEntry(:key, :value) in totals.entries)
+                Money(value, key).text,
+            ].join(' + '),
+            detail: 'en retard',
+            detailTone: PillTone.danger,
+          ),
+          right: StatTile(
+            label: 'Créances',
+            value: '${items.length}',
+            detail: AgencyHeadline.lateTenants(
+              AgencyHeadline.tenantsLate(items),
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: () =>
+                RouterManager.go(Navigator.of(context), RouteName.agencyUnpaid),
+            child: const Text('Voir les impayés'),
+          ),
+        ),
       ],
     );
   }
@@ -134,19 +161,21 @@ class const _PayoutsBody({required final AgencyPayouts payouts})
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KeyValueRow(
-          label: 'À reverser',
-          value: payouts.payableTotal.text,
-          emphasized: true,
-        ),
-        KeyValueRow(label: 'En transit', value: payouts.inTransitTotal.text),
-        KeyValueRow(
-          label: 'Propriétaires concernés',
-          value: '${payouts.mandantsWithPayable}',
-        ),
-        KeyValueRow(
-          label: 'Reversements en attente',
-          value: '${payouts.pendingItems}',
+        StatTilePair(
+          left: StatTile(
+            label: 'À reverser',
+            value: payouts.payableTotal.text,
+            detail: payouts.mandantsWithPayable > 1
+                ? '${payouts.mandantsWithPayable} propriétaires'
+                : '${payouts.mandantsWithPayable} propriétaire',
+          ),
+          right: StatTile(
+            label: 'En transit',
+            value: payouts.inTransitTotal.text,
+            detail: payouts.pendingItems > 1
+                ? '${payouts.pendingItems} reversements en attente'
+                : '${payouts.pendingItems} reversement en attente',
+          ),
         ),
         if (payouts.activeHolds > 0)
           KeyValueRow(

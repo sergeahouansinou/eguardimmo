@@ -50,6 +50,30 @@ enum AppTab(
     'Demandes',
     Icons.build_outlined,
     Icons.build_rounded,
+  ),
+  agencyHome(
+    RouteName.agencyHome,
+    'Pouls',
+    Icons.monitor_heart_outlined,
+    Icons.monitor_heart_rounded,
+  ),
+  agencyUnpaid(
+    RouteName.agencyUnpaid,
+    'Impayés',
+    Icons.warning_amber_rounded,
+    Icons.warning_rounded,
+  ),
+  agencyInterventions(
+    RouteName.agencyInterventions,
+    'Interventions',
+    Icons.build_circle_outlined,
+    Icons.build_circle_rounded,
+  ),
+  agencyPortfolio(
+    RouteName.agencyPortfolio,
+    'Biens',
+    Icons.apartment_outlined,
+    Icons.apartment_rounded,
   );
 
   static AppTab? named(String? route) {
@@ -70,10 +94,17 @@ enum AppSpace(final List<AppTab> tabs) {
     AppTab.tenantRequests,
     AppTab.messages,
     AppTab.account,
+  ]),
+  agency([
+    AppTab.agencyHome,
+    AppTab.agencyUnpaid,
+    AppTab.agencyInterventions,
+    AppTab.agencyPortfolio,
+    AppTab.account,
   ]);
 
-  static AppSpace of(AppTab tab) =>
-      tenant.tabs.contains(tab) && !general.tabs.contains(tab)
-      ? tenant
-      : general;
+  static AppSpace of(AppTab tab) {
+    if (general.tabs.contains(tab)) return general;
+    return tenant.tabs.contains(tab) ? tenant : agency;
+  }
 }
