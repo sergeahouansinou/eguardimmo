@@ -23,7 +23,6 @@ use App\Modules\Identity\Http\Middleware\EnforceAbsoluteSession;
 use App\Modules\Identity\Http\Middleware\EnsureLoginNotLocked;
 use App\Modules\Identity\Http\Middleware\EnsureRecentReauthentication;
 use App\Modules\Identity\Http\Middleware\EnsureSpace;
-use App\Modules\Identity\Http\Middleware\EnsureWebSession;
 use App\Modules\Identity\Http\Middleware\RefuseOperatorToken;
 use App\Modules\Identity\Http\Middleware\RequireOperatorProof;
 use App\Modules\Identity\Http\Middleware\RequireOperatorRole;
@@ -163,7 +162,6 @@ final class IdentityServiceProvider extends ServiceProvider
         $routeur->aliasMiddleware('operator', RequireOperatorRole::class);
         $routeur->aliasMiddleware('operator-proof', RequireOperatorProof::class);
         $routeur->aliasMiddleware('reauthenticated', EnsureRecentReauthentication::class);
-        $routeur->aliasMiddleware('web-session', EnsureWebSession::class);
 
         $noyau = $this->app->make(HttpKernel::class);
         $noyau->appendMiddlewareToGroup('web', EnforceAbsoluteSession::class);

@@ -83,7 +83,7 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified
     Route::get('/documents/{document}/download', DownloadOwnerDocumentController::class)->whereUuid('document')->name('mandates.owner.documents.download');
 });
 
-Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified', 'web-session', 'throttle:10,1,owner-mandate-end', 'two-factor', 'reauthenticated:two-factor'])->prefix('owner')->group(function (): void {
+Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified', 'throttle:10,1,owner-mandate-end', 'two-factor', 'reauthenticated:two-factor'])->prefix('owner')->group(function (): void {
     Route::post('/mandates/{mandate}/end-request', StoreOwnerMandateEndRequestController::class)->whereUuid('mandate')->name('mandates.owner.end-request.store');
     Route::delete('/mandates/{mandate}/end-request', CancelOwnerMandateEndRequestController::class)->whereUuid('mandate')->name('mandates.owner.end-request.destroy');
 });

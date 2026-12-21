@@ -161,3 +161,25 @@ it('efface les demandes de changement d\'adresse de plus de 24 heures', function
 
     expect(EmailChangeRequest::query()->count())->toBe(0);
 });
+
+it('change l\'adresse depuis un jeton mobile après preuve : garde ce jeton, révoque les autres', function (): void {
+    $courant = $this->user->createToken('iphone', ['mobile']);
+    $this->user->createToken('ipad', ['mobile']);
+    $appeler = function (string $methode, string $url, array $corps = []) use ($courant) {
+        app('auth')->forgetGuards();
+
+        return $this->withToken($courant->plainTextToken)->json($methode, '/api/v1/me'.$url, $corps);
+    };
+
+    $appeler('POST', '/email-change', ['email' => 'nouvelle@exemple.fr'])->assertForbidden()->assertJsonPath('code', 'reauthentication_required');
+
+    app('auth')->forgetGuards();
+    $this->withToken($courant->plainTextToken)->postJson('/api/v1/auth/reauthentication', ['password' => 'password'])->assertOk();
+
+    $appeler('POST', '/email-change', ['email' => 'nouvelle@exemple.fr'])->assertStatus(202);
+    $code = ($this->codeEnvoye)('nouvelle@exemple.fr');
+    $appeler('POST', '/email-change/confirmation', ['code' => $code])->assertOk()->assertJsonPath('data.email', 'nouvelle@exemple.fr');
+
+    expect($this->user->tokens()->pluck('id')->all())->toBe([$courant->accessToken->id]);
+    $appeler('GET', '')->assertOk();
+});

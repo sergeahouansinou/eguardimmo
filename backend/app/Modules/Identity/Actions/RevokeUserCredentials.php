@@ -13,10 +13,10 @@ final readonly class RevokeUserCredentials
 {
     public function __construct(private RecordAudit $audit) {}
 
-    public function handle(User $user, string $raison, ?string $sessionConservee = null): void
+    public function handle(User $user, string $raison, ?string $sessionConservee = null, ?string $jetonConserve = null): void
     {
-        DB::transaction(function () use ($user, $sessionConservee): void {
-            $user->tokens()->delete();
+        DB::transaction(function () use ($user, $sessionConservee, $jetonConserve): void {
+            $user->tokens()->when($jetonConserve !== null, fn ($requete) => $requete->whereKeyNot($jetonConserve))->delete();
 
             DB::table((string) config('session.table', 'sessions'))
                 ->where('user_id', $user->id)

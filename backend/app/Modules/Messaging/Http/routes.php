@@ -155,10 +155,8 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified
         Route::get('/conversations/{conversation}/messages', ListOwnerMessagesController::class)->whereUuid('conversation')->name('messaging.owner.conversations.messages.index');
     });
     Route::get('/conversation-attachments/{attachment}', DownloadOwnerConversationAttachmentController::class)->whereUuid('attachment')->middleware('throttle:30,1,owner-conversations-download')->name('messaging.owner.conversations.attachments.show');
-    Route::middleware(['web-session'])->group(function (): void {
-        Route::post('/conversations', StartOwnerConversationController::class)->middleware(['throttle:5,60,owner-conversations-open', 'throttle:20,1440,owner-conversations-open-day'])->name('messaging.owner.conversations.store');
-        Route::patch('/conversations/{conversation}', UpdateOwnerConversationController::class)->whereUuid('conversation')->middleware('throttle:60,1,owner-conversations-state')->name('messaging.owner.conversations.update');
-        Route::post('/conversations/{conversation}/messages', PostOwnerMessageController::class)->whereUuid('conversation')->middleware(['throttle:20,1,owner-conversations-reply', 'throttle:300,1440,owner-conversations-reply-day'])->name('messaging.owner.conversations.reply');
-        Route::post('/conversations/{conversation}/messages/{message}/redaction', RedactOwnerMessageController::class)->whereUuid(['conversation', 'message'])->middleware('throttle:20,1,owner-conversations-redact')->name('messaging.owner.conversations.messages.redact');
-    });
+    Route::post('/conversations', StartOwnerConversationController::class)->middleware(['throttle:5,60,owner-conversations-open', 'throttle:20,1440,owner-conversations-open-day'])->name('messaging.owner.conversations.store');
+    Route::patch('/conversations/{conversation}', UpdateOwnerConversationController::class)->whereUuid('conversation')->middleware('throttle:60,1,owner-conversations-state')->name('messaging.owner.conversations.update');
+    Route::post('/conversations/{conversation}/messages', PostOwnerMessageController::class)->whereUuid('conversation')->middleware(['throttle:20,1,owner-conversations-reply', 'throttle:300,1440,owner-conversations-reply-day'])->name('messaging.owner.conversations.reply');
+    Route::post('/conversations/{conversation}/messages/{message}/redaction', RedactOwnerMessageController::class)->whereUuid(['conversation', 'message'])->middleware('throttle:20,1,owner-conversations-redact')->name('messaging.owner.conversations.messages.redact');
 });

@@ -63,12 +63,12 @@ it('ne laisse aucune route d\'écriture propriétaire hors de la liste contrôl�
     expect(array_map(fn (LaravelRoute $r): ?string => $r->getName(), routesEcritureProprietaire()))->toEqualCanonicalizing(array_keys(ROUTES_ECRITURE_PROPRIETAIRE));
 });
 
-it('protège chaque route d\'écriture : session, e-mail vérifié, jeton opérateur refusé, espace propriétaire, limite dédiée, 2FA', function (): void {
+it('protège chaque route d\'écriture : authentification, e-mail vérifié, jeton opérateur refusé, espace propriétaire, limite dédiée, 2FA', function (): void {
     foreach (routesEcritureProprietaire() as $route) {
         [$limite, $preuve] = ROUTES_ECRITURE_PROPRIETAIRE[$route->getName()];
         $middlewares = $route->gatherMiddleware();
 
-        expect($middlewares)->toContain('auth:sanctum', 'no-operator-token', 'space:owner', 'verified', 'web-session', $limite);
+        expect($middlewares)->toContain('auth:sanctum', 'no-operator-token', 'space:owner', 'verified', $limite);
 
         if ($preuve !== null) {
             expect($middlewares)->toContain('two-factor');
@@ -123,15 +123,33 @@ it('refuse un jeton opérateur et une adresse non vérifiée sur chaque route', 
     }
 });
 
-it('refuse un jeton Sanctum personnel (mobile) sur chaque route d\'écriture : 403 reauthentication_required', function (): void {
+it('demande au jeton mobile la preuve de réauthentification des seules routes qui l\'exigent, puis la lui accorde', function (): void {
     O::comme($this, null);
-    $jeton = $this->p['user']->createToken('mobile')->plainTextToken;
+    $jeton = $this->p['user']->createToken('mobile', ['mobile'])->plainTextToken;
     $this->flushSession();
     $this->flushHeaders();
 
+    $appeler = function (LaravelRoute $route) use ($jeton): TestResponse {
+        app('auth')->forgetGuards();
+
+        return $this->withToken($jeton)->json($route->methods()[0], adresseEcritureProprietaire($route));
+    };
+
     foreach (routesEcritureProprietaire() as $route) {
-        $this->withToken($jeton)->json($route->methods()[0], adresseEcritureProprietaire($route))
-            ->assertForbidden()->assertJsonPath('code', 'reauthentication_required');
+        $reponse = $appeler($route);
+
+        if (ROUTES_ECRITURE_PROPRIETAIRE[$route->getName()][1] === true) {
+            $reponse->assertForbidden()->assertJsonPath('code', 'reauthentication_required');
+        } else {
+            expect($reponse->json('code'))->not->toBe('reauthentication_required');
+        }
+    }
+
+    app('auth')->forgetGuards();
+    $this->withToken($jeton)->postJson('/api/v1/auth/reauthentication', ['recovery_code' => 'code-secours-1'])->assertOk();
+
+    foreach (routesEcritureProprietaire() as $route) {
+        expect($appeler($route)->json('code'))->not->toBe('reauthentication_required');
     }
 });
 

@@ -34,7 +34,7 @@ it('garde la variante par défaut qui accepte le mot de passe récent', function
     ($this->session)([])->getJson('/_test/ecriture-souple')->assertForbidden();
 });
 
-it('refuse à un jeton sans session toute écriture : la preuve repose sur la session web', function (): void {
+it('refuse à un jeton sans preuve propre, la session web n\'étant pas la sienne', function (): void {
     $jeton = $this->compte->createToken('mobile')->plainTextToken;
 
     $this->withToken($jeton)->getJson('/_test/ecriture-jeton')->assertForbidden()->assertJsonPath('code', 'reauthentication_required');

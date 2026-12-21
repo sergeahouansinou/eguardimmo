@@ -14,6 +14,6 @@ final readonly class ProofContexts
 
     public function of(Request $request): ProofContext
     {
-        return new ProofContext($request->ip(), $request->userAgent(), $request->hasSession() ? $this->methodes->of($request) : null);
+        return new ProofContext($request->ip(), $request->userAgent(), $this->methodes->of($request));
     }
 }

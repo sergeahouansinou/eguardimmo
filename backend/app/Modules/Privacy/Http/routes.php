@@ -24,7 +24,7 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'verified', 'privacy.pri
         Route::get('/requests', ListMyPrivacyRequestsController::class)->name('privacy.requests.index');
         Route::get('/requests/{privacyRequest}', ShowMyPrivacyRequestController::class)->whereUuid('privacyRequest')->name('privacy.requests.show');
     });
-    Route::get('/requests/{privacyRequest}/export', DownloadPrivacyExportController::class)->whereUuid('privacyRequest')->middleware(['web-session', 'reauthenticated', 'throttle:10,60,privacy-export-download'])->name('privacy.requests.export');
+    Route::get('/requests/{privacyRequest}/export', DownloadPrivacyExportController::class)->whereUuid('privacyRequest')->middleware(['reauthenticated', 'throttle:10,60,privacy-export-download'])->name('privacy.requests.export');
 });
 
 Route::middleware(['auth:sanctum', 'space:organization', 'organization', 'privacy.private'])->prefix('org/{organization}')->group(function (): void {

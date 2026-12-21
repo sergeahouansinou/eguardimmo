@@ -26,7 +26,7 @@ final readonly class ConfirmEmailChange
      * Code faux, expiré, adresse devenue indisponible ou aucune demande : même réponse. Chaque essai est compté avant la
      * comparaison, hors de la transaction finale, pour que l'échec ne l'annule pas.
      */
-    public function handle(User $user, #[SensitiveParameter] string $code, ?string $sessionCourante): User
+    public function handle(User $user, #[SensitiveParameter] string $code, ?string $sessionCourante, ?string $jetonCourant = null): User
     {
         $demande = EmailChangeRequest::query()
             ->where('user_id', $user->id)->whereNull('consumed_at')->where('expires_at', '>', now())
@@ -64,7 +64,7 @@ final readonly class ConfirmEmailChange
             throw ErrorCode::EmailChangeCodeInvalid->problem();
         }
 
-        $this->revoke->handle($user, 'email_changed', $sessionCourante);
+        $this->revoke->handle($user, 'email_changed', $sessionCourante, $jetonCourant);
         Notification::route('mail', $ancienne)->notify(new EmailChangedNotification);
 
         return $user->refresh();

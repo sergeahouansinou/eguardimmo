@@ -19,6 +19,7 @@ use App\Modules\Identity\Http\Controllers\IssueMobileTokenController;
 use App\Modules\Identity\Http\Controllers\IssueSocialMobileTokenController;
 use App\Modules\Identity\Http\Controllers\ListDevicesController;
 use App\Modules\Identity\Http\Controllers\ListProfilesController;
+use App\Modules\Identity\Http\Controllers\ReauthenticateTokenController;
 use App\Modules\Identity\Http\Controllers\RequestEmailChangeController;
 use App\Modules\Identity\Http\Controllers\ResendEmailVerificationController;
 use App\Modules\Identity\Http\Controllers\RevokeCurrentTokenController;
@@ -38,17 +39,16 @@ Route::middleware(['auth:sanctum', 'no-operator-token'])->group(function (): voi
     Route::delete('/me', DeleteAccountController::class)->middleware('throttle:reauth')->name('identity.me.destroy');
     Route::patch('/me', UpdateMeController::class)->middleware('throttle:10,1,profile-update')->name('identity.me.update');
     Route::put('/me/phone', UpdatePhoneController::class)->middleware(['reauthenticated', 'throttle:10,60,phone-update'])->name('identity.phone.update');
-    Route::middleware('web-session')->group(function (): void {
-        Route::post('/me/email-change', RequestEmailChangeController::class)->middleware(['reauthenticated', 'throttle:3,60,email-change'])->name('identity.email-change.store');
-        Route::delete('/me/email-change', CancelEmailChangeController::class)->middleware('throttle:10,60,email-change-cancel')->name('identity.email-change.destroy');
-        Route::post('/me/email-change/confirmation', ConfirmEmailChangeController::class)->middleware('throttle:auth')->name('identity.email-change.confirm');
-    });
+    Route::post('/me/email-change', RequestEmailChangeController::class)->middleware(['reauthenticated', 'throttle:3,60,email-change'])->name('identity.email-change.store');
+    Route::delete('/me/email-change', CancelEmailChangeController::class)->middleware('throttle:10,60,email-change-cancel')->name('identity.email-change.destroy');
+    Route::post('/me/email-change/confirmation', ConfirmEmailChangeController::class)->middleware('throttle:auth')->name('identity.email-change.confirm');
     Route::get('/me/security', ShowSecurityController::class)->name('identity.security');
     Route::get('/me/sign-in-activity', ShowSignInActivityController::class)->middleware('throttle:30,1,sign-in-activity')->name('identity.sign-in-activity');
     Route::get('/me/profiles', ListProfilesController::class)->name('identity.profiles');
     Route::get('/me/devices', ListDevicesController::class)->name('identity.devices.index');
     Route::delete('/me/devices/{device}', RevokeDeviceController::class)->whereUuid('device')->name('identity.devices.destroy');
     Route::delete('/auth/token', RevokeCurrentTokenController::class)->name('identity.token.destroy');
+    Route::post('/auth/reauthentication', ReauthenticateTokenController::class)->middleware('throttle:reauth')->name('identity.token.reauthenticate');
 });
 
 Route::middleware('throttle:auth')->group(function (): void {

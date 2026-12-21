@@ -144,6 +144,6 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified
     Route::get('/interventions/{intervention}/files/{file}', DownloadOwnerFileController::class)->whereUuid(['intervention', 'file'])->name('maintenance.owner.files.download');
 });
 
-Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified', 'web-session', 'throttle:10,1,owner-decision', 'two-factor', 'reauthenticated:two-factor'])->prefix('owner')->group(function (): void {
+Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified', 'throttle:10,1,owner-decision', 'two-factor', 'reauthenticated:two-factor'])->prefix('owner')->group(function (): void {
     Route::post('/interventions/{intervention}/approvals/{approval}/decision', DecideOwnerApprovalController::class)->whereUuid(['intervention', 'approval'])->name('maintenance.owner.approvals.decide');
 });

@@ -106,5 +106,5 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'verified', 'parties.pri
 
 Route::middleware(['auth:sanctum', 'no-operator-token', 'space:owner', 'verified', 'throttle:30,1,owner-links'])->prefix('owner/links')->group(function (): void {
     Route::get('/', ListOwnerLinksController::class)->name('parties.owner.links.index');
-    Route::delete('/{access}', RevokeOwnerLinkController::class)->whereUuid('access')->middleware('web-session')->name('parties.owner.links.destroy');
+    Route::delete('/{access}', RevokeOwnerLinkController::class)->whereUuid('access')->name('parties.owner.links.destroy');
 });

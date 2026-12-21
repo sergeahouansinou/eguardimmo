@@ -17,7 +17,7 @@ final readonly class VerifyTwoFactorCode
 {
     private const ANTI_REJEU_TOTP_SECONDES = 150;
 
-    private const PREFIXE_CLE_SESSION = 'session-proof:';
+    public const PREFIXE_CLE_SESSION = 'session-proof:';
 
     public function __construct(
         private TwoFactorAuthenticationProvider $provider,
