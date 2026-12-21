@@ -1,6 +1,7 @@
 # ADR 0004 — Authentification centralisée et connexion Google / Apple
 
 Statut : accepté (2026-11-13), révisé le même jour : la console sort du hub (section « Console »). Complète l'ADR 0002 (Sanctum) et l'ADR 0003 (espaces). Plan : `../.claude/PRPs/plans/auth-centralisee-google-apple.plan.md`.
+Amendement (2026-12-21, ADR 0045) : un jeton mobile prouve sa présence par `POST /api/v1/auth/reauthentication` (mêmes preuves que la suppression de compte, preuve de 10 minutes liée au jeton) ; `reauthenticated` lit cette preuve comme celle de la session.
 Amendement (2026-11-16, ADR 0024) : le locataire s'inscrit par l'inscription ordinaire, sans `IntendedProfile` ; son profil n'est acquis que par l'acceptation d'une invitation envoyée par une organisation, sur une adresse vérifiée égale à l'adresse invitée. Aucun rattachement par e-mail seul (même raison que la liaison automatique écartée ci-dessous).
 Amendement (2026-11-25, mot de passe) : 6 caractères au minimum dans tous les environnements, sans exigence de composition ni contrôle de fuite, à la demande du produit ; plus faible que les recommandations OWASP et NIST (8 au minimum). La règle vaut pour tous les comptes, opérateurs compris (décision du même jour). Limitation de débit, verrou de compte et 2FA obligatoire de la console inchangés : le jeton console exige un opérateur actif à 2FA confirmée et un code à chaque connexion, et chaque écriture une nouvelle preuve 2FA.
 Amendement (2026-11-25, double authentification des opérateurs) : le seul mot de passe ne donne jamais accès à la console.
