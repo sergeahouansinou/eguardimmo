@@ -295,7 +295,7 @@ void main() {
   ) async {
     await _open(tester);
     expect(find.text('Jeanne Martin'), findsOneWidget);
-    expect(find.text('JM'), findsOneWidget);
+    expect(find.text('JM'), findsNothing);
     expect(find.text('SeBook'), findsNothing);
     expect(find.textContaining('Bonjour Jeanne,'), findsOneWidget);
     expect(
