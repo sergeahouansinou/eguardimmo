@@ -97,7 +97,7 @@ final readonly class AttestationSnapshot
                 'professional_card_number' => $identite->professionalCardNumber,
             ],
             'lease' => ['id' => $bail->id, 'reference' => $bail->reference, 'starts_on' => $bail->startsOn],
-            'tenants' => array_map(fn (LeasePartyData $l): array => ['party_id' => $l->partyId, 'name' => $fiches[$l->partyId]->displayName], $locataires),
+            'tenants' => array_map(fn (LeasePartyData $l): array => ['party_id' => $l->partyId, 'name' => ($fiches[$l->partyId] ?? throw ErrorCode::AttestationTenantUnavailable->problem())->displayName], $locataires),
             'unit' => $lot === null ? null : ['id' => $lot->id, 'reference' => $lot->reference, 'property_name' => $lot->propertyName, 'address' => $lot->address],
             'period' => $demande->type === AttestationType::Rent ? ['start' => $demande->periodStart, 'end' => $demande->periodEnd] : null,
             'as_of' => $demande->type === AttestationType::Residence ? $demande->asOf : null,

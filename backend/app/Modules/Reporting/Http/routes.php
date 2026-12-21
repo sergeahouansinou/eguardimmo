@@ -189,13 +189,13 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'r
     Route::get('/agency-analytics/export', ExportAgencyAnalyticsController::class)->name('reporting.agencyAnalytics.export');
 });
 
-Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'reporting.private', 'organization:owner,admin,manager'])->prefix('org/{organization}/reporting')->group(function (): void {
+Route::middleware(['auth:sanctum', 'no-operator-token', 'space:organization', 'reporting.private', 'organization:owner,admin,manager', 'entitled:reporting'])->prefix('org/{organization}/reporting')->group(function (): void {
     Route::middleware('throttle:composed-lists')->group(function (): void {
         Route::get('/attestations', ListAttestationsController::class)->name('reporting.attestations.index');
         Route::get('/leases/{lease}/attestations', ListAttestationsController::class)->whereUuid('lease')->name('reporting.attestations.lease');
     });
 
-    Route::post('/leases/{lease}/attestations', IssueAttestationController::class)->whereUuid('lease')->middleware('throttle:30,1,reporting-attestation')->name('reporting.attestations.store');
+    Route::post('/leases/{lease}/attestations', IssueAttestationController::class)->whereUuid('lease')->middleware('throttle:10,1,reporting-attestation')->name('reporting.attestations.store');
     Route::get('/attestations/{attestation}/pdf', DownloadAttestationPdfController::class)->whereUuid('attestation')->middleware('throttle:60,1,reporting-attestation-pdf')->name('reporting.attestations.pdf');
 });
 
