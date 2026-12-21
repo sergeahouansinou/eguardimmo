@@ -33,6 +33,7 @@ class const UnpaidCard({
   super.key,
   required final UnpaidItem item,
   final Widget? footer,
+  final VoidCallback? onTap,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -44,6 +45,7 @@ class const UnpaidCard({
         ? null
         : Formatters.dateRange(item.periodStart!, item.periodEnd!);
     return InfoCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -149,8 +151,11 @@ class const InterventionCard({
   }
 }
 
-class const PropertyCard({super.key, required final AgencyProperty property})
-    extends StatelessWidget {
+class const PropertyCard({
+  super.key,
+  required final AgencyProperty property,
+  final VoidCallback? onTap,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -158,6 +163,7 @@ class const PropertyCard({super.key, required final AgencyProperty property})
       color: context.palette.textMuted,
     );
     return InfoCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -173,8 +179,11 @@ class const PropertyCard({super.key, required final AgencyProperty property})
   }
 }
 
-class const LeaseCard({super.key, required final AgencyLease lease})
-    extends StatelessWidget {
+class const LeaseCard({
+  super.key,
+  required final AgencyLease lease,
+  final VoidCallback? onTap,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -182,6 +191,7 @@ class const LeaseCard({super.key, required final AgencyLease lease})
       color: context.palette.textMuted,
     );
     return InfoCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -26,6 +26,9 @@ import '../../features/tenant/services/tenant_leases_service.dart';
 import '../../features/tenant/services/tenant_maintenance_service.dart';
 import '../../features/tenant/services/tenant_payments_service.dart';
 import '../../features/tenant/services/tenant_rent_service.dart';
+import '../documents/pdf_renderer.dart';
+import '../media/media_cache.dart';
+import '../media/media_repository.dart';
 import '../security/payment_redirect_policy.dart';
 import '../security/pinned_transport.dart';
 import '../services/api_client.dart';
@@ -46,6 +49,8 @@ final List<SingleChildWidget> independentServices = [
   Provider<TokenStorage>(create: (_) => SecureTokenStorage()),
   Provider<AppClock>(create: (_) => const AppClock()),
   Provider<FileSharer>(create: (_) => FileSharer()),
+  Provider<MediaCache>(create: (_) => MediaCache()),
+  Provider<PdfRenderer>(create: (_) => PdfRenderer()),
   Provider<PhotoPicker>(create: (_) => PhotoPicker()),
   Provider<UrlOpener>(create: (_) => const UrlOpener()),
   Provider<PaymentSheet>(create: (_) => const PaymentSheet()),
@@ -76,6 +81,12 @@ final List<SingleChildWidget> dependentServices = [
       return session..bootstrap();
     },
     update: (_, _, session) => session!,
+  ),
+  ProxyProvider3<ApiClient, MediaCache, SessionViewModel, MediaRepository>(
+    create: (context) =>
+        MediaRepository(context.read<ApiClient>(), context.read<MediaCache>()),
+    update: (_, _, _, session, repository) =>
+        repository!..bind(session.user?.id),
   ),
   // Profils
   ProxyProvider<ApiClient, ProfilesService>(

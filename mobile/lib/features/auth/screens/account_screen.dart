@@ -18,7 +18,11 @@ class const AccountScreen({super.key, required final AppConfig config})
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Compte')),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        titleSpacing: AppSpacing.screenGutter,
+        title: const Text('Compte'),
+      ),
       body: SafeArea(
         child: SessionGate(
           signedOutMessage: 'Connectez-vous pour accéder à votre compte.',

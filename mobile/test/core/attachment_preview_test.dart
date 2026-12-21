@@ -56,11 +56,13 @@ void main() {
     expect(find.text('1 Ko'), findsOneWidget);
   });
 
-  testWidgets('PDF : ni téléchargé ni ouvert, l’écran le dit', (tester) async {
+  testWidgets('type non affichable : ni téléchargé ni ouvert, l’écran le dit', (
+    tester,
+  ) async {
     var loads = 0;
     await _pump(
       tester,
-      mimeType: 'application/pdf',
+      mimeType: 'application/zip',
       load: () async {
         loads += 1;
         return _pixel;
@@ -70,6 +72,7 @@ void main() {
     expect(loads, 0);
     expect(find.byType(Image), findsNothing);
     expect(find.textContaining('Aperçu indisponible'), findsOneWidget);
+    expect(find.textContaining('depuis le site'), findsNothing);
   });
 
   testWidgets('image trop lourde : pas de téléchargement', (tester) async {

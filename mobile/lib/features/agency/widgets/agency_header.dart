@@ -9,11 +9,6 @@ import '../../profiles/widgets/profile_menu_button.dart';
 /// En-tête de l'accueil agence : la personne connectée à gauche, l'agence
 /// active (et le changement de profil) à droite.
 class const AgencyHeader({super.key}) extends StatelessWidget {
-  static String initials(String name) {
-    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-    return words.take(2).map((w) => w.substring(0, 1).toUpperCase()).join();
-  }
-
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
@@ -31,20 +26,6 @@ class const AgencyHeader({super.key}) extends StatelessWidget {
           ),
           child: Row(
             children: [
-              ExcludeSemantics(
-                child: CircleAvatar(
-                  radius: AppSpacing.md + AppSpacing.xs,
-                  backgroundColor: p.primarySoft,
-                  child: Text(
-                    initials(name),
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: p.onPrimarySoft,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
                   name,

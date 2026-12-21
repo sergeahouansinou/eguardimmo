@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/features/agency/widgets/agency_cards.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/agency_actions_api.dart';
@@ -6,6 +7,16 @@ import '../../helpers/agency_actions_harness.dart';
 import '../../helpers/agency_api.dart';
 import '../../helpers/api_fixtures.dart';
 import '../../helpers/fakes.dart';
+
+Future<void> _openCase(WidgetTester tester) async {
+  await tester.tap(find.textContaining('REC-2026-0001'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openFirst(WidgetTester tester) async {
+  await tester.tap(find.byType(UnpaidCard).first);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   group('relance d’impayé', () {
@@ -25,11 +36,8 @@ void main() {
         server: server,
         path: RouteName.agencyUnpaid,
       );
+      await _openCase(tester);
       expect(find.text('Relancer'), findsOneWidget);
-      expect(
-        find.textContaining('Aucun dossier de recouvrement'),
-        findsNWidgets(2),
-      );
       await tapText(tester, 'Relancer');
       await tapText(tester, 'Appel');
       await tester.enterText(sheetField(), 'Pas de réponse.');
@@ -56,6 +64,7 @@ void main() {
         server: server,
         path: RouteName.agencyUnpaid,
       );
+      await _openCase(tester);
       await tapText(tester, 'Relancer');
       await tapText(tester, 'Continuer');
       await tapText(tester, 'Revenir');
@@ -74,6 +83,7 @@ void main() {
         server: server,
         path: RouteName.agencyUnpaid,
       );
+      await _openCase(tester);
       await tapText(tester, 'Relancer');
       await tapText(tester, 'Continuer');
       await tapText(tester, 'Confirmer la relance');
@@ -85,11 +95,15 @@ void main() {
       tester,
     ) async {
       await openIntervention(tester, path: RouteName.agencyUnpaid);
+      await _openFirst(tester);
       expect(find.text('Relancer'), findsNothing);
       expect(
-        find.textContaining('Aucun dossier de recouvrement'),
-        findsWidgets,
+        find.text(
+          'Aucun dossier de recouvrement n’est ouvert pour cette créance.',
+        ),
+        findsOneWidget,
       );
+      expect(find.textContaining('depuis le site'), findsNothing);
     });
 
     testWidgets('comptable : lecture seule, pas de bouton', (tester) async {
@@ -101,8 +115,9 @@ void main() {
         server: server,
         path: RouteName.agencyUnpaid,
       );
+      await _openCase(tester);
       expect(find.text('Relancer'), findsNothing);
-      expect(find.textContaining('Lecture seule'), findsWidgets);
+      expect(find.textContaining('Lecture seule'), findsOneWidget);
     });
   });
 }

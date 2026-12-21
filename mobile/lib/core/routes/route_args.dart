@@ -32,3 +32,13 @@ class const ListingArgs(final String ref) {
   @override
   String toString() => 'ListingArgs($ref)';
 }
+
+/// Argument d'une fiche ouverte depuis une liste déjà chargée : l'élément
+/// affiché est transmis tel quel, sans nouvelle requête. Pas de lien profond.
+class const ItemArgs<T extends Object>(final T item) {
+  @override
+  bool operator ==(Object other) => other is ItemArgs<T> && other.item == item;
+
+  @override
+  int get hashCode => item.hashCode;
+}

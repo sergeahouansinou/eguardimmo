@@ -1,7 +1,10 @@
 import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/core/widgets/app_choice_chip.dart';
+import 'package:eguardimmo/features/agency/widgets/agency_cards.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/agency_api.dart';
 import '../../helpers/fakes.dart';
@@ -16,9 +19,11 @@ Future<Harness> _open(
   double textScale = 1,
   List<Map<String, Object?>>? profiles,
   bool selectAgency = true,
+  Map<String, Object> preferences = const {},
 }) async {
   final app = await pumpApp(
     tester,
+    preferences: preferences,
     handler: handler,
     size: size,
     textScale: textScale,
@@ -295,7 +300,7 @@ void main() {
   ) async {
     await _open(tester);
     expect(find.text('Jeanne Martin'), findsOneWidget);
-    expect(find.text('JM'), findsOneWidget);
+    expect(find.text('JM'), findsNothing);
     expect(find.text('SeBook'), findsNothing);
     expect(find.textContaining('Bonjour Jeanne,'), findsOneWidget);
     expect(
@@ -315,5 +320,96 @@ void main() {
     );
     expect(find.text('Connexion requise'), findsOneWidget);
     expect(app.api.calls.where((c) => c.path.startsWith('/org/')), isEmpty);
+  });
+
+  group('affichage des listes', () {
+    testWidgets(
+      'impayés : recherche, mode compact conservé, fiche au toucher',
+      (tester) async {
+        await _open(tester, path: RouteName.agencyUnpaid);
+        expect(find.text('72 jours de retard'), findsOneWidget);
+
+        await tester.enterText(find.byType(TextField), 'barre');
+        await tester.pumpAndSettle();
+        expect(find.text('Célina Barre'), findsWidgets);
+
+        await tester.enterText(find.byType(TextField), 'zzz');
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Aucun élément ne correspond à ces critères.'),
+          findsOneWidget,
+        );
+        await tester.enterText(find.byType(TextField), '');
+        await tester.pumpAndSettle();
+
+        await _tapText(tester, 'Affichage');
+        await _tapText(tester, 'Compact');
+        await _tapText(tester, 'Terminé');
+        expect(find.byType(UnpaidCard), findsNothing);
+        expect(find.textContaining('de retard ·'), findsWidgets);
+
+        await tester.tap(find.textContaining('de retard ·').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Créance'), findsWidgets);
+        expect(find.text('Rattachement'), findsOneWidget);
+      },
+    );
+
+    testWidgets('impayés : le mode choisi est relu au prochain affichage', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        path: RouteName.agencyUnpaid,
+        preferences: {'affichage.agence.impayes': '{"mode":"compact"}'},
+      );
+      expect(find.byType(UnpaidCard), findsNothing);
+      expect(find.textContaining('de retard ·'), findsWidgets);
+    });
+
+    testWidgets('biens : fiche du bien au toucher', (tester) async {
+      await _open(tester, path: RouteName.agencyPortfolio);
+      await tester.tap(find.text('Résidence Roy'));
+      await tester.pumpAndSettle();
+      expect(find.text('Adresse'), findsOneWidget);
+      expect(find.text('Lots actifs'), findsOneWidget);
+    });
+
+    testWidgets('baux : fiche du bail au toucher', (tester) async {
+      await _open(tester, path: RouteName.agencyPortfolio);
+      await _tapText(tester, 'Baux');
+      await tester.tap(find.text('Édouard Gillet, Léa Gillet'));
+      await tester.pumpAndSettle();
+      expect(find.text('Référence'), findsOneWidget);
+      expect(find.text('Début'), findsOneWidget);
+    });
+
+    testWidgets('interventions : tri par priorité depuis la feuille', (
+      tester,
+    ) async {
+      await _open(tester, path: RouteName.agencyInterventions);
+      await _tapText(tester, 'Affichage');
+      await tester.tap(find.widgetWithText(AppChoiceChip, 'Priorité'));
+      await tester.pumpAndSettle();
+      await _tapText(tester, 'Terminé');
+      expect(find.byType(InterventionCard), findsWidgets);
+      final prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getString('affichage.agence.interventions'),
+        contains('priorite'),
+      );
+    });
+
+    testWidgets('impayés à 320 px et texte agrandi : aucun débordement', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        path: RouteName.agencyUnpaid,
+        size: const Size(320, 3200),
+        textScale: 1.6,
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 }

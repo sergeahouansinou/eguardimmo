@@ -11,6 +11,12 @@ import 'token_storage.dart';
 
 typedef SessionExpiredCallback = void Function();
 
+class const DownloadedFile({
+  required final Uint8List bytes,
+  required final String contentType,
+  final String? fileName,
+}) {}
+
 class ApiClient({
   required String baseUrl,
   required final TokenStorage _tokenStorage,
@@ -37,6 +43,10 @@ class ApiClient({
   static const defaultMaxDownloadBytes = 10 * 1024 * 1024;
   static const imageContentTypes = {'image/jpeg', 'image/png', 'image/webp'};
   static const pdfContentTypes = {'application/pdf'};
+  static const attachmentContentTypes = {
+    ...imageContentTypes,
+    ...pdfContentTypes,
+  };
   static const _tooLarge = 'Ce fichier est trop volumineux pour être ouvert.';
   static const _skipAuthFlag = 'skip_auth';
   static const _sentTokenKey = 'sent_token';
@@ -77,7 +87,19 @@ class ApiClient({
   Future<Uint8List> download(
     String path, {
     int maxBytes = defaultMaxDownloadBytes,
-    Set<String> allowedContentTypes = imageContentTypes,
+    Set<String>? allowedContentTypes = imageContentTypes,
+  }) async => (await fetchFile(
+    path,
+    maxBytes: maxBytes,
+    allowedContentTypes: allowedContentTypes,
+  )).bytes;
+
+  /// Comme [download], en gardant le type et le nom annoncés par le serveur ;
+  /// `allowedContentTypes: null` accepte tout type (document à partager).
+  Future<DownloadedFile> fetchFile(
+    String path, {
+    int maxBytes = defaultMaxDownloadBytes,
+    Set<String>? allowedContentTypes = imageContentTypes,
   }) async {
     final cancel = CancelToken();
     var tooLarge = false;
@@ -102,7 +124,7 @@ class ApiClient({
           .first
           .trim()
           .toLowerCase();
-      if (!allowedContentTypes.contains(type)) {
+      if (allowedContentTypes != null && !allowedContentTypes.contains(type)) {
         throw const FileRejectedException(
           'Ce type de fichier ne peut pas être ouvert dans l’application.',
         );
@@ -112,7 +134,11 @@ class ApiClient({
         throw const FormatException('Fichier : contenu binaire attendu');
       }
       if (data.length > maxBytes) throw const FileRejectedException(_tooLarge);
-      return Uint8List.fromList(data);
+      return DownloadedFile(
+        bytes: Uint8List.fromList(data),
+        contentType: type.isEmpty ? 'application/octet-stream' : type,
+        fileName: _fileName(response.headers.value('content-disposition')),
+      );
     } on DioException catch (error) {
       if (tooLarge) throw const FileRejectedException(_tooLarge);
       final failure = toApiException(_decodeErrorBody(error));
@@ -120,6 +146,21 @@ class ApiClient({
         await _expireSession(error.requestOptions.extra[_sentTokenKey]);
       }
       throw failure;
+    }
+  }
+
+  static String? _fileName(String? disposition) {
+    if (disposition == null) return null;
+    final match = RegExp(
+      r'filename\*?=(?:UTF-8\x27\x27)?"?([^";]+)"?',
+      caseSensitive: false,
+    ).firstMatch(disposition);
+    final raw = match?.group(1)?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return Uri.decodeComponent(raw);
+    } on ArgumentError {
+      return raw;
     }
   }
 

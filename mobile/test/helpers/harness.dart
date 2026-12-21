@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/config/provider_manager.dart';
+import 'package:eguardimmo/core/media/media_cache.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/incoming_links.dart';
 import 'package:eguardimmo/core/routes/router_manager.dart';
@@ -18,6 +19,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fakes.dart';
 import 'fixtures.dart';
@@ -66,7 +68,9 @@ Future<Harness> pumpApp(
   PhotoPicker? photoPicker,
   FakePaymentSheet? paymentSheet,
   DateTime? now,
+  Map<String, Object> preferences = const {},
 }) async {
+  SharedPreferences.setMockInitialValues(preferences);
   await initializeDateFormatting('fr_FR');
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -95,6 +99,7 @@ Future<Harness> pumpApp(
           ),
           Provider<ApiClient>.value(value: api),
           Provider<FileSharer>.value(value: sharer),
+          Provider<MediaCache>.value(value: MemoryMediaCache()),
           Provider<UrlOpener>.value(value: opener),
           Provider<PaymentSheet>.value(value: sheet),
           Provider<PhotoPicker>.value(value: photoPicker ?? FakePhotoPicker()),

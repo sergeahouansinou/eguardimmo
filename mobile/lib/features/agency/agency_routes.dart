@@ -2,13 +2,23 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
+import '../../core/display/list_display_controller.dart';
 import '../../core/routes/app_routes.dart';
+import '../../core/routes/route_args.dart';
+import '../../core/routes/route_error_screen.dart';
 import '../../core/routes/route_pages.dart';
 import '../profiles/widgets/profile_route_gate.dart';
+import 'display/agency_display_specs.dart';
+import 'models/agency_intervention.dart';
+import 'models/portfolio.dart';
+import 'models/unpaid_item.dart';
 import 'screens/agency_home_screen.dart';
 import 'screens/intervention_detail_screen.dart';
 import 'screens/interventions_screen.dart';
+import 'screens/lease_detail_screen.dart';
 import 'screens/portfolio_screen.dart';
+import 'screens/property_detail_screen.dart';
+import 'screens/unpaid_detail_screen.dart';
 import 'screens/unpaid_screen.dart';
 import 'services/agency_access_service.dart';
 import 'services/agency_maintenance_service.dart';
@@ -59,18 +69,52 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
         create: (_) => UnpaidViewModel(service, organization)..load(),
       ),
       ChangeNotifierProvider(
-        create: (c) =>
-            AgencyAccessViewModel(c.read<AgencyAccessService>(), organization)
-              ..load(),
+        create: (_) => ListDisplayController<UnpaidItem>(unpaidDisplay)..load(),
       ),
     ],
     child: const UnpaidScreen(),
+  ),
+  RouteName.agencyUnpaidItem => _item<UnpaidItem>(
+    arguments,
+    (item) => _page(
+      providers: (service, organization) => [
+        ChangeNotifierProvider(
+          create: (_) => UnpaidViewModel(service, organization),
+        ),
+        ChangeNotifierProvider(
+          create: (c) =>
+              AgencyAccessViewModel(c.read<AgencyAccessService>(), organization)
+                ..load(),
+        ),
+      ],
+      child: UnpaidDetailScreen(item: item),
+    ),
+  ),
+  RouteName.agencyProperty => _item<AgencyProperty>(
+    arguments,
+    (property) => ProfileRouteGate(
+      builder: (_) => AgencyGate(
+        builder: (_, _) => PropertyDetailScreen(property: property),
+      ),
+    ),
+  ),
+  RouteName.agencyLease => _item<AgencyLease>(
+    arguments,
+    (lease) => ProfileRouteGate(
+      builder: (_) =>
+          AgencyGate(builder: (_, _) => LeaseDetailScreen(lease: lease)),
+    ),
   ),
   RouteName.agencyInterventions => _page(
     providers: (service, organization) => [
       ChangeNotifierProvider(
         create: (_) =>
             AgencyInterventionsViewModel(service, organization)..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (_) =>
+            ListDisplayController<AgencyIntervention>(interventionsDisplay)
+              ..load(),
       ),
     ],
     child: const AgencyInterventionsScreen(),
@@ -84,10 +128,26 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
       ChangeNotifierProvider(
         create: (_) => AgencyLeasesViewModel(service, organization)..load(),
       ),
+      ChangeNotifierProvider(
+        create: (_) =>
+            ListDisplayController<AgencyProperty>(propertiesDisplay)..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (_) =>
+            ListDisplayController<AgencyLease>(leasesDisplay)..load(),
+      ),
     ],
     child: const PortfolioScreen(),
   ),
   _ => null,
+};
+
+Widget _item<T extends Object>(
+  Object? arguments,
+  Widget Function(T item) build,
+) => switch (arguments) {
+  ItemArgs<T>(:final item) => build(item),
+  _ => const RouteErrorScreen(),
 };
 
 Widget _intervention(String id) => _page(

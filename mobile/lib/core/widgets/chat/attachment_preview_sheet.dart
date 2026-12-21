@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../documents/document_viewer.dart';
 import '../../services/api_client.dart';
 import '../../services/api_exception.dart';
 import '../../services/app_logger.dart';
@@ -19,24 +20,39 @@ import '../status_pill.dart';
 
 typedef AttachmentLoader = Future<Uint8List> Function();
 
-/// Aperçu d'une pièce jointe. Seules les images s'affichent, après un
-/// téléchargement authentifié ; tout autre type (PDF) n'est ni téléchargé ni
-/// ouvert, l'écran le dit.
+/// Aperçu d'une pièce jointe : une image s'affiche dans une feuille, un PDF
+/// s'ouvre dans la visionneuse de documents ; tout autre type n'est ni
+/// téléchargé ni ouvert, l'écran le dit.
 Future<void> showAttachmentPreview(
   BuildContext context, {
   required String name,
   required String mimeType,
   required int sizeBytes,
   required AttachmentLoader load,
-}) => showAppSheet<void>(
-  context,
-  builder: (_) => AttachmentPreview(
-    name: name,
-    mimeType: mimeType,
-    sizeBytes: sizeBytes,
-    load: load,
-  ),
-);
+}) {
+  if (mimeType == 'application/pdf' &&
+      sizeBytes <= AttachmentPreview.maxPreviewBytes) {
+    return showDocumentViewer(
+      context,
+      title: name,
+      fileName: name,
+      load: () async => DownloadedFile(
+        bytes: await load(),
+        contentType: mimeType,
+        fileName: name,
+      ),
+    );
+  }
+  return showAppSheet<void>(
+    context,
+    builder: (_) => AttachmentPreview(
+      name: name,
+      mimeType: mimeType,
+      sizeBytes: sizeBytes,
+      load: load,
+    ),
+  );
+}
 
 class const AttachmentPreview({
   super.key,
@@ -140,7 +156,7 @@ class _AttachmentPreviewState() extends State<AttachmentPreview> {
         if (!_previewable)
           InlineMessage(
             tone: PillTone.info,
-            message: 'Aperçu indisponible dans l’application pour ce type de fichier. Ouvrez la pièce jointe depuis le site.',
+            message: 'Aperçu indisponible dans l’application pour ce type de fichier.',
           )
         else if (_loading)
           const Skeleton(

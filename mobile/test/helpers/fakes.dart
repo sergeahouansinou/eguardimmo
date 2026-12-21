@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:dio/dio.dart';
+import 'package:eguardimmo/core/media/media_cache.dart';
 import 'package:eguardimmo/core/services/api_client.dart';
 import 'package:eguardimmo/core/services/api_exception.dart';
 import 'package:eguardimmo/core/services/file_sharer.dart';
@@ -9,6 +11,7 @@ import 'package:eguardimmo/core/services/payment_sheet.dart';
 import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/core/services/token_storage.dart';
 import 'package:eguardimmo/core/services/url_opener.dart';
+import 'package:eguardimmo/core/utils/image_header.dart';
 
 class MemoryTokenStorage([var String? token]) implements TokenStorage {
   @override
@@ -99,13 +102,35 @@ class FakeApiClient(var FakeHandler handler, {MemoryTokenStorage? storage})
   Future<Uint8List> download(
     String path, {
     int maxBytes = ApiClient.defaultMaxDownloadBytes,
-    Set<String> allowedContentTypes = ApiClient.imageContentTypes,
+    Set<String>? allowedContentTypes = ApiClient.imageContentTypes,
   }) async {
     final result = await _answer(
       RecordedCall('DOWNLOAD', path, body: allowedContentTypes),
     );
     if (result is Uint8List) return result;
     throw StateError('Le handler doit renvoyer des octets pour $path');
+  }
+
+  @override
+  Future<DownloadedFile> fetchFile(
+    String path, {
+    int maxBytes = ApiClient.defaultMaxDownloadBytes,
+    Set<String>? allowedContentTypes = ApiClient.imageContentTypes,
+  }) async {
+    final bytes = await download(
+      path,
+      maxBytes: maxBytes,
+      allowedContentTypes: allowedContentTypes,
+    );
+    final isPdf =
+        bytes.length > 4 && String.fromCharCodes(bytes.take(4)) == '%PDF';
+    return DownloadedFile(
+      bytes: bytes,
+      contentType: isPdf
+          ? 'application/pdf'
+          : ImageHeaders.parse(bytes)?.format.mimeType ??
+                'application/octet-stream',
+    );
   }
 
   @override
@@ -196,4 +221,28 @@ Uint8List pngHeader({int width = 640, int height = 480}) {
   bytes.setUint32(16, width);
   bytes.setUint32(20, height);
   return bytes.buffer.asUint8List();
+}
+
+/// PNG 1×1 réellement décodable.
+final Uint8List tinyPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAXd8mNgAAAABJRU5ErkJggg==',
+);
+
+/// Cache sans disque : un test de widget ne peut pas attendre un vrai fichier.
+class MemoryMediaCache({super.memoryLimitBytes}) extends MediaCache {
+  MemoryMediaCache.limited({required int memoryLimitBytes})
+    : this(memoryLimitBytes: memoryLimitBytes);
+
+  @override
+  Future<Uint8List?> read(String key) async => peek(key);
+
+  @override
+  Future<void> write(String key, Uint8List bytes, {bool toDisk = true}) =>
+      super.write(key, bytes, toDisk: false);
+
+  @override
+  Future<void> clear() async => clearMemory();
+
+  @override
+  Future<void> remove(String key) async {}
 }
