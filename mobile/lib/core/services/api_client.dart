@@ -73,11 +73,17 @@ class ApiClient({
     headers: headers,
   );
 
-  Future<Object?> put(String path, {Object? body}) =>
-      _send('PUT', path, body: body);
+  Future<Object?> put(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  }) => _send('PUT', path, body: body, headers: headers);
 
-  Future<Object?> patch(String path, {Object? body}) =>
-      _send('PATCH', path, body: body);
+  Future<Object?> patch(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  }) => _send('PATCH', path, body: body, headers: headers);
 
   /// Téléchargement authentifié d'un fichier : les octets ne sont jamais
   /// écrits sur disque ni exécutés ; une erreur du serveur reste un

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../features/agency/agency_routes.dart';
+import '../../features/agency/money/money_routes.dart';
 import '../../features/auth/auth_routes.dart';
 import '../../features/messages/messages_routes.dart';
 import '../../features/owner/owner_routes.dart';
@@ -35,6 +36,7 @@ abstract final class RouterManager() {
     RouteName.agencyUnpaidItem: RouteName.agencyUnpaid,
     RouteName.agencyProperty: RouteName.agencyPortfolio,
     RouteName.agencyLease: RouteName.agencyPortfolio,
+    ...moneyParents,
     RouteName.newConversation: RouteName.messages,
     RouteName.conversation: RouteName.messages,
     RouteName.support: RouteName.messages,
@@ -132,7 +134,8 @@ abstract final class RouterManager() {
       supportPage(name, arguments) ??
       tenantPage(name, arguments) ??
       ownerPage(name) ??
-      agencyPage(name, arguments);
+      agencyPage(name, arguments) ??
+      moneyPage(name, arguments);
 
   static Widget _tabPage(AppTab tab) => switch (tab) {
     AppTab.explore => exploreTab(),

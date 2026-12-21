@@ -31,6 +31,7 @@ abstract final class RouteName() {
   static const agencyPortfolio = '$agencyHome/portefeuille';
   static const agencyProperty = '$agencyPortfolio/bien';
   static const agencyLease = '$agencyPortfolio/bail';
+  static const agencyMoneyHome = '$agencyHome/argent';
 
   static const newConversation = '$messages/conversations/nouvelle';
   static const conversation = '$messages/conversations/detail';

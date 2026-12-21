@@ -34,4 +34,21 @@ abstract final class ReauthGuard() {
     if (proven != true) return null;
     return action();
   }
+
+  /// Comme [run] pour une écriture : l'utilisateur qui renonce à prouver son
+  /// identité déclenche [ReauthDeclined], jamais un succès silencieux.
+  static Future<void> runWrite(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    var done = false;
+    await run<void>(context, () async {
+      await action();
+      done = true;
+    });
+    if (!done) throw const ReauthDeclined();
+  }
 }
+
+/// Écriture abandonnée : la preuve d'identité demandée n'a pas été donnée.
+class const ReauthDeclined() implements Exception {}

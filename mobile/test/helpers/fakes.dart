@@ -91,12 +91,18 @@ class FakeApiClient(var FakeHandler handler, {MemoryTokenStorage? storage})
   );
 
   @override
-  Future<Object?> put(String path, {Object? body}) =>
-      _answer(RecordedCall('PUT', path, body: body));
+  Future<Object?> put(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  }) => _answer(RecordedCall('PUT', path, body: body, headers: headers));
 
   @override
-  Future<Object?> patch(String path, {Object? body}) =>
-      _answer(RecordedCall('PATCH', path, body: body));
+  Future<Object?> patch(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  }) => _answer(RecordedCall('PATCH', path, body: body, headers: headers));
 
   @override
   Future<Uint8List> download(
