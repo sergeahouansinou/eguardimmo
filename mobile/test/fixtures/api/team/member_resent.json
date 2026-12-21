@@ -1,0 +1,23 @@
+{
+  "data": {
+    "id": "0198a000-0000-7000-8000-000000000003",
+    "user_id": null,
+    "first_name": "Fatou",
+    "last_name": "Ndiaye",
+    "email": "fatou@example.com",
+    "role": "manager",
+    "status": "invited",
+    "scope": {
+      "type": "all",
+      "property_ids": []
+    },
+    "two_factor": "pending",
+    "last_login_at": null,
+    "invited_at": "2026-12-21T10:00:00+00:00",
+    "joined_at": null,
+    "message": "Bienvenue dans l'équipe",
+    "self": false,
+    "civility": null,
+    "job_title": null
+  }
+}

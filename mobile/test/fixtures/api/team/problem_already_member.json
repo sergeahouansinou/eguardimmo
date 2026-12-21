@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/already_member",
+  "title": "Conflit",
+  "status": 409,
+  "detail": "Cette personne fait déjà partie de l'organisation.",
+  "code": "already_member",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

@@ -1,0 +1,92 @@
+{
+  "data": [
+    {
+      "id": "0198a000-0000-7000-8000-000000000001",
+      "user_id": "0198b000-0000-7000-8000-000000000001",
+      "first_name": "Awa",
+      "last_name": "Diallo",
+      "email": "awa@agence.bj",
+      "role": "owner",
+      "status": "active",
+      "scope": {
+        "type": "all",
+        "property_ids": []
+      },
+      "two_factor": "enabled",
+      "last_login_at": "2026-12-20T08:11:00+00:00",
+      "invited_at": null,
+      "joined_at": "2026-11-02T09:00:00+00:00",
+      "message": null,
+      "self": true,
+      "civility": "mrs",
+      "job_title": "Directrice"
+    },
+    {
+      "id": "0198a000-0000-7000-8000-000000000002",
+      "user_id": "0198b000-0000-7000-8000-000000000002",
+      "first_name": "Moussa",
+      "last_name": "Traoré",
+      "email": "moussa.traore@agence.bj",
+      "role": "admin",
+      "status": "active",
+      "scope": {
+        "type": "all",
+        "property_ids": []
+      },
+      "two_factor": "disabled",
+      "last_login_at": "2026-12-18T14:30:00+00:00",
+      "invited_at": null,
+      "joined_at": "2026-11-05T10:00:00+00:00",
+      "message": null,
+      "self": false,
+      "civility": null,
+      "job_title": null
+    },
+    {
+      "id": "0198a000-0000-7000-8000-000000000003",
+      "user_id": null,
+      "first_name": "Fatou",
+      "last_name": "Ndiaye",
+      "email": "fatou@example.com",
+      "role": "manager",
+      "status": "invited",
+      "scope": {
+        "type": "all",
+        "property_ids": []
+      },
+      "two_factor": "pending",
+      "last_login_at": null,
+      "invited_at": "2026-12-19T09:00:00+00:00",
+      "joined_at": null,
+      "message": "Bienvenue dans l'équipe",
+      "self": false,
+      "civility": null,
+      "job_title": null
+    },
+    {
+      "id": "0198a000-0000-7000-8000-000000000004",
+      "user_id": "0198b000-0000-7000-8000-000000000004",
+      "first_name": "Koffi",
+      "last_name": "Mensah",
+      "email": "koffi.mensah@agence.bj",
+      "role": "accountant",
+      "status": "disabled",
+      "scope": {
+        "type": "all",
+        "property_ids": []
+      },
+      "two_factor": "enabled",
+      "last_login_at": "2026-11-30T16:45:00+00:00",
+      "invited_at": null,
+      "joined_at": "2026-11-10T08:00:00+00:00",
+      "message": null,
+      "self": false,
+      "civility": null,
+      "job_title": null
+    }
+  ],
+  "meta": {
+    "two_factor_required": false,
+    "seat_limit": 5
+  }
+}
