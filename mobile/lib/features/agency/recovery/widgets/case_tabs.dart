@@ -210,6 +210,11 @@ class const CaseBundlesTab({
                   '${Formatters.dateLong(bundle.generatedOn)} · ${Formatters.fileSize(bundle.sizeBytes)} · ${bundle.totalDue.text}',
                   style: muted,
                 ),
+                for (final piece in bundle.pieces)
+                  Text(
+                    '· ${piece.label}${piece.number == null ? '' : ' ${piece.number}'}',
+                    style: muted,
+                  ),
                 const SizedBox(height: AppSpacing.sm),
                 ActionRow(
                   alignment: WrapAlignment.start,

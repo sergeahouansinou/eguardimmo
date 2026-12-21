@@ -159,6 +159,18 @@ class const Transmission({
   );
 }
 
+class const BundlePiece({
+  required final String label,
+  required final String fileName,
+  final String? number,
+}) {
+  factory BundlePiece.fromJson(Map<String, Object?> json) => BundlePiece(
+    label: Json.string(json, 'label'),
+    number: Json.stringOrNull(json, 'number'),
+    fileName: Json.string(json, 'file_name'),
+  );
+}
+
 class const Bundle({
   required final String id,
   required final String number,
@@ -166,6 +178,7 @@ class const Bundle({
   required final int sizeBytes,
   required final Money totalDue,
   required final List<Transmission> transmissions,
+  final List<BundlePiece> pieces = const [],
 }) {
   factory Bundle.fromJson(Map<String, Object?> json) => Bundle(
     id: Json.string(json, 'id'),
@@ -173,6 +186,13 @@ class const Bundle({
     generatedOn: Json.day(json, 'generated_on'),
     sizeBytes: Json.integer(json, 'size_bytes'),
     totalDue: Money.fromJson(json, 'total_due'),
+    pieces: [
+      for (final piece
+          in json['pieces'] == null
+              ? const <Object?>[]
+              : Json.list(json['pieces'], 'pieces'))
+        BundlePiece.fromJson(Json.object(piece, 'pièce')),
+    ],
     transmissions: [
       for (final entry
           in json['transmissions'] == null

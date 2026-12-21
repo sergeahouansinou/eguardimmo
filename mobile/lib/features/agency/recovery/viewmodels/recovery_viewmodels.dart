@@ -1,3 +1,4 @@
+import '../../../../core/services/api_exception.dart';
 import '../../../../core/state/async_view_model.dart';
 import '../../../../core/state/idempotent_writes.dart';
 import '../models/aged_balance.dart';
@@ -77,16 +78,18 @@ class CaseDetailViewModel(
 }) extends AsyncViewModel<CaseDetail> with IdempotentWrites<CaseDetail> {
   @override
   Future<CaseDetail> fetch() async {
-    final recoveryCase = await _service.recoveryCase(organization, caseId);
-    final acts = _service.acts(organization, caseId);
+    final caseLoad = _service.recoveryCase(organization, caseId);
+    final actsLoad = _service.acts(organization, caseId);
+    await Future.wait<Object?>([caseLoad, actsLoad]);
+    final recoveryCase = await caseLoad;
+    final acts = await actsLoad;
     final bundles = await Future.wait([
       for (final ref in recoveryCase.bundles)
         _service.bundle(organization, ref.id),
     ]);
     return CaseDetail(
       recoveryCase: recoveryCase,
-      acts: (await acts)
-        ..sort((a, b) => b.performedOn.compareTo(a.performedOn)),
+      acts: acts..sort((a, b) => b.performedOn.compareTo(a.performedOn)),
       bundles: bundles,
     );
   }
@@ -198,8 +201,9 @@ class OpenCaseViewModel(
     final account = await _service.debtorAccount(organization, partyId);
     return account.leases.firstWhere(
       (lease) => lease.row.leaseId == leaseId,
-      orElse: () => throw const FormatException(
-        'Ce bail ne figure plus dans la dette du locataire.',
+      orElse: () => throw const ApiException(
+        statusCode: 404,
+        message: 'Ce bail ne figure plus dans la dette du locataire.',
       ),
     );
   }

@@ -130,7 +130,12 @@ class _CaseDetailScreenState()
     final command = await showAppSheet<TransmitCommand>(
       context,
       builder: (_) => TransmitSheet(
-        search: (text) => tenants.search(viewModel.organization, text),
+        loadBailiffs: () => tenants.bailiffs(viewModel.organization),
+        createBailiff: (name, email) => tenants.createBailiff(
+          viewModel.organization,
+          name: name,
+          email: email,
+        ),
       ),
     );
     if (command == null || !mounted) return;

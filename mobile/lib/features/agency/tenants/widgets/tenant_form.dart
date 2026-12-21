@@ -153,7 +153,7 @@ class _TenantFormState() extends State<TenantForm> {
           final proceed = await confirmAction(
             context,
             title: 'Doublon possible',
-            message: '$message\n\nCréer quand même cette fiche ?',
+            message: 'Un contact de votre agence ressemble à celui-ci (même e-mail, téléphone ou pièce d’identité). Créer quand même cette fiche ?',
             confirmLabel: 'Créer quand même',
             keepLabel: 'Revenir',
             destructive: false,

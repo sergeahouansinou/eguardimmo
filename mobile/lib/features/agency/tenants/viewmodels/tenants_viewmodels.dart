@@ -36,11 +36,20 @@ class TenantDetailViewModel(
 
   @override
   Future<TenantDetail> fetch() async {
-    final profile = _service.profile(organization, partyId);
-    final lines = _service.tenancies(organization, partyId);
-    final access = _service.access(organization, partyId);
-    final account = _account();
-    final tenancies = await lines;
+    final profileLoad = _service.profile(organization, partyId);
+    final tenanciesLoad = _service.tenancies(organization, partyId);
+    final accessLoad = _service.access(organization, partyId);
+    final accountLoad = _account();
+    await Future.wait<Object?>([
+      profileLoad,
+      tenanciesLoad,
+      accessLoad,
+      accountLoad,
+    ]);
+    final profile = await profileLoad;
+    final tenancies = await tenanciesLoad;
+    final access = await accessLoad;
+    final account = await accountLoad;
     final tenantLines = [
       for (final line in tenancies)
         if (line.role == LeaseRole.tenant) line,
@@ -57,7 +66,7 @@ class TenantDetailViewModel(
         _service.payments(organization, line.leaseId),
     ]);
     return TenantDetail(
-      profile: await profile,
+      profile: profile,
       leases: [
         ...ownLeases,
         for (final line in tenancies)
@@ -67,8 +76,8 @@ class TenantDetailViewModel(
         ..sort((a, b) => b.dueDate.compareTo(a.dueDate)),
       payments: payments.expand((list) => list).toList()
         ..sort((a, b) => b.receivedOn.compareTo(a.receivedOn)),
-      access: await access,
-      account: await account,
+      access: access,
+      account: account,
     );
   }
 
@@ -82,11 +91,13 @@ class TenantDetailViewModel(
   }
 
   Future<TenantLease> _lease(TenancyLine line) async {
-    final parties = _service.leaseParties(organization, line.leaseId);
-    final balance = await _service.leaseBalance(organization, line.leaseId);
+    final partiesLoad = _service.leaseParties(organization, line.leaseId);
+    final balanceLoad = _service.leaseBalance(organization, line.leaseId);
+    await Future.wait<Object?>([partiesLoad, balanceLoad]);
+    final balance = await balanceLoad;
     return TenantLease(
       line: line,
-      parties: await parties,
+      parties: await partiesLoad,
       balance: balance.balance,
       overdue: balance.overdue,
     );

@@ -85,6 +85,76 @@ class TenantsService(final ApiClient _api) {
         PartySummary.fromJson,
       ).items;
 
+  Future<String> _bailiffCategory(String organization) async {
+    final terms = Json.dataList(
+      await _api.get(
+        '${_base(organization)}/catalog/vocabularies/contact_category/terms',
+      ),
+      'catégories',
+    );
+    for (final term in terms) {
+      final entry = Json.object(term, 'catégorie');
+      if (Json.stringOrNull(entry, 'semantic_key') == 'bailiff') {
+        return Json.string(entry, 'id');
+      }
+    }
+    throw const FormatException(
+      'La catégorie « commissaire de justice » est introuvable.',
+    );
+  }
+
+  Future<List<PartySummary>> bailiffs(String organization) async {
+    final category = await _bailiffCategory(organization);
+    final found = await CursorPages.collect(
+      (cursor) async => CursorPages.parse(
+        await _api.get(
+          '${_base(organization)}/parties',
+          query: {
+            'category': category,
+            'per_page': CursorPages.pageSize,
+            'cursor': ?cursor,
+          },
+        ),
+        'commissaires de justice',
+        PartySummary.fromJson,
+      ),
+    );
+    return [
+      for (final party in found)
+        if (party.email != null && !party.isAnonymized) party,
+    ];
+  }
+
+  Future<PartySummary> createBailiff(
+    String organization, {
+    required String name,
+    required String email,
+  }) async {
+    final category = await _bailiffCategory(organization);
+    final body = Json.data(
+      await _api.post(
+        '${_base(organization)}/parties',
+        body: {
+          'kind': 'company',
+          'company_name': name.trim(),
+          'language': 'fr',
+          'contact_category_ids': [category],
+          'contact_points': [
+            {'type': 'email', 'value': email.trim(), 'primary': true},
+          ],
+        },
+      ),
+      'commissaire de justice',
+    );
+    return PartySummary(
+      id: Json.string(body, 'id'),
+      kind: PartyKind.company,
+      name: Json.string(body, 'display_name'),
+      email: email.trim(),
+      isAnonymized: false,
+    );
+  }
+
   Future<Set<String>> _contactIds(String organization) async {
     final terms = Json.dataList(
       await _api.get(
