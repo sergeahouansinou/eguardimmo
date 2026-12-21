@@ -30,7 +30,7 @@ Widget _page<T extends ChangeNotifier>({
   ),
 );
 
-Widget? ownerPage(String? name) => switch (name) {
+Widget? ownerPage(String? name, Object? arguments) => switch (name) {
   RouteName.ownerHome => _page(
     create: (service, access, _) =>
         OwnerHomeViewModel(service, access.agencyId)..load(),
