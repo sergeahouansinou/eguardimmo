@@ -193,7 +193,6 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
   RouteName.agencyMenu => ProfileRouteGate(
     builder: (_) => AgencyGate(builder: (_, _) => const AgencyMenuScreen()),
   ),
-  _ => null,
   _ =>
     agencyRecoveryPage(name, arguments) ?? agencyTenantsPage(name, arguments),
 };

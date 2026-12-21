@@ -7,15 +7,12 @@ import '../../features/account/services/privacy_service.dart';
 import '../../features/agency/campaigns/campaigns_providers.dart';
 import '../../features/agency/home/services/agency_home_service.dart';
 import '../../features/agency/organization/organization_providers.dart';
+import '../../features/agency/recovery/services/recovery_service.dart';
 import '../../features/agency/services/agency_access_service.dart';
 import '../../features/agency/services/agency_maintenance_service.dart';
 import '../../features/agency/services/agency_service.dart';
 import '../../features/agency/subscription/subscription_providers.dart';
 import '../../features/agency/team/team_providers.dart';
-import '../../features/agency/recovery/services/recovery_service.dart';
-import '../../features/agency/services/agency_access_service.dart';
-import '../../features/agency/services/agency_maintenance_service.dart';
-import '../../features/agency/services/agency_service.dart';
 import '../../features/agency/tenants/services/tenants_service.dart';
 import '../../features/auth/services/auth_service.dart';
 import '../../features/auth/viewmodels/session_viewmodel.dart';
@@ -241,6 +238,7 @@ final List<SingleChildWidget> dependentServices = [
     create: (context) =>
         UnreadCountViewModel(context.read<NotificationsService>()),
     update: (_, _, session, viewModel) => viewModel!..bind(session.user?.id),
+  ),
   ProxyProvider<ApiClient, TenantsService>(
     update: (_, api, _) => TenantsService(api),
   ),
