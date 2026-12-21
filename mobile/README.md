@@ -4,6 +4,29 @@ Application Flutter multi-profils (voyageur, locataire, propriétaire, agence). 
 
 Architecture : par feature (`models`, `services`, `viewmodels`, `screens`, `widgets`), Provider + `ChangeNotifier`, routes nommées (`onGenerateRoute`), Dio. Décisions : ADR 0003, 0004, 0010, 0012, 0041.
 
+## Composants communs
+
+À réutiliser avant d'écrire un équivalent. Tout est sous `lib/core/`.
+
+**Gabarit d'écran** : marge latérale `AppSpacing.screenGutter` pour toute barre ou contenu d'écran (`SubPageScaffold`, `BrandHeader` l'appliquent déjà ; un `AppBar` brut doit poser `titleSpacing: AppSpacing.screenGutter`).
+
+**Images authentifiées** (`core/media/`, aucune dépendance)
+- `AuthImage(path:, width:, height:, fit:, borderRadius:, zoomable:, fallback:)` : charge une image de l'API avec le jeton, cache mémoire (LRU 24 Mo) puis disque (96 Mo, dossier temporaire), squelette pendant le chargement, « Réessayer » en cas d'échec. `zoomable: true` ouvre le visualiseur plein écran (pincer, double toucher).
+- `OrgLogo(name:, organization:, logoVersion:, size:)` : logo d'agence, initiales à défaut. `logoVersion` vient de `AppProfile.logoVersion` (`meta.logo` de `/me/profiles`).
+- `MediaPaths` : `orgLogo`, `orgDocument`, `unitPhotos`, `unitPhoto`. `MediaRepository` (Provider) : `image(path)`, `peekImage(path)`, `document(path)`, `forget(path)` ; le cache est vidé au changement de compte.
+- `showImageViewer(context, images:, initialIndex:)` avec `ViewerImage(title:, load:, fileName:)` ; `ZoomableImage(bytes:)` pour un zoom isolé.
+- Pas de photo de locataire : l'API des parties n'en expose aucune, utiliser `initialsOf(nom)`.
+
+**Documents** (`core/documents/`)
+- `showDocumentViewer(context, title:, load: () => Future<DownloadedFile>, fileName:)` : image, PDF, ou autre type (partage / enregistrement). Charger avec `MediaRepository.document(path)`.
+- `PdfPreview(bytes:)` : pages défilantes, zoom par pincement ou boutons, « Page N sur M ». `PdfRenderer` rend les pages via le canal natif `eguardimmo/pdf` (iOS PDFKit, Android `PdfRenderer`), sans plugin.
+
+**Affichage configurable des listes** (`core/display/`)
+- `ListDisplaySpec<T>(screenId:, sorts:, filters:, searchText:, modes:)` décrit l'écran ; `ListDisplayController<T>(spec)..load()` garde mode, tri et filtres dans `shared_preferences` (clé `affichage.<screenId>`, la recherche n'est jamais gardée).
+- `DisplayListView<T>(controller:, state:, onRefresh:, emptyMessage:, itemBuilder: (context, item, mode))` : barre de recherche + bouton « Affichage », liste, rafraîchissement. `DisplayBar` et `showDisplaySheet` s'utilisent seuls au besoin ; `CompactRow` est la ligne du mode compact.
+- Ajouter un écran : définir le spec, fournir le contrôleur dans les providers de la route, rendre une carte (modes liste et cartes) et une `CompactRow`, ouvrir la fiche au toucher. Exemples : `features/agency/display/agency_display_specs.dart`, `screens/unpaid_screen.dart`.
+- Fiche ouverte depuis une liste chargée : `Navigator.pushNamed(..., arguments: ItemArgs(item))`, sans lien profond.
+
 ## Configuration
 
 Toute valeur variable vient de `env/<env>.json` (`--dart-define-from-file`), lue uniquement par `AppConfig`. Aucun secret dedans : le fichier est compilé dans l'application.
