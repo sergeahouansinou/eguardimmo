@@ -207,7 +207,10 @@ class FakePhotoPicker([var PickedPhoto? next]) implements PhotoPicker {
   final List<PhotoSource> sources = [];
 
   @override
-  Future<PickedPhoto?> pick(PhotoSource source) async {
+  Future<PickedPhoto?> pick(
+    PhotoSource source, {
+    double maxDimension = PhotoPicker.maxDimension,
+  }) async {
     sources.add(source);
     return next;
   }

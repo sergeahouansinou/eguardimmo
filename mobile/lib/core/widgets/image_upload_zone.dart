@@ -17,6 +17,7 @@ class const ImageUploadZone({
   required final String hint,
   required final Future<String?> Function(Uint8List bytes, String mimeType)
   upload,
+  final double maxDimension = PhotoPicker.maxDimension,
   final AppLogger logger = const AppLogger(),
 }) extends StatefulWidget {
   static const deniedAccess =
@@ -37,7 +38,7 @@ class _ImageUploadZoneState() extends State<ImageUploadZone> {
     setState(() => _error = null);
     final PickedPhoto? photo;
     try {
-      photo = await picker.pick(source);
+      photo = await picker.pick(source, maxDimension: widget.maxDimension);
     } on PlatformException catch (failure, stack) {
       widget.logger.error(
         'Sélection de photo impossible',
