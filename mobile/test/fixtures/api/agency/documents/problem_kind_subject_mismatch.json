@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/library_kind_subject_mismatch",
+  "title": "Nature et objet incohérents",
+  "status": 422,
+  "detail": "Cette nature de document impose un objet précis : un mandat pour un mandat, un bail pour un bail.",
+  "code": "library_kind_subject_mismatch",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "https://api.eguardimmo.test/problems/validation_failed",
+  "title": "Données invalides",
+  "status": 422,
+  "detail": "Certaines informations sont invalides.",
+  "code": "validation_failed",
+  "errors": {
+    "display_name": [
+      "Le champ display name ne peut pas dépasser 120 caractères."
+    ],
+    "retention_until": [
+      "Le champ retention until doit être une date postérieure à aujourd'hui."
+    ]
+  },
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+}
