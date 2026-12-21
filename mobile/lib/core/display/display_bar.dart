@@ -118,7 +118,7 @@ class _DisplayBarState<T>() extends State<DisplayBar<T>> {
                             if (widget.shown != null &&
                                 widget.total != null &&
                                 widget.shown != widget.total)
-                              '$widget.shown sur $widget.total',
+                              '${widget.shown} sur ${widget.total}',
                             ...summary,
                           ].join(' · '),
                           style: theme.textTheme.bodySmall?.copyWith(
