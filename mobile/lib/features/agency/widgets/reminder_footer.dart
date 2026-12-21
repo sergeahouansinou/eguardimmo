@@ -5,15 +5,16 @@ import '../../../core/widgets/app_button.dart';
 import '../models/agency_access.dart';
 import '../models/unpaid_item.dart';
 
-/// Pied d'une carte d'impayé : le bouton n'apparaît que pour un impayé déjà
-/// rattaché à un dossier de recouvrement et un rôle autorisé ; sinon, la
-/// raison est dite.
+/// Pied d'une carte d'impayé : selon le rôle, ouvrir un dossier de
+/// recouvrement, ou relancer et ouvrir le dossier déjà rattaché.
 class const ReminderFooter({
   super.key,
   required final UnpaidItem item,
   required final LoadState<AgencyAccess> access,
   required final bool busy,
   required final VoidCallback onRemind,
+  required final VoidCallback onOpenCase,
+  final VoidCallback? onViewCase,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -35,17 +36,36 @@ class const ReminderFooter({
       );
     }
     if (item.caseId == null) {
-      return Text(
-        'Aucun dossier de recouvrement n’est ouvert pour cette créance.',
-        style: style,
-      );
+      return item.partyId == null
+          ? Text(
+              'Locataire non renseigné : le dossier ne peut pas être ouvert.',
+              style: style,
+            )
+          : AppButton(
+              label: 'Ouvrir un dossier de recouvrement',
+              expanded: true,
+              onPressed: onOpenCase,
+            );
     }
-    return AppButton(
-      label: 'Relancer',
-      style: AppButtonStyle.outline,
-      expanded: true,
-      loading: busy,
-      onPressed: onRemind,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppButton(
+          label: 'Relancer',
+          style: AppButtonStyle.outline,
+          expanded: true,
+          loading: busy,
+          onPressed: onRemind,
+        ),
+        if (onViewCase != null)
+          AppButton(
+            label: 'Voir le dossier ${item.caseNumber ?? ''}'.trim(),
+            style: AppButtonStyle.ghost,
+            expanded: true,
+            onPressed: onViewCase,
+          ),
+      ],
     );
   }
 }
