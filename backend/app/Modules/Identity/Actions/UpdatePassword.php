@@ -16,10 +16,10 @@ final readonly class UpdatePassword
         private RecordAudit $audit,
     ) {}
 
-    public function handle(User $user, #[SensitiveParameter] string $password, ?string $sessionCourante): void
+    public function handle(User $user, #[SensitiveParameter] string $password, ?string $sessionCourante, ?string $jetonCourant = null): void
     {
         $user->forceFill(['password' => $password])->save();
-        $this->revoke->handle($user, 'password_updated', $sessionCourante);
+        $this->revoke->handle($user, 'password_updated', $sessionCourante, $jetonCourant);
         $this->audit->handle('auth.password.updated', $user->id);
         $user->notify(new PasswordChangedNotification);
     }

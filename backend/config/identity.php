@@ -17,6 +17,8 @@ return [
 
     'reauthentication_minutes' => (int) env('REAUTHENTICATION_MINUTES', 10),
 
+    'two_factor_setup_minutes' => (int) env('TWO_FACTOR_SETUP_MINUTES', 10),
+
     'owner_invitation_days' => (int) env('OWNER_INVITATION_DAYS', 7),
 
     'owner_invitation_daily_max' => (int) env('OWNER_INVITATION_DAILY_MAX', 100),
