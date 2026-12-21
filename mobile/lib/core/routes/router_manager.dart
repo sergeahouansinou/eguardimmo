@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../features/account/account_routes.dart';
 import '../../features/agency/agency_routes.dart';
 import '../../features/agency/campaigns/campaigns_routes.dart';
+import '../../features/agency/money/money_routes.dart';
 import '../../features/agency/organization/organization_routes.dart';
 import '../../features/agency/subscription/subscription_routes.dart';
 import '../../features/agency/team/team_routes.dart';
@@ -100,6 +101,7 @@ abstract final class RouterManager() {
     RouteName.agencyTasks: RouteName.agencyPlanningHome,
     RouteName.agencyTask: RouteName.agencyTasks,
     RouteName.agencyTaskForm: RouteName.agencyTasks,
+    ...moneyParents,
     RouteName.newConversation: RouteName.messages,
     RouteName.conversation: RouteName.messages,
     RouteName.support: RouteName.messages,
@@ -203,7 +205,8 @@ abstract final class RouterManager() {
       agencyTeamPage(name, arguments) ??
       agencySubscriptionPage(name, arguments) ??
       agencyCampaignsPage(name, arguments) ??
-      agencyPage(name, arguments);
+      agencyPage(name, arguments) ??
+      moneyPage(name, arguments);
 
   static Widget _tabPage(AppTab tab) => switch (tab) {
     AppTab.explore => exploreTab(),

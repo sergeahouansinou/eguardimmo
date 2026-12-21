@@ -95,6 +95,7 @@ abstract final class RouteName() {
   static const agencyTasks = '$agencyPlanningHome/taches';
   static const agencyTask = '$agencyTasks/detail';
   static const agencyTaskForm = '$agencyTasks/formulaire';
+  static const agencyMoneyHome = '$agencyHome/argent';
 
   static const newConversation = '$messages/conversations/nouvelle';
   static const conversation = '$messages/conversations/detail';

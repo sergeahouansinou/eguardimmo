@@ -8,6 +8,8 @@ use App\Shared\Http\ApiProblem;
 
 enum ErrorCode: string
 {
+    private const int RETRY_AFTER_SECONDES = 30;
+
     case EntryNotFound = 'entry_not_found';
     case EntryUnbalanced = 'entry_unbalanced';
     case EntryInvalid = 'entry_invalid';
@@ -24,17 +26,23 @@ enum ErrorCode: string
     case MatchInvalid = 'ledger_match_invalid';
     case MatchUnbalanced = 'ledger_match_unbalanced';
     case MatchLineTaken = 'ledger_match_line_taken';
+    case ExportTooLarge = 'accounting_export_too_large';
+    case ExportPeriodTooLong = 'accounting_export_period_too_long';
+    case PdfUnavailable = 'accounting_pdf_unavailable';
 
     public function problem(?string $detail = null): ApiProblem
     {
-        return new ApiProblem($this->value, $this->status(), $this->title(), $detail ?? $this->detail());
+        $entetes = $this === self::PdfUnavailable ? ['Retry-After' => (string) self::RETRY_AFTER_SECONDES] : [];
+
+        return new ApiProblem($this->value, $this->status(), $this->title(), $detail ?? $this->detail(), $entetes);
     }
 
     public function status(): int
     {
         return match ($this) {
             self::EntryNotFound, self::AccountNotFound, self::MatchNotFound, self::MatchLineNotFound => 404,
-            self::EntryUnbalanced, self::EntryInvalid, self::StatementTooLong, self::MatchInvalid, self::MatchUnbalanced => 422,
+            self::EntryUnbalanced, self::EntryInvalid, self::StatementTooLong, self::MatchInvalid, self::MatchUnbalanced, self::ExportTooLarge, self::ExportPeriodTooLong => 422,
+            self::PdfUnavailable => 503,
             self::IdempotencyKeyReused, self::EntryAlreadyReversed, self::EntryIsReversal, self::PeriodClosed, self::PeriodNotClosable, self::PeriodOrder, self::MatchLineTaken => 409,
         };
     }
@@ -58,6 +66,9 @@ enum ErrorCode: string
             self::MatchInvalid => 'Lettrage invalide',
             self::MatchUnbalanced => 'Lettrage déséquilibré',
             self::MatchLineTaken => 'Ligne déjà lettrée',
+            self::ExportTooLarge => 'Export trop volumineux',
+            self::ExportPeriodTooLong => 'Période trop longue pour un PDF',
+            self::PdfUnavailable => 'Service PDF indisponible',
         };
     }
 
@@ -80,6 +91,9 @@ enum ErrorCode: string
             self::MatchInvalid => 'Un lettrage porte sur au moins deux lignes du même compte, de la même partie et de la même devise.',
             self::MatchUnbalanced => 'Le total des débits doit égaler le total des crédits pour lettrer ces lignes.',
             self::MatchLineTaken => 'Une des lignes est déjà lettrée : délettrez-la d\'abord.',
+            self::ExportTooLarge => 'Trop de lignes pour un export : réduisez la période.',
+            self::ExportPeriodTooLong => 'Un PDF couvre au plus 731 jours : réduisez la période ou demandez un export CSV.',
+            self::PdfUnavailable => 'Le service de génération des PDF ne répond pas : réessayez dans un instant.',
         };
     }
 }
