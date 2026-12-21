@@ -50,10 +50,11 @@ abstract final class Fixtures() {
     required String kind,
     String name = 'Agence Rhône Immo',
     String id = '0193d2a0-0000-7000-8000-0000000000aa',
+    String? logo,
   }) => {
     'space': 'organization',
     'label': name,
-    'meta': {'organization': id, 'kind': kind, 'role': 'owner'},
+    'meta': {'organization': id, 'kind': kind, 'role': 'owner', 'logo': logo},
   };
 
   static Map<String, Object?> operatorProfile() => {

@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/config/provider_manager.dart';
+import 'package:eguardimmo/core/media/media_cache.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/incoming_links.dart';
 import 'package:eguardimmo/core/routes/router_manager.dart';
@@ -95,6 +96,7 @@ Future<Harness> pumpApp(
           ),
           Provider<ApiClient>.value(value: api),
           Provider<FileSharer>.value(value: sharer),
+          Provider<MediaCache>.value(value: MemoryMediaCache()),
           Provider<UrlOpener>.value(value: opener),
           Provider<PaymentSheet>.value(value: sheet),
           Provider<PhotoPicker>.value(value: photoPicker ?? FakePhotoPicker()),

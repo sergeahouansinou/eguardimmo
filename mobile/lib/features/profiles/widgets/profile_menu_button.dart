@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/media/org_logo.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/router_manager.dart';
 import '../../../core/state/load_state.dart';
@@ -34,6 +35,15 @@ class const ProfileMenuButton({super.key}) extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (active.organization != null) ...[
+            OrgLogo(
+              name: active.label,
+              organization: active.organization,
+              logoVersion: active.logoVersion,
+              size: 24,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+          ],
           Flexible(
             child: Text(
               active.label,
@@ -104,6 +114,14 @@ class const _ProfileSheet({required final ValueChanged<AppProfile> onSelected})
             selected: profile.id == viewModel.active.id,
             child: ListTile(
               minTileHeight: AppSpacing.minTapTarget,
+              leading: profile.organization == null
+                  ? null
+                  : OrgLogo(
+                      name: profile.label,
+                      organization: profile.organization,
+                      logoVersion: profile.logoVersion,
+                      size: 32,
+                    ),
               title: Text(
                 profile.label,
                 style: Theme.of(context).textTheme.labelLarge,

@@ -1,3 +1,4 @@
+import '../../../core/media/media_paths.dart';
 import '../../../core/services/api_client.dart';
 import '../../../core/services/app_logger.dart';
 import '../../../core/utils/json_reader.dart';
@@ -36,18 +37,23 @@ class const ProfilesService(
         final meta = Json.child(json, 'meta');
         final organization = Json.string(meta, 'organization');
         final id = 'org:$organization';
+        final logoVersion = MediaPaths.logoVersionOf(
+          Json.stringOrNull(meta, 'logo'),
+        );
         return switch (Json.string(meta, 'kind')) {
           'agency' => AppProfile(
             id: id,
             kind: ProfileKind.agency,
             label: label,
             organization: organization,
+            logoVersion: logoVersion,
           ),
           'individual' => AppProfile(
             id: id,
             kind: ProfileKind.owner,
             label: label,
             organization: organization,
+            logoVersion: logoVersion,
           ),
           final other => _skip('type d’organisation « $other »'),
         };
