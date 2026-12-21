@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/action_row.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../models/report_detail.dart';
 import '../models/report_enums.dart';
@@ -27,16 +29,14 @@ class const ReportActions({
       title: report.title,
       fileName: '${report.number ?? 'projet-compte-rendu'}.pdf',
     );
-    final buttons = <Widget>[
-      if (hasDocument)
-        AppButton(
-          label: status == ReportStatus.generated
-              ? 'Aperçu du PDF (projet)'
-              : 'Voir le PDF',
-          style: AppButtonStyle.outline,
-          expanded: true,
-          onPressed: () => flows.openPdf(context, ref),
-        ),
+    final danger = context.palette.onDangerSoft;
+    Widget link(String label, VoidCallback? onPressed, {bool risky = false}) =>
+        TextButton(
+          style: risky ? TextButton.styleFrom(foregroundColor: danger) : null,
+          onPressed: onPressed,
+          child: Text(label),
+        );
+    final primary = <Widget>[
       if (access.prepare && status == ReportStatus.draft)
         AppButton(
           label: 'Générer',
@@ -51,52 +51,52 @@ class const ReportActions({
           loading: disabled,
           onPressed: disabled ? null : () => flows.publish(context),
         ),
+    ];
+    final others = <Widget>[
+      if (hasDocument)
+        link(
+          status == ReportStatus.generated
+              ? 'Aperçu du PDF (projet)'
+              : 'Voir le PDF',
+          () => flows.openPdf(context, ref),
+        ),
       if (access.publish && status == ReportStatus.generated)
-        AppButton(
-          label: report.isScheduled
+        link(
+          report.isScheduled
               ? 'Annuler la programmation'
               : 'Programmer la publication',
-          style: AppButtonStyle.outline,
-          expanded: true,
-          onPressed: disabled
+          disabled
               ? null
               : () => report.isScheduled
                     ? flows.unschedule(context)
                     : flows.schedule(context),
         ),
       if (access.prepare && status.isEditable)
-        AppButton(
-          label: 'Modifier le contenu',
-          style: AppButtonStyle.outline,
-          expanded: true,
-          onPressed: disabled ? null : () => flows.edit(context, detail),
+        link(
+          'Modifier le contenu',
+          disabled ? null : () => flows.edit(context, detail),
         ),
       if (access.publish && status == ReportStatus.published)
-        AppButton(
-          label: 'Rectifier',
-          style: AppButtonStyle.outline,
-          expanded: true,
-          onPressed: disabled ? null : () => flows.rectify(context),
-        ),
+        link('Rectifier', disabled ? null : () => flows.rectify(context)),
       if (access.canExport && hasDocument)
-        AppButton(
-          label: 'Exporter les écritures (CSV)',
-          style: AppButtonStyle.ghost,
-          expanded: true,
-          onPressed: () => flows.shareCsv(context, ref),
+        link(
+          'Exporter les écritures (CSV)',
+          () => flows.shareCsv(context, ref),
         ),
       if (access.prepare && status.isEditable)
-        AppButton(
-          label: 'Abandonner',
-          style: AppButtonStyle.dangerOutline,
-          expanded: true,
-          onPressed: disabled ? null : () => flows.discard(context),
+        link(
+          'Abandonner',
+          disabled ? null : () => flows.discard(context),
+          risky: true,
         ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
-      children: buttons,
+      children: [
+        ...primary,
+        if (others.isNotEmpty) ActionRow(children: others),
+      ],
     );
   }
 }

@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/form_sheet.dart';
 import '../../../../core/widgets/key_value_row.dart';
 import '../../../../core/widgets/section_card.dart';
+import '../../compliance/widgets/form_fields.dart' show SelectField;
 import '../models/attestation.dart';
 import '../viewmodels/attestations_viewmodel.dart';
 
@@ -43,11 +44,10 @@ class const AttestationForm({
       spacing: AppSpacing.md,
       children: [
         if (lease == null)
-          AppButton(
-            label: 'Choisir un bail',
-            style: AppButtonStyle.outline,
-            expanded: true,
-            onPressed: onChooseLease,
+          SelectField(
+            label: 'Bail',
+            placeholder: 'Choisir un bail',
+            onTap: onChooseLease,
           )
         else
           SectionCard(
@@ -90,13 +90,14 @@ class const AttestationForm({
           ),
         ),
         if (viewModel.type == AttestationType.rent) ...[
-          AppButton(
-            label: viewModel.start == null
-                ? 'Début de la période'
-                : 'Du ${Formatters.dateLong(viewModel.start!)}',
-            style: AppButtonStyle.outline,
-            expanded: true,
-            onPressed: () async {
+          SelectField(
+            label: 'Début de la période',
+            placeholder: 'Choisir une date',
+            icon: Icons.calendar_today_outlined,
+            value: viewModel.start == null
+                ? null
+                : Formatters.dateLong(viewModel.start!),
+            onTap: () async {
               final picked = await _pick(
                 context,
                 initial: viewModel.start ?? today,
@@ -106,13 +107,14 @@ class const AttestationForm({
               if (picked != null) viewModel.setPeriod(picked, viewModel.end);
             },
           ),
-          AppButton(
-            label: viewModel.end == null
-                ? 'Fin de la période'
-                : 'Au ${Formatters.dateLong(viewModel.end!)}',
-            style: AppButtonStyle.outline,
-            expanded: true,
-            onPressed: () async {
+          SelectField(
+            label: 'Fin de la période',
+            placeholder: 'Choisir une date',
+            icon: Icons.calendar_today_outlined,
+            value: viewModel.end == null
+                ? null
+                : Formatters.dateLong(viewModel.end!),
+            onTap: () async {
               final picked = await _pick(
                 context,
                 initial: viewModel.end ?? today,
@@ -122,19 +124,22 @@ class const AttestationForm({
               if (picked != null) viewModel.setPeriod(viewModel.start, picked);
             },
           ),
-          AppButton(
-            label: 'Mois dernier',
-            style: AppButtonStyle.ghost,
-            onPressed: viewModel.useLastMonth,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: viewModel.useLastMonth,
+              child: const Text('Mois dernier'),
+            ),
           ),
         ] else
-          AppButton(
-            label: viewModel.asOf == null
-                ? 'Situation à la date du jour'
-                : 'Situation au ${Formatters.dateLong(viewModel.asOf!)}',
-            style: AppButtonStyle.outline,
-            expanded: true,
-            onPressed: () async {
+          SelectField(
+            label: 'Date de la situation',
+            placeholder: 'Situation à la date du jour',
+            icon: Icons.calendar_today_outlined,
+            value: viewModel.asOf == null
+                ? null
+                : Formatters.dateLong(viewModel.asOf!),
+            onTap: () async {
               final picked = await _pick(
                 context,
                 initial: viewModel.asOf ?? today,

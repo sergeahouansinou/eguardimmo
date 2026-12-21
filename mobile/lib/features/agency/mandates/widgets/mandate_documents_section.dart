@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/state/load_state.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/async_section.dart';
 import '../../../../core/widgets/register_row.dart';
 import '../../../../core/widgets/ruled.dart';
@@ -47,11 +46,12 @@ class const MandateDocumentsSection({
         ),
         if (canShare) ...[
           const SizedBox(height: AppSpacing.sm),
-          AppButton(
-            label: 'Partager une pièce',
-            style: AppButtonStyle.outline,
-            expanded: true,
-            onPressed: busy ? null : onShare,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: busy ? null : onShare,
+              child: const Text('Partager une pièce'),
+            ),
           ),
         ],
       ],
@@ -87,9 +87,12 @@ class const _DocumentRow({
         if (canUnshare)
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: busy ? null : onUnshare,
-              child: const Text('Retirer le partage'),
+            child: Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.md),
+              child: TextButton(
+                onPressed: busy ? null : onUnshare,
+                child: const Text('Retirer le partage'),
+              ),
             ),
           ),
       ],

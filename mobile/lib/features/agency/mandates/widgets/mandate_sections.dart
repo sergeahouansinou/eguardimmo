@@ -6,6 +6,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/info_card.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/key_value_row.dart';
+import '../../../../core/widgets/ruled.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../../../core/widgets/timeline.dart';
@@ -90,11 +91,6 @@ class const ConditionsSection({super.key, required final MandateDetail detail})
       title: 'Période et renouvellement',
       children: [
         KeyValueRow(
-          label: 'Début',
-          value: Formatters.dateLong(mandate.startsOn),
-        ),
-        KeyValueRow(label: 'Fin', value: Formatters.dateLong(mandate.endDate)),
-        KeyValueRow(
           label: 'Renouvellement',
           value: mandate.tacitRenewal
               ? 'Tacite, ${detail.renewalMonths} mois'
@@ -168,7 +164,8 @@ class const FeesSection({
                 ],
         ),
         if (detail.termsHistory.length > 1) ...[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.section),
+          const SectionLabel(title: 'Historique des conditions'),
           Timeline(
             entries: [
               for (final term in detail.termsHistory.reversed)

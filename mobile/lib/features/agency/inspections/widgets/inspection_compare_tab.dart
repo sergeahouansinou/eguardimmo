@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/action_row.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/info_card.dart';
 import '../../../../core/widgets/status_pill.dart';
@@ -87,19 +88,16 @@ class const InspectionCompareTab({
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
+        ActionRow(
+          alignment: WrapAlignment.start,
           children: [
-            AppButton(
-              label: 'PDF d’entrée',
-              style: AppButtonStyle.outline,
+            TextButton(
               onPressed: () => onOpenDocument(entry),
+              child: const Text('PDF d’entrée'),
             ),
-            AppButton(
-              label: 'PDF de sortie',
-              style: AppButtonStyle.outline,
+            TextButton(
               onPressed: () => onOpenDocument(exit),
+              child: const Text('PDF de sortie'),
             ),
           ],
         ),

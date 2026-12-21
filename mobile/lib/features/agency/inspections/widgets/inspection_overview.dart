@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/action_row.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/info_card.dart';
 import '../../../../core/widgets/key_value_row.dart';
@@ -101,15 +102,16 @@ class const InspectionOverview({
         const SizedBox(height: AppSpacing.md),
         _Signatories(signatories: inspection.signatories),
         const SizedBox(height: AppSpacing.md),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
+        ActionRow(
+          alignment: WrapAlignment.start,
           children: [
-            AppButton(label: 'Ouvrir le PDF', onPressed: onOpenDocument),
-            AppButton(
-              label: 'Partager le PDF',
-              style: AppButtonStyle.outline,
+            TextButton(
+              onPressed: onOpenDocument,
+              child: const Text('Ouvrir le PDF'),
+            ),
+            TextButton(
               onPressed: onShareDocument,
+              child: const Text('Partager le PDF'),
             ),
           ],
         ),

@@ -98,9 +98,7 @@ class const SelectField({
           child: InkWell(
             onTap: onTap,
             child: InputDecorator(
-              isEmpty: value == null,
               decoration: InputDecoration(
-                hintText: placeholder,
                 errorText: error,
                 enabled: onTap != null,
                 suffixIcon: clearable
@@ -115,8 +113,10 @@ class const SelectField({
                     : Icon(icon, size: AppSpacing.icon, color: p.textMuted),
               ),
               child: Text(
-                value ?? '',
-                style: theme.textTheme.bodyMedium,
+                value ?? placeholder,
+                style: value == null
+                    ? theme.textTheme.bodyMedium?.copyWith(color: p.textSubtle)
+                    : theme.textTheme.bodyMedium,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),

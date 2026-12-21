@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/register_row.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../../../core/widgets/status_pill.dart';
@@ -50,11 +49,12 @@ class const MandateUnitsSection({
         ),
         if (canAdd) ...[
           const SizedBox(height: AppSpacing.sm),
-          AppButton(
-            label: 'Ajouter un bien',
-            style: AppButtonStyle.outline,
-            expanded: true,
-            onPressed: busy ? null : onAdd,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: busy ? null : onAdd,
+              child: const Text('Ajouter un bien'),
+            ),
           ),
         ],
       ],
@@ -100,12 +100,15 @@ class const _UnitRow({
         if (onRemove != null || onEnd != null)
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: busy ? null : (onRemove ?? onEnd),
-              child: Text(
-                onRemove != null
-                    ? 'Retirer du brouillon'
-                    : 'Mettre fin à la couverture',
+            child: Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.md),
+              child: TextButton(
+                onPressed: busy ? null : (onRemove ?? onEnd),
+                child: Text(
+                  onRemove != null
+                      ? 'Retirer du brouillon'
+                      : 'Mettre fin à la couverture',
+                ),
               ),
             ),
           ),

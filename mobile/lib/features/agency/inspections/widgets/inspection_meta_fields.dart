@@ -5,10 +5,10 @@ import '../../../../core/services/app_clock.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/form_sheet.dart';
+import '../../compliance/widgets/form_fields.dart' show SelectField;
 import '../models/inspection.dart';
 import 'inspection_meta_controller.dart';
 
@@ -57,13 +57,12 @@ class const InspectionMetaFields({
             ),
             const SizedBox(height: AppSpacing.md),
           ],
-          Text('Date de réalisation', style: theme.textTheme.labelLarge),
-          const SizedBox(height: AppSpacing.sm),
-          AppButton(
-            label: Formatters.dateLong(controller.date),
-            style: AppButtonStyle.outline,
-            expanded: true,
-            onPressed: () async {
+          SelectField(
+            label: 'Date de réalisation',
+            placeholder: 'Choisir une date',
+            value: Formatters.dateLong(controller.date),
+            icon: Icons.calendar_today_outlined,
+            onTap: () async {
               final picked = await showDatePicker(
                 context: context,
                 initialDate: controller.date.isAfter(today)
@@ -135,10 +134,9 @@ class const InspectionMetaFields({
           if (controller.canAddSignatory)
             Align(
               alignment: Alignment.centerLeft,
-              child: AppButton(
-                label: 'Ajouter un signataire',
-                style: AppButtonStyle.outline,
+              child: TextButton(
                 onPressed: controller.addSignatory,
+                child: const Text('Ajouter un signataire'),
               ),
             ),
         ],

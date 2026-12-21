@@ -30,11 +30,6 @@ class const DocumentFacts({
           value: Formatters.fileSize(file.sizeBytes),
         ),
         KeyValueRow(
-          label: 'Analyse antivirus',
-          value: file.scanStatus.label,
-          tone: scanTone(file.scanStatus),
-        ),
-        KeyValueRow(
           label: 'Déposé le',
           value: Formatters.dateTime(document.createdAt.toLocal()),
         ),

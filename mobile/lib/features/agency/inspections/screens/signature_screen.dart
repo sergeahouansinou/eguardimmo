@@ -138,11 +138,24 @@ class _SignatureScreenState() extends State<SignatureScreen> {
                 child: SignaturePad(controller: _pad),
               ),
               const SizedBox(height: AppSpacing.xs),
-              Text(
-                'Signez au doigt ou au stylet dans le cadre.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: context.palette.textMuted,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Signez au doigt ou au stylet dans le cadre.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: context.palette.textMuted,
+                      ),
+                    ),
+                  ),
+                  ListenableBuilder(
+                    listenable: _pad,
+                    builder: (_, _) => TextButton(
+                      onPressed: _pad.hasDrawn ? _pad.clear : null,
+                      child: const Text('Effacer'),
+                    ),
+                  ),
+                ],
               ),
               if (_error case final message?) ...[
                 const SizedBox(height: AppSpacing.md),
@@ -156,21 +169,14 @@ class _SignatureScreenState() extends State<SignatureScreen> {
                 onPressed: _saving ? null : _confirm,
               ),
               const SizedBox(height: AppSpacing.sm),
-              ListenableBuilder(
-                listenable: _pad,
-                builder: (_, _) => AppButton(
-                  label: 'Effacer',
-                  style: AppButtonStyle.outline,
-                  expanded: true,
-                  onPressed: _pad.hasDrawn ? _pad.clear : null,
+              Align(
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.palette.onDangerSoft,
+                  ),
+                  onPressed: _saving ? null : _refuse,
+                  child: const Text('Le signataire refuse de signer'),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppButton(
-                label: 'Le signataire refuse de signer',
-                style: AppButtonStyle.dangerOutline,
-                expanded: true,
-                onPressed: _saving ? null : _refuse,
               ),
             ],
           ),

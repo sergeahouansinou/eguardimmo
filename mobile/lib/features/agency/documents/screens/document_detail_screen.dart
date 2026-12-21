@@ -205,7 +205,8 @@ class _DocumentDetailScreenState()
           ),
           const SizedBox(height: AppSpacing.md),
           DocumentFacts(document: document, overview: overview),
-          if (document.subject != null)
+          if (document.subject != null) ...[
+            const SizedBox(height: AppSpacing.sm),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
@@ -217,6 +218,7 @@ class _DocumentDetailScreenState()
                 label: const Text('Voir le dossier'),
               ),
             ),
+          ],
           if (document.description case final text?
               when text.trim().isNotEmpty) ...[
             const SizedBox(height: AppSpacing.lg),

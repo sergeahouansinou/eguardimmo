@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/widgets/register_row.dart';
+import '../../compliance/widgets/form_fields.dart' show SelectField;
 import '../models/mandate_options.dart';
 import 'form_fields.dart';
 
@@ -17,19 +17,12 @@ class const PickerField({
   final String? error,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(label, style: Theme.of(context).textTheme.labelLarge),
-      const SizedBox(height: AppSpacing.sm),
-      AppButton(
-        label: value ?? placeholder,
-        style: AppButtonStyle.outline,
-        expanded: true,
-        onPressed: onTap,
-      ),
-      FieldError(message: error),
-    ],
+  Widget build(BuildContext context) => SelectField(
+    label: label,
+    placeholder: placeholder,
+    value: value,
+    error: error,
+    onTap: onTap,
   );
 }
 
@@ -58,11 +51,12 @@ class const SelectedUnits({
             ),
           ],
         ),
-      AppButton(
-        label: 'Ajouter un bien',
-        style: AppButtonStyle.outline,
-        expanded: true,
-        onPressed: onAdd,
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          onPressed: onAdd,
+          child: const Text('Ajouter un bien'),
+        ),
       ),
       FieldError(message: error),
     ],

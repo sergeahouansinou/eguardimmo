@@ -47,6 +47,15 @@ class const ReportMandate({
   required final String reference,
   required final String status,
 }) {
+  String get statusLabel => switch (status) {
+    'draft' => 'Brouillon',
+    'active' => 'Actif',
+    'suspended' => 'Suspendu',
+    'terminated' => 'Terminé',
+    'expired' => 'Expiré',
+    _ => status,
+  };
+
   factory ReportMandate.fromJson(Map<String, Object?> json) => ReportMandate(
     id: Json.string(json, 'id'),
     reference: Json.string(json, 'reference'),

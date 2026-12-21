@@ -164,7 +164,10 @@ class const ReportScopeCards({super.key, required final ReportDetail detail})
             title: 'Mandats',
             children: [
               for (final mandate in detail.mandates)
-                KeyValueRow(label: mandate.reference, value: mandate.status),
+                KeyValueRow(
+                  label: mandate.reference,
+                  value: mandate.statusLabel,
+                ),
             ],
           ),
         if (detail.receipts.isNotEmpty)

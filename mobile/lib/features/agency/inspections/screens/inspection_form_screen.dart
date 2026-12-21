@@ -17,6 +17,7 @@ import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
 import '../../../../core/widgets/upload_zone.dart';
+import '../../compliance/widgets/form_fields.dart' show SelectField;
 import '../../models/portfolio.dart';
 import '../capture/capture_models.dart';
 import '../models/inspection.dart';
@@ -260,15 +261,11 @@ class _InspectionFormScreenState() extends State<InspectionFormScreen> {
                   ),
                 const SizedBox(height: AppSpacing.md),
               ],
-              Text('Bail', style: theme.textTheme.labelLarge),
-              const SizedBox(height: AppSpacing.sm),
-              AppButton(
-                label: _lease == null
-                    ? 'Choisir un bail'
-                    : LeasePickerSheet.label(_lease!),
-                style: AppButtonStyle.outline,
-                expanded: true,
-                onPressed: () => _chooseLease(leases),
+              SelectField(
+                label: 'Bail',
+                placeholder: 'Choisir un bail',
+                value: _lease == null ? null : LeasePickerSheet.label(_lease!),
+                onTap: () => _chooseLease(leases),
               ),
               if (_lease?.unitLabel case final unit?)
                 Padding(

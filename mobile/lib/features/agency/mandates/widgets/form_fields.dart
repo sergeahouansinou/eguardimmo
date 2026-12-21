@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/form_sheet.dart';
+import '../../compliance/widgets/form_fields.dart' show SelectField;
 
 class const FieldError({super.key, required final String? message})
     extends StatelessWidget {
@@ -64,32 +64,22 @@ class const DateField({
   final DateTime? initialDate,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: AppSpacing.sm),
-        AppButton(
-          label: value == null
-              ? 'Choisir une date'
-              : Formatters.dateLong(value!),
-          style: AppButtonStyle.outline,
-          expanded: true,
-          onPressed: () async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: _clamp(value ?? initialDate ?? DateTime.now()),
-              firstDate: firstDate,
-              lastDate: lastDate,
-            );
-            if (picked != null) onChanged(picked);
-          },
-        ),
-        FieldError(message: error),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => SelectField(
+    label: label,
+    placeholder: 'Choisir une date',
+    value: value == null ? null : Formatters.dateLong(value!),
+    error: error,
+    icon: Icons.calendar_today_outlined,
+    onTap: () async {
+      final picked = await showDatePicker(
+        context: context,
+        initialDate: _clamp(value ?? initialDate ?? DateTime.now()),
+        firstDate: firstDate,
+        lastDate: lastDate,
+      );
+      if (picked != null) onChanged(picked);
+    },
+  );
 
   DateTime _clamp(DateTime date) => date.isBefore(firstDate)
       ? firstDate

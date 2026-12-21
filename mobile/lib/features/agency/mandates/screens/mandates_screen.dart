@@ -7,10 +7,11 @@ import '../../../../core/display/list_display_options.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/action_row.dart';
 import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/widgets/compact_row.dart';
-import '../../../../core/widgets/nav_tile.dart';
+
 import '../../../../core/widgets/sub_page_scaffold.dart';
 import '../models/mandate.dart';
 import '../viewmodels/mandates_list_viewmodel.dart';
@@ -83,21 +84,28 @@ class _MandatesScreenState() extends State<MandatesScreen> {
             ? 'Aucun mandat archivé.'
             : 'Aucun mandat pour le moment.',
         header: [
-          NavTile(
-            icon: Icons.groups_2_outlined,
-            title: 'Mandants',
-            subtitle: 'Propriétaires, biens, reversements',
-            onTap: () =>
-                Navigator.pushNamed<Object?>(context, RouteName.agencyMandants),
-          ),
-          NavTile(
-            icon: Icons.percent_rounded,
-            title: 'Honoraires par défaut',
-            subtitle: 'Conditions proposées aux nouveaux mandats',
-            onTap: () => Navigator.pushNamed<Object?>(
-              context,
-              RouteName.agencyMandateTerms,
-            ),
+          ActionRow(
+            children: [
+              TextButton.icon(
+                onPressed: () => Navigator.pushNamed<Object?>(
+                  context,
+                  RouteName.agencyMandants,
+                ),
+                icon: const Icon(
+                  Icons.groups_2_outlined,
+                  size: AppSpacing.icon,
+                ),
+                label: const Text('Mandants'),
+              ),
+              TextButton.icon(
+                onPressed: () => Navigator.pushNamed<Object?>(
+                  context,
+                  RouteName.agencyMandateTerms,
+                ),
+                icon: const Icon(Icons.percent_rounded, size: AppSpacing.icon),
+                label: const Text('Honoraires par défaut'),
+              ),
+            ],
           ),
         ],
         itemBuilder: (context, item, mode) => switch (mode) {

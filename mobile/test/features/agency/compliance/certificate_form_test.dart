@@ -64,7 +64,7 @@ void main() {
       expect(find.text('Classe énergétique'), findsOneWidget);
       expect(find.textContaining('Classe d’émission de gaz'), findsOneWidget);
       expect(find.text('G'), findsWidgets);
-      await tapText(tester, 'Choisir un type');
+      await tapText(tester, 'Diagnostic de performance énergétique');
     });
 
     testWidgets('changer de type remplace les champs', (tester) async {

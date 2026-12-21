@@ -197,6 +197,7 @@ class _FormBodyState() extends State<_FormBody> {
               LabeledTextField(
                 label: 'Référence',
                 optional: true,
+                placeholder: 'Ex. : DPE-2026-118',
                 controller: _reference,
                 maxLength: 120,
                 enabled: !busy,

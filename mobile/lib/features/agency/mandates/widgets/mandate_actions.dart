@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/action_row.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../models/mandate_detail.dart';
 import '../models/mandate_enums.dart';
@@ -23,62 +25,57 @@ class const MandateActionButtons({
   @override
   Widget build(BuildContext context) {
     final mandate = detail.summary;
-    AppButton button(
-      String label,
-      VoidCallback onPressed, {
-      AppButtonStyle style = AppButtonStyle.outline,
-    }) => AppButton(
+    final danger = context.palette.onDangerSoft;
+    Widget primary(String label, VoidCallback onPressed) => AppButton(
       label: label,
-      style: style,
       expanded: true,
       loading: busy,
       onPressed: busy ? null : onPressed,
     );
-    final buttons = <Widget>[
-      if (mandate.isArchived)
-        button('Restaurer le mandat', onRestore, style: AppButtonStyle.primary)
-      else
-        ...switch (mandate.status) {
-          MandateStatus.draft => [
-            button(
-              'Activer le mandat',
-              onActivate,
-              style: AppButtonStyle.primary,
+    Widget link(String label, VoidCallback onPressed, {bool risky = false}) =>
+        TextButton(
+          style: risky ? TextButton.styleFrom(foregroundColor: danger) : null,
+          onPressed: busy ? null : onPressed,
+          child: Text(label),
+        );
+    final (main, others) = mandate.isArchived
+        ? (primary('Restaurer le mandat', onRestore), <Widget>[])
+        : switch (mandate.status) {
+            MandateStatus.draft => (
+              primary('Activer le mandat', onActivate),
+              [
+                link('Modifier le brouillon', onEdit),
+                link('Archiver le brouillon', onArchive),
+              ],
             ),
-            button('Modifier le brouillon', onEdit),
-            button('Archiver le brouillon', onArchive),
-          ],
-          MandateStatus.active => [
-            button('Renouveler', onRenew),
-            button('Modifier la note et le renouvellement', onEdit),
-            button('Suspendre', onSuspend),
-            button(
-              'Mettre fin au mandat',
-              onTerminate,
-              style: AppButtonStyle.dangerOutline,
+            MandateStatus.active => (
+              null,
+              [
+                link('Renouveler', onRenew),
+                link('Modifier la note et le renouvellement', onEdit),
+                link('Suspendre', onSuspend),
+                link('Mettre fin au mandat', onTerminate, risky: true),
+              ],
             ),
-          ],
-          MandateStatus.suspended => [
-            button(
-              'Reprendre le mandat',
-              onResume,
-              style: AppButtonStyle.primary,
+            MandateStatus.suspended => (
+              primary('Reprendre le mandat', onResume),
+              [
+                link('Renouveler', onRenew),
+                link('Mettre fin au mandat', onTerminate, risky: true),
+              ],
             ),
-            button('Renouveler', onRenew),
-            button(
-              'Mettre fin au mandat',
-              onTerminate,
-              style: AppButtonStyle.dangerOutline,
+            MandateStatus.terminated || MandateStatus.expired => (
+              null,
+              [link('Archiver le mandat', onArchive)],
             ),
-          ],
-          MandateStatus.terminated ||
-          MandateStatus.expired => [button('Archiver le mandat', onArchive)],
-        },
-    ];
+          };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
-      children: buttons,
+      children: [
+        ?main,
+        if (others.isNotEmpty) ActionRow(children: others),
+      ],
     );
   }
 }

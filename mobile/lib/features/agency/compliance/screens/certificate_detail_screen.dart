@@ -113,7 +113,7 @@ class _CertificateDetailScreenState() extends State<CertificateDetailScreen> {
     final detail = viewModel.state.dataOrNull;
     final current = detail?.certificate;
     return SubPageScaffold(
-      title: current?.type.label ?? 'Pièce',
+      title: 'Pièce',
       fallbackRoute: RouteName.agencyCompliance,
       bottom: detail == null
           ? null

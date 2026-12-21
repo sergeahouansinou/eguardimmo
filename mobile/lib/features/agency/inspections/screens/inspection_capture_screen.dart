@@ -113,7 +113,13 @@ class _InspectionCaptureScreenState() extends State<InspectionCaptureScreen> {
         padding: const EdgeInsets.all(AppSpacing.screenGutter),
         children: [
           Text(
-            '${viewModel.elements.length} élément(s) · ${viewModel.photoCount} photo(s) · ${viewModel.defectCount} défaut(s) · photos ${Formatters.fileSize(viewModel.photoBytes)}',
+            [
+              '${viewModel.elements.length} élément(s)',
+              '${viewModel.photoCount} photo(s)',
+              '${viewModel.defectCount} défaut(s)',
+              if (viewModel.photoBytes > 0)
+                Formatters.fileSize(viewModel.photoBytes),
+            ].join(' · '),
             style: muted,
           ),
           const SizedBox(height: AppSpacing.md),
@@ -132,7 +138,7 @@ class _InspectionCaptureScreenState() extends State<InspectionCaptureScreen> {
           else
             for (final area in viewModel.areas) ...[
               SectionLabel(title: area),
-              RuledColumn(
+              RuledGroup(
                 children: [
                   for (final element in viewModel.elements.where(
                     (e) => e.area == area,
@@ -156,19 +162,20 @@ class _InspectionCaptureScreenState() extends State<InspectionCaptureScreen> {
               ),
             ],
           const SizedBox(height: AppSpacing.sm),
-          AppButton(
-            label: 'Ajouter un élément',
-            style: AppButtonStyle.outline,
-            expanded: true,
-            onPressed: () => _edit(
-              viewModel,
-              CaptureElement(
-                id: viewModel.nextId(),
-                area: viewModel.elements.lastOrNull?.area ?? '',
-                name: '',
-                condition: ElementCondition.good,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => _edit(
+                viewModel,
+                CaptureElement(
+                  id: viewModel.nextId(),
+                  area: viewModel.elements.lastOrNull?.area ?? '',
+                  name: '',
+                  condition: ElementCondition.good,
+                ),
+                isNew: true,
               ),
-              isNew: true,
+              child: const Text('Ajouter un élément'),
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -189,7 +196,7 @@ class _InspectionCaptureScreenState() extends State<InspectionCaptureScreen> {
               ),
             )
           else
-            RuledColumn(
+            RuledGroup(
               children: [
                 for (var i = 0; i < viewModel.signatures.length; i++)
                   RegisterRow(
@@ -214,11 +221,12 @@ class _InspectionCaptureScreenState() extends State<InspectionCaptureScreen> {
               ],
             ),
           const SizedBox(height: AppSpacing.sm),
-          AppButton(
-            label: 'Ajouter un signataire',
-            style: AppButtonStyle.outline,
-            expanded: true,
-            onPressed: () => _addSignatory(viewModel),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => _addSignatory(viewModel),
+              child: const Text('Ajouter un signataire'),
+            ),
           ),
           if (!viewModel.everyoneDecided)
             Padding(

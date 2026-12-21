@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/action_row.dart';
 import '../../../../core/widgets/register_row.dart';
 import '../../../../core/widgets/ruled.dart';
 import '../../../../core/widgets/status_pill.dart';
@@ -27,7 +27,7 @@ class const AttestationHistory({
     if (attestations.isEmpty) {
       return const InlineHint('Aucune attestation émise pour le moment.');
     }
-    return RuledColumn(
+    return RuledGroup(
       children: [
         for (final attestation in attestations)
           RegisterRow(
@@ -72,16 +72,18 @@ class const IssuedAttestationCard({
         amount: attestation.totals?.total.text,
         status: const StatusPill(label: 'Émise', tone: PillTone.success),
       ),
-      AppButton(
-        label: 'Voir le PDF',
-        expanded: true,
-        onPressed: () => onOpen(attestation),
-      ),
-      AppButton(
-        label: 'Partager',
-        style: AppButtonStyle.outline,
-        expanded: true,
-        onPressed: () => onShare(attestation),
+      ActionRow(
+        alignment: WrapAlignment.start,
+        children: [
+          TextButton(
+            onPressed: () => onOpen(attestation),
+            child: const Text('Voir le PDF'),
+          ),
+          TextButton(
+            onPressed: () => onShare(attestation),
+            child: const Text('Partager'),
+          ),
+        ],
       ),
     ],
   );
