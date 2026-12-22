@@ -5,7 +5,9 @@ import '../../../core/reauth/guarded_write.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/widgets/planche/planche.dart';
 import '../../auth/viewmodels/session_viewmodel.dart';
+import '../models/security_overview.dart';
 import '../services/account_service.dart';
+import '../viewmodels/deletion_viewmodel.dart';
 import '../widgets/account_scroll.dart';
 import '../widgets/planche_session_gate.dart';
 import '../widgets/proof/account_proof.dart';
@@ -35,24 +37,25 @@ class _AccountDeletionScreenState() extends State<AccountDeletionScreen> {
     super.dispose();
   }
 
-  Future<void> _delete() async {
+  Future<void> _delete({required bool twoFactor}) async {
     if (_busy) return;
     setState(() {
       _tried = true;
       _serverError = null;
     });
     final valid =
-        _password.text.isNotEmpty &&
+        (twoFactor || _password.text.isNotEmpty) &&
         _word.text.trim() == confirmWord &&
         _understood;
     if (!valid) return;
     final service = context.read<AccountService>();
     final session = context.read<SessionViewModel>();
     setState(() => _busy = true);
-    final outcome = await AccountProof(service).run<bool>(context, () async {
-      await service.deleteAccount();
-      return true;
-    }, password: _password.text);
+    final outcome = await AccountProof(service)
+        .runFresh<bool>(context, () async {
+          await service.deleteAccount();
+          return true;
+        }, password: twoFactor ? null : _password.text);
     if (!mounted) return;
     switch (outcome) {
       case GuardedDone():
@@ -83,14 +86,24 @@ class _AccountDeletionScreenState() extends State<AccountDeletionScreen> {
     return PlancheSessionGate(
       title: 'Supprimer mon compte',
       signedOutMessage: 'Connectez-vous pour supprimer votre compte.',
-      builder: (context, _) => PlancheScaffold(
-        title: 'Supprimer mon compte',
-        body: AccountScroll(children: _blocks(context)),
-      ),
+      builder: (context, _) {
+        final viewModel = context.watch<DeletionViewModel>();
+        return PlancheScaffold(
+          title: 'Supprimer mon compte',
+          body: PlancheLoadBody<SecurityOverview>(
+            state: viewModel.state,
+            onRetry: viewModel.load,
+            emptyBuilder: (_) => const SizedBox.shrink(),
+            builder: (context, overview) => AccountScroll(
+              children: _blocks(context, twoFactor: overview.twoFactor.enabled),
+            ),
+          ),
+        );
+      },
     );
   }
 
-  List<Widget> _blocks(BuildContext context) {
+  List<Widget> _blocks(BuildContext context, {required bool twoFactor}) {
     final passwordError = _tried && _password.text.isEmpty
         ? 'Saisissez votre mot de passe pour confirmer.'
         : _serverError;
@@ -116,17 +129,18 @@ class _AccountDeletionScreenState() extends State<AccountDeletionScreen> {
         children: [
           PlancheFieldGroup(
             children: [
-              PlancheField(
-                label: 'Mot de passe',
-                placeholder: 'Votre mot de passe',
-                controller: _password,
-                isRequired: true,
-                obscure: true,
-                error: passwordError,
-                autofillHints: const [AutofillHints.password],
-                textInputAction: TextInputAction.next,
-                onChanged: (_) => setState(() => _serverError = null),
-              ),
+              if (!twoFactor)
+                PlancheField(
+                  label: 'Mot de passe',
+                  placeholder: 'Votre mot de passe',
+                  controller: _password,
+                  isRequired: true,
+                  obscure: true,
+                  error: passwordError,
+                  autofillHints: const [AutofillHints.password],
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => setState(() => _serverError = null),
+                ),
               PlancheField(
                 label: 'Tapez $confirmWord pour confirmer',
                 placeholder: confirmWord,
@@ -156,7 +170,7 @@ class _AccountDeletionScreenState() extends State<AccountDeletionScreen> {
             tone: PlancheButtonTone.destructive,
             loading: _busy,
             expanded: true,
-            onPressed: _delete,
+            onPressed: () => _delete(twoFactor: twoFactor),
           ),
           Center(
             child: PlancheTextButton(

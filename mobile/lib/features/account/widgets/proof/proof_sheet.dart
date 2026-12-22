@@ -135,6 +135,7 @@ class _ProofPanelState() extends State<_ProofPanel> {
               controller: _value,
               isRequired: true,
               obscure: method == ReauthMethod.password,
+              autocorrect: false,
               error: _error,
               autofocus: true,
               keyboardType: method == ReauthMethod.code

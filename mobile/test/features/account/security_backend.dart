@@ -10,6 +10,7 @@ import '../../helpers/harness.dart';
 const otherDevice = '0193e100-0000-7000-8000-000000000002';
 const goodPassword = 'secret-de-test';
 const goodCode = '123456';
+const otherCode = '654321';
 
 Map<String, Object?> proofBody() => {
   'data': {
@@ -26,16 +27,19 @@ Object reauthRequired() => problem(
 );
 
 /// Faux serveur Identity/Privacy : la preuve (`proven`) se pose avec le bon
-/// mot de passe (sans 2FA) ou le bon code (avec 2FA) ; les routes sensibles
-/// répondent 403 `reauthentication_required` tant qu'elle manque.
+/// mot de passe (sans 2FA) ou un bon code (avec 2FA) ; les routes sensibles
+/// répondent 403 `reauthentication_required` tant qu'elle manque. Comme le
+/// serveur, un code TOTP n'est accepté qu'une fois (anti-rejeu) et l'activation
+/// de la 2FA pose une preuve `totp` avec le code qui vient d'être consommé.
 class SecurityBackend({
   var bool twoFactor = false,
+  var bool proven = false,
   final bool hasPassword = true,
   final bool singleDevice = false,
   final bool noRequests = false,
 }) {
-  bool proven = false;
   bool deleted = false;
+  final Set<String> usedCodes = {};
   var proofAttempts = 0;
   final List<RecordedCall> log = [];
 
@@ -53,9 +57,14 @@ class SecurityBackend({
         final map = body is Map<String, Object?>
             ? body
             : const <String, Object?>{};
+        final code = map['code'];
+        final fresh =
+            (code == goodCode || code == otherCode) &&
+            !usedCodes.contains(code);
         final ok = twoFactor
-            ? map['code'] == goodCode || map['recovery_code'] == 'AAAA-1111'
+            ? fresh || map['recovery_code'] == 'AAAA-1111'
             : map['password'] == goodPassword;
+        if (twoFactor && fresh) usedCodes.add('$code');
         if (!ok) {
           return problem(
             422,
@@ -119,7 +128,8 @@ class SecurityBackend({
           );
         }
         twoFactor = true;
-        proven = false;
+        proven = true;
+        usedCodes.add(goodCode);
         return apiFixture('account/recovery_codes');
       case ('POST', '/me/two-factor/recovery-codes'):
         return proven ? apiFixture('account/recovery_codes') : reauthRequired();

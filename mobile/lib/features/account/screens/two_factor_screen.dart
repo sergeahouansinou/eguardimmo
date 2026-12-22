@@ -82,18 +82,24 @@ class _FlowState() extends State<_Flow> {
   }
 
   Future<String?> _start(String password) async {
-    final outcome = await AccountProof(_service).run<bool>(context, () async {
-      await _flow.start();
-      return true;
-    }, password: password);
+    final outcome = await _flow.exclusive(
+      () => AccountProof(_service).run<bool>(context, () async {
+        await _flow.start();
+        return true;
+      }, password: password),
+    );
+    if (outcome == null || !mounted) return null;
     return _fieldError(outcome, AccountProof.passwordKey);
   }
 
   Future<String?> _verify(String code) async {
-    final outcome = await guardedWrite<bool>(context, () async {
-      await _flow.confirm(code);
-      return true;
-    });
+    final outcome = await _flow.exclusive(
+      () => guardedWrite<bool>(context, () async {
+        await _flow.confirm(code);
+        return true;
+      }),
+    );
+    if (outcome == null || !mounted) return null;
     if (outcome is GuardedRefused && outcome.status == 422) {
       return AccountProof.wrongCode;
     }
@@ -101,20 +107,25 @@ class _FlowState() extends State<_Flow> {
   }
 
   Future<void> _regenerate() async {
-    final outcome = await AccountProof(_service).run<bool>(context, () async {
-      await _flow.regenerate();
-      return true;
-    });
+    final outcome = await _flow.exclusive(
+      () => AccountProof(_service).run<bool>(context, () async {
+        await _flow.regenerate();
+        return true;
+      }),
+    );
+    if (outcome == null || !mounted) return;
     _fieldError(outcome, AccountProof.codeKey);
   }
 
   Future<String?> _disable(String code) async {
-    final outcome = await AccountProof(_service)
-        .runWithCode<bool>(context, () async {
-          await _flow.disable();
-          return true;
-        }, code: code);
-    if (outcome is GuardedDone && mounted) {
+    final outcome = await _flow.exclusive(
+      () => AccountProof(_service).runWithCode<bool>(context, () async {
+        await _flow.disable();
+        return true;
+      }, code: code),
+    );
+    if (outcome == null || !mounted) return null;
+    if (outcome is GuardedDone) {
       showPlancheToast(context, 'Double authentification désactivée');
       unawaited(context.read<SecurityViewModel>().load());
     }

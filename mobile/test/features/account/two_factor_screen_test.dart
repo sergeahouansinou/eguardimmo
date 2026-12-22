@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/features/account/widgets/two_factor/active_step.dart';
 import 'package:eguardimmo/features/account/widgets/two_factor/qr_code_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +24,9 @@ Future<void> _verifyCode(WidgetTester tester, String code) async {
   await typeInto(tester, fieldAt(0), code);
   await _tapText(tester, 'Vérifier le code');
 }
+
+const _codeRejected =
+    'Code incorrect ou déjà utilisé. Attendez le prochain code de votre application, puis réessayez.';
 
 Future<void> _activate(WidgetTester tester) async {
   await _startActivation(tester);
@@ -206,8 +210,9 @@ void main() {
 
     await typeInto(tester, fieldAt(0), '000000');
     await _tapText(tester, 'Désactiver');
-    expect(find.text('Code invalide ou expiré. Réessayez.'), findsOneWidget);
-    expect(backend.calls('DELETE', '/me/two-factor'), hasLength(1));
+    expect(find.text(_codeRejected), findsOneWidget);
+    expect(backend.calls('POST', '/auth/reauthentication'), hasLength(1));
+    expect(backend.calls('DELETE', '/me/two-factor'), isEmpty);
 
     await typeInto(tester, fieldAt(0), goodCode);
     await _tapText(tester, 'Désactiver');
@@ -216,6 +221,80 @@ void main() {
       'code': goodCode,
     });
     expect(find.text('Protégez votre compte'), findsOneWidget);
+  });
+
+  testWidgets(
+    'juste après l’activation, un code faux ou rejoué ne désactive rien',
+    (tester) async {
+      final backend = SecurityBackend();
+      await openAccount(tester, RouteName.accountTwoFactor, backend);
+      await _activate(tester);
+      expect(backend.proven, isTrue);
+      await tester.tap(
+        find.text('J’ai conservé mes codes de secours en lieu sûr'),
+      );
+      await tester.pump();
+      await _tapText(tester, 'Terminer l’activation');
+      await _tapText(tester, 'Désactiver la double authentification');
+      final proofs = backend.calls('POST', '/auth/reauthentication').length;
+
+      await typeInto(tester, fieldAt(0), '000000');
+      await _tapText(tester, 'Désactiver');
+      expect(find.text(_codeRejected), findsOneWidget);
+      expect(
+        backend.calls('POST', '/auth/reauthentication'),
+        hasLength(proofs + 1),
+      );
+      expect(backend.calls('DELETE', '/me/two-factor'), isEmpty);
+
+      await typeInto(tester, fieldAt(0), goodCode);
+      await _tapText(tester, 'Désactiver');
+      expect(find.text(_codeRejected), findsOneWidget);
+      expect(
+        backend.calls('POST', '/auth/reauthentication'),
+        hasLength(proofs + 2),
+      );
+      expect(backend.calls('DELETE', '/me/two-factor'), isEmpty);
+      expect(backend.twoFactor, isTrue);
+
+      await typeInto(tester, fieldAt(0), otherCode);
+      await _tapText(tester, 'Désactiver');
+      expect(backend.calls('POST', '/auth/reauthentication').last.body, {
+        'code': otherCode,
+      });
+      expect(backend.calls('DELETE', '/me/two-factor'), hasLength(1));
+      expect(backend.twoFactor, isFalse);
+    },
+  );
+
+  testWidgets('une double soumission ne prouve et n’écrit qu’une fois', (
+    tester,
+  ) async {
+    final backend = SecurityBackend(twoFactor: true);
+    await openAccount(tester, RouteName.accountTwoFactor, backend);
+    final step = tester.widget<ActiveStep>(find.byType(ActiveStep));
+    await Future.wait([step.onDisable(goodCode), step.onDisable(goodCode)]);
+    await settle(tester);
+    expect(backend.calls('POST', '/auth/reauthentication'), hasLength(1));
+    expect(backend.calls('DELETE', '/me/two-factor'), hasLength(1));
+    expect(find.text('Double authentification désactivée'), findsOneWidget);
+  });
+
+  testWidgets('une clé trop longue pour le QR code renvoie à la clé manuelle', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: QrCodeView(data: 'otpauth://totp/${'x' * 400}')),
+      ),
+    );
+    expect(
+      find.text(
+        'Ce QR code est trop long pour être affiché : saisissez la clé de configuration à la main dans votre application.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Annuler referme la saisie du code de désactivation', (

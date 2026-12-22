@@ -14,7 +14,7 @@ enum TwoFactorStep() {
 /// codes de secours ne vivent qu'en mémoire : ils sont effacés dès que
 /// l'étape suivante est atteinte ou que l'écran se ferme, jamais écrits sur
 /// l'appareil ni journalisés. Les écritures laissent remonter l'ApiException :
-/// l'écran les range avec `AccountProof`.
+/// l'écran les range avec `AccountProof` sous [exclusive].
 class TwoFactorViewModel(
   final AccountService _service, {
   required final TwoFactorStatus initial,
@@ -42,25 +42,28 @@ class TwoFactorViewModel(
     _ => 2,
   };
 
-  Future<void> start() => _run(() async {
+  Future<void> start() async {
     _setup = await _service.startTwoFactor();
     _step = TwoFactorStep.scan;
-  });
+    _notify();
+  }
 
-  Future<void> confirm(String code) => _run(() async {
+  Future<void> confirm(String code) async {
     _codes = await _service.confirmTwoFactor(code);
     _setup = null;
     _regenerated = false;
     _step = TwoFactorStep.codes;
-  });
+    _notify();
+  }
 
-  Future<void> regenerate() => _run(() async {
+  Future<void> regenerate() async {
     _codes = await _service.regenerateRecoveryCodes();
     _regenerated = true;
     _step = TwoFactorStep.codes;
-  });
+    _notify();
+  }
 
-  Future<void> disable() => _run(() async {
+  Future<void> disable() async {
     await _service.disableTwoFactor();
     _status = TwoFactorStatus(
       enabled: false,
@@ -70,7 +73,8 @@ class TwoFactorViewModel(
       pending: false,
     );
     _step = TwoFactorStep.intro;
-  });
+    _notify();
+  }
 
   void back() {
     _setup = null;
@@ -86,12 +90,15 @@ class TwoFactorViewModel(
     _notify();
   }
 
-  Future<void> _run(Future<void> Function() action) async {
-    if (_busy) return;
+  /// Verrou de tout l'enchaînement d'une écriture (lecture préalable, preuve,
+  /// écriture) : un second appel pendant qu'il est tenu ne fait rien et
+  /// renvoie null, jamais un succès.
+  Future<T?> exclusive<T extends Object>(Future<T> Function() action) async {
+    if (_busy) return null;
     _busy = true;
     _notify();
     try {
-      await action();
+      return await action();
     } finally {
       _busy = false;
       _notify();

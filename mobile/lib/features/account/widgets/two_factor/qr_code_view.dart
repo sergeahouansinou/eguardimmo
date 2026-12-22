@@ -10,9 +10,31 @@ class const QrCodeView({super.key, required final String data})
     extends StatelessWidget {
   static const side = 168.0;
 
+  static const tooLong =
+      'Ce QR code est trop long pour être affiché : saisissez la clé de configuration à la main dans votre application.';
+
   @override
   Widget build(BuildContext context) {
     final matrix = QrMatrix.encode(data);
+    final frame = BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: const Color(0xFFDDE4E5)),
+    );
+    if (matrix == null) {
+      return Container(
+        width: side + 16 + 2,
+        constraints: const BoxConstraints(minHeight: side + 16 + 2),
+        padding: const EdgeInsets.all(12),
+        alignment: Alignment.center,
+        decoration: frame,
+        child: const Text(
+          tooLong,
+          textAlign: TextAlign.center,
+          style: PlancheText.t2,
+        ),
+      );
+    }
     return Semantics(
       container: true,
       image: true,
@@ -22,14 +44,8 @@ class const QrCodeView({super.key, required final String data})
         width: side + 16 + 2,
         height: side + 16 + 2,
         padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFDDE4E5)),
-        ),
-        child: matrix == null
-            ? const SizedBox.shrink()
-            : CustomPaint(painter: _QrPainter(matrix)),
+        decoration: frame,
+        child: CustomPaint(painter: _QrPainter(matrix)),
       ),
     );
   }

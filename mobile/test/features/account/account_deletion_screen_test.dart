@@ -13,12 +13,13 @@ Future<void> _tapText(WidgetTester tester, String label) async {
 
 Future<void> _fill(
   WidgetTester tester, {
-  String password = goodPassword,
+  String? password = goodPassword,
   String word = 'SUPPRIMER',
   bool understood = true,
 }) async {
-  await typeInto(tester, fieldAt(0), password);
-  await typeInto(tester, fieldAt(1), word);
+  var next = 0;
+  if (password != null) await typeInto(tester, fieldAt(next++), password);
+  await typeInto(tester, fieldAt(next), word);
   if (understood) {
     await tester.ensureVisible(
       find.text('Je comprends que mon compte ne pourra pas être récupéré.'),
@@ -126,27 +127,88 @@ void main() {
     expect(find.text('Compte supprimé'), findsNothing);
   });
 
-  testWidgets('avec la 2FA, un code est exigé avant la suppression', (
+  testWidgets('avec la 2FA, pas de mot de passe : un code est exigé', (
     tester,
   ) async {
     final backend = SecurityBackend(twoFactor: true);
     await openAccount(tester, RouteName.accountDeletion, backend);
-    await _fill(tester);
+    expect(find.text('Mot de passe'), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
+    await _fill(tester, password: null);
     await _tapText(tester, 'Supprimer définitivement');
     expect(find.text('Confirmez votre identité'), findsOneWidget);
     expect(backend.deleted, isFalse);
-    await typeInto(tester, fieldAt(2), goodCode);
+    await typeInto(tester, fieldAt(1), goodCode);
     await tester.tap(find.text('Confirmer'));
     await settle(tester);
-    expect(backend.calls('DELETE', '/me'), hasLength(2));
+    expect(backend.calls('POST', '/auth/reauthentication').single.body, {
+      'code': goodCode,
+    });
+    expect(backend.calls('DELETE', '/me'), hasLength(1));
     expect(backend.deleted, isTrue);
     expect(find.text('Compte supprimé'), findsOneWidget);
+  });
+
+  testWidgets('une preuve récente ne dispense pas du code (2FA)', (
+    tester,
+  ) async {
+    final backend = SecurityBackend(twoFactor: true, proven: true);
+    await openAccount(tester, RouteName.accountDeletion, backend);
+    await _fill(tester, password: null);
+    await _tapText(tester, 'Supprimer définitivement');
+    expect(find.text('Confirmez votre identité'), findsOneWidget);
+    expect(backend.calls('DELETE', '/me'), isEmpty);
+    await typeInto(tester, fieldAt(1), '000000');
+    await tester.tap(find.text('Confirmer'));
+    await settle(tester);
+    expect(find.text('Code incorrect ou déjà utilisé.'), findsOneWidget);
+    expect(backend.calls('DELETE', '/me'), isEmpty);
+    expect(backend.deleted, isFalse);
+    await typeInto(tester, fieldAt(1), goodCode);
+    await tester.tap(find.text('Confirmer'));
+    await settle(tester);
+    final log = [for (final call in backend.log) '${call.method} ${call.path}'];
+    expect(log.where((entry) => entry == 'DELETE /me'), hasLength(1));
+    expect(
+      log.lastIndexOf('POST /auth/reauthentication'),
+      lessThan(log.indexOf('DELETE /me')),
+    );
+    expect(backend.deleted, isTrue);
+  });
+
+  testWidgets('une preuve récente ne dispense pas du mot de passe', (
+    tester,
+  ) async {
+    final backend = SecurityBackend(proven: true);
+    await openAccount(tester, RouteName.accountDeletion, backend);
+    await _fill(tester, password: 'mauvais');
+    await _tapText(tester, 'Supprimer définitivement');
+    expect(find.text('Mot de passe incorrect.'), findsOneWidget);
+    expect(backend.calls('DELETE', '/me'), isEmpty);
+    expect(backend.deleted, isFalse);
+  });
+
+  testWidgets('le champ du code de secours coupe correction et suggestions', (
+    tester,
+  ) async {
+    await openAccount(
+      tester,
+      RouteName.accountDeletion,
+      SecurityBackend(twoFactor: true),
+    );
+    await _fill(tester, password: null);
+    await _tapText(tester, 'Supprimer définitivement');
+    await tester.tap(find.text('Code de secours'));
+    await tester.pump();
+    final field = tester.widget<TextField>(fieldAt(1));
+    expect(field.autocorrect, isFalse);
+    expect(field.enableSuggestions, isFalse);
   });
 
   testWidgets('renoncer à la preuve laisse le compte intact', (tester) async {
     final backend = SecurityBackend(twoFactor: true);
     await openAccount(tester, RouteName.accountDeletion, backend);
-    await _fill(tester);
+    await _fill(tester, password: null);
     await _tapText(tester, 'Supprimer définitivement');
     await tester.tap(find.text('Annuler').last);
     await settle(tester);

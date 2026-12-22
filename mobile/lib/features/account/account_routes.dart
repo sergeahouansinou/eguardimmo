@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/routes/app_routes.dart';
+import '../auth/viewmodels/session_viewmodel.dart';
 import '../notifications/services/notifications_service.dart';
 import 'screens/about_screen.dart';
 import 'screens/account_deletion_screen.dart';
@@ -22,6 +23,7 @@ import 'services/account_service.dart';
 import 'services/consent_service.dart';
 import 'services/privacy_service.dart';
 import 'viewmodels/consent_viewmodel.dart';
+import 'viewmodels/deletion_viewmodel.dart';
 import 'viewmodels/devices_viewmodel.dart';
 import 'viewmodels/privacy_viewmodel.dart';
 import 'viewmodels/security_viewmodel.dart';
@@ -31,26 +33,33 @@ Widget? accountPage(String? name) => switch (name) {
   RouteName.accountSecurity => _security(const SecurityScreen()),
   RouteName.accountPassword => _security(const PasswordScreen()),
   RouteName.accountTwoFactor => _security(const TwoFactorScreen()),
-  RouteName.accountDevices => ChangeNotifierProvider(
-    create: (context) =>
-        DevicesViewModel(context.read<AccountService>())..load(),
-    child: const DevicesScreen(),
-  ),
+  RouteName.accountDevices =>
+    ChangeNotifierProxyProvider<SessionViewModel, DevicesViewModel>(
+      create: (context) => DevicesViewModel(context.read<AccountService>()),
+      update: (_, session, viewModel) => viewModel!..bind(session.user?.id),
+      child: const DevicesScreen(),
+    ),
   RouteName.accountPrivacy => MultiProvider(
     providers: [
-      ChangeNotifierProvider(
-        create: (context) =>
-            PrivacyViewModel(context.read<PrivacyService>())..load(),
+      ChangeNotifierProxyProvider<SessionViewModel, PrivacyViewModel>(
+        create: (context) => PrivacyViewModel(context.read<PrivacyService>()),
+        update: (_, session, viewModel) => viewModel!..bind(session.user?.id),
       ),
-      ChangeNotifierProvider(
+      ChangeNotifierProxyProvider<SessionViewModel, ConsentViewModel>(
         create: (context) => ConsentViewModel(
           ConsentService(context.read<NotificationsService>()),
-        )..load(),
+        ),
+        update: (_, session, viewModel) => viewModel!..bind(session.user?.id),
       ),
     ],
     child: const PrivacyScreen(),
   ),
-  RouteName.accountDeletion => const AccountDeletionScreen(),
+  RouteName.accountDeletion =>
+    ChangeNotifierProxyProvider<SessionViewModel, DeletionViewModel>(
+      create: (context) => DeletionViewModel(context.read<AccountService>()),
+      update: (_, session, viewModel) => viewModel!..bind(session.user?.id),
+      child: const AccountDeletionScreen(),
+    ),
   RouteName.accountProfileEdit => const ProfileEditScreen(),
   RouteName.accountSettings => const SettingsScreen(),
   RouteName.accountCountry => const CountryScreen(),
@@ -61,8 +70,9 @@ Widget? accountPage(String? name) => switch (name) {
   _ => null,
 };
 
-Widget _security(Widget screen) => ChangeNotifierProvider(
-  create: (context) =>
-      SecurityViewModel(context.read<AccountService>())..load(),
-  child: screen,
-);
+Widget _security(Widget screen) =>
+    ChangeNotifierProxyProvider<SessionViewModel, SecurityViewModel>(
+      create: (context) => SecurityViewModel(context.read<AccountService>()),
+      update: (_, session, viewModel) => viewModel!..bind(session.user?.id),
+      child: screen,
+    );
