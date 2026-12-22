@@ -6,21 +6,48 @@ import '../../shared/lookup_models.dart';
 import '../../suppliers/viewmodels/parallel_reads.dart';
 import '../models/lease_draft.dart';
 import '../models/lease_regime.dart';
-import '../services/lease_errors.dart';
 import '../services/leases_service.dart';
+import '../services/regime_lookup.dart';
 import 'lease_writes.dart';
 
 class const LeaseFormContext({
   required final List<TermOption> components,
   required final List<CustomField> customFields,
   required final Map<String, List<TermOption>> vocabularies,
-}) {}
+}) {
+  static Future<LeaseFormContext> load(
+    LeasesService service,
+    String organization,
+  ) async {
+    final (components, fields) = await readBoth(
+      service.vocabularyTerms(organization, 'lease_component'),
+      service.customFields(organization),
+    );
+    final vocabularies = <String, List<TermOption>>{};
+    for (final field in fields) {
+      final vocabulary = field.vocabulary;
+      if (field.type == CustomFieldType.term && vocabulary != null) {
+        vocabularies[vocabulary] = await service.vocabularyTerms(
+          organization,
+          vocabulary,
+        );
+      }
+    }
+    return LeaseFormContext(
+      components: components,
+      customFields: fields,
+      vocabularies: vocabularies,
+    );
+  }
+
+  TermOption? component(bool Function(TermOption term) matches) =>
+      components.where(matches).firstOrNull;
+}
 
 class LeaseFormViewModel(
   final LeasesService _service,
   final String organization, {
   final String? leaseId,
-  final UnitOption? initialUnit,
   super.logger,
 }) extends AsyncViewModel<LeaseFormContext> with LeaseWrites<LeaseFormContext> {
   static const stepTitles = [
@@ -37,7 +64,6 @@ class LeaseFormViewModel(
   bool _unsupported = false;
   DraftErrors _errors = const {};
   String? _submitError;
-  String? _createdId;
   int _regimeTicket = 0;
 
   int get step => _step;
@@ -48,7 +74,6 @@ class LeaseFormViewModel(
   bool get jurisdictionUnsupported => _unsupported;
   DraftErrors get errors => _errors;
   String? get submitError => _submitError;
-  String? get createdId => _createdId;
   bool get isEdit => leaseId != null;
 
   String? errorOf(String key) {
@@ -61,20 +86,7 @@ class LeaseFormViewModel(
 
   @override
   Future<LeaseFormContext> fetch() async {
-    final (components, fields) = await readBoth(
-      _service.vocabularyTerms(organization, 'lease_component'),
-      _service.customFields(organization),
-    );
-    final vocabularies = <String, List<TermOption>>{};
-    for (final field in fields) {
-      final vocabulary = field.vocabulary;
-      if (field.type == CustomFieldType.term && vocabulary != null) {
-        vocabularies[vocabulary] = await _service.vocabularyTerms(
-          organization,
-          vocabulary,
-        );
-      }
-    }
+    final context = await LeaseFormContext.load(_service, organization);
     if (leaseId != null && draft.leaseId == null) {
       final lease = await _service.lease(organization, leaseId!);
       final loaded = LeaseDraft.fromLease(lease);
@@ -96,15 +108,8 @@ class LeaseFormViewModel(
         ..parties = loaded.parties
         ..terms = loaded.terms;
       if (!draft.signed) await _loadRegimes(preferred: lease.summary.regimeKey);
-    } else if (initialUnit != null && draft.units.isEmpty) {
-      draft.units = [DraftUnit(unit: initialUnit!, isMain: true)];
-      await _loadRegimes();
     }
-    return LeaseFormContext(
-      components: components,
-      customFields: fields,
-      vocabularies: vocabularies,
-    );
+    return context;
   }
 
   void update(void Function(LeaseDraft draft) change, {String? clears}) {
@@ -152,37 +157,30 @@ class LeaseFormViewModel(
     }
     _regimesLoading = true;
     notifySafely();
-    try {
-      final found = await _service.regimes(organization, main.unit.id);
-      if (ticket != _regimeTicket) return;
-      _regimes = found;
-      final keep = preferred ?? draft.regime?.key;
-      final match = found.where((r) => r.key == keep).firstOrNull;
-      if (match != null) {
-        final wasEdit = draft.isEdit;
-        draft.regime = match;
-        if (!wasEdit) draft.chooseRegime(match);
-      } else if (found.length == 1) {
-        draft.chooseRegime(found.single);
-      }
-    } on ApiException catch (error) {
-      if (ticket != _regimeTicket) return;
-      if (error.code == 'jurisdiction_unsupported') {
+    final lookup = await lookupRegimes(
+      _service,
+      organization,
+      main.unit.id,
+      logger,
+    );
+    if (ticket != _regimeTicket) return;
+    switch (lookup) {
+      case RegimesFound(:final regimes):
+        _regimes = regimes;
+        final keep = preferred ?? draft.regime?.key;
+        final match = regimes.where((r) => r.key == keep).firstOrNull;
+        if (match != null) {
+          draft.regime = match;
+        } else if (regimes.length == 1) {
+          draft.chooseRegime(regimes.single);
+        }
+      case RegimesUnsupported():
         _unsupported = true;
-      } else {
-        _regimesError = LeaseErrors.text(error);
-      }
-    } on Exception catch (error, stack) {
-      logger.error('Régimes illisibles', error: error, stack: stack);
-      if (ticket == _regimeTicket) {
-        _regimesError = AsyncViewModel.genericFailure;
-      }
-    } finally {
-      if (ticket == _regimeTicket) {
-        _regimesLoading = false;
-        notifySafely();
-      }
+      case RegimesFailed(:final message):
+        _regimesError = message;
     }
+    _regimesLoading = false;
+    notifySafely();
   }
 
   void chooseRegime(Regime regime) {
@@ -247,16 +245,13 @@ class LeaseFormViewModel(
 
   Future<WriteResult> _send() async {
     _submitError = null;
-    final edit = draft.isEdit;
     final result = await guarded(() async {
-      if (!edit) {
-        _createdId = await _service.create(organization, draft.createBody());
-      } else if (draft.signed) {
+      if (draft.signed) {
         await _service.update(organization, draft.leaseId!, draft.lightBody());
       } else {
         await _service.update(organization, draft.leaseId!, draft.updateBody());
       }
-    }, creates: !edit);
+    });
     if (result is WriteRefused) {
       _submitError = result.message;
       if (result.fieldErrors.isNotEmpty) {
@@ -265,7 +260,7 @@ class LeaseFormViewModel(
             .map(stepOf)
             .reduce((a, b) => a < b ? a : b);
       }
-      if (result.status == 409 && edit) await _reloadVersion();
+      if (result.status == 409) await _reloadVersion();
       notifySafely();
     }
     return result;

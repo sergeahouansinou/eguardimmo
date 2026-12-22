@@ -130,6 +130,7 @@ class const TermOption({
 
   bool get isDeposit => semanticKey == 'deposit';
   bool get isRent => semanticKey == 'rent';
+  bool get isCharges => semanticKey == 'charges';
 }
 
 enum CustomFieldType(final String key) {

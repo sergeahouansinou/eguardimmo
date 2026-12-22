@@ -68,6 +68,7 @@ class LeasesApi() {
         'agency/leases/lease_components',
       ),
       '/catalog/custom-fields/lease': apiFixture('agency/leases/custom_fields'),
+      '/listings/leads': apiFixture('agency/leads/list'),
       '/units': apiFixture('agency/leases/units_lookup'),
       '/parties': apiFixture('agency/leases/parties_lookup'),
     };

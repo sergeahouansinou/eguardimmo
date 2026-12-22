@@ -42,7 +42,7 @@
     },
     {
       "key": "fr.residential.furnished",
-      "label": "Logement meublé",
+      "label": "Logement meublé (loi du 6 juillet 1989)",
       "jurisdiction": "FR",
       "currency": "EUR",
       "defaults": {
@@ -79,6 +79,40 @@
           "options": []
         }
       ]
+    },
+    {
+      "key": "fr.residential.mobility",
+      "label": "Bail mobilité (loi du 6 juillet 1989)",
+      "jurisdiction": "FR",
+      "currency": "EUR",
+      "defaults": {
+        "duration_months": 10,
+        "minimum_duration_months": 1,
+        "maximum_duration_months": 10,
+        "tacit_renewal": false,
+        "renewal_months": null,
+        "deposit_cap_months": 0,
+        "tenant_notice_months": 1,
+        "landlord_notice_months": null
+      },
+      "jurisdiction_data_fields": []
+    },
+    {
+      "key": "fr.common_law",
+      "label": "Droit commun (parking ou garage seul)",
+      "jurisdiction": "FR",
+      "currency": "EUR",
+      "defaults": {
+        "duration_months": 12,
+        "minimum_duration_months": 1,
+        "maximum_duration_months": null,
+        "tacit_renewal": false,
+        "renewal_months": null,
+        "deposit_cap_months": null,
+        "tenant_notice_months": null,
+        "landlord_notice_months": null
+      },
+      "jurisdiction_data_fields": []
     }
   ]
 }

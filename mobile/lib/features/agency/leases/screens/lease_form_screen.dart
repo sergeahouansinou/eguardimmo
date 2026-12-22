@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/routes/route_args.dart';
 import '../../../../core/state/idempotent_writes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/action_row.dart';
@@ -26,20 +25,8 @@ class const LeaseFormScreen({super.key}) extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final result = await viewModel.submit();
     if (result is! WriteDone) return;
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(viewModel.isEdit ? 'Bail enregistré.' : 'Bail créé.'),
-      ),
-    );
-    final created = viewModel.createdId;
-    if (created != null) {
-      await navigator.pushReplacementNamed<Object?, Object?>(
-        RouteName.agencyLease,
-        arguments: ResourceArgs(created),
-      );
-    } else {
-      navigator.pop(true);
-    }
+    messenger.showSnackBar(const SnackBar(content: Text('Bail enregistré.')));
+    navigator.pop(true);
   }
 
   @override
@@ -53,14 +40,13 @@ class const LeaseFormScreen({super.key}) extends StatelessWidget {
     final draft = viewModel.draft;
     final light = draft.signed;
     final step = viewModel.step;
-    final title = viewModel.isEdit ? 'Modifier le bail' : 'Nouveau bail';
     return PopScope(
       canPop: step == 0 || light,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) viewModel.back();
       },
       child: SubPageScaffold(
-        title: title,
+        title: 'Modifier le bail',
         fallbackRoute: RouteName.agencyLeasesHome,
         bottom: loaded == null || light
             ? null
@@ -79,9 +65,7 @@ class const LeaseFormScreen({super.key}) extends StatelessWidget {
                       child: const Text('Retour'),
                     ),
                   AppButton(
-                    label: viewModel.isLastStep
-                        ? (viewModel.isEdit ? 'Enregistrer' : 'Créer le bail')
-                        : 'Continuer',
+                    label: viewModel.isLastStep ? 'Enregistrer' : 'Continuer',
                     loading: viewModel.busy,
                     onPressed: viewModel.isLastStep
                         ? (viewModel.canContinue
