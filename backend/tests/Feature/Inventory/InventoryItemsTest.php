@@ -184,3 +184,14 @@ it('marque « low » un article sous son stock minimum, actif ou non', function 
     $this->getJson(S::url($this->org, "/items/{$bas->id}"))->assertJsonPath('data.low', true);
     $this->getJson(S::url($this->org, "/items/{$egal->id}"))->assertJsonPath('data.low', false);
 });
+
+it('range les liens en minuscules et garde la liste lisible quand le client envoie des majuscules', function (): void {
+    $site = C::site($this->org);
+    $lot = C::lot($this->org, $site);
+    $url = S::url($this->org, '/items');
+
+    $article = $this->postJson($url, S::article(['unit_id' => strtoupper($lot->id), 'property_id' => strtoupper($site->id)]))->assertCreated()->json('data');
+
+    expect($article['unit_ref']['id'])->toBe($lot->id)->and($article['property']['id'])->toBe($site->id);
+    $this->getJson($url)->assertOk()->assertJsonPath('data.0.unit_ref.id', $lot->id);
+});

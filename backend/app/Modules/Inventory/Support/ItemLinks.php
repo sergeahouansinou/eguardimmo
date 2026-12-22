@@ -34,8 +34,9 @@ final readonly class ItemLinks
                 }
 
                 $propertyId = $lot->propertyId;
+                $unitId = $lot->id;
             } elseif ($propertyId !== null) {
-                $this->lots->findProperty($propertyId);
+                $propertyId = $this->lots->findProperty($propertyId)->id;
             }
         } catch (ApiProblem $erreur) {
             throw $erreur->problemCode === ErrorCode::LinkInvalid->value ? $erreur : ErrorCode::LinkInvalid->problem();

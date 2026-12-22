@@ -8,12 +8,23 @@ use App\Modules\Inventory\Actions\RecordMovement;
 use App\Modules\Inventory\Data\NewMovementData;
 use App\Modules\Inventory\Enums\MovementKind;
 use App\Modules\Inventory\Models\InventoryMovement;
+use App\Shared\Http\LowercasesUuids;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 final class RecordMovementRequest extends FormRequest
 {
+    use LowercasesUuids;
+
+    /**
+     * @return list<string>
+     */
+    protected function uuidFields(): array
+    {
+        return ['item_id', 'property_id'];
+    }
+
     public function authorize(): bool
     {
         return Gate::allows('create', InventoryMovement::class);

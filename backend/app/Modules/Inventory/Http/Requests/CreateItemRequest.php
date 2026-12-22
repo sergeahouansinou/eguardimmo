@@ -8,11 +8,22 @@ use App\Modules\Inventory\Data\NewItemData;
 use App\Modules\Inventory\Enums\ItemCategory;
 use App\Modules\Inventory\Models\InventoryItem;
 use App\Modules\Inventory\Support\ItemFields;
+use App\Shared\Http\LowercasesUuids;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
 final class CreateItemRequest extends FormRequest
 {
+    use LowercasesUuids;
+
+    /**
+     * @return list<string>
+     */
+    protected function uuidFields(): array
+    {
+        return ['supplier_id', 'property_id', 'unit_id'];
+    }
+
     public function authorize(): bool
     {
         return Gate::allows('create', InventoryItem::class);

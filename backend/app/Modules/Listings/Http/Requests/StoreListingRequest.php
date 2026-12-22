@@ -8,10 +8,21 @@ use App\Modules\Listings\Data\NewListingData;
 use App\Modules\Listings\Enums\ListingCategory;
 use App\Modules\Listings\Enums\ListingKind;
 use App\Modules\Listings\Support\ListingRules;
+use App\Shared\Http\LowercasesUuids;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class StoreListingRequest extends FormRequest
 {
+    use LowercasesUuids;
+
+    /**
+     * @return list<string>
+     */
+    protected function uuidFields(): array
+    {
+        return ['unit_id'];
+    }
+
     public function authorize(): bool
     {
         return true;

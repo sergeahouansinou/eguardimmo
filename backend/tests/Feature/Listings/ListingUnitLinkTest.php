@@ -148,3 +148,17 @@ it('n\'expose jamais unit_id sur les routes publiques', function (): void {
         ->and($liste[0])->not->toHaveKey('unit_id')
         ->and(json_encode([$detail, $liste]))->not->toContain($this->lot->id);
 });
+
+it('range le lot en minuscules même quand le client l\'envoie en majuscules', function (): void {
+    $annonce = annonceDuLot(strtoupper($this->lot->id));
+
+    expect($annonce['unit_id'])->toBe($this->lot->id);
+    $this->getJson(M::url($this->org, '?unit_id='.strtoupper($this->lot->id)))->assertOk()->assertJsonCount(1, 'data');
+});
+
+it('refuse de publier un brouillon dont le lot a été archivé depuis', function (): void {
+    $annonce = annonceDuLot($this->lot->id);
+    C::dans($this->org, fn (): bool => $this->lot->forceFill(['archived_at' => now()])->save());
+
+    $this->postJson(M::url($this->org, "/{$annonce['id']}/publish"), ['lock_version' => 1])->assertUnprocessable()->assertJsonPath('code', 'listing_unit_invalid');
+});

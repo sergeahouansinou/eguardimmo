@@ -9,6 +9,7 @@ use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Support\IncompleteListing;
 use App\Modules\Listings\Support\ListingUnitLink;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 final readonly class PublishListing
@@ -36,14 +37,18 @@ final readonly class PublishListing
             }
 
             if ($courante->unit_id !== null) {
-                $this->lots->assertFree($courante->unit_id, $courante->id);
+                $this->lots->attach($courante->unit_id, $courante->id);
             }
 
-            $courante->forceFill([
-                'status' => ListingStatus::Published,
-                'published_at' => now(),
-                'lock_version' => $courante->lock_version + 1,
-            ])->save();
+            try {
+                $courante->forceFill([
+                    'status' => ListingStatus::Published,
+                    'published_at' => now(),
+                    'lock_version' => $courante->lock_version + 1,
+                ])->save();
+            } catch (UniqueConstraintViolationException) {
+                throw ErrorCode::ListingUnitAlreadyListed->problem();
+            }
 
             return $courante;
         });

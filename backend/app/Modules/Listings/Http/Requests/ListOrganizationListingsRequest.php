@@ -5,12 +5,23 @@ declare(strict_types=1);
 namespace App\Modules\Listings\Http\Requests;
 
 use App\Modules\Listings\Enums\ListingStatus;
+use App\Shared\Http\LowercasesUuids;
 use App\Shared\Http\PaginatesWithCursor;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 final class ListOrganizationListingsRequest extends FormRequest
 {
+    use LowercasesUuids;
+
+    /**
+     * @return list<string>
+     */
+    protected function uuidFields(): array
+    {
+        return ['unit_id'];
+    }
+
     use PaginatesWithCursor;
 
     public function authorize(): bool
