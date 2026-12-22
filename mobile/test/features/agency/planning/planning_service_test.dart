@@ -124,22 +124,48 @@ void main() {
     expect(api.calls, isEmpty);
   });
 
-  test('tâches : onglet, période, page de 100 et compteurs', () async {
+  test('tâches : filtre, mes tâches, période et page de 100', () async {
     final (api, service, _) = _setup();
     final list = await service.tasks(
       agencyOrgId,
-      tab: TaskTab.mine,
+      filter: TaskFilter.open,
+      mineOnly: true,
       dueFrom: DateTime(2026, 12, 21),
       dueTo: DateTime(2026, 12, 28),
     );
     expect(api.calls.single.query, {
-      'tab': 'mine',
+      'status': 'open',
+      'assignee': 'me',
       'due_from': '2026-12-21',
       'due_to': '2026-12-28',
       'per_page': 100,
     });
-    expect(list.tasks.single.id, taskId);
-    expect(list.counts.of(TaskTab.team), 3);
+    expect(list.single.id, taskId);
+  });
+
+  test('tâches : chaque filtre a sa requête', () async {
+    final (api, service, _) = _setup();
+    for (final filter in TaskFilter.values) {
+      await service.tasks(agencyOrgId, filter: filter);
+    }
+    expect(
+      [for (final c in api.calls) c.query],
+      [
+        {'with_cancelled': 1, 'per_page': 100},
+        {'status': 'open', 'per_page': 100},
+        {'overdue': 1, 'per_page': 100},
+        {'status': 'done', 'per_page': 100},
+        {'status': 'cancelled', 'per_page': 100},
+      ],
+    );
+  });
+
+  test('tâches : recherche rognée, absente si vide', () async {
+    final (api, service, _) = _setup();
+    await service.tasks(agencyOrgId, query: '  compteurs ');
+    await service.tasks(agencyOrgId, query: '   ');
+    expect(api.calls[0].query, {'q': 'compteurs', 'per_page': 100});
+    expect(api.calls[1].query, {'per_page': 100});
   });
 
   test('tâches : suit next_cursor jusqu’à la dernière page', () async {
@@ -158,7 +184,7 @@ void main() {
     });
     final list = await PlanningService(api).tasks(agencyOrgId);
     expect(cursors, [null, 'page-2']);
-    expect(list.tasks, hasLength(6));
+    expect(list, hasLength(8));
   });
 
   test(

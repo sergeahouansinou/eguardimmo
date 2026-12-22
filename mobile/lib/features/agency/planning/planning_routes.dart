@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
-import '../../../core/display/list_display_controller.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
 import '../../../core/routes/route_error_screen.dart';
@@ -13,23 +12,32 @@ import '../../profiles/widgets/profile_route_gate.dart';
 import '../services/agency_access_service.dart';
 import '../viewmodels/agency_access_viewmodels.dart';
 import '../widgets/agency_gate.dart';
-import 'display/planning_display_specs.dart';
 import 'models/planning_event.dart';
 import 'models/planning_task.dart';
+import 'planning_route_names.dart';
 import 'screens/agenda_screen.dart';
 import 'screens/event_form_screen.dart';
 import 'screens/event_screen.dart';
 import 'screens/task_form_screen.dart';
 import 'screens/task_screen.dart';
 import 'screens/tasks_screen.dart';
+import 'screens/team_assignment_screen.dart';
+import 'screens/team_planning_screen.dart';
+import 'screens/team_service_screen.dart';
+import 'screens/team_unavailability_screen.dart';
 import 'services/planning_lookup_service.dart';
 import 'services/planning_service.dart';
+import 'services/team_planning_service.dart';
 import 'viewmodels/agenda_viewmodel.dart';
 import 'viewmodels/event_form_viewmodel.dart';
 import 'viewmodels/event_viewmodel.dart';
 import 'viewmodels/task_form_viewmodel.dart';
 import 'viewmodels/task_viewmodel.dart';
 import 'viewmodels/tasks_viewmodel.dart';
+import 'viewmodels/team_detail_viewmodels.dart';
+import 'viewmodels/team_forms_viewmodel.dart';
+import 'viewmodels/team_lists_viewmodels.dart';
+import 'viewmodels/team_week_viewmodel.dart';
 
 Widget? planningPage(String? name, Object? arguments) => switch (name) {
   RouteName.agencyPlanningHome => _page(
@@ -59,10 +67,6 @@ Widget? planningPage(String? name, Object? arguments) => switch (name) {
           organization,
         )..load(),
       ),
-      ChangeNotifierProvider(
-        create: (_) =>
-            ListDisplayController<PlanningTask>(tasksDisplay)..load(),
-      ),
     ],
     const TasksScreen(),
   ),
@@ -72,6 +76,93 @@ Widget? planningPage(String? name, Object? arguments) => switch (name) {
     ItemArgs<PlanningTask>(:final item) => _taskForm(item),
     _ => const RouteErrorScreen(),
   },
+  PlanningRoutes.team => _page(
+    (organization) => [
+      ChangeNotifierProvider(
+        create: (c) => TeamWeekViewModel(
+          c.read<TeamPlanningService>(),
+          c.read<PlanningService>(),
+          organization,
+          c.read<AppClock>(),
+        )..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (c) =>
+            TeamServicesViewModel(c.read<TeamPlanningService>(), organization)
+              ..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (c) => TeamUnavailabilitiesViewModel(
+          c.read<TeamPlanningService>(),
+          organization,
+        )..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (c) => TeamStatsViewModel(
+          c.read<TeamPlanningService>(),
+          c.read<PlanningService>(),
+          organization,
+          c.read<AppClock>(),
+        )..load(),
+      ),
+      ChangeNotifierProvider(
+        create: (c) => TeamFormsViewModel(
+          c.read<TeamPlanningService>(),
+          c.read<PlanningLookupService>(),
+          organization,
+        ),
+      ),
+    ],
+    const TeamPlanningScreen(),
+  ),
+  PlanningRoutes.service => resourcePage(
+    arguments,
+    (id) => _page(
+      (organization) => [
+        ChangeNotifierProvider(
+          key: ValueKey(id),
+          create: (c) => TeamServiceViewModel(
+            c.read<TeamPlanningService>(),
+            organization,
+            id,
+          )..load(),
+        ),
+      ],
+      const TeamServiceScreen(),
+    ),
+  ),
+  PlanningRoutes.assignment => resourcePage(
+    arguments,
+    (id) => _page(
+      (organization) => [
+        ChangeNotifierProvider(
+          key: ValueKey(id),
+          create: (c) => TeamAssignmentViewModel(
+            c.read<TeamPlanningService>(),
+            organization,
+            id,
+          )..load(),
+        ),
+      ],
+      const TeamAssignmentScreen(),
+    ),
+  ),
+  PlanningRoutes.unavailability => resourcePage(
+    arguments,
+    (id) => _page(
+      (organization) => [
+        ChangeNotifierProvider(
+          key: ValueKey(id),
+          create: (c) => TeamUnavailabilityViewModel(
+            c.read<TeamPlanningService>(),
+            organization,
+            id,
+          )..load(),
+        ),
+      ],
+      const TeamUnavailabilityScreen(),
+    ),
+  ),
   _ => null,
 };
 
@@ -85,6 +176,9 @@ Widget _page(
       providers: [
         Provider<PlanningService>(
           create: (c) => PlanningService(c.read<ApiClient>()),
+        ),
+        Provider<TeamPlanningService>(
+          create: (c) => TeamPlanningService(c.read<ApiClient>()),
         ),
         Provider<PlanningLookupService>(
           create: (c) => PlanningLookupService(c.read<ApiClient>()),
@@ -134,12 +228,8 @@ Widget _task(String id) => _page(
   (organization) => [
     ChangeNotifierProvider(
       key: ValueKey(id),
-      create: (c) => TaskViewModel(
-        c.read<PlanningService>(),
-        c.read<PlanningLookupService>(),
-        organization,
-        id,
-      )..load(),
+      create: (c) =>
+          TaskViewModel(c.read<PlanningService>(), organization, id)..load(),
     ),
   ],
   const TaskScreen(),

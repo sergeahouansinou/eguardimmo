@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/planning_unavailability_approved",
+  "title": "Indisponibilité déjà approuvée",
+  "status": 409,
+  "detail": "Cette indisponibilité est déjà approuvée.",
+  "code": "planning_unavailability_approved",
+  "request_id": "01a2a0ff-0000-7000-8000-000000000001"
+}

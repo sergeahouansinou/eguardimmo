@@ -52,11 +52,12 @@ enum TaskPriority(final String key, final String label, final int rank) {
   }
 }
 
-enum TaskTab(final String key, final String label) {
-  mine('mine', 'Mes tâches'),
-  team('team', 'Équipe'),
+enum TaskFilter(final String key, final String label) {
+  all('all', 'Toutes'),
+  open('open', 'Ouvertes'),
   overdue('overdue', 'En retard'),
   done('done', 'Terminées'),
+  cancelled('cancelled', 'Annulées'),
 }
 
 enum MemberStatus(final String key) {

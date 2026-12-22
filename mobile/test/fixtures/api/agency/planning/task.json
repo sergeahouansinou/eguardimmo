@@ -9,11 +9,13 @@
     "assignee_active": true,
     "assignee": {
       "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
-      "name": "Agence Test"
+      "name": "Agence Test",
+      "role": "owner"
     },
     "priority": "urgent",
     "done_at": null,
     "done_by_user_id": null,
+    "done_by": null,
     "remind_days_before": 2,
     "property_id": "01a24d16-88e2-70c7-8822-c3660b07f14c",
     "unit_id": "01a24d16-88eb-73a3-a01e-8c727acc2c23",
@@ -28,6 +30,11 @@
     },
     "tenants": [],
     "created_by_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+    "created_by": {
+      "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+      "name": "Agence Test"
+    },
+    "created_at": "2026-12-21T11:40:12+00:00",
     "lock_version": 1
   }
 }

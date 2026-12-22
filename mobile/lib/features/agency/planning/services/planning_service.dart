@@ -82,31 +82,31 @@ class const PlanningService(final ApiClient _api) {
         ),
       );
 
-  Future<TaskList> tasks(
+  Future<List<PlanningTask>> tasks(
     String organization, {
-    TaskTab? tab,
+    TaskFilter? filter,
+    bool mineOnly = false,
+    String query = '',
     DateTime? dueFrom,
     DateTime? dueTo,
-  }) async {
-    TaskTabCounts? counts;
-    final tasks = await CursorPages.collect((cursor) async {
-      final page = _taskPage(
-        await _api.get(
-          '${_planning(organization)}/tasks',
-          query: {
-            'tab': ?tab?.key,
-            if (dueFrom != null) 'due_from': Formatters.isoDate(dueFrom),
-            if (dueTo != null) 'due_to': Formatters.isoDate(dueTo),
-            'per_page': CursorPages.pageSize,
-            'cursor': ?cursor,
-          },
-        ),
-      );
-      counts ??= page.counts;
-      return (items: page.tasks, nextCursor: page.nextCursor);
-    });
-    return TaskList(tasks: tasks, counts: counts!);
-  }
+  }) => CursorPages.collect(
+    (cursor) async => CursorPages.parse(
+      await _api.get(
+        '${_planning(organization)}/tasks',
+        query: {
+          if (filter != null) ..._filterQuery(filter),
+          if (mineOnly) 'assignee': 'me',
+          if (query.trim().isNotEmpty) 'q': query.trim(),
+          if (dueFrom != null) 'due_from': Formatters.isoDate(dueFrom),
+          if (dueTo != null) 'due_to': Formatters.isoDate(dueTo),
+          'per_page': CursorPages.pageSize,
+          'cursor': ?cursor,
+        },
+      ),
+      'tâches',
+      PlanningTask.fromJson,
+    ),
+  );
 
   Future<PlanningTask> task(String organization, String id) async =>
       PlanningTask.fromJson(
@@ -230,19 +230,13 @@ class const PlanningService(final ApiClient _api) {
     'count',
   );
 
-  ({List<PlanningTask> tasks, TaskTabCounts counts, String? nextCursor})
-  _taskPage(Object? body) {
-    final root = Json.object(body, 'tâches');
-    final meta = Json.child(root, 'meta');
-    return (
-      tasks: [
-        for (final entry in Json.dataList(root, 'tâches'))
-          PlanningTask.fromJson(Json.object(entry, 'tâche')),
-      ],
-      counts: TaskTabCounts.fromJson(Json.child(meta, 'tabs')),
-      nextCursor: Json.stringOrNull(meta, 'next_cursor'),
-    );
-  }
+  Map<String, Object?> _filterQuery(TaskFilter filter) => switch (filter) {
+    TaskFilter.all => {'with_cancelled': 1},
+    TaskFilter.open => {'status': 'open'},
+    TaskFilter.overdue => {'overdue': 1},
+    TaskFilter.done => {'status': 'done'},
+    TaskFilter.cancelled => {'status': 'cancelled'},
+  };
 
   List<String> _uuids(List<String> ids) => [
     for (final id in ids) PathIds.uuid(id),

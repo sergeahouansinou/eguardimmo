@@ -23,11 +23,17 @@ class const PlanningTask({
   final String? unitId,
   final String? unitReference,
   final String? leaseId,
+  final DateTime? createdAt,
+  final String? createdByName,
+  final String? doneByName,
+  final String? assigneeRole,
 }) {
   factory PlanningTask.fromJson(Map<String, Object?> json) {
     final assignee = Json.childOrNull(json, 'assignee');
     final property = Json.childOrNull(json, 'property');
     final unit = Json.childOrNull(json, 'unit');
+    final createdBy = Json.childOrNull(json, 'created_by');
+    final doneBy = Json.childOrNull(json, 'done_by');
     return PlanningTask(
       id: Json.string(json, 'id'),
       title: Json.string(json, 'title'),
@@ -53,6 +59,14 @@ class const PlanningTask({
       tenants: NamedRef.list(json, 'tenants'),
       createdByUserId: Json.string(json, 'created_by_user_id'),
       lockVersion: Json.integer(json, 'lock_version'),
+      createdAt: Json.dateOrNull(json, 'created_at'),
+      createdByName: createdBy == null
+          ? null
+          : Json.stringOrNull(createdBy, 'name'),
+      doneByName: doneBy == null ? null : Json.stringOrNull(doneBy, 'name'),
+      assigneeRole: assignee == null
+          ? null
+          : Json.stringOrNull(assignee, 'role'),
     );
   }
 
@@ -63,6 +77,15 @@ class const PlanningTask({
 
   String get placeLabel => [?propertyName, ?unitReference].join(' · ');
 
+  String get tenantsLabel => tenants.map((tenant) => tenant.name).join(', ');
+
+  String get assigneeLabel => switch (assigneeName) {
+    final name? when hasInactiveAssignee => '$name (inactif)',
+    final name? => name,
+    null when assigneeUserId != null => 'Ancien membre (inactif)',
+    null => 'Non assignée',
+  };
+
   /// Jours de retard d'une tâche ouverte à la date [today] (0 si à jour).
   int daysLate(DateTime today) {
     final day = DateTime(today.year, today.month, today.day);
@@ -70,29 +93,3 @@ class const PlanningTask({
     return isOpen && late > 0 ? late : 0;
   }
 }
-
-class const TaskTabCounts({
-  required final int mine,
-  required final int team,
-  required final int overdue,
-  required final int done,
-}) {
-  factory TaskTabCounts.fromJson(Map<String, Object?> json) => TaskTabCounts(
-    mine: Json.integer(json, 'mine'),
-    team: Json.integer(json, 'team'),
-    overdue: Json.integer(json, 'overdue'),
-    done: Json.integer(json, 'done'),
-  );
-
-  int of(TaskTab tab) => switch (tab) {
-    TaskTab.mine => mine,
-    TaskTab.team => team,
-    TaskTab.overdue => overdue,
-    TaskTab.done => done,
-  };
-}
-
-class const TaskList({
-  required final List<PlanningTask> tasks,
-  required final TaskTabCounts counts,
-}) {}

@@ -1,0 +1,19 @@
+{
+  "data": {
+    "services": {
+      "total": 3,
+      "published": 1,
+      "draft": 1,
+      "archived": 1
+    },
+    "assignments": {
+      "total": 2,
+      "in_range": 2,
+      "collaborators_active": 2
+    },
+    "unavailabilities": {
+      "total": 2,
+      "pending": 1
+    }
+  }
+}

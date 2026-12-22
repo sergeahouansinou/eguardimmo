@@ -48,7 +48,7 @@ class AgendaViewModel(
     final period = _period;
     late final List<EventOccurrence> events;
     late final List<InterventionVisit> visits;
-    late final TaskList tasks;
+    late final List<PlanningTask> tasks;
     await Future.wait([
       _service
           .occurrences(
@@ -69,7 +69,7 @@ class AgendaViewModel(
     final entries = AgendaMerge.merge(
       events: events,
       visits: visits,
-      tasks: tasks.tasks,
+      tasks: tasks,
       from: period.from,
       to: period.to,
     );

@@ -1,0 +1,80 @@
+{
+  "data": [
+    {
+      "id": "01a2a001-1a00-7b01-8a01-aa0000000001",
+      "reference": "SRV-0001",
+      "name": "Service du matin",
+      "type": "morning",
+      "status": "published",
+      "start_time": "07:00",
+      "end_time": "15:00",
+      "color": "#7FB8C7",
+      "is_recurring": true,
+      "recurrence_days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "description": "Accueil et état des lieux du matin.",
+      "assignments_count": 2,
+      "created_by": {
+        "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+        "name": "Agence Test",
+        "active": true
+      },
+      "published_at": "2026-12-21T09:20:00+00:00",
+      "created_at": "2026-12-21T09:15:00+00:00"
+    },
+    {
+      "id": "01a2a001-1a00-7b02-8a02-aa0000000002",
+      "reference": "SRV-0002",
+      "name": "Service du soir",
+      "type": "evening",
+      "status": "draft",
+      "start_time": "17:00",
+      "end_time": "22:00",
+      "color": "#0B2E38",
+      "is_recurring": false,
+      "recurrence_days": [],
+      "description": null,
+      "assignments_count": 0,
+      "created_by": {
+        "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+        "name": "Agence Test",
+        "active": true
+      },
+      "published_at": null,
+      "created_at": "2026-12-21T09:15:00+00:00"
+    },
+    {
+      "id": "01a2a001-1a00-7b03-8a03-aa0000000003",
+      "reference": "SRV-0003",
+      "name": "Astreinte de nuit",
+      "type": "night",
+      "status": "archived",
+      "start_time": "22:00",
+      "end_time": "06:00",
+      "color": "#1A6F84",
+      "is_recurring": true,
+      "recurrence_days": [
+        6,
+        7
+      ],
+      "description": null,
+      "assignments_count": 0,
+      "created_by": {
+        "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+        "name": "Agence Test",
+        "active": true
+      },
+      "published_at": "2026-12-10T09:20:00+00:00",
+      "created_at": "2026-12-21T09:15:00+00:00"
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

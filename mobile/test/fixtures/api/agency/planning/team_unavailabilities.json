@@ -1,0 +1,56 @@
+{
+  "data": [
+    {
+      "id": "01a2a003-3c00-7d01-8c01-cc0000000001",
+      "type": "leave",
+      "start_on": "2026-12-23",
+      "end_on": "2026-12-26",
+      "days": 4,
+      "reason": "Congé de fin d’année",
+      "is_approved": false,
+      "collaborator": {
+        "user_id": "01a24d16-8716-7a22-9d33-b55bcc6e9471",
+        "name": "Esther Sossoukpé",
+        "active": true
+      },
+      "approved_by": null,
+      "approved_at": null,
+      "created_by": {
+        "user_id": "01a24d16-8716-7a22-9d33-b55bcc6e9471",
+        "name": "Esther Sossoukpé",
+        "active": true
+      },
+      "created_at": "2026-12-20T16:30:00+00:00"
+    },
+    {
+      "id": "01a2a003-3c00-7d02-8c02-cc0000000002",
+      "type": "training",
+      "start_on": "2026-12-22",
+      "end_on": "2026-12-22",
+      "days": 1,
+      "reason": null,
+      "is_approved": true,
+      "collaborator": {
+        "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+        "name": "Agence Test",
+        "active": true
+      },
+      "approved_by": {
+        "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+        "name": "Agence Test",
+        "active": true
+      },
+      "approved_at": "2026-12-21T12:00:00+00:00",
+      "created_by": {
+        "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+        "name": "Agence Test",
+        "active": true
+      },
+      "created_at": "2026-12-20T16:30:00+00:00"
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

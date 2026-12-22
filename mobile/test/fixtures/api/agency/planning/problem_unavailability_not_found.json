@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/planning_unavailability_not_found",
+  "title": "Indisponibilité introuvable",
+  "status": 404,
+  "detail": "Cette indisponibilité n'existe pas dans votre organisation.",
+  "code": "planning_unavailability_not_found",
+  "request_id": "01a2a0ff-0000-7000-8000-000000000001"
+}
