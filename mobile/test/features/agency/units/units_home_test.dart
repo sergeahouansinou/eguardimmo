@@ -109,7 +109,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Modifier'));
       await tester.pumpAndSettle();
-      expect(find.text('Modifier le lot'), findsOneWidget);
+      expect(find.text('Modifier l’unité'), findsOneWidget);
     });
 
     testWidgets('menu : Voir la propriété ouvre la fiche du bien', (
@@ -168,7 +168,7 @@ void main() {
       await _open(tester);
       await tester.tap(find.byTooltip('Nouvelle unité'));
       await tester.pumpAndSettle();
-      expect(find.text('Nouveau lot'), findsOneWidget);
+      expect(find.text('Nouvelle unité'), findsOneWidget);
     });
 
     testWidgets('liste en panne : message et reprise', (tester) async {
