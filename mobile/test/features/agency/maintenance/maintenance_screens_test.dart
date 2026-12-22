@@ -58,7 +58,15 @@ void main() {
       app.router.current,
       const AppLocation(RouteName.agencyTenantRequests),
     );
-    expect(app.api.calls.last.query, containsPair('origin', 'tenant'));
+    expect(
+      app.api.calls.any(
+        (call) =>
+            call.path.endsWith('/interventions') &&
+            call.query?['per_page'] == 100 &&
+            !call.query!.containsKey('tab'),
+      ),
+      isTrue,
+    );
   });
 
   testWidgets('liste : onglets avec compteurs serveur, filtre côté serveur', (

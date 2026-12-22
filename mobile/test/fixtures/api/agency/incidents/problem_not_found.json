@@ -1,0 +1,8 @@
+{
+    "type": "https://api.eguardimmo.test/problems/incident_not_found",
+    "title": "Incident introuvable",
+    "status": 404,
+    "detail": "Cet incident n'existe pas dans votre organisation.",
+    "code": "incident_not_found",
+    "request_id": "01a29e45-112c-70c7-af1b-9812a43312eb"
+}

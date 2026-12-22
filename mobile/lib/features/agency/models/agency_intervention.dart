@@ -45,6 +45,7 @@ class const AgencyIntervention({
   required final String unitLabel,
   required final DateTime reportedOn,
   required final bool reportedByTenant,
+  final String? natureTermId,
   final String? mandantName,
   final String? supplierName,
   final DateTime? dueOn,
@@ -64,6 +65,7 @@ class const AgencyIntervention({
           '${Json.string(unit, 'property_name')} · ${Json.string(unit, 'reference')}',
       reportedOn: Json.day(json, 'reported_on'),
       reportedByTenant: Json.string(json, 'origin') == 'tenant',
+      natureTermId: Json.stringOrNull(json, 'nature_term_id'),
       mandantName: mandant == null ? null : Json.stringOrNull(mandant, 'name'),
       supplierName: supplier == null
           ? null

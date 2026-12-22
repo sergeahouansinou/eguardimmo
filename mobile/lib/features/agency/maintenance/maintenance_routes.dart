@@ -9,6 +9,7 @@ import '../../../core/services/api_client.dart';
 import '../../profiles/widgets/profile_route_gate.dart';
 import '../display/agency_display_specs.dart';
 import '../models/agency_intervention.dart';
+import '../service_requests/service_requests_routes.dart';
 import '../services/agency_maintenance_service.dart';
 import '../widgets/agency_gate.dart';
 import 'screens/emergency_screen.dart';
@@ -17,7 +18,6 @@ import 'screens/maintenance_home_screen.dart';
 import 'screens/new_intervention_screen.dart';
 import 'screens/quote_submission_screen.dart';
 import 'screens/quotes_screen.dart';
-import 'screens/tenant_requests_screen.dart';
 import 'services/agency_interventions_service.dart';
 import 'services/maintenance_catalog_service.dart';
 import 'viewmodels/emergency_form_viewmodel.dart';
@@ -71,17 +71,6 @@ Widget? maintenancePage(String? name, Object? arguments) => switch (name) {
   RouteName.agencyInterventions => _page(
     providers: (organization) => [_list(organization), _display],
     child: (_) => const AgencyInterventionsScreen(),
-  ),
-  RouteName.agencyTenantRequests => _page(
-    providers: (organization) => [
-      _list(
-        organization,
-        origin: 'tenant',
-        status: InterventionStatus.reported,
-      ),
-      _display,
-    ],
-    child: (_) => const TenantRequestsScreen(),
   ),
   RouteName.agencyInterventionNew => _page(
     providers: (organization) => [
@@ -140,5 +129,5 @@ Widget? maintenancePage(String? name, Object? arguments) => switch (name) {
       child: (_) => const QuoteSubmissionScreen(),
     ),
   ),
-  _ => null,
+  _ => serviceRequestsPage(name, arguments),
 };

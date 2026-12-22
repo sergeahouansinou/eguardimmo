@@ -1,0 +1,123 @@
+{
+    "data": {
+        "id": "01a29e4b-70ce-7039-afe4-cc2918abcc7a",
+        "reference": "INT-2026-0008",
+        "origin": "tenant",
+        "status": "qualified",
+        "priority": "urgent",
+        "reported_urgency": "soon",
+        "nature_term_id": "01a29e4b-7006-7015-86c7-e7637bd80a6d",
+        "title": "Interphone muet",
+        "description": "De l'eau coule sous l'évier de la cuisine.",
+        "room": null,
+        "availability": null,
+        "property_id": "01a29e4b-702c-718a-b47d-6f0aec42216c",
+        "unit_id": "01a29e4b-702d-70a7-8923-53f881377391",
+        "unit": {
+            "id": "01a29e4b-702d-70a7-8923-53f881377391",
+            "reference": "LOT-61222",
+            "property_name": "Résidence Gaillard"
+        },
+        "property": {
+            "id": "01a29e4b-702c-718a-b47d-6f0aec42216c",
+            "name": "Résidence Gaillard"
+        },
+        "lease_id": "01a29e4b-7034-7030-8bf8-b8c22c8837c9",
+        "mandate_id": "01a29e4b-702f-7367-901a-e85b293cdf82",
+        "mandant": {
+            "id": "01a29e4b-702e-700f-990b-14bd18fd3fec",
+            "name": "Margot Menard"
+        },
+        "reporter": {
+            "id": "01a29e4b-7034-7030-8bf8-b8c22be39b27",
+            "name": "Caroline Guillaume"
+        },
+        "supplier": null,
+        "responsibility": "shared",
+        "reported_on": "2026-11-18",
+        "due_on": "2026-12-05",
+        "estimated_amount": null,
+        "ceiling_amount": {
+            "amount": 50000,
+            "currency": "EUR"
+        },
+        "approval_basis": null,
+        "emergency_reason": null,
+        "decline_reason": null,
+        "decline_note": null,
+        "started_on": null,
+        "completed_on": null,
+        "completion_note": null,
+        "closed_at": null,
+        "follows_intervention_id": null,
+        "equipment_id": null,
+        "maintenance_plan_id": null,
+        "custom_fields": null,
+        "lock_version": 2,
+        "created_at": "2026-11-18T10:00:00+00:00",
+        "pending_quote": null,
+        "committed_amount": {
+            "amount": null,
+            "currency": "EUR"
+        },
+        "events": [
+            {
+                "id": "01a29e4b-70ce-7039-afe4-cc2918ec0fad",
+                "kind": "reported",
+                "actor_kind": "tenant",
+                "text": "Demande signalée.",
+                "metadata": null,
+                "visible_to_owner": false,
+                "visible_to_tenant": true,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e4b-70d6-722c-9881-b65dfcd7ec28",
+                "kind": "qualified",
+                "actor_kind": "team",
+                "text": "Demande qualifiée.",
+                "metadata": null,
+                "visible_to_owner": false,
+                "visible_to_tenant": false,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e4b-70d6-722c-9881-b65dfd6fdaa0",
+                "kind": "updated",
+                "actor_kind": "system",
+                "text": "Votre demande a été prise en charge.",
+                "metadata": null,
+                "visible_to_owner": false,
+                "visible_to_tenant": true,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            }
+        ],
+        "address": {
+            "line1": "12 rue du Port",
+            "postal_code": "13002",
+            "city": "Marseille",
+            "country": "FR"
+        },
+        "mandate": {
+            "id": "01a29e4b-702f-7367-901a-e85b293cdf82",
+            "reference": "M-2026-18083"
+        },
+        "tenants": [
+            {
+                "id": "01a29e4b-7034-7030-8bf8-b8c22be39b27",
+                "name": "Caroline Guillaume",
+                "phone": null,
+                "email": null,
+                "lease_id": "01a29e4b-7034-7030-8bf8-b8c22c8837c9"
+            }
+        ],
+        "supplier_contact": null,
+        "files": [],
+        "visits": [],
+        "quotes": [],
+        "approvals": [],
+        "invoices": [],
+        "equipment": null,
+        "checklist": []
+    }
+}

@@ -1,0 +1,39 @@
+{
+    "data": {
+        "unit": {
+            "id": "01a29e4b-702d-70a7-8923-53f881377391",
+            "reference": "LOT-61222",
+            "property_name": "Résidence Gaillard"
+        },
+        "property": {
+            "id": "01a29e4b-702c-718a-b47d-6f0aec42216c",
+            "name": "Résidence Gaillard"
+        },
+        "mandate": {
+            "id": "01a29e4b-702f-7367-901a-e85b293cdf82",
+            "reference": "M-2026-18083",
+            "is_suspended": false
+        },
+        "mandant": {
+            "id": "01a29e4b-702e-700f-990b-14bd18fd3fec",
+            "name": "Margot Menard"
+        },
+        "works_limit": {
+            "amount": 50000,
+            "currency": "EUR"
+        },
+        "lease": {
+            "id": "01a29e4b-7034-7030-8bf8-b8c22c8837c9",
+            "reference": "BL-2026-14232"
+        },
+        "tenants": [
+            {
+                "id": "01a29e4b-7034-7030-8bf8-b8c22be39b27",
+                "name": "Caroline Guillaume",
+                "phone": null,
+                "email": null,
+                "lease_id": "01a29e4b-7034-7030-8bf8-b8c22c8837c9"
+            }
+        ]
+    }
+}

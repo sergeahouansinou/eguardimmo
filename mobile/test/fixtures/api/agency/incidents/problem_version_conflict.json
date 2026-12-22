@@ -1,0 +1,8 @@
+{
+    "type": "https://api.eguardimmo.test/problems/incident_version_conflict",
+    "title": "Modifié entre-temps",
+    "status": 409,
+    "detail": "L'incident a été modifié depuis sa lecture : rechargez-le avant de renvoyer votre changement.",
+    "code": "incident_version_conflict",
+    "request_id": "01a29e45-1106-736f-8b12-0c53290c1551"
+}

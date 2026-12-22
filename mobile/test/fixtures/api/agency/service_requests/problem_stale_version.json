@@ -1,0 +1,8 @@
+{
+    "type": "https://api.eguardimmo.test/problems/intervention_stale_version",
+    "title": "Intervention modifiée entre-temps",
+    "status": 409,
+    "detail": "Intervention modifiée entre-temps.",
+    "code": "intervention_stale_version",
+    "request_id": "01a29e4b-70c3-73a7-a585-b7eec9c1c3bc"
+}

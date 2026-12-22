@@ -1,0 +1,15 @@
+{
+    "data": [],
+    "meta": {
+        "has_more": false,
+        "next_cursor": null,
+        "counts": {
+            "pending": 0,
+            "in_progress": 0,
+            "resolved": 0,
+            "ignored": 0,
+            "cancelled": 0,
+            "total": 0
+        }
+    }
+}

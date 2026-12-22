@@ -4,10 +4,14 @@ import '../../../../../core/utils/json_reader.dart';
 class const DetailTenant({
   required final String id,
   required final String name,
+  final String? phone,
+  final String? email,
 }) {
   factory DetailTenant.fromJson(Map<String, Object?> json) => DetailTenant(
     id: Json.string(json, 'id'),
     name: Json.string(json, 'name'),
+    phone: SupplierContact._clean(Json.stringOrNull(json, 'phone')),
+    email: SupplierContact._clean(Json.stringOrNull(json, 'email')),
   );
 }
 

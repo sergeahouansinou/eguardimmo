@@ -1,0 +1,13 @@
+{
+    "data": {
+        "id": "01a29e43-94d3-7271-a135-0e34c2735128",
+        "title": "Contrôler la réparation",
+        "status": "open",
+        "due_on": "2026-12-10",
+        "done_on": null,
+        "assignee": {
+            "id": "01a29e43-94cf-72ff-9213-eead2fc638c2",
+            "name": "Marc Chevalier"
+        }
+    }
+}

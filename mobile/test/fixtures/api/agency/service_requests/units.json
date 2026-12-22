@@ -1,0 +1,39 @@
+{
+    "data": [
+        {
+            "id": "01a29e4b-702d-70a7-8923-53f881377391",
+            "property": {
+                "id": "01a29e4b-702c-718a-b47d-6f0aec42216c",
+                "name": "Résidence Gaillard"
+            },
+            "parent_unit_id": null,
+            "unit_type": {
+                "id": "01a29e4b-6ff5-7204-9c95-89f87d7922ce",
+                "key": "apartment",
+                "label": "Appartement",
+                "semantic_key": "residential"
+            },
+            "reference": "LOT-61222",
+            "floor": 1,
+            "surface_hundredths": 5200,
+            "characteristics": [],
+            "custom_fields": [],
+            "photo_count": 0,
+            "cover_photo_id": null,
+            "lock_version": 1,
+            "archived_at": null
+        }
+    ],
+    "links": {
+        "first": null,
+        "last": null,
+        "prev": null,
+        "next": null
+    },
+    "meta": {
+        "path": "https://api.eguardimmo.test/api/v1/org/01a29e4b-7023-7240-9e9e-785baf99a394/units",
+        "per_page": 25,
+        "next_cursor": null,
+        "prev_cursor": null
+    }
+}
