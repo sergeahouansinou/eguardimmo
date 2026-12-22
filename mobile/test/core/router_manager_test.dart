@@ -46,11 +46,17 @@ void main() {
         ],
       );
       expect(
-        RouterManager.stackFor(const AppLocation(RouteName.tenantDocuments)),
+        RouterManager.stackFor(
+          const AppLocation(RouteName.tenantLease, ResourceArgs(_id)),
+        ),
         const [
           AppLocation(RouteName.tenantHome),
-          AppLocation(RouteName.tenantDocuments),
+          AppLocation(RouteName.tenantLease, ResourceArgs(_id)),
         ],
+      );
+      expect(
+        RouterManager.stackFor(const AppLocation(RouteName.tenantDocuments)),
+        const [AppLocation(RouteName.tenantDocuments)],
       );
       expect(RouterManager.stackFor(_listing), const [_explore, _listing]);
       expect(RouterManager.stackFor(_explore), const [_explore]);
@@ -75,7 +81,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(app.router.stack, const [AppLocation(RouteName.tenantRequests)]);
 
-        await tester.tap(find.text('Accueil'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(ShellTabBar),
+            matching: find.text('Biens'),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(app.router.stack, const [AppLocation(RouteName.tenantHome)]);
       },
@@ -303,8 +314,14 @@ void main() {
           handler: tenantApi,
           location: RouteName.tenantHome,
         );
-        final bar = find.byType(NavigationBar);
-        for (final label in ['Accueil', 'Loyers', 'Demandes', 'Messages']) {
+        final bar = find.byType(ShellTabBar);
+        for (final label in [
+          'Biens',
+          'Quittances',
+          'Incidents',
+          'Documents',
+          'Plus',
+        ]) {
           expect(
             find.descendant(of: bar, matching: find.text(label)),
             findsOne,
@@ -317,7 +334,7 @@ void main() {
         final home = tester.element(find.byType(LeasesScreen));
 
         await tester.tap(
-          find.descendant(of: bar, matching: find.text('Loyers')),
+          find.descendant(of: bar, matching: find.text('Quittances')),
         );
         await tester.pumpAndSettle();
         expect(app.router.stack, const [AppLocation(RouteName.tenantRent)]);
@@ -334,23 +351,14 @@ void main() {
         ]);
         expect(find.byTooltip('Retour'), findsOne);
 
-        app.router.go(RouteName.messages);
+        app.router.go(RouteName.tenantHome);
         await tester.pumpAndSettle();
-        expect(app.router.stack, const [AppLocation(RouteName.messages)]);
-        expect(
-          find.descendant(of: bar, matching: find.text('Accueil')),
-          findsOne,
-        );
-
-        await tester.tap(
-          find.descendant(of: bar, matching: find.text('Accueil')),
-        );
-        await tester.pumpAndSettle();
+        expect(app.router.stack, const [AppLocation(RouteName.tenantHome)]);
         expect(tester.element(find.byType(LeasesScreen)), same(home));
       },
     );
 
-    testWidgets('accueil locataire : « Mes loyers » change d’onglet', (
+    testWidgets('onglet « Plus » : ouvre le menu de l’espace locataire', (
       tester,
     ) async {
       final app = await pumpApp(
@@ -359,10 +367,16 @@ void main() {
         location: RouteName.tenantHome,
         size: const Size(390, 1800),
       );
-      await tester.tap(find.text('Mes loyers'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ShellTabBar),
+          matching: find.text('Plus'),
+        ),
+      );
       await tester.pumpAndSettle();
-      expect(app.router.stack, const [AppLocation(RouteName.tenantRent)]);
-      expect(find.byType(NavigationBar), findsOne);
+      expect(find.text('Mes quittances'), findsWidgets);
+      expect(find.text('Signaler un incident'), findsOneWidget);
+      expect(app.router.stack, const [AppLocation(RouteName.tenantHome)]);
     });
   });
 }

@@ -1,6 +1,7 @@
 import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
+import 'package:eguardimmo/core/widgets/tab_bar/shell_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -61,13 +62,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(app.router.current, const AppLocation(RouteName.tenantHome));
-      expect(find.text('Mon loyer'), findsOneWidget);
-      expect(find.text('Loyer de novembre 2026'), findsOneWidget);
-      expect(profileButton('Locataire'), findsOneWidget);
+      expect(find.text('Mes biens'), findsOneWidget);
+      expect(find.text('Appartement · Résidence Roy'), findsOneWidget);
 
-      await tester.tap(profileButton('Locataire'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ShellTabBar),
+          matching: find.text('Plus'),
+        ),
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Voyageur'));
+      expect(find.text('Espace locataire'), findsWidgets);
+      await tester.tap(find.text('Accueil'));
       await tester.pumpAndSettle();
       expect(app.router.current, const AppLocation(RouteName.explore));
     },
