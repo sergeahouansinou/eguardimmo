@@ -215,3 +215,16 @@ it('limite le débit des écritures', function (): void {
 
     $this->putJson("{$this->base}/billing", REGLAGES_VALIDES['billing'])->assertStatus(429);
 });
+
+it('ne montre que les quatre derniers caractères de l\'IBAN aux rôles sans gestion d\'équipe', function (MemberRole $role, bool $masque): void {
+    $this->actingAs($this->titulaire)->putJson("{$this->base}/general", REGLAGES_VALIDES['general'])->assertOk();
+
+    $this->actingAs(D::membre($this->org, $role))
+        ->getJson("{$this->base}/general")->assertOk()
+        ->assertJsonPath('data.values.iban', $masque ? '•••• 0189' : 'FR7630006000011234567890189');
+})->with([
+    'titulaire' => [MemberRole::Owner, false],
+    'administrateur' => [MemberRole::Admin, false],
+    'gestionnaire' => [MemberRole::Manager, true],
+    'comptable' => [MemberRole::Accountant, true],
+]);
