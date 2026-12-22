@@ -84,9 +84,8 @@ void main() {
   ) async {
     final app = await _open(tester);
     expect(app.router.current, const AppLocation(RouteName.agencyHome));
-    expect(find.text('Novembre 2026'), findsOneWidget);
-    expect(find.text('Période clôturée'), findsOneWidget);
-    expect(find.text('97,1 % de l’appelé'), findsOneWidget);
+    expect(find.text('Encaissé'), findsOneWidget);
+    expect(find.text('97,1 % du dû'), findsOneWidget);
     expect(find.text('Awa Diallo'), findsOneWidget);
     expect(find.text('Propriétaire sans nom'), findsOneWidget);
     expect(find.text('Mandats à renouveler'), findsOneWidget);
@@ -104,14 +103,16 @@ void main() {
     final app = await _open(tester);
     expect(find.text('Santé du parc'), findsOneWidget);
     expect(find.text('90,9 %'), findsOneWidget);
-    expect(find.text('40 loués sur 44 lots'), findsOneWidget);
+    expect(find.text('40 biens loués'), findsOneWidget);
     expect(find.text('Baux se terminant sous 90 jours'), findsOneWidget);
     expect(find.text('Cette semaine'), findsOneWidget);
-    expect(find.text('Visite du T3 rue des Lilas'), findsOneWidget);
-    expect(find.text('Dépenses du mois'), findsOneWidget);
+    expect(find.text('Dépenses'), findsOneWidget);
     expect(find.text('En direct'), findsOneWidget);
-    expect(find.text('Paiement de loyer enregistré'), findsOneWidget);
-    expect(find.text('6 messages non lus'), findsOneWidget);
+    expect(
+      find.textContaining('Paiement de loyer enregistré', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('6 non lus'), findsOneWidget);
     expect(find.textContaining('ientôt'), findsNothing);
     final planning = app.api.calls.firstWhere(
       (c) => c.path.endsWith('/planning/events'),
@@ -156,7 +157,7 @@ void main() {
             : agencyApi(call),
       );
       expect(find.text('Rôle insuffisant pour cette carte.'), findsOneWidget);
-      expect(find.text('97,1 % de l’appelé'), findsOneWidget);
+      expect(find.text('97,1 % du dû'), findsOneWidget);
       expect(find.text('Awa Diallo'), findsNothing);
     },
   );
@@ -165,16 +166,17 @@ void main() {
     var fail = true;
     await _open(
       tester,
-      handler: (call) => call.path.endsWith('/agency-kpis') && fail
+      handler: (call) => call.path.endsWith('/agency-payouts') && fail
           ? networkFailure()
           : agencyApi(call),
     );
     expect(find.textContaining('Connexion impossible'), findsOneWidget);
-    expect(find.text('97,1 % de l’appelé'), findsNothing);
+    expect(find.text('Awa Diallo'), findsNothing);
     fail = false;
+    await tester.ensureVisible(find.text('Réessayer'));
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
-    expect(find.text('97,1 % de l’appelé'), findsOneWidget);
+    expect(find.text('Awa Diallo'), findsOneWidget);
   });
 
   testWidgets('aucune alerte : « Rien à signaler »', (tester) async {
@@ -344,11 +346,11 @@ void main() {
     expect(app.router.current, const AppLocation(RouteName.agencyPortfolio));
   });
 
-  testWidgets('accueil : « Voir les impayés » ouvre l’onglet Impayés', (
+  testWidgets('accueil : la tuile « En retard » ouvre l’onglet Impayés', (
     tester,
   ) async {
     final app = await _open(tester);
-    await _tapText(tester, 'Voir les impayés');
+    await _tapText(tester, 'En retard');
     expect(app.router.current, const AppLocation(RouteName.agencyUnpaid));
   });
 
@@ -357,11 +359,13 @@ void main() {
   ) async {
     await _open(tester);
     expect(find.text('Jeanne Martin'), findsOneWidget);
-    expect(find.text('JM'), findsNothing);
+    expect(find.text('JM'), findsOneWidget);
     expect(find.text('SeBook'), findsNothing);
-    expect(find.textContaining('Bonjour Jeanne,'), findsOneWidget);
     expect(
-      find.textContaining('1 locataire en retard, 1 mandat à renouveler.'),
+      find.textContaining(
+        'Bonjour Jeanne,\n1 locataire en retard, 4 baux à renouveler.',
+        findRichText: true,
+      ),
       findsOneWidget,
     );
   });
@@ -432,8 +436,7 @@ void main() {
       );
       await tester.tap(find.text('Résidence Roy'));
       await tester.pumpAndSettle();
-      expect(find.text('Adresse'), findsOneWidget);
-      expect(find.text('Lots actifs'), findsOneWidget);
+      expect(find.text('Détails'), findsOneWidget);
     });
 
     testWidgets('baux : fiche du bail au toucher', (tester) async {

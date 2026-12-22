@@ -3,196 +3,234 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/display/display_list_view.dart';
-import '../../../../core/display/list_display_controller.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
-import '../../../../core/widgets/app_icon_button.dart';
-import '../../../../core/widgets/inline_message.dart';
-import '../../../../core/widgets/status_pill.dart';
-import '../../../../core/widgets/sub_page_scaffold.dart';
-import '../../../../core/widgets/underline_tabs.dart';
+import '../../../../core/state/load_state.dart';
+import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/state_message.dart';
+import '../../ui/ag_controls.dart';
+import '../../ui/ag_form.dart';
+import '../../ui/ag_header_actions.dart';
+import '../../ui/ag_icons.dart';
+import '../../ui/ag_pages.dart';
+import '../../ui/ag_registry.dart';
+import '../../ui/ag_style.dart';
 import '../../viewmodels/agency_access_viewmodels.dart';
 import '../display/property_display_specs.dart';
 import '../models/drafts.dart';
+import '../models/lot_args.dart';
+import '../models/properties_filter.dart';
+import '../models/property.dart';
 import '../models/rights.dart';
+import '../viewmodels/properties_home_viewmodel.dart';
 import '../viewmodels/properties_list_viewmodel.dart';
 import '../viewmodels/unit_list_viewmodel.dart';
+import '../widgets/lot_icons.dart';
+import '../widgets/properties_filter_sheet.dart';
+import '../widgets/property_menu_sheet.dart';
 import '../widgets/property_tile.dart';
-import '../widgets/rights_notice.dart';
-import '../widgets/unit_tile.dart';
 
-class const PropertiesHomeScreen({super.key, final int initialTab = 0})
-    extends StatefulWidget {
-  @override
-  State<PropertiesHomeScreen> createState() => _PropertiesHomeScreenState();
-}
-
-class _PropertiesHomeScreenState() extends State<PropertiesHomeScreen> {
-  late int _tab = widget.initialTab;
-
-  Future<void> _reload(BuildContext context) async {
-    await Future.wait([
-      context.read<PropertiesListViewModel>().load(),
-      context.read<UnitListViewModel>().load(),
-    ]);
+class const PropertiesHomeScreen({super.key}) extends StatelessWidget {
+  Future<void> _create(BuildContext context) async {
+    final list = context.read<PropertiesListViewModel>();
+    final units = context.read<UnitListViewModel>();
+    await Navigator.pushNamed<Object?>(context, RouteName.agencyPropertyType);
+    if (!context.mounted) return;
+    unawaited(list.load());
+    unawaited(units.load());
   }
 
-  Future<void> _createProperty() async {
-    final properties = context.read<PropertiesListViewModel>();
-    final id = await Navigator.pushNamed<Object?>(
+  Future<void> _push(
+    BuildContext context,
+    String route,
+    Object? arguments,
+  ) async {
+    final list = context.read<PropertiesListViewModel>();
+    final units = context.read<UnitListViewModel>();
+    await Navigator.pushNamed<Object?>(context, route, arguments: arguments);
+    if (!context.mounted) return;
+    unawaited(list.load());
+    unawaited(units.load());
+  }
+
+  Future<void> _more(
+    BuildContext context,
+    PropertyRow row, {
+    required bool canWrite,
+  }) async {
+    final property = row.property;
+    final action = await showPropertyMenu(
       context,
-      RouteName.agencyPropertyForm,
-      arguments: PropertyFormArgs(
-        defaultCountry:
-            properties.state.dataOrNull?.items.firstOrNull?.address.country,
-      ),
+      title: property.name,
+      canWrite: canWrite,
     );
-    if (!mounted) return;
-    unawaited(_reload(context));
-    if (id is String) {
-      await Navigator.pushNamed<Object?>(
-        context,
-        RouteName.agencyProperty,
-        arguments: ResourceArgs(id),
-      );
-      if (mounted) unawaited(_reload(context));
-    }
-  }
-
-  Future<void> _createUnit() async {
-    final id = await Navigator.pushNamed<Object?>(
-      context,
-      RouteName.agencyUnitForm,
-      arguments: const UnitFormArgs(),
-    );
-    if (!mounted) return;
-    unawaited(_reload(context));
-    if (id is String) {
-      await Navigator.pushNamed<Object?>(
-        context,
-        RouteName.agencyUnit,
-        arguments: ResourceArgs(id),
-      );
-      if (mounted) unawaited(_reload(context));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final access = context.watch<AgencyAccessViewModel>();
-    final canWrite = access.state.dataOrNull?.canEditProperties ?? false;
-    return SubPageScaffold(
-      title: 'Biens et lots',
-      fallbackRoute: RouteName.agencyHome,
-      action: canWrite
-          ? AppIconButton(
-              icon: Icons.add_rounded,
-              tooltip: _tab == 0 ? 'Nouveau bien' : 'Nouveau lot',
-              onPressed: _tab == 0 ? _createProperty : _createUnit,
-            )
-          : null,
-      bottom: UnderlineTabs(
-        labels: const ['Biens', 'Lots'],
-        selectedIndex: _tab,
-        onChanged: (index) => setState(() => _tab = index),
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          RightsNotice(access),
-          Expanded(
-            child: _tab == 0 ? const _PropertiesTab() : const _UnitsTab(),
+    if (action == null || !context.mounted) return;
+    switch (action) {
+      case PropertyMenuAction.open:
+        await _push(
+          context,
+          RouteName.agencyProperty,
+          ResourceArgs(property.id),
+        );
+      case PropertyMenuAction.edit:
+        await _push(
+          context,
+          RouteName.agencyPropertyForm,
+          PropertyFormArgs(propertyId: property.id),
+        );
+      case PropertyMenuAction.units:
+        await _push(
+          context,
+          RouteName.agencyPropertyUnits,
+          ResourceArgs(property.id),
+        );
+      case PropertyMenuAction.gallery:
+        await _push(
+          context,
+          RouteName.agencyPropertyGallery,
+          ResourceArgs(property.id),
+        );
+      case PropertyMenuAction.listing:
+        await _push(
+          context,
+          RouteName.agencyListingActions,
+          ListingActionsArgs(
+            propertyId: property.id,
+            propertyName: property.name,
           ),
-        ],
-      ),
-    );
+        );
+    }
   }
-}
 
-class const _PropertiesTab() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final properties = context.watch<PropertiesListViewModel>();
+    final list = context.watch<PropertiesListViewModel>();
     final units = context.watch<UnitListViewModel>();
+    final model = context.watch<PropertiesHomeViewModel>();
+    final access = context.watch<AgencyAccessViewModel>().state.dataOrNull;
+    final canWrite = access?.canEditProperties ?? false;
+    final filter = model.filter;
+    final data = list.state.dataOrNull;
     final covers = units.state.dataOrNull?.covers ?? const {};
-    final listing = properties.state;
-    final truncated = listing.dataOrNull?.truncated ?? false;
-    void open(String id) async {
-      await Navigator.pushNamed<Object?>(
-        context,
-        RouteName.agencyProperty,
-        arguments: ResourceArgs(id),
-      );
-      if (context.mounted) {
-        unawaited(properties.load());
-        unawaited(units.load());
-      }
-    }
-
-    return DisplayListView<PropertyRow>(
-      controller: context.read<ListDisplayController<PropertyRow>>(),
-      state: listing.map(
-        (data) => [
-          for (final property in data.items)
-            PropertyRow(property: property, cover: covers[property.id]),
-        ],
+    final rows = [
+      for (final property in data?.items ?? const <PropertySummary>[])
+        PropertyRow(property: property, cover: covers[property.id]),
+    ];
+    final shown = filter.apply(rows);
+    const statuses = PropertyStatusFilter.values;
+    return AgRootPage(
+      title: 'Propriétés',
+      titleTrailing: AgStatusSelect(
+        label: 'Statut',
+        options: [for (final status in statuses) status.label],
+        selected: statuses.indexOf(filter.status),
+        onSelected: (index) =>
+            model.update(filter.copyWith(status: statuses[index])),
       ),
+      actions: [
+        if (canWrite)
+          AgIconAction(
+            icon: AgIcons.add,
+            tooltip: 'Nouvelle propriété',
+            onPressed: () => _create(context),
+          ),
+        AgIconAction(
+          icon: AgIcons.filter,
+          tooltip: 'Filtrer les propriétés',
+          color: filter.hasFilter ? AgColors.accentDark : AgColors.accent,
+          onPressed: () => showPropertiesFilterSheet(context),
+        ),
+      ],
       onRefresh: () async {
-        await Future.wait([properties.load(), units.load()]);
+        await Future.wait([list.load(), units.load()]);
       },
-      emptyMessage: 'Aucun bien pour le moment.',
-      header: [
-        if (truncated)
-          const InlineMessage(
-            message: 'Liste limitée aux premiers biens : utilisez la recherche pour retrouver les autres.',
-            tone: PillTone.warning,
+      children: [
+        AgSearchField(
+          hint: 'Rechercher un bien, une ville…',
+          semanticLabel: 'Rechercher une propriété',
+          onChanged: (value) => model.update(filter.copyWith(query: value)),
+        ),
+        if (filter.hasFilter)
+          _ActiveFilter(summary: filter.summary, onReset: model.reset),
+        if (access != null && !canWrite)
+          const AgInfoBanner(
+            text: 'Lecture seule : votre rôle ne permet pas de modifier les biens et les lots.',
+          ),
+        if (data?.truncated ?? false)
+          const AgInfoBanner(
+            text: 'Liste limitée aux premiers biens : utilisez la recherche pour retrouver les autres.',
+          ),
+        if (data == null)
+          switch (list.state) {
+            Failed(:final message) => StateMessage(
+              message: message,
+              actionLabel: 'Réessayer',
+              onAction: list.load,
+            ),
+            _ => const Skeleton(),
+          }
+        else if (shown.isEmpty)
+          const AgEmpty(
+            title: 'Aucune propriété trouvée',
+            message: 'Modifiez votre recherche ou vos filtres.',
+            icon: LotIcons.rooms,
+          )
+        else
+          AgRegistre(
+            children: [
+              for (final row in shown)
+                PropertyTile(
+                  key: ValueKey(row.property.id),
+                  row: row,
+                  organization: list.organization,
+                  onTap: () => _push(
+                    context,
+                    RouteName.agencyProperty,
+                    ResourceArgs(row.property.id),
+                  ),
+                  onMore: () => _more(context, row, canWrite: canWrite),
+                ),
+            ],
           ),
       ],
-      itemBuilder: (context, row, mode) => PropertyTile(
-        row: row,
-        organization: properties.organization,
-        mode: mode,
-        onTap: () => open(row.property.id),
-      ),
     );
   }
 }
 
-class const _UnitsTab() extends StatelessWidget {
+class const _ActiveFilter({
+  required final String summary,
+  required final VoidCallback onReset,
+}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    final units = context.watch<UnitListViewModel>();
-    final data = units.state.dataOrNull;
-    void open(String id) async {
-      await Navigator.pushNamed<Object?>(
-        context,
-        RouteName.agencyUnit,
-        arguments: ResourceArgs(id),
-      );
-      if (context.mounted) unawaited(units.load());
-    }
-
-    return DisplayListView<UnitRow>(
-      controller: context.read<ListDisplayController<UnitRow>>(),
-      state: units.state.map((list) => list.rows),
-      onRefresh: units.load,
-      emptyMessage: 'Aucun lot pour le moment.',
-      header: [
-        if (data?.truncated ?? false)
-          const InlineMessage(
-            message: 'Liste limitée aux premiers lots : utilisez la recherche pour retrouver les autres.',
-            tone: PillTone.warning,
-          ),
-        if (data?.occupancyNotice case final notice?)
-          InlineMessage(message: notice),
-      ],
-      itemBuilder: (context, row, mode) => UnitTile(
-        row: row,
-        organization: units.organization,
-        mode: mode,
-        onTap: () => open(row.unit.id),
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 12,
+    children: [
+      Text(
+        'Filtre actif : $summary',
+        style: AgText.of(
+          12,
+          16,
+          weight: FontWeight.w500,
+          color: AgColors.text2,
+        ),
       ),
-    );
-  }
+      Semantics(
+        button: true,
+        label: 'Initialiser le filtre',
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: onReset,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Center(
+              widthFactor: 1,
+              child: Text('Initialiser le filtre', style: AgText.linkSmall),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }

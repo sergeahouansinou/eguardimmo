@@ -9,26 +9,6 @@ import 'properties_harness.dart';
 
 void main() {
   group('accueil biens et lots', () {
-    testWidgets('onglet Biens : liste, adresse, nombre de lots, archivé', (
-      tester,
-    ) async {
-      await openProperties(tester);
-      expect(find.text('Résidence Roy'), findsOneWidget);
-      expect(find.text('Villa des Pins'), findsOneWidget);
-      expect(find.text('Ancien entrepôt'), findsOneWidget);
-      expect(find.text('Archivé'), findsWidgets);
-      expect(find.byTooltip('Nouveau bien'), findsOneWidget);
-    });
-
-    testWidgets('onglet Lots : badges libre / loué', (tester) async {
-      await openProperties(tester);
-      await tapText(tester, 'Lots');
-      expect(find.text('Résidence Roy · A-1'), findsOneWidget);
-      expect(find.text('Loué'), findsOneWidget);
-      expect(find.text('Libre'), findsWidgets);
-      expect(find.byTooltip('Nouveau lot'), findsOneWidget);
-    });
-
     testWidgets('accueil → fiche bien → lot → propriétaires', (tester) async {
       final (app, _) = await openProperties(tester);
       await tapText(tester, 'Résidence Roy');
@@ -50,7 +30,7 @@ void main() {
     ) async {
       final server = PropertiesApi()..roles = 'agency/roles_accountant';
       await openProperties(tester, server: server);
-      expect(find.byTooltip('Nouveau bien'), findsNothing);
+      expect(find.byTooltip('Nouvelle propriété'), findsNothing);
       expect(find.textContaining('Lecture seule'), findsOneWidget);
       await tapText(tester, 'Résidence Roy');
       expect(find.text('Modifier'), findsNothing);

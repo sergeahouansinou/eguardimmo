@@ -1,6 +1,34 @@
 import '../../../../core/models/money.dart';
 import '../../../../core/utils/json_reader.dart';
 
+enum ParkState(final String label) {
+  upToDate('loué, à jour'),
+  expected('loyer attendu'),
+  late('loyer en retard'),
+}
+
+class const ParkCell({
+  required final String name,
+  required final ParkState state,
+}) {
+  factory ParkCell.fromJson(Map<String, Object?> json) {
+    final unit = Json.child(json, 'unit');
+    final property = Json.childOrNull(unit, 'property');
+    final reference = Json.string(unit, 'reference');
+    final propertyName = property == null
+        ? null
+        : Json.stringOrNull(property, 'name');
+    return ParkCell(
+      name: propertyName == null ? reference : '$propertyName · $reference',
+      state: switch (Json.string(json, 'state')) {
+        'debt' => ParkState.late,
+        'up_to_date' => ParkState.upToDate,
+        _ => ParkState.expected,
+      },
+    );
+  }
+}
+
 class const ParkHealth({
   required final int units,
   required final int rented,
@@ -9,11 +37,16 @@ class const ParkHealth({
   required final int inDebt,
   required final int onNotice,
   required final int mandatesToRenew,
+  final List<ParkCell> cells = const [],
 }) {
   factory ParkHealth.fromJson(Map<String, Object?> json) {
     final units = Json.child(Json.child(json, 'kpis'), 'units');
     final counts = Json.child(json, 'counts');
     return ParkHealth(
+      cells: [
+        for (final row in Json.list(json['data'], 'parc'))
+          ParkCell.fromJson(Json.object(row, 'bien')),
+      ],
       units: Json.integer(units, 'total'),
       rented: Json.integer(units, 'rented'),
       vacant: Json.integer(units, 'vacant'),

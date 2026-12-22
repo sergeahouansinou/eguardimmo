@@ -17,6 +17,7 @@ import 'models/drafts.dart';
 import 'screens/properties_home_screen.dart';
 import 'screens/property_form_screen.dart';
 import 'screens/property_screen.dart';
+import 'screens/property_type_screen.dart';
 import 'screens/unit_form_screen.dart';
 import 'screens/unit_screen.dart';
 import 'services/catalog_service.dart';
@@ -24,6 +25,7 @@ import 'services/ownerships_service.dart';
 import 'services/properties_service.dart';
 import 'services/unit_photos_service.dart';
 import 'services/units_service.dart';
+import 'viewmodels/properties_home_viewmodel.dart';
 import 'viewmodels/properties_list_viewmodel.dart';
 import 'viewmodels/property_form_viewmodel.dart';
 import 'viewmodels/property_viewmodel.dart';
@@ -34,6 +36,7 @@ import 'viewmodels/unit_viewmodel.dart';
 
 Widget? propertiesPage(String? name, Object? arguments) => switch (name) {
   RouteName.agencyPropertiesHome => _home(),
+  RouteName.agencyPropertyType => const PropertyTypeScreen(),
   RouteName.agencyProperty => switch (arguments) {
     final ItemArgs<AgencyProperty> args
         when ResourceArgs(args.item.id).isValid =>
@@ -98,14 +101,7 @@ Widget _home() => agencyScope(
       create: (c) =>
           UnitListViewModel(c.read<UnitsService>(), organization)..load(),
     ),
-    ChangeNotifierProvider(
-      create: (_) =>
-          ListDisplayController<PropertyRow>(propertiesDisplay)..load(),
-    ),
-    ChangeNotifierProvider(
-      create: (_) =>
-          ListDisplayController<UnitRow>(unitsDisplay('agence.lots'))..load(),
-    ),
+    ChangeNotifierProvider(create: (_) => PropertiesHomeViewModel()),
     _access(organization),
   ],
   child: const PropertiesHomeScreen(),

@@ -21,11 +21,13 @@ void main() {
       expect(find.byType(PropertyFormScreen), findsOneWidget);
     });
 
-    testWidgets('accueil : le bouton « Nouveau bien » ouvre le formulaire', (
+    testWidgets('accueil : « + » ouvre le choix du type puis le formulaire', (
       tester,
     ) async {
       await openProperties(tester);
-      await tester.tap(find.byTooltip('Nouveau bien'));
+      await tester.tap(find.byTooltip('Nouvelle propriété'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continuer : Appartement'));
       await tester.pumpAndSettle();
       expect(find.byType(PropertyFormScreen), findsOneWidget);
     });
