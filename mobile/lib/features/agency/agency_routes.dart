@@ -11,6 +11,7 @@ import '../../core/services/app_clock.dart';
 import '../account/screens/account_screen.dart';
 import '../profiles/widgets/profile_route_gate.dart';
 import 'compliance/compliance_routes.dart';
+import 'contracts/contracts_routes.dart';
 import 'display/agency_display_specs.dart';
 import 'documents/documents_routes.dart';
 import 'home/services/agency_home_service.dart';
@@ -178,6 +179,7 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
         maintenancePage(name, arguments) ??
         interventionDetailPage(name, arguments) ??
         suppliersPage(name, arguments) ??
+        contractsPage(name, arguments) ??
         planningPage(name, arguments) ??
         housekeepingPage(name, arguments) ??
         incidentsPage(name, arguments) ??

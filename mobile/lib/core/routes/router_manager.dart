@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../features/account/account_routes.dart';
 import '../../features/agency/agency_routes.dart';
 import '../../features/agency/campaigns/campaigns_routes.dart';
+import '../../features/agency/contracts/contracts_route_names.dart';
 import '../../features/agency/equipment/equipment_route_names.dart';
 import '../../features/agency/housekeeping/housekeeping_routes.dart';
 import '../../features/agency/incidents/incidents_route_names.dart';
@@ -122,6 +123,7 @@ abstract final class RouterManager() {
     ...equipmentParents,
     ...maintenancePlansParents,
     ...maintenanceParents,
+    ...contractsParents,
     ...moneyParents,
     RouteName.agencyDocumentsHome: RouteName.agencyHome,
     RouteName.agencyDocument: RouteName.agencyDocumentsHome,

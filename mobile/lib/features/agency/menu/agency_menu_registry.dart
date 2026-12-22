@@ -75,8 +75,8 @@ const List<AgencyMenuDomain> agencyMenuDomains = [
         route: RouteName.agencyQuotes,
       ),
       AgencyMenuEntry(
-        title: 'Prestataires',
-        subtitle: 'Fournisseurs et artisans',
+        title: 'Fournisseurs',
+        subtitle: 'Prestataires, artisans et contrats',
         icon: Icons.engineering_outlined,
         route: RouteName.agencySuppliers,
       ),
