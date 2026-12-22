@@ -28,6 +28,7 @@ import 'planning/planning_routes.dart';
 import 'properties/properties_routes.dart';
 import 'recovery/recovery_routes.dart';
 import 'reports/reports_routes.dart';
+import 'reservations/reservations_routes.dart';
 import 'screens/agency_home_screen.dart';
 import 'screens/portfolio_screen.dart';
 import 'screens/unpaid_detail_screen.dart';
@@ -183,6 +184,7 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
         agencyInspectionsPage(name, arguments) ??
         agencyMandatesPage(name, arguments) ??
         agencyLeadsPage(name, arguments) ??
+        agencyReservationsPage(name, arguments) ??
         agencyReportsPage(name, arguments),
 };
 

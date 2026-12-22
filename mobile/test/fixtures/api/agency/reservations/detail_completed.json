@@ -1,0 +1,60 @@
+{
+  "data": {
+    "id": "01a1ef81-b000-7000-8000-000000000091",
+    "reference": "SB-2026-000091",
+    "status": "completed",
+    "source": "traveler",
+    "listing": {
+      "ref": "bcdefghjkmnp",
+      "title": "Studio Carrières-sous-Poissy",
+      "city": "Carrières-sous-Poissy"
+    },
+    "traveler": {
+      "first_name": "Léa"
+    },
+    "check_in": "2026-11-14",
+    "check_out": "2026-11-17",
+    "nights": 3,
+    "guests": 2,
+    "nightly": {
+      "amount": 7500,
+      "currency": "EUR"
+    },
+    "subtotal": {
+      "amount": 22500,
+      "currency": "EUR"
+    },
+    "service_fee": {
+      "amount": 1800,
+      "currency": "EUR"
+    },
+    "service_fee_rate": 800,
+    "total": {
+      "amount": 24300,
+      "currency": "EUR"
+    },
+    "cancellation_policy": "moderate",
+    "created_at": "2026-11-12T10:15:00+00:00",
+    "expires_at": null,
+    "confirmed_at": "2026-11-02T10:00:00+00:00",
+    "cancelled_at": null,
+    "cancel_reason": null,
+    "refund": null,
+    "cancellation": {
+      "policy": "moderate",
+      "rules": [
+        {
+          "min_days": 5,
+          "percent": 100
+        }
+      ],
+      "cancellable": false,
+      "days_until_arrival": -5,
+      "refund_percent": 0,
+      "refund": {
+        "amount": 0,
+        "currency": "EUR"
+      }
+    }
+  }
+}

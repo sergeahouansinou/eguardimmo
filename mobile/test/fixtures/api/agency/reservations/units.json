@@ -1,0 +1,140 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-6a00-7000-8000-000000000001",
+      "public_ref": "abcdefghjkmn",
+      "kind": "short_stay",
+      "category": "studio",
+      "status": "published",
+      "title": "Studio meublé Boissy",
+      "description": "Logement calme et lumineux.",
+      "city": {
+        "slug": "boissy-saint-léger",
+        "name": "Boissy-Saint-Léger",
+        "postal_code": null
+      },
+      "city_id": "01a1ef81-6b00-7000-8000-000000000001",
+      "neighbourhood": null,
+      "price": {
+        "amount": 9000,
+        "currency": "EUR"
+      },
+      "price_unit": "night",
+      "deposit": null,
+      "capacity": 2,
+      "area_m2": 30,
+      "rooms": 1,
+      "amenities": [
+        "wifi"
+      ],
+      "min_nights": 1,
+      "cancellation_policy": "moderate",
+      "published_at": "2026-11-01T09:00:00+00:00",
+      "missing_for_publication": [],
+      "lock_version": 1
+    },
+    {
+      "id": "01a1ef81-6a00-7000-8000-000000000002",
+      "public_ref": "bcdefghjkmnp",
+      "kind": "short_stay",
+      "category": "studio",
+      "status": "published",
+      "title": "Studio Carrières-sous-Poissy",
+      "description": "Logement calme et lumineux.",
+      "city": {
+        "slug": "carrières-sous-poissy",
+        "name": "Carrières-sous-Poissy",
+        "postal_code": null
+      },
+      "city_id": "01a1ef81-6b00-7000-8000-000000000002",
+      "neighbourhood": null,
+      "price": {
+        "amount": 7500,
+        "currency": "EUR"
+      },
+      "price_unit": "night",
+      "deposit": null,
+      "capacity": 2,
+      "area_m2": 30,
+      "rooms": 1,
+      "amenities": [
+        "wifi"
+      ],
+      "min_nights": 1,
+      "cancellation_policy": "moderate",
+      "published_at": "2026-11-01T09:00:00+00:00",
+      "missing_for_publication": [],
+      "lock_version": 1
+    },
+    {
+      "id": "01a1ef81-6a00-7000-8000-000000000003",
+      "public_ref": "cdefghjkmnpq",
+      "kind": "short_stay",
+      "category": "studio",
+      "status": "published",
+      "title": "Résidence Les Palmiers · A12",
+      "description": "Logement calme et lumineux.",
+      "city": {
+        "slug": "boissy-saint-léger",
+        "name": "Boissy-Saint-Léger",
+        "postal_code": null
+      },
+      "city_id": "01a1ef81-6b00-7000-8000-000000000003",
+      "neighbourhood": null,
+      "price": {
+        "amount": 15000,
+        "currency": "EUR"
+      },
+      "price_unit": "night",
+      "deposit": null,
+      "capacity": 4,
+      "area_m2": 30,
+      "rooms": 1,
+      "amenities": [
+        "wifi"
+      ],
+      "min_nights": 1,
+      "cancellation_policy": "moderate",
+      "published_at": "2026-11-01T09:00:00+00:00",
+      "missing_for_publication": [],
+      "lock_version": 1
+    },
+    {
+      "id": "01a1ef81-6a00-7000-8000-000000000004",
+      "public_ref": "efghjkmnpqrs",
+      "kind": "long_term",
+      "category": "studio",
+      "status": "published",
+      "title": "Appartement meublé Vincennes",
+      "description": "Logement calme et lumineux.",
+      "city": {
+        "slug": "vincennes",
+        "name": "Vincennes",
+        "postal_code": null
+      },
+      "city_id": "01a1ef81-6b00-7000-8000-000000000004",
+      "neighbourhood": null,
+      "price": {
+        "amount": 90000,
+        "currency": "EUR"
+      },
+      "price_unit": "month",
+      "deposit": null,
+      "capacity": 3,
+      "area_m2": 30,
+      "rooms": 1,
+      "amenities": [
+        "wifi"
+      ],
+      "min_nights": 1,
+      "cancellation_policy": "moderate",
+      "published_at": "2026-11-01T09:00:00+00:00",
+      "missing_for_publication": [],
+      "lock_version": 1
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

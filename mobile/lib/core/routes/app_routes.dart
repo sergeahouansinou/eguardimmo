@@ -135,6 +135,10 @@ abstract final class RouteName() {
   static const agencyLeadsHome = '$agencyHome/leads';
   static const agencyLead = '$agencyLeadsHome/detail';
   static const agencyLeadNew = '$agencyLeadsHome/nouveau';
+  static const agencyReservationsHome = '$agencyHome/reservations';
+  static const agencyReservation = '$agencyReservationsHome/detail';
+  static const agencyReservationNew = '$agencyReservationsHome/nouvelle';
+  static const agencyReservationCalendar = '$agencyReservationsHome/calendrier';
   static const agencyReportsHome = '$agencyHome/rapports';
   static const agencyReport = '$agencyReportsHome/detail';
   static const agencyAnalytics = '$agencyReportsHome/analytique';

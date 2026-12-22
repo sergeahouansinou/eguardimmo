@@ -1,0 +1,25 @@
+{
+  "data": {
+    "nights": 2,
+    "nightly": {
+      "amount": 9000,
+      "currency": "EUR"
+    },
+    "subtotal": {
+      "amount": 18000,
+      "currency": "EUR"
+    },
+    "service_fee": {
+      "amount": 1440,
+      "currency": "EUR"
+    },
+    "total": {
+      "amount": 19440,
+      "currency": "EUR"
+    },
+    "cancellation_policy": "moderate",
+    "available": true,
+    "service_fee_rate": 800,
+    "conflict_reference": null
+  }
+}

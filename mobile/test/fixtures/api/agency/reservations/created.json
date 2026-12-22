@@ -1,0 +1,60 @@
+{
+  "data": {
+    "id": "01a1ef81-b000-7000-8000-000000000099",
+    "reference": "SB-2026-000099",
+    "status": "pending_payment",
+    "source": "agency",
+    "listing": {
+      "ref": "abcdefghjkmn",
+      "title": "Studio meublé Boissy",
+      "city": "Boissy-Saint-Léger"
+    },
+    "traveler": {
+      "first_name": "Aïcha"
+    },
+    "check_in": "2026-11-27",
+    "check_out": "2026-11-29",
+    "nights": 2,
+    "guests": 2,
+    "nightly": {
+      "amount": 9000,
+      "currency": "EUR"
+    },
+    "subtotal": {
+      "amount": 18000,
+      "currency": "EUR"
+    },
+    "service_fee": {
+      "amount": 1440,
+      "currency": "EUR"
+    },
+    "service_fee_rate": 800,
+    "total": {
+      "amount": 19440,
+      "currency": "EUR"
+    },
+    "cancellation_policy": "moderate",
+    "created_at": "2026-11-22T12:00:00+00:00",
+    "expires_at": "2026-11-23T12:00:00+00:00",
+    "confirmed_at": null,
+    "cancelled_at": null,
+    "cancel_reason": null,
+    "refund": null,
+    "cancellation": {
+      "policy": "moderate",
+      "rules": [
+        {
+          "min_days": 5,
+          "percent": 100
+        }
+      ],
+      "cancellable": true,
+      "days_until_arrival": 5,
+      "refund_percent": 100,
+      "refund": {
+        "amount": 0,
+        "currency": "EUR"
+      }
+    }
+  }
+}

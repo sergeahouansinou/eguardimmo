@@ -7,6 +7,7 @@ class const KitSection({
   super.key,
   required final String title,
   final Widget? trailing,
+  final bool rule = true,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -19,7 +20,9 @@ class const KitSection({
             spacing: 12,
             children: [
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth * .6),
+                constraints: BoxConstraints(
+                  maxWidth: box.maxWidth * (trailing == null ? .6 : .55),
+                ),
                 child: Semantics(
                   header: true,
                   child: Text(
@@ -30,8 +33,12 @@ class const KitSection({
                   ),
                 ),
               ),
-              const Expanded(child: _Rule()),
-              ?trailing,
+              Expanded(child: rule ? const _Rule() : const SizedBox.shrink()),
+              if (trailing case final action?)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * .35),
+                  child: action,
+                ),
             ],
           ),
         ),
@@ -252,11 +259,12 @@ class const KitEmpty({
   final String? message,
   final IconData icon = KitIcons.people,
   final Widget? action,
+  final double verticalPadding = 40,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+      padding: EdgeInsets.symmetric(horizontal: 32, vertical: verticalPadding),
       child: Semantics(
         container: true,
         child: Column(

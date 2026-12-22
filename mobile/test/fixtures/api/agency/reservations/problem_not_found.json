@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/booking_not_found",
+  "title": "Réservation introuvable",
+  "status": 404,
+  "detail": "Cette réservation n'existe pas.",
+  "code": "booking_not_found",
+  "request_id": "01a1ef81-9999-7000-8000-000000000021"
+}
