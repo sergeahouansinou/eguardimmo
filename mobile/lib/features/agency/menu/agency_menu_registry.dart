@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../housekeeping/housekeeping_route_names.dart';
+import '../incidents/incidents_route_names.dart';
 import '../inspections/inspections_route_names.dart';
 import 'menu_entry.dart';
 
@@ -84,6 +85,18 @@ const List<AgencyMenuDomain> agencyMenuDomains = [
         subtitle: 'Nettoyages et remises en état',
         icon: Icons.handyman_outlined,
         route: HousekeepingRoutes.entretiens,
+      ),
+      AgencyMenuEntry(
+        title: 'Incidents',
+        subtitle: 'Dégâts et anomalies signalés',
+        icon: Icons.report_problem_outlined,
+        route: IncidentRoutes.list,
+      ),
+      AgencyMenuEntry(
+        title: 'Demandes de service',
+        subtitle: 'Demandes des locataires à traiter',
+        icon: Icons.support_agent_outlined,
+        route: RouteName.agencyTenantRequests,
       ),
     ],
   ),
