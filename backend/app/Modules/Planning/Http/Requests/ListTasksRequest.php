@@ -17,7 +17,7 @@ final class ListTasksRequest extends FormRequest
 {
     use PaginatesWithCursor;
 
-    public const array RECHERCHES = ['all', 'title', 'property', 'tenant'];
+    public const array RECHERCHES = ['all', 'title', 'property', 'tenant', 'assignee'];
 
     public function authorize(): bool
     {
@@ -34,6 +34,7 @@ final class ListTasksRequest extends FormRequest
             ...TaskRules::filters($this->filled('due_from')),
             'tab' => ['nullable', Rule::enum(TaskTab::class)],
             'priority' => ['nullable', Rule::enum(TaskPriority::class)],
+            'with_cancelled' => ['nullable', 'boolean'],
             'q' => ['nullable', 'string', 'max:100'],
             'search_in' => ['nullable', Rule::in(self::RECHERCHES)],
             'page' => ['nullable', 'integer', 'min:1', 'max:10000', 'prohibits:cursor'],
@@ -59,6 +60,7 @@ final class ListTasksRequest extends FormRequest
             searchIn: $this->filled('search_in') ? (string) $this->validated('search_in') : 'all',
             page: $this->filled('page') ? $this->integer('page') : null,
             perPage: $this->perPage(),
+            withCancelled: $this->boolean('with_cancelled'),
         );
     }
 }

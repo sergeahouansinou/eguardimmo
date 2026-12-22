@@ -28,5 +28,6 @@ final readonly class TaskFilters
         public string $searchIn,
         public ?int $page,
         public int $perPage,
+        public bool $withCancelled = false,
     ) {}
 }
