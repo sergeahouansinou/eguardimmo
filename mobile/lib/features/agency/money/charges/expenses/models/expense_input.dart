@@ -6,20 +6,51 @@ import '../../../../../../core/utils/formatters.dart';
 import '../../../../../../core/utils/image_header.dart';
 import '../../common/models/charges_enums.dart';
 
-/// Justificatif photo prêt à l'envoi : le format vient des octets, jamais
-/// du nom de fichier.
-class const ExpenseDocument(final Uint8List bytes, final ImageFormat format) {
-  static ExpenseDocument? tryOf(Uint8List bytes) {
+/// Justificatif prêt à l'envoi, image ou PDF : le format vient des octets,
+/// jamais du nom de fichier. Le nom d'origine ne sert qu'à l'affichage.
+class const ExpenseDocument(
+  final Uint8List bytes,
+  final String mimeType,
+  final String extension, {
+  final String? displayName,
+}) {
+  static const maxBytes = 10 * 1024 * 1024;
+  static const _pdfSignature = [0x25, 0x50, 0x44, 0x46, 0x2D];
+
+  static ExpenseDocument? tryOf(Uint8List bytes, {String? name}) {
+    if (bytes.isEmpty || bytes.length > maxBytes) return null;
     final header = ImageHeaders.parse(bytes);
-    return header == null ? null : ExpenseDocument(bytes, header.format);
+    if (header != null) {
+      return ExpenseDocument(
+        bytes,
+        header.format.mimeType,
+        header.format.name,
+        displayName: name,
+      );
+    }
+    return _isPdf(bytes)
+        ? ExpenseDocument(bytes, 'application/pdf', 'pdf', displayName: name)
+        : null;
   }
 
-  String get fileName => 'justificatif.${format.name}';
+  static bool _isPdf(Uint8List bytes) {
+    if (bytes.length <= _pdfSignature.length) return false;
+    for (var i = 0; i < _pdfSignature.length; i++) {
+      if (bytes[i] != _pdfSignature[i]) return false;
+    }
+    return true;
+  }
+
+  bool get isPdf => mimeType == 'application/pdf';
+
+  String get fileName => 'justificatif.$extension';
+
+  String get label => displayName ?? fileName;
 
   MultipartFile toMultipart() => MultipartFile.fromBytes(
     bytes,
     filename: fileName,
-    contentType: DioMediaType.parse(format.mimeType),
+    contentType: DioMediaType.parse(mimeType),
   );
 }
 

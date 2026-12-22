@@ -5,12 +5,11 @@ import 'package:eguardimmo/core/state/idempotent_writes.dart';
 import 'package:eguardimmo/core/state/load_state.dart';
 import 'package:eguardimmo/features/agency/money/charges/common/models/charges_choices.dart';
 import 'package:eguardimmo/features/agency/money/charges/common/models/charges_enums.dart';
+import 'package:eguardimmo/features/agency/money/charges/expenses/models/expense_filter.dart';
 import 'package:eguardimmo/features/agency/money/charges/expenses/models/expense_input.dart';
-import 'package:eguardimmo/features/agency/money/charges/expenses/models/expense_queries.dart';
 import 'package:eguardimmo/features/agency/money/charges/expenses/services/expenses_service.dart';
 import 'package:eguardimmo/features/agency/money/charges/expenses/viewmodels/expense_register_viewmodel.dart';
 import 'package:eguardimmo/features/agency/money/charges/expenses/viewmodels/expense_viewmodel.dart';
-import 'package:eguardimmo/features/agency/money/charges/expenses/viewmodels/expenses_overview_viewmodel.dart';
 import 'package:eguardimmo/features/agency/money/charges/expenses/viewmodels/new_expense_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,50 +54,51 @@ ExpenseInput _input({int total = 150000, ExpenseDocument? document}) =>
     );
 
 void main() {
-  group('vue d’ensemble', () {
-    test('chargée, puis onglet et filtres envoyés au serveur', () async {
+  group('registre', () {
+    test('chargé : dépenses annulées comprises', () async {
       final k = _kit();
-      final viewModel = ExpensesOverviewViewModel(k.service, agencyOrgId);
+      final viewModel = ExpenseRegisterViewModel(k.service, agencyOrgId);
       await viewModel.load();
-      expect(viewModel.state.dataOrNull!.rows, hasLength(2));
-      await viewModel.selectTab('to_pay');
-      await viewModel.applyFilters(
-        propertyId: propertyId,
-        settlement: ExpenseSettlement.cash,
-      );
-      final queries = [for (final c in k.api.calls) c.query!];
-      expect(queries.first.containsKey('tab'), isFalse);
-      expect(queries[1]['tab'], 'to_pay');
-      expect(queries.last['tab'], 'to_pay');
-      expect(queries.last['property'], propertyId);
-      expect(queries.last['settlement'], 'cash');
+      expect(viewModel.state.dataOrNull, hasLength(2));
     });
 
-    test('changer d’onglet vers le même onglet ne relit rien', () async {
+    test('filtres envoyés au serveur à chaque changement', () async {
       final k = _kit();
-      final viewModel = ExpensesOverviewViewModel(k.service, agencyOrgId);
+      final viewModel = ExpenseRegisterViewModel(k.service, agencyOrgId);
       await viewModel.load();
-      await viewModel.selectTab('all');
-      expect(k.api.calls, hasLength(1));
+      await viewModel.apply(
+        ExpenseFilter(
+          status: ExpenseStatus.cancelled,
+          settlement: ExpenseSettlement.trust,
+          propertyId: propertyId,
+          from: DateTime(2026, 6, 1),
+          to: DateTime(2026, 6, 30),
+        ),
+      );
+      final query = k.api.calls.last.query!;
+      expect(query['status'], 'cancelled');
+      expect(query['settlement'], 'trust');
+      expect(query['property_id'], propertyId);
+      expect(query['from'], '2026-06-01');
+      expect(query['to'], '2026-07-01');
     });
 
-    test('liste vide : chargée sans ligne, pas d’échec', () async {
-      final server = ExpensesApi()..overview = expenseOverviewJson(rows: []);
-      final viewModel = ExpensesOverviewViewModel(
-        _kit(server).service,
-        agencyOrgId,
+    test('filtre vidé : plus aucun paramètre de filtre', () async {
+      final k = _kit();
+      final viewModel = ExpenseRegisterViewModel(k.service, agencyOrgId);
+      await viewModel.apply(
+        const ExpenseFilter(status: ExpenseStatus.cancelled),
       );
-      await viewModel.load();
-      expect(viewModel.state, isA<Loaded<dynamic>>());
-      expect(viewModel.state.dataOrNull!.rows, isEmpty);
+      await viewModel.apply(ExpenseFilter.none);
+      expect(k.api.calls.last.query!.containsKey('status'), isFalse);
     });
 
     test('panne : message du serveur affiché, reprise possible', () async {
       final server = ExpensesApi()
-        ..script['GET /charges/expenses/overview'] = [
+        ..script['GET /charges/expenses'] = [
           refusal(503, 'unavailable', 'Service momentanément indisponible.'),
         ];
-      final viewModel = ExpensesOverviewViewModel(
+      final viewModel = ExpenseRegisterViewModel(
         _kit(server).service,
         agencyOrgId,
       );
@@ -110,18 +110,36 @@ void main() {
       await viewModel.load();
       expect(viewModel.state, isA<Loaded<dynamic>>());
     });
-  });
 
-  group('registre', () {
-    test('filtres envoyés au serveur à chaque changement', () async {
+    test('annulation : motif envoyé avec clé, liste relue', () async {
       final k = _kit();
       final viewModel = ExpenseRegisterViewModel(k.service, agencyOrgId);
       await viewModel.load();
-      expect(viewModel.state.dataOrNull, hasLength(2));
-      await viewModel.apply(
-        const RegisterQuery(status: ExpenseStatus.cancelled),
+      final expense = viewModel.state.dataOrNull!.first;
+      final result = await viewModel.cancel(expense, 'Doublon', _direct);
+      expect(result, isA<WriteDone>());
+      final post = k.writes().single;
+      expect(post.path, '$expensesPath/$expenseId/cancel');
+      expect(post.body, {'reason': 'Doublon'});
+      expect(post.headers!['Idempotency-Key'], isNotEmpty);
+      expect(k.api.calls.last.method, 'GET');
+    });
+
+    test('annulation refusée : refus conservé, rien de relu', () async {
+      final server = ExpensesApi()
+        ..script['POST /charges/expenses/$expenseId/cancel'] = [
+          twoFactorRequired(),
+        ];
+      final k = _kit(server);
+      final viewModel = ExpenseRegisterViewModel(k.service, agencyOrgId);
+      await viewModel.load();
+      final result = await viewModel.cancel(
+        viewModel.state.dataOrNull!.first,
+        'Doublon',
+        _direct,
       );
-      expect(k.api.calls.last.query!['status'], 'cancelled');
+      expect(result, isA<WriteRefused>());
+      expect(k.api.calls.last.method, 'POST');
     });
   });
 
