@@ -4,16 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../core/documents/document_viewer.dart';
+import '../../../../../core/models/money.dart';
 import '../../../../../core/routes/route_args.dart';
 import '../../../../../core/services/app_clock.dart';
-import '../../../../../core/theme/app_spacing.dart';
-import '../../../../../core/widgets/action_row.dart';
-import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/state/idempotent_writes.dart';
 import '../../../../../core/widgets/async_body.dart';
-import '../../../../../core/widgets/confirm_sheet.dart';
-import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
-import '../../../../../core/widgets/write_reporting.dart';
 import '../../models/money_access.dart';
 import '../../money_route_names.dart';
 import '../../viewmodels/money_access_viewmodel.dart';
@@ -21,21 +17,21 @@ import '../invoicing_route_names.dart';
 import '../models/invoice_detail.dart';
 import '../models/invoice_parts.dart';
 import '../viewmodels/invoice_detail_viewmodel.dart';
-import '../widgets/invoice_activity.dart';
-import '../widgets/invoice_sections.dart';
+import '../widgets/feedback_parts.dart';
+import '../widgets/invoice_detail_content.dart';
+import '../widgets/invoicing_icons.dart';
 import '../widgets/payment_sheet.dart';
-import '../widgets/send_sheet.dart';
 
-/// Fiche d'une facture, d'un brouillon ou d'un avoir : contenu et totaux du
-/// serveur, règlements, avoirs liés, chronologie et actions permises.
+/// Fiche d'une facture ou d'un brouillon : cartouche, lignes, totaux du
+/// serveur, règlements, avoirs liés et actions permises dans le pied.
 class const InvoiceDetailScreen({super.key}) extends StatefulWidget {
   @override
   State<InvoiceDetailScreen> createState() => _InvoiceDetailScreenState();
 }
 
-class _InvoiceDetailScreenState()
-    extends State<InvoiceDetailScreen>
-    with WriteReporting<InvoiceDetailScreen> {
+class _InvoiceDetailScreenState() extends State<InvoiceDetailScreen> {
+  String? _error;
+
   InvoiceDetailViewModel get _model => context.read<InvoiceDetailViewModel>();
 
   DateTime get _today {
@@ -52,6 +48,52 @@ class _InvoiceDetailScreenState()
     if (mounted) unawaited(_model.load());
   }
 
+  Future<bool> _run(
+    Future<WriteResult> Function() action,
+    String Function() success,
+  ) async {
+    setState(() => _error = null);
+    final result = await action();
+    if (!mounted) return false;
+    switch (result) {
+      case WriteDone():
+        showInvoicingToast(context, success());
+        return true;
+      case WriteRefused(:final message):
+        setState(() => _error = message);
+      case WriteIgnored():
+        break;
+    }
+    return false;
+  }
+
+  Future<void> _issue() async {
+    final confirmed = await showDecisionDialog(
+      context,
+      icon: InvoicingIcons.invoice,
+      title: 'Émettre la facture',
+      message: 'Un numéro est attribué à l’émission, le PDF est figé et la facture ne peut plus être modifiée ni supprimée.',
+      confirmLabel: 'Émettre',
+    );
+    if (confirmed == null || !mounted) return;
+    await _run(_model.issue, () => 'Facture émise');
+  }
+
+  Future<void> _discard() async {
+    final confirmed = await showDecisionDialog(
+      context,
+      icon: InvoicingIcons.discard,
+      title: 'Abandonner le brouillon',
+      message: 'Le brouillon est abandonné sans numéro consommé : aucune trace dans la numérotation.',
+      confirmLabel: 'Confirmer',
+      danger: true,
+    );
+    if (confirmed == null || !mounted) return;
+    if (await _run(_model.discard, () => 'Brouillon abandonné') && mounted) {
+      Navigator.pop(context, true);
+    }
+  }
+
   Future<void> _edit(InvoiceDetail invoice) async {
     await Navigator.pushNamed<Object?>(
       context,
@@ -61,69 +103,67 @@ class _InvoiceDetailScreenState()
     if (mounted) unawaited(_model.load());
   }
 
-  Future<void> _issue() async {
-    final confirmed = await confirmAction(
-      context,
-      title: 'Émettre la facture ?',
-      message:
-          'Un numéro est attribué à l’émission, le PDF est figé et la '
-          'facture ne peut plus être modifiée ni supprimée.',
-      confirmLabel: 'Émettre la facture',
-      keepLabel: 'Revenir',
-      destructive: false,
-    );
-    if (confirmed && mounted) await report(_model.issue, 'Facture émise.');
-  }
-
-  Future<void> _discard() async {
-    final confirmed = await confirmAction(
-      context,
-      title: 'Abandonner ce brouillon ?',
-      message:
-          'Aucun numéro n’est consommé. Le brouillon ne sera plus '
-          'modifiable ni émissible.',
-      confirmLabel: 'Abandonner le brouillon',
-      keepLabel: 'Conserver',
-    );
-    if (!confirmed || !mounted) return;
-    final done = await report(_model.discard, 'Brouillon abandonné.');
-    if (done && mounted) Navigator.pop(context, true);
-  }
+  Future<void> _send(InvoiceFile file) => _run(
+    _model.send,
+    () => 'Facture envoyée à ${file.recipient?.name ?? 'son destinataire'}',
+  );
 
   Future<void> _cancelPayment(InvoicePayment payment) async {
-    final confirmed = await confirmAction(
+    final confirmed = await showDecisionDialog(
       context,
-      title: 'Annuler ce règlement ?',
+      icon: InvoicingIcons.warning,
+      title: 'Annuler le règlement',
       message:
-          'L’écriture est contrepassée et le reste dû est recalculé par le '
-          'serveur. Rien n’est supprimé.',
-      confirmLabel: 'Annuler le règlement',
-      keepLabel: 'Conserver',
+          'Annuler le règlement ${payment.reference ?? 'sans référence'} de ${payment.amount.text} ? Le reste dû est recalculé ; rien n’est supprimé.',
+      confirmLabel: 'Confirmer',
+      danger: true,
     );
-    if (confirmed && mounted) {
-      await report(() => _model.cancelPayment(payment.id), 'Règlement annulé.');
-    }
+    if (confirmed == null || !mounted) return;
+    await _run(
+      () => _model.cancelPayment(payment.id),
+      () => 'Règlement annulé',
+    );
+  }
+
+  Future<void> _cancelInvoice(InvoiceFile file) async {
+    final invoice = file.invoice;
+    final reason = await showDecisionDialog(
+      context,
+      icon: InvoicingIcons.warning,
+      title: 'Annuler la facture',
+      message:
+          'Un avoir de ${(invoice.outstanding ?? invoice.totalGross).text} sera émis pour le solde créditable. La facture passera au statut Annulée.',
+      confirmLabel: 'Confirmer',
+      danger: true,
+      reasonLabel: 'Motif de l’avoir',
+      reasonHint: 'Ex. erreur de saisie, annulation du client…',
+    );
+    if (reason == null || !mounted) return;
+    await _run(
+      () => _model.cancelInvoice(reason),
+      () => 'Avoir ${_model.creditNote?.title ?? ''} émis · facture annulée',
+    );
   }
 
   Future<void> _pay(InvoiceDetail invoice) async {
+    final owed = invoice.outstanding?.minor ?? 0;
+    int? paid;
     final recorded = await showPaymentSheet(
       context,
       invoice: invoice,
       today: _today,
-      submit: _model.recordPayment,
+      submit: (input) {
+        paid = input.amount;
+        return _model.recordPayment(input);
+      },
     );
-    if (recorded && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Règlement enregistré.')));
-    }
-  }
-
-  Future<void> _send(InvoiceFile file) async {
-    final sent = await showSendSheet(context, file: file, submit: _model.send);
-    if (sent && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Envoi demandé.')));
-    }
+    if (!recorded || !mounted) return;
+    final amount = Money(paid ?? 0, invoice.currency).text;
+    showInvoicingToast(
+      context,
+      'Règlement de $amount enregistré'
+      '${paid == owed ? ' · facture payée' : ''}',
+    );
   }
 
   Future<void> _pdf(InvoiceDetail invoice) => showDocumentViewer(
@@ -133,150 +173,87 @@ class _InvoiceDetailScreenState()
     fileName: '${invoice.number ?? invoice.id}.pdf',
   );
 
+  InvoicingDock _dock(
+    InvoiceDetail invoice, {
+    required bool canWrite,
+    required bool canCredit,
+  }) {
+    if (invoice.isDraft) {
+      return InvoicingDock(
+        leading: [
+          DockAction(
+            icon: Icons.edit_outlined,
+            label: 'Modifier',
+            onPressed: () => _edit(invoice),
+          ),
+        ],
+        primary: AppDockButton(label: 'Émettre la facture', onPressed: _issue),
+        trailing: [
+          DockAction(
+            icon: InvoicingIcons.discard,
+            label: 'Abandonner',
+            danger: true,
+            onPressed: _discard,
+          ),
+        ],
+      );
+    }
+    return InvoicingDock(
+      leading: [
+        if (canCredit && invoice.canCredit)
+          DockAction(
+            icon: InvoicingIcons.creditNote,
+            label: 'Émettre un avoir',
+            onPressed: () => _push(InvoicingRoutes.creditNoteForm, invoice.id),
+          ),
+      ],
+      primary: canWrite && invoice.status.isOpen
+          ? AppDockButton(
+              label: 'Enregistrer un règlement',
+              icon: InvoicingIcons.payment,
+              onPressed: () => _pay(invoice),
+            )
+          : null,
+      trailing: [
+        DockAction(
+          icon: InvoicingIcons.download,
+          label: 'PDF',
+          onPressed: () => _pdf(invoice),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final model = context.watch<InvoiceDetailViewModel>();
     final access = context.watch<MoneyAccessViewModel>().state.dataOrNull;
     final canWrite = access?.canWrite(MoneyDomain.invoices) ?? true;
     final canCredit = access?.canWrite(MoneyDomain.creditNotes) ?? true;
-    final file = model.state.dataOrNull;
-    final invoice = file?.invoice;
-    final creditNote = invoice?.isCreditNote ?? false;
+    final invoice = model.state.dataOrNull?.invoice;
     return SubPageScaffold(
-      title: invoice?.title ?? 'Pièce',
-      fallbackRoute: creditNote
-          ? MoneyRoutes.creditNotes
-          : MoneyRoutes.invoices,
+      title: 'Facture',
+      fallbackRoute: MoneyRoutes.invoices,
       body: RefreshIndicator(
         onRefresh: model.load,
         child: AsyncBody<InvoiceFile>(
           state: model.state,
           onRetry: model.load,
-          builder: (context, file) => _Content(
+          builder: (context, file) => InvoiceDetailContent(
             file: file,
-            error: writeError,
+            error: _error,
             canWrite: canWrite,
             canCredit: canCredit,
-            onEdit: () => _edit(file.invoice),
-            onDiscard: _discard,
-            onPdf: () => _pdf(file.invoice),
             onSend: () => _send(file),
-            onCredit: () =>
-                _push(InvoicingRoutes.creditNoteForm, file.invoice.id),
+            onCancelInvoice: () => _cancelInvoice(file),
             onCancelPayment: _cancelPayment,
             onOpenCredit: (note) => _push(InvoicingRoutes.creditNote, note.id),
-            onOpenOrigin: file.origin == null
-                ? null
-                : () => _push(InvoicingRoutes.invoice, file.origin!.id),
           ),
         ),
       ),
-      footer: invoice == null || !canWrite
+      footer: invoice == null
           ? null
-          : invoice.isDraft && invoice.canEdit
-          ? AppButton(
-              label: 'Émettre la facture',
-              expanded: true,
-              loading: model.busy,
-              onPressed: _issue,
-            )
-          : invoice.canRecordPayment
-          ? AppButton(
-              label: 'Enregistrer un règlement',
-              expanded: true,
-              onPressed: () => _pay(invoice),
-            )
-          : null,
-    );
-  }
-}
-
-class const _Content({
-  required final InvoiceFile file,
-  required final String? error,
-  required final bool canWrite,
-  required final bool canCredit,
-  required final VoidCallback onEdit,
-  required final VoidCallback onDiscard,
-  required final VoidCallback onPdf,
-  required final VoidCallback onSend,
-  required final VoidCallback onCredit,
-  required final ValueChanged<InvoicePayment> onCancelPayment,
-  required final ValueChanged<InvoiceDetail> onOpenCredit,
-  required final VoidCallback? onOpenOrigin,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final invoice = file.invoice;
-    const gap = SizedBox(height: AppSpacing.section);
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.screenGutter),
-      children: [
-        if (error case final message?) ...[
-          InlineMessage(message: message),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        InvoiceHeader(file: file, onOpenOrigin: onOpenOrigin),
-        const SizedBox(height: AppSpacing.md),
-        ActionRow(
-          alignment: WrapAlignment.start,
-          children: [
-            if (invoice.canEdit && canWrite) ...[
-              AppButton(
-                label: 'Modifier',
-                style: AppButtonStyle.ghost,
-                onPressed: onEdit,
-              ),
-              AppButton(
-                label: 'Abandonner le brouillon',
-                style: AppButtonStyle.ghost,
-                onPressed: onDiscard,
-              ),
-            ],
-            if (!invoice.isDraft)
-              AppButton(
-                label: 'Aperçu du PDF',
-                style: AppButtonStyle.ghost,
-                onPressed: onPdf,
-              ),
-            if (invoice.canSend && canWrite)
-              AppButton(
-                label: invoice.sentAt == null
-                    ? 'Envoyer par e-mail'
-                    : 'Renvoyer par e-mail',
-                style: AppButtonStyle.ghost,
-                onPressed: onSend,
-              ),
-            if (invoice.canCredit && canCredit)
-              AppButton(
-                label: 'Émettre un avoir',
-                style: AppButtonStyle.ghost,
-                onPressed: onCredit,
-              ),
-          ],
-        ),
-        gap,
-        InvoiceLinesSection(invoice: invoice),
-        gap,
-        InvoiceTotalsSection(file: file),
-        if (!invoice.isCreditNote && !invoice.isDraft) ...[
-          gap,
-          PaymentsSection(
-            invoice: invoice,
-            onCancel: canWrite ? onCancelPayment : null,
-          ),
-        ],
-        if (file.creditNotes.isNotEmpty) ...[
-          gap,
-          CreditNotesSection(
-            creditNotes: file.creditNotes,
-            onOpen: onOpenCredit,
-          ),
-        ],
-        gap,
-        InvoiceTimeline(file: file),
-      ],
+          : _dock(invoice, canWrite: canWrite, canCredit: canCredit),
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,281 +8,316 @@ import '../../../../../core/state/idempotent_writes.dart';
 import '../../../../../core/theme/app_palette.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
-import '../../../../../core/widgets/app_text_field.dart';
 import '../../../../../core/widgets/async_body.dart';
-import '../../../../../core/widgets/confirm_sheet.dart';
-import '../../../../../core/widgets/form_sheet.dart';
 import '../../../../../core/widgets/info_card.dart';
 import '../../../../../core/widgets/inline_message.dart';
-import '../../../../../core/widgets/key_value_row.dart';
 import '../../../../../core/widgets/ruled.dart';
+import '../../../../../core/widgets/skeleton.dart';
+import '../../../../../core/widgets/state_message.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
 import '../../money_route_names.dart';
-import '../models/invoice_parts.dart';
-import '../models/payment_credit_input.dart';
-import '../models/quantity.dart';
+import '../models/invoice_enums.dart';
+import '../models/invoice_row.dart';
 import '../viewmodels/credit_note_form_viewmodel.dart';
+import '../widgets/choice_parts.dart';
+import '../widgets/credit_note_form_parts.dart';
+import '../widgets/feedback_parts.dart';
+import '../widgets/invoice_labels.dart';
+import '../widgets/invoicing_icons.dart';
+import '../widgets/list_parts.dart';
 
-/// Émission d'un avoir sur une facture : total (toutes les quantités encore
-/// créditables) ou partiel (quantités par ligne). Les montants sont repris
-/// par le serveur sur les prix et taux de la facture.
-class const CreditNoteFormScreen({super.key}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final model = context.watch<CreditNoteFormViewModel>();
-    return SubPageScaffold(
-      title: 'Émettre un avoir',
-      fallbackRoute: MoneyRoutes.creditNotes,
-      body: AsyncBody<CreditNoteContext>(
-        state: model.state,
-        onRetry: model.load,
-        builder: (context, data) => _FormBody(data: data),
-      ),
-    );
-  }
-}
-
-class const _FormBody({required final CreditNoteContext data})
+/// Nouvel avoir : facture à créditer, type (total ou par ligne), motif et
+/// envoi. Les montants affichés sont indicatifs ; le serveur reprend prix et
+/// taux de la facture, numérote et fige l'avoir.
+class const CreditNoteFormScreen({super.key, final String? invoiceId})
     extends StatefulWidget {
   @override
-  State<_FormBody> createState() => _FormBodyState();
+  State<CreditNoteFormScreen> createState() => _CreditNoteFormScreenState();
 }
 
-class _FormBodyState() extends State<_FormBody> {
+class _CreditNoteFormScreenState() extends State<CreditNoteFormScreen> {
   final _reason = TextEditingController();
-  late final Map<String, TextEditingController> _quantities = {
-    for (final line in widget.data.invoice.lines)
-      line.id: TextEditingController(),
-  };
-  bool _full = true;
+  bool _invoiceMissing = false;
+  bool _reasonInvalid = false;
   String? _error;
-  String? _reasonError;
-  Map<String, String> _lineErrors = const {};
+
+  CreditNoteFormViewModel get _model => context.read<CreditNoteFormViewModel>();
+
+  @override
+  void initState() {
+    super.initState();
+    final id = widget.invoiceId;
+    if (id != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_model.selectInvoice(id));
+      });
+    }
+  }
 
   @override
   void dispose() {
     _reason.dispose();
-    for (final controller in _quantities.values) {
-      controller.dispose();
-    }
     super.dispose();
   }
 
-  int _remaining(InvoiceLine line) =>
-      widget.data.remaining(line.id, line.quantityMilli);
-
-  CreditNoteInput? _build() {
-    final reason = _reason.text.trim();
-    final reasonError = reason.length < 2 || reason.length > 255
-        ? 'Le motif doit faire entre 2 et 255 caractères'
-        : null;
-    final lineErrors = <String, String>{};
-    final lines = <CreditLineInput>[];
-    if (!_full) {
-      for (final line in widget.data.invoice.lines) {
-        final text = _quantities[line.id]!.text.trim();
-        if (text.isEmpty) continue;
-        final quantity = Milli.parseQuantity(text);
-        if (quantity == null) {
-          lineErrors[line.id] = 'Quantité invalide (jusqu’à 3 décimales)';
-        } else if (quantity > _remaining(line)) {
-          lineErrors[line.id] =
-              'Au plus ${Milli.formatQuantity(_remaining(line))} restant';
-        } else {
-          lines.add(CreditLineInput(line.id, quantity));
-        }
-      }
-    }
-    final incomplete = !_full && lines.isEmpty && lineErrors.isEmpty;
-    setState(() {
-      _reasonError = reasonError;
-      _lineErrors = lineErrors;
-      _error = incomplete
-          ? 'Indiquez la quantité à créditer sur au moins une ligne.'
-          : reasonError != null || lineErrors.isNotEmpty
-          ? 'Corrigez les champs signalés.'
-          : null;
-    });
-    if (reasonError != null || lineErrors.isNotEmpty || incomplete) return null;
-    return CreditNoteInput(reason: reason, full: _full, lines: lines);
-  }
-
   Future<void> _submit() async {
-    final input = _build();
-    if (input == null) return;
-    final confirmed = await confirmAction(
-      context,
-      title: 'Émettre cet avoir ?',
-      message:
-          'Un avoir est un document figé : il ne pourra plus être modifié '
-          'ni supprimé, et réduit le reste dû de la facture.',
-      confirmLabel: 'Émettre l’avoir',
-      keepLabel: 'Revenir',
-      destructive: false,
-    );
-    if (!confirmed || !mounted) return;
-    final model = context.read<CreditNoteFormViewModel>();
-    final result = await model.issue(input);
+    final model = _model;
+    final preview = model.preview;
+    final reason = _reason.text.trim();
+    final problem = model.context == null
+        ? null
+        : (preview?.gross.minor ?? 0) <= 0
+        ? 'Sélectionnez au moins une unité à créditer.'
+        : model.overOutstanding
+        ? 'Réduisez le montant : un avoir ne peut pas dépasser le reste dû.'
+        : null;
+    setState(() {
+      _invoiceMissing = model.context == null;
+      _error = problem;
+      _reasonInvalid =
+          !_invoiceMissing &&
+          problem == null &&
+          (reason.length < 2 || reason.length > 255);
+    });
+    if (_invoiceMissing || problem != null || _reasonInvalid) return;
+    final (result, outcome) = await model.issue(reason);
     if (!mounted) return;
     switch (result) {
-      case WriteDone():
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Avoir émis.')));
-        Navigator.of(context).pop(model.issued?.id);
+      case WriteDone() when outcome != null:
+        showInvoicingToast(context, _announce(outcome));
+        Navigator.pop(context, outcome.note.id);
       case WriteRefused(:final message, :final fieldErrors):
-        setState(() {
-          _error = message;
-          _reasonError = fieldErrors['reason']?.firstOrNull;
-        });
-      case WriteIgnored():
+        setState(
+          () => _error = fieldErrors.values.firstOrNull?.firstOrNull ?? message,
+        );
+      case WriteDone() || WriteIgnored():
         break;
     }
+  }
+
+  String _announce(CreditIssueOutcome outcome) {
+    final model = _model;
+    final invoice = model.context!.invoice;
+    final recipient = _recipientOf(invoice.id);
+    return 'Avoir ${outcome.note.title} de ${outcome.note.totalGross.text} émis'
+        '${outcome.originCancelled ? ' · facture ${invoice.title} annulée' : ''}'
+        '${outcome.sent ? ' · envoyé à $recipient' : ''}'
+        '${outcome.sendError != null ? ' · envoi impossible : ${outcome.sendError}' : ''}';
+  }
+
+  String _recipientOf(String invoiceId) {
+    for (final row in _model.state.dataOrNull ?? const <InvoiceRow>[]) {
+      if (row.id == invoiceId) return row.recipientLabel;
+    }
+    return 'son destinataire';
   }
 
   @override
   Widget build(BuildContext context) {
     final model = context.watch<CreditNoteFormViewModel>();
-    final invoice = widget.data.invoice;
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenGutter),
-            children: [
-              if (_error case final message?) ...[
-                InlineMessage(message: message),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              InfoCard(
-                child: Column(
-                  children: [
-                    KeyValueRow(label: 'Facture', value: invoice.title),
-                    KeyValueRow(
-                      label: 'Total TTC',
-                      value: invoice.totalGross.text,
-                    ),
-                    if (invoice.outstanding case final owed?)
-                      KeyValueRow(
-                        label: 'Reste dû (plafond de l’avoir)',
-                        value: owed.text,
-                        emphasized: true,
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.section),
-              const SectionLabel(title: 'Étendue'),
-              ChoiceWrap(
-                children: [
-                  AppChoiceChip(
-                    label: 'Avoir total',
-                    selected: _full,
-                    onSelected: () => setState(() => _full = true),
-                  ),
-                  AppChoiceChip(
-                    label: 'Avoir partiel',
-                    selected: !_full,
-                    onSelected: () => setState(() => _full = false),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                _full
-                    ? 'Toutes les quantités encore créditables sont reprises.'
-                    : 'Indiquez la quantité à créditer sur chaque ligne.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: context.palette.textMuted,
-                ),
-              ),
-              if (!_full) ...[
-                const SizedBox(height: AppSpacing.section),
-                const SectionLabel(title: 'Lignes à créditer'),
-                for (final line in invoice.lines) ...[
-                  _LineField(
-                    line: line,
-                    currency: invoice.currency,
-                    remainingMilli: _remaining(line),
-                    controller: _quantities[line.id]!,
-                    errorText: _lineErrors[line.id],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                ],
-              ],
-              const SizedBox(height: AppSpacing.section),
-              const SectionLabel(title: 'Motif'),
-              AppTextField(
-                label: 'Motif de l’avoir',
-                placeholder: 'Ex. Erreur de facturation sur le mois de mars',
-                controller: _reason,
-                maxLength: 255,
-                maxLines: 3,
-                errorText: _reasonError,
-              ),
-            ],
-          ),
+    return SubPageScaffold(
+      title: 'Nouvel avoir',
+      fallbackRoute: MoneyRoutes.creditNotes,
+      body: AsyncBody<List<InvoiceRow>>(
+        state: model.state,
+        onRetry: model.load,
+        skeleton: SkeletonKind.detail,
+        builder: (context, rows) => _Body(
+          rows: rows,
+          model: model,
+          reason: _reason,
+          invoiceMissing: _invoiceMissing,
+          reasonInvalid: _reasonInvalid,
+          error: _error,
+          onChanged: () => setState(() {
+            _error = null;
+            _reasonInvalid = false;
+            _invoiceMissing = false;
+          }),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.screenGutter),
-            child: AppButton(
-              label: 'Émettre l’avoir',
-              expanded: true,
-              loading: model.busy,
-              onPressed: _submit,
-            ),
-          ),
-        ),
-      ],
+      ),
+      footer: AppButton(
+        label: 'Émettre l’avoir',
+        expanded: true,
+        loading: model.busy,
+        onPressed: _submit,
+      ),
     );
   }
 }
 
-class const _LineField({
-  required final InvoiceLine line,
-  required final String currency,
-  required final int remainingMilli,
-  required final TextEditingController controller,
-  final String? errorText,
+class const _Body({
+  required final List<InvoiceRow> rows,
+  required final CreditNoteFormViewModel model,
+  required final TextEditingController reason,
+  required final bool invoiceMissing,
+  required final bool reasonInvalid,
+  required final String? error,
+  required final VoidCallback onChanged,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final creditable = remainingMilli > 0;
-    return InfoCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(line.description, style: theme.textTheme.labelLarge),
-          Text(
-            '${Milli.formatQuantity(line.quantityMilli)} × '
-            '${Money(line.unitPrice, currency).text} HT · '
-            '${Milli.formatQuantity(remainingMilli)} restant',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: context.palette.textMuted,
+    final p = context.palette;
+    final data = model.context;
+    final preview = model.preview;
+    const gap = SizedBox(height: AppSpacing.section);
+    final danger = theme.textTheme.bodySmall?.copyWith(color: p.onDangerSoft);
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.screenGutter),
+      children: [
+        const SectionLabel(title: 'Facture à créditer *'),
+        if (rows.isEmpty)
+          const EmptyNotice(
+            icon: InvoicingIcons.creditNote,
+            title: 'Aucune facture à créditer',
+            message: 'Seules les factures émises ou partiellement payées, avec un reste dû, sont créditables.',
+          )
+        else
+          Column(
+            spacing: AppSpacing.sm,
+            children: [
+              for (final row in rows)
+                OptionRow(
+                  title: row.title,
+                  subtitle:
+                      '${row.recipientLabel} · ${row.state == InvoiceState.overdue ? 'En retard' : InvoiceLabels.badge(row.status)}',
+                  trailing: row.outstanding?.text ?? '',
+                  trailingColor: p.onDangerSoft,
+                  selected: model.selectedId == row.id,
+                  onTap: () {
+                    onChanged();
+                    unawaited(model.selectInvoice(row.id));
+                  },
+                ),
+            ],
+          ),
+        if (invoiceMissing)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Text('Choisissez la facture à créditer.', style: danger),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          child: Text(
+            'Seules les factures émises ou partiellement payées, avec un reste dû, sont créditables ; le brouillon s’abandonne.',
+            style: theme.textTheme.labelSmall,
+          ),
+        ),
+        if (model.loadingContext)
+          const Padding(
+            padding: EdgeInsets.only(top: AppSpacing.section),
+            child: Skeleton(kind: SkeletonKind.detail),
+          ),
+        if (model.contextError case final message?)
+          StateMessage(
+            message: message,
+            actionLabel: 'Réessayer',
+            onAction: () => unawaited(
+              model.selectedId == null
+                  ? Future<void>.value()
+                  : model.selectInvoice(model.selectedId!, force: true),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          if (creditable)
-            AppTextField(
-              label: 'Quantité à créditer',
-              placeholder: 'Ex. 1 ou 0,5',
-              controller: controller,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              errorText: errorText,
-            )
-          else
-            Text(
-              'Cette ligne est déjà entièrement créditée.',
-              style: theme.textTheme.bodySmall,
+        if (data != null && preview != null) ...[
+          gap,
+          const SectionLabel(title: 'Type d’avoir'),
+          SegmentedChoice<bool>(
+            options: const [
+              ('Total (solde dû)', true),
+              ('Partiel (par ligne)', false),
+            ],
+            selected: model.full,
+            onChanged: (full) {
+              onChanged();
+              model.setFull(full);
+            },
+          ),
+          if (!model.full) ...[
+            const SizedBox(height: AppSpacing.md),
+            CreditLinesCard(
+              context: data,
+              quantities: model.quantities,
+              onStep: (id, direction) {
+                onChanged();
+                model.step(id, direction);
+              },
             ),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          CreditTotalsCard(
+            preview: preview,
+            outstanding: model.outstanding ?? Money(0, data.currency),
+            full: model.full,
+          ),
+          if (model.overOutstanding)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Text(
+                'L’avoir (${preview.gross.text}) dépasse le reste dû de la facture (${(model.outstanding ?? Money(0, data.currency)).text}).',
+                style: danger,
+              ),
+            ),
+          gap,
+          const SectionLabel(title: 'Motif'),
+          InfoCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Motif de l’avoir *', style: theme.textTheme.labelLarge),
+                const SizedBox(height: AppSpacing.sm),
+                TextField(
+                  controller: reason,
+                  minLines: 2,
+                  maxLines: 4,
+                  maxLength: 255,
+                  buildCounter: (
+                    context, {
+                    required currentLength,
+                    required isFocused,
+                    required maxLength,
+                  }) => null,
+                  onChanged: (_) => onChanged(),
+                  decoration: const InputDecoration(
+                    hintText:
+                        'Ex. remise commerciale, facture émise par erreur…',
+                  ),
+                ),
+                ListenableBuilder(
+                  listenable: reason,
+                  builder: (context, _) => Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '${reason.text.trim().length} / 255',
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ),
+                ),
+                if (reasonInvalid)
+                  Text(
+                    'Le motif doit comporter entre 2 et 255 caractères.',
+                    style: danger,
+                  ),
+                const SizedBox(height: AppSpacing.md),
+                SwitchRow(
+                  title: 'Envoyer au destinataire',
+                  subtitle: 'E-mail avec le PDF de l’avoir.',
+                  value: model.send,
+                  onChanged: model.setSend,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          const InfoNote(
+            text: 'Le numéro AF est attribué à l’émission ; l’avoir est ensuite figé et ne peut plus être supprimé.',
+          ),
         ],
-      ),
+        if (error case final message?) ...[
+          const SizedBox(height: AppSpacing.md),
+          InlineMessage(message: message),
+        ],
+      ],
     );
   }
 }

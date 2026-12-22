@@ -123,6 +123,54 @@ void main() {
       expect(list.query!['party'], partyId);
     });
 
+    test('registre des avoirs : motif, facture d’origine et total', () async {
+      final server = InvoicingApi()
+        ..creditRows = [
+          rowJson(
+            id: creditNoteId,
+            kind: 'credit_note',
+            number: 'AV-2026-0001',
+            state: 'credit_note',
+            gross: 9000,
+            outstanding: null,
+          ),
+        ]
+        ..creditNotes = [
+          {
+            ...rowJson(id: creditNoteId, kind: 'credit_note'),
+            'credited_invoice_id': invoiceId,
+            'credit_reason': 'Remise commerciale',
+          },
+        ];
+      final s = _server(server);
+      final register = await s.service.creditNotes(agencyOrgId);
+      final entry = register.entries.single;
+      expect(entry.reason, 'Remise commerciale');
+      expect(entry.origin.title, 'F-2026-0001');
+      expect(entry.isFull, isFalse);
+      expect(s.api.calls.first.query, containsPair('state', 'credit_note'));
+      final list = s.api.calls.firstWhere((c) => c.path == '$base/invoices');
+      expect(list.query!['kind'], 'credit_note');
+    });
+
+    test(
+      'registre des avoirs : avoir absent de la liste, erreur nette',
+      () async {
+        final server = InvoicingApi()
+          ..creditRows = [
+            rowJson(
+              id: creditNoteId,
+              kind: 'credit_note',
+              state: 'credit_note',
+            ),
+          ];
+        await expectLater(
+          _server(server).service.creditNotes(agencyOrgId),
+          throwsFormatException,
+        );
+      },
+    );
+
     test('référentiels et destinataires', () async {
       final api = FakeApiClient(InvoicingApi().call);
       final lookup = InvoicingLookupService(api);
@@ -207,9 +255,20 @@ void main() {
     );
 
     test('abandon, émission et envoi : POST sans corps', () async {
-      final s = _server(InvoicingApi(onWrite: (call) => <String, Object?>{}));
+      final s = _server(
+        InvoicingApi(
+          onWrite: (call) => call.path.endsWith('/issue')
+              ? {'data': invoiceJson()}
+              : <String, Object?>{},
+        ),
+      );
       await s.service.discard(agencyOrgId, invoiceId, idempotencyKey: _key);
-      await s.service.issue(agencyOrgId, invoiceId, idempotencyKey: _key);
+      final issued = await s.service.issue(
+        agencyOrgId,
+        invoiceId,
+        idempotencyKey: _key,
+      );
+      expect(issued.number, 'F-2026-0001');
       await s.service.send(agencyOrgId, invoiceId, idempotencyKey: _key);
       expect(s.api.calls.map((c) => c.path), [
         '$base/invoices/$invoiceId/discard',

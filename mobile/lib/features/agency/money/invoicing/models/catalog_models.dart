@@ -88,6 +88,7 @@ class const PartySummary({
 class const PartyContact({
   required final String id,
   required final String name,
+  required final bool isCompany,
   final String? email,
 }) {
   factory PartyContact.fromJson(Map<String, Object?> json) {
@@ -102,7 +103,10 @@ class const PartyContact({
     return PartyContact(
       id: Json.string(json, 'id'),
       name: Json.string(json, 'display_name'),
+      isCompany: Json.string(json, 'kind') == 'company',
       email: email,
     );
   }
+
+  String get kindLabel => isCompany ? 'société' : 'particulier';
 }

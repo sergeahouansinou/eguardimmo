@@ -13,6 +13,25 @@ abstract final class InvoiceLabels() {
 
   static PillTone rowTone(InvoiceRow row) => stateTone(row.state);
 
+  /// Pastille de statut d'une facture dans la liste : « Émise », « Partielle »…
+  static String badge(InvoiceStatus status) => switch (status) {
+    InvoiceStatus.draft => 'Brouillon',
+    InvoiceStatus.issued => 'Émise',
+    InvoiceStatus.partiallyPaid => 'Partielle',
+    InvoiceStatus.paid => 'Payée',
+    InvoiceStatus.cancelled => 'Annulée',
+    InvoiceStatus.discarded => 'Abandonnée',
+  };
+
+  static PillTone badgeTone(InvoiceStatus status) => switch (status) {
+    InvoiceStatus.draft ||
+    InvoiceStatus.cancelled ||
+    InvoiceStatus.discarded => PillTone.neutral,
+    InvoiceStatus.issued => PillTone.warning,
+    InvoiceStatus.partiallyPaid => PillTone.info,
+    InvoiceStatus.paid => PillTone.success,
+  };
+
   /// Libellé du statut d'une pièce lue en détail : « En retard » seulement
   /// quand le serveur a marqué la facture (jamais déduit des dates).
   static String detailStatus(InvoiceDetail invoice) {

@@ -1,11 +1,14 @@
+import '../../../../../core/models/money.dart';
 import '../../../../../core/services/api_client.dart';
 import '../../../../../core/utils/cursor_pages.dart';
 import '../../../../../core/utils/json_reader.dart';
 import '../../../../../core/utils/path_ids.dart';
+import '../models/credit_note_entry.dart';
 import '../models/draft_input.dart';
 import '../models/invoice_detail.dart';
 import '../models/invoice_overview.dart';
 import '../models/invoice_query.dart';
+import '../models/invoice_row.dart';
 import '../models/payment_credit_input.dart';
 
 /// Factures et avoirs d'une agence : chaque appel vise `/org/{organisation}`.
@@ -94,6 +97,65 @@ class const InvoicingService(final ApiClient _api) {
     return [for (final id in ids) await invoice(organization, id)];
   }
 
+  /// Avoirs émis avec leur motif et leur facture d'origine : l'aperçu donne
+  /// montants et destinataires, la liste des avoirs le motif et l'origine,
+  /// chaque facture d'origine n'est lue qu'une fois.
+  Future<({List<CreditNoteEntry> entries, Money totalGross})> creditNotes(
+    String organization,
+  ) async {
+    final overview = await this.overview(
+      organization,
+      const InvoiceQuery(scope: InvoiceScope.creditNote),
+    );
+    final details = await CursorPages.collect<Map<String, Object?>>((
+      cursor,
+    ) async {
+      final page = CursorPages.parse<Map<String, Object?>>(
+        await _api.get(
+          '${_base(organization)}/invoices',
+          query: {
+            'kind': 'credit_note',
+            'per_page': pageSize,
+            'cursor': ?cursor,
+          },
+        ),
+        'avoirs',
+        (entry) => entry,
+      );
+      return (items: page.items, nextCursor: page.nextCursor);
+    });
+    final byId = {for (final entry in details) Json.string(entry, 'id'): entry};
+    final originIds = {
+      for (final row in overview.rows)
+        Json.string(_known(byId, row), 'credited_invoice_id'),
+    };
+    final origins = {
+      for (final origin in await Future.wait([
+        for (final id in originIds) invoice(organization, id),
+      ]))
+        origin.id: CreditedInvoice.of(origin),
+    };
+    return (
+      entries: [
+        for (final row in overview.rows)
+          CreditNoteEntry(
+            row: row,
+            reason: Json.stringOrNull(_known(byId, row), 'credit_reason'),
+            origin:
+                origins[Json.string(_known(byId, row), 'credited_invoice_id')]!,
+          ),
+      ],
+      totalGross: overview.totalGross,
+    );
+  }
+
+  static Map<String, Object?> _known(
+    Map<String, Map<String, Object?>> byId,
+    InvoiceRow row,
+  ) =>
+      byId[row.id] ??
+      (throw FormatException('Avoir ${row.id} absent de la liste des avoirs'));
+
   Future<InvoiceDetail> createDraft(
     String organization,
     DraftInput input, {
@@ -130,16 +192,16 @@ class const InvoicingService(final ApiClient _api) {
     );
   }
 
-  Future<void> issue(
+  Future<InvoiceDetail> issue(
     String organization,
     String id, {
     required String idempotencyKey,
-  }) async {
+  }) async => _detail(
     await _api.post(
       '${_invoicePath(organization, id)}/issue',
       headers: _headers(idempotencyKey),
-    );
-  }
+    ),
+  );
 
   /// Le serveur envoie le PDF figé à l'adresse e-mail principale du
   /// destinataire : la route n'accepte ni adresse ni message.

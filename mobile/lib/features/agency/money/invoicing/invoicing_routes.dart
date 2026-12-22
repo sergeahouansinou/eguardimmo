@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
-import '../../../../core/display/list_display_controller.dart';
 import '../../../../core/routes/route_args.dart';
 import '../../../../core/routes/route_pages.dart';
 import '../../../../core/services/api_client.dart';
@@ -11,18 +10,19 @@ import '../money_route_names.dart';
 import '../services/money_access_service.dart';
 import '../viewmodels/money_access_viewmodel.dart';
 import '../widgets/money_org_page.dart';
-import 'display/invoicing_display_specs.dart';
 import 'invoicing_route_names.dart';
-import 'models/invoice_query.dart';
-import 'models/invoice_row.dart';
+import 'screens/credit_note_detail_screen.dart';
 import 'screens/credit_note_form_screen.dart';
+import 'screens/credit_note_list_screen.dart';
 import 'screens/invoice_detail_screen.dart';
 import 'screens/invoice_form_screen.dart';
 import 'screens/invoice_list_screen.dart';
 import 'services/invoicing_lookup_service.dart';
 import 'services/invoicing_service.dart';
 import 'services/invoicing_session.dart';
+import 'viewmodels/credit_note_detail_viewmodel.dart';
 import 'viewmodels/credit_note_form_viewmodel.dart';
+import 'viewmodels/credit_notes_viewmodel.dart';
 import 'viewmodels/invoice_detail_viewmodel.dart';
 import 'viewmodels/invoice_form_viewmodel.dart';
 import 'viewmodels/invoices_viewmodel.dart';
@@ -60,23 +60,62 @@ Widget _page({
   child: child,
 );
 
-Widget _list({required bool creditNotes}) => _page(
+Widget _invoices() => _page(
   providers: (organization) => [
     ChangeNotifierProvider(
-      create: (c) => InvoicesViewModel(
-        c.read<InvoicingService>(),
-        organization,
-        scope: creditNotes ? InvoiceScope.creditNote : InvoiceScope.all,
-      )..load(),
-    ),
-    ChangeNotifierProvider(
-      create: (_) => ListDisplayController<InvoiceRow>(
-        creditNotes ? creditNotesDisplay : invoicesDisplay,
-      )..load(),
+      create: (c) =>
+          InvoicesViewModel(c.read<InvoicingService>(), organization)..load(),
     ),
   ],
-  child: InvoiceListScreen(creditNotes: creditNotes),
+  child: const InvoiceListScreen(),
 );
+
+Widget _creditNotes() => _page(
+  providers: (organization) => [
+    ChangeNotifierProvider(
+      create: (c) =>
+          CreditNotesViewModel(c.read<InvoicingService>(), organization)
+            ..load(),
+    ),
+  ],
+  child: const CreditNoteListScreen(),
+);
+
+Widget _creditNote(Object? arguments) => resourcePage(
+  arguments,
+  (id) => _page(
+    providers: (organization) => [
+      ChangeNotifierProvider(
+        key: ValueKey(id),
+        create: (c) => CreditNoteDetailViewModel(
+          c.read<InvoicingService>(),
+          c.read<InvoicingLookupService>(),
+          organization,
+          id,
+        )..load(),
+      ),
+    ],
+    child: const CreditNoteDetailScreen(),
+  ),
+);
+
+/// Nouvel avoir ; l'identifiant d'une facture, s'il est donné, la présélectionne.
+Widget _creditNoteForm(Object? arguments) {
+  final invoiceId = arguments is ResourceArgs && arguments.isValid
+      ? arguments.id
+      : null;
+  return _page(
+    providers: (organization) => [
+      ChangeNotifierProvider(
+        key: ValueKey(invoiceId),
+        create: (c) =>
+            CreditNoteFormViewModel(c.read<InvoicingService>(), organization)
+              ..load(),
+      ),
+    ],
+    child: CreditNoteFormScreen(invoiceId: invoiceId),
+  );
+}
 
 Widget _detail(Object? arguments) => resourcePage(
   arguments,
@@ -118,26 +157,12 @@ Widget _invoiceForm(Object? arguments) {
 }
 
 Widget? invoicingPage(String? name, Object? arguments) => switch (name) {
-  MoneyRoutes.invoices => _list(creditNotes: false),
-  MoneyRoutes.creditNotes => _list(creditNotes: true),
-  InvoicingRoutes.invoice || InvoicingRoutes.creditNote => _detail(arguments),
+  MoneyRoutes.invoices => _invoices(),
+  MoneyRoutes.creditNotes => _creditNotes(),
+  InvoicingRoutes.invoice => _detail(arguments),
+  InvoicingRoutes.creditNote => _creditNote(arguments),
   InvoicingRoutes.invoiceForm => _invoiceForm(arguments),
-  InvoicingRoutes.creditNoteForm => resourcePage(
-    arguments,
-    (id) => _page(
-      providers: (organization) => [
-        ChangeNotifierProvider(
-          key: ValueKey(id),
-          create: (c) => CreditNoteFormViewModel(
-            c.read<InvoicingService>(),
-            organization,
-            id,
-          )..load(),
-        ),
-      ],
-      child: const CreditNoteFormScreen(),
-    ),
-  ),
+  InvoicingRoutes.creditNoteForm => _creditNoteForm(arguments),
   _ => null,
 };
 
