@@ -39,9 +39,14 @@ Object? payApi(RecordedCall call) => switch ((call.method, call.path)) {
   _ => tenantApi(call),
 };
 
-Future<void> tapText(WidgetTester tester, String label) async {
-  await tester.ensureVisible(find.text(label));
-  await tester.tap(find.text(label));
+Future<void> tapText(
+  WidgetTester tester,
+  String label, {
+  bool exact = true,
+}) async {
+  final finder = exact ? find.text(label) : find.textContaining(label);
+  await tester.ensureVisible(finder.first);
+  await tester.tap(finder.first);
   await tester.pumpAndSettle();
 }
 
@@ -60,8 +65,6 @@ Future<Harness> openPayment(
     paymentHosts: paymentHosts,
     paymentSheet: paymentSheet,
   );
-  await tester.tap(find.text('Loyer de décembre 2026').first);
-  await tester.pumpAndSettle();
-  await tapText(tester, 'Payer le reste');
+  await tapText(tester, 'Payer en ligne');
   return app;
 }

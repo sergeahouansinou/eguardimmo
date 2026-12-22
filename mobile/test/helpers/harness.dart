@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/config/provider_manager.dart';
+import 'package:eguardimmo/core/documents/pdf_renderer.dart';
 import 'package:eguardimmo/core/media/media_cache.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/incoming_links.dart';
@@ -112,6 +113,7 @@ Future<Harness> pumpApp(
           ),
           Provider<SocialSignIn>.value(value: social ?? FakeSocialSignIn()),
           Provider<PaymentSheet>.value(value: sheet),
+          Provider<PdfRenderer>.value(value: FakePdfRenderer()),
           Provider<PhotoPicker>.value(value: photoPicker ?? FakePhotoPicker()),
           Provider<AttachmentPicker>.value(
             value: attachmentPicker ?? FakeAttachmentPicker(),

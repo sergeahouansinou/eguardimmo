@@ -5,7 +5,7 @@ import 'package:eguardimmo/core/routes/router_manager.dart';
 import 'package:eguardimmo/core/widgets/app_shell.dart';
 import 'package:eguardimmo/core/widgets/tab_bar/shell_tab_bar.dart';
 import 'package:eguardimmo/features/sebook/screens/explore_screen.dart';
-import 'package:eguardimmo/features/tenant/screens/tenant_home_screen.dart';
+import 'package:eguardimmo/features/tenant/screens/leases_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -260,19 +260,19 @@ void main() {
             : _market(call),
         location: RouteName.tenantHome,
       );
-      final home = tester.element(find.byType(TenantHomeScreen));
+      final home = tester.element(find.byType(LeasesScreen));
       final before = app.api.calls.length;
 
       app.router.go(RouteName.tenantHome);
       await tester.pumpAndSettle();
-      expect(tester.element(find.byType(TenantHomeScreen)), same(home));
+      expect(tester.element(find.byType(LeasesScreen)), same(home));
       expect(app.api.calls.length, before);
 
       app.router.go(RouteName.tenantRent);
       await tester.pumpAndSettle();
       app.router.go(RouteName.tenantHome);
       await tester.pumpAndSettle();
-      expect(tester.element(find.byType(TenantHomeScreen)), same(home));
+      expect(tester.element(find.byType(LeasesScreen)), same(home));
       expect(app.router.stack, const [AppLocation(RouteName.tenantHome)]);
     });
 
@@ -314,7 +314,7 @@ void main() {
           find.descendant(of: bar, matching: find.text('Explorer')),
           findsNothing,
         );
-        final home = tester.element(find.byType(TenantHomeScreen));
+        final home = tester.element(find.byType(LeasesScreen));
 
         await tester.tap(
           find.descendant(of: bar, matching: find.text('Loyers')),
@@ -346,7 +346,7 @@ void main() {
           find.descendant(of: bar, matching: find.text('Accueil')),
         );
         await tester.pumpAndSettle();
-        expect(tester.element(find.byType(TenantHomeScreen)), same(home));
+        expect(tester.element(find.byType(LeasesScreen)), same(home));
       },
     );
 

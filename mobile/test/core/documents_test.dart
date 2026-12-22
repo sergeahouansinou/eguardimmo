@@ -17,31 +17,6 @@ import '../helpers/fakes.dart';
 
 final _pdf = Uint8List.fromList('%PDF-1.7\n%fake'.codeUnits);
 
-class FakePdfRenderer({final int pages = 3}) extends PdfRenderer {
-  final List<int> rendered = [];
-  int closed = 0;
-
-  @override
-  Future<PdfFile> open(Uint8List bytes) async => PdfFile(
-    path: '/fake.pdf',
-    pageCount: pages,
-    pageSizes: List.filled(pages, const Size(595, 842)),
-  );
-
-  @override
-  Future<Uint8List> renderPage(
-    PdfFile pdf,
-    int page, {
-    required int width,
-  }) async {
-    rendered.add(page);
-    return tinyPng;
-  }
-
-  @override
-  Future<void> close(PdfFile pdf) async => closed++;
-}
-
 void main() {
   group('PdfRenderer', () {
     const channel = MethodChannel(PdfRenderer.channelName);

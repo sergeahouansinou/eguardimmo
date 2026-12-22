@@ -1,6 +1,10 @@
+import 'dart:typed_data';
+
 import '../../../core/services/api_exception.dart';
+import '../../../core/services/photo_picker.dart';
 import '../../../core/state/async_view_model.dart';
 import '../../../core/utils/idempotency_key.dart';
+import '../../../core/utils/image_header.dart';
 import '../models/report_option.dart';
 import '../models/tenant_intervention.dart';
 import '../services/tenant_maintenance_service.dart';
@@ -9,6 +13,15 @@ class NewRequestViewModel(
   final TenantMaintenanceService _service, {
   super.logger,
 }) extends AsyncViewModel<List<ReportOption>> {
+  static const maxPhotos = 6;
+  static const maxPhotoBytes = 10 * 1024 * 1024;
+  static const unsupportedPhoto =
+      'Ce format d’image n’est pas accepté. Choisissez une photo JPEG, PNG ou WebP.';
+  static const oversizedPhoto = 'Cette photo dépasse 10 Mo.';
+  static const tooManyPhotos = 'Vous pouvez joindre 6 photos au plus.';
+
+  final List<PickedPhoto> _photos = [];
+  int _failedPhotos = 0;
   ReportOption? _option;
   Choice? _unit;
   bool _commonArea = false;
@@ -39,10 +52,43 @@ class NewRequestViewModel(
   bool get submitting => _submitting;
   String? get error => _error;
 
+  List<PickedPhoto> get photos => List.unmodifiable(_photos);
+
+  /// Photos que le serveur a refusées après la création de la demande.
+  int get failedPhotos => _failedPhotos;
+
+  /// Le format est lu dans les octets, pas dans le nom du fichier ; le
+  /// serveur refait la vérification à l'envoi.
+  String? addPhoto(PickedPhoto photo) {
+    if (_photos.length >= maxPhotos) return tooManyPhotos;
+    final header = ImageHeaders.parse(photo.bytes);
+    if (header == null) return unsupportedPhoto;
+    if (photo.bytes.length > maxPhotoBytes ||
+        header.pixels > ImageHeaders.maxPixels) {
+      return oversizedPhoto;
+    }
+    _photos.add(photo);
+    notifySafely();
+    return null;
+  }
+
+  void removePhoto(int index) {
+    if (index < 0 || index >= _photos.length) return;
+    _photos.removeAt(index);
+    notifySafely();
+  }
+
   String? fieldError(String field) => _fieldErrors[field]?.firstOrNull;
 
   @override
   Future<List<ReportOption>> fetch() => _service.options();
+
+  /// Le dernier signalement du locataire, pour reprendre son type et son lieu.
+  Future<TenantIntervention?> latestRequest() async {
+    final all = await _service.list()
+      ..sort((a, b) => b.reportedOn.compareTo(a.reportedOn));
+    return all.firstOrNull;
+  }
 
   void selectLease(ReportOption option) {
     _option = option;
@@ -72,6 +118,31 @@ class NewRequestViewModel(
   void selectUrgency(Urgency? urgency) {
     _urgency = urgency;
     notifySafely();
+  }
+
+  Future<TenantIntervention> _sendPhotos(TenantIntervention created) async {
+    var latest = created;
+    _failedPhotos = 0;
+    for (final photo in _photos) {
+      final Uint8List bytes = photo.bytes;
+      final header = ImageHeaders.parse(bytes);
+      if (header == null) {
+        _failedPhotos++;
+        continue;
+      }
+      try {
+        latest = await _service.uploadPhoto(created.id, bytes, header.format);
+      } on Exception catch (failure, stack) {
+        logger.error(
+          'Photo du signalement refusée',
+          error: failure,
+          stack: stack,
+        );
+        _failedPhotos++;
+      }
+    }
+    _photos.clear();
+    return latest;
   }
 
   /// Renvoie la demande créée, ou null avec [error] / [fieldError]. La clé
@@ -109,7 +180,7 @@ class NewRequestViewModel(
         idempotencyKey: _idempotencyKey,
       );
       _idempotencyKey = IdempotencyKey.generate();
-      return created;
+      return await _sendPhotos(created);
     } on ApiException catch (failure) {
       if (IdempotencyKey.isDefinitiveRefusal(failure)) {
         _idempotencyKey = IdempotencyKey.generate();

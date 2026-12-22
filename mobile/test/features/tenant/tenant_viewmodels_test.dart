@@ -6,18 +6,22 @@ import 'package:eguardimmo/features/tenant/models/tenant_intervention.dart';
 import 'package:eguardimmo/features/tenant/services/tenant_leases_service.dart';
 import 'package:eguardimmo/features/tenant/services/tenant_maintenance_service.dart';
 import 'package:eguardimmo/features/tenant/services/tenant_rent_service.dart';
+import 'package:eguardimmo/features/tenant/viewmodels/documents_feed_viewmodel.dart';
 import 'package:eguardimmo/features/tenant/viewmodels/installments_viewmodel.dart';
 import 'package:eguardimmo/features/tenant/viewmodels/new_request_viewmodel.dart';
 import 'package:eguardimmo/features/tenant/viewmodels/rent_history_viewmodels.dart';
 import 'package:eguardimmo/features/tenant/viewmodels/requests_viewmodel.dart';
 import 'package:eguardimmo/features/tenant/viewmodels/tenant_leases_viewmodels.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import '../../helpers/api_fixtures.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/tenant_api.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('fr_FR'));
+
   group('Échéances', () {
     test(
       'requête paginée, prochaine échéance et reste dû du serveur',
@@ -80,25 +84,37 @@ void main() {
   test('paiements triés du plus récent, quittances chargées', () async {
     final api = FakeApiClient(tenantApi);
     final payments = PaymentsViewModel(TenantRentService(api));
-    final receipts = ReceiptsViewModel(TenantRentService(api));
     await payments.load();
-    await receipts.load();
+    final receipts = await TenantRentService(api).receipts();
     expect(payments.state.dataOrNull, hasLength(2));
-    expect(receipts.state.dataOrNull!.single.number, 'QT-2026-0001');
+    expect(receipts.single.number, 'QT-2026-0001');
   });
 
-  test('documents : un appel par bail, groupés par référence', () async {
-    final api = FakeApiClient(tenantApi);
-    final viewModel = TenantDocumentsViewModel(TenantLeasesService(api));
-    await viewModel.load();
-    final groups = viewModel.state.dataOrNull!;
-    expect(groups.single.leaseReference, 'BL-2026-76772');
-    expect(groups.single.documents, hasLength(2));
-    expect(api.calls.map((c) => c.path), [
-      '/tenant/leases',
-      '/tenant/leases/$tenantLeaseId/documents',
-    ]);
-  });
+  test(
+    'documents : toutes les pièces regroupées du plus récent au plus ancien',
+    () async {
+      final api = FakeApiClient(tenantApi);
+      final viewModel = DocumentsFeedViewModel(
+        TenantLeasesService(api),
+        TenantRentService(api),
+      );
+      await viewModel.load();
+      final entries = viewModel.state.dataOrNull!;
+      expect(entries, hasLength(5));
+      final dates = [for (final e in entries) e.date];
+      expect(dates, [...dates]..sort((x, y) => y.compareTo(x)));
+      expect(
+        api.calls.map((c) => c.path),
+        containsAll([
+          '/tenant/leases',
+          '/tenant/leases/$tenantLeaseId/documents',
+          '/tenant/leases/$tenantLeaseId/insurance',
+          '/tenant/rent/receipts',
+          '/tenant/inspections',
+        ]),
+      );
+    },
+  );
 
   test('bail courant : le bail en cours', () async {
     final viewModel = TenantLeasesViewModel(

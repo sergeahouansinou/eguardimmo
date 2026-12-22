@@ -2,7 +2,6 @@ import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
 import 'package:eguardimmo/features/tenant/viewmodels/pay_rent_viewmodel.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/api_fixtures.dart';
@@ -34,7 +33,7 @@ void main() {
       expect(body['method'], 'card');
       expect(uuidPattern.hasMatch(body['client_id']! as String), isTrue);
       expect(app.opener.opened.single.host, 'pay.fake.invalid');
-      expect(find.text('En attente de paiement'), findsOneWidget);
+      expect(find.text('En attente de paiement'), findsNWidgets(2));
       expect(find.text('Reprendre'), findsOneWidget);
     },
   );
@@ -43,7 +42,7 @@ void main() {
     tester,
   ) async {
     final app = await openPayment(tester);
-    await tester.tap(find.byType(CheckboxListTile));
+    await tester.tap(find.text('Décembre 2026'));
     await tester.pumpAndSettle();
     await tapText(tester, 'Continuer');
     expect(
@@ -77,7 +76,7 @@ void main() {
     expect(find.text('Continuer'), findsNothing);
     expect(find.text('Paiement en cours'), findsOneWidget);
 
-    await tapText(tester, 'Reprendre');
+    await tapText(tester, 'Commencé le', exact: false);
     expect(find.text('En attente de paiement'), findsWidgets);
     await tapText(tester, 'Reprendre');
     expect(app.opener.opened.single.host, 'pay.fake.invalid');
@@ -88,7 +87,7 @@ void main() {
       '/tenant/online-payments/$payPayment/cancel',
     );
     expect(
-      tester.getRect(find.byType(SnackBar)).bottom,
+      tester.getRect(find.text('Paiement annulé.')).bottom,
       lessThanOrEqualTo(tester.getRect(find.text('Nouveau paiement')).top),
     );
     await tapText(tester, 'Nouveau paiement');
@@ -146,7 +145,7 @@ void main() {
     await tapText(tester, 'Continuer');
     await tapText(tester, 'Payer $payRest');
     await tapText(tester, 'Annuler');
-    expect(find.text('Paiement annulé'), findsOneWidget);
+    expect(find.text('Paiement annulé'), findsNWidgets(2));
     expect(find.text('Nouveau paiement'), findsOneWidget);
     expect(find.text('Reprendre'), findsNothing);
   });
@@ -173,10 +172,9 @@ void main() {
           ? apiFixture('tenant/online_payment_options_in_progress')
           : payApi(call),
     );
-    await tapText(tester, 'Reprendre');
+    await tapText(tester, 'Commencé le', exact: false);
     expect(app.opener.opened, isEmpty);
     expect(find.text(PayRentViewModel.redirectRefused), findsOneWidget);
-    expect(find.text('Reprendre'), findsNothing);
   });
 
   testWidgets('payer : double appui, une seule demande envoyée', (
@@ -223,6 +221,6 @@ void main() {
     ];
     expect(ids, hasLength(2));
     expect(ids.toSet(), hasLength(1));
-    expect(find.text('En attente de paiement'), findsOneWidget);
+    expect(find.text('En attente de paiement'), findsNWidgets(2));
   });
 }

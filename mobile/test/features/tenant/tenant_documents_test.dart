@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,8 +13,6 @@ const _documents = '/tenant/leases/$tenantLeaseId/documents';
 const _amendment = '01a1ef81-5200-7000-8000-00000000d001';
 const _signed = '01a1ef81-5200-7000-8000-00000000d000';
 const _receipt = '01a1e955-00c8-71a7-87d5-44f903e62d32';
-const _noticePath = '/tenant/rent/installments/$installmentId/notice/download';
-const _receiptPath = '/tenant/rent/receipts/$_receipt/download';
 final _pdf = Uint8List.fromList('%PDF-1.7 doc'.codeUnits);
 
 Object? _api(RecordedCall call) => switch ((call.method, call.path)) {
@@ -30,18 +27,20 @@ Object? _signedApi(RecordedCall call) => call.path == _documents
 Future<Harness> _open(
   WidgetTester tester, {
   FakeHandler handler = _api,
-  Size size = const Size(390, 1200),
+  Size size = const Size(390, 1400),
+  double textScale = 1,
 }) => pumpApp(
   tester,
   handler: handler,
   location: RouteName.tenantDocuments,
   size: size,
+  textScale: textScale,
 );
 
 Future<void> _tap(WidgetTester tester, String text) async {
-  await tester.ensureVisible(find.text(text));
+  await tester.ensureVisible(find.text(text).first);
   await tester.pumpAndSettle();
-  await tester.tap(find.text(text));
+  await tester.tap(find.text(text).first);
   await tester.pumpAndSettle();
 }
 
@@ -57,60 +56,75 @@ int _calls(Harness app, String path) =>
     app.api.calls.where((c) => c.method == 'DOWNLOAD' && c.path == path).length;
 
 void main() {
-  testWidgets('bail : pièce téléchargée, pièce sans fichier sans bouton', (
-    tester,
-  ) async {
-    final app = await _open(tester);
-    expect(find.text('Bail BL-2026-76772'), findsOneWidget);
-    expect(find.text('Avenant'), findsOneWidget);
-    expect(find.text('Attestation'), findsOneWidget);
-    expect(find.text('Fichier indisponible'), findsOneWidget);
-    expect(find.text('PDF'), findsOneWidget);
-    expect(find.textContaining('pas encore disponible'), findsNothing);
-
-    await _download(tester, 'Télécharger : Avenant');
-    final shared = app.sharer.shared.single;
-    expect(shared.fileName, 'avenant-1.pdf');
-    expect(shared.mimeType, 'application/pdf');
-    expect(shared.bytes, _pdf);
-    expect(_calls(app, '$_documents/$_amendment/download'), 1);
-  });
-
   testWidgets(
-    'bail signé en tête, image ouverte, format bureautique renvoyé au web',
+    'toutes les pièces : bail, quittance, état des lieux, assurance',
     (tester) async {
-      final app = await _open(tester, handler: _signedApi);
-      expect(find.text('Bail signé'), findsOneWidget);
-      expect(find.text('Image'), findsOneWidget);
-      expect(
-        find.textContaining('à consulter sur votre espace web'),
-        findsOneWidget,
-      );
-      expect(find.text('PDF'), findsOneWidget);
-
-      await _download(tester, 'Télécharger : Diagnostic');
-      expect(app.sharer.shared.single.mimeType, 'image/jpeg');
-      expect(app.sharer.shared.single.fileName, 'dpe.jpg');
-      expect(app.api.calls.lastWhere((c) => c.method == 'DOWNLOAD').body, {
-        'image/jpeg',
-      });
-
-      await _download(tester, 'Télécharger : Bail signé');
-      expect(_calls(app, '$_documents/$_signed/download'), 1);
+      await _open(tester, size: const Size(900, 1400));
+      expect(find.text('Mes documents'), findsOneWidget);
+      expect(find.text('avenant-1.pdf'), findsOneWidget);
+      expect(find.text('Quittance QT-2026-0001'), findsOneWidget);
+      expect(find.text('État des lieux d’entrée'), findsOneWidget);
+      expect(find.text('Attestation MAIF'), findsOneWidget);
+      expect(find.text('Tous 5'), findsOneWidget);
+      expect(find.text('Assurance 1'), findsOneWidget);
     },
   );
 
-  testWidgets('avis : liste des avis émis, PDF partagé', (tester) async {
-    final app = await _open(tester);
-    await _tap(tester, 'Avis');
-    expect(find.text('Avis AV-2026-0001'), findsOneWidget);
+  testWidgets('filtre par catégorie et recherche, puis retour à tous', (
+    tester,
+  ) async {
+    await _open(tester, size: const Size(900, 1400));
+    await _tap(tester, 'Assurance 1');
+    expect(find.text('Attestation MAIF'), findsOneWidget);
+    expect(find.text('Quittance QT-2026-0001'), findsNothing);
 
-    await _download(tester, 'Télécharger l’avis AV-2026-0001 (PDF)');
-    expect(app.sharer.shared.single.fileName, 'Avis-AV-2026-0001.pdf');
-    expect(_calls(app, _noticePath), 1);
+    await _tap(tester, 'Tous 5');
+    await tester.enterText(find.byType(TextField).first, 'introuvable');
+    await tester.pumpAndSettle();
+    expect(find.text('Aucun document'), findsOneWidget);
+
+    await _tap(tester, 'Voir tous les documents');
+    expect(find.text('Quittance QT-2026-0001'), findsOneWidget);
   });
 
-  testWidgets('quittances : PDF partagé, échec affiché sans partage', (
+  testWidgets('toucher une ligne déroule catégorie, format, taille et date', (
+    tester,
+  ) async {
+    await _open(tester);
+    expect(find.text('Format'), findsNothing);
+    await _tap(tester, 'avenant-1.pdf');
+    expect(find.text('Catégorie'), findsOneWidget);
+    expect(find.text('Format'), findsOneWidget);
+    expect(find.text('240 Ko'), findsOneWidget);
+    expect(find.text('Partagé le'), findsOneWidget);
+  });
+
+  testWidgets('téléchargement : pièce du bail, quittance, état des lieux', (
+    tester,
+  ) async {
+    final app = await _open(tester);
+    await _download(tester, 'Télécharger avenant-1.pdf');
+    expect(app.sharer.shared.last.fileName, 'avenant-1.pdf');
+    expect(app.sharer.shared.last.mimeType, 'application/pdf');
+    expect(_calls(app, '$_documents/$_amendment/download'), 1);
+
+    await _download(tester, 'Télécharger Quittance QT-2026-0001');
+    expect(app.sharer.shared.last.fileName, 'Quittance-QT-2026-0001.pdf');
+    expect(_calls(app, '/tenant/rent/receipts/$_receipt/download'), 1);
+
+    await _download(tester, 'Télécharger État des lieux d’entrée');
+    expect(app.sharer.shared.last.fileName, 'Etat-des-lieux-entry.pdf');
+    expect(_calls(app, '/tenant/inspections/$inspectionId/document'), 1);
+
+    await _download(tester, 'Télécharger Attestation MAIF');
+    expect(app.sharer.shared.last.fileName, 'Attestation-assurance.pdf');
+    expect(
+      _calls(app, '/tenant/insurance-submissions/$insuranceId/download'),
+      1,
+    );
+  });
+
+  testWidgets('échec de téléchargement affiché, rien n’est partagé', (
     tester,
   ) async {
     var fail = true;
@@ -119,48 +133,56 @@ void main() {
       handler: (call) =>
           call.method == 'DOWNLOAD' && fail ? networkFailure() : _api(call),
     );
-    await _tap(tester, 'Quittances');
-    expect(find.text('Quittance QT-2026-0001'), findsOneWidget);
-
-    const label = 'Télécharger la quittance QT-2026-0001 (PDF)';
-    await _download(tester, label);
+    await _download(tester, 'Télécharger Quittance QT-2026-0001');
     expect(find.textContaining('Connexion impossible'), findsOneWidget);
     expect(app.sharer.shared, isEmpty);
 
     fail = false;
-    await _download(tester, label);
+    await _download(tester, 'Télécharger Quittance QT-2026-0001');
     expect(find.textContaining('Connexion impossible'), findsNothing);
     expect(app.sharer.shared.single.fileName, 'Quittance-QT-2026-0001.pdf');
-    expect(_calls(app, _receiptPath), 2);
   });
 
-  testWidgets('loyers : « Avis et quittances » ouvre l’onglet des avis', (
+  testWidgets('pièce sans fichier : bouton inactif, bail signé et image', (
     tester,
   ) async {
-    final app = await pumpApp(
+    final app = await _open(tester, handler: _signedApi);
+    expect(find.textContaining('Bail signé'), findsWidgets);
+    await _download(tester, 'Télécharger dpe.png');
+    expect(app.sharer.shared.single.mimeType, 'image/jpeg');
+    expect(app.sharer.shared.single.fileName, 'dpe.jpg');
+
+    await _download(tester, 'Télécharger courrier.docx');
+    expect(app.sharer.shared, hasLength(1));
+    expect(_calls(app, '$_documents/$_signed/download'), 0);
+    await _download(tester, 'Télécharger bail-signe.pdf');
+    expect(_calls(app, '$_documents/$_signed/download'), 1);
+  });
+
+  testWidgets('échec du chargement : message puis reprise', (tester) async {
+    var fail = true;
+    await _open(
       tester,
-      handler: _api,
-      location: RouteName.tenantRent,
-      size: const Size(390, 1200),
+      handler: (call) => call.path == '/tenant/inspections' && fail
+          ? networkFailure()
+          : _api(call),
     );
-    await _tap(tester, 'Avis et quittances');
-    expect(app.router.current, const AppLocation(RouteName.tenantDocuments, 1));
-    expect(find.text('Avis AV-2026-0001'), findsOneWidget);
+    expect(find.textContaining('Connexion impossible'), findsOneWidget);
+    fail = false;
+    await tester.tap(find.text('Réessayer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Attestation MAIF'), findsOneWidget);
   });
 
-  testWidgets('documents à 320 px et texte agrandi : aucun débordement', (
-    tester,
-  ) async {
-    await pumpApp(
+  testWidgets('320 px et texte agrandi : aucun débordement', (tester) async {
+    await _open(
       tester,
       handler: _signedApi,
-      location: RouteName.tenantDocuments,
       size: const Size(320, 640),
       textScale: 1.6,
     );
-    for (final tab in ['Avis', 'Quittances']) {
-      await _tap(tester, tab);
-      expect(tester.takeException(), isNull);
-    }
+    expect(tester.takeException(), isNull);
+    await _tap(tester, 'bail-signe.pdf');
+    expect(tester.takeException(), isNull);
   });
 }

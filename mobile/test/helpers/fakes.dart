@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:dio/dio.dart';
+import 'package:eguardimmo/core/documents/pdf_renderer.dart';
 import 'package:eguardimmo/core/media/media_cache.dart';
 import 'package:eguardimmo/core/services/api_client.dart';
 import 'package:eguardimmo/core/services/api_exception.dart';
@@ -297,4 +298,29 @@ class FakeSocialSignIn({
     if (failure != null) throw failure!;
     return result;
   }
+}
+
+class FakePdfRenderer({final int pages = 3}) extends PdfRenderer {
+  final List<int> rendered = [];
+  int closed = 0;
+
+  @override
+  Future<PdfFile> open(Uint8List bytes) async => PdfFile(
+    path: '/fake.pdf',
+    pageCount: pages,
+    pageSizes: List.filled(pages, const Size(595, 842)),
+  );
+
+  @override
+  Future<Uint8List> renderPage(
+    PdfFile pdf,
+    int page, {
+    required int width,
+  }) async {
+    rendered.add(page);
+    return tinyPng;
+  }
+
+  @override
+  Future<void> close(PdfFile pdf) async => closed++;
 }

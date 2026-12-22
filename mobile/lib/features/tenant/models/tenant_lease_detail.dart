@@ -33,6 +33,7 @@ class const LeaseParty({
 
 class const LeaseTermLine({
   required final String label,
+  required final String? semanticKey,
   required final Money amount,
   required final bool indexed,
 }) {
@@ -40,6 +41,10 @@ class const LeaseTermLine({
     label:
         Json.stringOrNull(Json.childOrNull(json, 'component') ?? {}, 'label') ??
         'Composante',
+    semanticKey: Json.stringOrNull(
+      Json.childOrNull(json, 'component') ?? {},
+      'semantic_key',
+    ),
     amount: Money.fromJson(json, 'amount'),
     indexed: Json.boolean(json, 'indexed'),
   );
@@ -55,6 +60,7 @@ class const TenantLeaseDetail({
   required final int? durationMonths,
   required final bool tacitRenewal,
   required final String periodicity,
+  required final String billingTiming,
   required final int dueDay,
   required final String? paymentMethod,
   required final DateTime? signedOn,
@@ -91,6 +97,7 @@ class const TenantLeaseDetail({
       durationMonths: Json.integerOrNull(json, 'duration_months'),
       tacitRenewal: Json.boolean(json, 'tacit_renewal'),
       periodicity: periodicity,
+      billingTiming: Json.string(json, 'billing_timing'),
       dueDay: Json.integer(json, 'due_day'),
       paymentMethod: paymentMethod,
       signedOn: json['signed_on'] == null ? null : Json.day(json, 'signed_on'),
@@ -118,6 +125,17 @@ class const TenantLeaseDetail({
       ],
     );
   }
+
+  String get billingTimingLabel => switch (billingTiming) {
+    'advance' => 'À échoir (payable d’avance)',
+    'arrears' => 'Terme échu',
+    _ => billingTiming,
+  };
+
+  Money? termByKey(String key) =>
+      terms.where((t) => t.semanticKey == key).map((t) => t.amount).firstOrNull;
+
+  bool get indexed => terms.any((t) => t.indexed);
 
   String get periodicityLabel => _periodicities[periodicity]!;
 
