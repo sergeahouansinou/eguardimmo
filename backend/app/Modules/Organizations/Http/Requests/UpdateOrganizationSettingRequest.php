@@ -51,7 +51,7 @@ final class UpdateOrganizationSettingRequest extends FormRequest
         return SettingsSchema::normalize($this->section(), $valeurs);
     }
 
-    protected function prepareForValidation(): void
+    public function prepareForValidation(): void
     {
         $this->merge(SettingsSchema::normalize($this->section(), $this->all()));
     }
