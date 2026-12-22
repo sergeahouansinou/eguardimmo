@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/supplier_unavailable",
+  "title": "Prestataire indisponible",
+  "status": 422,
+  "detail": "Prestataire indisponible.",
+  "code": "supplier_unavailable",
+  "request_id": "01a29ea1-592e-7327-a4de-f4358ba13944"
+}

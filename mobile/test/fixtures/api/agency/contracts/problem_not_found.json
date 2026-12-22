@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/supplier_contract_not_found",
+  "title": "Contrat introuvable",
+  "status": 404,
+  "detail": "Contrat introuvable.",
+  "code": "supplier_contract_not_found",
+  "request_id": "01a29ea1-591e-7273-9f99-38e04e2881e6"
+}

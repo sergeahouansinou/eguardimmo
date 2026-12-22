@@ -1,163 +1,221 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/async_body.dart';
-import '../../../../core/widgets/confirm_sheet.dart';
-import '../../../../core/widgets/sub_page_scaffold.dart';
-import '../../../../core/widgets/underline_tabs.dart';
-import '../../../../core/widgets/write_reporting.dart';
-import '../../viewmodels/agency_access_viewmodels.dart';
+import '../../../../core/widgets/skeleton.dart';
+import '../../contracts/contracts_route_names.dart';
+import '../../planning/widgets/planning_body.dart';
+import '../../shared/planche/planche.dart';
 import '../models/supplier_detail.dart';
 import '../models/supplier_profile.dart';
 import '../viewmodels/supplier_detail_viewmodel.dart';
-import '../widgets/supplier_documents_tab.dart';
-import '../widgets/supplier_info_tab.dart';
-import '../widgets/supplier_interventions_tab.dart';
-import '../widgets/supplier_invoices_tab.dart';
+import '../widgets/supplier_detail_sections.dart';
+import '../widgets/supplier_feedback.dart';
 
-class const SupplierDetailScreen({super.key}) extends StatefulWidget {
-  static const tabs = ['Infos', 'Interventions', 'Factures', 'Documents'];
-
-  @override
-  State<SupplierDetailScreen> createState() => _SupplierDetailScreenState();
-}
-
-class _SupplierDetailScreenState()
-    extends State<SupplierDetailScreen>
-    with WriteReporting<SupplierDetailScreen> {
-  int _tab = 0;
-  final _visited = {0};
-
-  static ({String title, String message, String confirm, String done}) _copy(
-    SupplierAction action,
-  ) => switch (action) {
-    SupplierAction.suspend => (
-      title: 'Suspendre ce prestataire ?',
-      message: 'Il ne pourra plus être choisi pour de nouvelles interventions.',
-      confirm: 'Suspendre',
-      done: 'Prestataire suspendu.',
-    ),
-    SupplierAction.activate => (
-      title: 'Réactiver ce prestataire ?',
-      message: 'Il redeviendra disponible pour les interventions.',
-      confirm: 'Réactiver',
-      done: 'Prestataire réactivé.',
-    ),
-    SupplierAction.archive => (
-      title: 'Archiver ce prestataire ?',
-      message:
-          'Son historique est conservé, mais un prestataire archivé ne peut '
-          'pas être réactivé.',
-      confirm: 'Archiver',
-      done: 'Prestataire archivé.',
-    ),
-  };
-
-  Future<void> _change(
+/// Planche 128 : fiche d'un fournisseur, coordonnées, conditions, activité,
+/// contrats et changement de statut.
+class const SupplierDetailScreen({super.key}) extends StatelessWidget {
+  Future<void> _open(
+    BuildContext context,
     SupplierDetailViewModel viewModel,
-    SupplierAction action,
-  ) async {
-    final copy = _copy(action);
-    final confirmed = await confirmAction(
-      context,
-      title: copy.title,
-      message: copy.message,
-      confirmLabel: copy.confirm,
-      keepLabel: 'Revenir',
-      destructive: action != SupplierAction.activate,
-    );
-    if (confirmed) {
-      await report(() => viewModel.changeStatus(action), copy.done);
-    }
+    String route, {
+    Object? arguments,
+  }) async {
+    await Navigator.pushNamed<Object?>(context, route, arguments: arguments);
+    if (context.mounted) unawaited(viewModel.load());
   }
 
-  Future<void> _edit(
+  Future<void> _suspend(
+    BuildContext context,
+    SupplierDetailViewModel viewModel,
+  ) async {
+    final confirmed = await confirmSupplierAction(
+      context,
+      icon: PlancheIcons.pauseCircle,
+      color: PlancheColors.warnDark,
+      title: 'Suspendre ce fournisseur ?',
+      message: 'Il ne pourra plus être choisi pour de nouvelles interventions.',
+      confirmLabel: 'Oui, suspendre',
+    );
+    if (!confirmed || !context.mounted) return;
+    final result = await viewModel.changeStatus(SupplierAction.suspend);
+    if (!context.mounted) return;
+    reportSupplierWrite(
+      context,
+      result,
+      'Fournisseur suspendu',
+      color: PlancheColors.warnDark,
+    );
+  }
+
+  Future<void> _archive(
+    BuildContext context,
+    SupplierDetailViewModel viewModel,
+  ) async {
+    final confirmed = await confirmSupplierAction(
+      context,
+      icon: PlancheIcons.archive,
+      color: PlancheColors.error,
+      title: 'Archiver ce fournisseur ?',
+      message: 'Son historique est conservé. Un fournisseur archivé ne peut plus être réactivé.',
+      confirmLabel: 'Oui, archiver',
+    );
+    if (!confirmed || !context.mounted) return;
+    final result = await viewModel.changeStatus(SupplierAction.archive);
+    if (!context.mounted) return;
+    reportSupplierWrite(context, result, 'Fournisseur archivé');
+  }
+
+  Future<void> _reactivate(
+    BuildContext context,
+    SupplierDetailViewModel viewModel,
+  ) async {
+    final confirmed = await confirmSupplierAction(
+      context,
+      icon: PlancheIcons.sync,
+      color: PlancheColors.accent,
+      confirmColor: PlancheColors.accentDark,
+      title: 'Réactiver ce fournisseur ?',
+      message: 'Il redeviendra disponible pour les interventions.',
+      confirmLabel: 'Oui, réactiver',
+    );
+    if (!confirmed || !context.mounted) return;
+    final result = await viewModel.changeStatus(SupplierAction.activate);
+    if (!context.mounted) return;
+    reportSupplierWrite(context, result, 'Fournisseur réactivé');
+  }
+
+  Widget? _dock(
+    BuildContext context,
     SupplierDetailViewModel viewModel,
     SupplierProfile profile,
-  ) async {
-    final saved = await Navigator.pushNamed<Object?>(
-      context,
-      RouteName.agencySupplierForm,
-      arguments: ItemArgs<SupplierProfile>(profile),
+  ) {
+    if (!canWriteSuppliers(context)) return null;
+    final busy = viewModel.busy;
+    if (profile.status == SupplierStatus.archived) return null;
+    return PlancheDock(
+      primary: profile.canActivate
+          ? PlancheDockButton.primary(
+              label: 'Réactiver',
+              icon: PlancheIcons.sync,
+              loading: busy,
+              onPressed: busy
+                  ? null
+                  : () => unawaited(_reactivate(context, viewModel)),
+            )
+          : null,
+      start: [
+        if (profile.canSuspend)
+          PlancheDockButton.text(
+            label: 'Suspendre',
+            icon: PlancheIcons.pauseCircle,
+            onPressed: busy
+                ? null
+                : () => unawaited(_suspend(context, viewModel)),
+          ),
+      ],
+      end: [
+        if (profile.canArchive)
+          PlancheDockButton.text(
+            label: 'Archiver ce fournisseur',
+            icon: PlancheIcons.archive,
+            danger: true,
+            onPressed: busy
+                ? null
+                : () => unawaited(_archive(context, viewModel)),
+          ),
+      ],
     );
-    if (saved == true && mounted) await viewModel.load();
   }
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<SupplierDetailViewModel>();
-    final access = context.watch<AgencyAccessViewModel>();
     final detail = viewModel.state.dataOrNull;
-    final canWrite = access.state.dataOrNull?.maintenanceWrite ?? false;
-    return SubPageScaffold(
-      title: detail?.profile.name ?? 'Prestataire',
-      fallbackRoute: RouteName.agencySuppliers,
-      action: detail != null && canWrite && detail.profile.canEdit
-          ? TextButton(
-              onPressed: viewModel.busy
-                  ? null
-                  : () => _edit(viewModel, detail.profile),
-              child: const Text('Modifier'),
-            )
-          : null,
-      bottom: detail == null
-          ? null
-          : UnderlineTabs(
-              labels: SupplierDetailScreen.tabs,
-              selectedIndex: _tab,
-              onChanged: (index) => setState(() {
-                _tab = index;
-                _visited.add(index);
-              }),
-            ),
-      body: AsyncBody<SupplierDetail>(
-        state: viewModel.state,
-        onRetry: viewModel.load,
-        builder: (context, detail) => IndexedStack(
-          index: _tab,
-          children: [
-            RefreshIndicator(
-              onRefresh: () => Future.wait([viewModel.load(), access.load()]),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(AppSpacing.screenGutter),
-                children: [
-                  SupplierInfoTab(
-                    detail: detail,
-                    canWrite: canWrite,
-                    busy: viewModel.busy || viewModel.state.isLoading,
-                    writeError: writeError,
-                    onAction: (action) => _change(viewModel, action),
-                    onRetryContact: viewModel.load,
-                  ),
-                ],
+    final canWrite = canWriteSuppliers(context);
+    final dock = detail == null
+        ? null
+        : _dock(context, viewModel, detail.profile);
+    return PlanchePage(
+      header: PlancheDetailHeader(
+        title: 'Fournisseur',
+        actions: [
+          if (detail != null && canWrite && detail.profile.canEdit)
+            PlancheHeaderAction(
+              icon: PlancheIcons.edit,
+              tooltip: 'Modifier le fournisseur',
+              onPressed: () => unawaited(
+                _open(
+                  context,
+                  viewModel,
+                  RouteName.agencySupplierForm,
+                  arguments: ItemArgs<SupplierProfile>(detail.profile),
+                ),
               ),
             ),
-            if (_visited.contains(1))
-              SupplierInterventionsTab(
-                organization: viewModel.organization,
-                partyId: detail.profile.partyId,
-              )
-            else
-              const SizedBox.shrink(),
-            if (_visited.contains(2))
-              SupplierInvoicesTab(
-                organization: viewModel.organization,
-                partyId: detail.profile.partyId,
-              )
-            else
-              const SizedBox.shrink(),
-            if (_visited.contains(3))
-              SupplierDocumentsTab(
-                organization: viewModel.organization,
-                partyId: detail.profile.partyId,
-                canWrite: canWrite,
-              )
-            else
-              const SizedBox.shrink(),
+        ],
+      ),
+      dock: dock,
+      body: PlanningBody<SupplierDetail>(
+        state: viewModel.state,
+        onRetry: viewModel.load,
+        skeleton: SkeletonKind.detail,
+        builder: (context, detail) => PlancheScroll(
+          hasDock: dock != null,
+          onRefresh: viewModel.load,
+          children: [
+            SupplierSummary(detail),
+            const PlancheSectionHeader(title: 'Contact'),
+            SupplierContactSection(detail.contact),
+            const PlancheSectionHeader(title: 'Conditions'),
+            SupplierConditions(detail.profile),
+            PlancheSectionHeader(
+              title: 'Interventions confiées',
+              trailing: PlancheTextButton(
+                label: 'Tout voir ›',
+                onPressed: () => unawaited(
+                  Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.agencyMaintenanceHome,
+                  ),
+                ),
+              ),
+            ),
+            SupplierInterventionsSection(detail.interventions),
+            const PlancheSectionHeader(title: 'Factures fournisseur'),
+            SupplierInvoicesSection(detail.invoices),
+            PlancheSectionHeader(
+              title:
+                  'Contrats (${detail.contracts.data?.length ?? detail.profile.contractsCount})',
+              rule: false,
+            ),
+            SupplierContractsSection(
+              detail.contracts,
+              canWrite: canWrite && detail.profile.canEdit,
+              onNew: () => unawaited(
+                _open(
+                  context,
+                  viewModel,
+                  ContractRoutes.form,
+                  arguments: ItemArgs<SupplierProfile>(detail.profile),
+                ),
+              ),
+              onOpen: (contract) => unawaited(
+                _open(
+                  context,
+                  viewModel,
+                  ContractRoutes.detail,
+                  arguments: ResourceArgs(contract.id),
+                ),
+              ),
+            ),
+            const PlancheSectionHeader(title: 'Statut du fournisseur'),
+            const PlancheNote(
+              text: 'Un fournisseur n’est jamais supprimé : l’archivage conserve ses interventions et ses factures.',
+            ),
           ],
         ),
       ),

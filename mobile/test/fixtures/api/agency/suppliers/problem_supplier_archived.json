@@ -1,8 +1,8 @@
 {
-  "type": "https://api-stagging.eguardimmo.com/problems/supplier_status_invalid",
+  "type": "https://api.eguardimmo.test/problems/supplier_status_invalid",
   "title": "État du prestataire incompatible",
   "status": 409,
   "detail": "État du prestataire incompatible.",
   "code": "supplier_status_invalid",
-  "request_id": "01a29879-32a3-7242-91f2-d7a96374989b"
+  "request_id": "01a29ea1-5930-7398-8801-7be650c35d76"
 }

@@ -1,0 +1,15 @@
+{
+  "data": [],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api.eguardimmo.test/api/v1/org/01a29ea1-5892-7381-823a-c840f98c5e0c/supplier-contracts",
+    "per_page": 25,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

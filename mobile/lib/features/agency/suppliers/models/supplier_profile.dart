@@ -1,4 +1,5 @@
 import '../../../../core/utils/json_reader.dart';
+import 'supplier_party.dart';
 
 enum SupplierStatus(final String key, final String label) {
   active('active', 'Actif'),
@@ -30,6 +31,9 @@ class const SupplierProfile({
   required final bool preferred,
   required final List<String> tradeTermIds,
   required final int lockVersion,
+  required final DateTime createdAt,
+  required final int contractsCount,
+  final SupplierContactCard? contact,
   final int? paymentTermsDays,
   final String? internalNote,
   final Map<String, Object?>? customFields,
@@ -38,6 +42,7 @@ class const SupplierProfile({
 
   factory SupplierProfile.fromJson(Map<String, Object?> json) {
     final party = Json.child(json, 'party');
+    final contact = Json.childOrNull(json, 'contact');
     return SupplierProfile(
       id: Json.string(json, 'id'),
       partyId: Json.string(party, 'id'),
@@ -50,6 +55,9 @@ class const SupplierProfile({
       tradeTermIds: Json.strings(json, 'trade_term_ids'),
       customFields: _customFields(json['custom_fields']),
       lockVersion: Json.integer(json, 'lock_version'),
+      createdAt: Json.date(json, 'created_at'),
+      contractsCount: Json.integer(json, 'contracts_count'),
+      contact: contact == null ? null : SupplierContactCard.fromJson(contact),
     );
   }
 

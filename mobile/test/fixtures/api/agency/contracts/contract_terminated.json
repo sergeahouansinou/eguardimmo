@@ -1,0 +1,35 @@
+{
+  "data": {
+    "id": "01a29ea1-58ec-7366-8246-71609b4332b3",
+    "reference": "CT-2026-002",
+    "title": "Remplacement des serrures",
+    "description": null,
+    "status": "terminated",
+    "frequency": "once",
+    "amount_minor": 42000,
+    "currency": "EUR",
+    "starts_on": "2026-10-01",
+    "ends_on": "2026-10-31",
+    "auto_renew": false,
+    "renewal_notice_days": null,
+    "expires_soon": false,
+    "contact_name": null,
+    "supplier": {
+      "id": "01a29ea1-58c4-7292-b74e-e06cf437f583",
+      "party_id": "01a29ea1-58a5-721d-9e1b-62b649a5d454",
+      "name": "Plomberie Marne & Fils",
+      "is_anonymized": false,
+      "status": "active"
+    },
+    "property": null,
+    "document": null,
+    "renews_contract_id": null,
+    "created_by": {
+      "id": "01a29ea1-588f-70b9-84ad-b7d55d4c91c3",
+      "name": "Awa Diallo"
+    },
+    "terminated_at": "2026-11-18T10:00:00+00:00",
+    "created_at": "2026-11-18T10:00:00+00:00",
+    "lock_version": 3
+  }
+}

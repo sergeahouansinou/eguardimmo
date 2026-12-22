@@ -12,8 +12,9 @@ class const PartyResults({
   bool get hasMore => nextCursor != null;
 }
 
-/// Recherche d'un contact existant : à partir de deux caractères, après une
-/// courte pause de saisie ; « Afficher plus » suit le curseur du serveur.
+/// Contacts de l'annuaire : la première page s'affiche d'emblée, la saisie
+/// (deux caractères au moins, après une courte pause) filtre côté serveur,
+/// « Afficher plus » suit le curseur.
 class PartySearchViewModel(
   final SupplierPartiesService _service,
   final String organization, {
@@ -27,24 +28,26 @@ class PartySearchViewModel(
 
   String get query => _query;
 
-  bool get ready =>
-      _query.trim().length >= SupplierPartiesService.minQueryLength;
-
   bool get loadingMore => _loadingMore;
 
   String? get moreError => _moreError;
+
+  String get _effectiveQuery =>
+      _query.trim().length >= SupplierPartiesService.minQueryLength
+      ? _query
+      : '';
 
   void search(String query) {
     _query = query;
     _moreError = null;
     _timer?.cancel();
     notifySafely();
-    if (ready) _timer = Timer(pause, () => load(keepPrevious: false));
+    _timer = Timer(pause, () => load(keepPrevious: false));
   }
 
   @override
   Future<PartyResults> fetch() async {
-    final page = await _service.search(organization, _query);
+    final page = await _service.search(organization, _effectiveQuery);
     return PartyResults(hits: _usable(page.items), nextCursor: page.nextCursor);
   }
 
@@ -56,7 +59,11 @@ class PartySearchViewModel(
     _moreError = null;
     notifySafely();
     try {
-      final page = await _service.search(organization, _query, cursor: cursor);
+      final page = await _service.search(
+        organization,
+        _effectiveQuery,
+        cursor: cursor,
+      );
       replaceData(
         PartyResults(
           hits: [...current.hits, ..._usable(page.items)],
