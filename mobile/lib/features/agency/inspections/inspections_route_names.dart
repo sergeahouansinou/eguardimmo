@@ -14,9 +14,9 @@ abstract final class InspectionRoutes() {
 /// Parents de navigation des écrans ajoutés (à fusionner dans le routeur).
 const Map<String, String> inspectionsParents = {
   InspectionRoutes.exits: RouteName.agencyHome,
-  InspectionRoutes.report: RouteName.agencyInspection,
-  InspectionRoutes.element: RouteName.agencyInspection,
-  InspectionRoutes.signature: RouteName.agencyInspection,
+  InspectionRoutes.report: RouteName.agencyInspections,
+  InspectionRoutes.element: RouteName.agencyInspections,
+  InspectionRoutes.signature: RouteName.agencyInspections,
   InspectionRoutes.config: RouteName.agencyInspections,
 };
 
