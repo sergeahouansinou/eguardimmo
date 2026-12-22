@@ -5,7 +5,11 @@ import 'package:eguardimmo/features/agency/money/accounting/models/journal_entry
 import 'package:eguardimmo/features/agency/money/accounting/models/journal_line.dart';
 import 'package:eguardimmo/features/agency/money/accounting/models/lease_movements.dart';
 import 'package:eguardimmo/features/agency/money/accounting/models/ledger_account.dart';
+import 'package:eguardimmo/features/agency/money/accounting/models/ledger_kind.dart';
+import 'package:eguardimmo/features/agency/money/accounting/models/ledger_options.dart';
+import 'package:eguardimmo/features/agency/money/accounting/models/ledger_row.dart';
 import 'package:eguardimmo/features/agency/money/accounting/models/ledger_summary.dart';
+import 'package:eguardimmo/features/agency/money/accounting/models/ledger_view.dart';
 import 'package:eguardimmo/features/agency/money/accounting/models/line_filters.dart';
 import 'package:eguardimmo/features/agency/money/accounting/models/sub_account.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,10 +41,11 @@ void main() {
   test('grand livre : groupes par tiers, lignes et totaux du serveur', () {
     final ledger = AccountLedger.fromJson(Json.data(ledgerBody(), 'test'));
     expect(ledger.normalSide, 'debit');
-    expect(ledger.lineCount, 2);
-    expect(ledger.groups.single.title, 'Camille Hernandez');
-    expect(ledger.closing.minor, 35000);
-    expect(ledger.groups.single.lines.first.match, isNull);
+    expect(ledger.lineCount, 4);
+    expect(ledger.groups.first.title, 'Camille Hernandez');
+    expect(ledger.groups.last.title, 'Julien Martin');
+    expect(ledger.closing.minor, 89500);
+    expect(ledger.groups.first.lines.first.match, isNull);
   });
 
   test('grand livre vide : aucun groupe, totaux à zéro', () {
@@ -49,6 +54,62 @@ void main() {
     );
     expect(ledger.lineCount, 0);
     expect(ledger.closing.isZero, isTrue);
+  });
+
+  test('grand livre : nature d’une écriture selon le journal et le sens', () {
+    LedgerKind kind(String journal, {bool debit = true}) =>
+        LedgerKind.of(journal: journal, debit: debit);
+    expect(kind('rent'), LedgerKind.call);
+    expect(kind('fees'), LedgerKind.call);
+    expect(kind('rent', debit: false), LedgerKind.reversal);
+    expect(kind('bank', debit: false), LedgerKind.payment);
+    expect(kind('adjustments'), LedgerKind.reversal);
+    expect(kind('recovery'), LedgerKind.fee);
+    expect(kind('purchases'), LedgerKind.charge);
+    expect(LedgerKind.fee.origin, 'Frais de recouvrement');
+  });
+
+  test('grand livre : lignes à plat avec tiers, compte et libellés', () {
+    final rows = LedgerRow.allOf(
+      AccountLedger.fromJson(Json.data(ledgerBody(), 'test')),
+    );
+    expect(rows.map((row) => row.line.id), [lineA, lineB, lineC, lineD]);
+    expect(rows.first.who, 'Camille Hernandez');
+    expect(rows.first.whoLabel, 'Locataire');
+    expect(rows[1].isDebit, isFalse);
+    expect(rows[1].amount.minor, 35000);
+    final charges = LedgerRow.allOf(
+      AccountLedger.fromJson(Json.data(chargesLedgerBody(), 'test')),
+    );
+    expect(charges.single.who, 'Charges générales');
+    expect(charges.single.whoLabel, 'Compte');
+    expect(charges.single.kind, LedgerKind.charge);
+  });
+
+  test(
+    'grand livre : totaux des lignes affichées, solde = débits - crédits',
+    () {
+      final rows = LedgerRow.allOf(
+        AccountLedger.fromJson(Json.data(ledgerBody(), 'test')),
+      );
+      final view = LedgerView.of(rows, 'EUR');
+      expect(view.debit.minor, 124500);
+      expect(view.credit.minor, 35000);
+      expect(view.balance.minor, 89500);
+      expect(LedgerView.of(const [], 'EUR').balance.isZero, isTrue);
+    },
+  );
+
+  test('réglages du grand livre : année en cours et période inversée', () {
+    final options = LedgerOptions.defaults(DateTime(2026, 12, 21, 10));
+    expect(options.from, DateTime(2026));
+    expect(options.to, DateTime(2026, 12, 21));
+    expect(options.fees, isTrue);
+    expect(options.charges, isFalse);
+    expect(options.periodDays, 354);
+    expect(options.periodIsInvalid, isFalse);
+    expect(options.copyWith(from: DateTime(2027)).periodIsInvalid, isTrue);
+    expect(options.copyWith(), options);
   });
 
   test('lignes : sens, lettrage et totaux de page', () {

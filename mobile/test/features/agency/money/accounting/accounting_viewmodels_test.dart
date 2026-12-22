@@ -1,5 +1,6 @@
 import 'package:eguardimmo/core/state/idempotent_writes.dart';
 import 'package:eguardimmo/core/state/load_state.dart';
+import 'package:eguardimmo/features/agency/money/accounting/models/ledger_refs.dart';
 import 'package:eguardimmo/features/agency/money/accounting/services/accounting_service.dart';
 import 'package:eguardimmo/features/agency/money/accounting/services/lease_accounting_service.dart';
 import 'package:eguardimmo/features/agency/money/accounting/services/ledger_matching_service.dart';
@@ -28,41 +29,143 @@ LinesViewModel _lines(FakeApiClient api) => LinesViewModel(
 
 void main() {
   group('grand livre', () {
+    LedgerViewModel create(FakeApiClient api) =>
+        LedgerViewModel(AccountingService(api), agencyOrgId, clock: _clock);
+
     test(
       'compte des créances locataires, période de l’année en cours',
       () async {
         final api = FakeApiClient(AccountingApi().call);
-        final viewModel = LedgerViewModel(
-          AccountingService(api),
-          agencyOrgId,
-          clock: _clock,
-        );
+        final viewModel = create(api);
         await viewModel.load();
         final data = viewModel.state.dataOrNull!;
         expect(data.currency, 'EUR');
-        expect(viewModel.accountId, receivableId);
-        expect(data.ledger?.lineCount, 2);
-        expect(data.summary?.unmatchedCount, 3);
+        expect(data.account?.id, receivableId);
+        expect(data.rows, hasLength(4));
         final ledgerCall = api.calls.firstWhere(
           (c) => c.path == '$base/ledger',
         );
         expect(ledgerCall.query?['from'], '2026-01-01');
         expect(ledgerCall.query?['to'], '2026-12-21');
+        expect(ledgerCall.query?['account'], receivableId);
+        expect(ledgerCall.query?.containsKey('party'), isFalse);
+        expect(api.calls.where((c) => c.path == '$base/ledger'), hasLength(1));
       },
     );
 
-    test('changer de compte ou de tiers recharge côté serveur', () async {
+    test(
+      'vue : plus récentes d’abord, frais inclus, totaux des lignes',
+      () async {
+        final viewModel = create(FakeApiClient(AccountingApi().call));
+        await viewModel.load();
+        final view = viewModel.view!;
+        expect(view.rows.map((row) => row.line.id), [
+          lineC,
+          lineB,
+          lineD,
+          lineA,
+        ]);
+        expect(view.debit.minor, 124500);
+        expect(view.credit.minor, 35000);
+        expect(view.balance.minor, 89500);
+      },
+    );
+
+    test(
+      'inverser le tri et exclure les frais ne rappellent pas le serveur',
+      () async {
+        final api = FakeApiClient(AccountingApi().call);
+        final viewModel = create(api);
+        await viewModel.load();
+        final calls = api.calls.length;
+        viewModel.toggleOrder();
+        expect(viewModel.view!.rows.map((row) => row.line.id), [
+          lineA,
+          lineD,
+          lineB,
+          lineC,
+        ]);
+        await viewModel.apply(viewModel.options.copyWith(fees: false));
+        final view = viewModel.view!;
+        expect(view.rows.map((row) => row.line.id), [lineA, lineD, lineB]);
+        expect(view.debit.minor, 120000);
+        expect(view.balance.minor, 85000);
+        expect(
+          view.rows.last.line.balance.minor,
+          35000,
+          reason: 'le solde est celui du serveur, jamais recalculé',
+        );
+        expect(api.calls.length, calls);
+      },
+    );
+
+    test('période et locataire sont envoyés au serveur', () async {
+      final api = FakeApiClient(AccountingApi().call);
+      final viewModel = create(api);
+      await viewModel.load();
+      await viewModel.apply(
+        viewModel.options.copyWith(
+          from: DateTime(2026, 11),
+          to: DateTime(2026, 12, 15),
+        ),
+      );
+      expect(api.calls.last.query?['from'], '2026-11-01');
+      expect(api.calls.last.query?['to'], '2026-12-15');
+      await viewModel.selectParty(const PartyRef(partyId, 'Camille Hernandez'));
+      expect(api.calls.last.query?['party'], partyId);
+      expect(viewModel.view!.rows, hasLength(3));
+      await viewModel.selectParty(null);
+      expect(viewModel.view!.rows, hasLength(4));
+    });
+
+    test('charges : second relevé sur le compte des charges', () async {
+      final api = FakeApiClient((AccountingApi()..withExpenses = true).call);
+      final viewModel = create(api);
+      await viewModel.load();
+      await viewModel.apply(viewModel.options.copyWith(charges: true));
+      final ledgerCalls = api.calls
+          .where((c) => c.path == '$base/ledger')
+          .toList();
+      expect(ledgerCalls.last.query?['account'], expensesId);
+      expect(
+        ledgerCalls[ledgerCalls.length - 2].query?['account'],
+        receivableId,
+      );
+      final view = viewModel.view!;
+      expect(view.rows.first.line.id, lineE);
+      expect(view.rows.first.who, 'Charges générales');
+      expect(view.debit.minor, 172500);
+    });
+
+    test('charges : jamais demandées quand un locataire est choisi', () async {
+      final api = FakeApiClient((AccountingApi()..withExpenses = true).call);
+      final viewModel = create(api);
+      await viewModel.load();
+      await viewModel.selectParty(const PartyRef(partyId, 'Camille Hernandez'));
+      await viewModel.apply(viewModel.options.copyWith(charges: true));
+      expect(
+        api.calls.where(
+          (c) => c.path == '$base/ledger' && c.query?['account'] == expensesId,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('compte demandé par l’adresse', () async {
       final api = FakeApiClient(AccountingApi().call);
       final viewModel = LedgerViewModel(
         AccountingService(api),
         agencyOrgId,
         clock: _clock,
+        account: bankId,
+        currency: 'EUR',
       );
       await viewModel.load();
-      final bank = viewModel.state.dataOrNull!.accounts.last;
-      await viewModel.selectAccount(bank);
-      expect(viewModel.accountId, bankId);
-      expect(api.calls.last.query?['account'], bankId);
+      expect(viewModel.state.dataOrNull?.account?.id, bankId);
+      expect(
+        api.calls.firstWhere((c) => c.path == '$base/ledger').query?['account'],
+        bankId,
+      );
     });
 
     test('aucune écriture : état vide, aucune devise devinée', () async {
@@ -75,6 +178,7 @@ void main() {
       await viewModel.load();
       expect(viewModel.state, isA<Loaded<dynamic>>());
       expect(viewModel.state.dataOrNull?.currency, isNull);
+      expect(viewModel.view, isNull);
     });
 
     test('403 : message de rôle clair, jamais un renvoi au site', () async {
