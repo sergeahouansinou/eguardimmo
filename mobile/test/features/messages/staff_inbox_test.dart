@@ -20,7 +20,7 @@ void main() {
       expect(find.text('Locataires (3)'), findsOneWidget);
       expect(find.text('Mandants (1)'), findsOneWidget);
       expect(find.text('Équipe (2)'), findsOneWidget);
-      expect(find.text('Nouveau message'), findsOneWidget);
+      expect(find.byTooltip('Nouvelle conversation'), findsOneWidget);
       expect(find.textContaining('Pas d’ouverture'), findsNothing);
       expect(find.textContaining('site'), findsNothing);
       expect(
@@ -46,9 +46,9 @@ void main() {
       tester,
     ) async {
       final harness = await pumpAgency(tester, StaffBackend().handle);
-      expect(find.text('Non lues'), findsOneWidget);
+      expect(find.text('Toutes'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'Kpossou');
-      await tester.tap(find.byTooltip('Rechercher'));
+      await tester.pump(const Duration(milliseconds: 450));
       await tester.pumpAndSettle();
       final search = harness.api.calls.lastWhere(
         (c) => c.path == '$base/external',
@@ -57,10 +57,11 @@ void main() {
       expect(search.query?['tab'], 'tenant');
       expect(search.query?['page'], 1);
       expect(find.text("Fuite sous l'évier"), findsOneWidget);
-      expect(find.text('Non lues'), findsNothing);
+      expect(find.text('Toutes'), findsNothing);
       await tester.tap(find.byTooltip('Effacer la recherche'));
+      await tester.pump(const Duration(milliseconds: 450));
       await tester.pumpAndSettle();
-      expect(find.text('Non lues'), findsOneWidget);
+      expect(find.text('Toutes'), findsOneWidget);
       final list = harness.api.calls.lastWhere((c) => c.path == base);
       expect(list.query?['kind'], 'tenant');
     });
@@ -77,6 +78,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Zzz');
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await tester.pumpAndSettle();
+      expect(find.text('Aucune conversation'), findsOneWidget);
       expect(find.textContaining('ne correspond à « Zzz »'), findsOneWidget);
     });
 
@@ -97,7 +99,7 @@ void main() {
       final harness = await pumpAgency(tester, StaffBackend().handle);
       await _openTeamTab(tester);
       await tester.enterText(find.byType(TextField), 'Planning');
-      await tester.tap(find.byTooltip('Rechercher'));
+      await tester.pump(const Duration(milliseconds: 450));
       await tester.pumpAndSettle();
       final list = harness.api.calls.lastWhere((c) => c.path == base);
       expect(list.query?['kind'], 'internal');
@@ -127,15 +129,16 @@ void main() {
       expect(find.text('Réessayer'), findsOneWidget);
     });
 
-    testWidgets('Nouveau message ouvre l’écran avec le type affiché', (
+    testWidgets('« Nouvelle conversation » ouvre la feuille du type affiché', (
       tester,
     ) async {
       final harness = await pumpAgency(tester, StaffBackend().handle);
       await tester.tap(find.text('Mandants (1)'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Nouveau message'));
+      await tester.tap(find.byTooltip('Nouvelle conversation'));
       await tester.pumpAndSettle();
-      expect(harness.router.current.name, RouteName.newConversation);
+      expect(find.text('Rechercher un utilisateur…'), findsOneWidget);
+      expect(harness.router.current.name, RouteName.messages);
       expect(
         harness.api.calls.any((c) => c.path == '/org/$org/reporting/mandants'),
         isTrue,

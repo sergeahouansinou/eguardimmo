@@ -46,10 +46,14 @@ final readonly class CounterpartDesk
      */
     public function list(Builder $requete, User $user, ThreadFilters $filtres, Closure $peutRepondre): AnonymousResourceCollection
     {
-        $requete = ThreadScopes::archived($requete, $user->id, $filtres->archived);
+        if ($filtres->tab !== null) {
+            $requete = ThreadScopes::counterpartTab($requete, $filtres->tab, $user->id);
+        } else {
+            $requete = ThreadScopes::archived($requete, $user->id, $filtres->archived);
 
-        if ($filtres->unreadOnly) {
-            $requete = ThreadScopes::unread($requete, $user->id);
+            if ($filtres->unreadOnly) {
+                $requete = ThreadScopes::unread($requete, $user->id);
+            }
         }
 
         if ($filtres->since !== null) {

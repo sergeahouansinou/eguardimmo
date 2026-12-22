@@ -101,7 +101,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, handler: _market, location: RouteName.messages);
-    expect(find.text('Support eGuardImmo'), findsOneWidget);
+    expect(find.text('Service client'), findsOneWidget);
     expect(find.text('Aucune conversation'), findsOneWidget);
     expect(find.text('Bientôt disponible'), findsNothing);
   });

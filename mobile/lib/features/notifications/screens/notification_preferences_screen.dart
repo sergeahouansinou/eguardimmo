@@ -1,162 +1,141 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/display/list_display_options.dart';
-import '../../../core/routes/app_routes.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/async_body.dart';
-import '../../../core/widgets/inline_message.dart';
-import '../../../core/widgets/ruled.dart';
-import '../../../core/widgets/skeleton.dart';
-import '../../../core/widgets/sub_page_scaffold.dart';
-import '../../auth/widgets/session_gate.dart';
+import '../../../core/state/idempotent_writes.dart';
+import '../../../core/widgets/planche/planche.dart';
+import '../../account/widgets/planche_session_gate.dart';
 import '../models/notification_preferences.dart';
 import '../viewmodels/preferences_viewmodel.dart';
+import '../widgets/preference_group_row.dart';
 
-class const NotificationPreferencesScreen({super.key}) extends StatefulWidget {
+/// Maquette 40 : « Préférences de notifications ».
+class const NotificationPreferencesScreen({super.key}) extends StatelessWidget {
   @override
-  State<NotificationPreferencesScreen> createState() => _State();
+  Widget build(BuildContext context) {
+    return PlancheSessionGate(
+      title: 'Notifications',
+      signedOutMessage: 'Connectez-vous pour régler vos notifications.',
+      builder: (context, _) => const _Content(),
+    );
+  }
 }
 
-class _State() extends State<NotificationPreferencesScreen> {
-  String _query = '';
+class const _Content() extends StatelessWidget {
+  Future<void> _save(BuildContext context) async {
+    final result = await context.read<PreferencesViewModel>().save();
+    if (!context.mounted) return;
+    switch (result) {
+      case WriteDone():
+        showPlancheToast(context, 'Préférences enregistrées');
+      case WriteRefused() || WriteIgnored():
+        break;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<PreferencesViewModel>();
-    return SubPageScaffold(
-      title: 'Préférences de notification',
-      fallbackRoute: RouteName.account,
-      body: SessionGate(
-        signedOutMessage: 'Connectez-vous pour régler vos notifications.',
-        builder: (context, _) => AsyncBody<NotificationPreferences>(
-          skeleton: SkeletonKind.list,
-          state: viewModel.state,
-          onRetry: viewModel.load,
-          isEmpty: (data) => data.types.isEmpty,
-          emptyMessage: 'Aucune notification n’est configurable.',
-          builder: (context, data) => RefreshIndicator(
-            onRefresh: viewModel.load,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(AppSpacing.screenGutter),
-              children: [
-                TextField(
-                  decoration: const InputDecoration(
-                    hintText: 'Rechercher un type d’alerte',
-                    prefixIcon: Icon(Icons.search_rounded),
-                  ),
-                  onChanged: (value) => setState(() => _query = value),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                if (viewModel.failure case final failure?) ...[
-                  InlineMessage(message: failure),
-                  const SizedBox(height: AppSpacing.md),
-                ],
-                ..._groups(context, viewModel, data),
-              ],
-            ),
-          ),
+    final ready = viewModel.state.dataOrNull != null;
+    return PlancheScaffold(
+      title: 'Notifications',
+      dock: ready
+          ? PlancheDock(
+              note: viewModel.dirty
+                  ? 'Modifications non enregistrées'
+                  : 'Tout est à jour',
+              primary: PlancheButton(
+                label: 'Enregistrer',
+                loading: viewModel.saving,
+                onPressed: viewModel.dirty ? () => _save(context) : null,
+              ),
+            )
+          : null,
+      body: PlancheLoadBody<NotificationPreferences>(
+        state: viewModel.state,
+        onRetry: viewModel.load,
+        isEmpty: (data) => data.types.isEmpty,
+        emptyBuilder: (_) => const PlancheEmpty(
+          icon: PlancheIcons.bellSlash,
+          title: 'Aucune notification réglable',
+          message: 'Les réglages apparaîtront dès qu’une alerte existe.',
+        ),
+        builder: (context, data) => RefreshIndicator(
+          onRefresh: viewModel.load,
+          child: _Groups(viewModel: viewModel),
         ),
       ),
     );
   }
+}
 
-  List<Widget> _groups(
-    BuildContext context,
-    PreferencesViewModel viewModel,
-    NotificationPreferences data,
-  ) {
-    final needle = ListDisplaySpec.fold(_query.trim());
-    final widgets = <Widget>[];
-    for (final MapEntry(:key, :value) in data.byGroup.entries) {
-      final matching = [
-        for (final type in value)
-          if (needle.isEmpty ||
-              ListDisplaySpec.fold(type.label).contains(needle))
-            type,
-      ];
-      if (matching.isEmpty) continue;
-      widgets
-        ..add(SectionLabel(title: key))
-        ..add(
-          RuledGroup(
+class const _Groups({required final PreferencesViewModel viewModel})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final cell = MediaQuery.sizeOf(context).width < 340 ? 52.0 : 62.0;
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(
+        PlancheLayout.edge,
+        4,
+        PlancheLayout.edge,
+        PlancheScaffold.bottomSpace(context, hasDock: true),
+      ),
+      children: [
+        const Text(
+          'Choisissez comment être prévenu pour chaque type d’événement. Le réglage s’applique à tous les événements du groupe.',
+          style: PlancheText.t2,
+        ),
+        const SizedBox(height: PlancheLayout.gap),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 0, 6, 0),
+          child: Row(
+            spacing: 8,
             children: [
-              for (final type in matching)
-                _TypeRow(preference: type, viewModel: viewModel),
+              const Spacer(),
+              for (final channel in NotificationChannel.values)
+                SizedBox(
+                  width: cell,
+                  child: Text(
+                    channel.label,
+                    textAlign: TextAlign.center,
+                    style: PlancheText.t3.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
             ],
           ),
-        )
-        ..add(const SizedBox(height: AppSpacing.lg));
-    }
-    if (widgets.isEmpty) {
-      widgets.add(
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Text(
-            'Aucun type d’alerte ne correspond.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: context.palette.textMuted),
-          ),
         ),
-      );
-    }
-    return widgets;
-  }
-}
-
-class const _TypeRow({
-  required final TypePreference preference,
-  required final PreferencesViewModel viewModel,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(preference.label, style: Theme.of(context).textTheme.labelLarge),
-          for (final setting in preference.channels)
-            _ChannelSwitch(
-              preference: preference,
-              setting: setting,
-              viewModel: viewModel,
-            ),
+        const SizedBox(height: PlancheLayout.gap),
+        if (viewModel.failure case final failure?) ...[
+          PlancheNote(
+            text: failure,
+            icon: PlancheIcons.exclamationmarkCircle,
+            tone: PlancheTone.danger,
+          ),
+          const SizedBox(height: PlancheLayout.gap),
         ],
-      ),
-    );
-  }
-}
-
-class const _ChannelSwitch({
-  required final TypePreference preference,
-  required final ChannelSetting setting,
-  required final PreferencesViewModel viewModel,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final busy = viewModel.isSaving(preference.type, setting.channel);
-    final label = '${setting.channel.label} : ${preference.label}';
-    return MergeSemantics(
-      child: SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        dense: true,
-        title: Text(setting.channel.label),
-        subtitle: setting.locked
-            ? const Text('Obligatoire pour ce type d’alerte')
-            : null,
-        secondary: Semantics(label: label),
-        value: setting.enabled,
-        onChanged: setting.locked || busy
-            ? null
-            : (value) => viewModel.toggle(preference, setting.channel, value),
-      ),
+        PlancheList(
+          children: [
+            for (final group in viewModel.groups)
+              PreferenceGroupRow(
+                key: ValueKey(group.label),
+                group: group,
+                viewModel: viewModel,
+                cellWidth: cell,
+              ),
+          ],
+        ),
+        const SizedBox(height: PlancheLayout.gap),
+        const PlancheNote(
+          icon: PlancheIcons.lockFill,
+          text: 'Les canaux avec cadenas sont obligatoires : la trace d’un événement financier ou probant reste toujours dans l’application.',
+        ),
+        const SizedBox(height: PlancheLayout.gap),
+        const PlancheNote(
+          icon: PlancheIcons.infoCircle,
+          text: 'Les notifications Mobile demandent l’autorisation de votre téléphone.',
+        ),
+      ],
     );
   }
 }

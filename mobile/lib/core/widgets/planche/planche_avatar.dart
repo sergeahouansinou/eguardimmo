@@ -5,6 +5,7 @@ import 'planche_style.dart';
 enum PlancheAvatarSize(final double dimension, final double fontSize) {
   small(32, 12),
   regular(44, 15),
+  conversation(48, 16),
   large(56, 18),
 }
 

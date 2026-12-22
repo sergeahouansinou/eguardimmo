@@ -1,7 +1,7 @@
 {
   "data": {
     "id": "0193e000-0000-7000-8000-000000000001",
-    "type": "intervention.created",
+    "type": "maintenance.request_received",
     "tone": "warning",
     "title": "Nouvelle intervention : fuite sous l’évier",
     "detail": "Appartement 12, résidence Les Tilleuls",

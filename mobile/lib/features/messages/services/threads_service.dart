@@ -11,9 +11,12 @@ import '../models/thread.dart';
 import '../models/thread_message.dart';
 import 'message_form.dart';
 
-enum ThreadFilter() {
-  all,
-  unread,
+enum ThreadFilter(final String wire, final String label) {
+  all('all', 'Toutes'),
+  unread('unread', 'Non lues'),
+  awaiting('awaiting', 'À répondre'),
+  sent('sent', 'Envoyées'),
+  archived('archived', 'Archivées'),
 }
 
 class const ThreadsService(final ApiClient _api) {
@@ -38,9 +41,12 @@ class const ThreadsService(final ApiClient _api) {
         'per_page': listPageSize,
         if (internal) 'page': _page(cursor) else 'cursor': ?cursor,
         if (scope.isStaff) 'kind': ?endpoint.kind?.wire,
-        if (scope.isStaff && filter == ThreadFilter.unread) 'tab': 'unread',
+        if (filter != ThreadFilter.all &&
+            (scope.isStaff || filter != ThreadFilter.unread))
+          'tab': filter.wire,
         if (!scope.isStaff && filter == ThreadFilter.unread) 'unread': '1',
-        if (internal && search != null && search.isNotEmpty) 'search': search,
+        if ((internal || !scope.isStaff) && search != null && search.isNotEmpty)
+          'search': search,
       },
     );
     final root = Json.object(body, endpoint.conversations);
@@ -173,6 +179,19 @@ class const ThreadsService(final ApiClient _api) {
 
   Future<void> markRead(ThreadsEndpoint endpoint, String id) async {
     await _api.patch(endpoint.conversation(id), body: {'read': true});
+  }
+
+  /// Marque lu ou non lu, archive ou désarchive (`PATCH …/conversations/{id}`).
+  Future<void> setState(
+    ThreadsEndpoint endpoint,
+    String id, {
+    bool? read,
+    bool? archived,
+  }) async {
+    await _api.patch(
+      endpoint.conversation(id),
+      body: {'read': ?read, 'archived': ?archived},
+    );
   }
 
   Future<ThreadSummary> setStatus(

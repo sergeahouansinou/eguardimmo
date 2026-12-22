@@ -40,6 +40,25 @@ void main() {
       expect(thread.counterpartReadAt, isNotNull);
     });
 
+    test('contrepartie : agence côté locataire, rôle côté équipe', () {
+      final tenant = ThreadSummary.fromCounterpart(
+        first('messages/tenant_threads'),
+      );
+      expect(tenant.counterpartRole, 'Agence');
+      expect(tenant.archived, isFalse);
+      final staff = ThreadSummary.fromStaff({
+        ...first('messages/staff_threads'),
+        'archived': true,
+      });
+      expect(staff.counterpartRole, 'Locataire');
+      expect(staff.archived, isTrue);
+      final owner = ThreadSummary.fromStaff({
+        ...first('messages/staff_threads'),
+        'kind': 'owner',
+      });
+      expect(owner.counterpartRole, 'Mandant');
+    });
+
     test('un statut inconnu est refusé, pas deviné', () {
       final raw = {...first('messages/tenant_threads'), 'status': 'archived'};
       expect(() => ThreadSummary.fromCounterpart(raw), throwsFormatException);

@@ -1,116 +1,105 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/router_manager.dart';
 import '../../../core/services/app_clock.dart';
 import '../../../core/state/idempotent_writes.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_choice_chip.dart';
-import '../../../core/widgets/async_body.dart';
-import '../../../core/widgets/inline_message.dart';
-import '../../../core/widgets/skeleton.dart';
-import '../../../core/widgets/sub_page_scaffold.dart';
-import '../../auth/widgets/session_gate.dart';
+import '../../../core/widgets/planche/planche.dart';
+import '../../account/widgets/planche_session_gate.dart';
 import '../models/app_notification.dart';
+import '../models/notification_groups.dart';
 import '../notification_links.dart';
 import '../viewmodels/notifications_viewmodel.dart';
 import '../viewmodels/unread_count_viewmodel.dart';
 import '../widgets/notification_detail_sheet.dart';
-import '../widgets/notification_tile.dart';
+import '../widgets/notification_row.dart';
+import '../widgets/notification_unread_bar.dart';
 
+/// Maquette 39 : « Notifications ».
 class const NotificationsScreen({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return SubPageScaffold(
+    return PlancheSessionGate(
       title: 'Notifications',
-      fallbackRoute: RouteName.account,
-      action: const _MarkAllRead(),
-      body: SessionGate(
-        signedOutMessage: 'Connectez-vous pour consulter vos notifications.',
-        builder: (context, _) => const _Content(),
-      ),
+      signedOutMessage: 'Connectez-vous pour consulter vos notifications.',
+      builder: (context, _) => const _Content(),
     );
   }
 }
 
-class const _MarkAllRead() extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final viewModel = context.watch<NotificationsViewModel>();
-    final hasUnread =
-        viewModel.state.dataOrNull?.any((item) => item.unread) ?? false;
-    if (!hasUnread) return const SizedBox.shrink();
-    return TextButton(
-      onPressed: () async {
-        final result = await viewModel.markAllRead();
-        if (!context.mounted) return;
-        _reportFailure(context, result);
-        context.read<UnreadCountViewModel>().load().ignore();
-      },
-      child: const Text('Tout lire'),
-    );
-  }
-}
-
-void _reportFailure(BuildContext context, WriteResult result) {
+void _report(BuildContext context, WriteResult result) {
   if (result case WriteRefused(:final message)) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    showPlancheToast(context, message, warning: true);
   }
 }
 
 class const _Content() extends StatelessWidget {
+  Future<void> _readAll(BuildContext context) async {
+    final viewModel = context.read<NotificationsViewModel>();
+    final unread = context.read<UnreadCountViewModel>();
+    final result = await viewModel.markAllRead();
+    if (!context.mounted) return;
+    unread.load().ignore();
+    if (result is WriteDone) {
+      showPlancheToast(context, 'Toutes les notifications sont lues');
+    } else {
+      _report(context, result);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<NotificationsViewModel>();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.screenGutter,
-            vertical: AppSpacing.sm,
-          ),
-          child: ChipRow(
-            children: [
-              AppChoiceChip(
-                label: 'Toutes',
-                selected: !viewModel.unreadOnly,
-                onSelected: () => viewModel.showUnreadOnly(false),
-              ),
-              AppChoiceChip(
-                label: 'Non lues',
-                selected: viewModel.unreadOnly,
-                onSelected: () => viewModel.showUnreadOnly(true),
-              ),
-            ],
-          ),
+    final serverUnread = context.watch<UnreadCountViewModel>().state.dataOrNull;
+    final items = viewModel.state.dataOrNull ?? const <AppNotification>[];
+    final loadedUnread = items.where((item) => item.unread).length;
+    final unread = serverUnread ?? loadedUnread;
+    return PlancheScaffold(
+      title: 'Notifications',
+      actions: [
+        PlancheTextButton(
+          label: 'Tout lire',
+          underline: false,
+          onPressed: unread == 0 ? null : () => _readAll(context),
         ),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: () async {
-              await viewModel.load();
-              if (context.mounted) {
-                await context.read<UnreadCountViewModel>().load();
-              }
-            },
-            child: AsyncBody<List<AppNotification>>(
-              skeleton: SkeletonKind.list,
+      ],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: PlancheLayout.screenInset,
+            ),
+            child: NotificationUnreadBar(
+              unread: unread,
+              unreadOnly: viewModel.unreadOnly,
+              onFilter: viewModel.showUnreadOnly,
+            ),
+          ),
+          Expanded(
+            child: PlancheLoadBody<List<AppNotification>>(
               state: viewModel.state,
               onRetry: viewModel.load,
               isEmpty: (items) => items.isEmpty,
-              emptyTitle: 'Aucune notification',
-              emptyMessage: viewModel.unreadOnly
-                  ? 'Tout est lu.'
-                  : 'Les alertes de votre activité apparaîtront ici.',
+              emptyBuilder: (context) => Padding(
+                padding: const EdgeInsets.only(top: 30),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: PlancheEmpty(
+                    icon: PlancheIcons.bellSlash,
+                    title: viewModel.unreadOnly
+                        ? 'Aucune notification non lue'
+                        : 'Aucune notification',
+                    message: 'Les nouvelles alertes apparaîtront ici.',
+                  ),
+                ),
+              ),
               builder: (context, items) =>
                   _List(viewModel: viewModel, items: items),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -119,39 +108,63 @@ class const _List({
   required final NotificationsViewModel viewModel,
   required final List<AppNotification> items,
 }) extends StatelessWidget {
+  Future<void> _open(BuildContext context, AppNotification item) async {
+    final unread = context.read<UnreadCountViewModel>();
+    final navigator = Navigator.of(context);
+    final target = NotificationLinks.resolve(item.href);
+    final result = await viewModel.markRead(item);
+    if (!context.mounted) return;
+    _report(context, result);
+    unread.load().ignore();
+    final chosen = await showNotificationDetail(context, item, target: target);
+    if (chosen == null || !navigator.mounted) return;
+    RouterManager.go(navigator, chosen.name, arguments: chosen.arguments);
+  }
+
   @override
   Widget build(BuildContext context) {
     final now = context.read<AppClock>().now();
-    return ListView.separated(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.screenGutter),
-      itemCount: items.length + 1,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (context, index) {
-        if (index == items.length) return _Footer(viewModel: viewModel);
-        final item = items[index];
-        return NotificationTile(
-          notification: item,
-          now: now,
-          onOpen: () => _open(context, item),
-        );
+    final rows = NotificationGroups.of(items, now);
+    final footer = viewModel.hasMore || viewModel.actionError != null;
+    return RefreshIndicator(
+      onRefresh: () async {
+        await viewModel.load();
+        if (context.mounted) await context.read<UnreadCountViewModel>().load();
       },
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          PlancheLayout.screenInset,
+          0,
+          PlancheLayout.screenInset,
+          PlancheScaffold.bottomSpace(context, hasDock: false),
+        ),
+        itemCount: rows.length + (footer ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == rows.length) return _Footer(viewModel: viewModel);
+          return switch (rows[index]) {
+            NotificationHeading(:final label) => Semantics(
+              header: true,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+                child: Text(
+                  label,
+                  style: PlancheText.t3.copyWith(
+                    height: 16 / 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            NotificationEntry(:final notification) => NotificationRow(
+              notification: notification,
+              now: now,
+              onOpen: () => _open(context, notification),
+            ),
+          };
+        },
+      ),
     );
-  }
-
-  Future<void> _open(BuildContext context, AppNotification item) async {
-    final navigator = Navigator.of(context);
-    final unread = context.read<UnreadCountViewModel>();
-    final result = await viewModel.markRead(item);
-    if (!context.mounted) return;
-    _reportFailure(context, result);
-    unread.load().ignore();
-    final target = NotificationLinks.resolve(item.href);
-    if (target == null) {
-      await showNotificationDetail(context, item);
-      return;
-    }
-    RouterManager.go(navigator, target.name, arguments: target.arguments);
   }
 }
 
@@ -159,24 +172,24 @@ class const _Footer({required final NotificationsViewModel viewModel})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    if (!viewModel.hasMore && viewModel.actionError == null) {
-      return const SizedBox.shrink();
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (viewModel.actionError case final error?) ...[
-          InlineMessage(message: error),
-          const SizedBox(height: AppSpacing.sm),
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        spacing: 8,
+        children: [
+          if (viewModel.actionError case final error?)
+            PlancheNote(
+              text: error,
+              icon: PlancheIcons.exclamationmarkCircle,
+              tone: PlancheTone.danger,
+            ),
+          if (viewModel.hasMore)
+            PlancheTextButton(
+              label: viewModel.loadingMore ? 'Chargement…' : 'Afficher plus',
+              onPressed: viewModel.loadingMore ? null : viewModel.loadMore,
+            ),
         ],
-        if (viewModel.hasMore)
-          AppButton(
-            label: 'Afficher plus',
-            style: AppButtonStyle.outline,
-            loading: viewModel.loadingMore,
-            onPressed: viewModel.loadMore,
-          ),
-      ],
+      ),
     );
   }
 }

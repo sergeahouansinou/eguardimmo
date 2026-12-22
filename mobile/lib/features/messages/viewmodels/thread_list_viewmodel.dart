@@ -1,5 +1,7 @@
+import '../../../core/services/api_exception.dart';
 import '../../../core/state/list_page.dart';
 import '../../../core/state/polled_list_viewmodel.dart';
+import '../../../core/utils/api_error_text.dart';
 import '../models/messaging_scope.dart';
 import '../models/team_recipient.dart';
 import '../models/thread.dart';
@@ -69,6 +71,29 @@ class ThreadListViewModel(final ThreadsService _service, {super.logger})
     await load(keepPrevious: false);
   }
 
+  /// Marque lu ou non lu, archive ou désarchive un fil, puis recharge la
+  /// boîte. Renvoie le message d'échec, `null` quand c'est fait.
+  Future<String?> updateState(
+    ThreadSummary thread, {
+    bool? read,
+    bool? archived,
+  }) async {
+    final target = endpoint;
+    if (target == null) return 'Boîte indisponible pour ce profil.';
+    try {
+      await _service.setState(
+        target,
+        thread.id,
+        read: read,
+        archived: archived,
+      );
+    } on ApiException catch (error) {
+      return ApiErrorText.of(error);
+    }
+    await load();
+    return null;
+  }
+
   @override
   Future<ListPage<ThreadSummary>> fetchPage(String? cursor) async {
     final target = endpoint!;
@@ -82,7 +107,7 @@ class ThreadListViewModel(final ThreadsService _service, {super.logger})
   Future<ListPage<ThreadSummary>> _page(
     ThreadsEndpoint target,
     String? cursor,
-  ) => searching && _kind != ThreadKind.internal
+  ) => searching && target.scope.isStaff && _kind != ThreadKind.internal
       ? _service.search(target, query: _search, cursor: cursor)
       : _service.list(target, filter: _filter, cursor: cursor, search: _search);
 

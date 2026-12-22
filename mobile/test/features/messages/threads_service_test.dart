@@ -70,6 +70,41 @@ void main() {
     expect(page.items.single.awaitingReply, isTrue);
   });
 
+  for (final (filter, wire) in [
+    (ThreadFilter.awaiting, 'awaiting'),
+    (ThreadFilter.sent, 'sent'),
+    (ThreadFilter.archived, 'archived'),
+  ]) {
+    test('filtre $wire : paramètre tab côté locataire', () async {
+      route = (_) => apiFixture('messages/tenant_threads_empty');
+      await service.list(ThreadsEndpoint(_tenant), filter: filter);
+      expect(api.calls.single.query, {'per_page': 25, 'tab': wire});
+    });
+  }
+
+  test('recherche : paramètre search côté locataire seulement', () async {
+    route = (_) => apiFixture('messages/tenant_threads_empty');
+    await service.list(ThreadsEndpoint(_tenant), search: 'quittance');
+    expect(api.calls.single.query, {'per_page': 25, 'search': 'quittance'});
+    api.calls.clear();
+    route = (_) => apiFixture('messages/staff_threads');
+    await service.list(
+      ThreadsEndpoint(_staff, kind: ThreadKind.tenant),
+      search: 'Kpossou',
+    );
+    expect(api.calls.single.query?.containsKey('search'), isFalse);
+  });
+
+  test('marquer lu ou archiver : PATCH booléen, un seul champ', () async {
+    route = (_) => <String, Object?>{};
+    await service.setState(ThreadsEndpoint(_tenant), 'abc', read: true);
+    await service.setState(ThreadsEndpoint(_tenant), 'abc', archived: false);
+    expect(api.calls.map((c) => c.method), ['PATCH', 'PATCH']);
+    expect(api.calls.first.path, '/tenant/conversations/abc');
+    expect(api.calls.first.body, {'read': true});
+    expect(api.calls.last.body, {'archived': false});
+  });
+
   test('liste du mandant : chemin propre à son espace', () async {
     route = (_) => apiFixture('messages/tenant_threads_empty');
     await service.list(ThreadsEndpoint(_owner));

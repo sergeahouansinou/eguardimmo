@@ -1,4 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
+import 'package:eguardimmo/core/services/photo_picker.dart';
+import 'package:eguardimmo/core/widgets/planche/planche.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,8 +27,7 @@ void main() {
       );
       expect(find.text('Peux-tu faire la visite de 14 h ?'), findsOneWidget);
       expect(find.text('Awa Traoré'), findsWidgets);
-      expect(find.byTooltip('Restreindre la contrepartie'), findsNothing);
-      expect(find.byTooltip('Fermer la conversation'), findsNothing);
+      expect(find.byTooltip('Actions de la conversation'), findsNothing);
       await sendText(tester, "Merci, à tout à l'heure.");
       final post = harness.api.calls.lastWhere(
         (c) =>
@@ -99,9 +102,8 @@ void main() {
         location: _external,
         picks: [pdf()],
       );
-      await tester.tap(find.text('Joindre un fichier'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('quittance.pdf (13 o)'), findsOneWidget);
+      await attachPdf(tester);
+      expect(find.byTooltip('quittance.pdf'), findsOneWidget);
       await sendText(tester, 'Nous passons demain.');
       final form =
           harness.api.calls
@@ -115,8 +117,8 @@ void main() {
       expect(fields['client_id'], isNotEmpty);
       expect(form.files.map((e) => e.key), ['attachments[]']);
       expect(form.files.single.value.filename, 'quittance.pdf');
-      expect(find.text('Joindre un fichier'), findsOneWidget);
-      expect(find.textContaining('quittance.pdf'), findsOneWidget);
+      expect(find.byTooltip('quittance.pdf'), findsNothing);
+      expect(find.text('Nous passons demain.'), findsOneWidget);
     });
 
     testWidgets('sans fichier, la réponse reste du JSON', (tester) async {
@@ -151,15 +153,17 @@ void main() {
         location: _external,
         picks: [pdf()],
       );
-      await tester.tap(find.text('Joindre un fichier'));
-      await tester.pumpAndSettle();
+      await attachPdf(tester);
       await sendText(tester, 'Nous passons demain.');
       expect(
         find.text('Le volume de pièces jointes de ce fil est atteint.'),
         findsOneWidget,
       );
-      expect(find.textContaining('quittance.pdf'), findsOneWidget);
-      expect(find.text('Nous passons demain.'), findsOneWidget);
+      expect(find.byTooltip('quittance.pdf'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Nous passons demain.',
+      );
     });
 
     testWidgets('le locataire n’a pas de bouton Joindre', (tester) async {
@@ -169,8 +173,118 @@ void main() {
         handler: tenantApi,
         location: '/messages/conversations/$threadId',
       );
-      expect(find.byTooltip('Envoyer le message'), findsOneWidget);
-      expect(find.text('Joindre un fichier'), findsNothing);
+      expect(find.byIcon(PlancheIcons.arrowUp), findsOneWidget);
+      expect(find.byTooltip('Joindre une photo ou un fichier'), findsOneWidget);
+    });
+
+    testWidgets('mandant : ni saisie ni bouton Joindre', (tester) async {
+      await pumpAsProfile(
+        tester,
+        profile: TestProfile.owner,
+        handler: (call) {
+          if (call.path == '/owner/conversations/$threadId') {
+            return apiFixture('messages/tenant_thread');
+          }
+          return call.path.endsWith('/messages')
+              ? apiFixture('messages/tenant_messages_after_empty')
+              : null;
+        },
+        location: '/messages/conversations/$threadId',
+      );
+      expect(find.byTooltip('Joindre une photo ou un fichier'), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+    });
+
+    testWidgets('photo de la galerie : jointe en JPEG puis retirée', (
+      tester,
+    ) async {
+      final photos = FakePhotoPicker((
+        bytes: Uint8List.fromList(List.filled(32, 1)),
+        name: 'fuite.jpg',
+      ));
+      final harness = await pumpAgency(
+        tester,
+        StaffBackend().handle,
+        location: _external,
+        photoPicker: photos,
+      );
+      await tester.tap(find.byTooltip('Joindre une photo ou un fichier'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Photos et captures d’écran'));
+      await tester.pumpAndSettle();
+      expect(photos.sources, [PhotoSource.gallery]);
+      expect(find.byTooltip('fuite.jpg'), findsOneWidget);
+      await tester.tap(find.byTooltip('Retirer fuite.jpg'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('fuite.jpg'), findsNothing);
+      await sendText(tester, 'Nous passons demain.');
+      expect(
+        harness.api.calls
+            .lastWhere(
+              (c) => c.method == 'POST' && c.path.endsWith('/messages'),
+            )
+            .body,
+        isA<Map<String, Object?>>(),
+      );
+    });
+
+    testWidgets('pièces sans texte : envoi refusé et explication', (
+      tester,
+    ) async {
+      final harness = await pumpAgency(
+        tester,
+        StaffBackend().handle,
+        location: _external,
+        picks: [pdf()],
+      );
+      await attachPdf(tester);
+      await tester.tap(find.byIcon(PlancheIcons.arrowUp));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Ajoutez un message pour accompagner vos pièces jointes.'),
+        findsOneWidget,
+      );
+      expect(
+        harness.api.calls.where(
+          (c) => c.method == 'POST' && c.path.endsWith('/messages'),
+        ),
+        isEmpty,
+      );
+    });
+
+    testWidgets('plus de cinq pièces : cinq gardées et prévenu', (
+      tester,
+    ) async {
+      await pumpAgency(
+        tester,
+        StaffBackend().handle,
+        location: _external,
+        picks: [for (var i = 0; i < 6; i++) pdf('piece-$i.pdf')],
+      );
+      await attachPdf(tester);
+      expect(find.text('5 fichiers au plus par message'), findsOneWidget);
+      expect(find.byTooltip('piece-4.pdf'), findsOneWidget);
+      expect(find.byTooltip('piece-5.pdf'), findsNothing);
+    });
+
+    testWidgets('fichier de plus de 10 Mo : refusé avec son nom', (
+      tester,
+    ) async {
+      await pumpAgency(
+        tester,
+        StaffBackend().handle,
+        location: _external,
+        picks: [
+          (
+            bytes: Uint8List(10 * 1024 * 1024 + 1),
+            name: 'plan.pdf',
+            mimeType: 'application/pdf',
+          ),
+        ],
+      );
+      await attachPdf(tester);
+      expect(find.textContaining('« plan.pdf » dépasse'), findsOneWidget);
+      expect(find.byTooltip('plan.pdf'), findsNothing);
     });
   });
 
@@ -192,10 +306,9 @@ void main() {
           textScale: 1.6,
           picks: [pdf('un-nom-de-fichier-vraiment-tres-long-pour-le-test.pdf')],
         );
-        await tester.tap(find.text('Joindre un fichier'));
-        await tester.pumpAndSettle();
+        await attachPdf(tester);
         expect(tester.takeException(), isNull);
-        await tester.tap(find.byTooltip('Restreindre la contrepartie'));
+        await tester.tap(find.byTooltip('Actions de la conversation'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
+import 'package:eguardimmo/core/widgets/planche/planche.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,6 +13,8 @@ import '../../helpers/profile_harness.dart';
 import 'messages_api.dart';
 
 Finder _field() => find.byType(TextField);
+
+Finder _sendButton() => find.byIcon(PlancheIcons.arrowUp);
 
 void main() {
   group('fil', () {
@@ -34,11 +37,18 @@ void main() {
         find.text('Bonjour, je vous confirme le passage demain matin.'),
         findsOneWidget,
       );
-      expect(find.text('Marc Dossou'), findsOneWidget);
-      expect(find.text('Vous'), findsOneWidget);
-      expect(find.textContaining('photo-fuite.jpg'), findsOneWidget);
-      expect(find.textContaining('Envoyé'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('^Message de Marc Dossou')),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(RegExp('^Message de vous')), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Photo photo-fuite.jpg')),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(RegExp('Envoyé')), findsWidgets);
       expect(find.textContaining('ni un congé'), findsOneWidget);
+      expect(find.text('Fuite sous l\'évier'), findsOneWidget);
     });
 
     testWidgets('pièce jointe : aperçu par téléchargement authentifié', (
@@ -55,7 +65,7 @@ void main() {
             : tenantApi(call),
         location: '/messages/conversations/$threadId',
       );
-      await tester.tap(find.textContaining('photo-fuite.jpg'));
+      await tester.tap(find.byIcon(PlancheIcons.photo));
       await tester.pumpAndSettle();
       final download = harness.api.calls.singleWhere(
         (c) => c.method == 'DOWNLOAD',
@@ -76,7 +86,7 @@ void main() {
       );
       await tester.enterText(_field(), 'Merci, à demain.');
       await tester.pump();
-      await tester.tap(find.byTooltip('Envoyer le message'));
+      await tester.tap(_sendButton());
       await tester.pumpAndSettle();
       final post = harness.api.calls.firstWhere((c) => c.method == 'POST');
       final body = post.body! as Map<String, Object?>;
@@ -103,7 +113,7 @@ void main() {
       );
       await tester.enterText(_field(), 'Merci, à demain.');
       await tester.pump();
-      await tester.tap(find.byTooltip('Envoyer le message'));
+      await tester.tap(_sendButton());
       await tester.pumpAndSettle();
       expect(
         find.text('Trop de requêtes envoyées. Réessayez dans 42 s.'),
@@ -114,7 +124,7 @@ void main() {
         'Merci, à demain.',
       );
       limited = false;
-      await tester.tap(find.byTooltip('Envoyer le message'));
+      await tester.tap(_sendButton());
       await tester.pumpAndSettle();
       final ids = harness.api.calls
           .where((c) => c.method == 'POST')
@@ -131,9 +141,8 @@ void main() {
             ? apiFixture('messages/tenant_thread_closed')
             : tenantApi(call),
       );
-      expect(find.text('Conversation fermée'), findsOneWidget);
       expect(
-        find.textContaining('vous pouvez la relire, sans y répondre'),
+        find.textContaining('est fermée : vous pouvez la relire'),
         findsOneWidget,
       );
       expect(_field(), findsNothing);
@@ -184,6 +193,7 @@ void main() {
         location: '/messages/conversations/$threadId',
       );
       expect(find.textContaining('lecture seule'), findsOneWidget);
+      expect(find.textContaining('site'), findsNothing);
       expect(_field(), findsNothing);
     });
 
@@ -209,15 +219,18 @@ void main() {
       expect(find.textContaining('ni un congé'), findsNothing);
       await tester.enterText(_field(), 'Nous passons demain.');
       await tester.pump();
-      await tester.tap(find.byTooltip('Envoyer le message'));
+      await tester.tap(_sendButton());
       await tester.pumpAndSettle();
       expect(find.text('Nous passons demain.'), findsOneWidget);
-      await tester.tap(find.byTooltip('Fermer la conversation'));
+      await tester.tap(find.byTooltip('Actions de la conversation'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fermer la conversation').last);
       await tester.pumpAndSettle();
       final patch = harness.api.calls.lastWhere((c) => c.method == 'PATCH');
       expect(patch.body, {'status': 'closed'});
-      expect(find.text('Conversation fermée'), findsOneWidget);
-      expect(find.byTooltip('Rouvrir la conversation'), findsOneWidget);
+      await tester.tap(find.byTooltip('Actions de la conversation'));
+      await tester.pumpAndSettle();
+      expect(find.text('Rouvrir la conversation'), findsOneWidget);
     });
 
     testWidgets('contenu en texte brut : balises et liens non interprétés', (
@@ -243,16 +256,8 @@ void main() {
         return tenantApi(call);
       });
       expect(find.text(hostile), findsOneWidget);
-      expect(
-        find.byType(InkWell).evaluate().where((e) {
-          final text = find.descendant(
-            of: find.byWidget(e.widget),
-            matching: find.text(hostile),
-          );
-          return text.evaluate().isNotEmpty;
-        }),
-        isEmpty,
-      );
+      expect(tester.widget<Text>(find.text(hostile)).textSpan, isNull);
+      expect(find.text('gras'), findsNothing);
     });
   });
 
@@ -271,14 +276,14 @@ void main() {
         },
         location: RouteName.newConversation,
       );
-      expect(find.text('B-2026-014'), findsOneWidget);
+      expect(find.text('Bail B-2026-014'), findsOneWidget);
       expect(find.text('Agence Lagune'), findsOneWidget);
       expect(find.byType(DropdownButtonFormField<Object?>), findsNothing);
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), 'Fuite');
       await tester.enterText(fields.at(1), 'Bonjour, une fuite.');
       await tester.pump();
-      await tester.tap(find.text('Envoyer'));
+      await tester.tap(find.text('Démarrer la conversation'));
       await tester.pumpAndSettle();
       final post = harness.api.calls.firstWhere(
         (c) => c.method == 'POST' && c.path == '/tenant/conversations',
@@ -286,7 +291,7 @@ void main() {
       final body = post.body! as Map<String, Object?>;
       expect(body['lease_id'], '01a1ef80-1111-7000-8000-000000000b01');
       expect(body['subject'], 'Fuite');
-      expect(find.text('Conversation'), findsOneWidget);
+      expect(harness.router.current.name, RouteName.conversation);
     });
 
     testWidgets('écrire depuis un bail : ce bail est présélectionné', (
@@ -311,13 +316,16 @@ void main() {
         arguments: const ResourceArgs(second),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Bail B-2026-027 · Agence du Port'), findsOneWidget);
-      expect(find.text('Bail B-2026-014 · Agence Lagune'), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp('B-2026-027.*choisi')),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(RegExp('B-2026-014.*choisi')), findsNothing);
 
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), 'Quittance');
       await tester.enterText(fields.at(1), 'Bonjour');
-      await tester.tap(find.text('Envoyer'));
+      await tester.tap(find.text('Démarrer la conversation'));
       await tester.pumpAndSettle();
       final post = harness.api.calls.firstWhere(
         (c) => c.method == 'POST' && c.path == '/tenant/conversations',
@@ -341,7 +349,7 @@ void main() {
       await tester.enterText(fields.at(0), 'Fuite');
       await tester.enterText(fields.at(1), 'Bonjour');
       await tester.pump();
-      await tester.tap(find.text('Envoyer'));
+      await tester.tap(find.text('Démarrer la conversation'));
       await tester.pumpAndSettle();
       expect(find.textContaining('conversations ouvertes'), findsOneWidget);
     });

@@ -29,6 +29,8 @@ class const ThreadSummary({
   required final bool canReply,
   final String? mutedReason,
   final bool internal = false,
+  final bool archived = false,
+  final String? counterpartRole,
 }) {
   /// `CounterpartThreadResource` (locataire et mandant) : l'agence est le nom
   /// affiché, `can_reply` vient du serveur (fil fermé, restreint, mandat
@@ -65,6 +67,8 @@ class const ThreadSummary({
       counterpartReadAt: Json.dateOrNull(json, 'agency_last_read_at'),
       mutedUntil: Json.dateOrNull(json, 'muted_until'),
       canReply: Json.boolean(json, 'can_reply'),
+      archived: json['archived'] == true,
+      counterpartRole: 'Agence',
     );
   }
 
@@ -102,6 +106,12 @@ class const ThreadSummary({
       mutedUntil: Json.dateOrNull(json, 'muted_until'),
       mutedReason: Json.stringOrNull(json, 'muted_reason'),
       canReply: true,
+      archived: json['archived'] == true,
+      counterpartRole: switch (Json.stringOrNull(json, 'kind')) {
+        'tenant' => 'Locataire',
+        'owner' => 'Mandant',
+        _ => null,
+      },
     );
   }
 
@@ -132,6 +142,8 @@ class const ThreadSummary({
     mutedUntil: null,
     canReply: true,
     internal: true,
+    archived: json['archived'] == true,
+    counterpartRole: 'Équipe',
   );
 
   static String? _reference(String label, String? reference) =>
@@ -143,6 +155,7 @@ class const ThreadSummary({
     ThreadStatus? status,
     bool? unread,
     bool? canReply,
+    bool? archived,
     DateTime? counterpartReadAt,
     DateTime? lastMessageAt,
     String? preview,
@@ -169,6 +182,8 @@ class const ThreadSummary({
     mutedReason: clearMuted ? null : mutedReason ?? this.mutedReason,
     canReply: canReply ?? this.canReply,
     internal: internal,
+    archived: archived ?? this.archived,
+    counterpartRole: counterpartRole,
   );
 }
 

@@ -4,12 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/reauth/guarded_write.dart';
 import '../../../core/routes/app_routes.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_sheet.dart';
-import '../../../core/widgets/app_text_field.dart';
-import '../../../core/widgets/inline_message.dart';
+import '../../../core/widgets/planche/planche.dart';
 
 typedef MuteSubmit = Future<GuardedOutcome> Function(
   BuildContext context,
@@ -24,8 +19,12 @@ Future<void> showMuteSheet(
   BuildContext context, {
   required bool restrict,
   required MuteSubmit submit,
-}) => showAppSheet<void>(
+}) => showPlancheSheet<void>(
   context,
+  title: restrict ? 'Restreindre la contrepartie' : 'Rétablir la contrepartie',
+  subtitle: restrict
+      ? 'Toutes les conversations de cette fiche passent en lecture : la contrepartie peut les relire, sans ouvrir de fil ni répondre.'
+      : 'La contrepartie pourra de nouveau ouvrir des fils et répondre.',
   builder: (_) => _MuteSheet(restrict: restrict, submit: submit),
 );
 
@@ -41,10 +40,10 @@ class _MuteSheetState() extends State<_MuteSheet> {
   static const twoFactorCode = 'two_factor_required';
   static const _maxDays = 30;
 
-  final _form = GlobalKey<FormState>();
   final _reason = TextEditingController();
   final _days = TextEditingController(text: '$_maxDays');
   bool _busy = false;
+  bool _attempted = false;
   bool _twoFactorMissing = false;
   String? _error;
 
@@ -55,8 +54,17 @@ class _MuteSheetState() extends State<_MuteSheet> {
     super.dispose();
   }
 
+  bool get _reasonValid => _reason.text.trim().length >= 5;
+
+  bool get _daysValid {
+    final days = int.tryParse(_days.text.trim());
+    return days != null && days >= 1 && days <= _maxDays;
+  }
+
   Future<void> _submit() async {
-    if (_busy || !(_form.currentState?.validate() ?? false)) return;
+    if (_busy) return;
+    setState(() => _attempted = true);
+    if (widget.restrict && !(_reasonValid && _daysValid)) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -91,81 +99,52 @@ class _MuteSheetState() extends State<_MuteSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final restrict = widget.restrict;
-    return Form(
-      key: _form,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              restrict
-                  ? 'Restreindre la contrepartie'
-                  : 'Rétablir la contrepartie',
-              style: theme.textTheme.titleLarge,
-            ),
+    return PlancheSheetPanel(
+      children: [
+        if (widget.restrict) ...[
+          PlancheField(
+            label: 'Motif',
+            placeholder: 'Ex. Messages répétés hors sujet',
+            controller: _reason,
+            isRequired: true,
+            multiline: true,
+            maxLength: 500,
+            error: _attempted && !_reasonValid
+                ? 'Le motif compte au moins 5 caractères'
+                : null,
+            onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            restrict
-                ? 'Toutes les conversations de cette fiche passent en lecture : la contrepartie peut les relire, sans ouvrir de fil ni répondre.'
-                : 'La contrepartie pourra de nouveau ouvrir des fils et répondre.',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: context.palette.textMuted,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (restrict) ...[
-            AppTextField(
-              label: 'Motif',
-              placeholder: 'Ex. Messages répétés hors sujet',
-              controller: _reason,
-              maxLines: 3,
-              maxLength: 500,
-              keyboardType: TextInputType.multiline,
-              validator: (value) => (value?.trim().length ?? 0) < 5
-                  ? 'Le motif compte au moins 5 caractères'
-                  : null,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              label: 'Durée en jours',
-              placeholder: 'De 1 à $_maxDays',
-              controller: _days,
-              keyboardType: TextInputType.number,
-              validator: (value) {
-                final days = int.tryParse(value?.trim() ?? '');
-                return days == null || days < 1 || days > _maxDays
-                    ? 'Indiquez une durée de 1 à $_maxDays jours'
-                    : null;
-              },
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          if (_error case final message?) ...[
-            InlineMessage(message: message),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          if (_twoFactorMissing) ...[
-            AppButton(
-              label: 'Activer la double authentification',
-              style: AppButtonStyle.outline,
-              expanded: true,
-              onPressed: _openTwoFactor,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          AppButton(
-            label: restrict ? 'Restreindre' : 'Rétablir',
-            expanded: true,
-            loading: _busy,
-            onPressed: _submit,
+          PlancheField(
+            label: 'Durée en jours',
+            placeholder: 'De 1 à $_maxDays',
+            controller: _days,
+            isRequired: true,
+            keyboardType: TextInputType.number,
+            error: _attempted && !_daysValid
+                ? 'Indiquez une durée de 1 à $_maxDays jours'
+                : null,
+            onChanged: (_) => setState(() {}),
           ),
         ],
-      ),
+        if (_error case final message?)
+          PlancheNote(
+            icon: PlancheIcons.exclamationmarkCircle,
+            tone: PlancheTone.danger,
+            text: message,
+          ),
+        if (_twoFactorMissing)
+          PlancheGhostButton(
+            label: 'Activer la double authentification',
+            expanded: true,
+            onPressed: _openTwoFactor,
+          ),
+        PlancheButton(
+          label: widget.restrict ? 'Restreindre' : 'Rétablir',
+          expanded: true,
+          loading: _busy,
+          onPressed: _submit,
+        ),
+      ],
     );
   }
 }

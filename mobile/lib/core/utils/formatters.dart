@@ -46,6 +46,9 @@ abstract final class Formatters() {
     return '${text[0].toUpperCase()}${text.substring(1)}';
   }
 
+  static String time(DateTime value) =>
+      DateFormat.Hm(locale).format(value.toLocal());
+
   static String dateTime(DateTime value) =>
       DateFormat('d MMM yyyy à HH:mm', locale).format(value);
 

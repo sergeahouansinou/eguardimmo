@@ -1,5 +1,7 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/core/widgets/planche/planche.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/api_fixtures.dart';
@@ -30,19 +32,34 @@ Future<void> _proveWith(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _fillRestriction(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Restreindre la contrepartie'));
+Future<void> _openActions(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Actions de la conversation'));
   await tester.pumpAndSettle();
-  final fields = find.byType(TextFormField);
-  await tester.enterText(fields.first, 'Messages répétés hors sujet');
+}
+
+Future<void> _fillRestriction(
+  WidgetTester tester, {
+  String reason = 'Messages répétés hors sujet',
+}) async {
+  await _openActions(tester);
+  await tester.tap(find.text('Restreindre la contrepartie').last);
+  await tester.pumpAndSettle();
+  await tester.enterText(
+    find
+        .descendant(
+          of: find.byType(PlancheField),
+          matching: find.byType(TextField),
+        )
+        .first,
+    reason,
+  );
   await tester.pump();
 }
 
-Future<void> sendText(WidgetTester tester, String text) async {
-  await tester.enterText(find.byType(TextField).last, text);
-  await tester.pump();
-  await tester.tap(find.byTooltip('Envoyer le message'));
+Future<void> _openOwnMessageMenu(WidgetTester tester) async {
+  await tester.tap(find.text('Nous passons demain.'));
   await tester.pumpAndSettle();
+  expect(find.text('Votre message'), findsOneWidget);
 }
 
 void main() {
@@ -96,7 +113,8 @@ void main() {
         find.textContaining('Messages répétés hors sujet'),
         findsOneWidget,
       );
-      expect(find.byTooltip('Rétablir la contrepartie'), findsOneWidget);
+      await _openActions(tester);
+      expect(find.text('Rétablir la contrepartie'), findsOneWidget);
     });
 
     testWidgets('preuve abandonnée : rien n’est restreint', (tester) async {
@@ -158,9 +176,7 @@ void main() {
         StaffBackend().handle,
         location: _external,
       );
-      await tester.tap(find.byTooltip('Restreindre la contrepartie'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).first, 'abc');
+      await _fillRestriction(tester, reason: 'abc');
       await tester.tap(find.text('Restreindre'));
       await tester.pumpAndSettle();
       expect(
@@ -193,7 +209,8 @@ void main() {
         find.textContaining('Contrepartie restreinte jusqu’au'),
         findsOneWidget,
       );
-      await tester.tap(find.byTooltip('Rétablir la contrepartie'));
+      await _openActions(tester);
+      await tester.tap(find.text('Rétablir la contrepartie').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Rétablir'));
       await tester.pumpAndSettle();
@@ -205,14 +222,16 @@ void main() {
         find.textContaining('Contrepartie restreinte jusqu’au'),
         findsNothing,
       );
-      expect(find.byTooltip('Restreindre la contrepartie'), findsOneWidget);
+      await _openActions(tester);
+      expect(find.text('Restreindre la contrepartie'), findsOneWidget);
     });
 
     testWidgets('gestionnaire : action non proposée', (tester) async {
       final backend = StaffBackend()..roles = 'agency/roles_manager';
       await pumpAgency(tester, backend.handle, location: _external);
-      expect(find.byTooltip('Restreindre la contrepartie'), findsNothing);
-      expect(find.byTooltip('Fermer la conversation'), findsOneWidget);
+      await _openActions(tester);
+      expect(find.text('Restreindre la contrepartie'), findsNothing);
+      expect(find.text('Fermer la conversation'), findsOneWidget);
     });
 
     testWidgets('rôle illisible : action non proposée, fil lisible', (
@@ -223,7 +242,11 @@ void main() {
             ? problem(500, 'server_error', 'Erreur du serveur.')
             : null;
       await pumpAgency(tester, backend.handle, location: _external);
-      expect(find.byTooltip('Restreindre la contrepartie'), findsNothing);
+      await _openActions(tester);
+      expect(find.text('Restreindre la contrepartie'), findsNothing);
+      expect(find.text('Fermer la conversation'), findsOneWidget);
+      await tester.tap(find.text('Fermer').last);
+      await tester.pumpAndSettle();
       expect(
         find.text("Bonjour, il y a une fuite sous l'évier."),
         findsOneWidget,
@@ -238,7 +261,7 @@ void main() {
           ? apiFixture('messages/staff_thread_own_message')
           : null;
 
-    testWidgets('confirmation puis retrait du message', (tester) async {
+    testWidgets('feuille « Votre message » puis retrait', (tester) async {
       final backend = withOwnMessage();
       final inner = backend.override!;
       backend.override = (call) =>
@@ -253,35 +276,55 @@ void main() {
         location: _external,
       );
       expect(find.text('Nous passons demain.'), findsOneWidget);
-      await tester.tap(find.text('Retirer ce message'));
-      await tester.pumpAndSettle();
-      expect(find.text('Retirer ce message ?'), findsOneWidget);
+      await _openOwnMessageMenu(tester);
       await tester.tap(find.text('Retirer le message'));
       await tester.pumpAndSettle();
       expect(
         harness.api.calls.where((c) => c.path.endsWith('/redaction')),
         hasLength(1),
       );
-      expect(find.text('Message retiré.'), findsOneWidget);
+      expect(find.text('Message retiré'), findsOneWidget);
+      expect(find.text('Message retiré de la conversation'), findsOneWidget);
       expect(find.text('Nous passons demain.'), findsNothing);
-      expect(find.text('Retirer ce message'), findsNothing);
     });
 
-    testWidgets('« Conserver » : aucun appel', (tester) async {
+    testWidgets('« Fermer » : aucun appel', (tester) async {
       final harness = await pumpAgency(
         tester,
         withOwnMessage().handle,
         location: _external,
       );
-      await tester.tap(find.text('Retirer ce message'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Conserver'));
+      await _openOwnMessageMenu(tester);
+      await tester.tap(find.text('Fermer').last);
       await tester.pumpAndSettle();
       expect(
         harness.api.calls.where((c) => c.path.endsWith('/redaction')),
         isEmpty,
       );
       expect(find.text('Nous passons demain.'), findsOneWidget);
+    });
+
+    testWidgets('« Copier le texte » : texte copié', (tester) async {
+      Object? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') copied = call.arguments;
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await pumpAgency(tester, withOwnMessage().handle, location: _external);
+      await _openOwnMessageMenu(tester);
+      await tester.tap(find.text('Copier le texte'));
+      await tester.pumpAndSettle();
+      expect(copied, {'text': 'Nous passons demain.'});
+      expect(find.text('Texte copié'), findsOneWidget);
     });
 
     testWidgets('délai dépassé : message du serveur affiché', (tester) async {
@@ -295,13 +338,12 @@ void main() {
             )
           : inner(call);
       await pumpAgency(tester, backend.handle, location: _external);
-      await tester.tap(find.text('Retirer ce message'));
-      await tester.pumpAndSettle();
+      await _openOwnMessageMenu(tester);
       await tester.tap(find.text('Retirer le message'));
       await tester.pumpAndSettle();
       expect(
         find.text('Le délai de retrait de 15 minutes est dépassé.'),
-        findsOneWidget,
+        findsWidgets,
       );
       expect(find.text('Nous passons demain.'), findsOneWidget);
     });
@@ -310,7 +352,9 @@ void main() {
       tester,
     ) async {
       await pumpAgency(tester, StaffBackend().handle, location: _external);
-      expect(find.text('Retirer ce message'), findsNothing);
+      await tester.tap(find.text("Bonjour, il y a une fuite sous l'évier."));
+      await tester.pumpAndSettle();
+      expect(find.text('Votre message'), findsNothing);
     });
   });
 }

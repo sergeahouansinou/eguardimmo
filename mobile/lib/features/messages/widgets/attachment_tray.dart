@@ -1,144 +1,131 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../../../core/services/app_logger.dart';
 import '../../../core/services/attachment_picker.dart';
-import '../../../core/state/async_view_model.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_radius.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_icon_button.dart';
-import '../../../core/widgets/inline_message.dart';
+import '../../../core/widgets/planche/planche.dart';
 import '../models/attachment_rules.dart';
 
-/// Pièces jointes d'un message en préparation : choix sur l'appareil, liste
-/// des fichiers retenus avec retrait. Le total (5 fichiers de 10 Mo) est
-/// contrôlé avant d'accepter un choix ; le serveur relit le contenu.
+/// Plateau `.att` des pièces d'un message en préparation : une vignette de
+/// 58 px par fichier avec son retrait, et un bouton pointillé pour en
+/// ajouter tant que la limite n'est pas atteinte.
 class const AttachmentTray({
   super.key,
   required final List<PickedAttachment> files,
-  required final ValueChanged<List<PickedAttachment>> onChanged,
+  required final ValueChanged<PickedAttachment> onRemove,
+  required final VoidCallback onAdd,
   final bool enabled = true,
-}) extends StatefulWidget {
-  @override
-  State<AttachmentTray> createState() => _AttachmentTrayState();
-}
-
-class _AttachmentTrayState() extends State<AttachmentTray> {
-  static const _maxListHeight = 132.0;
-
-  String? _error;
-
-  Future<void> _add() async {
-    final List<PickedAttachment> picked;
-    try {
-      picked = await context.read<AttachmentPicker>().pick();
-    } on Exception catch (error, stack) {
-      const AppLogger().error(
-        'Choix de fichier impossible',
-        error: error,
-        stack: stack,
-      );
-      if (mounted) setState(() => _error = AsyncViewModel.genericFailure);
-      return;
-    }
-    if (picked.isEmpty || !mounted) return;
-    final merged = [...widget.files, ...picked];
-    final problem = AttachmentRules.problem(merged);
-    setState(() => _error = problem);
-    if (problem == null) widget.onChanged(merged);
-  }
-
-  void _remove(PickedAttachment file) {
-    setState(() => _error = null);
-    widget.onChanged([
-      for (final item in widget.files)
-        if (item != file) item,
-    ]);
-  }
+}) extends StatelessWidget {
+  static const tile = 58.0;
 
   @override
   Widget build(BuildContext context) {
-    final files = widget.files;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (files.isNotEmpty)
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: _maxListHeight),
-            child: ListView(
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              children: [
-                for (final file in files)
-                  _FileRow(
-                    file: file,
-                    onRemove: widget.enabled ? () => _remove(file) : null,
-                  ),
-              ],
-            ),
-          ),
-        if (_error case final message?) ...[
-          const SizedBox(height: AppSpacing.xs),
-          InlineMessage(message: message),
-        ],
-        Align(
+    return Semantics(
+      container: true,
+      label: 'Pièces à envoyer',
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Align(
           alignment: Alignment.centerLeft,
-          child: AppButton(
-            label: files.isEmpty ? 'Joindre un fichier' : 'Ajouter un fichier',
-            style: AppButtonStyle.ghost,
-            onPressed: widget.enabled ? _add : null,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final file in files)
+                _Tile(
+                  file: file,
+                  onRemove: enabled ? () => onRemove(file) : null,
+                ),
+              if (files.length < AttachmentRules.maxFiles)
+                Semantics(
+                  button: true,
+                  label: 'Ajouter une pièce',
+                  excludeSemantics: true,
+                  child: PlancheTappable(
+                    onTap: enabled ? onAdd : null,
+                    minWidth: tile,
+                    minHeight: tile,
+                    focusRadius: 12,
+                    builder: (context, pressed) => Container(
+                      width: tile,
+                      height: tile,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: pressed
+                            ? PlancheColors.pressed
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: PlancheColors.box),
+                      ),
+                      child: const Icon(
+                        PlancheIcons.plus,
+                        size: 22,
+                        color: PlancheColors.accentDark,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
 
-class const _FileRow({
+class const _Tile({
   required final PickedAttachment file,
   required final VoidCallback? onRemove,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final size = Formatters.fileSize(file.bytes.length);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: AppRadius.field,
-          border: Border.all(color: p.borderStrong),
-        ),
-        child: Row(
-          children: [
-            const SizedBox(width: AppSpacing.md),
-            Icon(
-              file.mimeType.startsWith('image/')
-                  ? Icons.image_outlined
-                  : Icons.insert_drive_file_outlined,
-              size: AppSpacing.icon,
-              color: p.textMuted,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                '${file.name} ($size)',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelLarge,
+    final image = file.mimeType.startsWith('image/');
+    return SizedBox(
+      width: AttachmentTray.tile + 8,
+      height: AttachmentTray.tile + 8,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: 0,
+            bottom: 0,
+            child: Tooltip(
+              message: file.name,
+              child: Container(
+                width: AttachmentTray.tile,
+                height: AttachmentTray.tile,
+                decoration: BoxDecoration(
+                  color: PlancheColors.accentTint,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: image
+                    ? Image.memory(
+                        file.bytes,
+                        fit: BoxFit.cover,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, _, _) => const Icon(
+                          PlancheIcons.photo,
+                          color: PlancheColors.accent,
+                        ),
+                      )
+                    : Icon(
+                        PlancheIcons.of(0xf62d),
+                        size: 24,
+                        color: PlancheColors.accent,
+                      ),
               ),
             ),
-            AppIconButton(
-              icon: Icons.close_rounded,
-              tooltip: 'Retirer ${file.name}',
+          ),
+          Positioned(
+            right: -6,
+            top: -6,
+            child: PlancheIconButton(
+              icon: PlancheIcons.xmark,
+              label: 'Retirer ${file.name}',
+              iconSize: 14,
               onPressed: onRemove,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

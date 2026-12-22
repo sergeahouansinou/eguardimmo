@@ -144,7 +144,7 @@ void main() {
       const AppLocation(RouteName.newConversation, ResourceArgs(tenantLeaseId)),
     );
     expect(find.text('Agence Lagune'), findsOneWidget);
-    expect(find.text('Envoyer'), findsOneWidget);
+    expect(find.text('Démarrer la conversation'), findsOneWidget);
   });
 
   testWidgets('loyers : échéances, paiements et détail', (tester) async {
