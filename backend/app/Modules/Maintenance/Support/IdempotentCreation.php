@@ -8,6 +8,7 @@ use App\Modules\Maintenance\Enums\ErrorCode;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -47,10 +48,9 @@ final class IdempotentCreation
      */
     private function find(string $modele, string $cle): ?Model
     {
-        $requete = $modele::query()->when(
-            in_array(SoftDeletes::class, class_uses_recursive($modele), true),
-            fn ($q) => $q->withTrashed(),
-        );
+        $requete = in_array(SoftDeletes::class, class_uses_recursive($modele), true)
+            ? (new $modele)->newQueryWithoutScope(SoftDeletingScope::class)
+            : $modele::query();
 
         return $requete->where('idempotency_key', $cle)->first();
     }

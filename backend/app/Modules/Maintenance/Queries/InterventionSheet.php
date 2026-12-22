@@ -41,14 +41,14 @@ final readonly class InterventionSheet
     }
 
     /**
-     * @return list<array{id: string, name: string, lease_id: string}>
+     * @return list<array{id: string, name: string, phone: string|null, email: string|null, lease_id: string}>
      */
     public function tenants(string $leaseId, CarbonImmutable $date): array
     {
         $ids = array_map(fn ($ligne): string => $ligne->partyId, $this->participants->tenantsAt($leaseId, $date));
         $fiches = $ids === [] ? [] : $this->parties->contactCards($ids);
 
-        return array_values(array_map(fn ($fiche): array => ['id' => $fiche->id, 'name' => $fiche->displayName, 'lease_id' => $leaseId], $fiches));
+        return array_values(array_map(fn ($fiche): array => ['id' => $fiche->id, 'name' => $fiche->displayName, 'phone' => $fiche->phone, 'email' => $fiche->email, 'lease_id' => $leaseId], $fiches));
     }
 
     /**

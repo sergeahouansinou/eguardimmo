@@ -97,3 +97,8 @@ Aucun code de ce module. Les écrans se branchent sur les routes existantes de M
 - Tant que le registre d'éléments n'est pas relié, la création d'incident se fait par saisie libre de la zone et de l'élément (`inspection_id` et `inspection_element_id` restent nuls).
 - Pas de notification ni d'événement : un incident n'avertit personne (hors attribution de la tâche corrective, gérée par Planning).
 - Aucun rappel de résolution ni export : hors périmètre.
+
+## Addendum (2026-12-22) — contact du locataire sur la fiche d'intervention
+
+- `tenants[]` de `GET /interventions/{intervention}` et de `GET /interventions/context` porte désormais `phone` et `email` (nuls si absents), lus par `PartyDirectory::contactCards`, comme `supplier_contact`. Routes réservées à l'équipe (`owner`, `admin`, `manager`, `accountant`), déjà couvertes par `AccessTest` ; test : `InterventionBoardTest`.
+- Écart connu : `GET /incidents/elements` rend une liste vide tant que `InspectionElementSource` n'est pas relié (décision 5) ; l'écran mobile « Signaler un incident » (choix d'un élément d'inspection) ne peut donc pas aboutir avant ce raccordement.
