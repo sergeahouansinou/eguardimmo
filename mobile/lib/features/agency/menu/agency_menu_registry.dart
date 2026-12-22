@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../housekeeping/housekeeping_route_names.dart';
+import '../inspections/inspections_route_names.dart';
 import 'menu_entry.dart';
 
 /// Registre déclaratif du menu agence. Un domaine sans entrée n'est pas
@@ -113,6 +114,12 @@ const List<AgencyMenuDomain> agencyMenuDomains = [
         subtitle: 'Entrées, sorties et incidents',
         icon: Icons.fact_check_outlined,
         route: RouteName.agencyInspections,
+      ),
+      AgencyMenuEntry(
+        title: 'Check-out',
+        subtitle: 'Sorties à venir et états des lieux de sortie',
+        icon: Icons.logout_rounded,
+        route: InspectionRoutes.exits,
       ),
       AgencyMenuEntry(
         title: 'Mandats',
