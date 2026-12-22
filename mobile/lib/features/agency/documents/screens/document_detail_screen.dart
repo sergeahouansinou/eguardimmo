@@ -1,112 +1,98 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/documents/document_viewer.dart';
 import '../../../../core/media/media_repository.dart';
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/services/api_exception.dart';
-import '../../../../core/services/file_rejected_exception.dart';
 import '../../../../core/services/file_sharer.dart';
-import '../../../../core/state/async_view_model.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/utils/api_error_text.dart';
-import '../../../../core/widgets/action_row.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/confirm_sheet.dart';
-import '../../../../core/widgets/inline_message.dart';
-import '../../../../core/widgets/status_pill.dart';
-import '../../../../core/widgets/sub_page_scaffold.dart';
-import '../../../../core/widgets/write_reporting.dart';
+import '../../../../core/state/idempotent_writes.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../ui/ag_badge.dart';
+import '../../ui/ag_buttons.dart';
+import '../../ui/ag_dock.dart';
+import '../../ui/ag_file_icons.dart';
+import '../../ui/ag_overlays.dart';
+import '../../ui/ag_page.dart';
+import '../../ui/ag_reg.dart';
+import '../../ui/ag_style.dart';
+import '../models/document_kinds.dart';
+import '../models/document_presentation.dart';
 import '../models/folder_models.dart';
+import '../models/library_document.dart';
 import '../services/agency_documents_service.dart';
+import '../services/document_file_actions.dart';
 import '../viewmodels/document_viewmodel.dart';
 import '../viewmodels/library_viewmodel.dart';
-import '../widgets/document_facts.dart';
-import '../widgets/document_row.dart';
+import '../widgets/document_preview_card.dart';
+import '../widgets/document_share_sheet.dart';
 
 class const DocumentDetailScreen({super.key}) extends StatefulWidget {
+  static const note =
+      'Un document archivé n’est jamais supprimé : il reste consultable avec le filtre « archivés ».';
+
   @override
   State<DocumentDetailScreen> createState() => _DocumentDetailScreenState();
 }
 
-class _DocumentDetailScreenState()
-    extends State<DocumentDetailScreen>
-    with WriteReporting<DocumentDetailScreen> {
-  static const archiveExplanation =
-      'Archiver retire le document de la liste active sans l’effacer : il reste dans les archives, consultable et restaurable. L’application ne permet pas de supprimer définitivement un document.';
+class _DocumentDetailScreenState() extends State<DocumentDetailScreen> {
+  bool _downloading = false;
 
-  bool _sharing = false;
-  String? _fileError;
-
-  DocumentLoader _loader(DocumentViewModel viewModel) {
-    final media = context.read<MediaRepository>();
-    final path = AgencyDocumentsService.downloadPath(
-      viewModel.organization,
-      viewModel.document.file.id,
+  Future<void> _download(DocumentViewModel viewModel) async {
+    if (_downloading) return;
+    final file = viewModel.document.file;
+    final actions = DocumentFileActions(
+      media: context.read<MediaRepository>(),
+      sharer: context.read<FileSharer>(),
+      organization: viewModel.organization,
     );
-    return () => media.document(path);
+    setState(() => _downloading = true);
+    final failure = await actions.share(file);
+    if (!mounted) return;
+    setState(() => _downloading = false);
+    if (failure == null) {
+      agToast(context, 'Téléchargement lancé : ${file.name}');
+    } else {
+      agToast(context, failure, warning: true);
+    }
   }
 
-  void _open(DocumentViewModel viewModel) {
-    final file = viewModel.document.file;
-    setState(() => _fileError = null);
-    showDocumentViewer(
-      context,
-      title: file.name,
-      fileName: file.name,
-      load: _loader(viewModel),
-    );
+  Future<void> _share() async {
+    final target = await showDocumentShare(context);
+    if (target == null || !mounted) return;
+    agToast(context, target.unavailable, warning: true);
   }
 
-  Future<void> _share(DocumentViewModel viewModel) async {
-    if (_sharing) return;
-    final file = viewModel.document.file;
-    final sharer = context.read<FileSharer>();
-    final load = _loader(viewModel);
-    setState(() {
-      _sharing = true;
-      _fileError = null;
-    });
-    String? failure;
-    try {
-      final downloaded = await load();
-      await sharer.share(
-        downloaded.bytes,
-        fileName: file.name,
-        mimeType: downloaded.contentType,
-      );
-    } on FileRejectedException catch (error) {
-      failure = error.message;
-    } on ApiException catch (error) {
-      failure = ApiErrorText.of(error);
-    } on Exception {
-      failure = AsyncViewModel.genericFailure;
-    }
-    if (mounted) {
-      setState(() {
-        _sharing = false;
-        _fileError = failure;
-      });
-    }
+  String _archiveMessage(LibraryDocument document) {
+    final until = document.file.retentionUntil;
+    final kept = until == null
+        ? 'sans être supprimé'
+        : 'conservé jusqu’au ${Formatters.dateLong(until.toLocal())}';
+    return 'Il sera masqué de la bibliothèque mais $kept. Vous pourrez le restaurer à tout moment.';
   }
 
   Future<void> _toggleArchive(DocumentViewModel viewModel) async {
-    final archive = !viewModel.document.archived;
-    final confirmed = await confirmAction(
-      context,
-      title: archive ? 'Archiver ce document ?' : 'Restaurer ce document ?',
-      message: archive
-          ? archiveExplanation
-          : 'Le document revient dans la liste active.',
-      confirmLabel: archive ? 'Archiver' : 'Restaurer',
-      keepLabel: 'Annuler',
-      destructive: archive,
-    );
-    if (!confirmed || !mounted) return;
-    await report(
-      archive ? viewModel.archive : viewModel.restore,
-      archive ? 'Document archivé' : 'Document restauré',
-    );
+    final document = viewModel.document;
+    final archive = !document.archived;
+    if (archive) {
+      final confirmed = await showAgConfirm(
+        context,
+        title: 'Archiver ce document ?',
+        message: _archiveMessage(document),
+        confirmLabel: 'Archiver',
+        cancelLabel: 'Annuler',
+        icon: AgFileIcons.archive,
+      );
+      if (!confirmed || !mounted) return;
+    }
+    final result = await (archive ? viewModel.archive() : viewModel.restore());
+    if (!mounted) return;
+    switch (result) {
+      case WriteDone():
+        agToast(context, archive ? 'Document archivé' : 'Document restauré');
+      case WriteRefused(:final message):
+        agToast(context, message, warning: true);
+      case WriteIgnored():
+        break;
+    }
   }
 
   void _openFolder(DocumentViewModel viewModel) {
@@ -119,122 +105,153 @@ class _DocumentDetailScreenState()
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final viewModel = context.watch<DocumentViewModel>();
-    final access = context.watch<DocumentsAccessViewModel>();
+  Widget _title(LibraryDocument document) {
+    final scan = document.file.scanStatus;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            document.file.name,
+            style: AgText.title.copyWith(fontSize: 15),
+          ),
+        ),
+        AgBadges(
+          badges: [
+            AgBadge(label: document.kind.label, tone: AgTone.info),
+            AgBadge(label: scan.label, tone: _scanTone(scan)),
+            if (document.archived)
+              const AgBadge(label: 'Archivé', tone: AgTone.neutral),
+          ],
+        ),
+      ],
+    );
+  }
+
+  AgTone _scanTone(ScanStatus status) => switch (status) {
+    ScanStatus.clean => AgTone.ok,
+    ScanStatus.pending => AgTone.warn,
+    ScanStatus.unverifiable => AgTone.neutral,
+    ScanStatus.infected => AgTone.error,
+  };
+
+  Widget _facts(LibraryDocument document) {
+    final file = document.file;
+    final retention = file.retentionUntil;
+    final archivedAt = document.archivedAt;
     final overview = context
         .watch<DocumentsOverviewViewModel>()
         .state
         .dataOrNull;
+    return AgCard(
+      children: [
+        AgKv(
+          label: 'Format',
+          value: '${file.typeLabel} · ${Formatters.fileSize(file.sizeBytes)}',
+        ),
+        AgKv(
+          label: 'Rattaché à',
+          value: documentSubject(document.subject, overview),
+        ),
+        AgKv(
+          label: 'Ajouté le',
+          value: Formatters.dateLong(document.createdAt.toLocal()),
+        ),
+        AgKv(
+          label: 'Conservation',
+          value: retention == null
+              ? 'Aucune durée fixée'
+              : 'Jusqu’au ${Formatters.dateLong(retention.toLocal())}',
+        ),
+        AgKv(
+          label: 'État',
+          value: archivedAt == null
+              ? 'Actif'
+              : 'Archivé le ${Formatters.dateLong(archivedAt.toLocal())}',
+          ruled: false,
+        ),
+      ],
+    );
+  }
+
+  Widget _dock(DocumentViewModel viewModel, {required bool canWrite}) {
+    final document = viewModel.document;
+    final readable = document.file.scanStatus.readable;
+    return AgDock(
+      primary: AgButton(
+        label: 'Télécharger',
+        icon: AgFileIcons.download,
+        busy: _downloading,
+        onPressed: readable ? () => _download(viewModel) : null,
+      ),
+      leading: [
+        AgTextButton(
+          label: 'Partager',
+          icon: AgFileIcons.share,
+          onPressed: _share,
+        ),
+      ],
+      trailing: [
+        if (canWrite)
+          AgTextButton(
+            label: document.archived ? 'Restaurer' : 'Archiver',
+            icon: AgFileIcons.archive,
+            onPressed: viewModel.busy ? null : () => _toggleArchive(viewModel),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = context.watch<DocumentViewModel>();
+    final access = context.watch<DocumentsAccessViewModel>();
     final document = viewModel.document;
     final file = document.file;
     final canWrite = access.state.dataOrNull?.write ?? false;
-    return SubPageScaffold(
+    final media = context.read<MediaRepository>();
+    return AgPage(
       title: 'Document',
-      fallbackRoute: RouteName.agencyDocumentsHome,
-      footer: canWrite
-          ? AppButton(
-              label: document.archived ? 'Restaurer' : 'Archiver',
-              style: document.archived
-                  ? AppButtonStyle.primary
-                  : AppButtonStyle.dangerOutline,
-              expanded: true,
-              loading: viewModel.busy,
-              onPressed: () => _toggleArchive(viewModel),
-            )
-          : null,
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screenGutter),
-        children: [
-          Text(file.name, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.xs),
-          StatusPill(
-            label: file.scanStatus.label,
-            tone: scanTone(file.scanStatus),
+      dock: _dock(viewModel, canWrite: canWrite),
+      children: [
+        if (file.scanStatus.readable)
+          DocumentPreviewCard(
+            key: ValueKey(file.id),
+            file: file,
+            receivedAt: document.createdAt,
+            load: () => media.document(
+              AgencyDocumentsService.downloadPath(
+                viewModel.organization,
+                file.id,
+              ),
+            ),
+          )
+        else
+          AgNote(
+            text: file.scanStatus.detail,
+            icon: AgIcons.warning,
+            color: _scanTone(file.scanStatus).color,
           ),
-          const SizedBox(height: AppSpacing.lg),
-          if (!file.scanStatus.readable) ...[
-            InlineMessage(
-              message: file.scanStatus.detail,
-              tone: scanTone(file.scanStatus),
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          if (document.archived) ...[
-            const InlineMessage(
-              message: 'Document archivé : il n’apparaît plus dans la liste active. Restaurez-le pour le retrouver.',
-              tone: PillTone.info,
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          if (writeError case final message?) ...[
-            InlineMessage(message: message),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          if (_fileError case final message?) ...[
-            InlineMessage(message: message),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          ActionRow(
-            alignment: WrapAlignment.start,
-            children: [
-              TextButton.icon(
-                onPressed: file.scanStatus.readable
-                    ? () => _open(viewModel)
-                    : null,
-                icon: const Icon(
-                  Icons.visibility_outlined,
-                  size: AppSpacing.icon,
-                ),
-                label: const Text('Ouvrir l’aperçu'),
-              ),
-              TextButton.icon(
-                onPressed: file.scanStatus.readable && !_sharing
-                    ? () => _share(viewModel)
-                    : null,
-                icon: const Icon(
-                  Icons.ios_share_rounded,
-                  size: AppSpacing.icon,
-                ),
-                label: Text(
-                  _sharing ? 'Préparation…' : 'Partager ou enregistrer',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          DocumentFacts(document: document, overview: overview),
-          if (document.subject != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () => _openFolder(viewModel),
-                icon: const Icon(
-                  Icons.folder_open_outlined,
-                  size: AppSpacing.icon,
-                ),
-                label: const Text('Voir le dossier'),
-              ),
-            ),
-          ],
-          if (document.description case final text?
-              when text.trim().isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.lg),
-            Text('Description', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: AppSpacing.xs),
-            Text(text, style: Theme.of(context).textTheme.bodyMedium),
-          ],
-          if (canWrite) ...[
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              archiveExplanation,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
+        _title(document),
+        _facts(document),
+        if (document.description case final text?
+            when text.trim().isNotEmpty) ...[
+          const AgSection(title: 'Description'),
+          Text(text, style: AgText.body),
         ],
-      ),
+        if (document.subject != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AgTextButton(
+              label: 'Voir le dossier',
+              icon: AgFileIcons.file,
+              onPressed: () => _openFolder(viewModel),
+            ),
+          ),
+        const AgNote(text: DocumentDetailScreen.note),
+      ],
     );
   }
 }

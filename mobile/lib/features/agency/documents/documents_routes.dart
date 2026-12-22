@@ -8,6 +8,7 @@ import '../../../core/routes/route_args.dart';
 import '../../../core/routes/route_error_screen.dart';
 import '../../../core/services/api_client.dart';
 import '../../profiles/widgets/profile_route_gate.dart';
+import '../compliance/compliance_providers.dart';
 import '../widgets/agency_gate.dart';
 import 'display/documents_display_specs.dart';
 import 'models/deposit_models.dart';
@@ -67,10 +68,7 @@ Widget? agencyDocumentsPage(String? name, Object? arguments) => switch (name) {
         create: (_) =>
             DocumentsOverviewViewModel(service, organization)..load(),
       ),
-      ChangeNotifierProvider(
-        create: (_) =>
-            ListDisplayController<LibraryDocument>(documentsDisplay)..load(),
-      ),
+      ...complianceBoardProviders(organization),
     ],
     child: const DocumentsHomeScreen(),
   ),

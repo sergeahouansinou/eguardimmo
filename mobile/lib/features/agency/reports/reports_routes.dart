@@ -11,6 +11,7 @@ import '../widgets/agency_gate.dart';
 import 'analytics_route.dart';
 import 'models/attestation.dart';
 import 'models/attestation_args.dart';
+import 'models/report_kind.dart';
 import 'reports_providers.dart';
 import 'screens/attestations_screen.dart';
 import 'screens/report_screen.dart';
@@ -35,6 +36,21 @@ Widget _attestations({String? leaseId, AttestationType? type}) => _page(
   child: (organization) => AttestationsScreen(organization: organization),
 );
 
+Widget _report(FigureReportArgs args) => _page(
+  providers: (organization) =>
+      reportDetailProviders(organization, period: args.period),
+  child: (organization) => ReportScreen(
+    organization: organization,
+    kind: args.kind,
+    period: args.period,
+    reportId: args.reportId,
+  ),
+);
+
+/// `agencyReport` : `ResourceArgs(id)` ouvre le compte rendu `id` ;
+/// `FigureReportArgs` ouvre le rapport demandé (chiffres de l'agence ou
+/// compte rendu).
+///
 /// `agencyAttestations` : sans argument, aucun bail n'est choisi ;
 /// `AttestationArgs(leaseId)` ou `ResourceArgs(leaseId)` ouvre l'écran avec
 /// ce bail prérempli.
@@ -43,13 +59,15 @@ Widget? agencyReportsPage(String? name, Object? arguments) => switch (name) {
     providers: reportsHomeProviders,
     child: (organization) => ReportsHomeScreen(organization: organization),
   ),
-  RouteName.agencyReport => resourcePage(
-    arguments,
-    (id) => _page(
-      providers: (organization) => reportDetailProviders(organization, id),
-      child: (organization) => ReportScreen(organization: organization),
+  RouteName.agencyReport => switch (arguments) {
+    final FigureReportArgs args => _report(args),
+    _ => resourcePage(
+      arguments,
+      (id) => _report(
+        FigureReportArgs(kind: ReportKind.managementReport, reportId: id),
+      ),
     ),
-  ),
+  },
   RouteName.agencyAnalytics => ProfileRouteGate(
     builder: (_) => AgencyGate(
       builder: (_, organization) => AnalyticsRoute(organization: organization),

@@ -4,11 +4,8 @@ import 'package:provider/provider.dart';
 import '../../../../core/documents/document_viewer.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
-import '../../../../core/services/api_exception.dart';
 import '../../../../core/services/app_clock.dart';
-import '../../../../core/services/file_sharer.dart';
 import '../../../../core/state/idempotent_writes.dart';
-import '../../../../core/utils/api_error_text.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/confirm_sheet.dart';
 import '../models/report_commands.dart';
@@ -153,24 +150,6 @@ class const ReportFlows({
         fileName: ref.fileName,
         load: () => service.pdf(organization, ref.id),
       );
-
-  Future<void> shareCsv(BuildContext context, ManagementReportRef ref) async {
-    final sharer = context.read<FileSharer>();
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      final file = await service.linesCsv(organization, ref.id);
-      await sharer.share(
-        file.bytes,
-        fileName: file.fileName ?? '${ref.fileName}.csv',
-        mimeType: 'text/csv',
-      );
-    } on ApiException catch (error) {
-      final text = error.code == 'two_factor_required'
-          ? 'L’export des écritures exige la double authentification : activez-la depuis votre profil.'
-          : ApiErrorText.of(error);
-      messenger.showSnackBar(SnackBar(content: Text(text)));
-    }
-  }
 }
 
 class const ManagementReportRef({
