@@ -1,30 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../../core/display/display_list_view.dart';
-import '../../../../../core/display/list_display_controller.dart';
 import '../../../../../core/routes/app_routes.dart';
-import '../../../../../core/routes/route_args.dart';
-import '../../../../../core/utils/formatters.dart';
-import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/widgets/async_body.dart';
 import '../../../../../core/widgets/confirm_sheet.dart';
-import '../../../../../core/widgets/info_card.dart';
 import '../../../../../core/widgets/inline_message.dart';
-import '../../../../../core/widgets/key_value_row.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
-import '../../../../../core/widgets/underline_tabs.dart';
 import '../../../../../core/widgets/write_reporting.dart';
 import '../../viewmodels/money_access_viewmodel.dart';
+import '../models/installment.dart';
+import '../models/installment_query.dart';
 import '../models/rent_access.dart';
 import '../models/rent_rows.dart';
-import '../rent_route_names.dart';
-import '../services/rent_read_service.dart';
 import '../viewmodels/installments_viewmodel.dart';
-import '../viewmodels/lease_search_viewmodel.dart';
 import '../widgets/batch_message.dart';
-import '../widgets/lease_search_sheet.dart';
-import '../widgets/period_sheet.dart';
-import '../widgets/rent_tiles.dart';
+import '../widgets/installment_card.dart';
+import '../widgets/installment_filter_sheet.dart';
+import '../widgets/installment_menu.dart';
+import '../widgets/reg/reg_controls.dart';
+import '../widgets/reg/reg_parts.dart';
+import '../widgets/reg/reg_sheets.dart';
+import '../widgets/reg/reg_style.dart';
+import '../widgets/rent_navigation.dart';
+import '../widgets/series_card.dart';
+import '../widgets/totals_row.dart';
 
 class const InstallmentsScreen({super.key}) extends StatefulWidget {
   @override
@@ -34,96 +34,137 @@ class const InstallmentsScreen({super.key}) extends StatefulWidget {
 class _InstallmentsScreenState()
     extends State<InstallmentsScreen>
     with WriteReporting<InstallmentsScreen> {
-  Future<void> _issueDue(InstallmentsViewModel viewModel) async {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _filters(InstallmentsViewModel viewModel) async {
+    final next = await showInstallmentFilters(context, viewModel.filters);
+    if (next != null) await viewModel.applyFilters(next);
+  }
+
+  Future<void> _issue(InstallmentsViewModel viewModel, Installment item) async {
     final confirmed = await confirmAction(
       context,
-      title: 'Émettre les avis échus ?',
-      message: 'Les avis des échéances à venir dont la date d’avis est atteinte sont numérotés et figés, 50 au plus par lot. Le locataire est notifié à l’émission.',
-      confirmLabel: 'Émettre les avis',
+      title: 'Émettre l’avis d’échéance ?',
+      message: 'L’avis est numéroté et figé, et le loyer est appelé au grand livre. Le locataire est notifié à l’émission.',
+      confirmLabel: 'Émettre l’avis',
       keepLabel: 'Revenir',
       destructive: false,
     );
-    if (confirmed && mounted) {
-      await report(viewModel.issueDueNotices, 'Émission terminée.');
+    if (!confirmed || !mounted) return;
+    final done = await report(
+      () => viewModel.issueNotice(item.id),
+      'Avis d’échéance émis',
+    );
+    if (done && mounted) showRentToast(context, 'Avis d’échéance émis');
+  }
+
+  Future<void> _cancel(
+    InstallmentsViewModel viewModel,
+    Installment item,
+  ) async {
+    final reason = await askCancellationReason(
+      context,
+      title: 'Annuler l’échéance',
+      message: 'L’appel de loyer est contrepassé au grand livre. La période reste prise : elle ne sera jamais régénérée.',
+      placeholder: 'Ex. bail transféré, erreur de période…',
+    );
+    if (reason == null || !mounted) return;
+    await report(() => viewModel.cancel(item.id, reason), 'Échéance annulée');
+  }
+
+  Future<void> _generate(
+    InstallmentsViewModel viewModel,
+    String leaseId,
+  ) async {
+    final done = await report(
+      () => viewModel.generate(leaseId),
+      'Génération terminée',
+    );
+    if (done && mounted) {
+      showRentToast(
+        context,
+        viewModel.generation?.summary ?? 'Génération terminée',
+      );
     }
   }
 
-  Future<void> _pickLease(InstallmentsViewModel viewModel) async {
-    final search = LeaseSearchViewModel(
-      context.read<RentReadService>(),
-      viewModel.organization,
-    );
-    final lease = await pickLease(context, search);
-    search.dispose();
-    if (lease == null || !mounted) return;
-    await Navigator.pushNamed<Object?>(
+  void _menu(
+    InstallmentsViewModel viewModel,
+    InstallmentRow row,
+    RentAccess access,
+  ) {
+    final item = row.installment;
+    final organization = viewModel.organization;
+    showInstallmentMenu(
       context,
-      RentRoutes.lease,
-      arguments: ResourceArgs(lease.id),
+      row: row,
+      canRecord: access.canRecord,
+      canOperate: access.canOperate,
+      handlers: InstallmentMenuHandlers(
+        onDetail: () => RentNavigation.detail(context, item.id),
+        onRecord: () => RentNavigation.record(context, item),
+        onRemind: () => RentNavigation.remind(context, item),
+        onPayments: () => RentNavigation.payments(context, item.id),
+        onDownloadReceipt: () =>
+            RentNavigation.document(context, organization, item)?.call(),
+        onDownloadNotice: () =>
+            RentNavigation.document(context, organization, item)?.call(),
+        onIssueNotice: () => _issue(viewModel, item),
+        onCancel: () => _cancel(viewModel, item),
+      ),
     );
-    if (mounted) await viewModel.load();
-  }
-
-  Future<void> _editPeriod(InstallmentsViewModel viewModel) async {
-    final period = await pickPeriod(context, (
-      from: viewModel.from,
-      to: viewModel.to,
-    ));
-    if (period != null) await viewModel.setPeriod(period.from, period.to);
   }
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<InstallmentsViewModel>();
-    final display = context.read<ListDisplayController<InstallmentRow>>();
     final access = RentAccess(
       context.watch<MoneyAccessViewModel>().state.dataOrNull,
     );
-    final data = viewModel.state.dataOrNull;
+    final ordinary = viewModel.tab == InstallmentsTab.ordinary;
     return SubPageScaffold(
-      title: 'Appels de loyer',
+      title: 'Quittances',
       fallbackRoute: RouteName.agencyMoneyHome,
-      action: access.canOperate
-          ? TextButton(
-              onPressed: viewModel.busy ? null : () => _issueDue(viewModel),
-              child: const Text('Avis échus'),
+      action: ordinary
+          ? StatusSelect<QuickStatus>(
+              options: [
+                for (final s in QuickStatus.values) (label: s.label, value: s),
+              ],
+              selected: viewModel.status,
+              onChanged: viewModel.selectStatus,
             )
-          : null,
-      bottom: UnderlineTabs(
-        labels: [for (final filter in InstallmentFilter.values) filter.label],
-        selectedIndex: viewModel.filter.index,
-        onChanged: (index) => viewModel.select(InstallmentFilter.values[index]),
-      ),
-      footer: access.canOperate
-          ? AppButton(
-              label: 'Générer des échéances',
-              expanded: true,
-              onPressed: viewModel.busy ? null : () => _pickLease(viewModel),
-            )
-          : null,
-      body: DisplayListView<InstallmentRow>(
-        controller: display,
-        state: viewModel.state.map((data) => data.items),
-        onRefresh: viewModel.load,
-        emptyMessage: 'Aucune échéance pour ces critères.',
-        header: [
-          _PeriodRow(viewModel: viewModel, onTap: () => _editPeriod(viewModel)),
-          if (writeError case final message?) InlineMessage(message: message),
-          if (viewModel.report case final batch?) BatchMessage(report: batch),
-          if (data != null && (data.truncated || data.directoryFailed))
-            ListNotices(
-              truncated: data.truncated,
-              directoryFailed: data.directoryFailed,
+          : StatusSelect<SeriesFilter>(
+              options: [
+                for (final s in SeriesFilter.values) (label: s.label, value: s),
+              ],
+              selected: viewModel.seriesFilter,
+              onChanged: viewModel.selectSeries,
             ),
-        ],
-        itemBuilder: (context, row, mode) => installmentTile(
-          context,
-          row,
-          mode,
-          () => Navigator.pushNamed<Object?>(
-            context,
-            RentRoutes.installment,
-            arguments: ResourceArgs(row.installment.id),
+      bottom: EqualTabs(
+        labels: [for (final tab in InstallmentsTab.values) tab.label],
+        selected: viewModel.tab.index,
+        onChanged: (i) => viewModel.selectTab(InstallmentsTab.values[i]),
+      ),
+      body: AsyncBody<InstallmentsData>(
+        state: viewModel.state,
+        onRetry: viewModel.load,
+        builder: (context, data) => RefreshIndicator(
+          onRefresh: viewModel.load,
+          child: _Content(
+            viewModel: viewModel,
+            data: data,
+            access: access,
+            search: _search,
+            writeError: writeError,
+            onFilters: () => _filters(viewModel),
+            onMenu: (row) => _menu(viewModel, row, access),
+            onGenerate: (leaseId) => _generate(viewModel, leaseId),
           ),
         ),
       ),
@@ -131,24 +172,99 @@ class _InstallmentsScreenState()
   }
 }
 
-class const _PeriodRow({
+class const _Content({
   required final InstallmentsViewModel viewModel,
-  required final VoidCallback onTap,
+  required final InstallmentsData data,
+  required final RentAccess access,
+  required final TextEditingController search,
+  required final String? writeError,
+  required final VoidCallback onFilters,
+  required final ValueChanged<InstallmentRow> onMenu,
+  required final ValueChanged<String> onGenerate,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final from = viewModel.from;
-    final to = viewModel.to;
-    final value = switch ((from, to)) {
-      (null, null) => 'Toutes les dates',
-      (final f?, null) => 'Dès le ${Formatters.dateLong(f)}',
-      (null, final t?) => 'Jusqu’au ${Formatters.dateLong(t)}',
-      (final f?, final t?) => Formatters.dateRange(f, t),
-    };
-    return InfoCard(
-      onTap: onTap,
-      semanticLabel: 'Modifier la période : $value',
-      child: KeyValueRow(label: 'Échéances', value: value),
+    final ordinary = viewModel.tab == InstallmentsTab.ordinary;
+    final rows = viewModel.visibleRows;
+    final series = viewModel.visibleSeries;
+    final totals = viewModel.totals;
+    final empty = ordinary ? rows.isEmpty : series.isEmpty;
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(10, 12, 10, 24),
+      children: [
+        Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: RegSearchField(
+                controller: search,
+                hint: 'Locataire, bien ou référence…',
+                label: 'Rechercher une quittance',
+                onChanged: viewModel.setQuery,
+              ),
+            ),
+            FilterButton(active: viewModel.activeFilters, onPressed: onFilters),
+          ],
+        ),
+        if (writeError case final message?) ...[
+          const SizedBox(height: AppSpacing.sm),
+          InlineMessage(message: message),
+        ],
+        if (data.truncated || data.directoryFailed) ...[
+          const SizedBox(height: AppSpacing.sm),
+          ListNotices(
+            truncated: data.truncated,
+            directoryFailed: data.directoryFailed,
+          ),
+        ],
+        if (ordinary && totals != null) ...[
+          const SizedBox(height: 10),
+          TotalsRow(totals: totals),
+        ],
+        const SizedBox(height: 10),
+        if (empty)
+          const RegEmpty(
+            icon: RentIcons.emptyDocs,
+            title: 'Aucune quittance trouvée',
+            message: 'Modifiez votre recherche ou vos filtres.',
+          )
+        else if (ordinary)
+          RegList(
+            children: [
+              for (final row in rows)
+                InstallmentCard(
+                  key: ValueKey(row.installment.id),
+                  row: row,
+                  canRecord: access.canRecord,
+                  onDetail: () =>
+                      RentNavigation.detail(context, row.installment.id),
+                  onRecord: () =>
+                      RentNavigation.record(context, row.installment),
+                  onDownload: RentNavigation.document(
+                    context,
+                    viewModel.organization,
+                    row.installment,
+                  ),
+                  onMore: () => onMenu(row),
+                ),
+            ],
+          )
+        else
+          RegList(
+            children: [
+              for (final row in series)
+                SeriesCard(
+                  key: ValueKey(row.lease.id),
+                  row: row,
+                  canOperate: access.canOperate,
+                  busy: viewModel.busy,
+                  onGenerate: () => onGenerate(row.lease.id),
+                  onLease: () => RentNavigation.lease(context, row.lease.id),
+                ),
+            ],
+          ),
+      ],
     );
   }
 }

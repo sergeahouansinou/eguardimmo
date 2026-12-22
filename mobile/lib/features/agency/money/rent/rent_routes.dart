@@ -13,28 +13,27 @@ import '../widgets/money_org_page.dart';
 import 'display/rent_display_specs.dart';
 import 'models/payment_commands.dart';
 import 'models/rent_overview.dart';
-import 'models/rent_receipt.dart';
-import 'models/rent_rows.dart';
 import 'rent_route_names.dart';
 import 'screens/installment_detail_screen.dart';
+import 'screens/installment_payments_screen.dart';
 import 'screens/installments_screen.dart';
 import 'screens/lease_rent_screen.dart';
+import 'screens/new_installment_screen.dart';
+import 'screens/new_payment_screen.dart';
 import 'screens/payment_detail_screen.dart';
 import 'screens/payments_screen.dart';
-import 'screens/receipt_detail_screen.dart';
-import 'screens/receipts_screen.dart';
-import 'screens/record_payment_screen.dart';
 import 'screens/rent_overview_screen.dart';
+import 'services/online_read_service.dart';
 import 'services/rent_read_service.dart';
 import 'services/rent_write_service.dart';
 import 'viewmodels/installment_detail_viewmodel.dart';
+import 'viewmodels/installment_payments_viewmodel.dart';
 import 'viewmodels/installments_viewmodel.dart';
 import 'viewmodels/lease_rent_viewmodel.dart';
+import 'viewmodels/new_installment_viewmodel.dart';
+import 'viewmodels/new_payment_viewmodel.dart';
 import 'viewmodels/payment_detail_viewmodel.dart';
 import 'viewmodels/payments_viewmodel.dart';
-import 'viewmodels/receipt_detail_viewmodel.dart';
-import 'viewmodels/receipts_viewmodel.dart';
-import 'viewmodels/record_payment_viewmodel.dart';
 import 'viewmodels/rent_overview_viewmodel.dart';
 
 List<SingleChildWidget> _services(String organization) => [
@@ -43,6 +42,9 @@ List<SingleChildWidget> _services(String organization) => [
   ),
   Provider<RentWriteService>(
     create: (c) => RentWriteService(c.read<ApiClient>()),
+  ),
+  Provider<OnlineReadService>(
+    create: (c) => OnlineReadService(c.read<ApiClient>()),
   ),
   ChangeNotifierProvider(
     create: (c) => MoneyAccessViewModel(
@@ -90,7 +92,7 @@ Widget? rentPageWith(String? name, Object? arguments, MoneyPageWrapper wrap) {
       ],
       child: const RentOverviewScreen(),
     ),
-    MoneyRoutes.installments => page(
+    MoneyRoutes.installments || MoneyRoutes.receipts => page(
       providers: (organization) => [
         ChangeNotifierProvider(
           create: (c) => InstallmentsViewModel(
@@ -99,43 +101,21 @@ Widget? rentPageWith(String? name, Object? arguments, MoneyPageWrapper wrap) {
             organization,
           )..load(),
         ),
-        ChangeNotifierProvider(
-          create: (_) =>
-              ListDisplayController<InstallmentRow>(installmentsDisplay)
-                ..load(),
-        ),
       ],
       child: const InstallmentsScreen(),
     ),
     MoneyRoutes.payments => page(
       providers: (organization) => [
         ChangeNotifierProvider(
-          create: (c) =>
-              PaymentsViewModel(c.read<RentReadService>(), organization)
-                ..load(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) =>
-              ListDisplayController<PaymentRow>(paymentsDisplay)..load(),
-        ),
-      ],
-      child: const PaymentsScreen(),
-    ),
-    MoneyRoutes.receipts => page(
-      providers: (organization) => [
-        ChangeNotifierProvider(
-          create: (c) => ReceiptsViewModel(
+          create: (c) => PaymentsViewModel(
             c.read<RentReadService>(),
+            c.read<OnlineReadService>(),
             c.read<RentWriteService>(),
             organization,
           )..load(),
         ),
-        ChangeNotifierProvider(
-          create: (_) =>
-              ListDisplayController<RentReceipt>(receiptsDisplay)..load(),
-        ),
       ],
-      child: const ReceiptsScreen(),
+      child: const PaymentsScreen(),
     ),
     RentRoutes.installment => resourcePage(
       arguments,
@@ -171,22 +151,6 @@ Widget? rentPageWith(String? name, Object? arguments, MoneyPageWrapper wrap) {
         child: const PaymentDetailScreen(),
       ),
     ),
-    RentRoutes.receipt => resourcePage(
-      arguments,
-      (id) => page(
-        providers: (organization) => [
-          ChangeNotifierProvider(
-            key: ValueKey(id),
-            create: (c) => ReceiptDetailViewModel(
-              c.read<RentReadService>(),
-              organization,
-              id,
-            )..load(),
-          ),
-        ],
-        child: const ReceiptDetailScreen(),
-      ),
-    ),
     RentRoutes.lease => resourcePage(
       arguments,
       (id) => page(
@@ -205,25 +169,46 @@ Widget? rentPageWith(String? name, Object? arguments, MoneyPageWrapper wrap) {
       ),
     ),
     RentRoutes.newPayment => page(
-      providers: (organization) {
-        final target = arguments is PaymentTarget ? arguments : null;
-        return [
-          ChangeNotifierProvider(
-            create: (c) {
-              final viewModel = RecordPaymentViewModel(
-                c.read<RentReadService>(),
-                c.read<RentWriteService>(),
-                organization,
-                leaseId: target?.leaseId,
-              );
-              if (target != null) viewModel.load();
-              return viewModel;
-            },
-          ),
-        ];
-      },
-      child: RecordPaymentScreen(
+      providers: (organization) => [
+        ChangeNotifierProvider(
+          create: (c) => NewPaymentViewModel(
+            c.read<RentReadService>(),
+            c.read<RentWriteService>(),
+            organization,
+          )..load(),
+        ),
+      ],
+      child: NewPaymentScreen(
         target: arguments is PaymentTarget ? arguments : null,
+      ),
+    ),
+    RentRoutes.newInstallment => page(
+      providers: (organization) => [
+        ChangeNotifierProvider(
+          create: (c) => NewInstallmentViewModel(
+            c.read<RentReadService>(),
+            c.read<RentWriteService>(),
+            organization,
+          )..load(),
+        ),
+      ],
+      child: const NewInstallmentScreen(),
+    ),
+    RentRoutes.installmentPayments => resourcePage(
+      arguments,
+      (id) => page(
+        providers: (organization) => [
+          ChangeNotifierProvider(
+            key: ValueKey(id),
+            create: (c) => InstallmentPaymentsViewModel(
+              c.read<RentReadService>(),
+              c.read<RentWriteService>(),
+              organization,
+              id,
+            )..load(),
+          ),
+        ],
+        child: const InstallmentPaymentsScreen(),
       ),
     ),
     _ => null,
@@ -238,6 +223,7 @@ const Map<String, String> rentParents = {
   RentRoutes.installment: MoneyRoutes.installments,
   RentRoutes.payment: MoneyRoutes.payments,
   RentRoutes.newPayment: MoneyRoutes.payments,
-  RentRoutes.receipt: MoneyRoutes.receipts,
+  RentRoutes.newInstallment: MoneyRoutes.installments,
+  RentRoutes.installmentPayments: RentRoutes.installment,
   RentRoutes.lease: MoneyRoutes.rentOverview,
 };

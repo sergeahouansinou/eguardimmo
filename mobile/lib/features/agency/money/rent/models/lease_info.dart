@@ -5,6 +5,8 @@ class const LeaseInfo({
   required final String reference,
   required final String currency,
   required final String phase,
+  required final String periodicity,
+  required final DateTime startsOn,
   required final List<String> tenantNames,
   final String? unitLabel,
 }) {
@@ -15,6 +17,8 @@ class const LeaseInfo({
       reference: Json.string(json, 'reference'),
       currency: Json.string(json, 'currency'),
       phase: Json.string(json, 'phase'),
+      periodicity: Json.string(json, 'periodicity'),
+      startsOn: Json.day(json, 'starts_on'),
       unitLabel: unit == null
           ? null
           : '${Json.string(Json.child(unit, 'property'), 'name')} · ${Json.string(unit, 'reference')}',
@@ -27,6 +31,16 @@ class const LeaseInfo({
 
   String get tenantLabel =>
       tenantNames.isEmpty ? 'Locataire non renseigné' : tenantNames.join(', ');
+
+  bool get isEnded => phase == 'ended';
+
+  String get periodicityLabel => switch (periodicity) {
+    'monthly' => 'Mensuelle',
+    'quarterly' => 'Trimestrielle',
+    'semiannual' => 'Semestrielle',
+    'annual' => 'Annuelle',
+    _ => periodicity,
+  };
 
   String get title => '$tenantLabel · $reference';
 }

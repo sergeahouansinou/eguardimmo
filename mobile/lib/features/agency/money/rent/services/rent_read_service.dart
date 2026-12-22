@@ -6,6 +6,7 @@ import '../../../../../core/utils/path_ids.dart';
 import '../models/installment.dart';
 import '../models/lease_balance.dart';
 import '../models/lease_info.dart';
+import '../models/lease_terms.dart';
 import '../models/rent_overview.dart';
 import '../models/rent_payment.dart';
 import '../models/rent_receipt.dart';
@@ -195,6 +196,18 @@ class const RentReadService(final ApiClient _api) {
     String organization,
     String leaseId,
   ) async => LeaseInfo.fromJson(
+    Json.data(
+      await _api.get(
+        '/org/${PathIds.segment(organization)}/leases/${PathIds.uuid(leaseId)}',
+      ),
+      'bail',
+    ),
+  );
+
+  Future<LeaseTerms> leaseTerms(
+    String organization,
+    String leaseId,
+  ) async => LeaseTerms.fromJson(
     Json.data(
       await _api.get(
         '/org/${PathIds.segment(organization)}/leases/${PathIds.uuid(leaseId)}',

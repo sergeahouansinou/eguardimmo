@@ -1,26 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../../core/routes/route_args.dart';
-import '../../../../../core/theme/app_palette.dart';
-import '../../../../../core/theme/app_spacing.dart';
-import '../../../../../core/widgets/action_row.dart';
-import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/documents/document_viewer.dart';
+import '../../../../../core/models/money.dart';
+import '../../../../../core/state/idempotent_writes.dart';
+import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/async_body.dart';
 import '../../../../../core/widgets/confirm_sheet.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
-import '../../../../../core/widgets/write_reporting.dart';
 import '../../money_route_names.dart';
 import '../../viewmodels/money_access_viewmodel.dart';
 import '../models/installment_detail.dart';
-import '../models/payment_commands.dart';
 import '../models/rent_access.dart';
-import '../rent_route_names.dart';
+import '../models/rent_enums.dart';
 import '../viewmodels/installment_detail_viewmodel.dart';
-import '../widgets/installment_sections.dart';
-import '../widgets/reason_sheet.dart';
-import '../widgets/rent_documents.dart';
+import '../widgets/linked_payments.dart';
+import '../widgets/payment_messages.dart';
+import '../widgets/pdf_block.dart';
+import '../widgets/record_payment_sheet.dart';
+import '../widgets/reg/dock_bar.dart';
+import '../widgets/reg/reg_controls.dart';
+import '../widgets/reg/reg_parts.dart';
+import '../widgets/reg/reg_sheets.dart';
+import '../widgets/reg/reg_style.dart';
+import '../widgets/rent_navigation.dart';
 import '../widgets/rent_text.dart';
 
 class const InstallmentDetailScreen({super.key}) extends StatefulWidget {
@@ -29,9 +33,26 @@ class const InstallmentDetailScreen({super.key}) extends StatefulWidget {
       _InstallmentDetailScreenState();
 }
 
-class _InstallmentDetailScreenState()
-    extends State<InstallmentDetailScreen>
-    with WriteReporting<InstallmentDetailScreen> {
+class _InstallmentDetailScreenState() extends State<InstallmentDetailScreen> {
+  String? _error;
+
+  Future<void> _run(
+    Future<WriteResult> Function() action,
+    String success,
+  ) async {
+    setState(() => _error = null);
+    final result = await action();
+    if (!mounted) return;
+    switch (result) {
+      case WriteDone():
+        showRentToast(context, success);
+      case WriteRefused(:final message):
+        setState(() => _error = message);
+      case WriteIgnored():
+        break;
+    }
+  }
+
   Future<void> _issueNotice(InstallmentDetailViewModel viewModel) async {
     final confirmed = await confirmAction(
       context,
@@ -42,7 +63,7 @@ class _InstallmentDetailScreenState()
       destructive: false,
     );
     if (confirmed && mounted) {
-      await report(viewModel.issueNotice, 'Avis d’échéance émis.');
+      await _run(viewModel.issueNotice, 'Avis d’échéance émis');
     }
   }
 
@@ -56,39 +77,76 @@ class _InstallmentDetailScreenState()
       destructive: false,
     );
     if (confirmed && mounted) {
-      await report(viewModel.issueReceipt, 'Quittance émise.');
+      await _run(viewModel.issueReceipt, 'Quittance émise');
     }
   }
 
-  Future<void> _cancel(InstallmentDetailViewModel viewModel) async {
-    final reason = await askReason(
+  Future<void> _cancelInstallment(
+    InstallmentDetailViewModel viewModel,
+    InstallmentDetail detail,
+  ) async {
+    if (detail.payments.any((payment) => !payment.isCancelled)) {
+      showRentToast(context, 'Annulez d’abord les paiements liés');
+      return;
+    }
+    final reason = await askCancellationReason(
       context,
-      title: 'Annuler l’échéance ?',
-      message: 'L’appel de loyer est contrepassé au grand livre. La période reste prise : elle ne sera jamais régénérée. Une échéance encaissée ne s’annule qu’après l’annulation de ses paiements.',
-      placeholder: 'Ex. Bail résilié avant cette période',
-      submitLabel: 'Annuler l’échéance',
+      title: 'Annuler l’échéance',
+      message: 'L’appel de loyer est contrepassé ; la période reste prise.',
+      label: 'Motif',
+      placeholder: 'Raison de l’annulation…',
     );
-    if (reason != null && mounted) {
-      await report(() => viewModel.cancel(reason), 'Échéance annulée.');
-    }
+    if (reason == null || !mounted) return;
+    await _run(() => viewModel.cancel(reason), 'Échéance annulée');
   }
 
-  void _recordPayment(InstallmentDetail detail) {
-    final outstanding = detail.installment.outstanding;
-    Navigator.pushNamed<Object?>(
+  Future<void> _cancelPayment(
+    InstallmentDetailViewModel viewModel,
+    InstallmentDetail detail,
+    String paymentId,
+  ) async {
+    final receipt = detail.installment.receipt;
+    final paid = detail.installment.status == InstallmentStatus.paid;
+    final reason = await askCancellationReason(
       context,
-      RentRoutes.newPayment,
-      arguments: PaymentTarget(
-        leaseId: detail.installment.leaseId,
-        context: RentText.period(
-          detail.installment.periodStart,
-          detail.installment.periodEnd,
-        ),
-        suggested: outstanding,
-      ),
-    ).then((_) {
-      if (mounted) context.read<InstallmentDetailViewModel>().load();
-    });
+      title: 'Annuler le paiement',
+      message:
+          'L’écriture est contrepassée, rien n’est supprimé.${paid && receipt != null ? ' La quittance ${receipt.number} sera déclarée nulle.' : ''}',
+      label: 'Motif',
+      placeholder: 'Raison de l’annulation…',
+    );
+    if (reason == null || !mounted) return;
+    await _run(
+      () => viewModel.cancelPayment(paymentId, reason),
+      paid && receipt != null
+          ? 'Paiement annulé · quittance ${receipt.number} déclarée nulle'
+          : 'Paiement annulé',
+    );
+  }
+
+  Future<void> _record(
+    InstallmentDetailViewModel viewModel,
+    InstallmentDetail detail,
+  ) async {
+    final item = detail.installment;
+    final due = item.outstanding;
+    if (due == null) return;
+    final done = await showRecordPaymentSheet(
+      context,
+      leaseId: item.leaseId,
+      due: due,
+      leaseBalance: detail.balance.balance,
+      onSubmit: viewModel.recordPayment,
+    );
+    if (done == true && mounted) {
+      final recorded = viewModel.recorded;
+      showRentToast(
+        context,
+        recorded == null
+            ? 'Paiement enregistré'
+            : paymentConfirmation(recorded),
+      );
+    }
   }
 
   @override
@@ -99,153 +157,234 @@ class _InstallmentDetailScreenState()
     );
     final detail = viewModel.state.dataOrNull;
     return SubPageScaffold(
-      title: 'Échéance',
+      title: 'Quittance',
       fallbackRoute: MoneyRoutes.installments,
-      footer: detail == null ? null : _footer(viewModel, detail, access),
+      footer: detail == null ? null : _dock(viewModel, detail, access),
       body: AsyncBody<InstallmentDetail>(
         state: viewModel.state,
         onRetry: viewModel.load,
         builder: (context, detail) => RefreshIndicator(
           onRefresh: viewModel.load,
           child: _Content(
+            viewModel: viewModel,
             detail: detail,
-            writeError: writeError,
             access: access,
-            organization: viewModel.organization,
-            onCancel: () => _cancel(viewModel),
+            error: _error,
+            onCancelPayment: (id) => _cancelPayment(viewModel, detail, id),
           ),
         ),
       ),
     );
   }
 
-  Widget? _footer(
+  Widget? _dock(
     InstallmentDetailViewModel viewModel,
     InstallmentDetail detail,
     RentAccess access,
   ) {
     final item = detail.installment;
-    if (item.canIssueNotice && access.canOperate) {
-      return AppButton(
+    final organization = viewModel.organization;
+    final document = RentNavigation.document(context, organization, item);
+    final cancelled = item.status == InstallmentStatus.cancelled;
+    final hasPayments = detail.payments.any((p) => !p.isCancelled);
+    final danger = access.canOperate && item.canCancel && !cancelled
+        ? DockAction(
+            label: 'Annuler l’échéance',
+            icon: RentIcons.cancel,
+            muted: hasPayments,
+            onPressed: () => _cancelInstallment(viewModel, detail),
+          )
+        : null;
+    DockAction? primary;
+    final secondary = <DockAction>[];
+    if (item.status == InstallmentStatus.paid) {
+      if (item.receipt == null &&
+          item.receiptState.canIssue &&
+          access.canOperate) {
+        primary = DockAction(
+          label: 'Émettre la quittance',
+          icon: RentIcons.issue,
+          loading: viewModel.busy,
+          onPressed: () => _issueReceipt(viewModel),
+        );
+      } else if (document != null) {
+        primary = DockAction(
+          label: 'Télécharger le PDF',
+          icon: RentIcons.download,
+          onPressed: document,
+        );
+      }
+    } else if (item.canRecordPayment && access.canRecord) {
+      primary = DockAction(
+        label: 'Enregistrer un paiement',
+        icon: RentIcons.addPayment,
+        loading: viewModel.busy,
+        onPressed: () => _record(viewModel, detail),
+      );
+      if (document != null) {
+        secondary.add(
+          DockAction(
+            label: 'Télécharger l’avis d’échéance',
+            icon: RentIcons.download,
+            onPressed: document,
+          ),
+        );
+      }
+    } else if (item.canIssueNotice && access.canOperate) {
+      primary = DockAction(
         label: 'Émettre l’avis d’échéance',
-        expanded: true,
+        icon: RentIcons.issue,
         loading: viewModel.busy,
         onPressed: () => _issueNotice(viewModel),
       );
-    }
-    if (item.canRecordPayment && access.canRecord) {
-      return AppButton(
-        label: 'Enregistrer un paiement',
-        expanded: true,
-        loading: viewModel.busy,
-        onPressed: () => _recordPayment(detail),
+    } else if (document != null) {
+      primary = DockAction(
+        label: 'Télécharger le PDF',
+        icon: RentIcons.download,
+        onPressed: document,
       );
     }
-    if (item.receiptState.canIssue && access.canOperate) {
-      return AppButton(
-        label: 'Émettre la quittance',
-        expanded: true,
-        loading: viewModel.busy,
-        onPressed: () => _issueReceipt(viewModel),
-      );
-    }
-    return null;
+    if (primary == null) return null;
+    return DockBar(primary: primary, secondary: secondary, danger: danger);
   }
 }
 
 class const _Content({
+  required final InstallmentDetailViewModel viewModel,
   required final InstallmentDetail detail,
-  required final String? writeError,
   required final RentAccess access,
-  required final String organization,
-  required final VoidCallback onCancel,
+  required final String? error,
+  required final ValueChanged<String> onCancelPayment,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final item = detail.installment;
-    final theme = Theme.of(context);
-    final now = DateTime.now();
+    final organization = viewModel.organization;
+    final read = viewModel.reader;
+    final paid = item.status == InstallmentStatus.paid;
+    final doc = paid && item.receipt != null ? item.receipt : item.notice;
+    final payments = detail.payments;
+    final hasPayments = payments.any((p) => !p.isCancelled);
+    final (label, tone) = switch (item.status) {
+      InstallmentStatus.cancelled => ('Annulée', RegTone.neutral),
+      InstallmentStatus.paid => ('Quittance', RegTone.success),
+      InstallmentStatus.partiallyPaid => ('Reçu (partiel)', RegTone.info),
+      InstallmentStatus.issued => ('Impayée', RegTone.warning),
+      InstallmentStatus.upcoming => ('À venir', RegTone.info),
+    };
+    final path = paid && item.receipt != null
+        ? read.receiptPath(organization, item.receipt!.id)
+        : read.noticePath(organization, item.id);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.screenGutter),
+      padding: const EdgeInsets.fromLTRB(10, 12, 10, 24),
       children: [
-        if (writeError case final message?) ...[
+        Center(
+          child: BadgeText(label: label, tone: tone),
+        ),
+        if (error case final message?) ...[
+          const SizedBox(height: 8),
           InlineMessage(message: message),
-          const SizedBox(height: AppSpacing.md),
         ],
-        Text(
-          detail.lease?.tenantLabel ?? 'Locataire',
-          style: theme.textTheme.titleLarge,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        RentText.status(item.status, overdue: item.isOverdue),
-        const SizedBox(height: AppSpacing.xl),
-        InstallmentAmounts(installment: item),
-        const SizedBox(height: AppSpacing.section),
-        InstallmentFacts(detail: detail),
-        const SizedBox(height: AppSpacing.section),
-        InstallmentLines(installment: item),
-        if (item.lines.isNotEmpty) const SizedBox(height: AppSpacing.section),
-        InstallmentPayments(
-          detail: detail,
-          onOpen: (payment) => Navigator.pushNamed<Object?>(
-            context,
-            RentRoutes.payment,
-            arguments: ResourceArgs(payment.id),
-          ),
-        ),
-        if (detail.paymentsTruncated) ...[
-          const SizedBox(height: AppSpacing.sm),
-          const InlineMessage(
-            message: 'Historique partiel : seuls les 1 000 derniers paiements du bail ont été lus.',
+        if (item.isOverdue) ...[
+          const SizedBox(height: 8),
+          const Center(
+            child: BadgeText(label: 'En retard', tone: RegTone.danger),
           ),
         ],
-        const SizedBox(height: AppSpacing.section),
-        InstallmentTimeline(
-          detail: detail,
-          today: DateTime(now.year, now.month, now.day),
-        ),
-        const SizedBox(height: AppSpacing.section),
-        ActionRow(
-          alignment: WrapAlignment.start,
-          children: [
-            if (item.notice case final notice?)
-              TextButton(
-                onPressed: () => openNotice(
-                  context,
-                  organization: organization,
-                  installmentId: item.id,
-                  number: notice.number,
-                ),
-                child: const Text('Aperçu de l’avis'),
-              ),
-            if (item.receipt case final receipt?)
-              TextButton(
-                onPressed: () => Navigator.pushNamed<Object?>(
-                  context,
-                  RentRoutes.receipt,
-                  arguments: ResourceArgs(receipt.id),
-                ),
-                child: const Text('Voir la quittance'),
-              ),
-            TextButton(
-              onPressed: () => Navigator.pushNamed<Object?>(
-                context,
-                RentRoutes.lease,
-                arguments: ResourceArgs(item.leaseId),
-              ),
-              child: const Text('Solde du bail'),
+        if (doc != null) ...[
+          const SizedBox(height: 10),
+          PdfBlock(
+            key: ValueKey(doc.id),
+            fileName: '${doc.number}.pdf',
+            load: () => read.file(path),
+            onExpand: () => showDocumentViewer(
+              context,
+              title: '${paid ? 'Quittance' : 'Avis'} ${doc.number}',
+              fileName: '${doc.number}.pdf',
+              load: () => read.file(path),
             ),
-            if (item.canCancel && access.canOperate)
-              TextButton(
-                style: TextButton.styleFrom(
-                  foregroundColor: context.palette.onDangerSoft,
+          ),
+        ],
+        const RegSection(title: 'Informations'),
+        const SizedBox(height: 6),
+        RegList(
+          children: [
+            RegCard(
+              children: [
+                Kvr(label: 'Bail', value: item.leaseReference ?? '—'),
+                Kvr(
+                  label: 'Période',
+                  value: RentText.period(item.periodStart, item.periodEnd),
                 ),
-                onPressed: onCancel,
-                child: const Text('Annuler l’échéance'),
+                Kvr(
+                  label: 'Échéance',
+                  value: Formatters.dateLong(item.dueDate),
+                ),
+                if (item.notice case final notice?)
+                  Kvr(
+                    label: 'Avis émis le',
+                    value:
+                        '${Formatters.dateLong(notice.issuedOn)} · ${notice.number}',
+                  ),
+                if (item.status == InstallmentStatus.cancelled)
+                  Kvr(
+                    label: 'Annulée le',
+                    value: RentText.joined([
+                      item.cancelledOn == null
+                          ? null
+                          : Formatters.dateLong(item.cancelledOn!),
+                      item.cancellationReason,
+                    ]),
+                  ),
+                Kvr(
+                  label: 'Total payé',
+                  value:
+                      (item.paidAmount ?? Money(0, item.total.currency)).text,
+                  tone: RegTone.success,
+                ),
+                Kvr(
+                  label: 'Reste dû',
+                  value: (item.outstanding ?? item.total).text,
+                  tone: (item.outstanding?.minor ?? 1) > 0
+                      ? RegTone.danger
+                      : RegTone.success,
+                ),
+              ],
+            ),
+          ],
+        ),
+        RegSection(
+          title: 'Paiements liés',
+          trailing: RegButton(
+            label: 'Voir tout',
+            kind: RegButtonKind.text,
+            onPressed: () => RentNavigation.payments(context, item.id),
+          ),
+        ),
+        const SizedBox(height: 6),
+        RegList(
+          children: [
+            for (final payment in payments)
+              LinkedPaymentRow(
+                key: ValueKey(payment.id),
+                payment: payment,
+                canCancel: access.canRecord,
+                onCancel: () => onCancelPayment(payment.id),
+              ),
+            if (payments.isEmpty)
+              Text(
+                'Aucun paiement enregistré.',
+                style: RegText.secondary(context),
               ),
           ],
         ),
+        if (hasPayments) ...[
+          const SizedBox(height: 10),
+          const RegNote(
+            text: 'Une échéance encaissée ne s’annule qu’après l’annulation de ses paiements.',
+          ),
+        ],
       ],
     );
   }
