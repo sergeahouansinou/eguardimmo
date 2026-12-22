@@ -68,6 +68,7 @@ Future<Harness> pumpApp(
   String location = RouteName.explore,
   Size size = const Size(390, 844),
   double textScale = 1,
+  bool disableAnimations = false,
   List<Map<String, Object?>>? profiles,
   Set<String> paymentHosts = const {'pay.fake.invalid'},
   PhotoPicker? photoPicker,
@@ -135,8 +136,10 @@ Future<Harness> pumpApp(
           onGenerateRoute: RouterManager.generateRoute,
           navigatorObservers: [router],
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: disableAnimations,
+            ),
             child: child!,
           ),
         ),

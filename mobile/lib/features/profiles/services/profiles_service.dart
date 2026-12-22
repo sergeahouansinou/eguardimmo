@@ -58,6 +58,8 @@ class const ProfilesService(
             organization: organization,
             logoVersion: logoVersion,
             role: Json.stringOrNull(meta, 'role'),
+            suspended: Json.booleanOrNull(meta, 'suspended') ?? false,
+            address: Json.stringOrNull(meta, 'address'),
           ),
           'individual' => AppProfile(
             id: id,
@@ -66,6 +68,8 @@ class const ProfilesService(
             organization: organization,
             logoVersion: logoVersion,
             role: Json.stringOrNull(meta, 'role'),
+            suspended: Json.booleanOrNull(meta, 'suspended') ?? false,
+            address: Json.stringOrNull(meta, 'address'),
           ),
           final other => _skip('type d’organisation « $other »'),
         };

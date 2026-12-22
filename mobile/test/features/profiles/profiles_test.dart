@@ -65,6 +65,46 @@ void main() {
     ]);
   });
 
+  test('une agence suspendue et son adresse sont lues dans meta', () async {
+    final api = FakeApiClient(
+      (_) => Fixtures.profiles([
+        Fixtures.organizationProfile(kind: 'agency'),
+        Fixtures.organizationProfile(
+          kind: 'agency',
+          id: '0193d2a0-0000-7000-8000-0000000000bb',
+          suspended: true,
+          address: null,
+        ),
+      ]),
+    );
+    final profiles = await ProfilesService(api).fetch();
+    expect(profiles[1].suspended, isFalse);
+    expect(
+      profiles[1].address,
+      '12 rue de la République, 94450 Limeil-Brévannes',
+    );
+    expect(profiles[2].suspended, isTrue);
+    expect(profiles[2].address, isNull);
+  });
+
+  test('un état de suspension mal typé lève une FormatException', () async {
+    final api = FakeApiClient(
+      (_) => Fixtures.profiles([
+        {
+          'space': 'organization',
+          'label': 'Agence',
+          'meta': {
+            'organization': '0193d2a0-0000-7000-8000-0000000000aa',
+            'kind': 'agency',
+            'role': 'owner',
+            'suspended': 'oui',
+          },
+        },
+      ]),
+    );
+    await expectLater(ProfilesService(api).fetch(), throwsFormatException);
+  });
+
   test('un espace inconnu est ignoré mais journalisé', () async {
     final api = FakeApiClient(
       (_) => Fixtures.profiles([

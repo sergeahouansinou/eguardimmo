@@ -142,7 +142,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(app.router.current.name, RouteName.spaceChoice);
-    expect(find.text('Choisir un espace'), findsOneWidget);
+    expect(find.text('Espaces de travail'), findsOneWidget);
   });
 
   testWidgets('sécurité et suppression de compte mènent à leurs écrans', (

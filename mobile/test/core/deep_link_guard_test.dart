@@ -9,6 +9,8 @@ void main() {
       '/messages',
       '/compte',
       '/compte/securite/mot-de-passe',
+      '/compte/pro',
+      '/compte/demande-professionnelle',
       '/connexion',
       '/annonces/k3m7q9x2v8nb',
       '/profil/locataire',
@@ -43,6 +45,7 @@ void main() {
     for (final path in [
       '/',
       '/admin',
+      '/compte/pro/assistant',
       '/console/accounts',
       '/annonces/trop-court',
       '/annonces/K3M7Q9X2V8NB',

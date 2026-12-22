@@ -36,6 +36,7 @@ abstract final class NotificationLinks() {
       ['transfert-propriete'] => RouteName.ownershipTransfer,
       ['signature-bail'] => RouteName.leaseSignature,
       ['invitations'] => RouteName.invitations,
+      ['compte', 'demande-professionnelle'] => RouteName.proRequest,
       ['notifications'] => '/notifications',
       _ => null,
     };

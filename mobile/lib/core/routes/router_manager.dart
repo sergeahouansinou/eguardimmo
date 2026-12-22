@@ -11,6 +11,7 @@ import '../../features/auth/auth_routes.dart';
 import '../../features/messages/messages_routes.dart';
 import '../../features/notifications/notifications_routes.dart';
 import '../../features/owner/owner_routes.dart';
+import '../../features/pro_application/pro_routes.dart';
 import '../../features/sebook/sebook_routes.dart';
 import '../../features/support/support_routes.dart';
 import '../../features/tenant/tenant_routes.dart';
@@ -73,6 +74,9 @@ abstract final class RouterManager() {
     RouteName.invitations: RouteName.account,
     RouteName.accountDeletion: RouteName.accountProfile,
     RouteName.spaceChoice: RouteName.accountProfile,
+    RouteName.proDiscovery: RouteName.account,
+    RouteName.proAssistant: RouteName.proDiscovery,
+    RouteName.proRequest: RouteName.account,
     RouteName.agencyTenantsHome: RouteName.agencyHome,
     RouteName.agencyTenant: RouteName.agencyTenantsHome,
     RouteName.agencyTenantNew: RouteName.agencyTenantsHome,
@@ -155,7 +159,9 @@ abstract final class RouterManager() {
     }
     final page =
         _page(settings.name, settings.arguments) ?? const RouteErrorScreen();
-    return slideInRoute(page, settings);
+    return settings.name == RouteName.spaceChoice
+        ? sheetRoute(page, settings)
+        : slideInRoute(page, settings);
   }
 
   static List<Route<Object?>> initialRoutes(String location) => [
@@ -233,6 +239,7 @@ abstract final class RouterManager() {
       ownerPage(name) ??
       notificationsPage(name) ??
       accountPage(name) ??
+      proApplicationPage(name, arguments) ??
       agencyOrganizationPage(name, arguments) ??
       agencyTeamPage(name, arguments) ??
       agencySubscriptionPage(name, arguments) ??

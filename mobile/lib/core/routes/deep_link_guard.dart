@@ -49,6 +49,8 @@ abstract final class DeepLinkGuard() {
     RouteName.accountAbout,
     RouteName.accountDeletion,
     RouteName.spaceChoice,
+    RouteName.proDiscovery,
+    RouteName.proRequest,
     RouteName.ownershipTransfer,
     RouteName.leaseSignature,
     RouteName.invitations,

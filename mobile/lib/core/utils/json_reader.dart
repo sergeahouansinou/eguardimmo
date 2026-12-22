@@ -49,6 +49,13 @@ abstract final class Json() {
     throw FormatException('« $key » : booléen attendu');
   }
 
+  static bool? booleanOrNull(Map<String, Object?> json, String key) {
+    final value = json[key];
+    if (value == null) return null;
+    if (value is bool) return value;
+    throw FormatException('« $key » : booléen ou null attendu');
+  }
+
   static List<String> strings(Map<String, Object?> json, String key) {
     final value = json[key];
     if (value is List<Object?> && value.every((item) => item is String)) {

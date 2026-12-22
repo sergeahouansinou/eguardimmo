@@ -332,6 +332,16 @@ void main() {
     expect(NotificationLinks.resolve('/interventions/../../etc'), isNull);
   });
 
+  test(
+    'le lien de la demande professionnelle ouvre le suivi de la demande',
+    () {
+      expect(
+        NotificationLinks.resolve('/compte/demande-professionnelle')?.name,
+        RouteName.proRequest,
+      );
+    },
+  );
+
   test('transfert de propriété, signature de bail et invitations', () {
     expect(
       NotificationLinks.resolve('/transfert-propriete')?.name,

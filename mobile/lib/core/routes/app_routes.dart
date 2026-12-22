@@ -72,6 +72,9 @@ abstract final class RouteName() {
   static const ownershipTransfer = '$account/transfert-propriete';
   static const leaseSignature = '$account/signature-bail';
   static const invitations = '$account/invitations';
+  static const proDiscovery = '$account/pro';
+  static const proAssistant = '$proDiscovery/assistant';
+  static const proRequest = '$account/demande-professionnelle';
   static const agencyTenantsHome = '$agencyHome/locataires';
   static const agencyTenant = '$agencyTenantsHome/fiche';
   static const agencyTenantNew = '$agencyTenantsHome/nouveau';
