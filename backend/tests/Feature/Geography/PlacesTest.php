@@ -14,14 +14,22 @@ beforeEach(function (): void {
 it('cherche une commune par préfixe de nom, sans compte', function (): void {
     $reponse = $this->getJson('/api/v1/marketplace/places?q=Lyo')->assertOk();
 
-    expect($reponse->json('data'))->toBe([['slug' => 'lyon', 'name' => 'Lyon', 'postal_code' => '69001', 'country' => 'FR']]);
+    expect($reponse->json('data'))->toBe([[
+        'slug' => 'lyon',
+        'name' => 'Lyon',
+        'postal_code' => '69001',
+        'country' => 'FR',
+        'region' => 'Rhône',
+        'latitude' => 45.764,
+        'longitude' => 4.8357,
+    ]]);
 });
 
-it('cherche par préfixe de code postal et ne renvoie ni identifiant ni coordonnée', function (): void {
+it('cherche par préfixe de code postal et ne renvoie aucun identifiant interne', function (): void {
     $reponse = $this->getJson('/api/v1/marketplace/places?q=13')->assertOk();
 
     expect(collect($reponse->json('data'))->pluck('slug')->all())->toContain('marseille', 'aix-en-provence')
-        ->and($reponse->getContent())->not->toContain('latitude')->not->toContain('longitude')->not->toContain('"id"');
+        ->and($reponse->getContent())->not->toContain('"id"')->not->toContain('country_id');
 });
 
 it('ne fait pas de recherche par milieu de mot', function (): void {

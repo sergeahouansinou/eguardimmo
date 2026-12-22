@@ -12,10 +12,16 @@ use App\Modules\Identity\Models\PersonalAccessToken;
 use App\Modules\Identity\Models\SocialIdentity;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Models\UserDevice;
+use App\Modules\Listings\Models\AgencyReport;
 use App\Modules\Listings\Models\ListingFavorite;
 use App\Modules\Listings\Models\ListingPhoto;
 use App\Modules\Listings\Models\ListingReport;
 use App\Modules\Listings\Models\ListingReview;
+use App\Modules\Listings\Models\VideoComment;
+use App\Modules\Listings\Models\VideoLike;
+use App\Modules\Listings\Models\VideoReport;
+use App\Modules\Listings\Models\VideoSave;
+use App\Modules\Listings\Models\VideoShare;
 use App\Modules\Messaging\Models\SupportAccessGrant;
 use App\Modules\Messaging\Models\SupportAttachment;
 use App\Modules\Messaging\Models\SupportTicket;
@@ -59,7 +65,8 @@ use Illuminate\Support\ServiceProvider;
 $horsOrganisation = [User::class, Operator::class, OperatorRoleAssignment::class, OperatorApproval::class, Plan::class, PlanVersion::class, PlanPrice::class, PlanEntitlement::class, PrivacyRequest::class, PrivacyRequestEvent::class, ScheduledTaskRun::class, BackupReport::class, SocialIdentity::class, UserDevice::class, PersonalAccessToken::class, Organization::class,
     SupportTicket::class, SupportTicketMessage::class, SupportAttachment::class, SupportAccessGrant::class,
     EmailChangeRequest::class, PaymentProviderEvent::class, BillingProviderEvent::class, PaymentFeeSchedule::class, Term::class, Notification::class, NotificationPreference::class, PushToken::class, MailSuppression::class, MailProviderEvent::class,
-    Country::class, City::class, ListingFavorite::class, ListingReview::class, ListingPhoto::class, ListingReport::class,
+    Country::class, City::class, ListingFavorite::class, ListingReview::class, ListingPhoto::class, ListingReport::class, AgencyReport::class,
+    VideoLike::class, VideoSave::class, VideoShare::class, VideoComment::class, VideoReport::class,
     PlatformCampaign::class, PlatformCampaignImage::class, PlatformCampaignDelivery::class, ReminderRule::class, NotificationPlatformSetting::class];
 
 $modules = array_map('basename', glob(__DIR__.'/../../app/Modules/*', GLOB_ONLYDIR) ?: []);

@@ -12,5 +12,8 @@ final readonly class CityData
         public string $name,
         public string $postalCode,
         public string $countryCode,
+        public ?string $region = null,
+        public ?float $latitude = null,
+        public ?float $longitude = null,
     ) {}
 }

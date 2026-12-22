@@ -7,11 +7,13 @@ namespace App\Modules\Listings\Queries;
 use App\Modules\Listings\Data\ListingPageData;
 use App\Modules\Listings\Data\ListingViewData;
 use App\Modules\Listings\Enums\ErrorCode;
+use App\Modules\Listings\Enums\ListingKind;
 use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Models\ListingFavorite;
 use App\Modules\Listings\Support\PublicRef;
 use App\Shared\Tenancy\AcrossOrganizations;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\Cursor;
 
@@ -25,27 +27,29 @@ final readonly class Favorites
         private PublicListings $annonces,
     ) {}
 
-    public function page(string $userId, int $parPage, ?string $apres): ListingPageData
+    public function page(string $userId, int $parPage, ?string $apres, ?ListingKind $genre = null): ListingPageData
     {
         $page = ListingFavorite::query()
             ->where('user_id', $userId)
-            ->whereIn('listing_id', fn (QueryBuilder $q) => $q->select('id')->from('listings')->where('status', ListingStatus::Published->value))
+            ->whereIn('listing_id', fn (QueryBuilder $q) => $q->select('id')->from('listings')->where('status', ListingStatus::Published->value)->when($genre !== null, fn (QueryBuilder $r) => $r->where('kind', $genre?->value)))
             ->orderByDesc('id')
             ->cursorPaginate($parPage, cursor: $apres === null ? null : Cursor::fromEncoded($apres));
 
         $favoris = array_values($page->items());
         $annonces = AcrossOrganizations::query(Listing::class)->whereIn('id', array_map(fn (ListingFavorite $f): string => $f->listing_id, $favoris))->get()->keyBy('id');
         $ordonnees = [];
+        $ajoutes = [];
 
         foreach ($favoris as $favori) {
             $annonce = $annonces->get($favori->listing_id);
 
             if ($annonce instanceof Listing) {
                 $ordonnees[] = $annonce;
+                $ajoutes[$annonce->id] = CarbonImmutable::instance($favori->created_at);
             }
         }
 
-        return new ListingPageData($this->vues->many($ordonnees, true), $page->hasMorePages(), $page->nextCursor()?->encode());
+        return new ListingPageData($this->vues->many($ordonnees, true, $ajoutes), $page->hasMorePages(), $page->nextCursor()?->encode());
     }
 
     public function listingId(string $ref): ?string

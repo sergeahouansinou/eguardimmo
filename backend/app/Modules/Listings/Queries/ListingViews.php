@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Listings\Queries;
 
+use App\Modules\Geography\Data\CityData;
 use App\Modules\Geography\PublicApi\CityDirectory;
 use App\Modules\Listings\Data\ListingViewData;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Models\ListingFavorite;
+use App\Modules\Listings\Support\ApproximateLocation;
+use App\Modules\Organizations\PublicApi\AgencyDirectory;
 use App\Modules\Organizations\PublicApi\OrganizationDirectory;
 use Carbon\CarbonImmutable;
 
@@ -16,17 +19,21 @@ final readonly class ListingViews
     public function __construct(
         private CityDirectory $villes,
         private OrganizationDirectory $organisations,
+        private AgencyDirectory $agences,
         private ListingPhotos $photos,
     ) {}
 
     /**
      * @param  list<Listing>  $annonces
+     * @param  array<string, CarbonImmutable>  $favoritedAt  date d'ajout aux favoris par identifiant d'annonce
      * @return list<ListingViewData>
      */
-    public function many(array $annonces, bool $withHost): array
+    public function many(array $annonces, bool $withHost, array $favoritedAt = []): array
     {
         $villes = $this->villes->findMany(array_values(array_unique(array_filter(array_map(fn (Listing $a): ?string => $a->city_id, $annonces)))));
-        $hotes = $withHost ? $this->organisations->names(array_values(array_unique(array_map(fn (Listing $a): string => $a->organization_id, $annonces)))) : [];
+        $idsOrganisations = array_values(array_unique(array_map(fn (Listing $a): string => $a->organization_id, $annonces)));
+        $hotes = $withHost ? $this->organisations->names($idsOrganisations) : [];
+        $agences = $withHost ? $this->agences->refs($idsOrganisations) : [];
 
         $favoris = $annonces === [] ? [] : ListingFavorite::query()
             ->whereIn('listing_id', array_map(fn (Listing $a): string => $a->id, $annonces))
@@ -63,7 +70,21 @@ final readonly class ListingViews
             missing: $a->missingForPublication(),
             favoritesCount: (int) ($favoris[$a->id] ?? 0),
             photos: $photos[$a->id] ?? [],
+            location: self::location($a, $villes),
+            agencyRef: $agences[$a->organization_id] ?? null,
+            favoritedAt: $favoritedAt[$a->id] ?? null,
         ), $annonces);
+    }
+
+    /**
+     * @param  array<string, CityData>  $villes
+     * @return array{lat: float, lng: float}|null
+     */
+    private static function location(Listing $annonce, array $villes): ?array
+    {
+        $ville = $annonce->city_id === null ? null : ($villes[$annonce->city_id] ?? null);
+
+        return $ville?->latitude === null || $ville->longitude === null ? null : ApproximateLocation::of($ville->latitude, $ville->longitude, $annonce->public_ref);
     }
 
     public function one(Listing $annonce, bool $withHost = false): ListingViewData

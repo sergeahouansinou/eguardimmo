@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Modules\Geography\PublicApi;
 
 use App\Modules\Geography\Data\CityData;
+use App\Modules\Geography\Data\ZoneData;
 use App\Modules\Geography\Queries\Places;
+use App\Modules\Geography\Support\FrenchDepartments;
 
 /**
  * Lecture des communes pour les autres modules ; le référentiel est commun, sans contexte d'organisation.
@@ -32,6 +34,30 @@ final readonly class CityDirectory
     public function findBySlug(string $slug): ?CityData
     {
         return $this->lieux->bySlug($slug);
+    }
+
+    /**
+     * Communes dont le centre est dans le rectangle (degrés décimaux) ; l'appelant borne la surface.
+     *
+     * @return list<string> identifiants
+     */
+    public function idsWithin(float $sud, float $ouest, float $nord, float $est): array
+    {
+        return $this->lieux->idsWithin($sud, $ouest, $nord, $est);
+    }
+
+    /**
+     * Zone (département) d'une adresse : France seulement pour l'instant, null ailleurs ou si le code postal n'est pas reconnu.
+     */
+    public function zoneOf(string $countryCode, string $postalCode): ?ZoneData
+    {
+        if (strtoupper($countryCode) !== 'FR') {
+            return null;
+        }
+
+        $nom = FrenchDepartments::nameOfPostalCode($postalCode);
+
+        return $nom === null ? null : new ZoneData(str($nom)->slug()->toString(), $nom);
     }
 
     /**

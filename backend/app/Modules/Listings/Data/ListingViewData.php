@@ -18,6 +18,7 @@ final readonly class ListingViewData
      * @param  list<string>  $amenities
      * @param  list<string>  $missing  champs qui manquent pour publier
      * @param  list<ListingPhotoData>  $photos  triées par position
+     * @param  array{lat: float, lng: float}|null  $location  position approximative d'épingle, jamais une coordonnée exacte
      */
     public function __construct(
         public string $id,
@@ -45,5 +46,8 @@ final readonly class ListingViewData
         public array $missing,
         public int $favoritesCount = 0,
         public array $photos = [],
+        public ?array $location = null,
+        public ?string $agencyRef = null,
+        public ?CarbonImmutable $favoritedAt = null,
     ) {}
 }

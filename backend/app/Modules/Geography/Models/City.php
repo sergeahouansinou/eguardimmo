@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $country_id
  * @property string $name
  * @property string $postal_code
+ * @property string|null $region
  * @property string $slug
  * @property string $latitude
  * @property string $longitude

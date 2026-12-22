@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Listings\Listeners;
 
 use App\Modules\Identity\Events\AccountDeleted;
+use App\Modules\Listings\Models\AgencyReport;
 use App\Modules\Listings\Models\ListingFavorite;
 use App\Modules\Listings\Models\ListingReport;
 use App\Modules\Listings\Models\ListingReview;
@@ -21,6 +22,7 @@ final class EraseDeletedAccountData
             ListingFavorite::query()->where('user_id', $evenement->userId)->delete();
             ListingReview::query()->where('user_id', $evenement->userId)->update(['comment' => null]);
             ListingReport::query()->where('user_id', $evenement->userId)->update(['details' => null]);
+            AgencyReport::query()->where('user_id', $evenement->userId)->update(['details' => null]);
             DB::table('listing_leads')->where('user_id', $evenement->userId)->update(['requested_slot' => '', 'message' => null]);
         });
     }

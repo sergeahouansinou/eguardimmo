@@ -220,7 +220,7 @@ it('compte chaque limiteur anonyme par préfixe /64', function (string $limiteur
     'console-read', 'console-account-search', 'console-write', 'console-approvals', 'console-health',
     'console-marketing-write', 'console-marketing-estimate', 'console-marketing-send', 'console-marketing-test',
     'marketplace-places', 'marketplace-listings', 'marketplace-availability', 'marketplace-quote',
-    'marketplace-bookings-create', 'marketplace-favorites', 'marketplace-visit-requests', 'marketplace-photos', 'marketplace-reviews', 'marketplace-review-submit', 'marketplace-report-submit',
+    'marketplace-bookings-create', 'marketplace-favorites', 'marketplace-visit-requests', 'marketplace-photos', 'marketplace-reviews', 'marketplace-review-submit', 'marketplace-report-submit', 'marketplace-map', 'marketplace-agencies',
     'owner-invitation', 'recovery-download', 'recovery-generation',
     'mail-unsubscribe', 'mail-webhook', 'org-campaigns-test', 'payments-webhook',
     'banking-import', 'banking-apercu', 'investments-import',

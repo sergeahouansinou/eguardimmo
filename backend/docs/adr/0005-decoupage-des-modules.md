@@ -175,3 +175,9 @@ Reporting lit les tables des autres modules en SQL (query builder ou vues), sans
 - Les avis des annonces (`listing_reviews`) sont hébergés par Listings, non par Bookings comme le tableau ci-dessus le prévoyait : ils se lisent et s'écrivent depuis la fiche publique, et un avis sans séjour reste possible.
 - Listings → Organizations (`MembershipDirectory::membershipsOf` : un membre d'une organisation ne note pas l'annonce de la sienne). Lecture seule.
 - Séjour vérifié sans cycle : Listings déclare le contrat `Listings\PublicApi\StayVerifier` (`hasCompletedStay`), Bookings l'implémente (`Bookings\Queries\CompletedStays`, réservation `completed` du compte sur l'annonce) et le lie dans son `BookingsServiceProvider`. Bookings → Listings reste le seul sens de dépendance ; Listings n'importe rien de Bookings.
+
+## Amendement du 2026-12-22 (carte, agences publiques et favoris filtrés, ADR 0041)
+
+- Listings → Organizations élargi : nouvelle `PublicApi\AgencyDirectory` (`refs`, `among`, `find`) qui renvoie `Data\PublicAgencyData` (nom commercial, identité légale publique, téléphone et e-mail seulement s'ils sont publics, `organizationId` pour relier les annonces). Organizations héberge la fiche publique (`organization_public_profiles`, `PUT /org/{organization}/public-profile`) ; Listings n'a aucune table d'agence.
+- Listings → Geography élargi : `CityDirectory::idsWithin` (communes dans un rectangle, pour la carte) et `CityDirectory::zoneOf` (département d'une adresse, `Data\ZoneData`) ; `CityData` porte désormais `region`, `latitude`, `longitude`. Geography ne dépend toujours d'aucun module.
+- Aucune clé étrangère entre modules hors `organization_id` : `agency_reports.agency_organization_id` pointe vers `organizations` (exception d'`organization_id`).

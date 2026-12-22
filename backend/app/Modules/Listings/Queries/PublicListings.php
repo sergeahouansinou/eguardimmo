@@ -43,9 +43,9 @@ final readonly class PublicListings
         return $this->filtered($filtres)?->count() ?? 0;
     }
 
-    public function search(ListingFilters $filtres): ListingPageData
+    public function search(ListingFilters $filtres, ?string $organizationId = null): ListingPageData
     {
-        $requete = $this->filtered($filtres);
+        $requete = $this->filtered($filtres, $organizationId);
 
         if ($requete === null) {
             return new ListingPageData([], false, null);
@@ -83,7 +83,7 @@ final readonly class PublicListings
      *
      * @return Builder<Listing>|null
      */
-    private function filtered(ListingFilters $filtres): ?Builder
+    public function filtered(ListingFilters $filtres, ?string $organizationId = null): ?Builder
     {
         $ville = $filtres->place === null ? null : $this->villes->findBySlug($filtres->place);
 
@@ -96,6 +96,7 @@ final readonly class PublicListings
         }
 
         $requete = self::base()
+            ->when($organizationId !== null, fn (Builder $q) => $q->where('organization_id', $organizationId))
             ->when($ville !== null, fn (Builder $q) => $q->where('city_id', $ville?->id))
             ->when($filtres->kind !== null, fn (Builder $q) => $q->where('kind', $filtres->kind?->value))
             ->when($filtres->category !== null, fn (Builder $q) => $q->where('category', $filtres->category?->value))

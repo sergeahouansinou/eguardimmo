@@ -22,11 +22,13 @@ use App\Modules\Organizations\Http\Controllers\Organization\ShowActivityControll
 use App\Modules\Organizations\Http\Controllers\Organization\ShowLegalIdentityController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowLogoController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowOrganizationController;
+use App\Modules\Organizations\Http\Controllers\Organization\ShowPublicProfileController;
 use App\Modules\Organizations\Http\Controllers\Organization\StoreSavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateLegalIdentityController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateMemberController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateMemberProfileController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateOrganizationController;
+use App\Modules\Organizations\Http\Controllers\Organization\UpdatePublicProfileController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateSavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateSecurityController;
 use App\Modules\Organizations\Http\Controllers\Organization\UploadLogoController;
@@ -43,6 +45,7 @@ Route::middleware(['auth:sanctum', 'space:organization', 'organization'])->prefi
     Route::patch('/profile', UpdateMemberProfileController::class)->middleware('throttle:20,1,org-profile')->name('organizations.profile.update');
     Route::get('/roles', ListRolesController::class)->middleware('throttle:60,1,org-roles')->name('organizations.roles.index');
     Route::get('/legal-identity', ShowLegalIdentityController::class)->name('organizations.legal-identity.show');
+    Route::get('/public-profile', ShowPublicProfileController::class)->middleware('throttle:60,1,org-public-profile')->name('organizations.public-profile.show');
     Route::get('/logo', ShowLogoController::class)->middleware('throttle:120,1,org-logo')->name('organizations.logo.show');
     Route::get('/saved-views', ListSavedViewsController::class)->middleware('throttle:120,1,org-saved-views')->name('organizations.saved-views.index');
     Route::post('/saved-views', StoreSavedViewController::class)->middleware('throttle:30,1,org-saved-views-write')->name('organizations.saved-views.store');
@@ -60,6 +63,7 @@ Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,adm
     Route::patch('/', UpdateOrganizationController::class)->middleware('throttle:30,1,org-update')->name('organizations.update');
     Route::put('/security', UpdateSecurityController::class)->name('organizations.security.update');
     Route::put('/legal-identity', UpdateLegalIdentityController::class)->middleware('throttle:30,1')->name('organizations.legal-identity.update');
+    Route::put('/public-profile', UpdatePublicProfileController::class)->middleware('throttle:20,1,org-public-profile-write')->name('organizations.public-profile.update');
     Route::post('/logo', UploadLogoController::class)->middleware('throttle:10,1,org-logo-write')->name('organizations.logo.store');
     Route::delete('/logo', RemoveLogoController::class)->middleware('throttle:10,1,org-logo-write')->name('organizations.logo.destroy');
 });

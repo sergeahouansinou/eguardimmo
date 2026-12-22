@@ -39,6 +39,8 @@ enum ErrorCode: string
     case SavedViewNotFound = 'saved_view_not_found';
     case SavedViewNameTaken = 'saved_view_name_taken';
     case SavedViewLimitReached = 'saved_view_limit_reached';
+    case PublicProfileUnavailable = 'public_profile_unavailable';
+    case PublicProfileIncomplete = 'public_profile_incomplete';
 
     public function problem(?int $reessayerDans = null): ApiProblem
     {
@@ -54,7 +56,7 @@ enum ErrorCode: string
             self::RoleForbidden, self::TwoFactorRequired, self::InvitationEmailMismatch, self::OrganizationSuspended, self::OrganizationLimitReached => 403,
             self::AlreadyMember, self::OwnerImmutable, self::SelfChangeForbidden, self::LastAdministrator,
             self::NotInvited, self::NotDisabled, self::SingleMemberOrganization, self::OrganizationSuspendedAlready, self::OrganizationNotSuspended, self::SavedViewNameTaken => 409,
-            self::MemberScopeUnsupported, self::ActivityRangeTooWide, self::ActivityExportTooLarge, self::SavedViewLimitReached => 422,
+            self::MemberScopeUnsupported, self::ActivityRangeTooWide, self::ActivityExportTooLarge, self::SavedViewLimitReached, self::PublicProfileUnavailable, self::PublicProfileIncomplete => 422,
             self::InvitationRateLimited, self::InvitationDailyLimitReached, self::InvitationAddressLimitReached,
             self::InvitationResendTooSoon, self::InvitationResendLimitReached => 429,
         };
@@ -94,6 +96,8 @@ enum ErrorCode: string
             self::SavedViewNotFound => 'Vue introuvable',
             self::SavedViewNameTaken => 'Nom déjà utilisé',
             self::SavedViewLimitReached => 'Trop de vues enregistrées',
+            self::PublicProfileUnavailable => 'Fiche publique indisponible',
+            self::PublicProfileIncomplete => 'Fiche publique incomplète',
         };
     }
 
@@ -131,6 +135,8 @@ enum ErrorCode: string
             self::SavedViewNotFound => 'Cette vue n\'existe pas ou n\'est pas partagée avec vous.',
             self::SavedViewNameTaken => 'Une vue porte déjà ce nom sur cet écran.',
             self::SavedViewLimitReached => 'Vous avez atteint 20 vues sur cet écran : supprimez-en une.',
+            self::PublicProfileUnavailable => 'Seule une agence peut publier une fiche publique.',
+            self::PublicProfileIncomplete => 'Renseignez d\'abord l\'identité légale de l\'agence (nom, adresse, SIREN) pour publier sa fiche.',
         };
     }
 }

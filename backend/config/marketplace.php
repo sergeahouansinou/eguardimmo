@@ -16,6 +16,9 @@ return [
     // Clé partagée avec le serveur de SeBook, seul autorisé à annoncer l'IP de ses visiteurs sur les lectures d'annonces.
     'sebook_relay_key' => env('SEBOOK_RELAY_KEY'),
 
+    // Adresse publique de SeBook (sans barre finale) : base du lien de partage d'une vidéo. Vide : le lien pointe vers la route de l'API.
+    'sebook_public_url' => env('SEBOOK_PUBLIC_URL'),
+
     // Organisation qui reçoit les annonces de MarketplaceDemoSeeder (développement uniquement).
     'demo_organization_id' => env('MARKETPLACE_DEMO_ORGANIZATION'),
 ];

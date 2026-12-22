@@ -13,7 +13,7 @@ final class ListFavoritesController
 {
     public function __invoke(ListFavoritesRequest $request, Favorites $favoris): AnonymousResourceCollection
     {
-        $page = $favoris->page((string) $request->user()?->getAuthIdentifier(), $request->perPage(), $request->cursorValue());
+        $page = $favoris->page((string) $request->user()?->getAuthIdentifier(), $request->perPage(), $request->cursorValue(), $request->kind());
 
         return ListingCardResource::collection($page->items)->additional(['meta' => ['has_more' => $page->hasMore, 'next_cursor' => $page->nextCursor]]);
     }
