@@ -38,14 +38,15 @@ void main() {
       final (app, _) = await openProperties(
         tester,
         route: RouteName.agencyProperty,
-        arguments: const ResourceArgs(propertyRoy),
+        arguments: const ResourceArgs(propertyVilla),
       );
-      await tapText(tester, 'Archiver ce bien');
+      await tapText(tester, 'Annonce');
+      await tapText(tester, 'Archiver le bien');
       expect(writesOf(app), isEmpty);
-      await tapText(tester, 'Archiver');
+      await tapText(tester, 'Oui, archiver');
       final post = writesOf(app).single;
       expect(post.method, 'POST');
-      expect(post.path, endsWith('/properties/$propertyRoy/archive'));
+      expect(post.path, endsWith('/properties/$propertyVilla/archive'));
     });
 
     testWidgets('photo du lot : la feuille s’ouvre avec les actions', (

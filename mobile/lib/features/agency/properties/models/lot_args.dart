@@ -1,0 +1,20 @@
+import '../../../../core/routes/route_args.dart';
+
+/// Argument de l'écran des photos d'un lot : le lot et, pour le titre, sa
+/// référence déjà connue de la liste appelante.
+class const UnitImagesArgs(final String unitId, {final String? reference}) {
+  bool get isValid => ResourceArgs(unitId).isValid;
+}
+
+/// Argument de la feuille de gestion d'annonce : l'annonce (si le bien en a
+/// une) et le bien concerné par les actions de zone critique.
+class const ListingActionsArgs({
+  final String? listingId,
+  final String? propertyId,
+  final String? propertyName,
+}) {
+  bool get isValid =>
+      (listingId != null || propertyId != null) &&
+      (listingId == null || ResourceArgs(listingId!).isValid) &&
+      (propertyId == null || ResourceArgs(propertyId!).isValid);
+}

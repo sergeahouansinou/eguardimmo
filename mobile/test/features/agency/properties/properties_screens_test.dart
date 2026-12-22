@@ -33,10 +33,10 @@ void main() {
       final (app, _) = await openProperties(tester);
       await tapText(tester, 'Résidence Roy');
       expect(find.text('Immeuble'), findsOneWidget);
-      expect(find.text('12 rue des Lilas'), findsOneWidget);
+      expect(find.textContaining('12 rue des Lilas'), findsWidgets);
       expect(find.text('Référence du syndic'), findsOneWidget);
       await tapText(tester, 'Lots');
-      await tapText(tester, 'A-1');
+      await tapText(tester, 'A-1 · Appartement');
       expect(app.router.current.name, RouteName.agencyUnit);
       expect(find.text('Salon'), findsNothing);
       expect(find.text('BAIL-2026-0007'), findsOneWidget);
@@ -73,7 +73,7 @@ void main() {
       tester,
     ) async {
       final server = PropertiesApi();
-      server.script['POST /properties/$propertyRoy/archive'] = [
+      server.script['POST /properties/$propertyVilla/archive'] = [
         apiProblem(
           'agency/properties/problem_property_has_active_units',
           status: 409,
@@ -82,11 +82,12 @@ void main() {
       await openProperties(
         tester,
         route: RouteName.agencyProperty,
-        arguments: const ResourceArgs(propertyRoy),
+        arguments: const ResourceArgs(propertyVilla),
         server: server,
       );
-      await tapText(tester, 'Archiver ce bien');
-      await tapText(tester, 'Archiver');
+      await tapText(tester, 'Annonce');
+      await tapText(tester, 'Archiver le bien');
+      await tapText(tester, 'Oui, archiver');
       expect(find.textContaining('Archivez d’abord ses lots'), findsOneWidget);
     });
 
@@ -98,7 +99,7 @@ void main() {
         route: RouteName.agencyProperty,
         arguments: const ResourceArgs(propertyRoy),
       );
-      await tapText(tester, 'Contacts');
+      await tapText(tester, 'Propriétaires');
       expect(find.text('Cabinet Syndic Lyon'), findsOneWidget);
       expect(find.text('Ajouter un contact'), findsOneWidget);
     });
