@@ -18,6 +18,7 @@ use App\Modules\Maintenance\Enums\InterventionStatus;
 use App\Modules\Maintenance\Enums\Priority;
 use App\Modules\Maintenance\Enums\Responsibility;
 use App\Modules\Maintenance\Events\ServiceRequestReported;
+use App\Modules\Maintenance\Models\Equipment;
 use App\Modules\Maintenance\Models\Intervention;
 use App\Modules\Maintenance\Support\References;
 use App\Modules\Maintenance\Support\Settings;
@@ -51,7 +52,8 @@ final readonly class CreateIntervention
     {
         $cle = $actorKey.':'.$donnees->idempotencyKey;
         $empreinte = hash('sha256', (string) json_encode([$donnees->leaseId, $donnees->unitId, $donnees->commonArea, $donnees->mandateId, $donnees->natureTermId,
-            $donnees->title, $donnees->description, $donnees->room, $donnees->reportedUrgency?->value, $donnees->priority?->value, $donnees->availability], JSON_THROW_ON_ERROR));
+            $donnees->title, $donnees->description, $donnees->room, $donnees->reportedUrgency?->value, $donnees->priority?->value, $donnees->availability,
+            ...($donnees->equipmentId === null && $donnees->dueOn === null ? [] : [$donnees->equipmentId, $donnees->dueOn])], JSON_THROW_ON_ERROR));
 
         try {
             return DB::transaction(function () use ($donnees, $origine, $reporterPartyId, $cle, $empreinte, $today): array {
@@ -73,7 +75,13 @@ final readonly class CreateIntervention
     private function create(NewInterventionData $d, InterventionOrigin $origine, ?string $reporter, string $cle, string $empreinte, CarbonImmutable $today): Intervention
     {
         $bail = $d->leaseId === null ? null : $this->lease($d->leaseId, $origine, $today);
-        [$unitId, $propertyId] = $this->place($d, $bail);
+        $equipement = $d->equipmentId === null ? null : (Equipment::query()->whereKey($d->equipmentId)->first() ?? throw ErrorCode::EquipmentNotFound->problem());
+        [$unitId, $propertyId] = $this->place($d, $bail, $equipement);
+
+        if ($equipement !== null && $equipement->property_id !== $propertyId) {
+            throw ErrorCode::EquipmentPlacementInvalid->problem();
+        }
+
         $nature = $this->termes->findAssignable($d->natureTermId, VocabularyKey::InterventionNature);
 
         if ($bail !== null && $origine === InterventionOrigin::Tenant
@@ -95,6 +103,8 @@ final readonly class CreateIntervention
             'property_id' => $propertyId,
             'unit_id' => $unitId,
             'lease_id' => $bail?->id,
+            'equipment_id' => $equipement?->id,
+            'due_on' => $d->dueOn,
             'reporter_party_id' => $reporter,
             'responsibility' => Responsibility::Undetermined,
             'reported_on' => $today->toDateString(),
@@ -128,7 +138,7 @@ final readonly class CreateIntervention
     /**
      * @return array{0: string|null, 1: string|null} lot et bien ; un lot absent désigne les parties communes du site
      */
-    private function place(NewInterventionData $d, ?LeaseData $bail): array
+    private function place(NewInterventionData $d, ?LeaseData $bail, ?Equipment $equipement): array
     {
         if ($d->unitId !== null) {
             if ($bail !== null && ! in_array($d->unitId, array_map(fn ($ligne): string => $ligne->unitId, $bail->units), true)) {
@@ -149,6 +159,10 @@ final readonly class CreateIntervention
             $lots = array_values($this->lots->findMany($mandat->unitIds));
 
             return [null, ($lots[0] ?? throw ErrorCode::UnitInvalid->problem())->propertyId];
+        }
+
+        if ($equipement !== null) {
+            return [$equipement->unit_id, $equipement->property_id];
         }
 
         throw ErrorCode::UnitInvalid->problem('Un lot ou les parties communes du site doivent être désignés.');

@@ -112,7 +112,7 @@ final readonly class Interventions
     public function detail(string $id): Intervention
     {
         $intervention = $this->get($id);
-        $intervention->load(['events', 'files', 'visits', 'quotes.lines', 'approvals', 'invoices.taxes', 'invoices.allocations', 'invoices.payments']);
+        $intervention->load(['events', 'files', 'visits', 'quotes.lines', 'approvals', 'invoices.taxes', 'invoices.allocations', 'invoices.payments', 'equipment', 'checklistItems']);
 
         return $intervention;
     }

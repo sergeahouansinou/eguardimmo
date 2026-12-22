@@ -22,5 +22,7 @@ final readonly class NewInterventionData
         public ?Priority $priority,
         public ?string $availability,
         public string $idempotencyKey,
+        public ?string $equipmentId = null,
+        public ?string $dueOn = null,
     ) {}
 }

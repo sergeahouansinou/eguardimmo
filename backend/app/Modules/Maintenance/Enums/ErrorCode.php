@@ -66,6 +66,17 @@ enum ErrorCode: string
     case JurisdictionUnsupported = 'maintenance_jurisdiction_unsupported';
     case IdempotencyKeyRequired = 'idempotency_key_required';
     case ApprovalStale = 'approval_stale';
+    case EquipmentNotFound = 'equipment_not_found';
+    case PlanNotFound = 'maintenance_plan_not_found';
+    case ChecklistItemNotFound = 'intervention_checklist_item_not_found';
+    case EquipmentTransitionInvalid = 'equipment_transition_invalid';
+    case EquipmentStaleVersion = 'equipment_stale_version';
+    case EquipmentPlacementInvalid = 'equipment_placement_invalid';
+    case PlanAssigneeInvalid = 'maintenance_plan_assignee_invalid';
+    case PlanNatureUnavailable = 'maintenance_plan_nature_unavailable';
+    case ContractNotFound = 'supplier_contract_not_found';
+    case ContractStatusInvalid = 'supplier_contract_status_invalid';
+    case ContractStale = 'supplier_contract_stale_version';
 
     public function problem(?string $detail = null): ApiProblem
     {
@@ -75,10 +86,10 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::InterventionNotFound, self::LeaseNotFound, self::VisitNotFound, self::QuoteNotFound, self::ApprovalNotFound, self::InvoiceNotFound, self::AllocationNotFound, self::PaymentNotFound, self::SupplierNotFound, self::FileNotFound, self::OwnerInterventionNotFound, self::OwnerFileNotFound => 404,
-            self::StaleVersion, self::TransitionInvalid, self::IdempotencyKeyReused, self::ApprovalAlreadyDecided, self::ApprovalAlreadyPending, self::ApprovalStale, self::SupplierInvoiceDuplicate, self::QuoteFrozen, self::QuoteStatusInvalid, self::VisitStatusInvalid, self::InvoiceStatusInvalid, self::CloseBlocked, self::ReopenBlocked, self::SupplierStatusInvalid, self::OwnerFundsInsufficient, self::PaymentEngagementRequired, self::TrustFundsGap => 409,
+            self::InterventionNotFound, self::LeaseNotFound, self::VisitNotFound, self::QuoteNotFound, self::ApprovalNotFound, self::InvoiceNotFound, self::AllocationNotFound, self::PaymentNotFound, self::SupplierNotFound, self::ContractNotFound, self::FileNotFound, self::OwnerInterventionNotFound, self::OwnerFileNotFound, self::EquipmentNotFound, self::PlanNotFound, self::ChecklistItemNotFound => 404,
+            self::StaleVersion, self::TransitionInvalid, self::IdempotencyKeyReused, self::ApprovalAlreadyDecided, self::ApprovalAlreadyPending, self::ApprovalStale, self::SupplierInvoiceDuplicate, self::QuoteFrozen, self::QuoteStatusInvalid, self::VisitStatusInvalid, self::InvoiceStatusInvalid, self::CloseBlocked, self::ReopenBlocked, self::SupplierStatusInvalid, self::ContractStatusInvalid, self::ContractStale, self::OwnerFundsInsufficient, self::PaymentEngagementRequired, self::TrustFundsGap, self::EquipmentTransitionInvalid, self::EquipmentStaleVersion => 409,
             self::PaymentSecondApproverRequired => 403,
-            self::LeaseNotActive, self::TooManyOpen, self::UnitInvalid, self::NoMandate, self::MandateSuspended, self::QualificationIncomplete, self::ApprovalRequired, self::ApprovalProofRequired, self::EmergencyNotAllowed, self::FilesLimit, self::FileInvalid, self::SupplierInsuranceMissing, self::SupplierUnavailable, self::SupplierRequired, self::QuoteTotalMismatch, self::QuoteLinesInvalid, self::TaxRateUnknown, self::CurrencyMismatch, self::InvoiceTotalsInvalid, self::InvoiceExceedsApproval, self::InvoiceNotAllocable, self::AllocationExceedsInvoice, self::AllocationDepositUnavailable, self::AllocationNotChargeable, self::PaymentExceedsOutstanding, self::PaymentInvalid, self::JurisdictionUnsupported, self::IdempotencyKeyRequired => 422,
+            self::LeaseNotActive, self::TooManyOpen, self::UnitInvalid, self::NoMandate, self::MandateSuspended, self::QualificationIncomplete, self::ApprovalRequired, self::ApprovalProofRequired, self::EmergencyNotAllowed, self::FilesLimit, self::FileInvalid, self::SupplierInsuranceMissing, self::SupplierUnavailable, self::SupplierRequired, self::QuoteTotalMismatch, self::QuoteLinesInvalid, self::TaxRateUnknown, self::CurrencyMismatch, self::InvoiceTotalsInvalid, self::InvoiceExceedsApproval, self::InvoiceNotAllocable, self::AllocationExceedsInvoice, self::AllocationDepositUnavailable, self::AllocationNotChargeable, self::PaymentExceedsOutstanding, self::PaymentInvalid, self::JurisdictionUnsupported, self::IdempotencyKeyRequired, self::EquipmentPlacementInvalid, self::PlanAssigneeInvalid, self::PlanNatureUnavailable => 422,
         };
     }
 
@@ -94,6 +105,9 @@ enum ErrorCode: string
             self::AllocationNotFound => 'Imputation introuvable',
             self::PaymentNotFound => 'Règlement introuvable',
             self::SupplierNotFound => 'Prestataire introuvable',
+            self::ContractNotFound => 'Contrat introuvable',
+            self::ContractStatusInvalid => 'État du contrat incompatible',
+            self::ContractStale => 'Contrat modifié entre-temps',
             self::FileNotFound, self::OwnerFileNotFound => 'Fichier introuvable',
             self::StaleVersion => 'Intervention modifiée entre-temps',
             self::TransitionInvalid => 'Transition d\'état interdite',
@@ -141,6 +155,14 @@ enum ErrorCode: string
             self::JurisdictionUnsupported => 'Juridiction non prise en charge',
             self::IdempotencyKeyRequired => 'Clé d\'idempotence obligatoire',
             self::ApprovalStale => 'La demande a changé depuis son affichage',
+            self::EquipmentNotFound => 'Équipement introuvable',
+            self::PlanNotFound => 'Plan de maintenance introuvable',
+            self::ChecklistItemNotFound => 'Point de la liste de contrôle introuvable',
+            self::EquipmentTransitionInvalid => 'Changement d\'état de l\'équipement interdit',
+            self::EquipmentStaleVersion => 'Équipement modifié entre-temps',
+            self::EquipmentPlacementInvalid => 'Équipement incohérent avec le bien ou le lot',
+            self::PlanAssigneeInvalid => 'Le responsable doit être un membre actif de l\'organisation',
+            self::PlanNatureUnavailable => 'Aucune nature d\'intervention disponible pour ce plan',
         };
     }
 }

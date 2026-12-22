@@ -23,6 +23,7 @@ Schedule::command('mandates:expire')->dailyAt('03:55')->withoutOverlapping();
 Schedule::command('rent:generate')->dailyAt('04:10')->withoutOverlapping();
 Schedule::command('invoices:flag-overdue')->dailyAt('04:30')->withoutOverlapping();
 Schedule::command('maintenance:expire-approvals')->hourly()->withoutOverlapping();
+Schedule::command('maintenance:expire-contracts')->dailyAt('04:35')->withoutOverlapping();
 Schedule::command('maintenance:verify')->dailyAt('04:40')->withoutOverlapping();
 Schedule::command('ownerfunds:verify')->dailyAt('03:35')->withoutOverlapping();
 Schedule::command('ownerfunds:reconcile')->dailyAt('03:40')->withoutOverlapping();

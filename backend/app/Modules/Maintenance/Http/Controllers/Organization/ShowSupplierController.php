@@ -13,6 +13,6 @@ final class ShowSupplierController
     {
         $profil = $prestataires->get($supplier);
 
-        return new SupplierResource($profil, $prestataires->parties([$profil])[$profil->party_id] ?? null);
+        return new SupplierResource($profil, $prestataires->parties([$profil])[$profil->party_id] ?? null, $prestataires->cards([$profil])[$profil->party_id] ?? null);
     }
 }

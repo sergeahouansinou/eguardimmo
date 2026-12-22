@@ -13,4 +13,5 @@ return [
     'third_party_second_approval_minor' => (int) env('MAINTENANCE_THIRD_PARTY_SECOND_APPROVAL_MINOR', 100000),
     'owner_decision_statement_version' => (string) env('MAINTENANCE_OWNER_DECISION_STATEMENT_VERSION', 'v1'),
     'accounting_retention_years' => (int) env('MAINTENANCE_ACCOUNTING_RETENTION_YEARS', 10),
+    'contract_expiry_window_days' => (int) env('MAINTENANCE_CONTRACT_EXPIRY_WINDOW_DAYS', 60),
 ];

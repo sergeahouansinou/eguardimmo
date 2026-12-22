@@ -16,6 +16,6 @@ final class StoreSupplierController
     {
         $profil = $prestataires->get($action->handle($request->toData())->id);
 
-        return (new SupplierResource($profil, $prestataires->parties([$profil])[$profil->party_id] ?? null))->response()->setStatusCode(201);
+        return (new SupplierResource($profil, $prestataires->parties([$profil])[$profil->party_id] ?? null, $prestataires->cards([$profil])[$profil->party_id] ?? null))->response()->setStatusCode(201);
     }
 }
