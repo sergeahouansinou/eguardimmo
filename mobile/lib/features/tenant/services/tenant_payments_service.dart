@@ -1,4 +1,5 @@
 import '../../../core/services/api_client.dart';
+import '../../../core/utils/cursor_pages.dart';
 import '../../../core/utils/json_reader.dart';
 import '../../../core/utils/path_ids.dart';
 import '../models/online_payment.dart';
@@ -34,6 +35,19 @@ class const TenantPaymentsService(final ApiClient _api) {
         },
       ),
       'paiement en ligne',
+    ),
+  );
+
+  /// Tous les paiements en ligne de la personne connectée, du plus récent au
+  /// plus ancien, quel que soit le bail.
+  Future<List<OnlinePayment>> history() => CursorPages.collect(
+    (cursor) async => CursorPages.parse(
+      await _api.get(
+        '/tenant/online-payments',
+        query: {'per_page': CursorPages.pageSize, 'cursor': ?cursor},
+      ),
+      '/tenant/online-payments',
+      OnlinePayment.fromJson,
     ),
   );
 

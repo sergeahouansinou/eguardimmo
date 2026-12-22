@@ -1,0 +1,92 @@
+{
+  "data": [
+    {
+      "id": "01a29fba-bd03-720f-a6e1-5175ec6e9003",
+      "status": "answered",
+      "requested_slot": "Samedi 28 nov., 10 h – 12 h",
+      "message": "Bonjour, je suis disponible le matin.",
+      "created_at": "2026-11-20T10:00:00+00:00",
+      "answered_at": "2026-11-21T08:30:00+00:00",
+      "listing": {
+        "ref": "k3m7q9x2v8nb",
+        "title": "T3 lumineux, résidence Les Palmiers",
+        "city": {
+          "slug": "boissy-saint-léger",
+          "name": "Boissy-Saint-Léger",
+          "postal_code": "94470"
+        },
+        "neighbourhood": null,
+        "price": {
+          "amount": 82000,
+          "currency": "EUR"
+        },
+        "price_unit": "month",
+        "host": {
+          "name": "Bois Fleuri"
+        },
+        "cover_url": null,
+        "available": true
+      }
+    },
+    {
+      "id": "01a29fba-bd03-720f-a6e1-5175ec6e9002",
+      "status": "new",
+      "requested_slot": "Mercredi 18 nov., 17 h 30",
+      "message": null,
+      "created_at": "2026-11-14T09:00:00+00:00",
+      "answered_at": null,
+      "listing": {
+        "ref": "m4n8r2t6w9yz",
+        "title": "Villa avec jardin et garage",
+        "city": {
+          "slug": "limeil-brévannes",
+          "name": "Limeil-Brévannes",
+          "postal_code": "94450"
+        },
+        "neighbourhood": null,
+        "price": {
+          "amount": 145000,
+          "currency": "EUR"
+        },
+        "price_unit": "month",
+        "host": {
+          "name": "Agence Mandat Sud"
+        },
+        "cover_url": null,
+        "available": true
+      }
+    },
+    {
+      "id": "01a29fba-bd03-720f-a6e1-5175ec6e9001",
+      "status": "answered",
+      "requested_slot": "Jeudi 5 nov., 14 h",
+      "message": null,
+      "created_at": "2026-11-03T08:00:00+00:00",
+      "answered_at": "2026-11-03T12:00:00+00:00",
+      "listing": {
+        "ref": "p5q9s3u7x2cd",
+        "title": "Local commercial en rez-de-chaussée",
+        "city": {
+          "slug": "champs-sur-marne",
+          "name": "Champs-sur-Marne",
+          "postal_code": "77420"
+        },
+        "neighbourhood": null,
+        "price": {
+          "amount": 9800,
+          "currency": "EUR"
+        },
+        "price_unit": "night",
+        "host": {
+          "name": "UNS Immobilier"
+        },
+        "cover_url": null,
+        "available": false
+      }
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

@@ -67,6 +67,10 @@ abstract final class RouteName() {
   static const accountSettings = '$account/parametres';
   static const accountCountry = '$accountSettings/pays';
   static const accountAbout = '$account/a-propos';
+  static const accountPayments = '$account/paiements';
+  static const accountBookingHistory = '$account/reservations';
+  static const accountBookingsToPay = '$accountBookingHistory/a-payer';
+  static const accountVisitHistory = '$account/visites';
   static const accountDeletion = '$accountPrivacy/suppression';
   static const spaceChoice = '$account/espaces';
   static const ownershipTransfer = '$account/transfert-propriete';

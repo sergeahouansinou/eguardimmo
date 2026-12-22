@@ -132,6 +132,30 @@ class _AccountBodyState() extends State<_AccountBody> {
                     RouterManager.go(Navigator.of(context), RouteName.stays),
               ),
               NavTile(
+                icon: Icons.history_rounded,
+                title: 'Historique des réservations',
+                subtitle: 'Toutes vos réservations',
+                onTap: () => _open(RouteName.accountBookingHistory),
+              ),
+              NavTile(
+                icon: Icons.hourglass_empty_rounded,
+                title: 'Réservations à payer',
+                subtitle: 'Paiements à finaliser',
+                onTap: () => _open(RouteName.accountBookingsToPay),
+              ),
+              NavTile(
+                icon: Icons.visibility_outlined,
+                title: 'Historique des visites',
+                subtitle: 'Vos demandes de visite',
+                onTap: () => _open(RouteName.accountVisitHistory),
+              ),
+              NavTile(
+                icon: Icons.credit_card_outlined,
+                title: 'Mes paiements',
+                subtitle: 'Paiements en ligne et statuts',
+                onTap: () => _open(RouteName.accountPayments),
+              ),
+              NavTile(
                 icon: Icons.chat_bubble_outline_rounded,
                 title: 'Messages',
                 subtitle: 'Conversations et support',

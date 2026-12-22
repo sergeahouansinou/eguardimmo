@@ -1,0 +1,94 @@
+{
+  "data": [
+    {
+      "id": "01a29fba-eb1c-7258-ac73-8565e69b2605",
+      "lease_id": "01a1ef81-4fb4-70fa-a070-6b296b02b3e9",
+      "status": "pending",
+      "method": "card",
+      "amount": {
+        "amount": 50000,
+        "currency": "EUR"
+      },
+      "installment_ids": [
+        "01a1e955-ffff-7fff-8fff-ffffffffffff"
+      ],
+      "failure_code": null,
+      "cancellable": true,
+      "created_at": "2026-11-14T10:00:00+00:00",
+      "confirmed_at": null
+    },
+    {
+      "id": "01a29fba-eb1c-7258-ac73-8565e69b2604",
+      "lease_id": "01a1ef81-4fb4-70fa-a070-6b296b02b3e9",
+      "status": "processing",
+      "method": "direct_debit",
+      "amount": {
+        "amount": 82000,
+        "currency": "EUR"
+      },
+      "installment_ids": [
+        "01a1e955-0096-73cd-bd9f-731f36b322c5"
+      ],
+      "failure_code": null,
+      "cancellable": false,
+      "created_at": "2026-11-12T09:30:00+00:00",
+      "confirmed_at": null
+    },
+    {
+      "id": "01a29fba-eb1c-7258-ac73-8565e69b2603",
+      "lease_id": "01a1ef81-4fb4-70fa-a070-6b296b02b3e9",
+      "status": "failed",
+      "method": "direct_debit",
+      "amount": {
+        "amount": 82000,
+        "currency": "EUR"
+      },
+      "installment_ids": [
+        "01a1e955-004b-709d-9353-b6f2e30e1028"
+      ],
+      "failure_code": "insufficient_funds",
+      "cancellable": false,
+      "created_at": "2026-11-05T08:00:00+00:00",
+      "confirmed_at": null
+    },
+    {
+      "id": "01a29fba-eb1c-7258-ac73-8565e69b2602",
+      "lease_id": "01a1ef81-4fb4-70fa-a070-6b296b02b3e9",
+      "status": "cancelled",
+      "method": "card",
+      "amount": {
+        "amount": 82000,
+        "currency": "EUR"
+      },
+      "installment_ids": [
+        "01a1e955-004b-709d-9353-b6f2e30e1028"
+      ],
+      "failure_code": null,
+      "cancellable": false,
+      "created_at": "2026-11-04T08:00:00+00:00",
+      "confirmed_at": null
+    },
+    {
+      "id": "01a29fba-eb1c-7258-ac73-8565e69b2601",
+      "lease_id": "01a1ef81-4fb4-70fa-a070-6b296b02b3e9",
+      "status": "succeeded",
+      "method": "card",
+      "amount": {
+        "amount": 164000,
+        "currency": "EUR"
+      },
+      "installment_ids": [
+        "01a1e955-0096-73cd-bd9f-731f36b322c5",
+        "01a1e955-004b-709d-9353-b6f2e30e1028"
+      ],
+      "failure_code": null,
+      "cancellable": false,
+      "created_at": "2026-11-05T09:00:00+00:00",
+      "confirmed_at": "2026-11-05T09:01:00+00:00"
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}
