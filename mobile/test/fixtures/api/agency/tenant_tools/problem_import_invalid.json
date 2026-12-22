@@ -1,0 +1,13 @@
+{
+ "type": "https://api.example.test/problems/party_import_invalid",
+ "title": "Import invalide",
+ "status": 422,
+ "detail": "Aucun contact n'a été importé : corrigez les lignes signalées.",
+ "code": "party_import_invalid",
+ "rows": [
+  {"row": 2, "errors": {"contact_points.0.value": ["Le champ contact_points.0.value n'est pas une adresse e-mail valide."]}},
+  {"row": 3, "errors": {"address.postal_code": ["Le code postal n'est pas valide pour ce pays."], "last_name": ["Le champ last_name ne peut pas dépasser 120 caractères."]}}
+ ],
+ "rows_in_error": 2,
+ "request_id": "01a29897-a752-7030-bfc2-fd8372e3c869"
+}

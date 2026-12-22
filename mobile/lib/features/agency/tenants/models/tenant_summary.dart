@@ -53,6 +53,7 @@ class const TenantSummary({
   required final TenantState state,
   required final int leasesCount,
   final String? unitLabel,
+  final String? leaseId,
   final Money? debt,
   final int? daysOverdue,
 }) {
@@ -63,4 +64,23 @@ class const TenantSummary({
   bool get isArchived => party.archivedAt != null;
 
   bool get inDebt => debt != null && !debt!.isZero;
+
+  bool get hasLiveLease =>
+      state == TenantState.running ||
+      state == TenantState.notice ||
+      state == TenantState.upcoming;
+
+  TenantStanding get standing => inDebt
+      ? TenantStanding.overdue
+      : hasLiveLease
+      ? TenantStanding.upToDate
+      : TenantStanding.noLease;
+
+  String get subtitle => unitLabel ?? party.email ?? party.phone ?? '';
+}
+
+enum TenantStanding(final String label) {
+  overdue('En retard'),
+  upToDate('À jour'),
+  noLease('Sans bail'),
 }

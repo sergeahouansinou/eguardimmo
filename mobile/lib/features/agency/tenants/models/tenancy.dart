@@ -1,5 +1,6 @@
 import '../../../../core/models/money.dart';
 import '../../../../core/utils/json_reader.dart';
+import '../../leases/models/lease_detail.dart' as detail;
 import '../../models/portfolio.dart';
 
 enum LeaseRole(final String label, final String key) {
@@ -87,6 +88,7 @@ class const LeaseParty({
 class const TenantLease({
   required final TenancyLine line,
   required final List<LeaseParty> parties,
+  final detail.Lease? lease,
   final Money? balance,
   final Money? overdue,
 }) {}
