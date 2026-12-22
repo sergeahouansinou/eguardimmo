@@ -18,6 +18,7 @@ class const AgMeter({
       _ => AgC.accent,
     };
     return Semantics(
+      container: true,
       label: semanticLabel,
       child: ExcludeSemantics(
         child: ClipRRect(

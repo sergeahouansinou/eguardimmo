@@ -14,8 +14,11 @@ ReauthRunner reauthRunnerOf(BuildContext context) =>
     (action) => ReauthGuard.runWrite(context, action);
 
 /// Indication d'affichage seulement : le serveur applique les droits.
-bool canWriteDomain(BuildContext context, String domain) {
-  final access = context.watch<MoneyAccessViewModel>().state.dataOrNull;
+bool canWriteDomain(BuildContext context, String domain, {bool listen = true}) {
+  final viewModel = listen
+      ? context.watch<MoneyAccessViewModel>()
+      : context.read<MoneyAccessViewModel>();
+  final access = viewModel.state.dataOrNull;
   return access?.canWrite(domain) ?? false;
 }
 

@@ -58,6 +58,12 @@ enum Confidence(final String key, final String label) {
   strong('strong', 'Suggestion forte'),
   weak('weak', 'Suggestion faible');
 
+  String get shortLabel => switch (this) {
+    exact => 'Exacte',
+    strong => 'Forte',
+    weak => 'Faible',
+  };
+
   static Confidence parse(String key) => values.firstWhere(
     (value) => value.key == key,
     orElse: () => throw FormatException('Confiance inconnue : $key'),

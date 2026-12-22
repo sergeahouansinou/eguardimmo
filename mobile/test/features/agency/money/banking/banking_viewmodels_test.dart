@@ -17,6 +17,7 @@ import 'package:eguardimmo/features/agency/money/banking/services/reconciliation
 import 'package:eguardimmo/features/agency/money/banking/viewmodels/accounts_viewmodels.dart';
 import 'package:eguardimmo/features/agency/money/banking/viewmodels/banking_viewmodel.dart';
 import 'package:eguardimmo/features/agency/money/banking/viewmodels/book_lines_viewmodel.dart';
+import 'package:eguardimmo/features/agency/money/banking/viewmodels/draft_reconciliation_viewmodel.dart';
 import 'package:eguardimmo/features/agency/money/banking/viewmodels/lines_viewmodels.dart';
 import 'package:eguardimmo/features/agency/money/banking/viewmodels/reconciliations_viewmodels.dart';
 import 'package:eguardimmo/features/agency/money/banking/viewmodels/rules_viewmodels.dart';
@@ -90,6 +91,24 @@ void main() {
       final home = viewModel.state.dataOrNull!;
       expect(home.accounts, hasLength(2));
       expect(home.overview.counts.unmatched, 4);
+    });
+
+    test('un solde par compte ouvert, relu compte par compte', () async {
+      final s = _server();
+      s.server.accounts = [
+        accountJson(),
+        accountJson(id: trustAccountId, status: 'closed'),
+      ];
+      final viewModel = BankAccountsViewModel(
+        BankingService(s.api),
+        agencyOrgId,
+      );
+      await viewModel.load();
+      expect(viewModel.state.dataOrNull!.balances.keys, [accountId]);
+      expect(
+        s.api.calls.where((c) => c.query?['account_id'] == accountId),
+        isNotEmpty,
+      );
     });
 
     test('changer de compte relit la synthèse de ce compte', () async {
@@ -277,9 +296,33 @@ void main() {
         for (final c in s.api.calls)
           if (c.path == '$bankingBase/lines') c.query!,
       ];
-      expect(queries.first.containsKey('state'), isTrue);
+      expect(queries.first.containsKey('state'), isFalse);
       expect(queries.last['state'], 'ignored');
     });
+
+    test(
+      'relevé : le filtre garde son identifiant à chaque changement',
+      () async {
+        final s = _server();
+        final viewModel = BankLinesViewModel(
+          BankingService(s.api),
+          ReconciliationService(s.api),
+          agencyOrgId,
+          clock: () => DateTime(2026, 12, 21),
+          statementId: statementId,
+        );
+        await viewModel.load();
+        await viewModel.apply(
+          viewModel.filter.copyWith(direction: () => Direction.debit),
+        );
+        final queries = [
+          for (final c in s.api.calls)
+            if (c.path == '$bankingBase/lines') c.query!,
+        ];
+        expect(queries.every((q) => q['statement_id'] == statementId), isTrue);
+        expect(queries.last['direction'], 'debit');
+      },
+    );
 
     test('suggestions sûres : acceptées en lot puis relues', () async {
       final s = _server();
@@ -320,6 +363,44 @@ void main() {
       });
     });
 
+    test(
+      'fiche : suggestions relues pour une ligne à pointer seulement',
+      () async {
+        final s = _server();
+        final open = BankLineViewModel(
+          BankingService(s.api),
+          ReconciliationService(s.api),
+          agencyOrgId,
+          lineId,
+        );
+        await open.load();
+        expect(open.state.dataOrNull!.suggestions.map((e) => e.id), [
+          suggestionId,
+        ]);
+        expect(
+          s.api.calls.any((c) => c.path == '$bankingBase/suggestions'),
+          isTrue,
+        );
+        final done = _server();
+        done.server.lineBody = lineJson(
+          state: 'ignored',
+          withSuggestion: false,
+        );
+        final ignored = BankLineViewModel(
+          BankingService(done.api),
+          ReconciliationService(done.api),
+          agencyOrgId,
+          lineId,
+        );
+        await ignored.load();
+        expect(ignored.state.dataOrNull!.suggestions, isEmpty);
+        expect(
+          done.api.calls.any((c) => c.path == '$bankingBase/suggestions'),
+          isFalse,
+        );
+      },
+    );
+
     test('ligne périmée (409) : message du serveur affiché', () async {
       final s = _server(
         (_) => problem(
@@ -357,6 +438,67 @@ void main() {
         'journal_line_ids': [journalLineId],
         'lock_version': 3,
       });
+    });
+
+    test(
+      'écritures candidates : tout le compte sans filtre de montant',
+      () async {
+        final s = _server();
+        final line = BankLine.fromJson(lineJson());
+        final viewModel = BookLinesViewModel(
+          ReconciliationService(s.api),
+          agencyOrgId,
+          line,
+          initialSameAmount: false,
+        );
+        await viewModel.load();
+        final query = s.api.calls.last.query!;
+        expect(query.containsKey('amount'), isFalse);
+        viewModel.toggle(viewModel.state.dataOrNull!.items.single);
+        viewModel.clearSelection();
+        expect(viewModel.selected, isEmpty);
+        expect(await viewModel.match(), isA<WriteIgnored>());
+        expect(_posts(s.api), isEmpty);
+      },
+    );
+  });
+
+  group('brouillon de rapprochement', () {
+    test('le brouillon le plus récent est retenu', () async {
+      final s = _server();
+      s.server.reconciliations = [
+        reconciliationJson(status: 'validated'),
+        reconciliationJson(),
+      ];
+      final viewModel = DraftReconciliationViewModel(
+        ReconciliationService(s.api),
+        agencyOrgId,
+      );
+      await viewModel.load();
+      expect(viewModel.state.dataOrNull!.id, reconciliationId);
+      expect(viewModel.state.dataOrNull!.isDraft, isTrue);
+    });
+
+    test('aucun brouillon : null, pas une erreur', () async {
+      final s = _server();
+      s.server.reconciliations = [reconciliationJson(status: 'validated')];
+      final viewModel = DraftReconciliationViewModel(
+        ReconciliationService(s.api),
+        agencyOrgId,
+      );
+      await viewModel.load();
+      expect(viewModel.state, isA<Loaded<dynamic>>());
+      expect(viewModel.state.dataOrNull, isNull);
+    });
+
+    test('panne réseau : état d’erreur', () async {
+      final api = FakeApiClient((_) => networkFailure());
+      final viewModel = DraftReconciliationViewModel(
+        ReconciliationService(api),
+        agencyOrgId,
+      );
+      await viewModel.load();
+      expect(viewModel.state, isA<Failed<dynamic>>());
     });
   });
 

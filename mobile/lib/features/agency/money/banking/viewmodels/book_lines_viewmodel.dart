@@ -13,12 +13,13 @@ class BookLinesViewModel(
   final ReconciliationService _service,
   final String organization,
   final BankLine line, {
+  final bool initialSameAmount = true,
   super.logger,
 }) extends BankingViewModel<BookLinesData>
     with IdempotentWrites<BookLinesData> {
   final Set<String> _selected = {};
   bool _loadingMore = false;
-  bool _sameAmount = true;
+  late bool _sameAmount = initialSameAmount;
 
   Set<String> get selected => Set.unmodifiable(_selected);
   bool get loadingMore => _loadingMore;
@@ -41,6 +42,12 @@ class BookLinesViewModel(
       amount: _amount,
     );
     return BookLinesData(items: page.items, nextCursor: page.nextCursor);
+  }
+
+  void clearSelection() {
+    if (_selected.isEmpty) return;
+    _selected.clear();
+    notifySafely();
   }
 
   void toggle(BookLine entry) {

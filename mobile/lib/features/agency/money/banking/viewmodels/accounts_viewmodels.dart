@@ -8,6 +8,7 @@ import 'banking_viewmodel.dart';
 class const BankingHome({
   required final BankingOverview overview,
   required final List<BankAccount> accounts,
+  final Map<String, BankingOverview> balances = const {},
 }) {}
 
 class BankAccountsViewModel(
@@ -31,7 +32,21 @@ class BankAccountsViewModel(
       _service.accounts(organization),
       _service.overview(organization, accountId: _selectedId),
     );
-    return BankingHome(overview: overview, accounts: accounts);
+    final open = [
+      for (final account in accounts)
+        if (!account.closed) account,
+    ];
+    final overviews = await Future.wait([
+      for (final account in open)
+        _service.overview(organization, accountId: account.id),
+    ]);
+    return BankingHome(
+      overview: overview,
+      accounts: accounts,
+      balances: {
+        for (var i = 0; i < open.length; i++) open[i].id: overviews[i],
+      },
+    );
   }
 }
 

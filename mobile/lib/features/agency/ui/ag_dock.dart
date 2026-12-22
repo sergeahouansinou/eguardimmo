@@ -47,25 +47,39 @@ class const AgDock({
           child: Padding(
             padding: const EdgeInsets.all(4),
             child: LayoutBuilder(
-              builder: (context, box) => Row(
-                spacing: 2,
-                children: [
-                  if (note case final note?)
-                    ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: box.maxWidth * 0.4),
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 12, right: 4),
-                        child: DefaultTextStyle.merge(
-                          style: AgText.tiny,
-                          child: note,
+              builder: (context, box) {
+                final sides = leading.length + trailing.length;
+                final sideMax = sides == 0 ? 0.0 : box.maxWidth * 0.5 / sides;
+                return Row(
+                  spacing: 2,
+                  children: [
+                    if (note case final note?)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: box.maxWidth * 0.4,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 12, right: 4),
+                          child: DefaultTextStyle.merge(
+                            style: AgText.tiny,
+                            child: note,
+                          ),
                         ),
                       ),
-                    ),
-                  for (final w in leading) Flexible(flex: 0, child: w),
-                  Expanded(child: primary),
-                  for (final w in trailing) Flexible(flex: 0, child: w),
-                ],
-              ),
+                    for (final w in leading)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: sideMax),
+                        child: w,
+                      ),
+                    Expanded(child: primary),
+                    for (final w in trailing)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: sideMax),
+                        child: w,
+                      ),
+                  ],
+                );
+              },
             ),
           ),
         ),

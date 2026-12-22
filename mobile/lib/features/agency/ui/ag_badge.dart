@@ -51,3 +51,21 @@ class const AgBadges({super.key, required final List<AgBadge> badges})
     );
   }
 }
+
+/// Statut qui se réduit plutôt que de déborder, à poser dans une rangée
+/// (texte agrandi, écran étroit).
+class const AgBadgeSlot({
+  super.key,
+  required final AgBadge badge,
+  final double maxWidth = 110,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(maxWidth: maxWidth),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerRight,
+      child: badge,
+    ),
+  );
+}

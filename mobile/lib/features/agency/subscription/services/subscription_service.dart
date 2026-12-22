@@ -2,12 +2,14 @@ import '../../../../core/services/api_client.dart';
 import '../../../../core/utils/json_reader.dart';
 import '../../../../core/utils/path_ids.dart';
 import '../models/billing_catalog.dart';
+import '../models/billing_identity.dart';
 import '../models/billing_invoice.dart';
 import '../models/billing_subscription.dart';
 import '../models/quota_usage.dart';
 
 class const SubscriptionService(final ApiClient _api) {
   static const notFoundCode = 'subscription_not_found';
+  static const identityNotFoundCode = 'legal_identity_not_found';
 
   String _base(String organization) =>
       '/org/${PathIds.segment(organization)}/subscription';
@@ -20,6 +22,16 @@ class const SubscriptionService(final ApiClient _api) {
   Future<PlansCatalog> plans(String organization) async =>
       PlansCatalog.fromJson(
         Json.object(await _api.get('${_base(organization)}/plans'), 'formules'),
+      );
+
+  Future<BillingIdentity> legalIdentity(String organization) async =>
+      BillingIdentity.fromJson(
+        Json.data(
+          await _api.get(
+            '/org/${PathIds.segment(organization)}/legal-identity',
+          ),
+          'identité légale',
+        ),
       );
 
   Future<List<QuotaUsage>> usage(String organization) async => [

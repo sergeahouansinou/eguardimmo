@@ -30,7 +30,10 @@ class BankLinesViewModel(
   final String? statementId,
   super.logger,
 }) extends BankingViewModel<LinesData> with IdempotentWrites<LinesData> {
-  late LineFilter _filter = LineFilter(statementId: statementId);
+  late LineFilter _filter = LineFilter(
+    tab: LineTab.all,
+    statementId: statementId,
+  );
 
   LineFilter get filter => _filter;
 
@@ -76,6 +79,7 @@ class const LineDetail({
   required final BankLine line,
   required final BankAccount? account,
   final BankMatch? match,
+  final List<BankSuggestion> suggestions = const [],
 }) {}
 
 class BankLineViewModel(
@@ -89,13 +93,21 @@ class BankLineViewModel(
   Future<LineDetail> fetch() async {
     final line = await _service.line(organization, lineId);
     final matchId = line.matchId;
-    final (match, account) = await parallel2(
+    final (match, account, suggestions) = await parallel3(
       matchId == null
           ? Future<BankMatch?>.value()
           : _service.match(organization, matchId),
       _banking.account(organization, line.accountId),
+      line.state == LineState.unmatched
+          ? _service.suggestions(organization, [lineId])
+          : Future.value(const <BankSuggestion>[]),
     );
-    return LineDetail(line: line, match: match, account: account);
+    return LineDetail(
+      line: line,
+      match: match,
+      account: account,
+      suggestions: suggestions,
+    );
   }
 
   Future<WriteResult> _then(Future<WriteResult> pending) async {

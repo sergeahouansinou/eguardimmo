@@ -1,113 +1,110 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_spacing.dart';
-import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
-import '../../../../../core/widgets/app_sheet.dart';
-import '../../../../../core/widgets/form_sheet.dart';
-import '../models/bank_account.dart';
+import '../../../ui/ag_buttons.dart';
+import '../../../ui/ag_fields.dart';
+import '../../../ui/ag_overlays.dart';
 import '../models/bank_enums.dart';
 import '../models/line_filter.dart';
+import 'bank_format.dart';
 
+/// Feuille « Filtrer les mouvements » : sens puis période. « Réinitialiser »
+/// renvoie aussi le statut à « Tous » ; le compte et le relevé sont conservés.
 Future<LineFilter?> showLineFilterSheet(
   BuildContext context, {
   required LineFilter filter,
-  required List<BankAccount> accounts,
-}) => showAppSheet<LineFilter>(
+  required DateTime now,
+}) => showAgSheet<LineFilter>(
   context,
-  builder: (_) => _LineFilterForm(filter: filter, accounts: accounts),
+  builder: (_) => _FilterForm(filter: filter, now: now),
 );
 
-class const _LineFilterForm({
+class const _FilterForm({
   required final LineFilter filter,
-  required final List<BankAccount> accounts,
+  required final DateTime now,
 }) extends StatefulWidget {
   @override
-  State<_LineFilterForm> createState() => _LineFilterFormState();
+  State<_FilterForm> createState() => _FilterFormState();
 }
 
-class _LineFilterFormState() extends State<_LineFilterForm> {
-  late LineFilter _filter = widget.filter;
+class _FilterFormState() extends State<_FilterForm> {
+  late Direction? _direction = widget.filter.direction;
+  late LinePeriod _period = widget.filter.period;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.md,
       children: [
-        Text('Filtres', style: theme.textTheme.titleLarge),
-        Text('Sens', style: theme.textTheme.labelLarge),
-        ChoiceWrap(
-          children: [
-            AppChoiceChip(
-              label: 'Tous',
-              selected: _filter.direction == null,
-              onSelected: () => setState(
-                () => _filter = _filter.copyWith(direction: () => null),
-              ),
-            ),
-            for (final direction in Direction.values)
-              AppChoiceChip(
-                label: switch (direction) {
-                  Direction.credit => 'Encaissements',
-                  Direction.debit => 'Décaissements',
-                },
-                selected: _filter.direction == direction,
-                onSelected: () => setState(
-                  () => _filter = _filter.copyWith(direction: () => direction),
-                ),
-              ),
-          ],
-        ),
-        Text('Période', style: theme.textTheme.labelLarge),
-        ChoiceWrap(
-          children: [
-            for (final period in LinePeriod.values)
-              AppChoiceChip(
-                label: period.label,
-                selected: _filter.period == period,
-                onSelected: () =>
-                    setState(() => _filter = _filter.copyWith(period: period)),
-              ),
-          ],
-        ),
-        if (widget.accounts.length > 1) ...[
-          Text('Compte', style: theme.textTheme.labelLarge),
-          ChoiceWrap(
+        const AgSheetTitle(title: 'Filtrer les mouvements'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
             children: [
-              AppChoiceChip(
-                label: 'Tous',
-                selected: _filter.accountId == null,
-                onSelected: () => setState(
-                  () => _filter = _filter.copyWith(accountId: () => null),
-                ),
-              ),
-              for (final account in widget.accounts)
-                AppChoiceChip(
-                  label: account.label,
-                  selected: _filter.accountId == account.id,
-                  onSelected: () => setState(
-                    () =>
-                        _filter = _filter.copyWith(accountId: () => account.id),
+              AgFieldSet(
+                children: [
+                  AgFieldRow(
+                    label: 'Sens',
+                    stacked: true,
+                    child: AgSegments<Direction?>(
+                      semanticLabel: 'Sens',
+                      options: const [
+                        (null, 'Tous'),
+                        (Direction.credit, 'Encaissements'),
+                        (Direction.debit, 'Décaissements'),
+                      ],
+                      selected: _direction,
+                      onSelected: (value) => setState(() => _direction = value),
+                    ),
                   ),
-                ),
+                  AgFieldRow(
+                    label: 'Période',
+                    stacked: true,
+                    child: AgSegments<LinePeriod>(
+                      semanticLabel: 'Période',
+                      options: [
+                        (LinePeriod.month, monthName(widget.now)),
+                        (LinePeriod.quarter, '3 mois'),
+                        (LinePeriod.all, 'Tout'),
+                      ],
+                      selected: _period,
+                      onSelected: (value) => setState(() => _period = value),
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: AgTextButton(
+                      label: 'Réinitialiser',
+                      expanded: true,
+                      onPressed: () => Navigator.of(context).pop(
+                        widget.filter.copyWith(
+                          tab: LineTab.all,
+                          direction: () => null,
+                          period: LinePeriod.all,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: AgButton(
+                      label: 'Appliquer',
+                      onPressed: () => Navigator.of(context).pop(
+                        widget.filter.copyWith(
+                          direction: () => _direction,
+                          period: _period,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
-          ),
-        ],
-        AppButton(
-          label: 'Appliquer',
-          expanded: true,
-          onPressed: () => Navigator.pop(context, _filter),
-        ),
-        AppButton(
-          label: 'Réinitialiser',
-          style: AppButtonStyle.ghost,
-          expanded: true,
-          onPressed: () => Navigator.pop(
-            context,
-            LineFilter(tab: _filter.tab, statementId: _filter.statementId),
           ),
         ),
       ],
