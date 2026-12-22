@@ -10,6 +10,7 @@ use App\Modules\Bookings\Events\BookingCancelled;
 use App\Modules\Bookings\Models\Booking;
 use App\Modules\Bookings\Queries\BookingLookup;
 use App\Modules\Bookings\Support\Calendar;
+use App\Modules\Bookings\Support\RefundEstimate;
 use App\Shared\Tenancy\CurrentOrganization;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -33,13 +34,11 @@ final readonly class CancelBooking
             $reservation = $this->reservations->owned($userId, $bookingId, true);
             $joursAvant = Calendar::daysUntil($reservation->check_in);
 
-            if (! in_array($reservation->status, [BookingStatus::PendingPayment, BookingStatus::Confirmed], true) || $joursAvant < 1) {
+            if (! RefundEstimate::isCancellable($reservation->status, $joursAvant)) {
                 throw ErrorCode::BookingNotCancellable->problem();
             }
 
-            $remboursement = $reservation->status === BookingStatus::Confirmed
-                ? intdiv($reservation->total_minor * $reservation->cancellation_policy->refundPercent($joursAvant), 100)
-                : 0;
+            $remboursement = RefundEstimate::minor($reservation->status, $reservation->total_minor, $reservation->cancellation_policy, $joursAvant);
 
             $this->contexte->run($reservation->organization_id, function () use ($reservation, $remboursement): void {
                 $reservation->forceFill([

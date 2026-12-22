@@ -9,6 +9,7 @@ use App\Modules\Payments\Http\Controllers\Organization\ShowPaymentAccountControl
 use App\Modules\Payments\Http\Controllers\PaymentWebhookController;
 use App\Modules\Payments\Http\Controllers\Tenant\CancelTenantOnlinePaymentController;
 use App\Modules\Payments\Http\Controllers\Tenant\CreateTenantOnlinePaymentController;
+use App\Modules\Payments\Http\Controllers\Tenant\ListMyOnlinePaymentsController;
 use App\Modules\Payments\Http\Controllers\Tenant\ShowTenantOnlinePaymentController;
 use App\Modules\Payments\Http\Controllers\Tenant\ShowTenantPaymentOptionsController;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -31,3 +32,5 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'space:tenant', 'verifie
     Route::get('/online-payments/{payment}', ShowTenantOnlinePaymentController::class)->whereUuid('payment')->middleware('throttle:120,1,tenant-online-payments-read')->name('payments.tenant.show');
     Route::post('/online-payments/{payment}/cancel', CancelTenantOnlinePaymentController::class)->whereUuid('payment')->middleware('throttle:10,60,tenant-online-payments-cancel')->name('payments.tenant.cancel');
 });
+
+Route::middleware(['auth:sanctum', 'no-operator-token', 'verified', 'payments.private', 'throttle:60,1,tenant-online-payments-history'])->get('/tenant/online-payments', ListMyOnlinePaymentsController::class)->name('payments.tenant.index');

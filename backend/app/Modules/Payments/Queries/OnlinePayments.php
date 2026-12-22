@@ -89,6 +89,19 @@ final readonly class OnlinePayments
     }
 
     /**
+     * Historique du payeur : la clé est toujours le compte authentifié, tous baux et toutes organisations confondus.
+     *
+     * @return CursorPaginator<int, OnlinePayment>
+     */
+    public function pageForPayer(string $userId, int $parPage, ?string $curseur): CursorPaginator
+    {
+        return AcrossOrganizations::query(OnlinePayment::class)
+            ->where('created_by_user_id', $userId)
+            ->orderByDesc('id')
+            ->cursorPaginate($parPage, cursor: $curseur === null ? null : Cursor::fromEncoded($curseur));
+    }
+
+    /**
      * @return CursorPaginator<int, OnlinePayment>
      */
     public function page(?OnlinePaymentStatus $statut, ?string $leaseId, int $parPage, ?string $curseur): CursorPaginator

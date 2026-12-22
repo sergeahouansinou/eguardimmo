@@ -32,5 +32,7 @@ final readonly class BookingViewData
         public ?string $cancelReason,
         public ?int $refundMinor,
         public ?string $travelerFirstName,
+        public ?int $refundPercent = null,
+        public ?int $refundEstimateMinor = null,
     ) {}
 }

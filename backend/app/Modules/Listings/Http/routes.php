@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Listings\Http\Controllers\Marketplace\AddFavoriteController;
 use App\Modules\Listings\Http\Controllers\Marketplace\CountListingsController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ListFavoritesController;
+use App\Modules\Listings\Http\Controllers\Marketplace\ListMyVisitRequestsController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ListReviewsController;
 use App\Modules\Listings\Http\Controllers\Marketplace\RemoveFavoriteController;
 use App\Modules\Listings\Http\Controllers\Marketplace\SearchListingsController;
@@ -54,6 +55,7 @@ Route::prefix('marketplace')->group(function () use ($ref): void {
         Route::get('/listings/{ref}/reviews/mine', ShowMyReviewController::class)->where('ref', $ref)->middleware('throttle:marketplace-reviews')->name('listings.reviews.mine');
         Route::post('/listings/{ref}/reviews', StoreReviewController::class)->where('ref', $ref)->middleware('throttle:marketplace-review-submit')->name('listings.reviews.store');
         Route::post('/listings/{ref}/reports', StoreReportController::class)->where('ref', $ref)->middleware('throttle:marketplace-report-submit')->name('listings.reports.store');
+        Route::get('/visit-requests', ListMyVisitRequestsController::class)->middleware('throttle:marketplace-visit-history')->name('listings.visit-requests.index');
         Route::post('/listings/{ref}/visit-requests', StoreVisitRequestController::class)->where('ref', $ref)->middleware('throttle:marketplace-visit-requests')->name('listings.visit-requests.store');
     });
 });

@@ -49,6 +49,8 @@ final class BookingResource extends JsonResource
             'cancelled_at' => $b->cancelledAt?->toIso8601String(),
             'cancel_reason' => $b->cancelReason,
             'refund' => $b->refundMinor === null ? null : $montant($b->refundMinor),
+            'refund_percent' => $b->refundPercent,
+            'refund_estimate' => $b->refundEstimateMinor === null ? null : $montant($b->refundEstimateMinor),
         ];
     }
 }
