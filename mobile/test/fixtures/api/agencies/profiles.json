@@ -1,0 +1,53 @@
+{
+  "data": [
+    {
+      "space": "tenant",
+      "label": "Locataire",
+      "meta": { "leases": 1 }
+    },
+    {
+      "space": "organization",
+      "label": "Agence du Port",
+      "meta": {
+        "organization": "0193d2a0-0000-7000-8000-0000000000aa",
+        "kind": "agency",
+        "role": "owner",
+        "address": "12 quai des Chartrons, 33000 Bordeaux",
+        "logo": null
+      }
+    },
+    {
+      "space": "organization",
+      "label": "Boissy Immobilier",
+      "meta": {
+        "organization": "0193d2a0-0000-7000-8000-0000000000bb",
+        "kind": "agency",
+        "role": "admin",
+        "address": null,
+        "logo": "/api/v1/org/0193d2a0-0000-7000-8000-0000000000bb/logo?v=0198a1b2-0000-7000-8000-0000000000f1"
+      }
+    },
+    {
+      "space": "organization",
+      "label": "SCI Les Acacias",
+      "meta": {
+        "organization": "0193d2a0-0000-7000-8000-0000000000cc",
+        "kind": "individual",
+        "role": "owner",
+        "address": "5 rue des Lilas, 77420 Champs-sur-Marne",
+        "logo": null
+      }
+    },
+    {
+      "space": "organization",
+      "label": "Carrières Gestion",
+      "meta": {
+        "organization": "0193d2a0-0000-7000-8000-0000000000dd",
+        "kind": "agency",
+        "role": "manager",
+        "address": "3 place de la Mairie, 78955 Carrières-sous-Poissy",
+        "logo": null
+      }
+    }
+  ]
+}

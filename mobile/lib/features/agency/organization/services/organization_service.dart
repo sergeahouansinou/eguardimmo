@@ -4,13 +4,19 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/services/api_client.dart';
 import '../../../../core/services/api_exception.dart';
+import '../../../../core/services/app_logger.dart';
 import '../../../../core/utils/json_reader.dart';
 import '../../../../core/utils/path_ids.dart';
+import '../models/agency_entry.dart';
+import '../models/agency_kind.dart';
 import '../models/legal_identity.dart';
 import '../models/organization.dart';
 import '../models/organization_snapshot.dart';
 
-class const OrganizationService(final ApiClient _api) {
+class const OrganizationService(
+  final ApiClient _api, {
+  final AppLogger _logger = const AppLogger(),
+}) {
   static const legalIdentityMissingCode = 'legal_identity_not_found';
 
   Future<OrganizationSnapshot> snapshot(String organization) async {
@@ -29,6 +35,54 @@ class const OrganizationService(final ApiClient _api) {
       role: Json.string(Json.data(results[2], 'droits'), 'current_role'),
     );
   }
+
+  /// Les organisations de la personne : `GET /me/profiles` filtré sur l'espace
+  /// `organization`.
+  Future<List<AgencyEntry>> agencies() async {
+    final entries = Json.dataList(
+      await _api.get('/me/profiles'),
+      '/me/profiles',
+    );
+    final agencies = <AgencyEntry>[];
+    for (final entry in entries) {
+      final json = Json.object(entry, 'profil');
+      if (Json.string(json, 'space') != 'organization') continue;
+      final meta = Json.child(json, 'meta');
+      final kind = AgencyKind.fromWire(Json.string(meta, 'kind'));
+      if (kind == null) {
+        _logger.warning('Organisation ignorée : type inconnu');
+        continue;
+      }
+      agencies.add(
+        AgencyEntry.fromProfile(
+          label: Json.string(json, 'label'),
+          meta: meta,
+          kind: kind,
+        ),
+      );
+    }
+    return agencies;
+  }
+
+  /// `POST /organizations` : la personne en devient la titulaire (5 au plus).
+  Future<Organization> create({
+    required AgencyKind kind,
+    required String name,
+    required String country,
+    required String firstName,
+    required String lastName,
+  }) async => _organization(
+    await _api.post(
+      '/organizations',
+      body: {
+        'kind': kind.wire,
+        'name': name,
+        'country': country,
+        'first_name': firstName,
+        'last_name': lastName,
+      },
+    ),
+  );
 
   Future<Organization> updateTimezone(
     String organization,
