@@ -46,7 +46,7 @@ dump_database() {
 
 # shellcheck disable=SC2329
 archive_documents() {
-  tar -C "$BASE/shared/storage/app" -czf - documents private listing-photos
+  tar -C "$BASE/shared/storage/app" -czf - documents private listing-photos listing-videos
 }
 
 status=0
