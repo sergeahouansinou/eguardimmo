@@ -41,8 +41,8 @@ class const SpaceTopBar({
               child: InkWell(
                 borderRadius: BorderRadius.circular(24),
                 onTap: () => showMoreDrawer(context),
-                child: SizedBox(
-                  height: 48,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
                   child: Row(
                     spacing: 10,
                     children: [

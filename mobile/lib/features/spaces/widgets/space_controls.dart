@@ -242,7 +242,7 @@ class const SpChips<T>({
       container: true,
       label: label,
       child: SizedBox(
-        height: 30,
+        height: MediaQuery.textScalerOf(context).scale(20).clamp(30, 64) + 2,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 26),

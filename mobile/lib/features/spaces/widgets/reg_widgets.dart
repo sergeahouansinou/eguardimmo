@@ -89,7 +89,7 @@ class const SectionHead({
                 ),
               ),
             ),
-            ?trailing,
+            if (trailing != null) Flexible(child: trailing!),
           ],
         ),
       ),
@@ -112,7 +112,12 @@ class const KvLine({
       textBaseline: TextBaseline.alphabetic,
       spacing: 12,
       children: [
-        Text(label, style: SpText.row.copyWith(color: HomeColors.muted)),
+        Flexible(
+          child: Text(
+            label,
+            style: SpText.row.copyWith(color: HomeColors.muted),
+          ),
+        ),
         Expanded(
           child: Text(
             value,
@@ -311,6 +316,145 @@ class const SpEmpty({
           if (actions.isNotEmpty) const SizedBox(height: 4),
           ...actions,
         ],
+      ),
+    );
+  }
+}
+
+/// Titre de bloc à plat : 13/18 gras.
+class const SpCap({super.key, required final String text})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 13,
+          height: 18 / 13,
+          fontWeight: FontWeight.w600,
+          color: HomeColors.text,
+        ),
+      ),
+    );
+  }
+}
+
+class const KvEntry(
+  final String label,
+  final String value, {
+  final Color? color,
+  final bool big = false,
+}) {}
+
+/// Table libellé / valeur : lignes de 13/20 à filet, valeur grasse à droite.
+class const KvTable({super.key, required final List<KvEntry> rows})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < rows.length; i++)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: i == rows.length - 1
+                  ? null
+                  : const Border(bottom: BorderSide(color: SpColors.line)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: 8,
+                children: [
+                  Flexible(
+                    child: Text(
+                      rows[i].label,
+                      style: SpText.row.copyWith(
+                        height: 20 / 13,
+                        color: HomeColors.muted,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      rows[i].value,
+                      textAlign: TextAlign.right,
+                      style: SpText.row.copyWith(
+                        height: 20 / 13,
+                        fontSize: rows[i].big ? 16 : 13,
+                        fontWeight: FontWeight.w600,
+                        color: rows[i].color ?? HomeColors.text,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Pastille d'étiquette (caractéristique, équipement).
+class const SpTag({
+  super.key,
+  required final String text,
+  final bool tint = false,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 26,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: tint ? const Color(0x1A1A6F84) : const Color(0x0D14202A),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 11,
+          height: 20 / 11,
+          color: tint ? HomeColors.accentDark : HomeColors.text2,
+        ),
+      ),
+    );
+  }
+}
+
+/// Pastille ronde ou arrondie à pictogramme (28 px par défaut).
+class const SpIco({
+  super.key,
+  required final IconData icon,
+  final StatusTone tone = StatusTone.info,
+  final double size = 28,
+  final double radius = 9,
+  final double glyph = 16,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final (Color bg, Color fg) = switch (tone) {
+      StatusTone.error => (SpColors.errorTint, HomeColors.error),
+      StatusTone.warn => (SpColors.warnTint, SpColors.warnDark),
+      StatusTone.ok => (SpColors.okTint, SpColors.okDark),
+      StatusTone.neutral => (HomeColors.surface, HomeColors.text2),
+      StatusTone.info => (HomeColors.accentTint, HomeColors.accentDark),
+    };
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+        child: Icon(icon, size: glyph, color: fg),
       ),
     );
   }

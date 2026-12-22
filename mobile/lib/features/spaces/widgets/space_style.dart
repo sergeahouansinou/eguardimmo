@@ -19,12 +19,25 @@ abstract final class SpColors() {
 }
 
 abstract final class SpIcons() {
+  static const seeAll = IconData(0xf49a, fontFamily: 'AuthIcons');
+  static const recorded = IconData(0xf8ed, fontFamily: 'AuthIcons');
+  static const cancelled = IconData(0xf405, fontFamily: 'AuthIcons');
+  static const info = IconData(0xf44c, fontFamily: 'AuthIcons');
+  static const sepa = IconData(0xf516, fontFamily: 'AuthIcons');
+  static const secureCard = IconData(0xf4c9, fontFamily: 'AuthIcons');
+  static const hint = IconData(0xf5cb, fontFamily: 'AuthIcons');
+  static const wrench = IconData(0xf6ee, fontFamily: 'AuthIcons');
+  static const emptyIncident = IconData(0xf65c, fontFamily: 'AuthIcons');
+  static const camera = IconData(0xf3f5, fontFamily: 'AuthIcons');
+  static const repeat = IconData(0xf402, fontFamily: 'AuthIcons');
+  static const addDetails = IconData(0xf48a, fontFamily: 'AuthIcons');
   static const back = IconData(0xf3cf, fontFamily: 'AuthIcons');
   static const chevron = IconData(0xf3d3, fontFamily: 'AuthIcons');
   static const chevronDown = IconData(0xf5d5, fontFamily: 'AuthIcons');
   static const check = IconData(0xf3fd, fontFamily: 'AuthIcons');
   static const checkCircle = IconData(0xf3fe, fontFamily: 'AuthIcons');
   static const close = IconData(0xf404, fontFamily: 'AuthIcons');
+  static const emptyDocuments = IconData(0xf434, fontFamily: 'AuthIcons');
   static const download = IconData(0xf4ed, fontFamily: 'AuthIcons');
   static const copy = IconData(0xf634, fontFamily: 'AuthIcons');
   static const phone = IconData(0xf4b8, fontFamily: 'AuthIcons');
