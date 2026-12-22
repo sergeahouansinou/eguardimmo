@@ -1,0 +1,13 @@
+{
+    "data": {
+        "section": "deposit",
+        "customized": true,
+        "updated_at": "2026-12-22T00:03:12+00:00",
+        "values": {
+            "cap_months": 2,
+            "return_days_compliant": 30,
+            "return_days_damaged": 60,
+            "late_penalty_basis_points": 1000
+        }
+    }
+}

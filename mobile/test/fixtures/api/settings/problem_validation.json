@@ -1,0 +1,13 @@
+{
+    "type": "https://api.eguardimmo.test/problems/validation_failed",
+    "title": "Données invalides",
+    "status": 422,
+    "detail": "Certaines informations sont invalides.",
+    "code": "validation_failed",
+    "errors": {
+        "payment_days": [
+            "Le champ payment days doit être un nombre entier."
+        ]
+    },
+    "request_id": "01a29b0e-66af-7231-9bd2-bcc5b630c01a"
+}
