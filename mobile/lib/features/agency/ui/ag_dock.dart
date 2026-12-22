@@ -46,24 +46,26 @@ class const AgDock({
           ),
           child: Padding(
             padding: const EdgeInsets.all(4),
-            child: Row(
-              spacing: 2,
-              children: [
-                if (note case final note?)
-                  Flexible(
-                    flex: 0,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 12, right: 4),
-                      child: DefaultTextStyle.merge(
-                        style: AgText.tiny,
-                        child: note,
+            child: LayoutBuilder(
+              builder: (context, box) => Row(
+                spacing: 2,
+                children: [
+                  if (note case final note?)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: box.maxWidth * 0.4),
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 12, right: 4),
+                        child: DefaultTextStyle.merge(
+                          style: AgText.tiny,
+                          child: note,
+                        ),
                       ),
                     ),
-                  ),
-                for (final w in leading) Flexible(flex: 0, child: w),
-                Expanded(child: primary),
-                for (final w in trailing) Flexible(flex: 0, child: w),
-              ],
+                  for (final w in leading) Flexible(flex: 0, child: w),
+                  Expanded(child: primary),
+                  for (final w in trailing) Flexible(flex: 0, child: w),
+                ],
+              ),
             ),
           ),
         ),

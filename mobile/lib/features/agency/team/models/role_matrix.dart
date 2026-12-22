@@ -19,6 +19,16 @@ enum AccessLevel(final String wire, final String label) {
   static String labelOf(String wire) => tryParse(wire)?.label ?? wire;
 
   bool get writes => this == write || this == writeTwoFactor;
+
+  bool get modifies => this != none && this != read;
+
+  /// Niveau d'un éditeur à deux cases : 0 aucun, 1 lecture, 2 modification
+  /// (préparation comprise).
+  int get editorLevel => switch (this) {
+    none => 0,
+    read => 1,
+    _ => 2,
+  };
 }
 
 class const RoleDomain({
@@ -38,6 +48,13 @@ class const RoleDomain({
   String get label => DomainLabels.of(key);
 
   String levelFor(String role) => levels[role] ?? AccessLevel.none.wire;
+
+  AccessLevel accessOf(String role) =>
+      AccessLevel.tryParse(levelFor(role)) ?? AccessLevel.none;
+
+  bool get modifiable => levels.values.any(
+    (wire) => AccessLevel.tryParse(wire)?.modifies ?? false,
+  );
 }
 
 class const RoleMatrix({
@@ -55,6 +72,12 @@ class const RoleMatrix({
   );
 
   String get currentRoleLabel => MemberRole.labelOf(currentRole);
+
+  int get total => domains.length;
+
+  int accessCount(String role) => domains
+      .where((domain) => domain.accessOf(role) != AccessLevel.none)
+      .length;
 
   bool get canManageTeam {
     for (final domain in domains) {

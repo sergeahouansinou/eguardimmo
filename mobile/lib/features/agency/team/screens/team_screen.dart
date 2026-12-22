@@ -2,14 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/sub_page_scaffold.dart';
-import '../../../../core/widgets/underline_tabs.dart';
+import '../../../../core/services/app_clock.dart';
+import '../../../../core/widgets/async_body.dart';
+import '../../../../core/widgets/skeleton.dart';
+import '../../ui/ag_buttons.dart';
+import '../../ui/ag_search.dart';
+import '../../ui/ag_style.dart';
+import '../../ui/ag_tabs.dart';
+import '../models/team_invitation.dart';
+import '../models/team_member.dart';
 import '../viewmodels/team_viewmodel.dart';
-import '../widgets/members_tab.dart';
-import '../widgets/roles_tab.dart';
-import '../widgets/team_sheets.dart';
+import '../widgets/invitations_panel.dart';
+import '../widgets/members_panel.dart';
+import '../widgets/rights_gate.dart';
+import '../widgets/roles_panel.dart';
+import '../widgets/team_actions.dart';
+import '../widgets/team_root_page.dart';
 
+const _tabLabels = ['Collaborateurs', 'Invitations', 'Rôles'];
+
+/// Planche 165 : collaborateurs, invitations et rôles de l'agence.
 class const TeamScreen({super.key}) extends StatefulWidget {
   @override
   State<TeamScreen> createState() => _TeamScreenState();
@@ -17,39 +29,76 @@ class const TeamScreen({super.key}) extends StatefulWidget {
 
 class _TeamScreenState() extends State<TeamScreen> {
   int _tab = 0;
-
-  Future<void> _invite() async {
-    final invited = await showInviteSheet(
-      context,
-      context.read<TeamViewModel>(),
-    );
-    if (invited && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Invitation envoyée.')));
-    }
-  }
+  int _segment = 0;
 
   @override
   Widget build(BuildContext context) {
-    final canManage =
-        context.watch<TeamRightsViewModel>().state.dataOrNull?.canManageTeam ??
-        false;
-    return SubPageScaffold(
-      title: 'Équipe et rôles',
-      fallbackRoute: RouteName.agencyMenu,
-      bottom: UnderlineTabs(
-        labels: const ['Membres', 'Rôles et droits'],
-        selectedIndex: _tab,
-        onChanged: (index) => setState(() => _tab = index),
-      ),
-      footer: canManage && _tab == 0
-          ? AppButton(
-              label: 'Inviter un membre',
-              expanded: true,
-              onPressed: _invite,
+    final viewModel = context.watch<TeamViewModel>();
+    final canManage = context.canManageTeam;
+    final roster = viewModel.state.dataOrNull;
+    final onMembers = _tab == 0;
+    return TeamRootPage(
+      title: 'Collaborateurs',
+      onRefresh: () async {
+        await viewModel.load();
+      },
+      actions: [
+        if (onMembers && canManage)
+          AgIconButton(
+            icon: AgIcons.person,
+            label: 'Nouveau collaborateur',
+            color: AgC.accent,
+            size: 24,
+            onPressed: () =>
+                openTeamRoute(context, viewModel, RouteName.agencyMemberNew),
+          ),
+      ],
+      titleTrailing: onMembers && roster != null
+          ? AgStatusSelect(
+              labels: [
+                'Actifs (${roster.activeCount})',
+                'Inactifs (${roster.disabledCount})',
+              ],
+              selected: _segment,
+              semanticLabel: 'Filtrer par statut',
+              onSelected: (value) => setState(() => _segment = value),
             )
           : null,
-      body: _tab == 0 ? const MembersTab() : const RolesTab(),
+      tabs: AgTabs(
+        labels: _tabLabels,
+        selected: _tab,
+        semanticLabel: 'Rubriques de l’équipe',
+        onSelected: (value) => setState(() => _tab = value),
+      ),
+      children: [
+        if (_tab == 2)
+          const RolesPanel()
+        else
+          AsyncBody<TeamRoster>(
+            skeleton: SkeletonKind.list,
+            state: viewModel.state,
+            onRetry: viewModel.load,
+            builder: (context, roster) => _tab == 0
+                ? MembersPanel(
+                    roster: roster,
+                    viewModel: viewModel,
+                    active: _segment == 0,
+                    canManage: canManage,
+                  )
+                : InvitationsPanel(
+                    invitations: roster.invitations(
+                      context.read<AppClock>().now(),
+                    ),
+                    viewModel: viewModel,
+                    canManage: canManage,
+                    onAll: () => openTeamRoute(
+                      context,
+                      viewModel,
+                      RouteName.agencyInvitations,
+                    ),
+                  ),
+          ),
+      ],
     );
   }
 }
