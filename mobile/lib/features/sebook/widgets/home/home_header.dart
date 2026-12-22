@@ -9,9 +9,13 @@ import '../../../profiles/widgets/profile_menu_button.dart';
 import 'home_style.dart';
 
 /// En-tête de l'accueil : nom du compte, accès aux profils et
-/// aux notifications. Déconnecté, il propose la connexion.
-class const HomeHeader({super.key, final String subtitle = defaultSubtitle})
-    extends StatelessWidget {
+/// aux notifications. Déconnecté, il propose la connexion. [onDark] : textes
+/// et icônes clairs, pour un en-tête posé sur un fond sombre (vidéos).
+class const HomeHeader({
+  super.key,
+  final String subtitle = defaultSubtitle,
+  final bool onDark = false,
+}) extends StatelessWidget {
   static const defaultSubtitle = 'Annonces à proximité';
 
   @override
@@ -42,21 +46,21 @@ class const HomeHeader({super.key, final String subtitle = defaultSubtitle})
                           user?.name ?? 'SeBook',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             height: 20 / 15,
                             fontWeight: FontWeight.w600,
-                            color: HomeColors.text,
+                            color: onDark ? HomeColors.white : HomeColors.text,
                           ),
                         ),
                         Text(
                           subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             height: 16 / 12,
-                            color: HomeColors.muted,
+                            color: onDark ? _onDarkMuted : HomeColors.muted,
                           ),
                         ),
                       ],
@@ -67,17 +71,21 @@ class const HomeHeader({super.key, final String subtitle = defaultSubtitle})
             ),
           ),
           if (session.state is SignedOut)
-            const _SignInButton()
+            _SignInButton(onDark: onDark)
           else if (user != null)
-            const _SpaceButton(),
-          const NotificationBell(),
+            _SpaceButton(onDark: onDark),
+          NotificationBell(color: onDark ? HomeColors.white : HomeColors.text2),
         ],
       ),
     );
   }
 }
 
-class const _SignInButton() extends StatelessWidget {
+const _onDarkMuted = Color.fromRGBO(255, 255, 255, .75);
+const _onDarkSurface = Color.fromRGBO(255, 255, 255, .16);
+
+class const _SignInButton({required final bool onDark})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
@@ -87,17 +95,17 @@ class const _SignInButton() extends StatelessWidget {
         label: 'Se connecter',
         excludeSemantics: true,
         child: Material(
-          color: HomeColors.surface,
+          color: onDark ? _onDarkSurface : HomeColors.surface,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
             onTap: () => requireSignIn(context),
-            child: const SizedBox.square(
+            child: SizedBox.square(
               dimension: 44,
               child: Icon(
                 HomeIcons.account,
                 size: 22,
-                color: HomeColors.accentDark,
+                color: onDark ? HomeColors.white : HomeColors.accentDark,
               ),
             ),
           ),
@@ -107,7 +115,7 @@ class const _SignInButton() extends StatelessWidget {
   }
 }
 
-class const _SpaceButton() extends StatelessWidget {
+class const _SpaceButton({required final bool onDark}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = context.watch<ProfilesViewModel>().active;
@@ -120,17 +128,17 @@ class const _SpaceButton() extends StatelessWidget {
           label: 'Changer de profil, actuel : ${active.label}',
           excludeSemantics: true,
           child: Material(
-            color: HomeColors.surface,
+            color: onDark ? _onDarkSurface : HomeColors.surface,
             borderRadius: BorderRadius.circular(10),
             child: InkWell(
               borderRadius: BorderRadius.circular(10),
               onTap: () => openProfileMenu(context),
-              child: const SizedBox.square(
+              child: SizedBox.square(
                 dimension: 44,
                 child: Icon(
                   HomeIcons.space,
                   size: 20,
-                  color: HomeColors.accentDark,
+                  color: onDark ? HomeColors.white : HomeColors.accentDark,
                 ),
               ),
             ),

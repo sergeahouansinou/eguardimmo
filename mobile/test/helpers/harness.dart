@@ -17,6 +17,9 @@ import 'package:eguardimmo/features/auth/services/auth_preferences_service.dart'
 import 'package:eguardimmo/features/auth/services/social_sign_in.dart';
 import 'package:eguardimmo/features/profiles/models/app_profile.dart';
 import 'package:eguardimmo/features/profiles/widgets/profile_menu_button.dart';
+import 'package:eguardimmo/features/sebook/services/device_locator.dart';
+import 'package:eguardimmo/features/sebook/services/map_tiles.dart';
+import 'package:eguardimmo/features/sebook/widgets/video/video_playback.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -25,8 +28,10 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_video.dart';
 import 'fakes.dart';
 import 'fixtures.dart';
+import 'map_fakes.dart';
 import 'test_router.dart';
 
 class Harness({
@@ -75,6 +80,8 @@ Future<Harness> pumpApp(
   DateTime? now,
   Map<String, Object> preferences = const {},
   SocialSignIn? social,
+  VideoPlaybackFactory? videoPlayback,
+  DeviceLocator? deviceLocator,
 }) async {
   SharedPreferences.setMockInitialValues(preferences);
   await initializeDateFormatting('fr_FR');
@@ -107,12 +114,23 @@ Future<Harness> pumpApp(
           Provider<FileSharer>.value(value: sharer),
           Provider<MediaCache>.value(value: MemoryMediaCache()),
           Provider<UrlOpener>.value(value: opener),
+          Provider<VideoPlaybackFactory>.value(
+            value: videoPlayback ?? FakeVideoPlaybacks().call,
+          ),
           Provider<AuthPreferencesService>(
             create: (_) => AuthPreferencesService(),
           ),
           Provider<SocialSignIn>.value(value: social ?? FakeSocialSignIn()),
           Provider<PaymentSheet>.value(value: sheet),
           Provider<PhotoPicker>.value(value: photoPicker ?? FakePhotoPicker()),
+          Provider<MapTiles>.value(value: blankTiles()),
+          Provider<DeviceLocator>.value(
+            value:
+                deviceLocator ??
+                FakeDeviceLocator(
+                  const LocationUnavailable('Position indisponible.'),
+                ),
+          ),
           Provider<AttachmentPicker>.value(
             value: attachmentPicker ?? FakeAttachmentPicker(),
           ),

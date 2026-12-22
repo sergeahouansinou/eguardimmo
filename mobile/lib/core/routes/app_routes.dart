@@ -19,7 +19,6 @@ abstract final class RouteName() {
   static const agencies = '/agences';
   static const agency = '$agencies/detail';
   static const agencyReviews = '$agency/avis';
-  static const agencyReport = '$agency/signalement';
   static const favorites = '$account/favoris';
 
   static const tenantHome = '/profil/locataire';

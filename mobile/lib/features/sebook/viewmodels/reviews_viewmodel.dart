@@ -9,6 +9,7 @@ class ReviewsViewModel(
   final MarketplaceService _service,
   final String ref, {
   final int perPage = 20,
+  final bool agency = false,
   super.logger,
 }) extends AsyncViewModel<ReviewsPage> {
   ReviewFilter _filter = ReviewFilter.all;
@@ -25,8 +26,13 @@ class ReviewsViewModel(
   ListingReview? get mine => _mine;
 
   @override
-  Future<ReviewsPage> fetch() =>
-      _service.reviews(ref, filter: _filter, sort: _sort, perPage: perPage);
+  Future<ReviewsPage> fetch() => _service.reviews(
+    ref,
+    filter: _filter,
+    sort: _sort,
+    perPage: perPage,
+    agency: agency,
+  );
 
   void select(ReviewFilter filter) {
     if (filter == _filter) return;
@@ -55,6 +61,7 @@ class ReviewsViewModel(
         sort: _sort,
         cursor: page.nextCursor,
         perPage: perPage,
+        agency: agency,
       );
       if (_disposed) return;
       replaceData(

@@ -5,12 +5,14 @@ import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/widgets/tab_bar/shell_tab_bar.dart';
 import 'package:eguardimmo/features/sebook/models/listing_enums.dart';
 import 'package:eguardimmo/features/sebook/widgets/home/home_style.dart';
+import 'package:eguardimmo/features/sebook/widgets/map/map_pin.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/fixtures.dart';
 import '../../helpers/harness.dart';
+import '../../helpers/map_fixtures.dart';
 
 const _tall = Size(390, 1800);
 
@@ -31,6 +33,10 @@ Object? _market(RecordedCall call) {
         kind: 'long_term',
       ),
     ]);
+  }
+  if (call.path == '/marketplace/videos') return Fixtures.page([]);
+  if (call.path == '/marketplace/listings/map') {
+    return MapFixtures.page([MapFixtures.pin()]);
   }
   if (call.path == '/marketplace/places') {
     return Fixtures.places([Fixtures.place()]);
@@ -94,7 +100,7 @@ void main() {
       await tester.tap(_tab('Compte'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Mes séjours'));
+      await tester.tap(find.text('Historique des réservations'));
       await tester.pumpAndSettle();
       expect(app.router.current, const AppLocation(RouteName.stays));
       expect(find.byType(ShellTabBar), findsOneWidget);
@@ -238,7 +244,7 @@ void main() {
   });
 
   group('Explorer', () {
-    testWidgets('choisir un lieu applique le filtre et ouvre Annonces', (
+    testWidgets('l’onglet affiche la carte et sa recherche de lieu', (
       tester,
     ) async {
       final app = await pumpApp(
@@ -247,21 +253,17 @@ void main() {
         location: RouteName.map,
         size: _tall,
       );
-      expect(find.text('Où cherchez-vous ?'), findsOneWidget);
-
-      await tester.enterText(find.byType(TextField), 'Lyo');
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(ListTile).first);
       await tester.pumpAndSettle();
 
-      expect(app.router.current, const AppLocation(RouteName.listings));
+      expect(find.byType(MapPinView), findsNWidgets(1));
+      expect(find.text('1 bien dans la zone'), findsOneWidget);
       expect(
-        app.api.calls
-            .where((c) => c.path == '/marketplace/listings')
-            .last
-            .query,
-        containsPair('place', 'lyon'),
+        find.text('Rechercher une ville ou un code postal…'),
+        findsOneWidget,
+      );
+      expect(
+        app.api.calls.where((c) => c.path == '/marketplace/listings/map'),
+        hasLength(1),
       );
     });
   });

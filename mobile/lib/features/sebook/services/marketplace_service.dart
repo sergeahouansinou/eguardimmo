@@ -60,19 +60,20 @@ class const MarketplaceService(final ApiClient _api) {
     Json.data(await _api.get('/marketplace/listings/$ref'), 'annonce'),
   );
 
-  Future<Set<String>> favoriteRefs() async {
-    final listings = await CursorPages.collect(
-      (cursor) async => CursorPages.parse(
-        await _api.get(
-          '/marketplace/favorites',
-          query: {'per_page': CursorPages.pageSize, 'cursor': ?cursor},
-        ),
+  Future<List<ListingSummary>> favoriteListings() => CursorPages.collect(
+    (cursor) async => CursorPages.parse(
+      await _api.get(
         '/marketplace/favorites',
-        ListingSummary.fromJson,
+        query: {'per_page': CursorPages.pageSize, 'cursor': ?cursor},
       ),
-    );
-    return {for (final listing in listings) listing.ref};
-  }
+      '/marketplace/favorites',
+      ListingSummary.fromJson,
+    ),
+  );
+
+  Future<Set<String>> favoriteRefs() async => {
+    for (final listing in await favoriteListings()) listing.ref,
+  };
 
   Future<void> addFavorite(String ref) =>
       _api.put('/marketplace/favorites/$ref');
@@ -131,10 +132,13 @@ class const MarketplaceService(final ApiClient _api) {
     ReviewSort sort = ReviewSort.recent,
     String? cursor,
     int perPage = 20,
+    bool agency = false,
     CancelToken? cancelToken,
   }) async => ReviewsPage.fromBody(
     await _api.get(
-      '/marketplace/listings/$ref/reviews',
+      agency
+          ? '/marketplace/agencies/$ref/reviews'
+          : '/marketplace/listings/$ref/reviews',
       query: {
         'per_page': perPage,
         'sort': sort.wire,

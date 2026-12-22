@@ -9,8 +9,11 @@ void showHomeToast(
   String message, {
   bool warning = false,
   Duration duration = const Duration(milliseconds: 1800),
+  String? actionLabel,
+  VoidCallback? onAction,
 }) {
-  ScaffoldMessenger.of(context)
+  final messenger = ScaffoldMessenger.of(context);
+  messenger
     ..clearSnackBars()
     ..showSnackBar(
       SnackBar(
@@ -39,6 +42,39 @@ void showHomeToast(
                 ),
               ),
             ),
+            if (actionLabel != null && onAction != null)
+              Semantics(
+                button: true,
+                label: actionLabel,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    messenger.hideCurrentSnackBar();
+                    onAction();
+                  },
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: HomeLayout.tapTarget,
+                      minWidth: HomeLayout.tapTarget,
+                    ),
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        actionLabel,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 18 / 13,
+                          fontWeight: FontWeight.w600,
+                          color: HomeColors.white,
+                          decoration: TextDecoration.underline,
+                          decorationColor: HomeColors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

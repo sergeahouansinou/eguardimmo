@@ -177,9 +177,12 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester, handler: _market, location: RouteName.account);
-      expect(find.text('Jeanne Martin'), findsOneWidget);
+      expect(find.text('Jeanne Martin'), findsWidgets);
       expect(find.text('jeanne@exemple.fr'), findsOneWidget);
-      expect(find.text('E-mail vérifié'), findsOneWidget);
+      expect(
+        find.textContaining('Confirmez votre adresse e-mail'),
+        findsNothing,
+      );
     });
 
     testWidgets('e-mail non vérifié : avertissement', (tester) async {
@@ -189,7 +192,6 @@ void main() {
         handler: (call) =>
             call.path == '/me' ? Fixtures.me(verifiedAt: null) : _market(call),
       );
-      expect(find.text('E-mail à vérifier'), findsOneWidget);
       expect(
         find.textContaining('Confirmez votre adresse e-mail'),
         findsOneWidget,
@@ -204,14 +206,11 @@ void main() {
         handler: _market,
         location: RouteName.account,
       );
-      await tester.scrollUntilVisible(
-        find.text('Se déconnecter'),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Se déconnecter'));
+      await tester.tap(find.text('Déconnexion'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Oui, continuer'));
       await tester.pumpAndSettle();
 
       expect(
@@ -233,14 +232,11 @@ void main() {
           handler: (call) =>
               call.method == 'DELETE' ? networkFailure() : _market(call),
         );
-        await tester.scrollUntilVisible(
-          find.text('Se déconnecter'),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Se déconnecter'));
+        await tester.tap(find.text('Déconnexion'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Oui, continuer'));
         await tester.pumpAndSettle();
 
         expect(app.tokens.token, isNull);

@@ -33,6 +33,22 @@ class const ListingArgs(final String ref) {
   String toString() => 'ListingArgs($ref)';
 }
 
+/// Argument de la fiche d'une agence : sa référence publique.
+class const AgencyArgs(final String ref) {
+  static final RegExp _ref = RegExp(r'^[a-z2-9]{12}$');
+
+  bool get isValid => _ref.hasMatch(ref);
+
+  @override
+  bool operator ==(Object other) => other is AgencyArgs && other.ref == ref;
+
+  @override
+  int get hashCode => ref.hashCode;
+
+  @override
+  String toString() => 'AgencyArgs($ref)';
+}
+
 /// Argument d'une fiche ouverte depuis une liste déjà chargée : l'élément
 /// affiché est transmis tel quel, sans nouvelle requête. Pas de lien profond.
 class const ItemArgs<T extends Object>(final T item) {

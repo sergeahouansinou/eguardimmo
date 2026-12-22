@@ -210,7 +210,8 @@ void main() {
 
       await tester.tap(_tab('Compte'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Mes séjours'));
+      expect(_calls(app, '/marketplace/bookings'), 1);
+      await tester.tap(find.text('Historique des réservations'));
       await tester.pumpAndSettle();
       expect(_calls(app, '/marketplace/bookings'), 1);
       expect(app.router.current, const AppLocation(RouteName.stays));

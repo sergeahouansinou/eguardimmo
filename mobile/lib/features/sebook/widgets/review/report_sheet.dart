@@ -7,6 +7,7 @@ import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../models/listing_report.dart';
+import '../../services/agencies_service.dart';
 import '../../services/marketplace_service.dart';
 import '../../viewmodels/report_form_viewmodel.dart';
 import '../home/home_category_chips.dart';
@@ -19,14 +20,33 @@ import '../home/home_toast.dart';
 Future<bool> showReportSheet(
   BuildContext context, {
   required String listingRef,
+}) => _showReport(
+  context,
+  create: (_) =>
+      ReportFormViewModel(context.read<MarketplaceService>(), listingRef),
+);
+
+/// Même feuille pour une agence : la cible est fixée à l'agence.
+Future<bool> showAgencyReportSheet(
+  BuildContext context, {
+  required String agencyRef,
+}) => _showReport(
+  context,
+  create: (_) => ReportFormViewModel(
+    context.read<MarketplaceService>(),
+    agencyRef,
+    agencies: context.read<AgenciesService>(),
+  ),
+);
+
+Future<bool> _showReport(
+  BuildContext context, {
+  required ReportFormViewModel Function(BuildContext context) create,
 }) async {
-  final service = context.read<MarketplaceService>();
   final outcome = await showAppSheet<ReportOutcome>(
     context,
-    builder: (_) => ChangeNotifierProvider(
-      create: (_) => ReportFormViewModel(service, listingRef),
-      child: const ReportSheet(),
-    ),
+    builder: (_) =>
+        ChangeNotifierProvider(create: create, child: const ReportSheet()),
   );
   if (outcome == null || !context.mounted) return false;
   showHomeToast(
@@ -97,17 +117,18 @@ class _ReportSheetState() extends State<ReportSheet> {
             ),
           ],
         ),
-        HomeSegments<ReportTarget>(
-          label: 'Objet du signalement',
-          options: [
-            for (final target in ReportTarget.values) (target, target.label),
-          ],
-          selected: form.target,
-          allowClear: false,
-          onSelected: (target) {
-            if (target != null) form.chooseTarget(target);
-          },
-        ),
+        if (!form.targetFixed)
+          HomeSegments<ReportTarget>(
+            label: 'Objet du signalement',
+            options: [
+              for (final target in ReportTarget.values) (target, target.label),
+            ],
+            selected: form.target,
+            allowClear: false,
+            onSelected: (target) {
+              if (target != null) form.chooseTarget(target);
+            },
+          ),
         Text(
           'Votre signalement sera examiné par notre équipe de modération.',
           style: theme.textTheme.bodyMedium,

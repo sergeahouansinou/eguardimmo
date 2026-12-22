@@ -30,7 +30,13 @@ class const AppConfig({
   final String googleServerClientId = '',
   final bool appleSignInEnabled = false,
   final String sebookUrl = 'https://example.com',
+  final String mapTileUrl = defaultMapTileUrl,
+  final String mapAttribution = defaultMapAttribution,
 }) {
+  static const defaultMapTileUrl =
+      'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  static const defaultMapAttribution = '© contributeurs OpenStreetMap';
+
   static const AppConfig current = AppConfig(
     environmentName: String.fromEnvironment('ENV', defaultValue: 'dev'),
     apiBaseUrl: String.fromEnvironment(
@@ -59,6 +65,14 @@ class const AppConfig({
     sebookUrl: String.fromEnvironment(
       'SEBOOK_URL',
       defaultValue: 'https://example.com',
+    ),
+    mapTileUrl: String.fromEnvironment(
+      'MAP_TILE_URL',
+      defaultValue: defaultMapTileUrl,
+    ),
+    mapAttribution: String.fromEnvironment(
+      'MAP_ATTRIBUTION',
+      defaultValue: defaultMapAttribution,
     ),
   );
 
@@ -118,6 +132,7 @@ class const AppConfig({
       'TERMS_URL': termsUrl,
       'PRIVACY_URL': privacyUrl,
       'SEBOOK_URL': sebookUrl,
+      'MAP_TILE_URL': mapTileUrl,
     };
     for (final MapEntry(:key, :value) in urls.entries) {
       final uri = Uri.tryParse(value);
