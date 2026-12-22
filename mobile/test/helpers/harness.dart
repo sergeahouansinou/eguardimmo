@@ -108,7 +108,8 @@ Future<Harness> pumpApp(
           Provider<ApiClient>.value(value: api),
           Provider<FileSharer>.value(value: sharer),
           Provider<MediaCache>.value(value: MemoryMediaCache()),
-          Provider<PdfRenderer>.value(value: pdfRenderer ?? PdfRenderer()),
+          if (pdfRenderer != null)
+            Provider<PdfRenderer>.value(value: pdfRenderer),
           Provider<UrlOpener>.value(value: opener),
           Provider<AuthPreferencesService>(
             create: (_) => AuthPreferencesService(),
