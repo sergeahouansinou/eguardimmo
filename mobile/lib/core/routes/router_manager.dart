@@ -3,8 +3,10 @@ import 'package:flutter/widgets.dart';
 import '../../features/account/account_routes.dart';
 import '../../features/agency/agency_routes.dart';
 import '../../features/agency/campaigns/campaigns_routes.dart';
+import '../../features/agency/housekeeping/housekeeping_routes.dart';
 import '../../features/agency/money/money_routes.dart';
 import '../../features/agency/organization/organization_routes.dart';
+import '../../features/agency/planning/planning_route_names.dart';
 import '../../features/agency/subscription/subscription_routes.dart';
 import '../../features/agency/team/team_routes.dart';
 import '../../features/auth/auth_routes.dart';
@@ -103,6 +105,11 @@ abstract final class RouterManager() {
     RouteName.agencyTasks: RouteName.agencyPlanningHome,
     RouteName.agencyTask: RouteName.agencyTasks,
     RouteName.agencyTaskForm: RouteName.agencyTasks,
+    PlanningRoutes.team: RouteName.agencyPlanningHome,
+    PlanningRoutes.service: PlanningRoutes.team,
+    PlanningRoutes.assignment: PlanningRoutes.team,
+    PlanningRoutes.unavailability: PlanningRoutes.team,
+    ...housekeepingParents,
     ...moneyParents,
     RouteName.agencyDocumentsHome: RouteName.agencyHome,
     RouteName.agencyDocument: RouteName.agencyDocumentsHome,

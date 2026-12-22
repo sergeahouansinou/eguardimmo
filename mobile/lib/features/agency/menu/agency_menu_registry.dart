@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../housekeeping/housekeeping_route_names.dart';
 import 'menu_entry.dart';
 
 /// Registre déclaratif du menu agence. Un domaine sans entrée n'est pas
@@ -70,6 +71,18 @@ const List<AgencyMenuDomain> agencyMenuDomains = [
         subtitle: 'Agenda et tâches de l’équipe',
         icon: Icons.calendar_month_outlined,
         route: RouteName.agencyPlanningHome,
+      ),
+      AgencyMenuEntry(
+        title: 'Ménage',
+        subtitle: 'Tâches, chambres et statistiques',
+        icon: Icons.cleaning_services_outlined,
+        route: HousekeepingRoutes.menage,
+      ),
+      AgencyMenuEntry(
+        title: 'Entretiens',
+        subtitle: 'Nettoyages et remises en état',
+        icon: Icons.handyman_outlined,
+        route: HousekeepingRoutes.entretiens,
       ),
     ],
   ),

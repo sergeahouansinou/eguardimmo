@@ -15,6 +15,7 @@ import 'display/agency_display_specs.dart';
 import 'documents/documents_routes.dart';
 import 'home/services/agency_home_service.dart';
 import 'home/viewmodels/agency_home_viewmodels.dart';
+import 'housekeeping/housekeeping_routes.dart';
 import 'inspections/inspections_routes.dart';
 import 'leases/leases_routes.dart';
 import 'maintenance/detail/intervention_detail_routes.dart';
@@ -177,6 +178,7 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
         interventionDetailPage(name, arguments) ??
         suppliersPage(name, arguments) ??
         planningPage(name, arguments) ??
+        housekeepingPage(name, arguments) ??
         agencyDocumentsPage(name, arguments) ??
         agencyCompliancePage(name, arguments) ??
         agencyInspectionsPage(name, arguments) ??
