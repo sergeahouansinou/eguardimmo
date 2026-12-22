@@ -11,7 +11,10 @@ import 'planche_style.dart';
 /// Champ de saisie `.fld` : libellé (astérisque si `isRequired`), saisie de
 /// 15 px, bordure teal au focus, bordure et message `.err` en erreur.
 /// `obscure` en fait un champ mot de passe avec l'œil, `multiline` un
-/// `textarea` de 96 px (64 px dans un [PlancheFieldGroup]).
+/// `textarea` de 96 px (64 px dans un [PlancheFieldGroup]). `inputStyle` et
+/// `textAlign` donnent le champ de code (`.inp.code`, 22/28 centré). Avec `revealed`
+/// et `onToggleReveal`, un seul œil commande plusieurs champs ; `showReveal`
+/// faux le retire des autres.
 class const PlancheField({
   super.key,
   required final String label,
@@ -22,6 +25,12 @@ class const PlancheField({
   final String? helper,
   final IconData? icon,
   final bool obscure = false,
+  final bool? revealed,
+  final VoidCallback? onToggleReveal,
+  final bool showReveal = true,
+  final bool autocorrect = true,
+  final TextStyle? inputStyle,
+  final TextAlign textAlign = TextAlign.start,
   final bool multiline = false,
   final TextInputType? keyboardType,
   final TextInputAction? textInputAction,
@@ -54,10 +63,11 @@ class _PlancheFieldState() extends State<PlancheField> {
   Widget build(BuildContext context) {
     final inGroup = PlancheFieldGroup.contains(context);
     final password = widget.obscure;
-    final hidden = password && _hidden;
-    final style = PlancheText.input.copyWith(
-      fontSize: password && inGroup ? 14 : 15,
-    );
+    final shown = widget.revealed ?? !_hidden;
+    final hidden = password && !shown;
+    final style =
+        widget.inputStyle ??
+        PlancheText.input.copyWith(fontSize: password && inGroup ? 14 : 15);
     final invalid = widget.error != null;
     return ListenableBuilder(
       listenable: _node,
@@ -70,13 +80,15 @@ class _PlancheFieldState() extends State<PlancheField> {
         multiline: widget.multiline,
         icon: widget.icon,
         onTap: widget.enabled ? _node.requestFocus : null,
-        trailing: password
+        trailing: password && widget.showReveal
             ? PlancheIconButton(
-                icon: _hidden ? PlancheIcons.eye : PlancheIcons.eyeSlash,
-                label: _hidden
-                    ? 'Afficher le mot de passe'
-                    : 'Masquer le mot de passe',
-                onPressed: () => setState(() => _hidden = !_hidden),
+                icon: shown ? PlancheIcons.eyeSlash : PlancheIcons.eye,
+                label: shown
+                    ? 'Masquer le mot de passe'
+                    : 'Afficher le mot de passe',
+                onPressed:
+                    widget.onToggleReveal ??
+                    () => setState(() => _hidden = !_hidden),
                 iconSize: 18,
               )
             : null,
@@ -92,8 +104,8 @@ class _PlancheFieldState() extends State<PlancheField> {
             readOnly: widget.readOnly,
             autofocus: widget.autofocus,
             obscureText: hidden,
-            enableSuggestions: !password,
-            autocorrect: !password,
+            enableSuggestions: !password && widget.autocorrect,
+            autocorrect: !password && widget.autocorrect,
             keyboardType: widget.multiline
                 ? TextInputType.multiline
                 : widget.keyboardType,
@@ -105,6 +117,7 @@ class _PlancheFieldState() extends State<PlancheField> {
             minLines: widget.multiline ? 3 : 1,
             maxLines: widget.multiline ? null : 1,
             style: style,
+            textAlign: widget.textAlign,
             cursorColor: PlancheColors.accent,
             onChanged: widget.onChanged,
             onSubmitted: widget.onSubmitted,

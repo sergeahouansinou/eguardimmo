@@ -37,6 +37,7 @@ abstract final class DeepLinkGuard() {
     RouteName.accountNotificationPrefs,
     RouteName.accountProfile,
     RouteName.accountSecurity,
+    RouteName.accountPassword,
     RouteName.accountTwoFactor,
     RouteName.accountDevices,
     RouteName.accountPrivacy,

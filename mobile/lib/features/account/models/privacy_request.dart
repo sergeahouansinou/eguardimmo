@@ -38,7 +38,7 @@ enum PrivacyKind(final String wire, final String label, final String hint) {
 enum PrivacyStatus(final String wire, final String label) {
   received('received', 'Reçue'),
   inProgress('in_progress', 'En cours'),
-  completed('completed', 'Traitée'),
+  completed('completed', 'Terminée'),
   refused('refused', 'Refusée');
 
   static PrivacyStatus parse(String wire) => values.firstWhere(

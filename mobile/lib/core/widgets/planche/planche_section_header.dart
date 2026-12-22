@@ -26,6 +26,7 @@ class const PlancheSectionHeader({
           spacing: 12,
           children: [
             Flexible(
+              fit: rule ? FlexFit.loose : FlexFit.tight,
               child: Semantics(
                 header: true,
                 child: Text(title, style: PlancheText.section),
@@ -39,9 +40,7 @@ class const PlancheSectionHeader({
                     child: ColoredBox(color: PlancheColors.line),
                   ),
                 ),
-              )
-            else
-              const Spacer(),
+              ),
             ?trailing,
           ],
         ),

@@ -8,6 +8,7 @@ void main() {
       '/sejours',
       '/messages',
       '/compte',
+      '/compte/securite/mot-de-passe',
       '/connexion',
       '/annonces/k3m7q9x2v8nb',
       '/profil/locataire',

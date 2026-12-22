@@ -73,7 +73,11 @@ class const SignInActivity({
 class const SecuritySnapshot({
   required final SecurityOverview overview,
   required final SignInActivity activity,
-}) {}
+  final List<MobileDevice> devices = const [],
+}) {
+  SecuritySnapshot withDevices(List<MobileDevice> value) =>
+      SecuritySnapshot(overview: overview, activity: activity, devices: value);
+}
 
 class const MobileDevice({
   required final String id,

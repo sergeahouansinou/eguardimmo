@@ -57,6 +57,7 @@ abstract final class RouterManager() {
     RouteName.notifications: RouteName.account,
     RouteName.accountProfile: RouteName.account,
     RouteName.accountSecurity: RouteName.account,
+    RouteName.accountPassword: RouteName.accountSecurity,
     RouteName.accountTwoFactor: RouteName.accountSecurity,
     RouteName.accountDevices: RouteName.accountSecurity,
     RouteName.accountNotificationPrefs: RouteName.account,

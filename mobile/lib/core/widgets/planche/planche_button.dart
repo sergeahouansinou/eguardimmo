@@ -7,10 +7,12 @@ import 'planche_tappable.dart';
 enum PlancheButtonTone() {
   primary,
   danger,
+  destructive,
 }
 
 /// Bouton plein `.btn` : 40 px, capsule teal, une seule action pleine par
-/// écran. Désactivé (`onPressed` nul) : opacité .45, ou gris plein dans le
+/// écran. `destructive` est la capsule rouge pleine (suppression définitive).
+/// Désactivé (`onPressed` nul) : opacité .45, ou gris plein dans le
 /// pied flottant. `loading` ignore les appuis et annonce l'attente.
 class const PlancheButton({
   super.key,
@@ -28,9 +30,12 @@ class const PlancheButton({
     final compact = dock?.compact ?? false;
     final disabled = onPressed == null;
     final danger = tone == PlancheButtonTone.danger;
+    final solid = tone == PlancheButtonTone.destructive;
     final grey = disabled && inDock;
     final fill = grey
         ? PlancheColors.disabledFill
+        : solid
+        ? PlancheColors.error
         : danger
         ? PlancheColors.white
         : PlancheColors.accent;

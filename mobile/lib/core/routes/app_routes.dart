@@ -56,6 +56,7 @@ abstract final class RouteName() {
   static const notifications = '/notifications';
   static const accountProfile = '$account/profil';
   static const accountSecurity = '$account/securite';
+  static const accountPassword = '$accountSecurity/mot-de-passe';
   static const accountTwoFactor = '$accountSecurity/double-authentification';
   static const accountDevices = '$accountSecurity/appareils';
   static const accountNotificationPrefs = '$account/notifications';

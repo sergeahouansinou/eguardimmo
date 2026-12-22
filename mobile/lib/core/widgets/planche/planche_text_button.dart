@@ -22,6 +22,7 @@ class const PlancheTextButton({
   final PlancheTextTone tone = PlancheTextTone.accent,
   final bool small = false,
   final bool underline = true,
+  final bool iconFirst = false,
   final String? semanticLabel,
 }) extends StatelessWidget {
   Color get _color => switch (tone) {
@@ -63,8 +64,10 @@ class const PlancheTextButton({
             mainAxisSize: MainAxisSize.min,
             spacing: 4,
             children: [
+              if (glyph != null && iconFirst)
+                ExcludeSemantics(child: Icon(glyph, size: 14, color: _color)),
               Flexible(child: Text(label, style: style)),
-              if (glyph != null)
+              if (glyph != null && !iconFirst)
                 ExcludeSemantics(child: Icon(glyph, size: 14, color: _color)),
             ],
           ),
