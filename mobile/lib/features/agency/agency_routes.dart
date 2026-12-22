@@ -23,8 +23,10 @@ import 'mandates/mandates_routes.dart';
 import 'menu/agency_menu_screen.dart';
 import 'models/portfolio.dart';
 import 'models/unpaid_item.dart';
+import 'places/places_routes.dart';
 import 'planning/planning_routes.dart';
 import 'properties/properties_routes.dart';
+import 'properties/property_extras_routes.dart';
 import 'recovery/recovery_routes.dart';
 import 'reports/reports_routes.dart';
 import 'screens/agency_home_screen.dart';
@@ -33,8 +35,10 @@ import 'screens/unpaid_detail_screen.dart';
 import 'screens/unpaid_screen.dart';
 import 'services/agency_access_service.dart';
 import 'services/agency_service.dart';
+import 'stock/stock_routes.dart';
 import 'suppliers/suppliers_routes.dart';
 import 'tenants/tenants_routes.dart';
+import 'units/units_routes.dart';
 import 'viewmodels/agency_access_viewmodels.dart';
 import 'viewmodels/agency_viewmodels.dart';
 import 'visits/visits_routes.dart';
@@ -169,6 +173,10 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
   ),
   _ =>
     propertiesPage(name, arguments) ??
+        propertyExtrasPage(name, arguments) ??
+        unitsPage(name, arguments) ??
+        placesPage(name, arguments) ??
+        stockPage(name, arguments) ??
         leasesPage(name, arguments) ??
         visitsPage(name, arguments) ??
         agencyRecoveryPage(name, arguments) ??
