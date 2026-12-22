@@ -39,6 +39,10 @@ enum ErrorCode: string
     case SavedViewNotFound = 'saved_view_not_found';
     case SavedViewNameTaken = 'saved_view_name_taken';
     case SavedViewLimitReached = 'saved_view_limit_reached';
+    case ApplicationNotFound = 'organization_application_not_found';
+    case ApplicationAlreadyOpen = 'organization_application_already_open';
+    case ApplicationNotRejected = 'organization_application_not_rejected';
+    case ApplicationFileInvalid = 'organization_application_file_invalid';
 
     public function problem(?int $reessayerDans = null): ApiProblem
     {
@@ -50,11 +54,11 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::OrganizationNotFound, self::MemberNotFound, self::InvitationInvalid, self::LegalIdentityNotFound, self::ActivityNotFound, self::LogoNotFound, self::SavedViewNotFound => 404,
+            self::OrganizationNotFound, self::MemberNotFound, self::InvitationInvalid, self::LegalIdentityNotFound, self::ActivityNotFound, self::LogoNotFound, self::SavedViewNotFound, self::ApplicationNotFound => 404,
             self::RoleForbidden, self::TwoFactorRequired, self::InvitationEmailMismatch, self::OrganizationSuspended, self::OrganizationLimitReached => 403,
             self::AlreadyMember, self::OwnerImmutable, self::SelfChangeForbidden, self::LastAdministrator,
-            self::NotInvited, self::NotDisabled, self::SingleMemberOrganization, self::OrganizationSuspendedAlready, self::OrganizationNotSuspended, self::SavedViewNameTaken => 409,
-            self::MemberScopeUnsupported, self::ActivityRangeTooWide, self::ActivityExportTooLarge, self::SavedViewLimitReached => 422,
+            self::NotInvited, self::NotDisabled, self::SingleMemberOrganization, self::OrganizationSuspendedAlready, self::OrganizationNotSuspended, self::SavedViewNameTaken, self::ApplicationAlreadyOpen, self::ApplicationNotRejected => 409,
+            self::MemberScopeUnsupported, self::ActivityRangeTooWide, self::ActivityExportTooLarge, self::SavedViewLimitReached, self::ApplicationFileInvalid => 422,
             self::InvitationRateLimited, self::InvitationDailyLimitReached, self::InvitationAddressLimitReached,
             self::InvitationResendTooSoon, self::InvitationResendLimitReached => 429,
         };
@@ -94,6 +98,10 @@ enum ErrorCode: string
             self::SavedViewNotFound => 'Vue introuvable',
             self::SavedViewNameTaken => 'Nom déjà utilisé',
             self::SavedViewLimitReached => 'Trop de vues enregistrées',
+            self::ApplicationNotFound => 'Demande introuvable',
+            self::ApplicationAlreadyOpen => 'Demande déjà en cours',
+            self::ApplicationNotRejected => 'Demande non refusée',
+            self::ApplicationFileInvalid => 'Pièce refusée',
         };
     }
 
@@ -131,6 +139,10 @@ enum ErrorCode: string
             self::SavedViewNotFound => 'Cette vue n\'existe pas ou n\'est pas partagée avec vous.',
             self::SavedViewNameTaken => 'Une vue porte déjà ce nom sur cet écran.',
             self::SavedViewLimitReached => 'Vous avez atteint 20 vues sur cet écran : supprimez-en une.',
+            self::ApplicationNotFound => 'Vous n\'avez aucune demande d\'espace professionnel correspondante.',
+            self::ApplicationAlreadyOpen => 'Une demande d\'espace professionnel est déjà en cours ou à corriger sur votre compte.',
+            self::ApplicationNotRejected => 'Seule une demande refusée peut être corrigée et renvoyée.',
+            self::ApplicationFileInvalid => 'Ce fichier n\'est pas une pièce acceptée : PDF, JPEG, PNG ou WebP, sans code, dans la taille autorisée.',
         };
     }
 }

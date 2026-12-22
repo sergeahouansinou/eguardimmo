@@ -75,7 +75,7 @@ it('crée une organisation dont le créateur est titulaire', function (): void {
     $id = $reponse->json('data.id');
     $this->getJson('/api/v1/me/profiles')
         ->assertOk()
-        ->assertJsonFragment(['space' => 'organization', 'label' => 'Mes biens', 'meta' => ['organization' => $id, 'kind' => 'individual', 'role' => 'owner', 'address' => null, 'logo' => null]]);
+        ->assertJsonFragment(['space' => 'organization', 'label' => 'Mes biens', 'meta' => ['organization' => $id, 'kind' => 'individual', 'role' => 'owner', 'address' => null, 'logo' => null, 'suspended' => false]]);
 });
 
 it('donne l\'adresse du siège de chaque organisation dans les profils, et rien quand elle n\'est pas renseignée', function (): void {

@@ -30,10 +30,16 @@ use App\Modules\Organizations\Http\Controllers\Organization\UpdateOrganizationCo
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateSavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateSecurityController;
 use App\Modules\Organizations\Http\Controllers\Organization\UploadLogoController;
+use App\Modules\Organizations\Http\Controllers\ResubmitOrganizationApplicationController;
+use App\Modules\Organizations\Http\Controllers\ShowCurrentOrganizationApplicationController;
+use App\Modules\Organizations\Http\Controllers\StoreOrganizationApplicationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'no-operator-token', 'verified'])->group(function (): void {
     Route::post('/organizations', CreateOrganizationController::class)->middleware('throttle:6,1')->name('organizations.store');
+    Route::get('/organization-applications/current', ShowCurrentOrganizationApplicationController::class)->middleware('throttle:60,1,org-application-read')->name('organizations.applications.current');
+    Route::post('/organization-applications', StoreOrganizationApplicationController::class)->middleware('throttle:5,60,org-application-write')->name('organizations.applications.store');
+    Route::post('/organization-applications/{application}/resubmission', ResubmitOrganizationApplicationController::class)->whereUuid('application')->middleware('throttle:10,60,org-application-resubmit')->name('organizations.applications.resubmit');
     Route::post('/invitations/acceptance', AcceptInvitationController::class)->middleware('throttle:auth')->name('organizations.invitations.accept');
 });
 

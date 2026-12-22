@@ -88,6 +88,7 @@ enum NotificationType: string
     case AccountPrivacyCompleted = 'account.privacy_completed';
     case AccountExportReady = 'account.export_ready';
     case AccountPrivacyReceived = 'account.privacy_received';
+    case AccountProApplicationReceived = 'account.pro_application_received';
     case AccountMarketing = 'account.marketing';
     case AccountServiceMessage = 'account.service_message';
     case AccountReminderInactive = 'account.reminder_inactive';
@@ -203,7 +204,7 @@ enum NotificationType: string
             self::TenantMessageReceived, self::OwnerMessageReceived => $tous,
             self::TenantMessageRedacted, self::OwnerMessageRedacted => [NotificationChannel::InApp, NotificationChannel::Email],
             self::AccountSupportReplied, self::SupportAccessRequested, self::SupportAccessUsed, self::SupportAccessEmergency, self::OrganizationSuspended, self::OrganizationReactivated,
-            self::PrivacyRequestForwarded, self::AccountPrivacyCompleted, self::AccountExportReady, self::AccountPrivacyReceived => [NotificationChannel::InApp, NotificationChannel::Email],
+            self::PrivacyRequestForwarded, self::AccountPrivacyCompleted, self::AccountExportReady, self::AccountPrivacyReceived, self::AccountProApplicationReceived => [NotificationChannel::InApp, NotificationChannel::Email],
             self::OwnerFundsAccountChangeRequested, self::OwnerFundsAccountChangeContested, self::MandatesEndRequested => [NotificationChannel::InApp, NotificationChannel::Email],
             self::OwnerApprovalRequested, self::OwnerApprovalExpired, self::OwnerApprovalRecorded, self::OwnerReportPublished, self::OwnerTaxStatementPublished, self::OwnerPayoutExecuted,
             self::OwnerPayoutReturned, self::OwnerAccountChangeRequested, self::OwnerAccountChangeApproved, self::OwnerAccountChangeContested, self::OwnerDocumentShared, self::OwnerMandateEndDismissed, self::OwnerMandateEndFulfilled => [NotificationChannel::InApp, NotificationChannel::Email],
@@ -274,6 +275,7 @@ enum NotificationType: string
             self::PlanningTaskAssigned, self::PlanningTaskDue, self::PlanningEventReminder => 'Agenda',
             self::OrganizationSuspended, self::OrganizationReactivated => 'Organisation',
             self::PrivacyRequestForwarded, self::AccountPrivacyCompleted, self::AccountExportReady, self::AccountPrivacyReceived => 'Données personnelles',
+            self::AccountProApplicationReceived => 'Espace professionnel',
             self::AccountMarketing, self::AccountServiceMessage => 'Informations eGuardImmo',
             self::AccountReminderInactive, self::AccountReminderEmailUnverified, self::AccountReminderSpace, self::AccountReminderAgency,
             self::AccountReminderLandlord, self::RemindersPropertyMissing, self::RemindersListingMissing, self::RemindersListingDraft,
@@ -299,7 +301,7 @@ enum NotificationType: string
             self::SupportAccessEmergency, self::OrganizationSuspended => 'danger',
             self::OrganizationReactivated, self::AccountExportReady => 'success',
             self::PrivacyRequestForwarded, self::AccountPrivacyReceived => 'warning',
-            self::AccountPrivacyCompleted => 'info',
+            self::AccountPrivacyCompleted, self::AccountProApplicationReceived => 'info',
             self::TenantInsuranceExpired => 'danger',
             self::LeasesNoticeUnacknowledged, self::TenantInsuranceRejected, self::TenantInsuranceExpiring, self::TenantInsuranceReminder, self::TenantOnlinePaymentFailed => 'warning',
             self::TenantNoticeAcknowledged, self::TenantInsuranceAccepted => 'success',
@@ -368,6 +370,7 @@ enum NotificationType: string
             self::PrivacyRequestForwarded => 'Demande de données personnelles à traiter',
             self::AccountPrivacyCompleted => 'Demande de données personnelles traitée',
             self::AccountPrivacyReceived => 'Demande de données personnelles enregistrée',
+            self::AccountProApplicationReceived => 'Demande d\'espace professionnel reçue',
             self::AccountExportReady => 'Export de vos données disponible',
             self::TenantAnnouncement, self::OwnerAnnouncement => 'Annonce de votre agence',
             self::LeasesNoticeRequested => 'Demande de congé reçue',
@@ -458,6 +461,7 @@ enum NotificationType: string
             self::PrivacyRequestForwarded => 'Une personne exerce ses droits sur des données de votre organisation.',
             self::AccountPrivacyCompleted => 'Votre demande concernant vos données personnelles est traitée.',
             self::AccountPrivacyReceived => 'Une demande concernant vos données personnelles a été enregistrée sur votre compte.',
+            self::AccountProApplicationReceived => 'Votre demande d\'espace professionnel est reçue : réponse sous 24 à 48 h.',
             self::AccountExportReady => 'L\'export de vos données est prêt à télécharger.',
             self::TenantAnnouncement, self::OwnerAnnouncement => 'Votre agence a publié une annonce.',
             self::LeasesNoticeRequested => 'Une demande de congé a été reçue.',
