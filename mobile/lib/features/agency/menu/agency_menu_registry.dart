@@ -64,9 +64,21 @@ const List<AgencyMenuDomain> agencyMenuDomains = [
       ),
       AgencyMenuEntry(
         title: 'Maintenance',
-        subtitle: 'Interventions, devis et prestataires',
+        subtitle: 'Journal, équipements et plans',
         icon: Icons.build_outlined,
         route: RouteName.agencyMaintenanceHome,
+      ),
+      AgencyMenuEntry(
+        title: 'Devis',
+        subtitle: 'Devis des prestataires à examiner',
+        icon: Icons.request_quote_outlined,
+        route: RouteName.agencyQuotes,
+      ),
+      AgencyMenuEntry(
+        title: 'Prestataires',
+        subtitle: 'Fournisseurs et artisans',
+        icon: Icons.engineering_outlined,
+        route: RouteName.agencySuppliers,
       ),
       AgencyMenuEntry(
         title: 'Planning',
