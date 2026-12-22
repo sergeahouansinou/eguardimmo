@@ -21,7 +21,7 @@ abstract final class AppTypography() {
   );
 
   static TextTheme textTheme(Color text, Color muted) => TextTheme(
-    headlineSmall: _style(20, 26, FontWeight.w700, text, letterSpacing: -.3),
+    headlineSmall: _style(20, 28, FontWeight.w600, text),
     titleLarge: _style(17, 22, FontWeight.w600, text, letterSpacing: -.2),
     titleMedium: _style(15, 20, FontWeight.w600, text, letterSpacing: -.1),
     titleSmall: _style(13, 18, FontWeight.w600, text),
@@ -30,6 +30,6 @@ abstract final class AppTypography() {
     bodySmall: _style(12, 16, FontWeight.w400, muted),
     labelLarge: _style(14, 18, FontWeight.w600, text),
     labelMedium: _style(13, 16, FontWeight.w500, text),
-    labelSmall: _style(11, 14, FontWeight.w500, muted),
+    labelSmall: _style(11, 14, FontWeight.w400, muted),
   );
 }
