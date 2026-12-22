@@ -121,7 +121,7 @@ void main() {
     ) async {
       await _detail(tester, tab: 2);
       await tapLabel(tester, 'Ouvrir un dossier');
-      expect(find.text('Créances à suivre'), findsOneWidget);
+      expect(find.text('Créances retenues'), findsOneWidget);
       expect(find.text('Ouvrir le dossier'), findsOneWidget);
     });
 

@@ -173,27 +173,6 @@ class const RecoveryService(final ApiClient _api) {
     ),
   );
 
-  Future<void> addItems(
-    String organization,
-    String caseId,
-    ReceivableSelection selection,
-  ) async {
-    await _api.post(
-      '${_base(organization)}/cases/${PathIds.uuid(caseId)}/items',
-      body: selection.toJson(),
-    );
-  }
-
-  Future<void> removeItem(
-    String organization,
-    String caseId,
-    String itemId,
-  ) async {
-    await _api.delete(
-      '${_base(organization)}/cases/${PathIds.uuid(caseId)}/items/${PathIds.uuid(itemId)}',
-    );
-  }
-
   Future<RecoveryCase> changeStatus(
     String organization,
     String caseId,

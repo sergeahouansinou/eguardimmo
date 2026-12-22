@@ -1,261 +1,130 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/display/display_list_view.dart';
-import '../../../../core/display/list_display_controller.dart';
-import '../../../../core/display/list_display_options.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_choice_chip.dart';
-import '../../../../core/widgets/compact_row.dart';
-import '../../../../core/widgets/confirm_sheet.dart';
-import '../../../../core/widgets/info_card.dart';
-import '../../../../core/widgets/inline_message.dart';
-import '../../../../core/widgets/key_value_row.dart';
-import '../../../../core/widgets/register_row.dart';
-import '../../../../core/widgets/status_pill.dart';
+import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/async_body.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
-import '../../../../core/widgets/underline_tabs.dart';
-import '../../../../core/widgets/write_reporting.dart';
 import '../../viewmodels/agency_access_viewmodels.dart';
-import '../models/debt_row.dart';
-import '../models/recovery_case.dart';
-import '../models/recovery_enums.dart';
+import '../models/case_summary.dart';
+import '../viewmodels/cases_viewmodel.dart';
 import '../viewmodels/recovery_viewmodels.dart';
-import '../widgets/debt_widgets.dart';
-import '../widgets/reminder_results_sheet.dart';
+import '../widgets/case_filter_sheet.dart';
+import '../widgets/case_row.dart';
+import '../widgets/case_stats_box.dart';
+import '../widgets/debt_banner.dart';
+import '../widgets/framed.dart';
+import '../widgets/recovery_controls.dart';
+import '../widgets/recovery_icons.dart';
 
-/// Point d'entrée du recouvrement : créances à relancer, dossiers ouverts,
-/// balance âgée.
-class const RecoveryHomeScreen({super.key}) extends StatefulWidget {
-  @override
-  State<RecoveryHomeScreen> createState() => _RecoveryHomeScreenState();
-}
+/// Recouvrement : chiffres du moment, impayés sans dossier, puis la liste des
+/// dossiers avec recherche et filtres.
+class const RecoveryHomeScreen({super.key}) extends StatelessWidget {
+  Future<void> _openFilters(BuildContext context, CasesViewModel cases) =>
+      showAppSheet<void>(
+        context,
+        builder: (_) => CaseFilterSheet(viewModel: cases),
+      );
 
-class _RecoveryHomeScreenState()
-    extends State<RecoveryHomeScreen>
-    with WriteReporting<RecoveryHomeScreen> {
-  int _tab = 0;
-
-  Future<void> _remindAll(
-    DebtBookViewModel viewModel,
-    List<DebtRow> rows,
-  ) async {
-    final confirmed = await confirmAction(
-      context,
-      title: 'Relancer ${rows.length} locataire${rows.length > 1 ? 's' : ''} ?',
-      message:
-          'Chaque locataire ayant un compte reçoit une notification de rappel. '
-          'Un locataire déjà relancé aujourd’hui n’est pas relancé deux fois.',
-      confirmLabel: 'Envoyer les relances',
-      keepLabel: 'Revenir',
-      destructive: false,
-    );
-    if (!confirmed || !mounted) return;
-    final done = await report(
-      () => viewModel.remindAll(rows),
-      'Relances traitées.',
-    );
-    if (done && mounted) {
-      await showReminderResults(context, viewModel.lastResults, rows);
-    }
-  }
+  void _openNew(BuildContext context) =>
+      Navigator.pushNamed<Object?>(context, RouteName.agencyRecoveryOpen);
 
   @override
   Widget build(BuildContext context) {
+    final cases = context.watch<CasesViewModel>();
     final debts = context.watch<DebtBookViewModel>();
     final access = context.watch<AgencyAccessViewModel>().state.dataOrNull;
-    final book = debts.state.dataOrNull;
-    final remindable = [
-      for (final row in book?.rows ?? const <DebtRow>[])
-        if (row.hasAccount && row.recoveryCase == null) row,
-    ];
+    final canWrite = access?.recoveryWrite ?? false;
+    final p = context.palette;
     return SubPageScaffold(
-      title: 'Recouvrement',
+      title: 'Recouvrements',
       fallbackRoute: RouteName.agencyHome,
-      action: PopupMenuButton<String>(
-        tooltip: 'Autres écrans',
-        onSelected: (route) => Navigator.pushNamed<Object?>(context, route),
-        itemBuilder: (_) => const [
-          PopupMenuItem(
-            value: RouteName.agencyAgedBalance,
-            child: Text('Balance âgée'),
-          ),
-          PopupMenuItem(
-            value: RouteName.agencyTenantsHome,
-            child: Text('Locataires'),
-          ),
-        ],
-      ),
-      bottom: UnderlineTabs(
-        labels: const ['Créances', 'Dossiers'],
-        selectedIndex: _tab,
-        onChanged: (index) => setState(() => _tab = index),
-      ),
-      footer:
-          _tab == 0 &&
-              debts.tab == DebtTab.current &&
-              remindable.isNotEmpty &&
-              (access?.recoveryWrite ?? false)
-          ? AppButton(
-              label:
-                  'Relancer ${remindable.length} locataire${remindable.length > 1 ? 's' : ''}',
-              expanded: true,
-              loading: debts.busy,
-              onPressed: () => _remindAll(debts, remindable.take(100).toList()),
-            )
-          : null,
-      body: Column(
+      action: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (writeError case final message?)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenGutter,
-                AppSpacing.md,
-                AppSpacing.screenGutter,
-                0,
-              ),
-              child: InlineMessage(message: message),
+          if (canWrite)
+            AppIconButton(
+              icon: RecoveryIcons.newCase,
+              tooltip: 'Nouveau dossier',
+              color: p.primary,
+              onPressed: () => _openNew(context),
             ),
-          Expanded(child: _tab == 0 ? const _Debts() : const _Cases()),
+          AppIconButton(
+            icon: RecoveryIcons.filter,
+            tooltip: 'Filtres',
+            onPressed: () => _openFilters(context, cases),
+          ),
         ],
       ),
-    );
-  }
-}
-
-class const _Debts() extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final viewModel = context.watch<DebtBookViewModel>();
-    final book = viewModel.state.dataOrNull;
-    void open(DebtRow row) => Navigator.pushNamed<Object?>(
-      context,
-      RouteName.agencyTenant,
-      arguments: ResourceArgs(row.partyId, tab: 2),
-    );
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenGutter,
-            AppSpacing.md,
-            AppSpacing.screenGutter,
-            0,
-          ),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                for (final tab in DebtTab.values)
-                  AppChoiceChip(
-                    label: book == null
-                        ? tab.label
-                        : '${tab.label} (${book.tabs[tab] ?? 0})',
-                    selected: tab == viewModel.tab,
-                    onSelected: () => viewModel.select(tab),
-                  ),
+      body: AsyncBody<List<CaseSummary>>(
+        state: cases.state,
+        onRetry: cases.load,
+        skeleton: SkeletonKind.list,
+        builder: (context, all) => RefreshIndicator(
+          onRefresh: () => Future.wait([cases.load(), debts.load()]),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenGutter,
+              AppSpacing.xs,
+              AppSpacing.screenGutter,
+              AppSpacing.screenGutter,
+            ),
+            children: [
+              DebtBanner(
+                state: debts.state,
+                onRetry: debts.load,
+                onOpen: canWrite ? () => _openNew(context) : null,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (cases.overview case final overview?) ...[
+                CaseStatsBox(overview: overview),
+                const SizedBox(height: AppSpacing.md),
               ],
-            ),
-          ),
-        ),
-        Expanded(
-          child: DisplayListView<DebtRow>(
-            controller: context.read<ListDisplayController<DebtRow>>(),
-            state: viewModel.state.map((book) => book.rows),
-            onRefresh: viewModel.load,
-            emptyMessage: switch (viewModel.tab) {
-              DebtTab.current => 'Aucune créance à relancer : tout est à jour.',
-              DebtTab.plan => 'Aucune dette en plan d’apurement.',
-              DebtTab.procedure => 'Aucune dette en procédure.',
-              DebtTab.settled => 'Aucune dette soldée récemment.',
-            },
-            header: [if (book != null) _Summary(book: book)],
-            itemBuilder: (context, row, mode) => switch (mode) {
-              DisplayMode.compact => CompactRow(
-                title: row.partyName,
-                subtitle: [
-                  if (row.daysOverdue != null) daysLate(row.daysOverdue!),
-                  row.leaseReference,
-                ].join(' · '),
-                trailing: row.outstanding.text,
-                onTap: () => open(row),
+              SearchBox(
+                placeholder: 'Rechercher un dossier…',
+                semanticLabel: 'Rechercher un dossier',
+                initial: cases.query,
+                onChanged: cases.search,
               ),
-              _ => DebtCard(debt: row, onTap: () => open(row)),
-            },
+              if (!cases.filter.isDefault) ...[
+                const SizedBox(height: AppSpacing.md),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilterTag(
+                    label: cases.filter.label,
+                    onClear: cases.resetFilter,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              if (cases.visible.isEmpty)
+                const EmptyPanel(
+                  title: 'Aucun dossier de recouvrement',
+                  message: 'Modifiez votre recherche ou vos filtres.',
+                )
+              else
+                FramedRows(
+                  children: [
+                    for (final item in cases.visible)
+                      CaseRow(
+                        summary: item,
+                        onTap: () => Navigator.pushNamed<Object?>(
+                          context,
+                          RouteName.agencyRecoveryCase,
+                          arguments: ResourceArgs(item.recoveryCase.id),
+                        ),
+                      ),
+                  ],
+                ),
+            ],
           ),
         ),
-      ],
-    );
-  }
-}
-
-class const _Summary({required final DebtBook book}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final summary = book.summary;
-    return InfoCard(
-      child: Column(
-        children: [
-          KeyValueRow(
-            label: 'Dettes · locataires',
-            value: '${summary.debts} · ${summary.tenants}',
-          ),
-          KeyValueRow(
-            label: 'Total dû',
-            value: summary.total.text,
-            emphasized: true,
-          ),
-          AgeBucketRows(buckets: summary.buckets),
-        ],
       ),
-    );
-  }
-}
-
-class const _Cases() extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final viewModel = context.watch<CasesViewModel>();
-    void open(RecoveryCase item) => Navigator.pushNamed<Object?>(
-      context,
-      RouteName.agencyRecoveryCase,
-      arguments: ResourceArgs(item.id),
-    );
-    return DisplayListView<RecoveryCase>(
-      controller: context.read<ListDisplayController<RecoveryCase>>(),
-      state: viewModel.state,
-      onRefresh: viewModel.load,
-      emptyMessage:
-          'Aucun dossier de recouvrement. Ouvrez-en un depuis une créance.',
-      itemBuilder: (context, item, mode) => switch (mode) {
-        DisplayMode.compact => CompactRow(
-          title: item.debtorName ?? 'Débiteur non renseigné',
-          subtitle: '${item.number} · ${item.status.label}',
-          trailing: item.outstanding.text,
-          onTap: () => open(item),
-        ),
-        _ => RegisterRow(
-          title: item.debtorName ?? 'Débiteur non renseigné',
-          amount: item.outstanding.text,
-          subtitle: [
-            item.number,
-            ?item.leaseReference,
-            '${item.itemsCount} créance${item.itemsCount > 1 ? 's' : ''}',
-          ].join(' · '),
-          status: StatusPill(
-            label: item.status.label,
-            tone: caseTone(item.status),
-          ),
-          note: 'Ouvert le ${Formatters.dateLong(item.openedOn)}',
-          onTap: () => open(item),
-        ),
-      },
     );
   }
 }
