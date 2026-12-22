@@ -1,0 +1,24 @@
+{
+    "data": {
+        "id": "01a29dd0-23ec-70e3-b8a2-cca497907532",
+        "reference": "INS-000001",
+        "lease_id": "01a29dd0-23b5-71fa-883a-f7248ca9c549",
+        "kind": "entry",
+        "status": "in_progress",
+        "performed_on": "2026-11-10",
+        "performed_by": "agent",
+        "notes": "Clés remises : 2 jeux, 1 badge.",
+        "signatories": [],
+        "exit_matches_entry": null,
+        "stored_file_id": null,
+        "client": null,
+        "has_identity_document": false,
+        "published_at": null,
+        "published_by_user_id": null,
+        "created_by_user_id": "01a29dd0-23c7-73ad-8993-f8ea86d3531e",
+        "lock_version": 1,
+        "created_at": "2026-11-16T10:00:00+00:00",
+        "closed_at": null,
+        "elements_count": 0
+    }
+}

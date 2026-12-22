@@ -1,8 +1,8 @@
 {
-  "type": "https://api.eguardimmo.test/problems/inspection_stale_version",
-  "title": "État des lieux modifié entre-temps",
-  "status": 409,
-  "detail": "L'état des lieux a changé depuis votre lecture : rechargez-le.",
-  "code": "inspection_stale_version",
-  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c1"
+    "type": "https://api.eguardimmo.test/problems/inspection_stale_version",
+    "title": "État des lieux modifié entre-temps",
+    "status": 409,
+    "detail": "L'état des lieux a changé depuis votre lecture : rechargez-le.",
+    "code": "inspection_stale_version",
+    "request_id": "01a29dd0-2435-70c2-b991-b47c9005922e"
 }

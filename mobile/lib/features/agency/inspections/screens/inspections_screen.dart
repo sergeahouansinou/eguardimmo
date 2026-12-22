@@ -1,63 +1,113 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/display/display_list_view.dart';
-import '../../../../core/display/list_display_controller.dart';
-import '../../../../core/display/list_display_options.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
-import '../../../../core/widgets/compact_row.dart';
-import '../../../../core/widgets/sub_page_scaffold.dart';
+import '../../planning/widgets/planning_body.dart';
+import '../../planning/widgets/planning_support.dart';
+import '../../shared/planche/planche.dart';
+import '../inspections_route_names.dart';
+import '../models/inspection.dart';
 import '../models/inspection_row.dart';
 import '../viewmodels/inspections_viewmodel.dart';
-import '../widgets/inspection_presentation.dart';
+import '../widgets/inspection_list_header.dart';
+import '../widgets/inspection_row_card.dart';
 
-class const InspectionsScreen({super.key, final String? leaseId})
-    extends StatelessWidget {
+/// Planches 104 et 105 : états des lieux d'entrée (check-in) ou de sortie
+/// (check-out), filtrés par statut.
+class const InspectionsScreen({
+  super.key,
+  required final InspectionKind kind,
+  final String? leaseId,
+}) extends StatelessWidget {
+  bool get _entry => kind == InspectionKind.entry;
+
+  Future<void> _add(
+    BuildContext context,
+    InspectionsViewModel viewModel,
+  ) async {
+    final created = await Navigator.pushNamed<Object?>(
+      context,
+      RouteName.agencyInspectionNew,
+      arguments: InspectionFormArgs(kind: kind, leaseId: leaseId),
+    );
+    if (created == true) await viewModel.load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<InspectionsViewModel>();
-    final display = context.read<ListDisplayController<InspectionRow>>();
-    Future<void> open(InspectionRow row) async {
-      await Navigator.pushNamed<Object?>(
-        context,
-        RouteName.agencyInspection,
-        arguments: ResourceArgs(row.id),
-      );
-      if (context.mounted) await viewModel.load();
-    }
-
-    return SubPageScaffold(
-      title: 'États des lieux',
-      fallbackRoute: RouteName.agencyHome,
-      action: TextButton(
-        onPressed: () async {
-          await Navigator.pushNamed<Object?>(
-            context,
-            RouteName.agencyInspectionNew,
-            arguments: leaseId == null ? null : ResourceArgs(leaseId!),
-          );
-          if (context.mounted) await viewModel.load();
-        },
-        child: const Text('Nouveau'),
+    final canManage = canManagePlanning(context);
+    return PlanchePage(
+      header: InspectionListHeader(
+        addTooltip: _entry
+            ? 'Nouvel état des lieux'
+            : 'Nouvel état des lieux de sortie',
+        onAdd: canManage ? () => _add(context, viewModel) : null,
+        onConfig: canManage
+            ? () =>
+                  Navigator.pushNamed<Object?>(context, InspectionRoutes.config)
+            : null,
       ),
-      body: DisplayListView<InspectionRow>(
-        controller: display,
+      filters: PlancheBigTitle(
+        title: _entry ? 'Check-in' : 'Check-out',
+        trailing: PlancheStatusFilter<InspectionStatus?>(
+          options: _options(viewModel.state.dataOrNull ?? const []),
+          selected: viewModel.status,
+          isSet: viewModel.status != null,
+          onSelected: viewModel.selectStatus,
+        ),
+      ),
+      body: PlanningBody<List<InspectionRow>>(
         state: viewModel.state,
-        onRefresh: viewModel.load,
-        emptyMessage:
-            'Aucun état des lieux enregistré. Créez-en un depuis « Nouveau ».',
-        noMatchMessage: 'Aucun état des lieux ne correspond à ces critères.',
-        itemBuilder: (context, row, mode) => switch (mode) {
-          DisplayMode.compact => CompactRow(
-            title: '${row.kind.label} · ${row.unitLabel}',
-            subtitle: row.tenantsLabel,
-            trailing: row.publicationLabel,
-            onTap: () => open(row),
-          ),
-          _ => InspectionCard(row: row, onTap: () => open(row)),
+        onRetry: viewModel.load,
+        builder: (context, rows) {
+          final visible = viewModel.visible(rows);
+          return PlancheScroll(
+            onRefresh: viewModel.load,
+            children: [
+              if (visible.isEmpty)
+                PlancheEmpty(
+                  title: 'Aucun état des lieux trouvé',
+                  message:
+                      'Changez de filtre ou créez un état des lieux '
+                      '${_entry ? 'd’entrée' : 'de sortie'}.',
+                  icon: PlancheIcons.document,
+                )
+              else
+                PlancheRegister(
+                  children: [
+                    for (final row in visible)
+                      InspectionRowCard(
+                        row,
+                        onTap: () => Navigator.pushNamed<Object?>(
+                          context,
+                          RouteName.agencyInspection,
+                          arguments: ResourceArgs(row.id),
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          );
         },
       ),
     );
   }
+
+  List<PlancheFilterOption<InspectionStatus?>> _options(
+    List<InspectionRow> rows,
+  ) => [
+    PlancheFilterOption(value: null, label: 'Tous', count: rows.length),
+    for (final (status, label) in [
+      (InspectionStatus.inProgress, 'En cours'),
+      (InspectionStatus.recorded, 'Enregistrés'),
+      (InspectionStatus.published, 'Publiés'),
+    ])
+      PlancheFilterOption(
+        value: status,
+        label: label,
+        count: rows.where((row) => row.status == status).length,
+      ),
+  ];
 }

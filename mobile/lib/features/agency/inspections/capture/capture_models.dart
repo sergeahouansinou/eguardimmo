@@ -1,57 +1,25 @@
 import 'dart:typed_data';
 
 import '../models/inspection.dart';
+import '../models/inspection_element.dart';
 import 'pdf_image.dart';
 
-enum ElementCondition(final String key, final String label, final bool defect) {
-  good('good', 'Bon état', false),
-  fresh('new', 'Neuf', false),
-  damaged('damaged', 'Dégradé', true),
-  missing('missing', 'Manquant', true),
-  broken('broken', 'Cassé ou hors service', true),
-}
-
-class const CapturedPhoto({
-  required final Uint8List bytes,
-  required final String name,
-}) {}
-
+/// Élément à inscrire au PDF, photos comprises (octets déjà obtenus).
 class const CaptureElement({
-  required final String id,
-  required final String area,
-  required final String name,
+  required final String zone,
+  required final String type,
   required final ElementCondition condition,
   final String comment = '',
   final String meter = '',
-  final List<CapturedPhoto> photos = const [],
-}) {
-  static const maxPhotos = 5;
-  static const maxPhotoBytes = 6 * 1024 * 1024;
-
-  CaptureElement copyWith({
-    String? area,
-    String? name,
-    ElementCondition? condition,
-    String? comment,
-    String? meter,
-    List<CapturedPhoto>? photos,
-  }) => CaptureElement(
-    id: id,
-    area: area ?? this.area,
-    name: name ?? this.name,
-    condition: condition ?? this.condition,
-    comment: comment ?? this.comment,
-    meter: meter ?? this.meter,
-    photos: photos ?? this.photos,
-  );
-}
+  final List<Uint8List> photos = const [],
+}) {}
 
 class const SignatureImage({
   required final Uint8List png,
   required final PdfImage pdf,
 }) {}
 
-/// Un signataire attendu : il signe au doigt ou refuse en donnant un motif.
+/// Un signataire : il signe au doigt ou refuse en donnant un motif.
 class const CaptureSignature({
   required final String name,
   required final String capacity,
@@ -63,20 +31,30 @@ class const CaptureSignature({
 
   bool get refused => refusalReason != null;
 
-  bool get decided => signed || refused;
-
-  Signatory? toSignatory() => signed && decidedOn != null
-      ? Signatory(name: name, capacity: capacity, date: decidedOn!)
-      : null;
+  Signatory? toSignatory() {
+    final date = decidedOn;
+    if (date == null || !(signed || refused)) return null;
+    return Signatory(
+      name: name,
+      capacity: capacity,
+      date: date,
+      outcome: refused ? SignatoryOutcome.refused : SignatoryOutcome.signed,
+      refusalReason: refusalReason,
+    );
+  }
 }
 
 class const CaptureHeader({
+  required final String reference,
   required final InspectionKind kind,
   required final DateTime performedOn,
   required final InspectionPerformer performer,
+  required final String agency,
   required final String leaseLabel,
   final String? unitLabel,
+  final String? address,
   final String tenants = '',
+  final InspectionClient? client,
 }) {}
 
 class const CaptureReport({
@@ -84,10 +62,5 @@ class const CaptureReport({
   required final List<CaptureElement> elements,
   required final List<CaptureSignature> signatures,
   final String note = '',
-}) {}
-
-class const CaptureResult({
-  required final Uint8List pdf,
-  required final String fileName,
-  required final List<Signatory> signatories,
+  final bool preview = false,
 }) {}

@@ -1,0 +1,119 @@
+{
+    "data": [
+        {
+            "id": "01a29dd0-2480-730c-b8a8-ec7dafe8e5bb",
+            "reference": "INS-000003",
+            "status": "in_progress",
+            "kind": "exit",
+            "performed_on": "2026-11-15",
+            "performed_by": "agent",
+            "recorded_by": {
+                "id": "01a29dd0-23c7-73ad-8993-f8ea86d3531e",
+                "name": "Dominique de la Olivier"
+            },
+            "signatories": 0,
+            "elements_count": 0,
+            "exit_matches_entry": null,
+            "state": "unsigned",
+            "published_on": null,
+            "lease": {
+                "id": "01a29dd0-23b5-71fa-883a-f7248ca9c549",
+                "reference": "BL-2026-72687"
+            },
+            "tenants": [
+                {
+                    "id": "01a29dd0-23b3-7069-b3cc-e90c38bf27e0",
+                    "display_name": "Denise Pichon"
+                }
+            ],
+            "unit": {
+                "id": "01a29dd0-23b7-7367-ba1f-2918a62f8fc0",
+                "reference": "LOT-88973",
+                "property": {
+                    "id": "01a29dd0-23b6-7227-aeac-465c52d0032b",
+                    "name": "Résidence Vallee"
+                },
+                "address": {
+                    "line1": "12 rue du Port",
+                    "postal_code": "13002",
+                    "city": "Marseille",
+                    "country": "FR"
+                },
+                "unit_type": {
+                    "key": "apartment",
+                    "semantic_key": "residential"
+                },
+                "surface_hundredths": 5200,
+                "floor": 1
+            }
+        },
+        {
+            "id": "01a29dd0-2472-71dc-8d64-b974f77684af",
+            "reference": "INS-000002",
+            "status": "recorded",
+            "kind": "exit",
+            "performed_on": "2026-11-12",
+            "performed_by": "agent",
+            "recorded_by": {
+                "id": "01a29dd0-23c7-73ad-8993-f8ea86d3531e",
+                "name": "Dominique de la Olivier"
+            },
+            "signatories": 2,
+            "elements_count": 1,
+            "exit_matches_entry": false,
+            "state": "signed",
+            "published_on": null,
+            "lease": {
+                "id": "01a29dd0-23b5-71fa-883a-f7248ca9c549",
+                "reference": "BL-2026-72687"
+            },
+            "tenants": [
+                {
+                    "id": "01a29dd0-23b3-7069-b3cc-e90c38bf27e0",
+                    "display_name": "Denise Pichon"
+                }
+            ],
+            "unit": {
+                "id": "01a29dd0-23b7-7367-ba1f-2918a62f8fc0",
+                "reference": "LOT-88973",
+                "property": {
+                    "id": "01a29dd0-23b6-7227-aeac-465c52d0032b",
+                    "name": "Résidence Vallee"
+                },
+                "address": {
+                    "line1": "12 rue du Port",
+                    "postal_code": "13002",
+                    "city": "Marseille",
+                    "country": "FR"
+                },
+                "unit_type": {
+                    "key": "apartment",
+                    "semantic_key": "residential"
+                },
+                "surface_hundredths": 5200,
+                "floor": 1
+            }
+        }
+    ],
+    "meta": {
+        "page": 1,
+        "per_page": 100,
+        "total": 2,
+        "last_page": 1,
+        "as_of": "2026-11-16"
+    },
+    "counts": {
+        "all": 2,
+        "signed": 1,
+        "unsigned": 1
+    },
+    "kpis": [],
+    "facets": {
+        "properties": [
+            {
+                "id": "01a29dd0-23b6-7227-aeac-465c52d0032b",
+                "label": "Résidence Vallee"
+            }
+        ]
+    }
+}

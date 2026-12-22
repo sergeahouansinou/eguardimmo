@@ -1,0 +1,24 @@
+{
+    "data": [],
+    "meta": {
+        "page": 1,
+        "per_page": 100,
+        "total": 0,
+        "last_page": 1,
+        "as_of": "2026-11-16"
+    },
+    "counts": {
+        "all": 0,
+        "signed": 0,
+        "unsigned": 0
+    },
+    "kpis": [],
+    "facets": {
+        "properties": [
+            {
+                "id": "01a29dd0-23b6-7227-aeac-465c52d0032b",
+                "label": "Résidence Vallee"
+            }
+        ]
+    }
+}

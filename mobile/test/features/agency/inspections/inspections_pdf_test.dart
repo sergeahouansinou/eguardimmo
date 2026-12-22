@@ -3,13 +3,13 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:eguardimmo/core/services/file_rejected_exception.dart';
-import 'package:eguardimmo/features/agency/inspections/capture/capture_catalog.dart';
 import 'package:eguardimmo/features/agency/inspections/capture/capture_models.dart';
 import 'package:eguardimmo/features/agency/inspections/capture/inspection_report_pdf.dart';
 import 'package:eguardimmo/features/agency/inspections/capture/pdf_image.dart';
 import 'package:eguardimmo/features/agency/inspections/capture/pdf_images.dart';
 import 'package:eguardimmo/features/agency/inspections/capture/pdf_text.dart';
 import 'package:eguardimmo/features/agency/inspections/models/inspection.dart';
+import 'package:eguardimmo/features/agency/inspections/models/inspection_element.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -26,6 +26,8 @@ Future<Uint8List> _png(int side) async {
 }
 
 CaptureHeader get _header => CaptureHeader(
+  reference: 'INS-000001',
+  agency: 'Agence Rhône Immo',
   kind: InspectionKind.exit,
   performedOn: DateTime(2026, 11, 10),
   performer: InspectionPerformer.agent,
@@ -81,18 +83,16 @@ void main() {
             note: 'Logement rendu propre.',
             elements: const [
               CaptureElement(
-                id: 'e1',
-                area: 'Salon',
-                name: 'Parquet',
+                zone: 'Salon',
+                type: 'Parquet',
                 condition: ElementCondition.damaged,
                 comment: 'Rayure profonde près de la fenêtre',
                 meter: '',
               ),
               CaptureElement(
-                id: 'e2',
-                area: 'Cuisine',
-                name: 'Compteur d’eau',
-                condition: ElementCondition.good,
+                zone: 'Cuisine',
+                type: 'Compteur d’eau',
+                condition: ElementCondition.ok,
                 meter: '1042',
               ),
             ],
@@ -126,10 +126,9 @@ void main() {
           header: _header,
           elements: const [
             CaptureElement(
-              id: 'e1',
-              area: 'Salon',
-              name: 'Mur',
-              condition: ElementCondition.good,
+              zone: 'Salon',
+              type: 'Mur',
+              condition: ElementCondition.ok,
             ),
           ],
           signatures: const [],
@@ -155,9 +154,8 @@ void main() {
             elements: [
               for (var i = 0; i < 80; i++)
                 CaptureElement(
-                  id: 'e$i',
-                  area: 'Pièce ${i ~/ 10}',
-                  name: 'Élément $i',
+                  zone: 'Pièce ${i ~/ 10}',
+                  type: 'Élément $i',
                   condition: ElementCondition.fresh,
                   comment: 'Commentaire de l’élément numéro $i',
                 ),
@@ -182,11 +180,10 @@ void main() {
             header: _header,
             elements: [
               CaptureElement(
-                id: 'e1',
-                area: 'Salon',
-                name: 'Mur',
+                zone: 'Salon',
+                type: 'Mur',
                 condition: ElementCondition.damaged,
-                photos: [CapturedPhoto(bytes: photo, name: 'mur.png')],
+                photos: [photo],
               ),
             ],
             signatures: [
@@ -225,18 +222,6 @@ void main() {
         1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1,
       ]);
       expect(PdfImages.jpegComponents(jpeg), 3);
-    });
-  });
-
-  group('CaptureCatalog', () {
-    test('propose des pièces et des éléments sans doublon', () {
-      expect(CaptureCatalog.areas, isNotEmpty);
-      expect(
-        CaptureCatalog.areas.toSet(),
-        hasLength(CaptureCatalog.areas.length),
-      );
-      expect(CaptureCatalog.elementsFor('Cuisine'), contains('Évier'));
-      expect(CaptureCatalog.elementsFor('Pièce inventée'), isNotEmpty);
     });
   });
 }

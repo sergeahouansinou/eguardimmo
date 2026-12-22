@@ -1,0 +1,23 @@
+{
+    "data": {
+        "id": "01a29dd0-2416-7074-a733-43b32beef2ab",
+        "inspection_id": "01a29dd0-23ec-70e3-b8a2-cca497907532",
+        "zone": "Salon",
+        "type": "Murs",
+        "condition": "new",
+        "comment": "Peinture refaite avant l'entrée.",
+        "meter_reading": null,
+        "photos": [
+            {
+                "id": "01a29dd0-241b-7033-8c2f-f2b3db9fb957",
+                "position": 1
+            },
+            {
+                "id": "01a29dd0-241c-73b6-bdf1-bdf0c7370bdf",
+                "position": 2
+            }
+        ],
+        "position": 2,
+        "created_at": "2026-11-16T10:00:00+00:00"
+    }
+}

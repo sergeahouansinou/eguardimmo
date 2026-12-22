@@ -1,167 +1,216 @@
-import 'dart:typed_data';
-
-import 'package:eguardimmo/core/routes/app_routes.dart';
-import 'package:eguardimmo/core/widgets/app_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:eguardimmo/features/agency/shared/planche/planche.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/api_fixtures.dart';
 import '../../../helpers/fakes.dart';
-import 'fake_platform_file.dart';
-import 'inspections_api.dart';
-import 'inspections_form_rig.dart';
+import '../../../helpers/harness.dart';
 import 'inspections_harness.dart';
 
-const _lease = '01a1ef81-4fb4-70fa-a070-6b296b02b3e9';
-const _label = 'BL-2026-76772 · Édouard Gillet, Léa Gillet';
+Future<(Harness, InspectionsApi)> _open(
+  WidgetTester tester, {
+  InspectionsApi? server,
+  Size size = const Size(390, 2400),
+  double textScale = 1,
+}) => openInspections(
+  tester,
+  newRoute,
+  server: server,
+  size: size,
+  textScale: textScale,
+);
 
-final _pdf = Uint8List.fromList('%PDF-1.7 contenu'.codeUnits);
-
-Future<FakePlatformFile?> _picked() async =>
-    FakePlatformFile('edl-sortie.pdf', _pdf);
-
-Future<void> _chooseLease(WidgetTester tester) async {
-  await tapText(tester, 'Choisir un bail');
-  await tester.tap(find.text(_label).last);
+Future<void> _pickLease(WidgetTester tester) async {
+  await tapText(tester, 'Sélectionner un bail');
+  await tester.tap(find.text('Édouard Gillet, Léa Gillet').first);
   await tester.pumpAndSettle();
 }
 
-List<RecordedCall> _posts(FormRig rig) =>
-    rig.api.calls.where((c) => c.method == 'POST').toList();
+Finder get _dateField => find.byType(EditableText).first;
 
 void main() {
-  testWidgets('propose les baux hors brouillons avec une recherche', (
+  setUpInspections();
+
+  testWidgets('formulaire vide : sections, valeurs par défaut, champs requis', (
     tester,
   ) async {
-    await pumpForm(tester, pick: _picked);
-    await tapText(tester, 'Choisir un bail');
-    expect(find.text(_label), findsOneWidget);
-    await tester.enterText(find.byType(TextField).last, 'zzz');
+    await _open(tester);
+    for (final text in [
+      'Nouvel état des lieux',
+      'Entrée du jour',
+      'Depuis l’entrée',
+      'Dicter',
+      'État des lieux d’entrée',
+      'Sélectionner un bail',
+      'Les parties',
+      'L’agence',
+      'Commissaire de justice',
+      'Créer l’état des lieux',
+      '1',
+      'champ requis',
+    ]) {
+      expect(find.text(text), findsWidgets, reason: text);
+    }
+    expect(
+      tester.widget<EditableText>(_dateField).controller.text,
+      '21/12/2026',
+    );
+    expect(find.text('Sortie conforme à l’entrée'), findsNothing);
+  });
+
+  testWidgets('sans bail : erreur sous le champ, aucun envoi', (tester) async {
+    final (app, _) = await _open(tester);
+    await tapText(tester, 'Créer l’état des lieux');
+    expect(find.text('Choisissez le bail de ce logement.'), findsOneWidget);
+    expect(callsOf(app, 'POST'), isEmpty);
+  });
+
+  testWidgets('date future : erreur affichée, aucun envoi', (tester) async {
+    final (app, _) = await _open(tester);
+    await _pickLease(tester);
+    await tester.enterText(_dateField, '25/12/2026');
     await tester.pumpAndSettle();
     expect(
-      find.text('Aucun bail ne correspond à cette recherche.'),
+      find.text('La date ne peut pas être dans le futur.'),
       findsOneWidget,
     );
-    await tester.enterText(find.byType(TextField).last, 'gillet');
+    await tapText(tester, 'Créer l’état des lieux');
+    expect(callsOf(app, 'POST'), isEmpty);
+  });
+
+  testWidgets('date illisible : message de format', (tester) async {
+    await _open(tester);
+    await tester.enterText(_dateField, '31/02/2026');
     await tester.pumpAndSettle();
-    expect(find.text(_label), findsOneWidget);
+    expect(find.text('Date invalide, format jj/mm/aaaa.'), findsOneWidget);
   });
 
-  testWidgets('le bail du contexte est présélectionné', (tester) async {
-    await pumpForm(tester, pick: _picked, leaseId: _lease);
-    expect(find.text(_label), findsOneWidget);
-    expect(find.text('Choisir un bail'), findsNothing);
+  testWidgets('type sortie : le champ de conformité apparaît', (tester) async {
+    await _open(tester);
+    await tapText(tester, 'État des lieux d’entrée');
+    await tester.tap(find.text('État des lieux de sortie').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Sortie conforme à l’entrée'), findsOneWidget);
+    expect(find.text('À préciser'), findsOneWidget);
   });
 
-  testWidgets('sans bail ni PDF, rien n’est envoyé', (tester) async {
-    final rig = await pumpForm(tester, pick: _picked);
-    await tapText(tester, 'Enregistrer en brouillon');
-    expect(find.text('Choisissez le bail concerné.'), findsOneWidget);
-    expect(_posts(rig), isEmpty);
-    await _chooseLease(tester);
-    await tapText(tester, 'Enregistrer en brouillon');
-    expect(find.text('Ajoutez le PDF de l’état des lieux.'), findsOneWidget);
-    expect(_posts(rig), isEmpty);
-  });
-
-  testWidgets('un fichier qui n’est pas un PDF est refusé', (tester) async {
-    await pumpForm(
-      tester,
-      pick: () async => FakePlatformFile(
-        'faux.pdf',
-        Uint8List.fromList('GIF89a....'.codeUnits),
-      ),
-    );
-    await tapText(tester, 'Choisir un PDF');
-    expect(find.textContaining('pas un PDF'), findsOneWidget);
-    expect(find.text('faux.pdf'), findsNothing);
-  });
-
-  testWidgets('enregistre un brouillon : multipart, client_id et relecture', (
+  testWidgets('création d’une entrée : corps envoyé, toast et retour', (
     tester,
   ) async {
-    final rig = await pumpForm(tester, pick: _picked);
-    await _chooseLease(tester);
-    await tapText(tester, 'Sortie');
-    await tapText(tester, 'Choisir un PDF');
-    expect(find.text('edl-sortie.pdf'), findsOneWidget);
-    await tapText(tester, 'Enregistrer en brouillon');
-    final post = _posts(rig).single;
-    expect(post.path, endsWith('/leases/$_lease/inspections'));
-    expect(firstFormField(post, 'kind'), 'exit');
-    expect(firstFormField(post, 'performed_by'), 'agent');
-    expect(firstFormField(post, 'performed_on'), '2026-11-15');
+    final (app, _) = await _open(tester);
+    await _pickLease(tester);
+    expect(find.text('Actif'), findsWidgets);
+    await tapText(tester, 'Les parties');
+    await tapText(tester, 'Créer l’état des lieux');
+    final post = callsOf(app, 'POST').single;
     expect(
-      RegExp(r'^[0-9a-f-]{36}$')
-          .hasMatch('${firstFormField(post, 'client_id')}'),
+      post.path.endsWith(
+        '/leases/01a1ef81-4fb4-70fa-a070-6b296b02b3e9/inspections',
+      ),
       isTrue,
     );
-    expect(rig.viewModel.created?.id, exitId);
-    expect(find.text('route:${RouteName.agencyInspection}'), findsOneWidget);
+    final body = post.body! as Map<String, Object?>;
+    expect(body['kind'], 'entry');
+    expect(body['performed_on'], '2026-12-21');
+    expect(body['performed_by'], 'parties');
+    expect(body.containsKey('exit_matches_entry'), isFalse);
+    expect(body['client_id'], isA<String>());
+    expect(find.text('État des lieux créé'), findsOneWidget);
+    expect(app.router.current.name, isNot(newRoute));
   });
 
-  testWidgets('un 422 est affiché avec ses champs et rien n’est créé', (
+  testWidgets('création d’une sortie : conformité envoyée', (tester) async {
+    final (app, _) = await _open(tester);
+    await tapText(tester, 'État des lieux d’entrée');
+    await tester.tap(find.text('État des lieux de sortie').last);
+    await tester.pumpAndSettle();
+    await _pickLease(tester);
+    await tapText(tester, 'Non');
+    await tapText(tester, 'Créer l’état des lieux');
+    final body = callsOf(app, 'POST').single.body! as Map<String, Object?>;
+    expect(body['kind'], 'exit');
+    expect(body['exit_matches_entry'], false);
+  });
+
+  testWidgets('refus du serveur : message affiché, écran conservé', (
     tester,
   ) async {
     final server = InspectionsApi();
-    final rig = await pumpForm(tester, server: server, pick: _picked);
-    await _chooseLease(tester);
-    await tapText(tester, 'Choisir un PDF');
-    server.script['POST /leases/$_lease/inspections'] = [
-      apiProblem('agency/inspections/problem_validation_failed', status: 422),
-    ];
-    await tapText(tester, 'Enregistrer en brouillon');
-    expect(find.textContaining('Date'), findsWidgets);
-    expect(rig.viewModel.created, isNull);
-    expect(_posts(rig), hasLength(1));
+    final (app, _) = await _open(tester, server: server);
+    await _pickLease(tester);
+    server.script['POST /leases/01a1ef81-4fb4-70fa-a070-6b296b02b3e9/inspections'] =
+        [problem(422, 'validation_failed', 'La date est invalide.')];
+    await tapText(tester, 'Créer l’état des lieux');
+    expect(find.text('La date est invalide.'), findsOneWidget);
+    expect(app.router.current.name, newRoute);
   });
 
-  testWidgets('une coupure réseau puis un renvoi gardent le même client_id', (
+  testWidgets(
+    '« Entrée du jour » sans bail du jour : message, rien ne change',
+    (tester) async {
+      await _open(tester);
+      await tapText(tester, 'Entrée du jour');
+      expect(find.text('Aucun bail ne débute aujourd’hui.'), findsOneWidget);
+      expect(find.text('Sélectionner un bail'), findsOneWidget);
+    },
+  );
+
+  testWidgets('« Entrée du jour » reprend le bail du jour, annulable', (
     tester,
   ) async {
-    final server = InspectionsApi();
-    final rig = await pumpForm(tester, server: server, pick: _picked);
-    await _chooseLease(tester);
-    await tapText(tester, 'Choisir un PDF');
-    server.script['POST /leases/$_lease/inspections'] = [networkFailure()];
-    await tapText(tester, 'Enregistrer en brouillon');
-    await tapText(tester, 'Enregistrer en brouillon');
-    final ids = [for (final c in _posts(rig)) firstFormField(c, 'client_id')];
-    expect(ids, hasLength(2));
-    expect(ids.first, ids.last);
-  });
-
-  testWidgets('changer le type après la rédaction signale un PDF périmé', (
-    tester,
-  ) async {
-    final rig = await pumpForm(tester, pick: _picked);
-    await _chooseLease(tester);
-    await tapText(tester, 'Saisir sur l’appareil');
-    await tapText(tester, 'Ajouter un élément');
-    expect(find.text('Saisie sur l’appareil'), findsWidgets);
-    expect(_posts(rig), isEmpty);
-  });
-
-  testWidgets('un signataire sans nom bloque l’envoi', (tester) async {
-    final rig = await pumpForm(tester, pick: _picked);
-    await _chooseLease(tester);
-    await tapText(tester, 'Choisir un PDF');
-    await tapText(tester, 'Ajouter un signataire');
-    await tapText(tester, 'Enregistrer en brouillon');
-    expect(find.textContaining('Indiquez le nom'), findsOneWidget);
-    expect(_posts(rig), isEmpty);
-  });
-
-  testWidgets('320 px et texte agrandi : aucun débordement', (tester) async {
-    await pumpForm(
-      tester,
-      pick: _picked,
-      size: const Size(320, 3000),
-      textScale: 1.6,
+    final leases = apiFixture('agency/leases')! as Map<String, Object?>;
+    final first = ((leases['data']! as List).first as Map<String, Object?>);
+    final today = {
+      ...leases,
+      'data': [
+        {...first, 'starts_on': '2026-12-21'},
+      ],
+    };
+    final server = InspectionsApi()..script['GET /leases'] = [today];
+    await _open(tester, server: server);
+    await tapText(tester, 'Entrée du jour');
+    expect(
+      find.text('Bail, date et intervenant repris de l’agenda.'),
+      findsOneWidget,
     );
-    await _chooseLease(tester);
-    await tapText(tester, 'Choisir un PDF');
-    expect(tester.takeException(), isNull);
-    expect(find.byType(AppSheet), findsNothing);
+    expect(find.text('Sélectionner un bail'), findsNothing);
+    await tapText(tester, 'Annuler');
+    expect(find.text('Sélectionner un bail'), findsOneWidget);
   });
+
+  testWidgets('« Depuis l’entrée » sans entrée à reprendre : message', (
+    tester,
+  ) async {
+    await _open(tester);
+    await tapText(tester, 'Depuis l’entrée');
+    expect(find.text('Aucun état d’entrée à reprendre.'), findsOneWidget);
+  });
+
+  testWidgets('baux illisibles : message puis Réessayer', (tester) async {
+    final server = InspectionsApi()..script['GET /leases'] = [networkFailure()];
+    await _open(tester, server: server);
+    expect(find.text('Chargement impossible'), findsOneWidget);
+    await tester.tap(find.text('Réessayer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sélectionner un bail'), findsOneWidget);
+  });
+
+  testWidgets('micro des notes : indication de dictée', (tester) async {
+    await _open(tester);
+    await tester.tap(find.byTooltip('Dicter les notes'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('saisie vocale'), findsOneWidget);
+  });
+
+  for (final (width, scale) in [(375.0, 1.0), (320.0, 1.0), (320.0, 2.0)]) {
+    testWidgets('sans débordement à ${width.toInt()} px, texte ×$scale', (
+      tester,
+    ) async {
+      await _open(tester, size: Size(width, 2800), textScale: scale);
+      expect(tester.takeException(), isNull);
+      await _pickLease(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(PlancheDock), findsOneWidget);
+    });
+  }
 }
