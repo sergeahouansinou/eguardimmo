@@ -41,6 +41,7 @@ final readonly class ListingViewData
         public ListingStatus $status,
         public ?CarbonImmutable $publishedAt,
         public int $lockVersion,
+        public ?string $unitId,
         public ?string $hostName,
         public array $missing,
         public int $favoritesCount = 0,

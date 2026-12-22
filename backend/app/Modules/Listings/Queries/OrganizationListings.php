@@ -24,10 +24,11 @@ final readonly class OrganizationListings
         return (Str::isUuid($id) ? Listing::query()->find($id) : null) ?? throw ErrorCode::ListingNotFound->problem();
     }
 
-    public function page(?ListingStatus $statut, int $parPage, ?string $apres): ListingPageData
+    public function page(?ListingStatus $statut, ?string $lotId, int $parPage, ?string $apres): ListingPageData
     {
         $page = Listing::query()
             ->when($statut !== null, fn (Builder $q) => $q->where('status', $statut?->value))
+            ->when($lotId !== null, fn (Builder $q) => $q->where('unit_id', $lotId))
             ->orderByDesc('id')
             ->cursorPaginate($parPage, cursor: $apres === null ? null : Cursor::fromEncoded($apres));
 

@@ -31,6 +31,11 @@ final class UpdateListingRequest extends FormRequest
         /** @var array<string, mixed> $v */
         $v = $this->validated();
 
-        return new ListingChangesData((int) $v['lock_version'], Arr::except($v, ['lock_version']));
+        return new ListingChangesData(
+            (int) $v['lock_version'],
+            Arr::except($v, ['lock_version', 'unit_id']),
+            array_key_exists('unit_id', $v),
+            isset($v['unit_id']) ? (string) $v['unit_id'] : null,
+        );
     }
 }

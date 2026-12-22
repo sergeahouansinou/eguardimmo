@@ -8,10 +8,13 @@ use App\Modules\Listings\Enums\ErrorCode;
 use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Support\IncompleteListing;
+use App\Modules\Listings\Support\ListingUnitLink;
 use Illuminate\Support\Facades\DB;
 
 final readonly class PublishListing
 {
+    public function __construct(private ListingUnitLink $lots) {}
+
     /**
      * La version lue par l'appelant doit être la courante, même quand l'annonce est déjà publiée (sans effet alors) ; une annonce archivée se republie.
      */
@@ -30,6 +33,10 @@ final readonly class PublishListing
 
             if ($courante->missingForPublication() !== []) {
                 throw IncompleteListing::problem($courante);
+            }
+
+            if ($courante->unit_id !== null) {
+                $this->lots->assertFree($courante->unit_id, $courante->id);
             }
 
             $courante->forceFill([

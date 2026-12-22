@@ -13,6 +13,8 @@ enum ErrorCode: string
     case ListingStaleVersion = 'listing_stale_version';
     case ListingArchived = 'listing_archived';
     case ListingCityInvalid = 'listing_city_invalid';
+    case ListingUnitInvalid = 'listing_unit_invalid';
+    case ListingUnitAlreadyListed = 'listing_unit_already_listed';
     case LeadNotFound = 'lead_not_found';
     case ReviewNotFound = 'review_not_found';
     case ReviewAlreadySubmitted = 'review_already_submitted';
@@ -33,7 +35,7 @@ enum ErrorCode: string
     {
         return match ($this) {
             self::ListingNotFound, self::LeadNotFound, self::ReviewNotFound, self::PhotoNotFound => 404,
-            self::ListingIncomplete, self::ListingCityInvalid, self::PhotoLimitReached, self::PhotoInvalid => 422,
+            self::ListingIncomplete, self::ListingCityInvalid, self::ListingUnitInvalid, self::ListingUnitAlreadyListed, self::PhotoLimitReached, self::PhotoInvalid => 422,
             self::ListingStaleVersion, self::ListingArchived, self::ReviewAlreadySubmitted, self::ReportAlreadySubmitted => 409,
             self::ReviewForbidden, self::ReportForbidden => 403,
             self::PhotoProcessingBusy => 503,
@@ -48,6 +50,8 @@ enum ErrorCode: string
             self::ListingStaleVersion => 'Modifiée entre-temps',
             self::ListingArchived => 'Annonce archivée',
             self::ListingCityInvalid => 'Ville inconnue',
+            self::ListingUnitInvalid => 'Lot inconnu',
+            self::ListingUnitAlreadyListed => 'Lot déjà annoncé',
             self::LeadNotFound => 'Demande introuvable',
             self::ReviewNotFound => 'Avis introuvable',
             self::ReviewAlreadySubmitted => 'Avis déjà déposé',
@@ -69,6 +73,8 @@ enum ErrorCode: string
             self::ListingStaleVersion => 'L\'annonce a été modifiée depuis sa lecture : rechargez-la avant de renvoyer vos changements.',
             self::ListingArchived => 'Une annonce archivée ne se modifie plus : republiez-la d\'abord.',
             self::ListingCityInvalid => 'La ville indiquée n\'existe pas dans le référentiel.',
+            self::ListingUnitInvalid => 'Ce lot n\'existe pas dans votre organisation ou n\'est plus actif.',
+            self::ListingUnitAlreadyListed => 'Ce lot a déjà une annonce non archivée : archivez-la ou modifiez-la.',
             self::LeadNotFound => 'Cette demande de visite n\'existe pas.',
             self::ReviewNotFound => 'Vous n\'avez pas encore donné votre avis sur cette annonce.',
             self::ReviewAlreadySubmitted => 'Vous avez déjà donné votre avis sur cette annonce.',

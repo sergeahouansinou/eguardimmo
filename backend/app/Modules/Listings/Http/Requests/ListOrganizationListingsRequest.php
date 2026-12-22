@@ -23,12 +23,17 @@ final class ListOrganizationListingsRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [...$this->paginationRules(['id' => 'uuid']), 'status' => ['nullable', Rule::enum(ListingStatus::class)]];
+        return [...$this->paginationRules(['id' => 'uuid']), 'status' => ['nullable', Rule::enum(ListingStatus::class)], 'unit_id' => ['nullable', 'uuid']];
     }
 
     public function status(): ?ListingStatus
     {
         return $this->filled('status') ? ListingStatus::from((string) $this->validated('status')) : null;
+    }
+
+    public function unitId(): ?string
+    {
+        return $this->filled('unit_id') ? (string) $this->validated('unit_id') : null;
     }
 
     public function cursorValue(): ?string

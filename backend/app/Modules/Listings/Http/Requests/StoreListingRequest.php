@@ -32,6 +32,6 @@ final class StoreListingRequest extends FormRequest
         /** @var array<string, mixed> $v */
         $v = $this->validated();
 
-        return new NewListingData(ListingKind::from((string) $v['kind']), ListingCategory::from((string) $v['category']), $v);
+        return new NewListingData(ListingKind::from((string) $v['kind']), ListingCategory::from((string) $v['category']), $v, isset($v['unit_id']) ? (string) $v['unit_id'] : null);
     }
 }
