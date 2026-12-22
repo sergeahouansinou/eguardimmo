@@ -166,6 +166,8 @@ final class ActivityCatalog
         'tag' => 'étiquette',
         'planning_event' => 'événement d\'agenda',
         'planning_task' => 'tâche',
+        'housekeeping_task' => 'tâche de ménage',
+        'housekeeping_room_state' => 'état de chambre',
         'property_contact' => 'contact de bien',
     ];
 
