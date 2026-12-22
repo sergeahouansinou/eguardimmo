@@ -175,3 +175,8 @@ Reporting lit les tables des autres modules en SQL (query builder ou vues), sans
 - Les avis des annonces (`listing_reviews`) sont hébergés par Listings, non par Bookings comme le tableau ci-dessus le prévoyait : ils se lisent et s'écrivent depuis la fiche publique, et un avis sans séjour reste possible.
 - Listings → Organizations (`MembershipDirectory::membershipsOf` : un membre d'une organisation ne note pas l'annonce de la sienne). Lecture seule.
 - Séjour vérifié sans cycle : Listings déclare le contrat `Listings\PublicApi\StayVerifier` (`hasCompletedStay`), Bookings l'implémente (`Bookings\Queries\CompletedStays`, réservation `completed` du compte sur l'annonce) et le lie dans son `BookingsServiceProvider`. Bookings → Listings reste le seul sens de dépendance ; Listings n'importe rien de Bookings.
+
+## Amendement du 2026-12-22 (stock d'articles, ADR 0046)
+
+- Nouveau module **Inventory** (famille Gestion) : articles de consommation et d'équipement d'une organisation, mouvements de stock. Ne reprend pas « Inventory » de l'ancienne API (inventaire des biens, resté dans Properties).
+- Inventory → Parties (`PartyDirectory` : fournisseur d'un article), Properties (`UnitDirectory` : bien et lot), Organizations (`MembershipDirectory` : rôle du membre pour les policies, `OrganizationDirectory` : devise) : lecture seule. Aucun module n'appelle Inventory, aucun événement.

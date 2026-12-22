@@ -166,6 +166,8 @@ final class ActivityCatalog
         'tag' => 'étiquette',
         'planning_event' => 'événement d\'agenda',
         'planning_task' => 'tâche',
+        'inventory_item' => 'article de stock',
+        'inventory_movement' => 'mouvement de stock',
         'property_contact' => 'contact de bien',
     ];
 
