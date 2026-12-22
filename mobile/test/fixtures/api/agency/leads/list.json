@@ -1,0 +1,86 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-8a00-7000-8000-0000000000c1",
+      "status": "new",
+      "source": "app",
+      "listing": {
+        "id": "01a1ef81-6a00-7000-8000-0000000000a1",
+        "public_ref": "abcdefghjkmn",
+        "title": "Studio lumineux",
+        "status": "published",
+        "city": "Cotonou",
+        "price": {
+          "amount": 25000,
+          "currency": "XOF"
+        },
+        "price_unit": "night"
+      },
+      "requested_slot": "Samedi matin",
+      "message": "Bonjour, je souhaite visiter ce studio ce week-end avec mon conjoint. Est-il toujours disponible ?",
+      "created_at": "2026-11-14T08:30:00+00:00",
+      "answered_at": null,
+      "event_id": null,
+      "requester": {
+        "display_name": "Marie K.",
+        "email": null,
+        "phone": null
+      }
+    },
+    {
+      "id": "01a1ef81-8a00-7000-8000-0000000000c2",
+      "status": "answered",
+      "source": "phone",
+      "listing": {
+        "id": "01a1ef81-6a00-7000-8000-0000000000a1",
+        "public_ref": "abcdefghjkmn",
+        "title": "Studio lumineux",
+        "status": "published",
+        "city": "Cotonou",
+        "price": {
+          "amount": 25000,
+          "currency": "XOF"
+        },
+        "price_unit": "night"
+      },
+      "requested_slot": "Dimanche 15 h",
+      "message": null,
+      "created_at": "2026-11-13T09:00:00+00:00",
+      "answered_at": "2026-11-13T10:00:00+00:00",
+      "event_id": "01a1ef81-7a00-7000-8000-0000000000e1",
+      "requester": {
+        "display_name": "Jean Dupont",
+        "email": "jean.dupont@example.com",
+        "phone": "+33 6 12 34 56 78"
+      }
+    },
+    {
+      "id": "01a1ef81-8a00-7000-8000-0000000000c3",
+      "status": "new",
+      "source": "walk_in",
+      "listing": {
+        "id": "01a1ef81-6a00-7000-8000-0000000000a2",
+        "public_ref": "abcdefghjkmq",
+        "title": null,
+        "status": "draft",
+        "city": null,
+        "price": null,
+        "price_unit": "month"
+      },
+      "requested_slot": "Flexible, en semaine",
+      "message": null,
+      "created_at": "2026-11-10T16:45:00+00:00",
+      "answered_at": null,
+      "event_id": null,
+      "requester": {
+        "display_name": "Aïcha Bamba",
+        "email": "aicha.bamba@example.com",
+        "phone": null
+      }
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

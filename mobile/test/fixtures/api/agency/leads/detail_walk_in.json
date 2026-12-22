@@ -1,0 +1,26 @@
+{
+  "data": {
+    "id": "01a1ef81-8a00-7000-8000-0000000000c3",
+    "status": "new",
+    "source": "walk_in",
+    "listing": {
+      "id": "01a1ef81-6a00-7000-8000-0000000000a2",
+      "public_ref": "abcdefghjkmq",
+      "title": null,
+      "status": "draft",
+      "city": null,
+      "price": null,
+      "price_unit": "month"
+    },
+    "requested_slot": "Flexible, en semaine",
+    "message": null,
+    "created_at": "2026-11-10T16:45:00+00:00",
+    "answered_at": null,
+    "event_id": null,
+    "requester": {
+      "display_name": "Aïcha Bamba",
+      "email": "aicha.bamba@example.com",
+      "phone": null
+    }
+  }
+}
