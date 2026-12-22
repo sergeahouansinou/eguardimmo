@@ -1,0 +1,8 @@
+{
+    "type": "https://api.eguardimmo.test/problems/equipment_transition_invalid",
+    "title": "Changement d'état de l'équipement interdit",
+    "status": 409,
+    "detail": "Changement d'état de l'équipement interdit.",
+    "code": "equipment_transition_invalid",
+    "request_id": "01a29e65-7afb-71d2-b316-2ec2b019c6bb"
+}

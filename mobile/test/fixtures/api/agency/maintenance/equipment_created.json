@@ -1,0 +1,29 @@
+{
+    "data": {
+        "id": "01a29e65-7b06-72d1-8521-9f0bb5845f2e",
+        "reference": "EQP-0005",
+        "name": "Pompe de relevage",
+        "brand": null,
+        "model": null,
+        "serial_number": null,
+        "category": "plumbing",
+        "status": "operational",
+        "property": {
+            "id": "01a29e65-7938-71c2-800f-4e395e579bfd",
+            "name": "Résidence Bigot"
+        },
+        "unit": {
+            "id": "01a29e65-7939-72c9-80a4-c070e12c5296",
+            "reference": "LOT-38599",
+            "property_name": "Résidence Bigot"
+        },
+        "installed_on": null,
+        "warranty_ends_on": null,
+        "last_maintenance_on": null,
+        "next_maintenance_on": null,
+        "notes": null,
+        "lock_version": 1,
+        "created_at": "2026-11-23T10:00:00+00:00",
+        "interventions": []
+    }
+}

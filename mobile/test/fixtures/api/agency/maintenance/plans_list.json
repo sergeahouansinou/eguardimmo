@@ -1,0 +1,160 @@
+{
+    "data": [
+        {
+            "id": "01a29e65-799c-72af-acf9-90615be06a21",
+            "reference": "PLN-0004",
+            "title": "Contrôle de la VMC",
+            "description": "Nettoyage des bouches, contrôle des débits",
+            "frequency": "semiannual",
+            "priority": "normal",
+            "estimated_minutes": 90,
+            "is_active": true,
+            "is_overdue": true,
+            "next_due_on": "2026-11-18",
+            "last_run_on": null,
+            "notes": "Prévenir le locataire 48 h avant le passage.",
+            "equipment": {
+                "id": "01a29e65-7972-71fd-a821-5252a9608d97",
+                "reference": "EQP-0003",
+                "name": "VMC double flux",
+                "brand": "Aldes",
+                "category": "hvac"
+            },
+            "assignee": {
+                "id": "01a29e65-792c-72f1-9d19-9b5f34f94113",
+                "name": "Awa Diallo"
+            },
+            "checklist": [
+                {
+                    "id": "01a29e65-799c-72af-acf9-90615ce60a55",
+                    "label": "Nettoyer les bouches d’extraction",
+                    "done": false
+                },
+                {
+                    "id": "01a29e65-799c-72af-acf9-90615dbf80a2",
+                    "label": "Contrôler le débit",
+                    "done": false
+                },
+                {
+                    "id": "01a29e65-799c-72af-acf9-90615dc50432",
+                    "label": "Remplacer les filtres",
+                    "done": false
+                }
+            ],
+            "lock_version": 1,
+            "created_at": "2026-11-18T10:00:00+00:00"
+        },
+        {
+            "id": "01a29e65-7996-7292-bdce-e09fc1fb2d95",
+            "reference": "PLN-0003",
+            "title": "Détartrage du ballon",
+            "description": "Contrôle de la combustion et nettoyage du corps de chauffe.",
+            "frequency": "quarterly",
+            "priority": "low",
+            "estimated_minutes": 90,
+            "is_active": false,
+            "is_overdue": false,
+            "next_due_on": "2026-12-15",
+            "last_run_on": null,
+            "notes": null,
+            "equipment": {
+                "id": "01a29e65-796e-73f0-87e7-eef7c6b37434",
+                "reference": "EQP-0002",
+                "name": "Ballon d’eau chaude 200 L",
+                "brand": "Atlantic",
+                "category": "plumbing"
+            },
+            "assignee": null,
+            "checklist": [
+                {
+                    "id": "01a29e65-7996-7292-bdce-e09fc2caff2b",
+                    "label": "Vidanger le ballon",
+                    "done": false
+                }
+            ],
+            "lock_version": 2,
+            "created_at": "2026-11-18T10:00:00+00:00"
+        },
+        {
+            "id": "01a29e65-7993-7302-b7ad-5bb25e40dd46",
+            "reference": "PLN-0002",
+            "title": "Contrôle annuel des évacuations",
+            "description": null,
+            "frequency": "annual",
+            "priority": "normal",
+            "estimated_minutes": null,
+            "is_active": true,
+            "is_overdue": false,
+            "next_due_on": "2026-12-15",
+            "last_run_on": null,
+            "notes": null,
+            "equipment": {
+                "id": "01a29e65-7962-73e7-bcc0-1ef1e2dee45f",
+                "reference": "EQP-0001",
+                "name": "Chaudière Saunier Duval",
+                "brand": "Saunier Duval",
+                "category": "hvac"
+            },
+            "assignee": null,
+            "checklist": [],
+            "lock_version": 1,
+            "created_at": "2026-11-18T10:00:00+00:00"
+        },
+        {
+            "id": "01a29e65-798a-711d-b9ab-50e17331827c",
+            "reference": "PLN-0001",
+            "title": "Entretien annuel de la chaudière",
+            "description": "Ramonage, contrôle de combustion et remplacement du joint de vase d’expansion.",
+            "frequency": "annual",
+            "priority": "normal",
+            "estimated_minutes": 90,
+            "is_active": true,
+            "is_overdue": false,
+            "next_due_on": "2027-11-18",
+            "last_run_on": "2026-11-18",
+            "notes": "Prévenir le locataire 48 h avant.",
+            "equipment": {
+                "id": "01a29e65-7962-73e7-bcc0-1ef1e2dee45f",
+                "reference": "EQP-0001",
+                "name": "Chaudière Saunier Duval",
+                "brand": "Saunier Duval",
+                "category": "hvac"
+            },
+            "assignee": {
+                "id": "01a29e65-792c-72f1-9d19-9b5f34f94113",
+                "name": "Awa Diallo"
+            },
+            "checklist": [
+                {
+                    "id": "01a29e65-798a-711d-b9ab-50e1749489fc",
+                    "label": "Contrôler la combustion",
+                    "done": false
+                },
+                {
+                    "id": "01a29e65-798a-711d-b9ab-50e174ea91e6",
+                    "label": "Ramoner le conduit",
+                    "done": false
+                },
+                {
+                    "id": "01a29e65-798a-711d-b9ab-50e175b97645",
+                    "label": "Remplacer le joint du vase d’expansion",
+                    "done": false
+                }
+            ],
+            "lock_version": 2,
+            "created_at": "2026-11-18T10:00:00+00:00"
+        }
+    ],
+    "links": {
+        "first": null,
+        "last": null,
+        "prev": null,
+        "next": null
+    },
+    "meta": {
+        "path": "https://api.eguardimmo.test/api/v1/org/01a29e65-792f-7104-a52f-59c9df3eee4f/maintenance-plans",
+        "per_page": 100,
+        "next_cursor": null,
+        "prev_cursor": null
+    }
+}

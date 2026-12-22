@@ -1,0 +1,20 @@
+{
+    "data": {
+        "equipment": {
+            "total": 4,
+            "operational": 1,
+            "needs_maintenance": 1,
+            "under_repair": 1,
+            "out_of_service": 1
+        },
+        "plans": {
+            "active": 3,
+            "inactive": 1,
+            "overdue": 1
+        },
+        "interventions": {
+            "this_month": 5,
+            "average_days": null
+        }
+    }
+}

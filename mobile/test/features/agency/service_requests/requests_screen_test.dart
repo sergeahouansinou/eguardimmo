@@ -127,6 +127,7 @@ void main() {
     final server = RequestsApi()
       ..script['GET /catalog/vocabularies/intervention_nature/terms'] = [
         networkFailure(),
+        networkFailure(),
       ];
     await openRequests(tester, listRoute, server: server);
     expect(find.text('Réessayer'), findsOneWidget);

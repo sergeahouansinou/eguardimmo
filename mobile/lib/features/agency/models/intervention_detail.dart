@@ -45,6 +45,9 @@ class const InterventionDetail({
   final String? completionNote,
   final DateTime? completedOn,
   final DateTime? closedAt,
+  final DateTime? startedOn,
+  final InterventionEquipment? equipment,
+  final List<ChecklistItem> checklist = const [],
   final InterventionPlace? place,
   final String? mandateReference,
   final SupplierContact? supplierContact,
@@ -73,6 +76,11 @@ class const InterventionDetail({
           ? null
           : Json.day(json, 'completed_on'),
       closedAt: Json.dateOrNull(json, 'closed_at'),
+      startedOn: json['started_on'] == null
+          ? null
+          : Json.day(json, 'started_on'),
+      equipment: InterventionEquipment.fromJsonOrNull(json, 'equipment'),
+      checklist: _all(json, 'checklist', ChecklistItem.fromJson),
       place: InterventionPlace.fromJsonOrNull(json, 'address'),
       mandateReference: mandate == null
           ? null

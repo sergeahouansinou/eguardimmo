@@ -47,3 +47,39 @@ class const InterventionPlace({
     );
   }
 }
+
+class const InterventionEquipment({
+  required final String id,
+  required final String reference,
+  required final String name,
+  required final String category,
+}) {
+  static InterventionEquipment? fromJsonOrNull(
+    Map<String, Object?> json,
+    String key,
+  ) {
+    final child = Json.childOrNull(json, key);
+    if (child == null) return null;
+    return InterventionEquipment(
+      id: Json.string(child, 'id'),
+      reference: Json.string(child, 'reference'),
+      name: Json.string(child, 'name'),
+      category: Json.string(child, 'category'),
+    );
+  }
+}
+
+class const ChecklistItem({
+  required final String id,
+  required final String label,
+  required final bool done,
+}) {
+  factory ChecklistItem.fromJson(Map<String, Object?> json) => ChecklistItem(
+    id: Json.string(json, 'id'),
+    label: Json.string(json, 'label'),
+    done: Json.boolean(json, 'done'),
+  );
+
+  ChecklistItem withDone(bool value) =>
+      ChecklistItem(id: id, label: label, done: value);
+}

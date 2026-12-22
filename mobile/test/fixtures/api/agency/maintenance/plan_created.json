@@ -1,0 +1,43 @@
+{
+    "data": {
+        "id": "01a29e65-7b0a-72a6-ab27-8a884c4a2bac",
+        "reference": "PLN-0005",
+        "title": "Contrôle du groupe de sécurité",
+        "description": "Contrôle de la combustion et nettoyage du corps de chauffe.",
+        "frequency": "annual",
+        "priority": "normal",
+        "estimated_minutes": 90,
+        "is_active": true,
+        "is_overdue": false,
+        "next_due_on": "2027-11-23",
+        "last_run_on": null,
+        "notes": "Prévenir le locataire 48 h avant.",
+        "equipment": {
+            "id": "01a29e65-796e-73f0-87e7-eef7c6b37434",
+            "reference": "EQP-0002",
+            "name": "Ballon d’eau chaude 200 L",
+            "brand": "Atlantic",
+            "category": "plumbing"
+        },
+        "assignee": null,
+        "checklist": [
+            {
+                "id": "01a29e65-7b0a-72a6-ab27-8a884d26c272",
+                "label": "Contrôler la pression",
+                "done": false
+            },
+            {
+                "id": "01a29e65-7b0a-72a6-ab27-8a884d5ea2fd",
+                "label": "Nettoyer le brûleur",
+                "done": false
+            },
+            {
+                "id": "01a29e65-7b0a-72a6-ab27-8a884d6fdad0",
+                "label": "Remettre l'attestation",
+                "done": false
+            }
+        ],
+        "lock_version": 1,
+        "created_at": "2026-11-23T10:00:00+00:00"
+    }
+}

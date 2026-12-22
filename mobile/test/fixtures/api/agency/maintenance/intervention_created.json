@@ -1,0 +1,96 @@
+{
+    "data": {
+        "id": "01a29e65-79a7-72cb-bd97-97c25343b580",
+        "reference": "INT-2026-0002",
+        "origin": "team",
+        "status": "reported",
+        "priority": "normal",
+        "reported_urgency": null,
+        "nature_term_id": "01a29e65-7912-71fb-8a3f-e1d645e13a6c",
+        "title": "Panne de chaudière",
+        "description": "Plus d’eau chaude depuis ce matin.",
+        "room": "Cellier",
+        "availability": null,
+        "property_id": "01a29e65-7938-71c2-800f-4e395e579bfd",
+        "unit_id": "01a29e65-7939-72c9-80a4-c070e12c5296",
+        "unit": {
+            "id": "01a29e65-7939-72c9-80a4-c070e12c5296",
+            "reference": "LOT-38599",
+            "property_name": "Résidence Bigot"
+        },
+        "property": {
+            "id": "01a29e65-7938-71c2-800f-4e395e579bfd",
+            "name": "Résidence Bigot"
+        },
+        "lease_id": null,
+        "mandate_id": null,
+        "mandant": null,
+        "reporter": null,
+        "supplier": null,
+        "responsibility": "undetermined",
+        "reported_on": "2026-11-18",
+        "due_on": "2026-11-19",
+        "estimated_amount": null,
+        "ceiling_amount": null,
+        "approval_basis": null,
+        "emergency_reason": null,
+        "decline_reason": null,
+        "decline_note": null,
+        "started_on": null,
+        "completed_on": null,
+        "completion_note": null,
+        "closed_at": null,
+        "follows_intervention_id": null,
+        "equipment_id": "01a29e65-7962-73e7-bcc0-1ef1e2dee45f",
+        "maintenance_plan_id": null,
+        "custom_fields": null,
+        "lock_version": 1,
+        "created_at": "2026-11-18T10:00:00+00:00",
+        "pending_quote": null,
+        "committed_amount": {
+            "amount": null,
+            "currency": "EUR"
+        },
+        "events": [
+            {
+                "id": "01a29e65-79a8-738f-be9a-1719eabd9ed5",
+                "kind": "reported",
+                "actor_kind": "team",
+                "text": "Demande signalée.",
+                "metadata": null,
+                "visible_to_owner": false,
+                "visible_to_tenant": true,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            }
+        ],
+        "address": {
+            "line1": "12 rue du Port",
+            "postal_code": "13002",
+            "city": "Marseille",
+            "country": "FR"
+        },
+        "mandate": null,
+        "tenants": [
+            {
+                "id": "01a29e65-793e-7263-9cb4-f9c5ee6e0d8d",
+                "name": "François Pasquier",
+                "phone": null,
+                "email": null,
+                "lease_id": "01a29e65-793f-70a2-836f-6b6b6596e72f"
+            }
+        ],
+        "supplier_contact": null,
+        "files": [],
+        "visits": [],
+        "quotes": [],
+        "approvals": [],
+        "invoices": [],
+        "equipment": {
+            "id": "01a29e65-7962-73e7-bcc0-1ef1e2dee45f",
+            "reference": "EQP-0001",
+            "name": "Chaudière Saunier Duval",
+            "category": "hvac"
+        },
+        "checklist": []
+    }
+}

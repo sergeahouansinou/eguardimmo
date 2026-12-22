@@ -1,0 +1,302 @@
+{
+    "data": {
+        "id": "01a29e65-7a4d-7311-83fc-ccbe5b34bcc6",
+        "reference": "INT-2026-0005",
+        "origin": "team",
+        "status": "cancelled",
+        "priority": "normal",
+        "reported_urgency": null,
+        "nature_term_id": "01a29e65-7912-71fb-8a3f-e1d643cbc6ef",
+        "title": "Fuite sous l'évier",
+        "description": "De l'eau coule sous l'évier.",
+        "room": null,
+        "availability": null,
+        "property_id": "01a29e65-7938-71c2-800f-4e395e579bfd",
+        "unit_id": "01a29e65-7939-72c9-80a4-c070e12c5296",
+        "unit": {
+            "id": "01a29e65-7939-72c9-80a4-c070e12c5296",
+            "reference": "LOT-38599",
+            "property_name": "Résidence Bigot"
+        },
+        "property": {
+            "id": "01a29e65-7938-71c2-800f-4e395e579bfd",
+            "name": "Résidence Bigot"
+        },
+        "lease_id": null,
+        "mandate_id": "01a29e65-793a-723f-8730-3bdacdb0ea5b",
+        "mandant": {
+            "id": "01a29e65-7939-72c9-80a4-c070e2c858ad",
+            "name": "Émilie Raymond"
+        },
+        "reporter": null,
+        "supplier": {
+            "id": "01a29e65-7942-70a3-931b-ebc0d29b887d",
+            "name": "Ramonage du Port SARL"
+        },
+        "responsibility": "owner",
+        "reported_on": "2026-11-18",
+        "due_on": null,
+        "estimated_amount": {
+            "amount": 20000,
+            "currency": "EUR"
+        },
+        "ceiling_amount": {
+            "amount": 50000,
+            "currency": "EUR"
+        },
+        "approval_basis": "under_ceiling",
+        "emergency_reason": null,
+        "decline_reason": null,
+        "decline_note": null,
+        "started_on": null,
+        "completed_on": null,
+        "completion_note": null,
+        "closed_at": null,
+        "follows_intervention_id": null,
+        "equipment_id": "01a29e65-7962-73e7-bcc0-1ef1e2dee45f",
+        "maintenance_plan_id": null,
+        "custom_fields": null,
+        "lock_version": 6,
+        "created_at": "2026-11-18T10:00:00+00:00",
+        "pending_quote": null,
+        "committed_amount": {
+            "amount": 12000,
+            "currency": "EUR"
+        },
+        "events": [
+            {
+                "id": "01a29e65-7a4d-7311-83fc-ccbe5c5e1591",
+                "kind": "reported",
+                "actor_kind": "team",
+                "text": "Demande signalée.",
+                "metadata": null,
+                "visible_to_owner": false,
+                "visible_to_tenant": true,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e65-7a53-7196-9589-6bca9423dde3",
+                "kind": "qualified",
+                "actor_kind": "team",
+                "text": "Demande qualifiée.",
+                "metadata": null,
+                "visible_to_owner": false,
+                "visible_to_tenant": false,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e65-7a53-7196-9589-6bca9501d139",
+                "kind": "updated",
+                "actor_kind": "system",
+                "text": "Votre demande a été prise en charge.",
+                "metadata": null,
+                "visible_to_owner": false,
+                "visible_to_tenant": true,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e65-7a5a-73ca-9554-911a2168b06a",
+                "kind": "supplier_assigned",
+                "actor_kind": "team",
+                "text": "Prestataire désigné.",
+                "metadata": null,
+                "visible_to_owner": false,
+                "visible_to_tenant": false,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e65-7a61-72b9-bf03-ee30ec61f9fc",
+                "kind": "file_added",
+                "actor_kind": "team",
+                "text": "Une pièce a été ajoutée.",
+                "metadata": null,
+                "visible_to_owner": false,
+                "visible_to_tenant": false,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e65-7a64-70de-beb9-50f87cbb329c",
+                "kind": "quote_recorded",
+                "actor_kind": "team",
+                "text": "Devis reçu.",
+                "metadata": {
+                    "quote_id": "01a29e65-7a63-70af-bd09-42e83a96dae9"
+                },
+                "visible_to_owner": false,
+                "visible_to_tenant": false,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e65-7a67-7235-be47-c7b533c89637",
+                "kind": "quote_submitted",
+                "actor_kind": "team",
+                "text": "Devis soumis.",
+                "metadata": {
+                    "quote_id": "01a29e65-7a63-70af-bd09-42e83a96dae9"
+                },
+                "visible_to_owner": false,
+                "visible_to_tenant": false,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e65-7a6e-73ab-aa31-4ed4043f6c2c",
+                "kind": "approved",
+                "actor_kind": "team",
+                "text": "Travaux engagés.",
+                "metadata": null,
+                "visible_to_owner": false,
+                "visible_to_tenant": false,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e65-7a6e-73ab-aa31-4ed40535241d",
+                "kind": "quote_accepted",
+                "actor_kind": "team",
+                "text": "Devis accepté.",
+                "metadata": {
+                    "quote_id": "01a29e65-7a63-70af-bd09-42e83a96dae9"
+                },
+                "visible_to_owner": false,
+                "visible_to_tenant": false,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e65-7a74-72c4-8068-f933a881486c",
+                "kind": "visit_proposed",
+                "actor_kind": "team",
+                "text": "Rendez-vous proposé.",
+                "metadata": {
+                    "visit_id": "01a29e65-7a74-72c4-8068-f933a749b7a6"
+                },
+                "visible_to_owner": false,
+                "visible_to_tenant": true,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e65-7a77-72a9-9cc3-706b52d4cf9f",
+                "kind": "visit_confirmed",
+                "actor_kind": "team",
+                "text": "Rendez-vous confirmé.",
+                "metadata": {
+                    "visit_id": "01a29e65-7a74-72c4-8068-f933a749b7a6"
+                },
+                "visible_to_owner": false,
+                "visible_to_tenant": true,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            },
+            {
+                "id": "01a29e65-7a85-72fb-9756-1309ba30482c",
+                "kind": "cancelled",
+                "actor_kind": "team",
+                "text": "Demande annulée.",
+                "metadata": null,
+                "visible_to_owner": false,
+                "visible_to_tenant": true,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            }
+        ],
+        "address": {
+            "line1": "12 rue du Port",
+            "postal_code": "13002",
+            "city": "Marseille",
+            "country": "FR"
+        },
+        "mandate": {
+            "id": "01a29e65-793a-723f-8730-3bdacdb0ea5b",
+            "reference": "M-2026-61749"
+        },
+        "tenants": [
+            {
+                "id": "01a29e65-793e-7263-9cb4-f9c5ee6e0d8d",
+                "name": "François Pasquier",
+                "phone": null,
+                "email": null,
+                "lease_id": "01a29e65-793f-70a2-836f-6b6b6596e72f"
+            }
+        ],
+        "supplier_contact": {
+            "name": "Ramonage du Port SARL",
+            "phone": null,
+            "email": null
+        },
+        "files": [
+            {
+                "id": "01a29e65-7a60-72ce-b744-c8226275165b",
+                "intervention_id": "01a29e65-7a4d-7311-83fc-ccbe5b34bcc6",
+                "kind": "quote",
+                "uploaded_by_kind": "team",
+                "visible_to_owner": false,
+                "visible_to_tenant": false,
+                "created_at": "2026-11-18T10:00:00+00:00",
+                "name": "piece.pdf",
+                "mime_type": "application/pdf",
+                "size_bytes": 95
+            }
+        ],
+        "visits": [
+            {
+                "id": "01a29e65-7a74-72c4-8068-f933a749b7a6",
+                "intervention_id": "01a29e65-7a4d-7311-83fc-ccbe5b34bcc6",
+                "supplier_party_id": "01a29e65-7942-70a3-931b-ebc0d29b887d",
+                "scheduled_on": "2026-11-20",
+                "slot": "morning",
+                "presence_required": false,
+                "status": "cancelled",
+                "requested_on": null,
+                "requested_slot": null,
+                "contact_name": null,
+                "contact_phone": null,
+                "lock_version": 3
+            }
+        ],
+        "quotes": [
+            {
+                "id": "01a29e65-7a63-70af-bd09-42e83a96dae9",
+                "intervention_id": "01a29e65-7a4d-7311-83fc-ccbe5b34bcc6",
+                "supplier_party_id": "01a29e65-7942-70a3-931b-ebc0d29b887d",
+                "reference": "DEV-4cced6",
+                "kind": "initial",
+                "status": "accepted",
+                "issued_on": "2026-11-17",
+                "valid_until": "2026-12-31",
+                "proposed_on": null,
+                "message": null,
+                "total_net": {
+                    "amount": 10000,
+                    "currency": "EUR"
+                },
+                "total_tax": {
+                    "amount": 2000,
+                    "currency": "EUR"
+                },
+                "total_gross": {
+                    "amount": 12000,
+                    "currency": "EUR"
+                },
+                "lines": [
+                    {
+                        "position": 1,
+                        "label": "Réparation du siphon",
+                        "quantity_milli": 1000,
+                        "unit": "forfait",
+                        "unit_price": 10000,
+                        "net_amount": 10000,
+                        "tax_category": "S",
+                        "tax_rate_pcm": 20000
+                    }
+                ],
+                "lock_version": 3,
+                "supplier_name": "Ramonage du Port SARL"
+            }
+        ],
+        "approvals": [],
+        "invoices": [],
+        "equipment": {
+            "id": "01a29e65-7962-73e7-bcc0-1ef1e2dee45f",
+            "reference": "EQP-0001",
+            "name": "Chaudière Saunier Duval",
+            "category": "hvac"
+        },
+        "checklist": []
+    }
+}

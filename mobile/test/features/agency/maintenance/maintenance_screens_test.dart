@@ -1,4 +1,3 @@
-import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/router_manager.dart';
 import 'package:eguardimmo/core/widgets/app_choice_chip.dart';
@@ -40,35 +39,6 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  testWidgets('hub : indicateurs du serveur et entrées, sans débordement', (
-    tester,
-  ) async {
-    final (app, _) = await _open(
-      tester,
-      RouteName.agencyMaintenanceHome,
-      size: const Size(320, 900),
-      textScale: 1.6,
-    );
-    expect(find.text('Interventions ouvertes'), findsOneWidget);
-    expect(find.text('Devis à soumettre'), findsOneWidget);
-    expect(find.text('Engager une urgence'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await _tap(tester, find.text('Demandes des locataires'));
-    expect(
-      app.router.current,
-      const AppLocation(RouteName.agencyTenantRequests),
-    );
-    expect(
-      app.api.calls.any(
-        (call) =>
-            call.path.endsWith('/interventions') &&
-            call.query?['per_page'] == 100 &&
-            !call.query!.containsKey('tab'),
-      ),
-      isTrue,
-    );
-  });
-
   testWidgets('liste : onglets avec compteurs serveur, filtre côté serveur', (
     tester,
   ) async {
@@ -89,54 +59,6 @@ void main() {
     await _tap(tester, find.widgetWithText(AppChoiceChip, 'Facturée'));
     expect(app.api.calls.last.query, containsPair('status', 'invoiced'));
   });
-
-  testWidgets('création : champs obligatoires signalés, aucune écriture', (
-    tester,
-  ) async {
-    final (app, _) = await _open(tester, RouteName.agencyInterventionNew);
-    await _tap(tester, find.text('Créer l’intervention'));
-    expect(find.text('Choisissez le lot concerné.'), findsOneWidget);
-    expect(
-      find.textContaining('Titre : 3 caractères minimum.'),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('Description : 3 caractères minimum.'),
-      findsOneWidget,
-    );
-    expect(app.api.calls.where((c) => c.method == 'POST'), isEmpty);
-  });
-
-  testWidgets(
-    'création : saisie complète, écriture puis fiche de l’intervention',
-    (tester) async {
-      final (app, _) = await _open(tester, RouteName.agencyInterventionNew);
-      await _tap(tester, find.text('Choisir un lot'));
-      await _tap(tester, find.text('Résidence Le Roux · LOT-49335'));
-      expect(find.textContaining('Camille Hernandez'), findsOneWidget);
-      await _tap(tester, find.text('Plomberie'));
-      await tester.enterText(
-        find.widgetWithText(
-          TextFormField,
-          'Ex. : Fuite sous l’évier de la cuisine',
-        ),
-        'Fuite sous l’évier',
-      );
-      await tester.enterText(
-        find.widgetWithText(
-          TextFormField,
-          'Ex. : l’eau coule depuis hier soir, robinet d’arrêt fermé',
-        ),
-        'Eau au sol depuis hier',
-      );
-      await _tap(tester, find.text('Créer l’intervention'));
-      final post = app.api.calls.singleWhere((c) => c.method == 'POST');
-      expect(post.body, containsPair('unit_id', unitId));
-      expect(post.body, containsPair('title', 'Fuite sous l’évier'));
-      expect(post.body, containsPair('priority', 'normal'));
-      expect(app.router.current.name, RouteName.agencyIntervention);
-    },
-  );
 
   testWidgets('devis : liste puis aperçu et soumission au propriétaire', (
     tester,

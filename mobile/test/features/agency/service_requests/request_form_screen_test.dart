@@ -206,6 +206,8 @@ void main() {
     final server = RequestsApi()
       ..script['GET /catalog/vocabularies/intervention_nature/terms'] = [
         networkFailure(),
+        networkFailure(),
+        networkFailure(),
       ];
     await _open(tester, server: server);
     expect(find.text('Chargement impossible'), findsOneWidget);
