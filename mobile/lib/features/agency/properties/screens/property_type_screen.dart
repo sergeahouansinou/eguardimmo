@@ -7,8 +7,8 @@ import '../../ui/ag_form.dart';
 import '../../ui/ag_icons.dart';
 import '../../ui/ag_pages.dart';
 import '../../ui/ag_style.dart';
-import '../models/drafts.dart';
 import '../models/property_kind.dart';
+import '../models/property_wizard_args.dart';
 import '../widgets/property_type_art.dart';
 import '../widgets/wizard_dock_button.dart';
 
@@ -23,14 +23,15 @@ class _PropertyTypeScreenState() extends State<PropertyTypeScreen> {
   Future<void> _continue() async {
     final created = await Navigator.pushNamed<Object?>(
       context,
-      RouteName.agencyPropertyForm,
-      arguments: const PropertyFormArgs(),
+      RouteName.agencyPropertyWizard,
+      arguments: PropertyWizardArgs(kind: _kind),
     );
-    if (!mounted || created is! String) return;
+    if (!mounted || created is! PropertyWizardResult) return;
+    final unitId = created.unitId;
     await Navigator.pushReplacementNamed<Object?, Object?>(
       context,
-      RouteName.agencyProperty,
-      arguments: ResourceArgs(created),
+      unitId == null ? RouteName.agencyProperty : RouteName.agencyUnit,
+      arguments: ResourceArgs(unitId ?? created.propertyId),
     );
   }
 

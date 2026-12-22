@@ -16,6 +16,8 @@ class const ListingDraft({
   final int? rooms,
   final List<Amenity> amenities = const [],
   final int minNights = 1,
+  final String? unitId,
+  final bool linkUnit = false,
 }) {
   static const titleMax = 120;
   static const descriptionMax = 4000;
@@ -38,6 +40,7 @@ class const ListingDraft({
     'amenities': [for (final amenity in amenities) amenity.key],
     if (kind == ListingKind.shortStay) 'min_nights': minNights,
     'cancellation_policy': cancellationPolicy.key,
+    if (linkUnit) 'unit_id': unitId == null ? null : PathIds.uuid(unitId!),
   };
 }
 

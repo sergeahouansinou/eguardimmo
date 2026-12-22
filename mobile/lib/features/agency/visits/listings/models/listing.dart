@@ -16,6 +16,18 @@ class const ListingCity({
   String get label => postalCode == null ? name : '$name ($postalCode)';
 }
 
+class const ListingPhoto({
+  required final String id,
+  required final String url,
+  required final int position,
+}) {
+  factory ListingPhoto.fromJson(Map<String, Object?> json) => ListingPhoto(
+    id: Json.string(json, 'id'),
+    url: Json.string(json, 'url'),
+    position: Json.integer(json, 'position'),
+  );
+}
+
 class const Listing({
   required final String id,
   required final String publicRef,
@@ -38,6 +50,8 @@ class const Listing({
   final int? areaM2,
   final int? rooms,
   final DateTime? publishedAt,
+  final String? unitId,
+  final List<ListingPhoto> photos = const [],
 }) {
   factory Listing.fromJson(Map<String, Object?> json) {
     final city = Json.childOrNull(json, 'city');
@@ -72,6 +86,11 @@ class const Listing({
       publishedAt: Json.dateOrNull(json, 'published_at'),
       missingForPublication: Json.strings(json, 'missing_for_publication'),
       lockVersion: Json.integer(json, 'lock_version'),
+      unitId: Json.stringOrNull(json, 'unit_id'),
+      photos: [
+        for (final entry in Json.list(json['photos'] ?? const [], 'photos'))
+          ListingPhoto.fromJson(Json.object(entry, 'photo')),
+      ],
     );
   }
 

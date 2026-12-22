@@ -75,6 +75,7 @@ abstract final class RouteName() {
   static const agencyUnit = '$agencyPropertiesHome/lot';
   static const agencyUnitForm = '$agencyUnit/formulaire';
   static const agencyPropertyType = '$agencyPropertiesHome/type';
+  static const agencyPropertyWizard = '$agencyPropertiesHome/assistant';
   static const agencyPropertyGallery = '$agencyPropertiesHome/galerie';
   static const agencyPropertyUnits = '$agencyPropertiesHome/lots';
   static const agencyUnitImages = '$agencyUnit/images';

@@ -12,15 +12,19 @@ import '../services/agency_access_service.dart';
 import '../shared/agency_scope.dart';
 import '../shared/lookup_service.dart';
 import '../viewmodels/agency_access_viewmodels.dart';
+import '../visits/listings/services/listings_service.dart';
 import 'display/property_display_specs.dart';
 import 'models/drafts.dart';
+import 'models/property_wizard_args.dart';
 import 'screens/properties_home_screen.dart';
 import 'screens/property_form_screen.dart';
 import 'screens/property_screen.dart';
 import 'screens/property_type_screen.dart';
+import 'screens/property_wizard_screen.dart';
 import 'screens/unit_form_screen.dart';
 import 'screens/unit_screen.dart';
 import 'services/catalog_service.dart';
+import 'services/listing_photos_service.dart';
 import 'services/ownerships_service.dart';
 import 'services/properties_service.dart';
 import 'services/unit_photos_service.dart';
@@ -29,6 +33,7 @@ import 'viewmodels/properties_home_viewmodel.dart';
 import 'viewmodels/properties_list_viewmodel.dart';
 import 'viewmodels/property_form_viewmodel.dart';
 import 'viewmodels/property_viewmodel.dart';
+import 'viewmodels/property_wizard_viewmodel.dart';
 import 'viewmodels/unit_form_viewmodel.dart';
 import 'viewmodels/unit_list_viewmodel.dart';
 import 'viewmodels/unit_photos_viewmodel.dart';
@@ -37,6 +42,11 @@ import 'viewmodels/unit_viewmodel.dart';
 Widget? propertiesPage(String? name, Object? arguments) => switch (name) {
   RouteName.agencyPropertiesHome => _home(),
   RouteName.agencyPropertyType => const PropertyTypeScreen(),
+  RouteName.agencyPropertyWizard => switch (arguments) {
+    null => _wizard(const PropertyWizardArgs()),
+    final PropertyWizardArgs args when args.isValid => _wizard(args),
+    _ => const RouteErrorScreen(),
+  },
   RouteName.agencyProperty => switch (arguments) {
     final ItemArgs<AgencyProperty> args
         when ResourceArgs(args.item.id).isValid =>
@@ -105,6 +115,27 @@ Widget _home() => agencyScope(
     _access(organization),
   ],
   child: const PropertiesHomeScreen(),
+);
+
+Widget _wizard(PropertyWizardArgs args) => agencyScope(
+  providers: (context, organization) => [
+    ..._services(),
+    Provider(create: (c) => ListingsService(c.read<ApiClient>())),
+    Provider(create: (c) => ListingPhotosService(c.read<ApiClient>())),
+    ChangeNotifierProvider(
+      key: ValueKey('assistant-${args.unitId ?? args.kind.name}'),
+      create: (c) => PropertyWizardViewModel(
+        c.read<PropertiesService>(),
+        c.read<UnitsService>(),
+        c.read<CatalogService>(),
+        c.read<ListingsService>(),
+        c.read<ListingPhotosService>(),
+        organization,
+        args,
+      )..load(),
+    ),
+  ],
+  child: const PropertyWizardScreen(),
 );
 
 Widget _property(String id, int tab) => agencyScope(

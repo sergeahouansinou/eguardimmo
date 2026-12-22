@@ -79,6 +79,7 @@ abstract final class RouterManager() {
     RouteName.agencyUnit: RouteName.agencyPropertiesHome,
     RouteName.agencyUnitForm: RouteName.agencyPropertiesHome,
     RouteName.agencyPropertyType: RouteName.agencyPropertiesHome,
+    RouteName.agencyPropertyWizard: RouteName.agencyPropertiesHome,
     RouteName.agencyPropertyGallery: RouteName.agencyPropertiesHome,
     RouteName.agencyPropertyUnits: RouteName.agencyPropertiesHome,
     RouteName.agencyUnitImages: RouteName.agencyPropertiesHome,

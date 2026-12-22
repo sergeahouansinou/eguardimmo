@@ -12,7 +12,12 @@ import '../../visits/listings/models/listing_enums.dart';
 import '../../visits/listings/models/listing_form_args.dart';
 import '../../visits/listings/viewmodels/listing_viewmodel.dart';
 import '../../visits/viewmodels/guarded_writes.dart';
+import '../models/drafts.dart';
+import '../models/lot_args.dart';
+import '../models/property_wizard_args.dart';
+import '../models/unit.dart';
 import '../viewmodels/listing_actions_viewmodel.dart';
+import '../viewmodels/listing_target_viewmodel.dart';
 import 'lot_controls.dart';
 import 'lot_icons.dart';
 import 'lot_sheet.dart';
@@ -104,11 +109,18 @@ class const _Loaded({required final Listing listing}) extends StatelessWidget {
 
   Future<void> _edit(BuildContext context) async {
     final viewModel = context.read<ListingViewModel>();
-    await Navigator.pushNamed<Object?>(
-      context,
-      RouteName.agencyListingForm,
-      arguments: ListingFormArgs(listing: listing),
-    );
+    final unitId = listing.unitId;
+    await (unitId == null
+        ? Navigator.pushNamed<Object?>(
+            context,
+            RouteName.agencyListingForm,
+            arguments: ListingFormArgs(listing: listing),
+          )
+        : Navigator.pushNamed<Object?>(
+            context,
+            RouteName.agencyPropertyWizard,
+            arguments: PropertyWizardArgs(unitId: unitId),
+          ));
     if (context.mounted) await viewModel.load();
   }
 
@@ -203,9 +215,23 @@ class const _Loaded({required final Listing listing}) extends StatelessWidget {
   }
 }
 
-/// Bien sans annonce rattachée : l'API ne relie pas une annonce à un bien,
-/// la feuille propose donc la création ou la liste des annonces.
-class const LotNoListingBlock({super.key}) extends StatelessWidget {
+/// Lot sans annonce active : création (assistant en édition, qui l'attache au
+/// lot), liste des annonces et bail ; sans lot, ajout d'un lot d'abord.
+class const LotNoListingBlock({
+  super.key,
+  final String? unitId,
+  final String? propertyId,
+}) extends StatelessWidget {
+  Future<void> _create(BuildContext context) async {
+    final target = context.read<ListingTargetViewModel>();
+    await Navigator.pushNamed<Object?>(
+      context,
+      RouteName.agencyPropertyWizard,
+      arguments: PropertyWizardArgs(unitId: unitId),
+    );
+    if (context.mounted) await target.load();
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -213,21 +239,33 @@ class const LotNoListingBlock({super.key}) extends StatelessWidget {
       LotSheetSection(
         title: 'Annonce',
         children: [
-          const LotGroupRow(
-            icon: LotIcons.listing,
-            label: 'Aucune annonce liée à ce bien',
-            hint: 'Une annonce se crée puis se publie depuis la liste.',
-          ),
           LotGroupRow(
-            icon: AgIcons.add,
-            label: 'Créer une annonce',
-            chevron: true,
-            onTap: () => Navigator.pushNamed<Object?>(
-              context,
-              RouteName.agencyListingForm,
-              arguments: const ListingFormArgs(),
-            ),
+            icon: LotIcons.listing,
+            label: unitId == null
+                ? 'Aucun lot actif dans ce bien'
+                : 'Aucune annonce liée à ce lot',
+            hint: unitId == null
+                ? 'Ajoutez un lot avant de créer son annonce.'
+                : 'Créez-la ici, puis publiez-la.',
           ),
+          if (unitId != null)
+            LotGroupRow(
+              icon: AgIcons.add,
+              label: 'Créer une annonce',
+              chevron: true,
+              onTap: () => _create(context),
+            )
+          else if (propertyId != null)
+            LotGroupRow(
+              icon: AgIcons.add,
+              label: 'Ajouter un lot',
+              chevron: true,
+              onTap: () => Navigator.pushNamed<Object?>(
+                context,
+                RouteName.agencyUnitForm,
+                arguments: UnitFormArgs(propertyId: propertyId),
+              ),
+            ),
           LotGroupRow(
             icon: LotIcons.listing,
             label: 'Voir les annonces',
@@ -249,6 +287,36 @@ class const LotNoListingBlock({super.key}) extends StatelessWidget {
           ),
         ],
       ),
+    ],
+  );
+}
+
+/// Bien de plusieurs lots : l'annonce se gère lot par lot.
+class const LotChoiceBlock({
+  super.key,
+  required final List<UnitSummary> units,
+  required final ListingActionsArgs args,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => LotSheetSection(
+    title: 'Choisissez le lot',
+    children: [
+      for (final unit in units)
+        LotGroupRow(
+          icon: LotIcons.listing,
+          label: unit.reference,
+          hint: unit.type.label,
+          chevron: true,
+          onTap: () => Navigator.pushReplacementNamed<Object?, Object?>(
+            context,
+            RouteName.agencyListingActions,
+            arguments: ListingActionsArgs(
+              unitId: unit.id,
+              propertyId: args.propertyId,
+              propertyName: args.propertyName,
+            ),
+          ),
+        ),
     ],
   );
 }

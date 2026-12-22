@@ -22,6 +22,7 @@ Future<(Harness, PropertiesApi)> _open(
   String fixture = 'listing_draft_complete',
   List<Object?> next = const [],
   String? property,
+  String? unit,
   String? propertyName,
   PropertiesApi? server,
 }) {
@@ -34,6 +35,7 @@ Future<(Harness, PropertiesApi)> _open(
     route: RouteName.agencyListingActions,
     arguments: ListingActionsArgs(
       listingId: listing.isEmpty ? null : listing,
+      unitId: unit,
       propertyId: property,
       propertyName: propertyName ?? 'Résidence Roy',
     ),
@@ -230,22 +232,96 @@ void main() {
       expect(find.text('Brouillon'), findsOneWidget);
     });
 
-    testWidgets('sans annonce liée : création, liste et bail proposés', (
+    testWidgets('lot sans annonce : création, liste et bail proposés', (
       tester,
     ) async {
-      await _open(tester, listing: '', property: propertyRoy);
-      expect(find.text('Aucune annonce liée à ce bien'), findsOneWidget);
+      await _open(tester, listing: '', unit: unitA2, property: propertyRoy);
+      expect(find.text('Aucune annonce liée à ce lot'), findsOneWidget);
       expect(find.text('Créer une annonce'), findsOneWidget);
       expect(find.text('Voir les annonces'), findsOneWidget);
       expect(find.text('Assigner un locataire'), findsOneWidget);
       expect(find.text('Brouillon'), findsNothing);
     });
 
-    testWidgets('« Créer une annonce » ouvre le formulaire', (tester) async {
-      await _open(tester, listing: '', property: propertyRoy);
+    testWidgets('« Créer une annonce » ouvre l’assistant sur le lot', (
+      tester,
+    ) async {
+      final (app, _) = await _open(tester, listing: '', unit: unitA2);
       await tester.tap(find.text('Créer une annonce'));
       await tester.pumpAndSettle();
-      expect(find.text('Nouvelle annonce'), findsWidgets);
+      expect(app.router.current.name, RouteName.agencyPropertyWizard);
+      expect(find.text('Édition'), findsOneWidget);
+    });
+
+    testWidgets('lot avec annonce : retrouvée par unit_id', (tester) async {
+      final (app, _) = await _open(tester, listing: '', unit: unitA1);
+      final lookup = app.api.calls.singleWhere(
+        (call) =>
+            call.path.endsWith('/listings') && call.query?['unit_id'] != null,
+      );
+      expect(lookup.query, containsPair('unit_id', unitA1));
+      expect(find.text('Brouillon'), findsOneWidget);
+      expect(find.textContaining('Résidence Roy'), findsOneWidget);
+      expect(find.text('Modifier l’annonce'), findsOneWidget);
+      expect(find.text('Aucune annonce liée à ce lot'), findsNothing);
+    });
+
+    testWidgets('« Modifier l’annonce » ouvre l’assistant d’édition', (
+      tester,
+    ) async {
+      final (app, _) = await _open(tester, listing: '', unit: unitA1);
+      await tester.tap(find.text('Modifier l’annonce'));
+      await tester.pumpAndSettle();
+      expect(app.router.current.name, RouteName.agencyPropertyWizard);
+      expect(find.text('Édition'), findsOneWidget);
+    });
+
+    testWidgets('bien à un seul lot : l’annonce de ce lot est ouverte', (
+      tester,
+    ) async {
+      final one = {
+        ...(propertiesFixture('units_roy')! as Map<String, Object?>),
+        'data': [
+          ((propertiesFixture('units_roy')! as Map<String, Object?>)['data']!
+                  as List<Object?>)
+              .first,
+        ],
+      };
+      final api = PropertiesApi()..script['GET /units'] = [one, one];
+      await _open(tester, listing: '', property: propertyRoy, server: api);
+      expect(find.text('Brouillon'), findsOneWidget);
+      expect(find.text('Choisissez le lot'), findsNothing);
+    });
+
+    testWidgets('bien de plusieurs lots : choix du lot puis son annonce', (
+      tester,
+    ) async {
+      final (app, _) = await _open(tester, listing: '', property: propertyRoy);
+      expect(find.text('Choisissez le lot'), findsOneWidget);
+      expect(find.text('Aucune annonce liée à ce bien'), findsNothing);
+      await tester.tap(find.text('A-1'));
+      await tester.pumpAndSettle();
+      expect(app.router.current.name, RouteName.agencyListingActions);
+      expect(find.text('Brouillon'), findsOneWidget);
+      expect(find.text('Choisissez le lot'), findsNothing);
+    });
+
+    testWidgets('bien sans lot actif : ajout d’un lot proposé', (tester) async {
+      await _open(tester, listing: '', property: propertyVilla);
+      expect(find.text('Aucun lot actif dans ce bien'), findsOneWidget);
+      expect(find.text('Ajouter un lot'), findsOneWidget);
+      expect(find.text('Créer une annonce'), findsNothing);
+    });
+
+    testWidgets('recherche par lot en échec : message et reprise', (
+      tester,
+    ) async {
+      final api = PropertiesApi()..script['GET /listings'] = [networkFailure()];
+      await _open(tester, listing: '', unit: unitA1, server: api);
+      expect(find.text('Réessayer'), findsOneWidget);
+      await tester.tap(find.text('Réessayer'));
+      await tester.pumpAndSettle();
+      expect(find.text('Brouillon'), findsOneWidget);
     });
 
     testWidgets('arguments invalides : écran d’erreur', (tester) async {

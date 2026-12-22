@@ -1,6 +1,7 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
 import 'package:eguardimmo/features/agency/properties/screens/property_form_screen.dart';
+import 'package:eguardimmo/features/agency/properties/screens/property_wizard_screen.dart';
 import 'package:eguardimmo/features/agency/properties/screens/unit_form_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,7 +22,7 @@ void main() {
       expect(find.byType(PropertyFormScreen), findsOneWidget);
     });
 
-    testWidgets('accueil : « + » ouvre le choix du type puis le formulaire', (
+    testWidgets('accueil : « + » ouvre le choix du type puis l’assistant', (
       tester,
     ) async {
       await openProperties(tester);
@@ -29,7 +30,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continuer : Appartement'));
       await tester.pumpAndSettle();
-      expect(find.byType(PropertyFormScreen), findsOneWidget);
+      expect(find.byType(PropertyWizardScreen), findsOneWidget);
+      expect(find.byType(PropertyFormScreen), findsNothing);
     });
 
     testWidgets('fiche lot : « Modifier » ouvre le formulaire', (tester) async {

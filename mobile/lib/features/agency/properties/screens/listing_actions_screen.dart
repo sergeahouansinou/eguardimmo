@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/widgets/async_body.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../ui/ag_icons.dart';
 import '../../ui/ag_sheets.dart';
 import '../../ui/ag_style.dart';
 import '../../viewmodels/agency_access_viewmodels.dart';
 import '../../visits/listings/models/listing.dart';
+import '../../visits/listings/services/listings_service.dart';
 import '../../visits/listings/viewmodels/listing_viewmodel.dart';
 import '../models/lot_args.dart';
 import '../models/rights.dart';
+import '../viewmodels/listing_actions_viewmodel.dart';
+import '../viewmodels/listing_target_viewmodel.dart';
 import '../widgets/lot_controls.dart';
 import '../widgets/lot_listing_block.dart';
 import '../widgets/lot_property_zone.dart';
@@ -22,9 +27,66 @@ class const ListingActionsScreen({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final listing = args.listingId == null
-        ? null
-        : context.watch<ListingViewModel>().state.dataOrNull;
+    if (args.listingId != null) return _ListingSheet(args: args);
+    final target = context.watch<ListingTargetViewModel>();
+    final found = target.state.dataOrNull?.listing;
+    if (found == null) {
+      return _Shell(
+        args: args,
+        listing: null,
+        body: AsyncBody<ListingTarget>(
+          state: target.state,
+          onRetry: target.load,
+          skeleton: SkeletonKind.compact,
+          builder: (context, data) => data.choices.length > 1
+              ? LotChoiceBlock(units: data.choices, args: args)
+              : LotNoListingBlock(
+                  unitId: data.unitId,
+                  propertyId: args.propertyId,
+                ),
+        ),
+      );
+    }
+    return MultiProvider(
+      key: ValueKey('annonce-${found.id}'),
+      providers: [
+        ChangeNotifierProvider(
+          create: (c) => ListingViewModel(
+            c.read<ListingsService>(),
+            c.read<ListingTargetViewModel>().organization,
+            found.id,
+          )..load(),
+        ),
+        ChangeNotifierProvider(
+          create: (c) => ListingCapacityViewModel(
+            c.read<ListingsService>(),
+            c.read<ListingTargetViewModel>().organization,
+            c.read<ListingViewModel>(),
+          ),
+        ),
+      ],
+      child: _ListingSheet(args: args),
+    );
+  }
+}
+
+class const _ListingSheet({required final ListingActionsArgs args})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => _Shell(
+    args: args,
+    listing: context.watch<ListingViewModel>().state.dataOrNull,
+    body: const LotListingBlock(),
+  );
+}
+
+class const _Shell({
+  required final ListingActionsArgs args,
+  required final Listing? listing,
+  required final Widget body,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
     final canWrite =
         context
             .watch<AgencyAccessViewModel>()
@@ -70,17 +132,15 @@ class const ListingActionsScreen({
                           AgSheetHeader(
                             title: 'Gestion de l’annonce',
                             subtitle: _subtitle(listing),
-                            badge: listing == null
-                                ? null
-                                : LotBadge(
-                                    listing.status.label,
-                                    tone: listingTone(listing.status),
-                                  ),
+                            badge: switch (listing) {
+                              null => null,
+                              final Listing found => LotBadge(
+                                found.status.label,
+                                tone: listingTone(found.status),
+                              ),
+                            },
                           ),
-                          if (args.listingId != null)
-                            const LotListingBlock()
-                          else
-                            const LotNoListingBlock(),
+                          body,
                           if (args.propertyId != null && canWrite)
                             LotPropertyZone(onArchived: close),
                           Padding(

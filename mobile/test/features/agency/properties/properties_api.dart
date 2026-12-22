@@ -53,6 +53,13 @@ class PropertiesApi() {
     return switch (route) {
       [] => apiFixture('agency/visits/organization'),
       ['roles'] => apiFixture(roles),
+      ['listings'] => propertiesFixture(
+        query['unit_id'] == unitA1
+            ? 'listings_for_unit'
+            : 'listings_for_unit_empty',
+      ),
+      ['listings', 'cities'] => apiFixture('agency/visits/cities'),
+      ['listings', _] => propertiesFixture('listing_unit_linked'),
       ['properties'] => propertiesFixture('properties'),
       ['properties', final id] => _property(id),
       ['properties', _, 'contacts'] => propertiesFixture('property_contacts'),
@@ -124,6 +131,9 @@ class PropertiesApi() {
   Object? _written(String rest) {
     final route = rest.split('/').where((s) => s.isNotEmpty).toList();
     return switch (route) {
+      ['listings'] => propertiesFixture('listing_unit_linked'),
+      ['listings', _, 'photos'] => propertiesFixture('listing_photo_created'),
+      ['listings', _] => propertiesFixture('listing_unit_linked'),
       ['properties'] => propertiesFixture('property_villa'),
       ['properties', _, 'contacts', ...] => propertiesFixture(
         'property_contact_created',

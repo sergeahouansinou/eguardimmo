@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/features/agency/properties/screens/property_wizard_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,16 +69,21 @@ void main() {
       );
     });
 
-    testWidgets('« Continuer » ouvre le formulaire de création', (
+    testWidgets('« Continuer » ouvre l’assistant avec le type choisi', (
       tester,
     ) async {
       final (app, _) = await openProperties(
         tester,
         route: RouteName.agencyPropertyType,
       );
-      await tester.tap(find.text('Continuer : Appartement'));
+      await tester.tap(find.text('Garage'));
       await tester.pumpAndSettle();
-      expect(app.router.current.name, RouteName.agencyPropertyForm);
+      await tester.tap(find.text('Continuer : Garage'));
+      await tester.pumpAndSettle();
+      expect(app.router.current.name, RouteName.agencyPropertyWizard);
+      expect(find.byType(PropertyWizardScreen), findsOneWidget);
+      expect(find.text('Garage'), findsOneWidget);
+      expect(find.text('Prix'), findsOneWidget);
     });
 
     testWidgets('le retour ramène à la liste des propriétés', (tester) async {

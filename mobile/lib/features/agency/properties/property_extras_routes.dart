@@ -22,6 +22,7 @@ import 'services/properties_service.dart';
 import 'services/unit_photos_service.dart';
 import 'services/units_service.dart';
 import 'viewmodels/listing_actions_viewmodel.dart';
+import 'viewmodels/listing_target_viewmodel.dart';
 import 'viewmodels/property_viewmodel.dart';
 import 'viewmodels/unit_list_viewmodel.dart';
 import 'viewmodels/unit_photos_viewmodel.dart';
@@ -113,6 +114,17 @@ Widget _listingActions(ListingActionsArgs args) => agencyScope(
     Provider(create: (c) => PropertiesService(c.read<ApiClient>())),
     Provider(create: (c) => CatalogService(c.read<ApiClient>())),
     Provider(create: (c) => UnitsService(c.read<ApiClient>())),
+    if (args.listingId == null)
+      ChangeNotifierProvider(
+        key: ValueKey('cible-${args.unitId ?? args.propertyId}'),
+        create: (c) => ListingTargetViewModel(
+          c.read<UnitsService>(),
+          c.read<ListingsService>(),
+          organization,
+          unitId: args.unitId,
+          propertyId: args.propertyId,
+        )..load(),
+      ),
     if (args.listingId case final id?) ...[
       ChangeNotifierProvider(
         key: ValueKey('annonce-$id'),
