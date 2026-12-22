@@ -21,7 +21,7 @@ final readonly class UpdateInspection
     /**
      * Corrige un état des lieux non publié ; un état publié est figé, la correction passe par un nouvel enregistrement.
      *
-     * @param  array{performed_on?: CarbonImmutable, performed_by?: InspectionPerformer, signatories?: list<array{name: string, capacity: string, date: string}>, exit_matches_entry?: bool|null}  $changes
+     * @param  array{performed_on?: CarbonImmutable, performed_by?: InspectionPerformer, signatories?: list<array{name: string, capacity: string, date: string}>, exit_matches_entry?: bool|null, notes?: string|null}  $changes
      */
     public function handle(Inspection $etat, User $user, int $lockVersion, array $changes): Inspection
     {
@@ -38,6 +38,10 @@ final readonly class UpdateInspection
 
             if (($changes['exit_matches_entry'] ?? null) !== null && $verrouille->kind === InspectionKind::Entry) {
                 throw ValidationException::withMessages(['exit_matches_entry' => 'La conformité ne se renseigne que pour un état des lieux de sortie.']);
+            }
+
+            if (array_key_exists('signatories', $changes) && $verrouille->stored_file_id === null) {
+                throw ValidationException::withMessages(['signatories' => 'Les signataires se renseignent à la clôture de l\'état des lieux.']);
             }
 
             $verrouille->forceFill([...$changes, 'lock_version' => $verrouille->lock_version + 1])->save();

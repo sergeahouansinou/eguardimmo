@@ -6,6 +6,7 @@ namespace App\Modules\Inspections\Http\Resources\Tenant;
 
 use App\Modules\Inspections\Enums\InspectionKind;
 use App\Modules\Inspections\Enums\RemarkKind;
+use App\Modules\Inspections\Support\Signatories;
 use App\Modules\Inspections\Support\TenantInspectionView;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,7 +29,7 @@ final class TenantInspectionResource extends JsonResource
             'kind' => $etat->kind->value,
             'performed_on' => $etat->performed_on->toDateString(),
             'performed_by' => $etat->performed_by->value,
-            'signatories' => $etat->signatories,
+            'signatories' => Signatories::forTenant($etat->signatories),
             'exit_matches_entry' => $etat->kind === InspectionKind::Exit ? $etat->exit_matches_entry : null,
             'open_remark_kinds' => array_map(fn (RemarkKind $kind): string => $kind->value, $this->openRemarkKinds),
             'published_at' => $etat->published_at?->toIso8601String(),

@@ -24,11 +24,15 @@ final class InspectionRowResource extends JsonResource
 
         return [
             'id' => $etat->id,
+            'reference' => $etat->reference,
+            'status' => $etat->status->value,
             'kind' => $etat->kind->value,
             'performed_on' => $etat->performedOn,
             'performed_by' => $etat->performedBy->value,
             'recorded_by' => $ligne->recordedBy === null ? null : ['id' => $etat->recordedByUserId, 'name' => $ligne->recordedBy],
             'signatories' => $etat->signatories,
+            'elements_count' => $etat->elementsCount,
+            'exit_matches_entry' => $etat->exitMatchesEntry,
             'state' => $etat->signatories > 0 ? 'signed' : 'unsigned',
             'published_on' => $etat->publishedOn,
             'lease' => ['id' => $ligne->lease->lease->id, 'reference' => $ligne->lease->lease->reference],

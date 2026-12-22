@@ -6,6 +6,7 @@ namespace App\Modules\Inspections\Queries;
 
 use App\Modules\Inspections\Data\InspectionSummaryData;
 use App\Modules\Inspections\Models\Inspection;
+use App\Modules\Inspections\Support\Signatories;
 use App\Shared\Tenancy\CurrentOrganization;
 
 final readonly class InspectionSummaries
@@ -19,7 +20,7 @@ final readonly class InspectionSummaries
     {
         $this->organisation->id();
 
-        return array_values(Inspection::query()
+        return array_values(Inspection::query()->withCount('elements')
             ->orderByDesc('performed_on')->orderByDesc('id')
             ->get()
             ->map(fn (Inspection $etat): InspectionSummaryData => new InspectionSummaryData(
@@ -28,9 +29,13 @@ final readonly class InspectionSummaries
                 $etat->kind,
                 $etat->performed_on->toDateString(),
                 $etat->performed_by,
-                count($etat->signatories),
+                Signatories::signedCount($etat->signatories),
                 $etat->published_at?->toDateString(),
                 $etat->created_by_user_id,
+                $etat->reference,
+                $etat->status(),
+                (int) $etat->elements_count,
+                $etat->exit_matches_entry,
             ))
             ->all());
     }

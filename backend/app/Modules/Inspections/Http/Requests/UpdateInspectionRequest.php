@@ -29,6 +29,7 @@ final class UpdateInspectionRequest extends FormRequest
             'performed_on' => ['sometimes', 'date_format:Y-m-d', 'before_or_equal:today', 'after_or_equal:2000-01-01'],
             'performed_by' => ['sometimes', 'string', Rule::enum(InspectionPerformer::class)],
             'exit_matches_entry' => ['sometimes', 'nullable', 'boolean'],
+            'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
             ...$this->signatoryRules(),
         ];
     }
@@ -39,7 +40,7 @@ final class UpdateInspectionRequest extends FormRequest
     }
 
     /**
-     * @return array{performed_on?: CarbonImmutable, performed_by?: InspectionPerformer, signatories?: list<array{name: string, capacity: string, date: string}>, exit_matches_entry?: bool|null}
+     * @return array{performed_on?: CarbonImmutable, performed_by?: InspectionPerformer, signatories?: list<array{name: string, capacity: string, date: string}>, exit_matches_entry?: bool|null, notes?: string|null}
      */
     public function changes(): array
     {
@@ -59,6 +60,11 @@ final class UpdateInspectionRequest extends FormRequest
 
         if ($this->has('exit_matches_entry')) {
             $changements['exit_matches_entry'] = $this->filled('exit_matches_entry') ? $this->boolean('exit_matches_entry') : null;
+        }
+
+        if ($this->has('notes')) {
+            $notes = $this->validated('notes');
+            $changements['notes'] = is_string($notes) ? $notes : null;
         }
 
         return $changements;

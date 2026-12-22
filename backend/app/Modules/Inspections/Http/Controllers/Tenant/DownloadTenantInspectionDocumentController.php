@@ -22,6 +22,6 @@ final class DownloadTenantInspectionDocumentController
         $user = $request->user();
         $trouve = $etats->find($user->id, $inspection, CarbonImmutable::today()) ?? throw ErrorCode::InspectionNotFound->problem();
 
-        return $contexte->run($trouve['position']->organizationId, fn (): StreamedResponse => DB::transaction(fn (): StreamedResponse => $fichiers->stream($trouve['inspection']->stored_file_id)));
+        return $contexte->run($trouve['position']->organizationId, fn (): StreamedResponse => DB::transaction(fn (): StreamedResponse => $fichiers->stream($trouve['inspection']->stored_file_id ?? throw ErrorCode::InspectionNotFound->problem())));
     }
 }

@@ -6,6 +6,7 @@ namespace App\Modules\Reporting\Http\Requests;
 
 use App\Modules\Inspections\Enums\InspectionKind;
 use App\Modules\Inspections\Enums\InspectionPerformer;
+use App\Modules\Inspections\Enums\InspectionStatus;
 use App\Modules\Reporting\Data\InspectionFilters;
 use App\Modules\Reporting\Queries\Tenancy\InspectionList;
 use App\Modules\Reporting\Support\ReadsListParameters;
@@ -35,6 +36,7 @@ final class ListTenancyInspectionsRequest extends FormRequest
             'property' => ['nullable', 'uuid'],
             'lease' => ['nullable', 'uuid'],
             'published' => ['nullable', 'in:0,1'],
+            'status' => ['nullable', Rule::enum(InspectionStatus::class)],
         ];
     }
 
@@ -53,6 +55,7 @@ final class ListTenancyInspectionsRequest extends FormRequest
             propertyId: $this->text('property'),
             leaseId: $this->text('lease'),
             published: $this->text('published') === null ? null : $this->text('published') === '1',
+            status: $this->text('status'),
             view: $this->text('view') ?? 'all',
             sort: $tri,
             descending: $this->filled('direction') ? $this->text('direction') === 'desc' : $tri === 'date',

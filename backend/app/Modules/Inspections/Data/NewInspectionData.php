@@ -19,6 +19,7 @@ final readonly class NewInspectionData
         public InspectionPerformer $performedBy,
         public array $signatories,
         public ?bool $exitMatchesEntry,
+        public ?string $notes,
         public string $clientId,
     ) {}
 }

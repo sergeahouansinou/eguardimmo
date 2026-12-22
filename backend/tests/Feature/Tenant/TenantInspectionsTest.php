@@ -60,8 +60,8 @@ it('enregistre un état des lieux invisible du locataire jusqu\'à sa publicatio
     $cree = ($this->enregistrer)()->assertCreated();
     $id = $cree->json('data.id');
 
-    expect(array_keys($cree->json('data')))->toBe(['id', 'lease_id', 'kind', 'performed_on', 'performed_by', 'signatories', 'exit_matches_entry', 'stored_file_id', 'published_at', 'published_by_user_id', 'created_by_user_id', 'lock_version', 'created_at'])
-        ->and($cree->json('data'))->toMatchArray(['kind' => 'entry', 'performed_on' => '2026-11-10', 'published_at' => null, 'lock_version' => 1])
+    expect(array_keys($cree->json('data')))->toBe(['id', 'reference', 'lease_id', 'kind', 'status', 'performed_on', 'performed_by', 'notes', 'signatories', 'exit_matches_entry', 'stored_file_id', 'client', 'has_identity_document', 'published_at', 'published_by_user_id', 'created_by_user_id', 'lock_version', 'created_at', 'closed_at', 'elements_count'])
+        ->and($cree->json('data'))->toMatchArray(['kind' => 'entry', 'performed_on' => '2026-11-10', 'status' => 'recorded', 'reference' => 'INS-000001', 'published_at' => null, 'lock_version' => 1])
         ->and(DB::table('inspections')->value('signatories'))->not->toContain('Locataire Test')
         ->and(W::actions())->toContain('inspections.inspection.recorded')
         ->and(DB::table('stored_files')->where('id', $cree->json('data.stored_file_id'))->value('subject_type'))->toBe('tenant_space');
