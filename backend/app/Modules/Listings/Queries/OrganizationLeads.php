@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Listings\Queries;
 
+use App\Modules\Geography\PublicApi\CityDirectory;
 use App\Modules\Identity\PublicApi\AccountContacts;
 use App\Modules\Listings\Data\LeadPageData;
 use App\Modules\Listings\Data\LeadViewData;
 use App\Modules\Listings\Enums\ErrorCode;
+use App\Modules\Listings\Enums\LeadSource;
 use App\Modules\Listings\Enums\LeadStatus;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Models\ListingLead;
@@ -21,7 +23,7 @@ use Illuminate\Support\Str;
  */
 final readonly class OrganizationLeads
 {
-    public function __construct(private AccountContacts $comptes) {}
+    public function __construct(private AccountContacts $comptes, private CityDirectory $villes) {}
 
     public function get(string $id): ListingLead
     {
@@ -53,21 +55,41 @@ final readonly class OrganizationLeads
      */
     private function many(array $demandes): array
     {
-        $annonces = Listing::query()->whereIn('id', array_values(array_unique(array_map(fn (ListingLead $d): string => $d->listing_id, $demandes))))->get(['id', 'public_ref', 'title'])->keyBy('id');
-        $noms = $this->comptes->contacts(array_values(array_unique(array_map(fn (ListingLead $d): string => $d->user_id, $demandes))));
+        $annonces = Listing::query()
+            ->whereIn('id', array_values(array_unique(array_map(fn (ListingLead $d): string => $d->listing_id, $demandes))))
+            ->get(['id', 'public_ref', 'title', 'status', 'city_id', 'price_minor', 'currency', 'price_unit'])
+            ->keyBy('id');
+        $villes = $this->villes->findMany(array_values(array_unique(array_filter($annonces->map(fn (Listing $a): ?string => $a->city_id)->all()))));
+        $voyageurs = array_values(array_unique(array_filter(array_map(fn (ListingLead $d): ?string => $d->user_id, $demandes))));
+        $noms = $voyageurs === [] ? [] : $this->comptes->contacts($voyageurs);
 
-        return array_map(fn (ListingLead $d): LeadViewData => new LeadViewData(
-            id: $d->id,
-            status: $d->status,
-            listingId: $d->listing_id,
-            listingRef: (string) ($annonces[$d->listing_id]->public_ref ?? ''),
-            listingTitle: $annonces[$d->listing_id]->title ?? null,
-            requestedSlot: $d->requested_slot,
-            message: $d->message,
-            createdAt: $d->created_at,
-            answeredAt: $d->answered_at,
-            eventId: $d->event_id,
-            requesterName: RequesterName::of(isset($noms[$d->user_id]) ? $noms[$d->user_id]->name : null),
-        ), $demandes);
+        return array_map(function (ListingLead $d) use ($annonces, $villes, $noms): LeadViewData {
+            $annonce = $annonces->get($d->listing_id) ?? throw ErrorCode::ListingNotFound->problem();
+            $marketplace = $d->user_id !== null;
+
+            return new LeadViewData(
+                id: $d->id,
+                status: $d->status,
+                source: $marketplace ? LeadSource::App : ($d->source ?? LeadSource::Other),
+                listingId: $d->listing_id,
+                listingRef: $annonce->public_ref,
+                listingTitle: $annonce->title,
+                listingStatus: $annonce->status,
+                listingCity: $annonce->city_id === null ? null : ($villes[$annonce->city_id]->name ?? null),
+                listingPriceMinor: $annonce->price_minor,
+                listingCurrency: $annonce->currency,
+                listingPriceUnit: $annonce->price_unit,
+                requestedSlot: $d->requested_slot,
+                message: $d->message,
+                createdAt: $d->created_at,
+                answeredAt: $d->answered_at,
+                eventId: $d->event_id,
+                requesterName: $marketplace
+                    ? RequesterName::of(isset($noms[$d->user_id]) ? $noms[$d->user_id]->name : null)
+                    : (string) $d->prospect_name,
+                requesterEmail: $marketplace ? null : $d->prospect_email,
+                requesterPhone: $marketplace ? null : $d->prospect_phone,
+            );
+        }, $demandes);
     }
 }

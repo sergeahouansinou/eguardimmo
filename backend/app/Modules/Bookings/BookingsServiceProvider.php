@@ -32,6 +32,9 @@ final class BookingsServiceProvider extends ServiceProvider
 
         RateLimiter::for('marketplace-bookings-create', fn (Request $request): Limit => Limit::perHour(10)->by('marketplace-bookings-create:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
 
+        // Écritures de l'agence (devis, création, annulation, encaissement) : par membre, 120 par heure.
+        RateLimiter::for('bookings-org-write', fn (Request $request): Limit => Limit::perHour(120)->by('bookings-org-write:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
+
         if ($this->app->runningInConsole()) {
             $this->commands([SweepBookingsCommand::class]);
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Bookings\Database\Factories;
 
+use App\Modules\Bookings\Enums\BookingSource;
 use App\Modules\Bookings\Enums\BookingStatus;
 use App\Modules\Bookings\Models\Booking;
 use App\Modules\Listings\Enums\CancellationPolicy;
@@ -36,6 +37,7 @@ final class BookingFactory extends Factory
             'currency' => 'EUR',
             'cancellation_policy' => CancellationPolicy::Moderate,
             'status' => BookingStatus::Confirmed,
+            'source' => BookingSource::Traveler,
             'idempotency_key' => fake()->unique()->bothify('key-########'),
             'fingerprint' => hash('sha256', (string) fake()->unique()->numerify('######')),
         ];

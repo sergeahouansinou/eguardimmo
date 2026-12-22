@@ -8,7 +8,12 @@ use App\Modules\Bookings\Http\Controllers\Marketplace\QuoteStayController;
 use App\Modules\Bookings\Http\Controllers\Marketplace\ShowAvailabilityController;
 use App\Modules\Bookings\Http\Controllers\Marketplace\ShowBookingController;
 use App\Modules\Bookings\Http\Controllers\Marketplace\StoreBookingController;
+use App\Modules\Bookings\Http\Controllers\Organization\CancelOrganizationBookingController;
 use App\Modules\Bookings\Http\Controllers\Organization\ListOrganizationBookingsController;
+use App\Modules\Bookings\Http\Controllers\Organization\MarkOrganizationBookingPaidController;
+use App\Modules\Bookings\Http\Controllers\Organization\QuoteOrganizationStayController;
+use App\Modules\Bookings\Http\Controllers\Organization\ShowOrganizationBookingController;
+use App\Modules\Bookings\Http\Controllers\Organization\StoreOrganizationBookingController;
 use Illuminate\Support\Facades\Route;
 
 $ref = '[a-z2-9]{12}';
@@ -27,4 +32,12 @@ Route::prefix('marketplace')->group(function () use ($ref): void {
 
 Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,admin,manager', 'throttle:120,1,bookings-org'])->prefix('org/{organization}/bookings')->group(function (): void {
     Route::get('/', ListOrganizationBookingsController::class)->name('bookings.organization.index');
+    Route::get('/{booking}', ShowOrganizationBookingController::class)->whereUuid('booking')->name('bookings.organization.show');
+
+    Route::middleware('throttle:bookings-org-write')->group(function (): void {
+        Route::post('/quote', QuoteOrganizationStayController::class)->name('bookings.organization.quote');
+        Route::post('/', StoreOrganizationBookingController::class)->name('bookings.organization.store');
+        Route::post('/{booking}/cancel', CancelOrganizationBookingController::class)->whereUuid('booking')->name('bookings.organization.cancel');
+        Route::post('/{booking}/mark-paid', MarkOrganizationBookingPaidController::class)->whereUuid('booking')->name('bookings.organization.mark-paid');
+    });
 });

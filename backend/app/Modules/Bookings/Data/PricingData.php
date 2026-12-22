@@ -16,5 +16,6 @@ final readonly class PricingData
         public int $totalMinor,
         public string $currency,
         public CancellationPolicy $cancellationPolicy,
+        public int $feeBasisPoints = 0,
     ) {}
 }

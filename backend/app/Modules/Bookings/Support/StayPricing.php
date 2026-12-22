@@ -14,7 +14,10 @@ use App\Modules\Listings\Enums\ListingKind;
  */
 final class StayPricing
 {
-    public function price(ListingBookingData $annonce, string $arrivee, string $depart, int $voyageurs): PricingData
+    /**
+     * `$nuitee` n'est fournie que par l'agence propriétaire de l'annonce (tarif négocié) ; sans elle, le prix de l'annonce s'applique.
+     */
+    public function price(ListingBookingData $annonce, string $arrivee, string $depart, int $voyageurs, ?int $nuitee = null): PricingData
     {
         if ($annonce->kind !== ListingKind::ShortStay) {
             throw ErrorCode::ListingNotBookable->problem();
@@ -34,10 +37,11 @@ final class StayPricing
             throw ErrorCode::GuestsExceedCapacity->problem();
         }
 
-        $sousTotal = $nuits * $annonce->priceMinor;
+        $prixParNuit = $nuitee ?? $annonce->priceMinor;
+        $sousTotal = $nuits * $prixParNuit;
         $frais = intdiv($sousTotal * $this->feeBasisPoints(), 10000);
 
-        return new PricingData($nuits, $annonce->priceMinor, $sousTotal, $frais, $sousTotal + $frais, $annonce->currency, $annonce->cancellationPolicy);
+        return new PricingData($nuits, $prixParNuit, $sousTotal, $frais, $sousTotal + $frais, $annonce->currency, $annonce->cancellationPolicy, $this->feeBasisPoints());
     }
 
     private function feeBasisPoints(): int

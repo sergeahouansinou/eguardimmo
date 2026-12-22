@@ -19,9 +19,21 @@ final class Availability
 {
     public function conflicts(string $listingId, string $arrivee, string $depart, CarbonImmutable $now, bool $verrou = false): bool
     {
-        $requete = $this->blocking($listingId, $now)->where('check_in', '<', $depart)->where('check_out', '>', $arrivee);
+        return $this->firstConflict($listingId, $arrivee, $depart, $now, $verrou) !== null;
+    }
 
-        return $verrou ? $requete->lockForUpdate()->value('id') !== null : $requete->exists();
+    /**
+     * La première réservation qui chevauche le séjour. Seule l'agence propriétaire de l'annonce en lit la référence.
+     */
+    public function firstConflict(string $listingId, string $arrivee, string $depart, CarbonImmutable $now, bool $verrou = false): ?Booking
+    {
+        $requete = $this->blocking($listingId, $now)->where('check_in', '<', $depart)->where('check_out', '>', $arrivee)->orderBy('check_in');
+
+        if ($verrou) {
+            $requete->lockForUpdate();
+        }
+
+        return $requete->first(['id', 'reference']);
     }
 
     /**

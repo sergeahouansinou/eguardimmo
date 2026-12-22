@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Listings\Models;
 
+use App\Modules\Listings\Enums\LeadSource;
 use App\Modules\Listings\Enums\LeadStatus;
 use App\Shared\Audit\Auditable;
 use App\Shared\Tenancy\BelongsToOrganization;
@@ -15,7 +16,12 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $organization_id
  * @property string $listing_id
- * @property string $user_id
+ * @property string|null $user_id
+ * @property string|null $prospect_name
+ * @property string|null $prospect_email
+ * @property string|null $prospect_phone
+ * @property LeadSource|null $source
+ * @property string|null $created_by
  * @property string $requested_slot
  * @property string|null $message
  * @property LeadStatus $status
@@ -38,11 +44,11 @@ final class ListingLead extends Model
      */
     public function auditMasked(): array
     {
-        return ['message', 'requested_slot'];
+        return ['message', 'requested_slot', 'prospect_name', 'prospect_email', 'prospect_phone'];
     }
 
     protected function casts(): array
     {
-        return ['status' => LeadStatus::class, 'answered_at' => 'datetime'];
+        return ['status' => LeadStatus::class, 'source' => LeadSource::class, 'answered_at' => 'datetime'];
     }
 }

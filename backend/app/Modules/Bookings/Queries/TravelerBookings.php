@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Bookings\Queries;
 
 use App\Modules\Bookings\Data\BookingPageData;
+use App\Modules\Bookings\Enums\BookingSource;
 use App\Modules\Bookings\Enums\BookingStatus;
 use App\Modules\Bookings\Models\Booking;
 use App\Shared\Tenancy\AcrossOrganizations;
@@ -22,6 +23,7 @@ final readonly class TravelerBookings
     {
         $page = AcrossOrganizations::query(Booking::class)
             ->where('user_id', $userId)
+            ->where('source', BookingSource::Traveler->value)
             ->when($statut !== null, fn (Builder $q) => $q->where('status', $statut?->value))
             ->orderByDesc('id')
             ->cursorPaginate($parPage, cursor: $apres === null ? null : Cursor::fromEncoded($apres));

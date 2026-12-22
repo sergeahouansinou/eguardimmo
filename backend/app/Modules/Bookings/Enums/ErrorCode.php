@@ -9,6 +9,7 @@ use App\Shared\Http\ApiProblem;
 enum ErrorCode: string
 {
     case BookingNotFound = 'booking_not_found';
+    case ListingNotFound = 'listing_not_found';
     case DatesUnavailable = 'dates_unavailable';
     case BookingNotCancellable = 'booking_not_cancellable';
     case BookingNotConfirmable = 'booking_not_confirmable';
@@ -26,10 +27,18 @@ enum ErrorCode: string
         return new ApiProblem($this->value, $this->status(), $this->title(), $detail ?? $this->detail());
     }
 
+    /**
+     * Chevauchement vu par l'agence propriétaire : la référence de la réservation en cause lui est rendue.
+     */
+    public function conflict(string $reference): ApiProblem
+    {
+        return new ApiProblem($this->value, $this->status(), $this->title(), "Ces dates chevauchent la réservation {$reference} sur cet hébergement.", extensions: ['reference' => $reference]);
+    }
+
     public function status(): int
     {
         return match ($this) {
-            self::BookingNotFound => 404,
+            self::BookingNotFound, self::ListingNotFound => 404,
             self::ListingNotBookable, self::MinNightsNotMet, self::StayTooLong, self::GuestsExceedCapacity, self::IdempotencyKeyRequired => 422,
             self::DatesUnavailable, self::BookingNotCancellable, self::BookingNotConfirmable, self::IdempotencyKeyReused, self::PendingBookingExists, self::TooManyPendingBookings => 409,
         };
@@ -39,6 +48,7 @@ enum ErrorCode: string
     {
         return match ($this) {
             self::BookingNotFound => 'Réservation introuvable',
+            self::ListingNotFound => 'Annonce introuvable',
             self::DatesUnavailable => 'Dates indisponibles',
             self::BookingNotCancellable => 'Annulation impossible',
             self::BookingNotConfirmable => 'Confirmation impossible',
@@ -57,6 +67,7 @@ enum ErrorCode: string
     {
         return match ($this) {
             self::BookingNotFound => 'Cette réservation n\'existe pas.',
+            self::ListingNotFound => 'Cette annonce n\'existe pas ou n\'est pas publiée.',
             self::DatesUnavailable => 'Ces dates ne sont plus disponibles pour ce logement : choisissez d\'autres dates.',
             self::BookingNotCancellable => 'Cette réservation ne peut plus être annulée : elle est déjà annulée ou terminée, ou le séjour a commencé.',
             self::BookingNotConfirmable => 'Cette réservation ne peut plus être confirmée : le délai de paiement est dépassé ou elle est annulée.',
