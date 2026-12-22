@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/housekeeping_task_not_found",
+  "title": "Tâche de ménage introuvable",
+  "status": 404,
+  "detail": "Cette tâche de ménage n'existe pas dans votre organisation.",
+  "code": "housekeeping_task_not_found",
+  "request_id": "01a2a0ff-0000-7000-8000-000000000001"
+}

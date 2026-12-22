@@ -1,0 +1,24 @@
+{
+  "data": {
+    "date": "2026-12-22",
+    "by_status": {
+      "pending": 1,
+      "in_progress": 1,
+      "completed": 1,
+      "inspected": 1,
+      "cancelled": 1
+    },
+    "by_type": {
+      "departure": 2,
+      "stay": 1,
+      "deep": 0,
+      "turndown": 0,
+      "inspection": 1
+    },
+    "total": 4,
+    "done": 2,
+    "completion_rate": 50,
+    "done_versus_previous_day": 1,
+    "average_duration_minutes": 50
+  }
+}

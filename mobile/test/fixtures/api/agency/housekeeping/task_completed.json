@@ -1,0 +1,46 @@
+{
+  "data": {
+    "id": "01a2b002-5e00-7f03-8e03-ee0000000003",
+    "reference": "HK-3FA203",
+    "status": "completed",
+    "cleaning_type": "deep",
+    "priority": "urgent",
+    "scheduled_on": "2026-12-22",
+    "property": {
+      "id": "01a2b001-4d00-7e01-8d01-dd0000000001",
+      "name": "Hôtel du Parc",
+      "city": "Lyon"
+    },
+    "unit": null,
+    "assignee": null,
+    "assigned_at": null,
+    "started_at": "2026-12-22T07:00:00+00:00",
+    "completed_at": "2026-12-22T08:10:00+00:00",
+    "inspected_at": null,
+    "inspected_by": null,
+    "duration_minutes": 70,
+    "notes": null,
+    "checklist": {
+      "done": 3,
+      "total": 3
+    },
+    "items": [
+      {
+        "id": "01a2b003-6f00-7a01-8f01-ff0000000001",
+        "label": "Aérer la chambre",
+        "done": true
+      },
+      {
+        "id": "01a2b003-6f00-7a02-8f02-ff0000000002",
+        "label": "Changer les draps",
+        "done": true
+      },
+      {
+        "id": "01a2b003-6f00-7a03-8f03-ff0000000003",
+        "label": "Nettoyer la salle de bain",
+        "done": true
+      }
+    ],
+    "created_by_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470"
+  }
+}

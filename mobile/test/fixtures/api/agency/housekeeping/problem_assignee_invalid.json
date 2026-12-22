@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/housekeeping_assignee_invalid",
+  "title": "Responsable invalide",
+  "status": 422,
+  "detail": "Le responsable doit être un membre actif de votre organisation, hors comptable.",
+  "code": "housekeeping_assignee_invalid",
+  "request_id": "01a2a0ff-0000-7000-8000-000000000001"
+}

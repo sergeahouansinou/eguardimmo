@@ -82,30 +82,36 @@ class const PlancheSectionHeader({
       padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 26),
-        child: Row(
-          spacing: 12,
-          children: [
-            Flexible(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: PlancheText.section,
+        child: LayoutBuilder(
+          builder: (context, box) => Row(
+            spacing: 12,
+            children: [
+              Flexible(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: PlancheText.section,
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              child: rule
-                  ? const ColoredBox(
-                      color: PlancheColors.line,
-                      child: SizedBox(height: 1),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            ?trailing,
-          ],
+              Expanded(
+                child: rule
+                    ? const ColoredBox(
+                        color: PlancheColors.line,
+                        child: SizedBox(height: 1),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              if (trailing != null)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * .6),
+                  child: trailing,
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -252,22 +252,28 @@ class const PlancheChip({
                   color: selected ? accent : PlancheColors.border,
                 ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 5,
-                children: [
-                  if (icon != null) Icon(icon, size: 15, color: foreground),
-                  Text(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final text = Text(
                     label,
                     maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13,
                       height: 18 / 13,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                       color: foreground,
                     ),
-                  ),
-                ],
+                  );
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 5,
+                    children: [
+                      if (icon != null) Icon(icon, size: 15, color: foreground),
+                      box.hasBoundedWidth ? Flexible(child: text) : text,
+                    ],
+                  );
+                },
               ),
             ),
           ),
