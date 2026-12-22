@@ -1,0 +1,130 @@
+{
+  "data": [
+    {
+      "id": "0193a5e1-0000-7000-8000-0000000000a7",
+      "kind": "other",
+      "name": null,
+      "mime_type": null,
+      "size_bytes": null,
+      "shared_at": "2026-02-03T12:00:00+00:00",
+      "uploaded_by": "agency",
+      "mandate": {
+        "reference": "M-2025-0003"
+      },
+      "agency": {
+        "id": "0193a5e1-0000-7000-8000-0000000000b1",
+        "name": "Agence du Lac"
+      },
+      "mandant": {
+        "name": "Famille Dossou"
+      }
+    },
+    {
+      "id": "0193a5e1-0000-7000-8000-0000000000a6",
+      "kind": "diagnostic",
+      "name": "Diagnostic électricité · Studio Poissy.pdf",
+      "mime_type": "application/pdf",
+      "size_bytes": 880640,
+      "shared_at": "2025-07-03T12:00:00+00:00",
+      "uploaded_by": "agency",
+      "mandate": {
+        "reference": "M-2025-0003"
+      },
+      "agency": {
+        "id": "0193a5e1-0000-7000-8000-0000000000b1",
+        "name": "Agence du Lac"
+      },
+      "mandant": {
+        "name": "Famille Dossou"
+      }
+    },
+    {
+      "id": "0193a5e1-0000-7000-8000-0000000000a5",
+      "kind": "insurance",
+      "name": "Attestation assurance PNO 2026.pdf",
+      "mime_type": "application/pdf",
+      "size_bytes": 151552,
+      "shared_at": "2026-01-09T12:00:00+00:00",
+      "uploaded_by": "owner",
+      "mandate": {
+        "reference": "M-2025-0003"
+      },
+      "agency": {
+        "id": "0193a5e1-0000-7000-8000-0000000000b1",
+        "name": "Agence du Lac"
+      },
+      "mandant": {
+        "name": "Famille Dossou"
+      }
+    },
+    {
+      "id": "0193a5e1-0000-7000-8000-0000000000a4",
+      "kind": "amendment",
+      "name": "Avenant n° 1 au mandat M-2025-0003.pdf",
+      "mime_type": "application/pdf",
+      "size_bytes": 98304,
+      "shared_at": "2025-09-02T12:00:00+00:00",
+      "uploaded_by": "agency",
+      "mandate": {
+        "reference": "M-2025-0003"
+      },
+      "agency": {
+        "id": "0193a5e1-0000-7000-8000-0000000000b1",
+        "name": "Agence du Lac"
+      },
+      "mandant": {
+        "name": "Famille Dossou"
+      }
+    },
+    {
+      "id": "0193a5e1-0000-7000-8000-0000000000a3",
+      "kind": "diagnostic",
+      "name": "DPE · T3 Limeil-Brévannes.pdf",
+      "mime_type": "application/pdf",
+      "size_bytes": 1258291,
+      "shared_at": "2025-01-12T12:00:00+00:00",
+      "uploaded_by": "agency",
+      "mandate": {
+        "reference": "M-2025-0003"
+      },
+      "agency": {
+        "id": "0193a5e1-0000-7000-8000-0000000000b1",
+        "name": "Agence du Lac"
+      },
+      "mandant": {
+        "name": "Famille Dossou"
+      }
+    },
+    {
+      "id": "0193a5e1-0000-7000-8000-0000000000a2",
+      "kind": "mandate",
+      "name": "Mandat de gestion M-2025-0003.pdf",
+      "mime_type": "application/pdf",
+      "size_bytes": 319488,
+      "shared_at": "2025-01-12T12:00:00+00:00",
+      "uploaded_by": "agency",
+      "mandate": {
+        "reference": "M-2025-0003"
+      },
+      "agency": {
+        "id": "0193a5e1-0000-7000-8000-0000000000b1",
+        "name": "Agence du Lac"
+      },
+      "mandant": {
+        "name": "Famille Dossou"
+      }
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api.eguardimmo.test/api/v1/owner/documents",
+    "per_page": 100,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

@@ -1,9 +1,10 @@
 import '../../../core/models/money.dart';
 import '../../../core/utils/json_reader.dart';
+import 'owner_unit.dart';
 
 enum UnitState(final String label) {
   vacant('Vacant'),
-  occupied('Occupé'),
+  occupied('Loué'),
   late('Loyer en retard');
 
   static UnitState parse(String value) => switch (value) {
@@ -29,9 +30,13 @@ String payoutNoticeLabel(String code) =>
 
 class const HomeUnit({
   required final String id,
+  required final String reference,
+  required final String propertyName,
   required final String label,
+  required final String type,
   required final UnitState state,
   required final Money collected,
+  final int? surfaceHundredths,
   final String? tenantName,
   final Money? rent,
 }) {
@@ -39,13 +44,33 @@ class const HomeUnit({
     final tenant = Json.childOrNull(json, 'tenant');
     return HomeUnit(
       id: Json.string(json, 'id'),
+      reference: Json.string(json, 'reference'),
+      propertyName: Json.string(json, 'property_name'),
       label: Json.string(json, 'label'),
+      type: Json.string(json, 'type'),
       state: UnitState.parse(Json.string(json, 'state')),
       collected: Money.fromJson(json, 'collected'),
+      surfaceHundredths: Json.integerOrNull(json, 'surface_hundredths'),
       tenantName: tenant == null ? null : Json.string(tenant, 'name'),
       rent: Money.fromJsonOrNull(json, 'rent'),
     );
   }
+
+  String get typeLabel => unitTypeLabel(type);
+}
+
+class const HomeMandate({
+  required final String id,
+  required final String reference,
+  required final String status,
+  required final bool isSuspended,
+}) {
+  factory HomeMandate.fromJson(Map<String, Object?> json) => HomeMandate(
+    id: Json.string(json, 'id'),
+    reference: Json.string(json, 'reference'),
+    status: Json.string(json, 'status'),
+    isSuspended: Json.boolean(json, 'is_suspended'),
+  );
 }
 
 class const PendingPayout({
@@ -89,26 +114,32 @@ class const HomePayouts({
 }
 
 class const HomeReport({
+  required final String id,
   required final String number,
   required final DateTime periodStart,
   required final DateTime periodEnd,
   required final bool isRead,
+  final DateTime? publishedAt,
 }) {
   factory HomeReport.fromJson(Map<String, Object?> json) {
     final period = Json.child(json, 'period');
     return HomeReport(
+      id: Json.string(json, 'id'),
       number: Json.string(json, 'number'),
       periodStart: Json.day(period, 'start'),
       periodEnd: Json.day(period, 'end'),
       isRead: Json.boolean(json, 'is_read'),
+      publishedAt: Json.dateOrNull(json, 'published_at'),
     );
   }
 }
 
 class const OwnerHome({
+  required final String agencyId,
   required final String agencyName,
   required final String mandantName,
   required final String role,
+  required final String currency,
   required final DateTime monthStart,
   required final Money called,
   required final Money collected,
@@ -117,6 +148,7 @@ class const OwnerHome({
   required final int arrearsMaxDays,
   required final int quotesToDecide,
   required final List<HomeUnit> units,
+  final HomeMandate? mandate,
   final HomePayouts? payouts,
   final HomeReport? lastReport,
 }) {
@@ -125,7 +157,10 @@ class const OwnerHome({
     final arrears = Json.child(month, 'arrears');
     final payouts = Json.childOrNull(json, 'payouts');
     final report = Json.childOrNull(json, 'last_report');
+    final mandate = Json.childOrNull(json, 'mandate');
     return OwnerHome(
+      agencyId: Json.string(Json.child(json, 'agency'), 'id'),
+      currency: Json.string(json, 'currency'),
       agencyName:
           Json.stringOrNull(Json.child(json, 'agency'), 'name') ?? 'Agence',
       mandantName: Json.stringOrNull(Json.child(json, 'mandant'), 'name') ?? '',
@@ -144,8 +179,15 @@ class const OwnerHome({
         for (final unit in Json.list(json['units'], 'units'))
           HomeUnit.fromJson(Json.object(unit, 'lot')),
       ],
+      mandate: mandate == null ? null : HomeMandate.fromJson(mandate),
       payouts: payouts == null ? null : HomePayouts.fromJson(payouts),
       lastReport: report == null ? null : HomeReport.fromJson(report),
     );
   }
+
+  int get lateCount => units.where((u) => u.state == UnitState.late).length;
+
+  int get vacantCount => units.where((u) => u.state == UnitState.vacant).length;
+
+  int get letCount => units.length - vacantCount;
 }

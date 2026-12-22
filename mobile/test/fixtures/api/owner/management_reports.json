@@ -1,0 +1,136 @@
+{
+  "data": [
+    {
+      "id": "0193a5e1-0000-7000-8000-000000000401",
+      "number": "CR-2027-0002",
+      "status": "published",
+      "agency": {
+        "id": "0193a5e1-0000-7000-8000-0000000000b1",
+        "name": "Agence du Lac"
+      },
+      "mandant": {
+        "name": "Robert Fournier"
+      },
+      "period": {
+        "kind": "monthly",
+        "start": "2026-12-01",
+        "end": "2026-12-31"
+      },
+      "currency": "EUR",
+      "sections": [
+        "rent",
+        "fees",
+        "payout",
+        "arrears",
+        "works",
+        "receipts"
+      ],
+      "totals": {
+        "opening_balance": {
+          "amount": 70000,
+          "currency": "EUR"
+        },
+        "collected": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "fees": {
+          "amount": 5880,
+          "currency": "EUR"
+        },
+        "works": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "payout": {
+          "amount": 64120,
+          "currency": "EUR"
+        },
+        "adjustments": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "closing_balance": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      "template_version": "CRG-1",
+      "supersedes_id": null,
+      "published_at": "2027-01-10T10:00:00+00:00",
+      "first_read_at": null
+    },
+    {
+      "id": "0193a5e1-0000-7000-8000-000000000402",
+      "number": "CR-2027-0001",
+      "status": "published",
+      "agency": {
+        "id": "0193a5e1-0000-7000-8000-0000000000b1",
+        "name": "Agence du Lac"
+      },
+      "mandant": {
+        "name": "Robert Fournier"
+      },
+      "period": {
+        "kind": "monthly",
+        "start": "2026-11-01",
+        "end": "2026-11-30"
+      },
+      "currency": "EUR",
+      "sections": [
+        "rent",
+        "fees",
+        "payout",
+        "arrears",
+        "works",
+        "receipts"
+      ],
+      "totals": {
+        "opening_balance": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "collected": {
+          "amount": 70000,
+          "currency": "EUR"
+        },
+        "fees": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "works": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "payout": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "adjustments": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "closing_balance": {
+          "amount": 70000,
+          "currency": "EUR"
+        }
+      },
+      "template_version": "CRG-1",
+      "supersedes_id": null,
+      "published_at": "2027-01-10T10:00:00+00:00",
+      "first_read_at": null
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api.eguardimmo.test/api/v1/owner/management-reports",
+    "per_page": 25,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

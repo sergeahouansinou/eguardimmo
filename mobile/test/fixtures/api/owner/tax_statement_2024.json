@@ -1,0 +1,719 @@
+{
+  "data": {
+    "id": "0193a5e1-0000-7000-8000-0000000000d2",
+    "agency": {
+      "id": "0193a5e1-0000-7000-8000-0000000000b1",
+      "name": "Agence du Lac"
+    },
+    "income_year": 2024,
+    "form_version": "fr-2044-2025",
+    "status": "published",
+    "currency": "EUR",
+    "supersedes_id": null,
+    "has_pdf": true,
+    "published_at": "2025-01-18T12:00:00+00:00",
+    "income": {
+      "income_year": 2024,
+      "form_version": "fr-2044-2025",
+      "currency": "EUR",
+      "provisional": false,
+      "household_complete": true,
+      "properties": [
+        {
+          "property_id": null,
+          "name": "T3 · Limeil-Brévannes",
+          "premises": 1,
+          "co_owners": [],
+          "lines": [
+            {
+              "code": "211",
+              "label": "Loyers bruts encaissés dans l'année (y compris arriérés et avances)",
+              "status": "computed",
+              "exact": {
+                "amount": 900000,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 900000,
+                "currency": "EUR"
+              },
+              "sources": [
+                {
+                  "kind": "rent_collected",
+                  "ref": null,
+                  "amount": {
+                    "amount": 900000,
+                    "currency": "EUR"
+                  }
+                }
+              ],
+              "sources_truncated": false
+            },
+            {
+              "code": "212",
+              "label": "Ligne 212",
+              "status": "to_complete",
+              "exact": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "213",
+              "label": "Ligne 213",
+              "status": "to_complete",
+              "exact": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "214",
+              "label": "Ligne 214",
+              "status": "to_complete",
+              "exact": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "215",
+              "label": "Total des recettes",
+              "status": "total",
+              "exact": {
+                "amount": 900000,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 900000,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "221",
+              "label": "Frais d'administration et de gestion (honoraires)",
+              "status": "computed",
+              "exact": {
+                "amount": 12000,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 12000,
+                "currency": "EUR"
+              },
+              "sources": [
+                {
+                  "kind": "management_fees",
+                  "ref": null,
+                  "amount": {
+                    "amount": 12000,
+                    "currency": "EUR"
+                  }
+                }
+              ],
+              "sources_truncated": false
+            },
+            {
+              "code": "222",
+              "label": "Forfait de frais de gestion (20 € par local)",
+              "status": "computed",
+              "exact": {
+                "amount": 2000,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 2000,
+                "currency": "EUR"
+              },
+              "sources": [
+                {
+                  "kind": "flat_fee",
+                  "ref": null,
+                  "amount": {
+                    "amount": 2000,
+                    "currency": "EUR"
+                  }
+                }
+              ],
+              "sources_truncated": false
+            },
+            {
+              "code": "223",
+              "label": "Primes d'assurance",
+              "status": "computed",
+              "exact": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "224",
+              "label": "Dépenses de réparation, d'entretien et d'amélioration",
+              "status": "computed",
+              "exact": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "224bis",
+              "label": "Ligne 224 bis (travaux de rénovation énergétique)",
+              "status": "to_complete",
+              "exact": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "225",
+              "label": "Ligne 225",
+              "status": "to_complete",
+              "exact": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "226",
+              "label": "Ligne 226",
+              "status": "to_complete",
+              "exact": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "227",
+              "label": "Taxes foncières payées dans l'année (hors taxe d'enlèvement des ordures ménagères)",
+              "status": "computed",
+              "exact": {
+                "amount": 20000,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 20000,
+                "currency": "EUR"
+              },
+              "sources": [
+                {
+                  "kind": "expense",
+                  "ref": null,
+                  "amount": {
+                    "amount": 20000,
+                    "currency": "EUR"
+                  }
+                }
+              ],
+              "sources_truncated": false
+            },
+            {
+              "code": "228",
+              "label": "Ligne 228",
+              "status": "to_complete",
+              "exact": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "229",
+              "label": "Provisions pour charges de copropriété payées dans l'année",
+              "status": "computed",
+              "exact": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "230",
+              "label": "Régularisation des provisions pour charges déduites l'année précédente",
+              "status": "computed",
+              "exact": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "240",
+              "label": "Total des frais et charges",
+              "status": "total",
+              "exact": {
+                "amount": 34000,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 34000,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "250",
+              "label": "Intérêts d'emprunt et frais d'emprunt",
+              "status": "computed",
+              "exact": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 0,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "261",
+              "label": "Total des frais, charges et intérêts d'emprunt",
+              "status": "total",
+              "exact": {
+                "amount": 34000,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 34000,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            },
+            {
+              "code": "263",
+              "label": "Revenu foncier net ou déficit",
+              "status": "total",
+              "exact": {
+                "amount": 866000,
+                "currency": "EUR"
+              },
+              "rounded": {
+                "amount": 866000,
+                "currency": "EUR"
+              },
+              "sources": [],
+              "sources_truncated": false
+            }
+          ]
+        }
+      ],
+      "totals": [
+        {
+          "code": "211",
+          "label": "Loyers bruts encaissés dans l'année (y compris arriérés et avances)",
+          "status": "computed",
+          "exact": {
+            "amount": 900000,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 900000,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "212",
+          "label": "Ligne 212",
+          "status": "to_complete",
+          "exact": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "213",
+          "label": "Ligne 213",
+          "status": "to_complete",
+          "exact": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "214",
+          "label": "Ligne 214",
+          "status": "to_complete",
+          "exact": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "215",
+          "label": "Total des recettes",
+          "status": "total",
+          "exact": {
+            "amount": 900000,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 900000,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "221",
+          "label": "Frais d'administration et de gestion (honoraires)",
+          "status": "computed",
+          "exact": {
+            "amount": 12000,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 12000,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "222",
+          "label": "Forfait de frais de gestion (20 € par local)",
+          "status": "computed",
+          "exact": {
+            "amount": 2000,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 2000,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "223",
+          "label": "Primes d'assurance",
+          "status": "computed",
+          "exact": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "224",
+          "label": "Dépenses de réparation, d'entretien et d'amélioration",
+          "status": "computed",
+          "exact": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "224bis",
+          "label": "Ligne 224 bis (travaux de rénovation énergétique)",
+          "status": "to_complete",
+          "exact": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "225",
+          "label": "Ligne 225",
+          "status": "to_complete",
+          "exact": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "226",
+          "label": "Ligne 226",
+          "status": "to_complete",
+          "exact": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "227",
+          "label": "Taxes foncières payées dans l'année (hors taxe d'enlèvement des ordures ménagères)",
+          "status": "computed",
+          "exact": {
+            "amount": 20000,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 20000,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "228",
+          "label": "Ligne 228",
+          "status": "to_complete",
+          "exact": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "229",
+          "label": "Provisions pour charges de copropriété payées dans l'année",
+          "status": "computed",
+          "exact": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "230",
+          "label": "Régularisation des provisions pour charges déduites l'année précédente",
+          "status": "computed",
+          "exact": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "240",
+          "label": "Total des frais et charges",
+          "status": "total",
+          "exact": {
+            "amount": 34000,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 34000,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "250",
+          "label": "Intérêts d'emprunt et frais d'emprunt",
+          "status": "computed",
+          "exact": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 0,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "261",
+          "label": "Total des frais, charges et intérêts d'emprunt",
+          "status": "total",
+          "exact": {
+            "amount": 34000,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 34000,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        },
+        {
+          "code": "263",
+          "label": "Revenu foncier net ou déficit",
+          "status": "total",
+          "exact": {
+            "amount": 866000,
+            "currency": "EUR"
+          },
+          "rounded": {
+            "amount": 866000,
+            "currency": "EUR"
+          },
+          "sources": [],
+          "sources_truncated": false
+        }
+      ],
+      "micro": {
+        "gross_receipts": {
+          "amount": 900000,
+          "currency": "EUR"
+        },
+        "allowance_bp": 3000,
+        "base_after_allowance": {
+          "amount": 630000,
+          "currency": "EUR"
+        },
+        "threshold": {
+          "amount": 1500000,
+          "currency": "EUR"
+        },
+        "real_base": {
+          "amount": 866000,
+          "currency": "EUR"
+        }
+      },
+      "deficit": {
+        "result": {
+          "amount": 866000,
+          "currency": "EUR"
+        },
+        "interest_part": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "other_part": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "imputable_on_global_income": {
+          "amount": 0,
+          "currency": "EUR"
+        },
+        "carried_forward": {
+          "amount": 0,
+          "currency": "EUR"
+        }
+      },
+      "warnings": [],
+      "warning": "Montants à reporter sur votre déclaration, sans centimes. Cette synthèse est une aide au calcul : elle ne choisit pas votre régime d'imposition, ne remplace pas le conseil d'un expert-comptable et ne dépose rien auprès de l'administration.",
+      "mentions": [
+        "Loyers encaissés dans l'année, y compris arriérés et avances ; dépenses payées dans l'année.",
+        "Les lignes marquées « à compléter » ne sont pas calculées : saisissez-les si vous êtes concerné.",
+        "Montants à 100 % du bien : répartissez-les selon vos droits en cas de propriété partagée."
+      ]
+    }
+  }
+}

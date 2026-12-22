@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "access_id": "0193a5e1-0000-7000-8000-0000000000a1",
+      "agency_id": "0193a5e1-0000-7000-8000-0000000000b1",
+      "agency_name": "Agence du Lac",
+      "mandant_name": "Famille Dossou",
+      "role": "holder",
+      "can_request": true,
+      "current": {
+        "bank_last4": "4321",
+        "active_since": "2026-11-16"
+      },
+      "cooling_until": "2026-11-18",
+      "contested": false,
+      "request": {
+        "id": "0193a5e1-0000-7000-8000-000000000501",
+        "access_id": "0193a5e1-0000-7000-8000-0000000000a1",
+        "status": "pending",
+        "bank_last4": "0189",
+        "holder_name": "Awa Diallo",
+        "requested_at": "2026-11-16T10:00:00+00:00",
+        "code_expires_at": null,
+        "decided_at": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "data": {
+    "id": "0193a5e1-0000-7000-8000-0000000000d1",
+    "reference": "M-2026-0001",
+    "status": "active",
+    "type": {
+      "key": "management",
+      "label": "Mandat de gestion"
+    },
+    "agency": {
+      "id": "0193a5e1-0000-7000-8000-0000000000b1",
+      "name": "Agence du Lac"
+    },
+    "mandant": {
+      "name": "Famille Dossou"
+    },
+    "starts_on": "2026-01-01",
+    "end_date": "2028-12-31",
+    "tacit_renewal": true,
+    "renewal_months": 12,
+    "notice_months": 3,
+    "currency": "XOF",
+    "signed_on": "2025-12-15",
+    "notice_given_on": null,
+    "end_request": null,
+    "terms": {
+      "fee_kind": "percentage",
+      "fee_basis_points": 700,
+      "fee_flat_amount": null,
+      "fee_base": "collected",
+      "fee_minimum_amount": {
+        "amount": 0,
+        "currency": "XOF"
+      },
+      "fee_tax_mode": "excl_tax",
+      "letting_fee_basis_points": null,
+      "works_fee_basis_points": null,
+      "payout_day": 5,
+      "valid_from": "2026-01-01"
+    },
+    "units": [
+      {
+        "id": "0193a5e1-0000-7000-8000-0000000000c1",
+        "reference": "A1",
+        "property_name": "Résidence Les Filaos",
+        "valid_from": "2026-01-01",
+        "end_date": null
+      },
+      {
+        "id": "0193a5e1-0000-7000-8000-0000000000c2",
+        "reference": "B2",
+        "property_name": "Résidence Les Filaos",
+        "valid_from": "2026-01-01",
+        "end_date": null
+      },
+      {
+        "id": "0193a5e1-0000-7000-8000-0000000000c3",
+        "reference": "C3",
+        "property_name": "Résidence Les Filaos",
+        "valid_from": "2026-01-01",
+        "end_date": null
+      }
+    ]
+  }
+}

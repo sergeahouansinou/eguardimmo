@@ -13,6 +13,8 @@ const _unitTypes = {
   'land': 'Terrain',
 };
 
+String unitTypeLabel(String type) => _unitTypes[type] ?? type;
+
 class const OwnerUnit({
   required final String id,
   required final String reference,
@@ -46,5 +48,5 @@ class const OwnerUnit({
     );
   }
 
-  String get typeLabel => _unitTypes[type] ?? type;
+  String get typeLabel => unitTypeLabel(type);
 }
