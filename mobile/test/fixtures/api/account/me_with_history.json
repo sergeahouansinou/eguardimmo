@@ -1,0 +1,12 @@
+{
+  "data": {
+    "id": "0193d2a0-0000-7000-8000-000000000001",
+    "name": "Koffi Adjovi",
+    "email": "koffi.adjovi@exemple.fr",
+    "email_verified_at": "2026-11-20T09:00:00+00:00",
+    "phone": "+33612345678",
+    "avatar_url": null,
+    "last_login_at": "2026-11-22T08:14:00+00:00",
+    "previous_login_at": "2026-11-20T19:02:00+00:00"
+  }
+}

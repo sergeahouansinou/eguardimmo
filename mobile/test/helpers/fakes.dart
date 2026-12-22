@@ -9,6 +9,7 @@ import 'package:eguardimmo/core/services/api_exception.dart';
 import 'package:eguardimmo/core/services/attachment_picker.dart';
 import 'package:eguardimmo/core/services/file_sharer.dart';
 import 'package:eguardimmo/core/services/payment_sheet.dart';
+import 'package:eguardimmo/core/services/phone_launcher.dart';
 import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/core/services/token_storage.dart';
 import 'package:eguardimmo/core/services/url_opener.dart';
@@ -195,6 +196,17 @@ class FakeUrlOpener({var bool opens = true}) extends UrlOpener {
   @override
   Future<bool> openAuthenticator(Uri uri) async {
     opened.add(uri);
+    return opens;
+  }
+}
+
+/// Appels téléphoniques simulés : enregistre chaque numéro, répond [opens].
+class FakePhoneLauncher({var bool opens = true}) extends PhoneLauncher {
+  final List<String> called = [];
+
+  @override
+  Future<bool> call(String phone) async {
+    called.add(phone);
     return opens;
   }
 }

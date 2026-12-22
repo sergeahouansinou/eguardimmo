@@ -18,6 +18,8 @@ class const AppProfile({
   required final String label,
   final String? organization,
   final String? logoVersion,
+  final String? role,
+  final int? count,
 }) {
   static const traveler = AppProfile(
     id: 'traveler',

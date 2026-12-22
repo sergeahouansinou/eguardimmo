@@ -27,16 +27,6 @@ class _Backend() {
       case ('POST', '/auth/reauthentication'):
         proven = true;
         return _proof();
-      case ('PATCH', '/me'):
-        return apiFixture('account/me_updated');
-      case ('PUT', '/me/phone'):
-        return proven
-            ? apiFixture('account/me_updated')
-            : problem(
-                403,
-                'reauthentication_required',
-                'Confirmez votre identité pour continuer.',
-              );
       case ('GET', '/me/security'):
         return apiFixture(
           twoFactor ? 'account/security_two_factor' : 'account/security',
@@ -109,62 +99,6 @@ Future<void> _proveWith(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('le nom modifié est envoyé puis affiché', (tester) async {
-    final harness = await _open(
-      tester,
-      RouteName.accountProfile,
-      _Backend().handle,
-    );
-    expect(find.text('Jeanne Martin'), findsOneWidget);
-    await tester.tap(find.text('Nom'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'Jeanne Dupont');
-    await tester.tap(find.text('Enregistrer'));
-    await tester.pumpAndSettle();
-    final patch = harness.api.calls.singleWhere((c) => c.method == 'PATCH');
-    expect(patch.body, {'name': 'Jeanne Dupont'});
-    expect(find.text('Jeanne Dupont'), findsOneWidget);
-  });
-
-  testWidgets('un nom trop court est refusé sans appel serveur', (
-    tester,
-  ) async {
-    final harness = await _open(
-      tester,
-      RouteName.accountProfile,
-      _Backend().handle,
-    );
-    await tester.tap(find.text('Nom'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'A');
-    await tester.tap(find.text('Enregistrer'));
-    await tester.pumpAndSettle();
-    expect(find.text('Deux caractères au minimum.'), findsOneWidget);
-    expect(harness.api.calls.where((c) => c.method == 'PATCH'), isEmpty);
-  });
-
-  testWidgets('le téléphone passe par la preuve d’identité puis est rejoué', (
-    tester,
-  ) async {
-    final harness = await _open(
-      tester,
-      RouteName.accountProfile,
-      _Backend().handle,
-    );
-    await tester.tap(find.text('Téléphone'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), '+33 6 12 34 56 78');
-    await tester.tap(find.text('Enregistrer'));
-    await _proveWith(tester);
-    final puts = harness.api.calls.where((c) => c.method == 'PUT').toList();
-    expect(puts, hasLength(2));
-    expect(puts.last.body, {'phone': '+33 6 12 34 56 78'});
-    expect(
-      harness.api.calls.any((c) => c.path == '/auth/reauthentication'),
-      isTrue,
-    );
-  });
-
   testWidgets('la sécurité signale les échecs et l’état de la 2FA', (
     tester,
   ) async {

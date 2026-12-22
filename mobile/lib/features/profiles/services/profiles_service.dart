@@ -30,9 +30,19 @@ class const ProfilesService(
     final label = Json.string(json, 'label');
     switch (space) {
       case 'tenant':
-        return AppProfile(id: 'tenant', kind: ProfileKind.tenant, label: label);
+        return AppProfile(
+          id: 'tenant',
+          kind: ProfileKind.tenant,
+          label: label,
+          count: Json.integerOrNull(Json.child(json, 'meta'), 'links'),
+        );
       case 'owner':
-        return AppProfile(id: 'owner', kind: ProfileKind.owner, label: label);
+        return AppProfile(
+          id: 'owner',
+          kind: ProfileKind.owner,
+          label: label,
+          count: Json.integerOrNull(Json.child(json, 'meta'), 'links'),
+        );
       case 'organization':
         final meta = Json.child(json, 'meta');
         final organization = Json.string(meta, 'organization');
@@ -47,6 +57,7 @@ class const ProfilesService(
             label: label,
             organization: organization,
             logoVersion: logoVersion,
+            role: Json.stringOrNull(meta, 'role'),
           ),
           'individual' => AppProfile(
             id: id,
@@ -54,6 +65,7 @@ class const ProfilesService(
             label: label,
             organization: organization,
             logoVersion: logoVersion,
+            role: Json.stringOrNull(meta, 'role'),
           ),
           final other => _skip('type d’organisation « $other »'),
         };

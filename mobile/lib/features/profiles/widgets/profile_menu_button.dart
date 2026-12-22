@@ -64,7 +64,7 @@ class const ProfileMenuButton({super.key}) extends StatelessWidget {
   );
 }
 
-String _homeOf(ProfileKind kind) => switch (kind) {
+String homeOfProfile(ProfileKind kind) => switch (kind) {
   ProfileKind.traveler => RouteName.explore,
   ProfileKind.tenant => RouteName.tenantHome,
   ProfileKind.owner => RouteName.ownerHome,
@@ -82,7 +82,7 @@ Future<void> openProfileMenu(BuildContext context) {
         onSelected: (profile) {
           viewModel.select(profile);
           Navigator.of(sheetContext).pop();
-          RouterManager.go(navigator, _homeOf(profile.kind));
+          RouterManager.go(navigator, homeOfProfile(profile.kind));
         },
       ),
     ),

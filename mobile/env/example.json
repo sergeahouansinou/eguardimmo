@@ -10,5 +10,9 @@
   "GOOGLE_CLIENT_ID": "[À RENSEIGNER] identifiant client OAuth Google (public) ; vide : bouton Google masqué",
   "GOOGLE_SERVER_CLIENT_ID": "[À RENSEIGNER] identifiant client web Google (audience vérifiée par le serveur)",
   "APPLE_SIGN_IN": "false",
-  "SEBOOK_URL": "https://sebook.example.com"
+  "SEBOOK_URL": "https://sebook.example.com",
+  "CONTACT_PHONE": "[À RENSEIGNER] numéro de contact au format international, par exemple +33 1 80 00 00 00",
+  "CONTACT_EMAIL": "[À RENSEIGNER] adresse e-mail de contact affichée dans À propos",
+  "WEBSITE_URL": "[À RENSEIGNER] https://… site public d'eGuardImmo",
+  "STORE_URL": "[À RENSEIGNER] https://… page de l'application sur le magasin (mise à jour, avis, partage)"
 }

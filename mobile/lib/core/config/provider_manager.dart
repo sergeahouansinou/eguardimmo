@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
 import '../../features/account/services/account_service.dart';
+import '../../features/account/services/appearance_service.dart';
 import '../../features/account/services/privacy_service.dart';
+import '../../features/account/viewmodels/appearance_viewmodel.dart';
 import '../../features/agency/campaigns/campaigns_providers.dart';
 import '../../features/agency/home/services/agency_home_service.dart';
 import '../../features/agency/organization/organization_providers.dart';
@@ -50,6 +52,7 @@ import '../services/app_clock.dart';
 import '../services/attachment_picker.dart';
 import '../services/file_sharer.dart';
 import '../services/payment_sheet.dart';
+import '../services/phone_launcher.dart';
 import '../services/photo_picker.dart';
 import '../services/token_storage.dart';
 import '../services/url_opener.dart';
@@ -73,6 +76,7 @@ final List<SingleChildWidget> independentServices = [
   Provider<PhotoPicker>(create: (_) => PhotoPicker()),
   Provider<AttachmentPicker>(create: (_) => AttachmentPicker()),
   Provider<UrlOpener>(create: (_) => const UrlOpener()),
+  Provider<PhoneLauncher>(create: (_) => const PhoneLauncher()),
   Provider<SocialSignIn>(
     create: (_) => PlatformSocialSignIn(AppConfig.current),
   ),
@@ -111,6 +115,9 @@ final List<SingleChildWidget> dependentServices = [
       context.read<AuthPreferencesService>(),
       context.read<ApiClient>(),
     )..load(),
+  ),
+  ChangeNotifierProvider<AppearanceViewModel>(
+    create: (_) => AppearanceViewModel(AppearanceService())..load(),
   ),
   ProxyProvider3<ApiClient, MediaCache, SessionViewModel, MediaRepository>(
     create: (context) =>

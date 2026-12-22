@@ -37,7 +37,7 @@ abstract final class Fixtures() {
   static Map<String, Object?> tenantProfile() => {
     'space': 'tenant',
     'label': 'Locataire',
-    'meta': {'leases': 1},
+    'meta': {'links': 1},
   };
 
   static Map<String, Object?> ownerProfile() => {

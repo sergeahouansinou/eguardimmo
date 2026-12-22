@@ -9,6 +9,7 @@ import 'package:eguardimmo/core/services/app_clock.dart';
 import 'package:eguardimmo/core/services/attachment_picker.dart';
 import 'package:eguardimmo/core/services/file_sharer.dart';
 import 'package:eguardimmo/core/services/payment_sheet.dart';
+import 'package:eguardimmo/core/services/phone_launcher.dart';
 import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/core/services/token_storage.dart';
 import 'package:eguardimmo/core/services/url_opener.dart';
@@ -75,6 +76,7 @@ Future<Harness> pumpApp(
   DateTime? now,
   Map<String, Object> preferences = const {},
   SocialSignIn? social,
+  FakePhoneLauncher? phones,
 }) async {
   SharedPreferences.setMockInitialValues(preferences);
   await initializeDateFormatting('fr_FR');
@@ -107,6 +109,7 @@ Future<Harness> pumpApp(
           Provider<FileSharer>.value(value: sharer),
           Provider<MediaCache>.value(value: MemoryMediaCache()),
           Provider<UrlOpener>.value(value: opener),
+          Provider<PhoneLauncher>.value(value: phones ?? FakePhoneLauncher()),
           Provider<AuthPreferencesService>(
             create: (_) => AuthPreferencesService(),
           ),
