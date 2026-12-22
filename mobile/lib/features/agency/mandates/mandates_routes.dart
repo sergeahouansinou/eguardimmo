@@ -12,7 +12,6 @@ import '../../profiles/widgets/profile_route_gate.dart';
 import '../widgets/agency_gate.dart';
 import 'display/mandates_display_specs.dart';
 import 'models/mandant.dart';
-import 'models/mandate.dart';
 import 'models/mandate_options.dart';
 import 'screens/mandant_detail_screen.dart';
 import 'screens/mandants_screen.dart';
@@ -75,7 +74,19 @@ Widget? agencyMandatesPage(String? name, Object? arguments) => switch (name) {
       ),
       _access(organization),
       ChangeNotifierProvider(
-        create: (_) => ListDisplayController<Mandate>(mandatesDisplay)..load(),
+        create: (c) => MandateFormViewModel(
+          c.read<MandatesService>(),
+          c.read<MandateOptionsService>(),
+          organization,
+        ),
+      ),
+      ChangeNotifierProvider<SearchOptionsViewModel<PartyOption>>(
+        create: (c) =>
+            partySearch(c.read<MandateOptionsService>(), organization),
+      ),
+      ChangeNotifierProvider<SearchOptionsViewModel<UnitOption>>(
+        create: (c) =>
+            unitSearch(c.read<MandateOptionsService>(), organization),
       ),
     ],
     child: (_) => const MandatesScreen(),
@@ -163,7 +174,7 @@ Widget _mandate(String id) => _page(
         MandateFilePicker.instance,
         organization,
         id,
-      ),
+      )..load(),
     ),
     ChangeNotifierProvider<SearchOptionsViewModel<UnitOption>>(
       create: (c) => unitSearch(c.read<MandateOptionsService>(), organization),

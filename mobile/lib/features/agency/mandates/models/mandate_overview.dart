@@ -1,5 +1,6 @@
 import '../../../../core/models/money.dart';
 import '../../../../core/utils/json_reader.dart';
+import 'mandate_documents.dart';
 import 'mandate_enums.dart';
 
 enum MandateEventType(final String key, final String label) {
@@ -59,16 +60,19 @@ class const MandateLetting({
 class const MandateOverview({
   required final List<MandateEvent> history,
   required final Map<String, String> fileNames,
+  required final List<OverviewDocument> documents,
   required final List<MandateLetting> lettings,
   required final Money? payable,
   required final DateTime? nextPayoutOn,
 }) {
   factory MandateOverview.fromJson(Map<String, Object?> json) {
     final names = <String, String>{};
+    final documents = <OverviewDocument>[];
     for (final entry in Json.list(json['documents'], 'pièces')) {
-      final document = Json.object(entry, 'pièce');
-      final fileId = Json.stringOrNull(document, 'file_id');
-      if (fileId != null) names[fileId] = Json.string(document, 'name');
+      final document = OverviewDocument.tryParse(Json.object(entry, 'pièce'));
+      if (document == null) continue;
+      names[document.fileId] = document.name;
+      documents.add(document);
     }
     final payable = Json.childOrNull(Json.child(json, 'mandant'), 'payable');
     return MandateOverview(
@@ -77,6 +81,7 @@ class const MandateOverview({
           MandateEvent.fromJson(Json.object(event, 'événement')),
       ],
       fileNames: names,
+      documents: documents,
       lettings: [
         for (final letting in Json.list(json['units'], 'lots'))
           MandateLetting.fromJson(Json.object(letting, 'lot')),

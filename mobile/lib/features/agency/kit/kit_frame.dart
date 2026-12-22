@@ -217,8 +217,8 @@ class const KitRootHeader({super.key, final List<Widget> actions = const []})
         KitLayout.gutter,
         4,
       ),
-      child: SizedBox(
-        height: 48,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
         child: Row(
           spacing: 10,
           children: [
@@ -230,6 +230,7 @@ class const KitRootHeader({super.key, final List<Widget> actions = const []})
             ),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

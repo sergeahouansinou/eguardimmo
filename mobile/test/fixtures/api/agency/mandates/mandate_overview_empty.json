@@ -1,0 +1,83 @@
+{
+  "data": {
+    "mandate": {
+      "id": "01a1ef81-6000-7000-8000-000000000001"
+    },
+    "mandant": {
+      "id": "01a1ef81-4fb3-73be-8cc0-2f2e71a78af1",
+      "display_name": "SCI Delmas",
+      "type": "company",
+      "legal_form": null,
+      "email": null,
+      "is_archived": false,
+      "payable": {
+        "amount": {
+          "amount": 62000,
+          "currency": "EUR"
+        },
+        "next_payout_on": "2027-01-05"
+      }
+    },
+    "agency": {
+      "name": "Agence Rhône Immo"
+    },
+    "units": [
+      {
+        "unit": {
+          "id": "01a1ef81-4fa8-7008-9649-57ef36d615d7",
+          "reference": "LOT-28755",
+          "property": {
+            "id": "01a1ef81-4fa7-73e7-83f2-ee41e69f4bee",
+            "name": "Résidence Roy"
+          }
+        },
+        "lease": {
+          "id": "01a1ef81-6700-7000-8000-000000000001",
+          "reference": "BAIL-2026-001"
+        },
+        "tenants": [
+          {
+            "id": "01a1ef81-4fb3-73be-8cc0-2f2e71a78b01",
+            "display_name": "Camille Martin"
+          }
+        ],
+        "rent_total": {
+          "amount": 85000,
+          "currency": "EUR"
+        },
+        "state": "debt"
+      }
+    ],
+    "counts": {
+      "units": 1
+    },
+    "documents": [],
+    "payouts": [],
+    "history": [
+      {
+        "type": "signed",
+        "date": "2026-01-01",
+        "unit_id": null,
+        "amount": null,
+        "batch_number": null
+      },
+      {
+        "type": "amended",
+        "date": "2026-07-01",
+        "unit_id": null,
+        "amount": null,
+        "batch_number": null
+      },
+      {
+        "type": "payout_executed",
+        "date": "2026-12-05",
+        "unit_id": null,
+        "amount": {
+          "amount": 61000,
+          "currency": "EUR"
+        },
+        "batch_number": "RV-2026-12"
+      }
+    ]
+  }
+}

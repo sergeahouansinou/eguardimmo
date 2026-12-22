@@ -30,6 +30,8 @@ class const LibraryFile({
   required final String mimeType,
   required final int sizeBytes,
   required final bool readable,
+  required final String kind,
+  required final DateTime? filedAt,
 }) {
   factory LibraryFile.fromJson(Map<String, Object?> json) {
     final file = Json.child(json, 'file');
@@ -39,6 +41,30 @@ class const LibraryFile({
       mimeType: Json.string(file, 'mime_type'),
       sizeBytes: Json.integer(file, 'size_bytes'),
       readable: Json.string(file, 'scan_status') == 'clean',
+      kind: Json.string(json, 'kind'),
+      filedAt: Json.dateOrNull(json, 'created_at'),
+    );
+  }
+}
+
+/// Pièce listée par la vue d'ensemble du mandat (Reporting) : pièces
+/// partagées ou retirées du partage, et mandat signé.
+class const OverviewDocument({
+  required final String kind,
+  required final String name,
+  required final DateTime date,
+  required final String fileId,
+  required final bool isShared,
+}) {
+  static OverviewDocument? tryParse(Map<String, Object?> json) {
+    final fileId = Json.stringOrNull(json, 'file_id');
+    if (fileId == null) return null;
+    return OverviewDocument(
+      kind: Json.string(json, 'kind'),
+      name: Json.string(json, 'name'),
+      date: Json.day(json, 'date'),
+      fileId: fileId,
+      isShared: Json.boolean(json, 'is_shared'),
     );
   }
 }

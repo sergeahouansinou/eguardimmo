@@ -64,12 +64,16 @@ class const KitDock({
                 children: [
                   if (action.icon != null)
                     Icon(action.icon, size: 18, color: KitColors.accentDark),
-                  Text(
-                    action.label,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: KitColors.accentDark,
+                  Flexible(
+                    child: Text(
+                      action.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: KitColors.accentDark,
+                      ),
                     ),
                   ),
                 ],
@@ -211,9 +215,10 @@ class const _Secondary({required final KitDockAction action})
         onTap: action.onPressed,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 64, maxWidth: 86),
-          child: SizedBox(
-            height: 40,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (action.icon != null)

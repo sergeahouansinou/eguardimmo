@@ -43,6 +43,7 @@ class MandatesApi() {
   Object? endRequest = mandatesFixture('end_request_none');
   Object? documents = mandatesFixture('documents');
   Object? library = mandatesFixture('library');
+  Object? overview = mandatesFixture('mandate_overview');
   Object? termDefaults = mandatesFixture('term_defaults');
   Object? mandants = mandatesFixture('mandants');
   Object? activeList = mandatesFixture('list_active');
@@ -84,6 +85,9 @@ class MandatesApi() {
       'GET' => _read(rest, call.query ?? const {}),
       'DOWNLOAD' => pdfBytes(),
       'POST' when rest == '/mandates' => mandatesFixture('created'),
+      'POST' when rest == '/documents/library' => mandatesFixture(
+        'library_filed',
+      ),
       'POST' when rest.endsWith('/documents/files') => mandatesFixture(
         'file_uploaded',
       ),
@@ -100,9 +104,7 @@ class MandatesApi() {
     if (rest == detailPath) return detail;
     if (rest == '$detailPath/end-request') return endRequest;
     if (rest == '$detailPath/documents') return documents;
-    if (rest == '$reporting/mandates/$mandateId') {
-      return mandatesFixture('mandate_overview');
-    }
+    if (rest == '$reporting/mandates/$mandateId') return overview;
     if (rest == '$reporting/mandates/$mandateId/termination-preview') {
       return mandatesFixture('termination_preview');
     }

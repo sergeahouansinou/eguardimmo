@@ -93,12 +93,19 @@ class const MandatesService(final ApiClient _api) {
     );
   }
 
-  Future<String> create(String organization, NewMandateCommand command) async {
+  Future<({String id, String reference})> create(
+    String organization,
+    NewMandateCommand command,
+  ) async {
     final body = await _api.post(
       '${_org(organization)}/mandates',
       body: command.toJson(),
     );
-    return Json.string(Json.data(body, 'mandat'), 'id');
+    final mandate = Json.data(body, 'mandat');
+    return (
+      id: Json.string(mandate, 'id'),
+      reference: Json.string(mandate, 'reference'),
+    );
   }
 
   Future<void> update(

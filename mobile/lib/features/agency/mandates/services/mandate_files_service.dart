@@ -95,6 +95,24 @@ class const MandateFilesService(final ApiClient _api) {
     ),
   );
 
+  /// Dépose une pièce dans la bibliothèque du mandat : elle y reste, non
+  /// partagée, jusqu'à ce que l'agence la partage avec le mandant.
+  Future<void> fileToLibrary(
+    String organization,
+    String mandateId,
+    PickedFile file,
+  ) async {
+    await _api.post(
+      '${_org(organization)}/documents/library',
+      body: FormData.fromMap({
+        'file': MultipartFile.fromBytes(file.bytes, filename: file.name),
+        'kind': 'other',
+        'subject_type': 'mandate',
+        'subject_id': PathIds.uuid(mandateId),
+      }),
+    );
+  }
+
   Future<DownloadedFile> download(
     String organization,
     String fileId,

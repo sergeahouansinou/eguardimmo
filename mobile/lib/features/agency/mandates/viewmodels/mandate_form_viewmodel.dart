@@ -26,8 +26,10 @@ class MandateFormViewModel(
 }) extends AsyncViewModel<MandateFormSetup>
     with IdempotentWrites<MandateFormSetup> {
   String? _savedId;
+  String? _savedReference;
 
   String? get savedId => _savedId;
+  String? get savedReference => _savedReference;
 
   @override
   Future<MandateFormSetup> fetch() async {
@@ -46,10 +48,12 @@ class MandateFormViewModel(
     );
   }
 
-  Future<WriteResult> create(NewMandateCommand command) => write(
-    'create|${command.toJson()}',
-    (_) async => _savedId = await _service.create(organization, command),
-  );
+  Future<WriteResult> create(NewMandateCommand command) =>
+      write('create|${command.toJson()}', (_) async {
+        final created = await _service.create(organization, command);
+        _savedId = created.id;
+        _savedReference = created.reference;
+      });
 
   Future<WriteResult> update(MandateChanges changes) {
     final existing = state.dataOrNull?.existing;
