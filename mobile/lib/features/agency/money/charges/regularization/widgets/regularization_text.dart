@@ -5,7 +5,6 @@ import '../../../../../../core/utils/formatters.dart';
 import '../../../../../../core/widgets/status_pill.dart';
 import '../../common/models/charges_enums.dart';
 import '../models/exercise.dart';
-import '../models/statement_overview.dart';
 import '../models/statement_summary.dart';
 
 abstract final class RegularizationText() {
@@ -18,6 +17,10 @@ abstract final class RegularizationText() {
         start,
         endExclusive.subtract(const Duration(days: 1)),
       );
+
+  static String periodRange(DateTime start, DateTime endExclusive) =>
+      '${Formatters.dateLong(start)} → '
+      '${Formatters.dateLong(endExclusive.subtract(const Duration(days: 1)))}';
 
   static String joined(Iterable<String?> parts) =>
       parts.whereType<String>().where((p) => p.isNotEmpty).join(' · ');
@@ -46,20 +49,6 @@ abstract final class RegularizationText() {
     label: statement.status.label,
     tone: statementTone(statement.status),
   );
-
-  static Widget rowState(StatementRow row) {
-    if (row.status == StatementStatus.failed) {
-      return StatusPill(label: row.status.label, tone: PillTone.danger);
-    }
-    return StatusPill(
-      label: row.state.label,
-      tone: switch (row.state) {
-        StatementState.draft => PillTone.info,
-        StatementState.sent => PillTone.warning,
-        StatementState.settled => PillTone.success,
-      },
-    );
-  }
 
   static String balance(StatementSummary statement) =>
       statement.balance.minor == 0

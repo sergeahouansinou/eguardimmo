@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../../core/theme/app_spacing.dart';
-import '../../../../../../core/widgets/app_button.dart';
-import '../../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../../core/widgets/app_sheet.dart';
 import '../../../../../../core/widgets/app_text_field.dart';
 import '../../../../../../core/widgets/form_sheet.dart';
 import '../../common/models/charges_enums.dart';
 import '../models/exercise_input.dart';
+import 'shared/reg_segments.dart';
+
+const reasonLengthMessage = 'Le motif doit contenir entre 3 et 255 caractères.';
 
 String? _reasonError(String? value) {
   final length = value?.trim().length ?? 0;
-  if (length < 3) return 'Indiquez un motif (3 caractères au moins).';
-  return null;
+  return length < 3 || length > 255 ? reasonLengthMessage : null;
 }
+
+const _basisLabels = {
+  PlanBasis.lateStatement: 'Décompte tardif',
+  PlanBasis.agreement: 'Accord avec le locataire',
+};
 
 Future<PlanInput?> askInstallmentPlan(BuildContext context) =>
     showAppSheet<PlanInput>(context, builder: (_) => const _PlanSheet());
@@ -47,29 +52,29 @@ class _PlanSheetState() extends State<_PlanSheet> {
   Widget build(BuildContext context) => Form(
     key: _formKey,
     child: FormSheet(
-      title: 'Échelonner sur douze mois',
-      submitLabel: 'Enregistrer l’échéancier',
+      title: 'Plan en 12 mensualités',
+      submitLabel: 'Enregistrer le plan',
       onSubmit: _submit,
       children: [
-        Text(
-          'Le solde est réparti sur douze mensualités. L’échéancier est tracé avec son fondement et son motif.',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        Wrap(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
           children: [
-            for (final basis in PlanBasis.values)
-              AppChoiceChip(
-                label: basis.label,
-                selected: _basis == basis,
-                onSelected: () => setState(() => _basis = basis),
-              ),
+            Text('Fondement *', style: Theme.of(context).textTheme.labelLarge),
+            RegSegments<PlanBasis>(
+              semanticLabel: 'Fondement',
+              options: [
+                for (final entry in _basisLabels.entries)
+                  (entry.key, entry.value),
+              ],
+              selected: _basis,
+              onChanged: (value) => setState(() => _basis = value),
+            ),
           ],
         ),
         AppTextField(
-          label: 'Motif',
-          placeholder: 'Ex. Demande écrite du locataire du 3 mars',
+          label: 'Motif *',
+          placeholder: 'Ex. accord écrit du locataire',
           controller: _reason,
           maxLines: 3,
           maxLength: 255,
@@ -104,35 +109,22 @@ class _RectifySheetState() extends State<_RectifySheet> {
   @override
   Widget build(BuildContext context) => Form(
     key: _formKey,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    child: FormSheet(
+      title: 'Rectifier le décompte',
+      submitLabel: 'Rectifier le décompte',
+      onSubmit: _submit,
       children: [
-        FormSheet(
-          title: 'Rectifier ce décompte',
-          submitLabel: 'Ouvrir la rectification',
-          onSubmit: _submit,
-          children: [
-            Text(
-              'Un nouvel exercice est ouvert pour recalculer ce décompte. Le décompte émis reste consultable jusqu’à son remplacement.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            AppTextField(
-              label: 'Motif',
-              placeholder: 'Ex. Facture d’eau omise',
-              controller: _reason,
-              maxLines: 3,
-              maxLength: 255,
-              validator: _reasonError,
-            ),
-          ],
+        Text(
+          'Le décompte émis est remplacé par un nouveau calcul ; l’ancien reste consultable.',
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
-        const SizedBox(height: AppSpacing.sm),
-        AppButton(
-          label: 'Revenir',
-          style: AppButtonStyle.outline,
-          expanded: true,
-          onPressed: () => Navigator.of(context).pop(),
+        AppTextField(
+          label: 'Motif de la rectification *',
+          placeholder: 'Ex. facture de chauffage corrigée par le syndic',
+          controller: _reason,
+          maxLines: 3,
+          maxLength: 255,
+          validator: _reasonError,
         ),
       ],
     ),

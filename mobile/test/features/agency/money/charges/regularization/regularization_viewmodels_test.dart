@@ -7,6 +7,7 @@ import 'package:eguardimmo/features/agency/money/charges/common/models/charges_c
 import 'package:eguardimmo/features/agency/money/charges/common/models/charges_enums.dart';
 import 'package:eguardimmo/features/agency/money/charges/regularization/models/exercise.dart';
 import 'package:eguardimmo/features/agency/money/charges/regularization/models/exercise_input.dart';
+import 'package:eguardimmo/features/agency/money/charges/regularization/models/regularization_filters.dart';
 import 'package:eguardimmo/features/agency/money/charges/regularization/services/exercises_service.dart';
 import 'package:eguardimmo/features/agency/money/charges/regularization/services/keys_service.dart';
 import 'package:eguardimmo/features/agency/money/charges/regularization/services/statements_service.dart';
@@ -14,7 +15,6 @@ import 'package:eguardimmo/features/agency/money/charges/regularization/viewmode
 import 'package:eguardimmo/features/agency/money/charges/regularization/viewmodels/exercises_viewmodel.dart';
 import 'package:eguardimmo/features/agency/money/charges/regularization/viewmodels/items_editor_viewmodel.dart';
 import 'package:eguardimmo/features/agency/money/charges/regularization/viewmodels/keys_viewmodel.dart';
-import 'package:eguardimmo/features/agency/money/charges/regularization/viewmodels/new_exercise_viewmodel.dart';
 import 'package:eguardimmo/features/agency/money/charges/regularization/viewmodels/statement_viewmodel.dart';
 import 'package:eguardimmo/features/agency/money/charges/regularization/viewmodels/statements_overview_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -227,43 +227,6 @@ void main() {
     });
   });
 
-  group('création d’un exercice', () {
-    const input = NewExerciseInput(
-      propertyId: propertyId,
-      periodStart: '2025-01-01',
-      periodEnd: '2026-01-01',
-    );
-
-    test('succès : identifiant du nouvel exercice conservé', () async {
-      final viewModel = NewExerciseViewModel(_kit().exercises, agencyOrgId);
-      expect(await viewModel.create(input), isA<WriteDone>());
-      expect(viewModel.createdId, newExerciseId);
-    });
-
-    test('422 : erreurs par champ remontées', () async {
-      final server = ChargesApi();
-      server.script['POST /charges/exercises'] = [
-        refusal(
-          422,
-          'validation_failed',
-          'Les données sont invalides.',
-          fieldErrors: {
-            'period_end': ['La fin doit suivre le début.'],
-          },
-        ),
-      ];
-      final viewModel = NewExerciseViewModel(
-        _kit(server).exercises,
-        agencyOrgId,
-      );
-      final result = await viewModel.create(input) as WriteRefused;
-      expect(result.fieldErrors['period_end'], [
-        'La fin doit suivre le début.',
-      ]);
-      expect(viewModel.createdId, isNull);
-    });
-  });
-
   group('édition des postes', () {
     final detail = ExerciseDetail.fromJson(exerciseViewJson());
 
@@ -367,7 +330,7 @@ void main() {
 
   group('vue d’ensemble des décomptes', () {
     test(
-      'onglet, bien et tri changent la requête et repartent de la page 1',
+      'statut, bien et recherche changent la requête et repartent de la page 1',
       () async {
         final k = _kit();
         final viewModel = StatementsOverviewViewModel(
@@ -375,17 +338,117 @@ void main() {
           agencyOrgId,
         );
         await viewModel.load();
-        await viewModel.selectTab('draft');
+        await viewModel.selectStatus(RegularizationStatusFilter.toIssue);
         await viewModel.selectProperty(propertyId);
-        await viewModel.selectSort('balance', descending: true);
         await viewModel.search('Hernandez');
         final last = k.api.calls.last.query!;
         expect(last['tab'], 'draft');
         expect(last['property'], propertyId);
-        expect(last['sort'], 'balance');
-        expect(last['direction'], 'desc');
         expect(last['q'], 'Hernandez');
         expect(last['page'], 1);
+      },
+    );
+
+    test(
+      '« À émettre » et « Échecs » se distinguent par le statut des lignes',
+      () async {
+        final server = ChargesApi()
+          ..overview = overviewJson(
+            rows: [
+              overviewRowJson(state: 'draft', status: 'computed'),
+              overviewRowJson(
+                id: failedStatementId,
+                state: 'draft',
+                status: 'failed',
+              ),
+            ],
+            total: 2,
+          );
+        final viewModel = StatementsOverviewViewModel(
+          _kit(server).statements,
+          agencyOrgId,
+        );
+        await viewModel.load();
+        await viewModel.selectStatus(RegularizationStatusFilter.toIssue);
+        final overview = viewModel.state.dataOrNull!;
+        expect(
+          [for (final r in viewModel.visibleRows(overview)) r.id],
+          [statementId],
+        );
+        await viewModel.selectStatus(RegularizationStatusFilter.failed);
+        expect(
+          [
+            for (final r in viewModel.visibleRows(viewModel.state.dataOrNull!))
+              r.id,
+          ],
+          [failedStatementId],
+        );
+      },
+    );
+
+    test('résultat : complément, remboursement, équilibré', () async {
+      final server = ChargesApi()
+        ..overview = overviewJson(
+          rows: [
+            overviewRowJson(balance: 15000),
+            overviewRowJson(id: failedStatementId, balance: -4000),
+            overviewRowJson(id: newExerciseId, balance: 0),
+          ],
+          total: 3,
+        );
+      final viewModel = StatementsOverviewViewModel(
+        _kit(server).statements,
+        agencyOrgId,
+      );
+      await viewModel.load();
+      Future<List<String>> ids(BalanceKind kind) async {
+        await viewModel.selectKind(kind);
+        return [
+          for (final r in viewModel.visibleRows(viewModel.state.dataOrNull!))
+            r.id,
+        ];
+      }
+
+      expect(await ids(BalanceKind.claim), [statementId]);
+      expect(await ids(BalanceKind.refund), [failedStatementId]);
+      expect(await ids(BalanceKind.balanced), [newExerciseId]);
+      await viewModel.resetFilters();
+      expect(viewModel.kind, BalanceKind.all);
+      expect(viewModel.visibleRows(viewModel.state.dataOrNull!), hasLength(3));
+    });
+
+    test('filtre côté client : toutes les pages sont chargées', () async {
+      final server = ChargesApi()
+        ..overview = overviewJson(lastPage: 2, total: 2);
+      final k = _kit(server);
+      final viewModel = StatementsOverviewViewModel(k.statements, agencyOrgId);
+      await viewModel.load();
+      server.script['GET /charges/statements/overview'] = [
+        overviewJson(lastPage: 2, total: 2),
+        overviewJson(
+          page: 2,
+          lastPage: 2,
+          total: 2,
+          rows: [overviewRowJson(id: failedStatementId)],
+        ),
+      ];
+      await viewModel.selectKind(BalanceKind.claim);
+      expect(viewModel.state.dataOrNull!.rows, hasLength(2));
+      expect(k.api.calls.last.query!['page'], 2);
+    });
+
+    test(
+      'exercice : année choisie transmise, années du serveur conservées',
+      () async {
+        final k = _kit();
+        final viewModel = StatementsOverviewViewModel(
+          k.statements,
+          agencyOrgId,
+        );
+        await viewModel.load();
+        expect(viewModel.years, [2025, 2024]);
+        await viewModel.selectYear(2024);
+        expect(k.api.calls.last.query!['year'], 2024);
       },
     );
 
@@ -426,13 +489,22 @@ void main() {
 
   group('fiche de décompte', () {
     StatementViewModel statement(_Kit k) =>
-        StatementViewModel(k.statements, agencyOrgId, statementId);
+        StatementViewModel(k.statements, k.exercises, agencyOrgId, statementId);
+
+    test('fiche : décompte et exercice lus ensemble', () async {
+      final viewModel = statement(_kit());
+      await viewModel.load();
+      final view = viewModel.state.dataOrNull!;
+      expect(view.statement.summary.id, statementId);
+      expect(view.exercise.propertyId, propertyId);
+      expect(view.tenantName, isNull);
+    });
 
     test('plan d’échelonnement : corps, relecture avec le plan', () async {
       final k = _kit();
       final viewModel = statement(k);
       await viewModel.load();
-      expect(viewModel.state.dataOrNull!.canPlan, isTrue);
+      expect(viewModel.state.dataOrNull!.statement.canPlan, isTrue);
       final result = await viewModel.recordPlan(
         const PlanInput(PlanBasis.agreement, 'Accord écrit'),
       );
@@ -441,7 +513,7 @@ void main() {
         'basis': 'agreement',
         'reason': 'Accord écrit',
       });
-      expect(viewModel.state.dataOrNull!.canPlan, isFalse);
+      expect(viewModel.state.dataOrNull!.statement.canPlan, isFalse);
     });
 
     test('plan refusé : 422 avec ses erreurs par champ', () async {
@@ -483,7 +555,10 @@ void main() {
         isA<WriteDone>(),
       );
       expect(k.writes().single.body, {'tenant_visible': true});
-      expect(viewModel.state.dataOrNull!.files.single.tenantVisible, isTrue);
+      expect(
+        viewModel.state.dataOrNull!.statement.files.single.tenantVisible,
+        isTrue,
+      );
     });
 
     test('décompte absent : 404 affiché', () async {

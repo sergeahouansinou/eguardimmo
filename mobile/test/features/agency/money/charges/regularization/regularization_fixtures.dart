@@ -19,6 +19,7 @@ const consumptionKeyId = '01a1ef81-7400-7000-8000-000000000002';
 const expenseId = '01a1ef81-7500-7000-8000-000000000001';
 const fileId = '01a1ef81-7600-7000-8000-000000000001';
 const newExerciseId = '01a1ef81-7000-7000-8000-000000000009';
+const tenantPartyId = '01a1ef81-7800-7000-8000-000000000001';
 
 String get chargesPath => '/org/$agencyOrgId/charges';
 String get exercisePath => '$chargesPath/exercises/$exerciseId';
@@ -287,6 +288,49 @@ Map<String, Object?> overviewJson({
   },
 };
 
+Map<String, Object?> partyJson({
+  String id = tenantPartyId,
+  String name = 'Camille Hernandez',
+  String? email = 'camille@example.test',
+}) => {
+  'id': id,
+  'kind': 'person',
+  'display_name': name,
+  'primary_email': email,
+  'primary_phone': null,
+  'is_anonymized': false,
+  'archived_at': null,
+};
+
+Map<String, Object?> tenancyJson({
+  List<Map<String, Object?>>? leases,
+  String partyId = tenantPartyId,
+}) => {
+  'party': {
+    'id': partyId,
+    'display_name': 'Camille Hernandez',
+    'kind': 'person',
+    'is_anonymized': false,
+  },
+  'leases':
+      leases ??
+      [
+        {
+          'id': leaseId,
+          'reference': 'BAIL-0012',
+          'role': 'tenant',
+          'phase': 'active',
+          'main_unit': {
+            'id': unitA,
+            'reference': 'Apt 3B',
+            'property': {'id': propertyId, 'name': 'Résidence Roy'},
+          },
+          'since': '2024-01-01',
+          'end_date': null,
+        },
+      ],
+};
+
 Map<String, Object?> pageOf(List<Object?> data) => {
   'data': data,
   'links': {'first': null, 'last': null, 'prev': null, 'next': null},
@@ -323,6 +367,10 @@ class ChargesApi() {
     'data': [keyJson(), keyJson(id: consumptionKeyId, kind: 'consumption')],
   };
   Object? expenses = pageOf([expenseJson()]);
+  Object? parties = pageOf([partyJson()]);
+  Object? tenancies = {
+    'data': [tenancyJson()],
+  };
   final Map<String, List<Object?>> script = {};
 
   static final units = pageOf([
@@ -392,8 +440,13 @@ class ChargesApi() {
           },
         ],
       },
+      '/parties' => parties,
+      '/leases/tenancies' => tenancies,
       '/charges/exercises' => exerciseList,
       '/charges/exercises/$exerciseId' => {'data': exerciseView},
+      '/charges/exercises/$newExerciseId' => {
+        'data': exerciseViewJson(id: newExerciseId),
+      },
       '/charges/expenses' => expenses,
       '/charges/statements/overview' => overview,
       '/charges/statements/$statementId' => {'data': statement},

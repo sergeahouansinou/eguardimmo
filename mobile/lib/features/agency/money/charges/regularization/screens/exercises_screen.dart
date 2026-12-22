@@ -3,12 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../../../../../../core/display/display_list_view.dart';
 import '../../../../../../core/display/list_display_controller.dart';
-import '../../../../../../core/routes/app_routes.dart';
 import '../../../../../../core/routes/route_args.dart';
 import '../../../../../../core/theme/app_spacing.dart';
 import '../../../../../../core/widgets/app_button.dart';
 import '../../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../../core/widgets/sub_page_scaffold.dart';
+import '../../../money_route_names.dart';
 import '../../charges_route_names.dart';
 import '../../common/models/charges_choices.dart';
 import '../../common/models/charges_enums.dart';
@@ -26,8 +26,8 @@ class const ExercisesScreen({super.key}) extends StatelessWidget {
     final choices = context.chargesChoices;
     final permissions = context.chargesPermissions;
     return SubPageScaffold(
-      title: 'Régularisation de charges',
-      fallbackRoute: RouteName.agencyMoneyHome,
+      title: 'Exercices de régularisation',
+      fallbackRoute: MoneyRoutes.exercises,
       action: permissions.write
           ? TextButton(
               onPressed: () async {
@@ -87,12 +87,6 @@ class const _Links() extends StatelessWidget {
   Widget build(BuildContext context) => Wrap(
     spacing: AppSpacing.sm,
     children: [
-      AppButton(
-        label: 'Décomptes des locataires',
-        style: AppButtonStyle.outline,
-        onPressed: () =>
-            Navigator.pushNamed<Object?>(context, ChargesRoutes.statements),
-      ),
       AppButton(
         label: 'Clés de répartition',
         style: AppButtonStyle.outline,

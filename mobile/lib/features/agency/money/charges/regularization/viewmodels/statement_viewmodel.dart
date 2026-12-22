@@ -1,23 +1,38 @@
 import '../../../../../../core/state/async_view_model.dart';
 import '../../../../../../core/state/idempotent_writes.dart';
 import '../models/exercise_input.dart';
-import '../models/statement.dart';
+import '../models/statement_overview.dart';
+import '../models/statement_view.dart';
+import '../services/exercises_service.dart';
 import '../services/statements_service.dart';
 import 'guarded_writes.dart';
 
 class StatementViewModel(
   final StatementsService _service,
+  final ExercisesService _exercises,
   final String organization,
   final String id, {
+  final StatementRow? row,
   super.logger,
-}) extends AsyncViewModel<Statement>
-    with IdempotentWrites<Statement>, GuardedWrites<Statement> {
+}) extends AsyncViewModel<StatementView>
+    with IdempotentWrites<StatementView>, GuardedWrites<StatementView> {
   String? _rectificationId;
 
   String? get rectificationId => _rectificationId;
 
   @override
-  Future<Statement> fetch() => _service.show(organization, id);
+  Future<StatementView> fetch() async {
+    final statement = await _service.show(organization, id);
+    final exercise = await _exercises.show(
+      organization,
+      statement.summary.exerciseId,
+    );
+    return StatementView(
+      statement: statement,
+      exercise: exercise.exercise,
+      row: row,
+    );
+  }
 
   String get pdfPath => _service.pdfPath(organization, id);
 
