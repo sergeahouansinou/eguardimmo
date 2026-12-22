@@ -1,0 +1,187 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-d200-7000-8000-000000000001",
+      "property": {
+        "id": "01a1ef81-d100-7000-8000-000000000001",
+        "name": "Appartement T3 · Limeil-Brévannes"
+      },
+      "parent_unit_id": null,
+      "unit_type": {
+        "id": "01a1ef81-d400-7000-8000-000000000001",
+        "key": "appartement",
+        "label": "Appartement",
+        "semantic_key": "residential"
+      },
+      "reference": "U-T3",
+      "floor": 0,
+      "surface_hundredths": 7200,
+      "characteristics": {
+        "rooms": 3
+      },
+      "custom_fields": {},
+      "photo_count": 0,
+      "cover_photo_id": null,
+      "lock_version": 1,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-d200-7000-8000-000000000002",
+      "property": {
+        "id": "01a1ef81-d100-7000-8000-000000000002",
+        "name": "Résidence Les Palmiers"
+      },
+      "parent_unit_id": null,
+      "unit_type": {
+        "id": "01a1ef81-d400-7000-8000-000000000001",
+        "key": "appartement",
+        "label": "Appartement",
+        "semantic_key": "residential"
+      },
+      "reference": "U-A12",
+      "floor": 0,
+      "surface_hundredths": 4800,
+      "characteristics": {
+        "rooms": 2
+      },
+      "custom_fields": {},
+      "photo_count": 0,
+      "cover_photo_id": null,
+      "lock_version": 1,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-d200-7000-8000-000000000003",
+      "property": {
+        "id": "01a1ef81-d100-7000-8000-000000000002",
+        "name": "Résidence Les Palmiers"
+      },
+      "parent_unit_id": null,
+      "unit_type": {
+        "id": "01a1ef81-d400-7000-8000-000000000001",
+        "key": "appartement",
+        "label": "Appartement",
+        "semantic_key": "residential"
+      },
+      "reference": "U-B07",
+      "floor": 0,
+      "surface_hundredths": 6500,
+      "characteristics": {
+        "rooms": 3
+      },
+      "custom_fields": {},
+      "photo_count": 0,
+      "cover_photo_id": null,
+      "lock_version": 1,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-d200-7000-8000-000000000004",
+      "property": {
+        "id": "01a1ef81-d100-7000-8000-000000000002",
+        "name": "Résidence Les Palmiers"
+      },
+      "parent_unit_id": null,
+      "unit_type": {
+        "id": "01a1ef81-d400-7000-8000-000000000001",
+        "key": "appartement",
+        "label": "Appartement",
+        "semantic_key": "residential"
+      },
+      "reference": "U-C03",
+      "floor": 0,
+      "surface_hundredths": 5200,
+      "characteristics": {
+        "rooms": 2
+      },
+      "custom_fields": {},
+      "photo_count": 0,
+      "cover_photo_id": null,
+      "lock_version": 1,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-d200-7000-8000-000000000005",
+      "property": {
+        "id": "01a1ef81-d100-7000-8000-000000000003",
+        "name": "Villa avec jardin"
+      },
+      "parent_unit_id": null,
+      "unit_type": {
+        "id": "01a1ef81-d400-7000-8000-000000000002",
+        "key": "maison",
+        "label": "Maison",
+        "semantic_key": "residential"
+      },
+      "reference": "U-VIL",
+      "floor": 0,
+      "surface_hundredths": 11000,
+      "characteristics": {
+        "rooms": 5
+      },
+      "custom_fields": {},
+      "photo_count": 0,
+      "cover_photo_id": null,
+      "lock_version": 1,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-d200-7000-8000-000000000006",
+      "property": {
+        "id": "01a1ef81-d100-7000-8000-000000000004",
+        "name": "Studio Carrières-sous-Poissy"
+      },
+      "parent_unit_id": null,
+      "unit_type": {
+        "id": "01a1ef81-d400-7000-8000-000000000002",
+        "key": "studio",
+        "label": "Studio",
+        "semantic_key": "residential"
+      },
+      "reference": "AUTO-U-133-1",
+      "floor": 0,
+      "surface_hundredths": 2400,
+      "characteristics": {},
+      "custom_fields": {},
+      "photo_count": 0,
+      "cover_photo_id": null,
+      "lock_version": 1,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-d200-7000-8000-000000000007",
+      "property": {
+        "id": "01a1ef81-d100-7000-8000-000000000002",
+        "name": "Résidence Les Palmiers"
+      },
+      "parent_unit_id": "01a1ef81-d200-7000-8000-000000000002",
+      "unit_type": {
+        "id": "01a1ef81-d400-7000-8000-000000000002",
+        "key": "cave",
+        "label": "Cave",
+        "semantic_key": "residential"
+      },
+      "reference": "U-CAVE-1",
+      "floor": 0,
+      "surface_hundredths": 400,
+      "characteristics": {},
+      "custom_fields": {},
+      "photo_count": 0,
+      "cover_photo_id": null,
+      "lock_version": 1,
+      "archived_at": null
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api.eguardimmo.test/api/v1/org/01a1ef81-4fa4-73ad-ab23-9b20322e4204/units",
+    "per_page": 100,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

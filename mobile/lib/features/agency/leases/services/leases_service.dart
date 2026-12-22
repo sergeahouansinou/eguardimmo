@@ -10,11 +10,13 @@ import '../models/lease_summary.dart';
 class const TermChange({
   required final String componentTermId,
   final int? amount,
+  final bool? indexed,
   final bool close = false,
 }) {
   Map<String, Object?> toJson() => {
     'component_term_id': PathIds.uuid(componentTermId),
     'amount': ?amount,
+    'indexed': ?indexed,
     'close': close,
   };
 }

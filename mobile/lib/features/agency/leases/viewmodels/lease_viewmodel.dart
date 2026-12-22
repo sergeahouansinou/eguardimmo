@@ -4,6 +4,7 @@ import '../../../../core/services/api_exception.dart';
 import '../../../../core/state/async_view_model.dart';
 import '../../../../core/state/idempotent_writes.dart';
 import '../../../../core/utils/api_error_text.dart';
+import '../../suppliers/viewmodels/parallel_reads.dart';
 import '../models/lease_detail.dart';
 import '../models/lease_enums.dart';
 import '../services/lease_follow_up_service.dart';
@@ -28,10 +29,10 @@ class LeaseViewModel(
 
   @override
   Future<LeaseView> fetch() async {
-    final (lease, history) = await (
+    final (lease, history) = await readBoth(
       _service.lease(organization, id),
       _service.terms(organization, id),
-    ).wait;
+    );
     return LeaseView(lease: lease, history: history);
   }
 
@@ -70,6 +71,20 @@ class LeaseViewModel(
           signedFileId: fileId,
         );
       });
+
+  Future<WriteResult> saveNote(String? note) => _act(
+    (lease) => _service.update(organization, id, {
+      'lock_version': lease.lockVersion,
+      'note': note == null || note.trim().isEmpty ? null : note.trim(),
+    }),
+  );
+
+  Future<WriteResult> setTacitRenewal(bool value) => _act(
+    (lease) => _service.update(organization, id, {
+      'lock_version': lease.lockVersion,
+      'tacit_renewal': value,
+    }),
+  );
 
   Future<WriteResult> cancel() => _act(
     (lease) =>

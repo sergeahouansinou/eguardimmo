@@ -1,0 +1,19 @@
+{
+  "data": {
+    "lease_id": "01a1ef81-c100-7000-8000-0000000000a1",
+    "balance": {
+      "amount": 0,
+      "currency": "EUR"
+    },
+    "overdue": {
+      "amount": 0,
+      "currency": "EUR"
+    },
+    "advance": {
+      "amount": 0,
+      "currency": "EUR"
+    },
+    "unpaid_count": 0,
+    "oldest_unpaid_due_date": null
+  }
+}

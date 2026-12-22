@@ -4,6 +4,7 @@ import '../../../../core/services/api_exception.dart';
 import '../../../../core/state/async_view_model.dart';
 import '../../../../core/state/idempotent_writes.dart';
 import '../../../../core/utils/api_error_text.dart';
+import '../../suppliers/viewmodels/parallel_reads.dart';
 import '../models/lease_enums.dart';
 import '../models/lease_follow_up.dart';
 import '../services/lease_follow_up_service.dart';
@@ -67,10 +68,10 @@ class LeaseFollowUpViewModel(
 
   @override
   Future<LeaseFollowUp> fetch() async {
-    final (notices, insurance) = await (
+    final (notices, insurance) = await readBoth(
       _service.noticeRequests(organization, leaseId),
       _service.insurance(organization, leaseId),
-    ).wait;
+    );
     return LeaseFollowUp(notices: notices, insurance: insurance);
   }
 

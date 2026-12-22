@@ -1,24 +1,29 @@
 import 'dart:async';
 
+import '../../../../core/display/list_display_options.dart';
 import '../../../../core/services/api_exception.dart';
 import '../../../../core/state/async_view_model.dart';
 import '../../../../core/utils/api_error_text.dart';
 import '../../../../core/utils/cursor_pages.dart';
+import '../models/lease_enums.dart';
 import '../models/lease_summary.dart';
 import '../services/leases_service.dart';
 
-enum LeaseListFilter(
-  final String label,
-  final String? phase,
-  final bool archived,
-) {
-  all('Tous', null, false),
-  running('En cours', 'running', false),
-  upcoming('À venir', 'upcoming', false),
-  notice('Congé donné', 'notice', false),
-  ended('Terminés', 'ended', false),
-  draft('Brouillons', 'draft', false),
-  archivedOnly('Archivés', null, true),
+enum LeaseStatusTab(final String label, final LeasePhase? phase) {
+  all('Tous', null),
+  running('En cours', LeasePhase.running),
+  notice('Préavis', LeasePhase.notice),
+  upcoming('À venir', LeasePhase.upcoming),
+  draft('Brouillons', LeasePhase.draft),
+  ended('Terminés', LeasePhase.ended),
+}
+
+enum LeaseRegimeFilter(final String label, final String? key) {
+  all('Tous', null),
+  unfurnished('Logement vide', 'fr.residential.unfurnished'),
+  furnished('Logement meublé', 'fr.residential.furnished'),
+  mobility('Bail mobilité', 'fr.residential.mobility'),
+  commonLaw('Droit commun', 'fr.common_law'),
 }
 
 class LeasesListViewModel(
@@ -28,7 +33,9 @@ class LeasesListViewModel(
 }) extends AsyncViewModel<List<LeaseSummary>> {
   static const maxPages = 100;
 
-  LeaseListFilter _filter = LeaseListFilter.all;
+  LeaseStatusTab _tab = LeaseStatusTab.all;
+  LeaseRegimeFilter _regime = LeaseRegimeFilter.all;
+  bool _archived = false;
   String _query = '';
   String? _cursor;
   int _generation = 0;
@@ -36,24 +43,72 @@ class LeasesListViewModel(
   bool _loadingMore = false;
   String? _moreError;
 
-  LeaseListFilter get filter => _filter;
+  LeaseStatusTab get tab => _tab;
+  LeaseRegimeFilter get regime => _regime;
+  bool get archived => _archived;
   String get query => _query;
   bool get loadingMore => _loadingMore;
   String? get moreError => _moreError;
   bool get hasMore => _cursor != null;
+  bool get filtersActive => _regime != LeaseRegimeFilter.all || _archived;
 
-  Future<void> select(LeaseListFilter filter) {
-    if (filter == _filter) return Future.value();
-    _filter = filter;
-    return load(keepPrevious: false);
+  List<LeaseSummary> get _scoped {
+    final needle = ListDisplaySpec.fold(_query.trim());
+    return [
+      for (final lease in state.dataOrNull ?? const <LeaseSummary>[])
+        if ((_regime.key == null || lease.regimeKey == _regime.key) &&
+            (needle.isEmpty || _haystack(lease).contains(needle)))
+          lease,
+    ];
   }
 
-  Future<void> search(String query) {
+  List<LeaseSummary> get visible => [
+    for (final lease in _scoped)
+      if (_tab.phase == null || lease.phase == _tab.phase) lease,
+  ];
+
+  int count(LeaseStatusTab tab) => tab.phase == null
+      ? _scoped.length
+      : _scoped.where((lease) => lease.phase == tab.phase).length;
+
+  static String _haystack(LeaseSummary lease) => ListDisplaySpec.fold(
+    [
+      lease.reference,
+      lease.mainUnit?.propertyName,
+      lease.mainUnit?.reference,
+      ...lease.tenants.map((tenant) => tenant.label),
+    ].whereType<String>().join(' '),
+  );
+
+  void selectTab(LeaseStatusTab tab) {
+    if (tab == _tab) return;
+    _tab = tab;
+    notifySafely();
+  }
+
+  void search(String query) {
     final cleaned = query.trim();
-    if (cleaned == _query) return Future.value();
+    if (cleaned == _query) return;
     _query = cleaned;
+    notifySafely();
+  }
+
+  Future<void> applyFilters({
+    required LeaseRegimeFilter regime,
+    required bool archived,
+  }) {
+    final reload = archived != _archived;
+    _regime = regime;
+    _archived = archived;
+    if (!reload) {
+      notifySafely();
+      return Future.value();
+    }
     return load(keepPrevious: false);
   }
+
+  Future<void> resetFilters() =>
+      applyFilters(regime: LeaseRegimeFilter.all, archived: false);
 
   @override
   void resetForKeyChange() {
@@ -66,13 +121,8 @@ class LeasesListViewModel(
   @override
   String messageFor(ApiException error) => ApiErrorText.of(error);
 
-  Future<CursorPage<LeaseSummary>> _page(String? cursor) => _service.page(
-    organization,
-    phase: _filter.phase,
-    archived: _filter.archived,
-    q: _query,
-    cursor: cursor,
-  );
+  Future<CursorPage<LeaseSummary>> _page(String? cursor) =>
+      _service.page(organization, archived: _archived, cursor: cursor);
 
   @override
   Future<List<LeaseSummary>> fetch() async {
@@ -102,7 +152,7 @@ class LeasesListViewModel(
         if (_pages >= maxPages) {
           _moreError =
               'Liste partielle : trop de baux pour tout afficher. '
-              'Affinez la recherche.';
+              'Les résultats peuvent être incomplets.';
           _cursor = null;
           break;
         }

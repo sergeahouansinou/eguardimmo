@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-c100-7000-8000-0000000000b7",
+      "reference": "BAIL-2019-0002",
+      "jurisdiction": "FR",
+      "regime_key": "fr.residential.unfurnished",
+      "status": "terminated",
+      "phase": "ended",
+      "starts_on": "2019-01-01",
+      "end_date": "2021-12-31",
+      "duration_months": 36,
+      "tacit_renewal": true,
+      "periodicity": "monthly",
+      "currency": "EUR",
+      "main_unit": {
+        "id": "01a1ef81-c300-7000-8000-0000000000c7",
+        "reference": "T2-4",
+        "property": {
+          "id": "01a1ef81-c400-7000-8000-0000000000d5",
+          "name": "T2 Champs-sur-Marne"
+        }
+      },
+      "tenants": [
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e8",
+          "display_name": "Rodrigue Koutonde",
+          "kind": "person",
+          "is_anonymized": false
+        }
+      ],
+      "lock_version": 3,
+      "archived_at": "2026-05-02T10:00:00+00:00"
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

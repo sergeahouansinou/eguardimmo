@@ -81,7 +81,7 @@ void main() {
     await form.load();
     form.chooseRegime(form.regimes.last);
     expect(form.draft.durationText, '12');
-    expect(form.draft.regime?.key, 'fr_furnished_residential');
+    expect(form.draft.regime?.key, 'fr.residential.furnished');
   });
 
   test('pays sans régime : message dédié et poursuite impossible', () async {
@@ -124,7 +124,7 @@ void main() {
       final call = server.writes.single;
       expect(call.path, '/org/$agencyOrgId/leases');
       final body = call.body! as Map<String, Object?>;
-      expect(body['regime_key'], 'fr_unfurnished_residential');
+      expect(body['regime_key'], 'fr.residential.unfurnished');
       expect(body['starts_on'], '2026-12-01');
       expect(body['units'], [
         {'unit_id': unitId, 'is_main': true},
@@ -189,7 +189,7 @@ void main() {
     await form.load();
     expect(form.isEdit, isTrue);
     expect(form.draft.signed, isFalse);
-    expect(form.draft.regime?.key, 'fr_unfurnished_residential');
+    expect(form.draft.regime?.key, 'fr.residential.unfurnished');
     form.update((draft) => draft.note = 'Nouvelle note');
     final result = await form.submit();
     expect(result, isA<WriteDone>());

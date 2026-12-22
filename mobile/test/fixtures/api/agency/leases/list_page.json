@@ -1,0 +1,206 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-c100-7000-8000-0000000000a1",
+      "reference": "BAIL-2026-0001",
+      "jurisdiction": "FR",
+      "regime_key": "fr.residential.unfurnished",
+      "status": "signed",
+      "phase": "running",
+      "starts_on": "2026-03-01",
+      "end_date": "2029-02-28",
+      "duration_months": 36,
+      "tacit_renewal": true,
+      "periodicity": "monthly",
+      "currency": "EUR",
+      "main_unit": {
+        "id": "01a1ef81-c300-7000-8000-0000000000c1",
+        "reference": "A12",
+        "property": {
+          "id": "01a1ef81-c400-7000-8000-0000000000d1",
+          "name": "Résidence Les Tilleuls"
+        }
+      },
+      "tenants": [
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e1",
+          "display_name": "Awa Diallo",
+          "kind": "person",
+          "is_anonymized": false
+        },
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e2",
+          "display_name": "Koffi Mensah",
+          "kind": "person",
+          "is_anonymized": false
+        }
+      ],
+      "lock_version": 3,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-c100-7000-8000-0000000000b2",
+      "reference": "BAIL-2026-0002",
+      "jurisdiction": "FR",
+      "regime_key": "fr.residential.furnished",
+      "status": "signed",
+      "phase": "running",
+      "starts_on": "2026-01-01",
+      "end_date": "2026-12-31",
+      "duration_months": 12,
+      "tacit_renewal": true,
+      "periodicity": "monthly",
+      "currency": "EUR",
+      "main_unit": {
+        "id": "01a1ef81-c300-7000-8000-0000000000c2",
+        "reference": "B07",
+        "property": {
+          "id": "01a1ef81-c400-7000-8000-0000000000d1",
+          "name": "Résidence Les Tilleuls"
+        }
+      },
+      "tenants": [
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e3",
+          "display_name": "Célestin Houdo",
+          "kind": "person",
+          "is_anonymized": false
+        }
+      ],
+      "lock_version": 3,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-c100-7000-8000-0000000000b3",
+      "reference": "BAIL-2026-0011",
+      "jurisdiction": "FR",
+      "regime_key": "fr.residential.unfurnished",
+      "status": "signed",
+      "phase": "notice",
+      "starts_on": "2025-06-01",
+      "end_date": "2028-05-31",
+      "duration_months": 36,
+      "tacit_renewal": true,
+      "periodicity": "monthly",
+      "currency": "EUR",
+      "main_unit": {
+        "id": "01a1ef81-c300-7000-8000-0000000000c3",
+        "reference": "V-1",
+        "property": {
+          "id": "01a1ef81-c400-7000-8000-0000000000d2",
+          "name": "Villa des Pins"
+        }
+      },
+      "tenants": [
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e4",
+          "display_name": "Ariane Euri",
+          "kind": "person",
+          "is_anonymized": false
+        }
+      ],
+      "lock_version": 3,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-c100-7000-8000-0000000000b4",
+      "reference": "BAIL-2027-0001",
+      "jurisdiction": "FR",
+      "regime_key": "fr.residential.unfurnished",
+      "status": "signed",
+      "phase": "upcoming",
+      "starts_on": "2027-01-01",
+      "end_date": "2029-12-31",
+      "duration_months": 36,
+      "tacit_renewal": true,
+      "periodicity": "monthly",
+      "currency": "EUR",
+      "main_unit": {
+        "id": "01a1ef81-c300-7000-8000-0000000000c4",
+        "reference": "U-004",
+        "property": {
+          "id": "01a1ef81-c400-7000-8000-0000000000d3",
+          "name": "Studio Carrières-sous-Poissy"
+        }
+      },
+      "tenants": [
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e5",
+          "display_name": "Cédric Kirk",
+          "kind": "person",
+          "is_anonymized": false
+        }
+      ],
+      "lock_version": 3,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-c100-7000-8000-0000000000b5",
+      "reference": "BAIL-2026-0014",
+      "jurisdiction": "FR",
+      "regime_key": "fr.residential.mobility",
+      "status": "draft",
+      "phase": "draft",
+      "starts_on": "2026-12-15",
+      "end_date": "2027-10-14",
+      "duration_months": 10,
+      "tacit_renewal": false,
+      "periodicity": "monthly",
+      "currency": "EUR",
+      "main_unit": {
+        "id": "01a1ef81-c300-7000-8000-0000000000c5",
+        "reference": "U-133",
+        "property": {
+          "id": "01a1ef81-c400-7000-8000-0000000000d3",
+          "name": "Studio Carrières-sous-Poissy"
+        }
+      },
+      "tenants": [
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e6",
+          "display_name": "Samson Kadja",
+          "kind": "person",
+          "is_anonymized": false
+        }
+      ],
+      "lock_version": 3,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-c100-7000-8000-0000000000b6",
+      "reference": "BAIL-2026-0003",
+      "jurisdiction": "FR",
+      "regime_key": "fr.common_law",
+      "status": "signed",
+      "phase": "running",
+      "starts_on": "2026-02-01",
+      "end_date": "2027-01-31",
+      "duration_months": 12,
+      "tacit_renewal": false,
+      "periodicity": "monthly",
+      "currency": "EUR",
+      "main_unit": {
+        "id": "01a1ef81-c300-7000-8000-0000000000c6",
+        "reference": "P-12",
+        "property": {
+          "id": "01a1ef81-c400-7000-8000-0000000000d4",
+          "name": "Garage couvert Champs"
+        }
+      },
+      "tenants": [
+        {
+          "id": "01a1ef81-c500-7000-8000-0000000000e7",
+          "display_name": "Eugène Tonon",
+          "kind": "person",
+          "is_anonymized": false
+        }
+      ],
+      "lock_version": 3,
+      "archived_at": null
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

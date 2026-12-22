@@ -3,7 +3,7 @@
     "id": "01a1ef81-c100-7000-8000-0000000000a1",
     "reference": "BAIL-2026-0001",
     "jurisdiction": "FR",
-    "regime_key": "fr_unfurnished_residential",
+    "regime_key": "fr.residential.unfurnished",
     "status": "signed",
     "phase": "running",
     "starts_on": "2026-01-01",

@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
-import '../../../core/display/list_display_controller.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
 import '../../../core/routes/route_error_screen.dart';
@@ -13,15 +12,17 @@ import '../services/agency_access_service.dart';
 import '../shared/agency_scope.dart';
 import '../shared/lookup_service.dart';
 import '../viewmodels/agency_access_viewmodels.dart';
-import 'display/lease_display_specs.dart';
 import 'models/lease_action_args.dart';
-import 'models/lease_summary.dart';
+import 'pages/lease_end_pages.dart';
+import 'pages/lease_unit_choice_page.dart';
 import 'screens/lease_action_screen.dart';
 import 'screens/lease_form_screen.dart';
 import 'screens/lease_screen.dart';
 import 'screens/leases_screen.dart';
+import 'services/lease_extras_service.dart';
 import 'services/lease_follow_up_service.dart';
 import 'services/leases_service.dart';
+import 'viewmodels/lease_extras_viewmodel.dart';
 import 'viewmodels/lease_follow_up_viewmodels.dart';
 import 'viewmodels/lease_form_viewmodel.dart';
 import 'viewmodels/lease_viewmodel.dart';
@@ -34,10 +35,6 @@ Widget? leasesPage(String? name, Object? arguments) => switch (name) {
       ChangeNotifierProvider(
         create: (c) =>
             LeasesListViewModel(c.read<LeasesService>(), organization)..load(),
-      ),
-      ChangeNotifierProvider(
-        create: (_) =>
-            ListDisplayController<LeaseSummary>(leasesDisplay)..load(),
       ),
       _access(organization),
     ],
@@ -60,6 +57,10 @@ Widget? leasesPage(String? name, Object? arguments) => switch (name) {
     final LeaseActionArgs args when args.isValid => _action(args),
     _ => const RouteErrorScreen(),
   },
+  RouteName.agencyLeaseUnitChoice => leaseUnitChoicePage(arguments),
+  RouteName.agencyLeaseTermination => leaseTerminationPage(arguments),
+  RouteName.agencyLeaseRenewal => leaseRenewalPage(arguments),
+  RouteName.agencyLeaseAttestation => leaseAttestationPage(arguments),
   _ => null,
 };
 
@@ -86,13 +87,12 @@ Widget _lease(String id) => agencyScope(
         id,
       )..load(),
     ),
+    Provider(create: (c) => LeaseExtrasService(c.read<ApiClient>())),
     ChangeNotifierProvider(
-      key: ValueKey('documents-$id'),
-      create: (c) => LeaseDocumentsViewModel(
-        c.read<LeaseFollowUpService>(),
-        organization,
-        id,
-      ),
+      key: ValueKey('extras-$id'),
+      create: (c) =>
+          LeaseExtrasViewModel(c.read<LeaseExtrasService>(), organization, id)
+            ..load(),
     ),
     ChangeNotifierProvider(
       key: ValueKey('follow-up-$id'),

@@ -1,0 +1,94 @@
+{
+  "data": {
+    "id": "01a1ef81-c100-7000-8000-0000000000a1",
+    "reference": "BAIL-2026-0001",
+    "phase": "running",
+    "state": "up_to_date",
+    "letting": "long_term",
+    "regime_key": "fr.residential.unfurnished",
+    "start_date": "2026-01-01",
+    "end_date": "2028-12-31",
+    "departure_on": null,
+    "currency": "EUR",
+    "is_archived": false,
+    "unit": {
+      "id": "01a1ef81-c300-7000-8000-0000000000c1",
+      "reference": "A12",
+      "property": {
+        "id": "01a1ef81-c400-7000-8000-0000000000d1",
+        "name": "Résidence Les Tilleuls"
+      },
+      "address": "12 rue des Lilas, 94450 Limeil-Brévannes",
+      "unit_type": {
+        "key": "apartment_t3",
+        "semantic_key": "apartment"
+      },
+      "surface_hundredths": 6200,
+      "floor": 2
+    },
+    "tenants": [
+      {
+        "id": "01a1ef81-c500-7000-8000-0000000000e1",
+        "display_name": "Awa Diallo",
+        "portal_active": true
+      },
+      {
+        "id": "01a1ef81-c500-7000-8000-0000000000e2",
+        "display_name": "Koffi Mensah",
+        "portal_active": false
+      }
+    ],
+    "mandant": {
+      "id": "01a1ef81-c500-7000-8000-0000000000f9",
+      "display_name": "Marc Lefèvre"
+    },
+    "rent": {
+      "rent": { "amount": 85000, "currency": "EUR" },
+      "charges": { "amount": 5000, "currency": "EUR" },
+      "vat": { "amount": 0, "currency": "EUR" },
+      "total": { "amount": 90000, "currency": "EUR" },
+      "deposit": { "amount": 85000, "currency": "EUR" }
+    },
+    "debt": null,
+    "next_revision_on": "2027-01-01",
+    "insurance": { "state": "expiring", "until": "2026-12-31" },
+    "guarantors": [
+      {
+        "id": "01a1ef81-c500-7000-8000-0000000000e3",
+        "display_name": "Mamadou Diallo"
+      }
+    ],
+    "mandate": {
+      "id": "01a1ef81-b100-7000-8000-000000000001",
+      "reference": "MAND-2026-0003",
+      "status": "active",
+      "fee": {
+        "kind": "percentage",
+        "basis_points": 800,
+        "flat_amount": null,
+        "base": "rent_collected",
+        "tax_mode": "included"
+      }
+    },
+    "duration_months": 36,
+    "tacit_renewal": false,
+    "due_day": 5,
+    "periodicity": "monthly",
+    "billing_timing": "advance",
+    "payment_method": "transfer",
+    "revision_index": "irl",
+    "signed_on": "2026-01-01",
+    "has_signed_file": true,
+    "notice": null,
+    "deposit_held": { "amount": 85000, "currency": "EUR" },
+    "last_payment": null,
+    "next_due": null,
+    "installments": {
+      "total": 12,
+      "paid": 11,
+      "unpaid": 0,
+      "settled_on": {}
+    },
+    "counts": { "documents": 2, "inspections": 1 }
+  }
+}

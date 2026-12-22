@@ -66,6 +66,10 @@ abstract final class RouteName() {
   static const agencyTenant = '$agencyTenantsHome/fiche';
   static const agencyTenantNew = '$agencyTenantsHome/nouveau';
   static const agencyTenantEdit = '$agencyTenantsHome/modifier';
+  static const agencyTenantImport = '$agencyTenantsHome/importer';
+  static const agencyTenantOpeningBalance =
+      '$agencyTenantsHome/solde-ouverture';
+  static const agencyTenantReceipts = '$agencyTenantsHome/quittances';
   static const agencyRecoveryHome = '$agencyHome/recouvrement';
   static const agencyRecoveryCase = '$agencyRecoveryHome/dossier';
   static const agencyRecoveryOpen = '$agencyRecoveryHome/ouvrir';
@@ -77,6 +81,11 @@ abstract final class RouteName() {
   static const agencyLeasesHome = '$agencyHome/baux';
   static const agencyLeaseForm = '$agencyLeasesHome/formulaire';
   static const agencyLeaseAction = '$agencyLeasesHome/action';
+  static const agencyLeasePropertyChoice = '$agencyLeasesHome/choix-bien';
+  static const agencyLeaseUnitChoice = '$agencyLeasesHome/choix-logement';
+  static const agencyLeaseTermination = '$agencyLeasesHome/resiliation';
+  static const agencyLeaseRenewal = '$agencyLeasesHome/renouvellement';
+  static const agencyLeaseAttestation = '$agencyLeasesHome/attestation';
   static const agencyVisitsHome = '$agencyHome/visites';
   static const agencyVisit = '$agencyVisitsHome/detail';
   static const agencyVisitForm = '$agencyVisitsHome/formulaire';

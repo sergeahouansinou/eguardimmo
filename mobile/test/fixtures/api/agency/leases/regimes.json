@@ -1,7 +1,7 @@
 {
   "data": [
     {
-      "key": "fr_unfurnished_residential",
+      "key": "fr.residential.unfurnished",
       "label": "Logement vide (loi du 6 juillet 1989)",
       "jurisdiction": "FR",
       "currency": "EUR",
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "key": "fr_furnished_residential",
+      "key": "fr.residential.furnished",
       "label": "Logement meublé",
       "jurisdiction": "FR",
       "currency": "EUR",

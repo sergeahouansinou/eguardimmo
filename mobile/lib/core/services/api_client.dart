@@ -285,8 +285,24 @@ class ApiClient({
       code: body['code'] is String ? body['code']! as String : null,
       fieldErrors: fieldErrors,
       retryAfterSeconds: retryAfter,
+      extensions: {
+        for (final MapEntry(:key, :value) in body.entries)
+          if (!_problemMembers.contains(key)) key: value,
+      },
     );
   }
+
+  static const _problemMembers = {
+    'type',
+    'title',
+    'status',
+    'detail',
+    'instance',
+    'code',
+    'errors',
+    'message',
+    'retry_after',
+  };
 
   /// `Retry-After` : nombre de secondes ou date HTTP.
   static int? _retryAfterHeader(String? value) {

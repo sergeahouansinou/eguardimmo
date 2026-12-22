@@ -23,6 +23,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fakes.dart';
@@ -75,6 +76,7 @@ Future<Harness> pumpApp(
   DateTime? now,
   Map<String, Object> preferences = const {},
   SocialSignIn? social,
+  List<SingleChildWidget> extraProviders = const [],
 }) async {
   SharedPreferences.setMockInitialValues(preferences);
   await initializeDateFormatting('fr_FR');
@@ -120,6 +122,7 @@ Future<Harness> pumpApp(
             value: PaymentRedirectPolicy(paymentHosts),
           ),
           ...dependentServices,
+          ...extraProviders,
         ],
         child: MaterialApp(
           navigatorKey: navigatorKey,

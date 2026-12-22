@@ -22,6 +22,8 @@ class LeasesApi() {
   String lease = 'agency/leases/lease_signed';
   String terms = 'agency/leases/lease_terms';
   String roles = 'agency/roles_manager';
+  String tenancy = 'agency/leases/detail_tenancy';
+  String balance = 'agency/leases/detail_balance';
   Object? page = apiFixture('agency/leases/lease_page');
   Object? pageNext = apiFixture('agency/leases/lease_page_next');
   final Map<String, List<Object?>> script = {};
@@ -59,6 +61,8 @@ class LeasesApi() {
       '/leases/$leaseId/terms': apiFixture(terms),
       '/leases/$leaseId/documents': apiFixture('agency/leases/documents'),
       '/leases/$leaseId/insurance': apiFixture('agency/leases/insurance'),
+      '/reporting/leases/$leaseId': apiFixture(tenancy),
+      '/rent/leases/$leaseId/balance': apiFixture(balance),
       '/notice-requests': apiFixture('agency/leases/notice_requests'),
       '/catalog/vocabularies/lease_component/terms': apiFixture(
         'agency/leases/lease_components',

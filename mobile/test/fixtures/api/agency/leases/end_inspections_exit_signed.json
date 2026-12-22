@@ -1,0 +1,97 @@
+{
+  "data": [
+    {
+      "id": "01a2987d-98eb-7162-a1c0-11814453f5b4",
+      "kind": "exit",
+      "performed_on": "2026-11-10",
+      "performed_by": "agent",
+      "recorded_by": {
+        "id": "01a2987d-98c7-73a0-8ee1-d14953708084",
+        "name": "Anne de la Michel"
+      },
+      "signatories": 2,
+      "state": "signed",
+      "published_on": "2026-11-16",
+      "lease": {
+        "id": "01a1ef81-c100-7000-8000-0000000000a1",
+        "reference": "BL-2026-87122"
+      },
+      "tenants": [
+        {
+          "id": "01a2987d-98c0-70cd-a1b9-23fed8efc89e",
+          "display_name": "Louis Martins"
+        }
+      ],
+      "unit": {
+        "id": "01a2987d-98c3-7133-b12c-b43fc4b101a4",
+        "reference": "LOT-74737",
+        "property": {
+          "id": "01a2987d-98c2-71b4-a8f0-ccb86de8d6a1",
+          "name": "Résidence Chevalier"
+        },
+        "address": {
+          "line1": "12 rue du Port",
+          "postal_code": "13002",
+          "city": "Marseille",
+          "country": "FR"
+        },
+        "unit_type": {
+          "key": "apartment",
+          "semantic_key": "residential"
+        },
+        "surface_hundredths": 5200,
+        "floor": 1
+      }
+    },
+    {
+      "id": "01a2987d-98eb-7162-a1c0-11814453f5b4",
+      "kind": "entry",
+      "performed_on": "2026-11-10",
+      "performed_by": "agent",
+      "recorded_by": {
+        "id": "01a2987d-98c7-73a0-8ee1-d14953708084",
+        "name": "Anne de la Michel"
+      },
+      "signatories": 2,
+      "state": "signed",
+      "published_on": "2026-11-16",
+      "lease": {
+        "id": "01a1ef81-c100-7000-8000-0000000000a1",
+        "reference": "BL-2026-87122"
+      },
+      "tenants": [
+        {
+          "id": "01a2987d-98c0-70cd-a1b9-23fed8efc89e",
+          "display_name": "Louis Martins"
+        }
+      ],
+      "unit": {
+        "id": "01a2987d-98c3-7133-b12c-b43fc4b101a4",
+        "reference": "LOT-74737",
+        "property": {
+          "id": "01a2987d-98c2-71b4-a8f0-ccb86de8d6a1",
+          "name": "Résidence Chevalier"
+        },
+        "address": {
+          "line1": "12 rue du Port",
+          "postal_code": "13002",
+          "city": "Marseille",
+          "country": "FR"
+        },
+        "unit_type": {
+          "key": "apartment",
+          "semantic_key": "residential"
+        },
+        "surface_hundredths": 5200,
+        "floor": 1
+      }
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 100,
+    "total": 3,
+    "last_page": 1,
+    "as_of": "2026-11-16"
+  }
+}

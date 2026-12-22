@@ -3,6 +3,7 @@ import '../../../../core/state/async_view_model.dart';
 import '../../../../core/state/idempotent_writes.dart';
 import '../../../../core/utils/api_error_text.dart';
 import '../../shared/lookup_models.dart';
+import '../../suppliers/viewmodels/parallel_reads.dart';
 import '../models/lease_draft.dart';
 import '../models/lease_regime.dart';
 import '../services/lease_errors.dart';
@@ -60,10 +61,10 @@ class LeaseFormViewModel(
 
   @override
   Future<LeaseFormContext> fetch() async {
-    final (components, fields) = await (
+    final (components, fields) = await readBoth(
       _service.vocabularyTerms(organization, 'lease_component'),
       _service.customFields(organization),
-    ).wait;
+    );
     final vocabularies = <String, List<TermOption>>{};
     for (final field in fields) {
       final vocabulary = field.vocabulary;

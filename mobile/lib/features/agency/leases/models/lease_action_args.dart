@@ -11,8 +11,6 @@ enum LeaseActionKind(final String title, final bool needsTarget) {
   amendment('Avenant au bail', false),
   correction('Corriger un montant', false),
   notice('Enregistrer un préavis', false),
-  terminate('Résilier le bail', false),
-  renew('Renouveler le bail', false),
   addParty('Ajouter une partie', false),
   endParty('Mettre fin à une partie', true),
   addUnit('Ajouter un lot', false),
