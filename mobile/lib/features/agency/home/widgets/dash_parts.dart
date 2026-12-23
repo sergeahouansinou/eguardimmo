@@ -70,14 +70,13 @@ class const DashAsync<T>({
           ? DashCard(
               child: Padding(
                 padding: const EdgeInsets.all(14),
-                child: Row(
+                child: Wrap(
                   spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(
-                      child: Text(
-                        message,
-                        style: AgText.of(13, 18, color: AgColors.error),
-                      ),
+                    Text(
+                      message,
+                      style: AgText.of(13, 18, color: AgColors.error),
                     ),
                     TextButton(
                       onPressed: onRetry,
