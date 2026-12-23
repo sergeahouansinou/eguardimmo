@@ -8,6 +8,7 @@ use App\Modules\Identity\Data\ProfileData;
 use App\Modules\Identity\Enums\IntendedProfile;
 use App\Modules\Identity\Enums\Space;
 use App\Modules\Identity\PublicApi\ProfileRegistry;
+use App\Modules\Organizations\Console\ExpireOwnershipTransfersCommand;
 use App\Modules\Organizations\Console\ReportScopedMembersCommand;
 use App\Modules\Organizations\Data\MembershipData;
 use App\Modules\Organizations\Enums\OrganizationKind;
@@ -21,6 +22,7 @@ use App\Modules\Organizations\Models\OrganizationApplication;
 use App\Modules\Organizations\Models\OrganizationApplicationFile;
 use App\Modules\Organizations\Models\OrganizationLegalIdentity;
 use App\Modules\Organizations\Models\OrganizationMember;
+use App\Modules\Organizations\Models\OrganizationOwnershipTransfer;
 use App\Modules\Organizations\Models\SavedView;
 use App\Modules\Organizations\Queries\Memberships;
 use App\Modules\Organizations\Queries\PlatformAudiences;
@@ -49,6 +51,7 @@ final class OrganizationsServiceProvider extends ServiceProvider
             'saved_view' => SavedView::class,
             'organization_application' => OrganizationApplication::class,
             'organization_application_file' => OrganizationApplicationFile::class,
+            'organization_ownership_transfer' => OrganizationOwnershipTransfer::class,
         ]);
 
         /** @var Router $routeur */
@@ -68,7 +71,7 @@ final class OrganizationsServiceProvider extends ServiceProvider
         $this->app->make(LegacyImportRegistry::class)->register('organization-logos', 960, fn (LegacyImport $import) => $this->app->make(ImportLogos::class)->handle($import), true);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ReportScopedMembersCommand::class]);
+            $this->commands([ReportScopedMembersCommand::class, ExpireOwnershipTransfersCommand::class]);
         }
 
         $this->app->make(ProfileRegistry::class)->register(

@@ -35,6 +35,7 @@ it('couvre toutes les routes de gestion des documents, de l\'assurance, des dema
         'leases.insurance.show', 'leases.insurance.reminder', 'leases.insurance-reminders.store',
         'leases.notice-requests.index', 'leases.notice-requests.show', 'leases.notice-requests.proof', 'leases.notice-requests.acknowledge',
         'leases.contract',
+        'leases.signature-requests.index', 'leases.signature-requests.store', 'leases.signature-requests.destroy',
     ]);
 });
 

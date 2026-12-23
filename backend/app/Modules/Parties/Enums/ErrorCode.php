@@ -40,6 +40,9 @@ enum ErrorCode: string
     case IdempotencyKeyReused = 'idempotency_key_reused';
     case PartyPossibleDuplicate = 'party_possible_duplicate';
     case PartyImportInvalid = 'party_import_invalid';
+    case ReceivedInvitationNotFound = 'received_invitation_not_found';
+    case ReceivedInvitationExpired = 'received_invitation_expired';
+    case ReceivedInvitationNotExpired = 'received_invitation_not_expired';
 
     /**
      * @param  array<string, mixed>  $extensions
@@ -52,10 +55,10 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::PartyNotFound, self::ContactPointNotFound, self::IdentifierNotFound, self::BankAccountNotFound, self::TenantAccessNotFound, self::OwnerAccessNotFound, self::ContactUpdateNotFound => 404,
+            self::PartyNotFound, self::ContactPointNotFound, self::IdentifierNotFound, self::BankAccountNotFound, self::TenantAccessNotFound, self::OwnerAccessNotFound, self::ContactUpdateNotFound, self::ReceivedInvitationNotFound => 404,
             self::VersionConflict, self::PartyAnonymized, self::ContactPointExists, self::IdentifierTaken,
             self::BankAccountExists, self::BankAccountClosed, self::TenantAccessPartyArchived, self::PartyAlreadyLinked, self::AccountAlreadyLinked,
-            self::OwnerAccessLimitReached, self::OwnerAccessAlreadyLinked, self::OwnerAccessPartyArchived, self::OwnerAccessRequiresPayoutRequest, self::ContactUpdateNotPending, self::IdempotencyKeyReused, self::PartyPossibleDuplicate => 409,
+            self::OwnerAccessLimitReached, self::OwnerAccessAlreadyLinked, self::OwnerAccessPartyArchived, self::OwnerAccessRequiresPayoutRequest, self::ContactUpdateNotPending, self::IdempotencyKeyReused, self::PartyPossibleDuplicate, self::ReceivedInvitationExpired, self::ReceivedInvitationNotExpired => 409,
             self::BankAccountPeriodInvalid, self::TenantAccessPersonRequired, self::TenantAccessEmailRequired,
             self::OwnerIdentityAttestationRequired, self::OwnerAccessRoleInvalid, self::OwnerAccessEmailRequired, self::OwnerAccessEmailForbidden, self::ContactUpdateEmpty, self::PartyImportInvalid => 422,
         };
@@ -96,6 +99,9 @@ enum ErrorCode: string
             self::IdempotencyKeyReused => 'Clé d\'idempotence réutilisée',
             self::PartyPossibleDuplicate => 'Doublon possible',
             self::PartyImportInvalid => 'Import invalide',
+            self::ReceivedInvitationNotFound => 'Invitation introuvable',
+            self::ReceivedInvitationExpired => 'Invitation expirée',
+            self::ReceivedInvitationNotExpired => 'Invitation encore valable',
         };
     }
 
@@ -133,6 +139,9 @@ enum ErrorCode: string
             self::IdempotencyKeyReused => 'Cette clé a déjà servi pour une demande différente.',
             self::PartyPossibleDuplicate => 'Un contact de votre organisation ressemble à celui-ci : ouvrez la fiche existante, ou renvoyez la demande avec allow_duplicate pour créer quand même.',
             self::PartyImportInvalid => 'Aucun contact n\'a été importé : corrigez les lignes signalées.',
+            self::ReceivedInvitationNotFound => 'Cette invitation n\'existe pas, ne vous est pas adressée ou a déjà été traitée.',
+            self::ReceivedInvitationExpired => 'Cette invitation a expiré : demandez à l\'organisation de la renvoyer.',
+            self::ReceivedInvitationNotExpired => 'Seule une invitation expirée se masque : acceptez-la ou refusez-la.',
             self::OwnerAccessRequiresPayoutRequest => 'Ce mandant a un accès à son espace : son compte de paiement ne se change que par sa demande, que vous validez ensuite (ADR 0032, décision 5).',
         };
     }

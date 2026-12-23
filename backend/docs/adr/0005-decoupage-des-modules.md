@@ -175,3 +175,13 @@ Reporting lit les tables des autres modules en SQL (query builder ou vues), sans
 - Les avis des annonces (`listing_reviews`) sont hébergés par Listings, non par Bookings comme le tableau ci-dessus le prévoyait : ils se lisent et s'écrivent depuis la fiche publique, et un avis sans séjour reste possible.
 - Listings → Organizations (`MembershipDirectory::membershipsOf` : un membre d'une organisation ne note pas l'annonce de la sienne). Lecture seule.
 - Séjour vérifié sans cycle : Listings déclare le contrat `Listings\PublicApi\StayVerifier` (`hasCompletedStay`), Bookings l'implémente (`Bookings\Queries\CompletedStays`, réservation `completed` du compte sur l'annonce) et le lie dans son `BookingsServiceProvider`. Bookings → Listings reste le seul sens de dépendance ; Listings n'importe rien de Bookings.
+
+## Amendement du 2026-12-22 (invitations reçues du compte, ADR 0046)
+
+- La liste et les actions composées `GET /me/invitations` et `POST /me/invitations/{invitation}/{acceptance,refusal,dismissal}` vivent dans Parties, qui regroupe les trois sortes d'invitation (équipe, propriétaire, locataire) : liens nouveaux Parties → Organizations (`PublicApi\MemberInvitations`) et Parties → Identity (`PublicApi\AccountInvitations`). Aucun cycle : ni Organizations ni Identity n'appellent Parties.
+- Organizations → Identity et Parties → Identity existaient déjà ; aucune autre dépendance n'est ajoutée. Les écritures sur les invitations restent dans le module propriétaire (Identity pour locataire et propriétaire, Organizations pour l'équipe).
+
+## Amendement du 2026-12-22 (transfert de propriété d'agence, ADR 0047)
+
+- Organizations → Identity : `PublicApi\AccountPasswords::verify` et `Enums\PasswordCheck` (le destinataire confirme son mot de passe). La vérification réutilise le verrou progressif du compte ; Organizations ne lit jamais le hachage.
+- Notifications → Organizations : événements `OwnershipTransferInitiated` et `OwnershipTransferClosed`, uniquement. Aucun cycle.

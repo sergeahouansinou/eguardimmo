@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Parties\Actions;
 
+use App\Modules\Identity\Data\OwnerInvitationData;
 use App\Modules\Identity\Enums\ErrorCode as IdentityErrorCode;
+use App\Modules\Identity\PublicApi\AccountInvitations;
 use App\Modules\Identity\PublicApi\OwnerInvitations;
 use App\Modules\Parties\Data\LinkedOwnerData;
 use App\Modules\Parties\Enums\ErrorCode;
@@ -23,6 +25,7 @@ final readonly class AcceptOwnerInvitation
 {
     public function __construct(
         private OwnerInvitations $invitations,
+        private AccountInvitations $recues,
         private OwnerAccesses $acces,
         private PartySummaries $resumes,
         private CurrentOrganization $contexte,
@@ -40,16 +43,45 @@ final readonly class AcceptOwnerInvitation
         }
 
         $this->invitations->verifyCode($userId, $jeton, $code);
-        $cible = $this->invitations->preview($userId, $jeton);
 
-        return $this->contexte->run($cible->organizationId, fn (): LinkedOwnerData => DB::transaction(function () use ($userId, $jeton, $code, $consent, $cible): LinkedOwnerData {
+        return $this->link(
+            $userId,
+            $this->invitations->preview($userId, $jeton),
+            fn (): OwnerInvitationData => $this->invitations->consume($userId, $jeton, $code, $consent),
+        );
+    }
+
+    /**
+     * Même parcours pour une invitation désignée par son identifiant : le code d'appariement reste exigé et compté.
+     */
+    public function handleById(string $userId, string $id, #[\SensitiveParameter] string $code, bool $consent): LinkedOwnerData
+    {
+        if (! $consent) {
+            throw IdentityErrorCode::OwnerInvitationConsentRequired->problem();
+        }
+
+        $this->recues->verifyOwnerCode($userId, $id, $code);
+
+        return $this->link(
+            $userId,
+            $this->recues->previewOwner($userId, $id),
+            fn (): OwnerInvitationData => $this->recues->consumeOwner($userId, $id, $code, $consent),
+        );
+    }
+
+    /**
+     * @param  callable(): OwnerInvitationData  $consommer
+     */
+    private function link(string $userId, OwnerInvitationData $cible, callable $consommer): LinkedOwnerData
+    {
+        return $this->contexte->run($cible->organizationId, fn (): LinkedOwnerData => DB::transaction(function () use ($userId, $cible, $consommer): LinkedOwnerData {
             $mandant = Party::query()->whereKey($cible->mandantPartyId)->lockForUpdate()->first();
 
             if ($mandant === null || $mandant->isAnonymized() || $mandant->archived_at !== null || ! $this->personneValide($cible->personPartyId)) {
                 throw IdentityErrorCode::OwnerInvitationInvalid->problem();
             }
 
-            $invitation = $this->invitations->consume($userId, $jeton, $code, $consent);
+            $invitation = $consommer();
 
             if ($this->acces->existsActive($mandant->id, $userId)) {
                 throw ErrorCode::OwnerAccessAlreadyLinked->problem();

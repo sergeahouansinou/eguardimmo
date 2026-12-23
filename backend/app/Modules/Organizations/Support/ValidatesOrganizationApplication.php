@@ -2,15 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Organizations\Http\Requests\Concerns;
+namespace App\Modules\Organizations\Support;
 
 use App\Modules\Organizations\Data\NewApplicationData;
 use App\Modules\Organizations\Enums\ApplicationFileRole;
 use App\Modules\Organizations\Enums\ApplicationSector;
 use App\Modules\Organizations\Enums\OrganizationKind;
 use App\Modules\Organizations\Enums\VatRegime;
-use App\Modules\Organizations\Support\ApplicationFiles;
-use App\Modules\Organizations\Support\FrenchCompanyNumber;
 use Closure;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;

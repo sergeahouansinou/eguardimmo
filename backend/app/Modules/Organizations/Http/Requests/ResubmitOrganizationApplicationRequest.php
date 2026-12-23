@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Organizations\Http\Requests;
 
 use App\Modules\Organizations\Enums\ErrorCode;
-use App\Modules\Organizations\Http\Requests\Concerns\ValidatesOrganizationApplication;
 use App\Modules\Organizations\Models\OrganizationApplication;
+use App\Modules\Organizations\Support\ValidatesOrganizationApplication;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class ResubmitOrganizationApplicationRequest extends FormRequest

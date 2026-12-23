@@ -3,12 +3,18 @@
 declare(strict_types=1);
 
 use App\Modules\Organizations\Http\Controllers\AcceptInvitationController;
+use App\Modules\Organizations\Http\Controllers\Account\AcceptOwnershipTransferController;
+use App\Modules\Organizations\Http\Controllers\Account\ListOwnershipTransfersController;
+use App\Modules\Organizations\Http\Controllers\Account\RefuseOwnershipTransferController;
+use App\Modules\Organizations\Http\Controllers\Account\ShowOwnershipTransferController;
 use App\Modules\Organizations\Http\Controllers\Console\ListConsoleOrganizationsController;
 use App\Modules\Organizations\Http\Controllers\Console\ShowConsoleOrganizationController;
 use App\Modules\Organizations\Http\Controllers\CreateOrganizationController;
+use App\Modules\Organizations\Http\Controllers\Organization\CancelOwnershipTransferController;
 use App\Modules\Organizations\Http\Controllers\Organization\DeactivateMemberController;
 use App\Modules\Organizations\Http\Controllers\Organization\DestroySavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\ExportActivityController;
+use App\Modules\Organizations\Http\Controllers\Organization\InitiateOwnershipTransferController;
 use App\Modules\Organizations\Http\Controllers\Organization\InviteMemberController;
 use App\Modules\Organizations\Http\Controllers\Organization\ListActivityController;
 use App\Modules\Organizations\Http\Controllers\Organization\ListMembersController;
@@ -22,6 +28,7 @@ use App\Modules\Organizations\Http\Controllers\Organization\ShowActivityControll
 use App\Modules\Organizations\Http\Controllers\Organization\ShowLegalIdentityController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowLogoController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowOrganizationController;
+use App\Modules\Organizations\Http\Controllers\Organization\ShowOrganizationOwnershipTransferController;
 use App\Modules\Organizations\Http\Controllers\Organization\StoreSavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateLegalIdentityController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateMemberController;
@@ -85,4 +92,20 @@ Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,adm
 Route::middleware(['auth:sanctum', 'space:operator', 'operator:admin,support,compliance,billing', 'throttle:console-read'])->prefix('console/organizations')->group(function (): void {
     Route::get('/', ListConsoleOrganizationsController::class)->name('organizations.console.index');
     Route::get('/{organization}', ShowConsoleOrganizationController::class)->whereUuid('organization')->name('organizations.console.show');
+});
+
+Route::middleware(['auth:sanctum', 'no-operator-token', 'verified'])->prefix('me/ownership-transfers')->group(function (): void {
+    Route::get('/', ListOwnershipTransfersController::class)->middleware('throttle:60,1,ownership-transfer-read')->name('organizations.ownership-transfers.index');
+    Route::get('/{transfer}', ShowOwnershipTransferController::class)->whereUuid('transfer')->middleware('throttle:60,1,ownership-transfer-read')->name('organizations.ownership-transfers.show');
+    Route::post('/{transfer}/acceptance', AcceptOwnershipTransferController::class)->whereUuid('transfer')->middleware('throttle:5,1,ownership-transfer-accept')->name('organizations.ownership-transfers.accept');
+    Route::post('/{transfer}/refusal', RefuseOwnershipTransferController::class)->whereUuid('transfer')->middleware('throttle:10,1,ownership-transfer-refuse')->name('organizations.ownership-transfers.refuse');
+});
+
+Route::middleware(['auth:sanctum', 'space:organization', 'verified', 'organization:owner'])->prefix('org/{organization}/ownership-transfer')->group(function (): void {
+    Route::get('/', ShowOrganizationOwnershipTransferController::class)->middleware('throttle:60,1,org-ownership-transfer-read')->name('organizations.ownership-transfer.show');
+    Route::delete('/', CancelOwnershipTransferController::class)->middleware('throttle:10,1,org-ownership-transfer-write')->name('organizations.ownership-transfer.cancel');
+});
+
+Route::middleware(['auth:sanctum', 'space:organization', 'verified', 'organization:owner', 'two-factor', 'reauthenticated:two-factor', 'throttle:5,60,org-ownership-transfer-initiate'])->prefix('org/{organization}/ownership-transfer')->group(function (): void {
+    Route::post('/', InitiateOwnershipTransferController::class)->name('organizations.ownership-transfer.store');
 });

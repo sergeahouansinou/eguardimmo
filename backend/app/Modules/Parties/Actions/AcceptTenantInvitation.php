@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Parties\Actions;
 
+use App\Modules\Identity\Data\TenantInvitationData;
 use App\Modules\Identity\Enums\ErrorCode as IdentityErrorCode;
+use App\Modules\Identity\PublicApi\AccountInvitations;
 use App\Modules\Identity\PublicApi\TenantInvitations;
 use App\Modules\Parties\Data\LinkedPartyData;
 use App\Modules\Parties\Enums\ErrorCode;
@@ -17,6 +19,7 @@ final readonly class AcceptTenantInvitation
 {
     public function __construct(
         private TenantInvitations $invitations,
+        private AccountInvitations $recues,
         private CurrentOrganization $contexte,
         private RecordAudit $audit,
     ) {}
@@ -26,8 +29,24 @@ final readonly class AcceptTenantInvitation
      */
     public function handle(string $userId, #[\SensitiveParameter] string $jeton, bool $consent): LinkedPartyData
     {
-        return DB::transaction(function () use ($userId, $jeton, $consent): LinkedPartyData {
-            $invitation = $this->invitations->consume($userId, $jeton, $consent);
+        return $this->link($userId, fn (): TenantInvitationData => $this->invitations->consume($userId, $jeton, $consent));
+    }
+
+    /**
+     * Même parcours pour une invitation désignée par son identifiant, depuis la liste des invitations reçues.
+     */
+    public function handleById(string $userId, string $id, bool $consent): LinkedPartyData
+    {
+        return $this->link($userId, fn (): TenantInvitationData => $this->recues->consumeTenant($userId, $id, $consent));
+    }
+
+    /**
+     * @param  callable(): TenantInvitationData  $consommer
+     */
+    private function link(string $userId, callable $consommer): LinkedPartyData
+    {
+        return DB::transaction(function () use ($userId, $consommer): LinkedPartyData {
+            $invitation = $consommer();
 
             return $this->contexte->run($invitation->organizationId, function () use ($invitation, $userId): LinkedPartyData {
                 $partie = Party::query()->whereKey($invitation->partyId)->lockForUpdate()->first();
