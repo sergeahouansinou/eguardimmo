@@ -34,7 +34,9 @@ abstract final class NotificationLinks() {
       ['compte', 'donnees-personnelles'] ||
       ['compte', 'donnees-personnelles', _] => RouteName.accountPrivacy,
       ['transfert-propriete'] => RouteName.ownershipTransfer,
+      ['transfert-propriete', final id] => '${RouteName.ownershipTransfer}/$id',
       ['signature-bail'] => RouteName.leaseSignature,
+      ['signature-bail', final id] => '${RouteName.leaseSignature}/$id',
       ['invitations'] => RouteName.invitations,
       ['compte', 'demande-professionnelle'] => RouteName.proRequest,
       ['notifications'] => '/notifications',

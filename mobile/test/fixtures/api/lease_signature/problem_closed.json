@@ -1,0 +1,8 @@
+{
+    "type": "https://api.eguardimmo.test/problems/lease_signature_closed",
+    "title": "Signature close",
+    "status": 409,
+    "detail": "Ce document n'est plus à signer : il est signé, refusé, expiré, annulé ou le bail a changé depuis l'envoi.",
+    "code": "lease_signature_closed",
+    "request_id": "01a29fd8-b360-723c-9687-ae11e635274b"
+}

@@ -113,6 +113,14 @@ abstract final class DeepLinkGuard() {
         RouteName.agencyRecoveryCase,
         id,
       ),
+      ['compte', 'transfert-propriete', final id] => _resource(
+        RouteName.ownershipTransfer,
+        id,
+      ),
+      ['compte', 'signature-bail', final id] => _resource(
+        RouteName.leaseSignature,
+        id,
+      ),
       ['messages', 'conversations', final id] => _resource(
         RouteName.conversation,
         id,

@@ -1,0 +1,14 @@
+{
+    "data": [
+        {
+            "id": "01a29fd8-b2ff-72e2-b8ea-ebbbefa03fa7",
+            "status": "pending",
+            "landlord_name": "Agence du Port",
+            "title": "Logement vide (loi du 6 juillet 1989)",
+            "expires_at": "2026-11-23T10:00:00+00:00",
+            "created_at": "2026-11-16T10:00:00+00:00",
+            "signed_at": null,
+            "refused_at": null
+        }
+    ]
+}

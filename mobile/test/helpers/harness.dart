@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/config/provider_manager.dart';
+import 'package:eguardimmo/core/documents/pdf_renderer.dart';
 import 'package:eguardimmo/core/media/media_cache.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/incoming_links.dart';
@@ -78,6 +79,7 @@ Future<Harness> pumpApp(
   Map<String, Object> preferences = const {},
   SocialSignIn? social,
   FakePhoneLauncher? phones,
+  PdfRenderer? pdfRenderer,
 }) async {
   SharedPreferences.setMockInitialValues(preferences);
   await initializeDateFormatting('fr_FR');
@@ -116,6 +118,8 @@ Future<Harness> pumpApp(
           ),
           Provider<SocialSignIn>.value(value: social ?? FakeSocialSignIn()),
           Provider<PaymentSheet>.value(value: sheet),
+          if (pdfRenderer != null)
+            Provider<PdfRenderer>.value(value: pdfRenderer),
           Provider<PhotoPicker>.value(value: photoPicker ?? FakePhotoPicker()),
           Provider<AttachmentPicker>.value(
             value: attachmentPicker ?? FakeAttachmentPicker(),

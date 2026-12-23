@@ -8,9 +8,12 @@ import '../../features/agency/organization/organization_routes.dart';
 import '../../features/agency/subscription/subscription_routes.dart';
 import '../../features/agency/team/team_routes.dart';
 import '../../features/auth/auth_routes.dart';
+import '../../features/invitations/invitations_routes.dart';
+import '../../features/lease_signature/lease_signature_routes.dart';
 import '../../features/messages/messages_routes.dart';
 import '../../features/notifications/notifications_routes.dart';
 import '../../features/owner/owner_routes.dart';
+import '../../features/ownership_transfer/ownership_transfer_routes.dart';
 import '../../features/pro_application/pro_routes.dart';
 import '../../features/sebook/sebook_routes.dart';
 import '../../features/support/support_routes.dart';
@@ -243,7 +246,10 @@ abstract final class RouterManager() {
       ownerPage(name) ??
       notificationsPage(name) ??
       accountPage(name) ??
+      leaseSignaturePage(name, arguments) ??
+      invitationsPage(name, arguments) ??
       proApplicationPage(name, arguments) ??
+      ownershipTransferPage(name, arguments) ??
       agencyOrganizationPage(name, arguments) ??
       agencyTeamPage(name, arguments) ??
       agencySubscriptionPage(name, arguments) ??
