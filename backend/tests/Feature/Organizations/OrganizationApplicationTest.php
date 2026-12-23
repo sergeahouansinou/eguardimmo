@@ -59,7 +59,7 @@ function corpsDemande(array $surcharge = []): array
     ];
 }
 
-function deposer(mixed $test, array $corps, ?string $jeton = null): TestResponse
+function deposerDemandePro(mixed $test, array $corps, ?string $jeton = null): TestResponse
 {
     app('auth')->forgetGuards();
 
@@ -106,11 +106,11 @@ it('protège les trois routes : 401 sans jeton, 403 pour un jeton opérateur, 40
 
     $operateur = $this->compte->createToken('console', ['operator'])->plainTextToken;
     courante($this, $operateur)->assertForbidden()->assertJsonPath('code', 'operator_token_forbidden');
-    deposer($this, corpsDemande(), $operateur)->assertForbidden()->assertJsonPath('code', 'operator_token_forbidden');
+    deposerDemandePro($this, corpsDemande(), $operateur)->assertForbidden()->assertJsonPath('code', 'operator_token_forbidden');
 
     $nonVerifie = User::factory()->unverified()->create();
     $jetonNonVerifie = $nonVerifie->createToken('iPhone', ['mobile'])->plainTextToken;
-    deposer($this, corpsDemande(), $jetonNonVerifie)->assertForbidden();
+    deposerDemandePro($this, corpsDemande(), $jetonNonVerifie)->assertForbidden();
 
     expect(OrganizationApplication::query()->count())->toBe(0);
 });
@@ -122,7 +122,7 @@ it('répond 404 quand le compte n\'a encore aucune demande', function (): void {
 it('dépose une demande : 201, état en cours, pièces sur le disque privé, audit, notification, e-mail en minuscules', function (): void {
     Event::fake([OrganizationApplicationSubmitted::class]);
 
-    $reponse = deposer($this, corpsDemande(['professional_card_number' => 'CPI 9401 2020 000 000 123']))->assertCreated();
+    $reponse = deposerDemandePro($this, corpsDemande(['professional_card_number' => 'CPI 9401 2020 000 000 123']))->assertCreated();
 
     $demande = OrganizationApplication::query()->firstOrFail();
     $reponse->assertJsonPath('data.id', $demande->id)
@@ -151,13 +151,13 @@ it('dépose une demande : 201, état en cours, pièces sur le disque privé, aud
 });
 
 it('prévient le demandeur dans l\'application', function (): void {
-    deposer($this, corpsDemande())->assertCreated();
+    deposerDemandePro($this, corpsDemande())->assertCreated();
 
     expect(N::nombre($this->compte, NotificationType::AccountProApplicationReceived))->toBe(1);
 });
 
 it('reprend la demande la plus récente sur /current et n\'expose jamais les chemins des pièces', function (): void {
-    $id = deposer($this, corpsDemande())->assertCreated()->json('data.id');
+    $id = deposerDemandePro($this, corpsDemande())->assertCreated()->json('data.id');
 
     $reponse = courante($this)->assertOk()->assertJsonPath('data.id', $id);
 
@@ -165,21 +165,21 @@ it('reprend la demande la plus récente sur /current et n\'expose jamais les che
 });
 
 it('refuse une deuxième demande tant qu\'une demande est en cours ou à corriger : 409 sans rien créer', function (): void {
-    $id = deposer($this, corpsDemande())->assertCreated()->json('data.id');
+    $id = deposerDemandePro($this, corpsDemande())->assertCreated()->json('data.id');
 
-    deposer($this, corpsDemande())->assertConflict()->assertJsonPath('code', 'organization_application_already_open');
+    deposerDemandePro($this, corpsDemande())->assertConflict()->assertJsonPath('code', 'organization_application_already_open');
 
     refuser(OrganizationApplication::query()->findOrFail($id));
-    deposer($this, corpsDemande())->assertConflict()->assertJsonPath('code', 'organization_application_already_open');
+    deposerDemandePro($this, corpsDemande())->assertConflict()->assertJsonPath('code', 'organization_application_already_open');
 
     expect(OrganizationApplication::query()->count())->toBe(1)->and(Storage::disk('organization_applications')->allFiles())->toHaveCount(2);
 });
 
 it('autorise une nouvelle demande après une approbation', function (): void {
-    $id = deposer($this, corpsDemande())->assertCreated()->json('data.id');
+    $id = deposerDemandePro($this, corpsDemande())->assertCreated()->json('data.id');
     OrganizationApplication::query()->findOrFail($id)->forceFill(['status' => ApplicationStatus::Approved, 'reviewed_at' => now()])->save();
 
-    deposer($this, corpsDemande(['name' => 'Seconde agence']))->assertCreated();
+    deposerDemandePro($this, corpsDemande(['name' => 'Seconde agence']))->assertCreated();
 
     expect(OrganizationApplication::query()->count())->toBe(2);
     courante($this)->assertJsonPath('data.name', 'Seconde agence');
@@ -190,7 +190,7 @@ it('refuse au plafond d\'organisations possédées : 403 organization_limit_reac
         app(CreateOrganization::class)->handle($this->compte, donneesOrganisation($i), 'Awa', 'Diallo');
     }
 
-    deposer($this, corpsDemande())->assertForbidden()->assertJsonPath('code', 'organization_limit_reached');
+    deposerDemandePro($this, corpsDemande())->assertForbidden()->assertJsonPath('code', 'organization_limit_reached');
 
     expect(OrganizationApplication::query()->count())->toBe(0)->and(Storage::disk('organization_applications')->allFiles())->toBe([]);
 });
@@ -223,13 +223,13 @@ dataset('corps invalides', [
 ]);
 
 it('valide les champs en liste blanche : 422 sans rien créer', function (array $surcharge, string $champ): void {
-    deposer($this, corpsDemande($surcharge))->assertUnprocessable()->assertJsonValidationErrors($champ);
+    deposerDemandePro($this, corpsDemande($surcharge))->assertUnprocessable()->assertJsonValidationErrors($champ);
 
     expect(OrganizationApplication::query()->count())->toBe(0)->and(Storage::disk('organization_applications')->allFiles())->toBe([]);
 })->with('corps invalides');
 
 it('exige la pièce d\'identité et le logo', function (string $piece): void {
-    deposer($this, corpsDemande([$piece => null]))->assertUnprocessable()->assertJsonValidationErrors($piece);
+    deposerDemandePro($this, corpsDemande([$piece => null]))->assertUnprocessable()->assertJsonValidationErrors($piece);
 
     expect(OrganizationApplication::query()->count())->toBe(0);
 })->with(['identity_document', 'logo']);
@@ -237,7 +237,7 @@ it('exige la pièce d\'identité et le logo', function (string $piece): void {
 it('accepte un PDF pour la pièce d\'identité et le document d\'existence, et une photo facultative', function (): void {
     $pdf = fn (string $nom): UploadedFile => UploadedFile::fake()->createWithContent($nom, "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n");
 
-    $reponse = deposer($this, corpsDemande([
+    $reponse = deposerDemandePro($this, corpsDemande([
         'identity_document' => $pdf('passeport.pdf'),
         'registration_document' => $pdf('kbis.pdf'),
         'identity_photo' => UploadedFile::fake()->image('moi.webp', 300, 300),
@@ -259,7 +259,7 @@ dataset('pièces refusées', [
 ]);
 
 it('refuse une pièce d\'après son contenu et non son extension, sans rien stocker', function (Closure $fichier): void {
-    deposer($this, corpsDemande(['identity_document' => $fichier()]))->assertUnprocessable()->assertJsonValidationErrors('identity_document');
+    deposerDemandePro($this, corpsDemande(['identity_document' => $fichier()]))->assertUnprocessable()->assertJsonValidationErrors('identity_document');
 
     expect(OrganizationApplication::query()->count())->toBe(0)->and(Storage::disk('organization_applications')->allFiles())->toBe([]);
 })->with('pièces refusées');
@@ -267,11 +267,11 @@ it('refuse une pièce d\'après son contenu et non son extension, sans rien stoc
 it('refuse un PDF comme logo ou comme photo : seules les images y sont admises', function (string $piece): void {
     $pdf = UploadedFile::fake()->createWithContent('x.pdf', "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n");
 
-    deposer($this, corpsDemande([$piece => $pdf]))->assertUnprocessable()->assertJsonValidationErrors($piece);
+    deposerDemandePro($this, corpsDemande([$piece => $pdf]))->assertUnprocessable()->assertJsonValidationErrors($piece);
 })->with(['logo', 'identity_photo']);
 
 it('régénère le nom du fichier stocké et réencode les images', function (): void {
-    deposer($this, corpsDemande(['identity_document' => UploadedFile::fake()->image('../../etc/passwd.jpg', 800, 600)]))->assertCreated();
+    deposerDemandePro($this, corpsDemande(['identity_document' => UploadedFile::fake()->image('../../etc/passwd.jpg', 800, 600)]))->assertCreated();
 
     $piece = OrganizationApplicationFile::query()->where('role', 'identity_document')->firstOrFail();
 
@@ -282,14 +282,14 @@ it('régénère le nom du fichier stocké et réencode les images', function ():
 
 it('limite le dépôt à cinq par heure : 429 au sixième essai', function (): void {
     for ($i = 0; $i < 5; $i++) {
-        deposer($this, corpsDemande(['kind' => 'syndic']))->assertUnprocessable();
+        deposerDemandePro($this, corpsDemande(['kind' => 'syndic']))->assertUnprocessable();
     }
 
-    deposer($this, corpsDemande())->assertStatus(429);
+    deposerDemandePro($this, corpsDemande())->assertStatus(429);
 });
 
 it('ne laisse pas un compte corriger la demande d\'un autre : 404, avant même la validation du corps', function (): void {
-    $id = deposer($this, corpsDemande())->assertCreated()->json('data.id');
+    $id = deposerDemandePro($this, corpsDemande())->assertCreated()->json('data.id');
     refuser(OrganizationApplication::query()->findOrFail($id));
     $voisin = User::factory()->create();
     $jetonVoisin = $voisin->createToken('Pixel', ['mobile'])->plainTextToken;
@@ -306,13 +306,13 @@ it('répond 404 pour un identifiant qui n\'est pas un UUID', function (): void {
 });
 
 it('refuse de renvoyer une demande qui n\'est pas refusée : 409', function (): void {
-    $id = deposer($this, corpsDemande())->assertCreated()->json('data.id');
+    $id = deposerDemandePro($this, corpsDemande())->assertCreated()->json('data.id');
 
     renvoyer($this, $id, corpsDemande())->assertConflict()->assertJsonPath('code', 'organization_application_not_rejected');
 });
 
 it('expose les points à corriger d\'une demande refusée', function (): void {
-    $id = deposer($this, corpsDemande())->assertCreated()->json('data.id');
+    $id = deposerDemandePro($this, corpsDemande())->assertCreated()->json('data.id');
     refuser(OrganizationApplication::query()->findOrFail($id));
 
     courante($this)->assertOk()
@@ -323,7 +323,7 @@ it('expose les points à corriger d\'une demande refusée', function (): void {
 
 it('corrige et renvoie une demande refusée : retour en cours, pièces remplacées une à une, anciennes pièces effacées', function (): void {
     Event::fake([OrganizationApplicationSubmitted::class]);
-    $id = deposer($this, corpsDemande())->assertCreated()->json('data.id');
+    $id = deposerDemandePro($this, corpsDemande())->assertCreated()->json('data.id');
     refuser(OrganizationApplication::query()->findOrFail($id));
     $anciens = OrganizationApplicationFile::query()->pluck('path', 'role')->all();
     $ancienLogo = OrganizationApplicationFile::query()->where('role', 'logo')->firstOrFail()->path;
@@ -357,7 +357,7 @@ it('corrige et renvoie une demande refusée : retour en cours, pièces remplacé
 });
 
 it('valide aussi une correction : 422, la demande refusée reste intacte', function (): void {
-    $id = deposer($this, corpsDemande())->assertCreated()->json('data.id');
+    $id = deposerDemandePro($this, corpsDemande())->assertCreated()->json('data.id');
     refuser(OrganizationApplication::query()->findOrFail($id));
 
     renvoyer($this, $id, corpsDemande(['siren' => '732829321', 'identity_document' => null, 'logo' => null]))->assertUnprocessable()->assertJsonValidationErrors('siren');
@@ -367,7 +367,7 @@ it('valide aussi une correction : 422, la demande refusée reste intacte', funct
 });
 
 it('limite les corrections à dix par heure : 429', function (): void {
-    $id = deposer($this, corpsDemande())->assertCreated()->json('data.id');
+    $id = deposerDemandePro($this, corpsDemande())->assertCreated()->json('data.id');
 
     for ($i = 0; $i < 10; $i++) {
         renvoyer($this, $id, ['kind' => 'syndic'])->assertUnprocessable();
@@ -390,11 +390,11 @@ it('annonce une agence suspendue dans les profils pour que l\'application la ver
 });
 
 it('efface les pièces d\'un compte supprimé : demande non tranchée supprimée, demande approuvée conservée sans pièces', function (): void {
-    $id = deposer($this, corpsDemande())->assertCreated()->json('data.id');
+    $id = deposerDemandePro($this, corpsDemande())->assertCreated()->json('data.id');
     OrganizationApplication::query()->findOrFail($id)->forceFill(['status' => ApplicationStatus::Approved, 'reviewed_at' => now()])->save();
-    $deuxieme = deposer($this, corpsDemande(['name' => 'Seconde']))->assertCreated()->json('data.id');
+    $deuxieme = deposerDemandePro($this, corpsDemande(['name' => 'Seconde']))->assertCreated()->json('data.id');
     $voisin = User::factory()->create();
-    deposer($this, corpsDemande(), $voisin->createToken('Pixel', ['mobile'])->plainTextToken)->assertCreated();
+    deposerDemandePro($this, corpsDemande(), $voisin->createToken('Pixel', ['mobile'])->plainTextToken)->assertCreated();
 
     app(PurgeApplicationsOfDeletedAccount::class)->handle(new AccountDeleted($this->compte->id));
 

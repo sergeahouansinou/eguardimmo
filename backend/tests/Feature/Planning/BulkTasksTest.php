@@ -35,6 +35,7 @@ it('termine plusieurs tâches d\'un coup', function (): void {
 });
 
 it('reporte plusieurs tâches et recalcule leurs rappels', function (): void {
+    $this->travelTo('2026-12-10 08:00:00');
     C::dans($this->org, fn () => PlanningTask::query()->whereKey($this->ids[0])->update(['remind_days_before' => 1]));
     $this->postJson(P::url($this->org, '/tasks/bulk/postpone'), ['ids' => $this->ids, 'due_on' => '2026-12-24'])->assertOk()->assertJsonPath('data.count', 3);
 
