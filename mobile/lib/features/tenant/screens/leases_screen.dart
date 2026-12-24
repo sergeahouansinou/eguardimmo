@@ -3,32 +3,36 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/app_choice_chip.dart';
+import '../../../core/state/load_state.dart';
 import '../../../core/widgets/async_body.dart';
-import '../../../core/widgets/ruled.dart';
 import '../../../core/widgets/skeleton.dart';
-import '../../../core/widgets/sub_page_scaffold.dart';
+import '../../spaces/widgets/reg_widgets.dart';
+import '../../spaces/widgets/space_controls.dart';
+import '../../spaces/widgets/space_layout.dart';
+import '../../spaces/widgets/space_style.dart';
+import '../models/installment.dart';
+import '../models/lease_entry.dart';
 import '../models/tenant_lease.dart';
+import '../viewmodels/installments_viewmodel.dart';
 import '../viewmodels/tenant_leases_viewmodels.dart';
-import '../widgets/lease_card.dart';
+import '../widgets/lease_row.dart';
 
+enum LeaseFilter(final String label, final LeasePhase? phase) {
+  all('Tous', null),
+  running('En cours', LeasePhase.running),
+  notice('Congé donné', LeasePhase.notice),
+  ended('Terminés', LeasePhase.ended),
+}
+
+/// Écran 188 : « Mes biens ».
 class const LeasesScreen({super.key}) extends StatefulWidget {
-  static bool matches(TenantLease lease, LeasePhase? phase, String query) {
-    if (phase != null && lease.phase != phase) return false;
-    final needle = query.trim().toLowerCase();
-    if (needle.isEmpty) return true;
-    final unit = lease.mainUnit;
-    return [
-      lease.reference,
-      lease.agencyName,
-      if (unit != null) ...[
-        unit.reference,
-        unit.propertyName,
-        unit.typeLabel,
-        unit.address.oneLine,
-      ],
-    ].any((text) => text.toLowerCase().contains(needle));
+  static bool matches(LeaseEntry entry, LeaseFilter filter, String query) {
+    if (filter.phase != null && entry.lease.phase != filter.phase) return false;
+    final text = query.trim().toLowerCase();
+    if (text.isEmpty) return true;
+    return '${entry.title} ${entry.address} ${entry.lease.reference}'
+        .toLowerCase()
+        .contains(text);
   }
 
   @override
@@ -36,102 +40,135 @@ class const LeasesScreen({super.key}) extends StatefulWidget {
 }
 
 class _LeasesScreenState() extends State<LeasesScreen> {
-  static const _filters = [
-    LeasePhase.running,
-    LeasePhase.notice,
-    LeasePhase.upcoming,
-    LeasePhase.ended,
-  ];
-
   final _search = TextEditingController();
-  LeasePhase? _phase;
-
-  @override
-  void initState() {
-    super.initState();
-    _search.addListener(_refresh);
-  }
-
-  void _refresh() => setState(() {});
+  LeaseFilter _filter = LeaseFilter.all;
 
   @override
   void dispose() {
-    _search
-      ..removeListener(_refresh)
-      ..dispose();
+    _search.dispose();
     super.dispose();
+  }
+
+  void _reset() => setState(() {
+    _search.clear();
+    _filter = LeaseFilter.all;
+  });
+
+  Future<void> _refresh(
+    TenantLeasesViewModel leases,
+    InstallmentsViewModel installments,
+  ) async {
+    await Future.wait([leases.load(), installments.load()]);
   }
 
   @override
   Widget build(BuildContext context) {
-    final viewModel = context.watch<TenantLeasesViewModel>();
-    return SubPageScaffold(
+    final leases = context.watch<TenantLeasesViewModel>();
+    final installments = context.watch<InstallmentsViewModel>();
+    final entries = switch (leases.state.dataOrNull) {
+      final data? => LeaseEntry.build(data, installments.all),
+      null => const <LeaseEntry>[],
+    };
+    return SpaceRoot(
+      subtitle: 'Espace locataire',
       title: 'Mes biens',
-      fallbackRoute: RouteName.tenantHome,
-      body: RefreshIndicator(
-        onRefresh: viewModel.load,
-        child: AsyncBody<List<TenantLease>>(
-          skeleton: SkeletonKind.list,
-          state: viewModel.state,
-          onRetry: viewModel.load,
-          isEmpty: (leases) => leases.isEmpty,
-          emptyMessage: 'Aucun bail n’est rattaché à votre compte.',
-          builder: (context, leases) {
-            final shown = [
-              for (final lease in leases)
-                if (LeasesScreen.matches(lease, _phase, _search.text)) lease,
-            ];
-            return ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(AppSpacing.screenGutter),
-              children: [
-                ChipRow(
+      titleAction: entries.isEmpty
+          ? null
+          : StatusSelect<LeaseFilter>(
+              neutral: LeaseFilter.all,
+              selected: _filter,
+              onSelected: (value) => setState(() => _filter = value),
+              options: [
+                for (final filter in LeaseFilter.values)
+                  StatusOption(
+                    value: filter,
+                    label: filter.label,
+                    count: filter.phase == null
+                        ? entries.length
+                        : entries
+                              .where((e) => e.lease.phase == filter.phase)
+                              .length,
+                  ),
+              ],
+            ),
+      pinned: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(26, 4, 26, 8),
+          child: SpSearch(
+            controller: _search,
+            hint: 'Rechercher un bien…',
+            label: 'Rechercher un bien',
+            onChanged: (_) => setState(() {}),
+          ),
+        ),
+      ],
+      body: AsyncBody<List<TenantLease>>(
+        skeleton: SkeletonKind.list,
+        state: leases.state,
+        onRetry: leases.load,
+        builder: (context, _) {
+          final shown = [
+            for (final entry in entries)
+              if (LeasesScreen.matches(entry, _filter, _search.text)) entry,
+          ];
+          return SpScroll(
+            top: 10,
+            onRefresh: () => _refresh(leases, installments),
+            children: [
+              if (installments.state case Failed<List<Installment>>())
+                _AmountsNotice(onRetry: installments.load),
+              if (shown.isEmpty)
+                SpEmpty(
+                  icon: SpIcons.home,
+                  title: 'Aucun bien trouvé',
+                  message: entries.isEmpty
+                      ? 'Aucun bail n’est rattaché à votre compte.'
+                      : 'Vos baux immobiliers apparaîtront ici. Modifiez la recherche ou le filtre pour les afficher.',
+                  actions: [
+                    if (entries.isNotEmpty)
+                      SpTextButton(
+                        label: 'Voir tous mes biens',
+                        icon: SpIcons.seeAll,
+                        onPressed: _reset,
+                      ),
+                  ],
+                )
+              else
+                RegGroup(
                   children: [
-                    AppChoiceChip(
-                      label: 'Tous',
-                      selected: _phase == null,
-                      onSelected: () => setState(() => _phase = null),
-                    ),
-                    for (final phase in _filters)
-                      AppChoiceChip(
-                        label: phase.label,
-                        selected: _phase == phase,
-                        onSelected: () => setState(() => _phase = phase),
+                    for (final entry in shown)
+                      LeaseRow(
+                        entry: entry,
+                        onTap: () => Navigator.pushNamed<Object?>(
+                          context,
+                          RouteName.tenantLease,
+                          arguments: ResourceArgs(entry.lease.id),
+                        ),
                       ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _search,
-                  textInputAction: TextInputAction.search,
-                  decoration: const InputDecoration(
-                    hintText: 'Rechercher : résidence, adresse, référence',
-                    prefixIcon: Icon(Icons.search_rounded),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                if (shown.isEmpty)
-                  Text(
-                    'Aucun bien ne correspond à votre recherche.',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                for (var i = 0; i < shown.length; i++)
-                  RuledItem(
-                    position: RuledPosition.of(i, shown.length),
-                    child: LeaseCard(
-                      lease: shown[i],
-                      onTap: () => Navigator.pushNamed<Object?>(
-                        context,
-                        RouteName.tenantLease,
-                        arguments: ResourceArgs(shown[i].id),
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
+            ],
+          );
+        },
       ),
+    );
+  }
+}
+
+class const _AmountsNotice({required final Future<void> Function() onRetry})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Expanded(
+          child: NoteLine(
+            icon: SpIcons.warning,
+            text: 'Les loyers et restes dus sont momentanément indisponibles.',
+          ),
+        ),
+        SpTextButton(label: 'Réessayer', onPressed: onRetry),
+      ],
     );
   }
 }

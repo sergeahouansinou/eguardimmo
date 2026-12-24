@@ -1,223 +1,242 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/models/money.dart';
 import '../../../core/routes/app_routes.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/async_section.dart';
-import '../../../core/widgets/coming_soon_card.dart';
-import '../../../core/widgets/inline_message.dart';
-import '../../../core/widgets/key_value_row.dart';
-import '../../../core/widgets/nav_tile.dart';
-import '../../../core/widgets/ruled.dart';
-import '../../../core/widgets/status_pill.dart';
-import '../../profiles/widgets/profile_home_scaffold.dart';
+import '../../../core/routes/route_args.dart';
+import '../../../core/routes/router_manager.dart';
+import '../../../core/widgets/async_body.dart';
+import '../../../core/widgets/skeleton.dart';
+import '../../spaces/formatting/sp_dates.dart';
+import '../../spaces/widgets/reg_widgets.dart';
+import '../../spaces/widgets/space_layout.dart';
+import '../../spaces/widgets/space_style.dart';
+import '../models/owner_dashboard.dart';
 import '../models/owner_home.dart';
 import '../viewmodels/owner_access_viewmodel.dart';
 import '../viewmodels/owner_home_viewmodel.dart';
-import '../widgets/access_notices.dart';
-import '../widgets/owner_cards.dart';
+import '../widgets/agency_picker.dart';
+import '../widgets/home_activities.dart';
+import '../widgets/home_alerts.dart';
+import '../widgets/home_chart.dart';
+import '../widgets/home_link.dart';
+import '../widgets/home_mandate.dart';
+import '../widgets/home_payout_card.dart';
+import '../widgets/home_summary.dart';
+import '../widgets/owner_icons.dart';
+import '../widgets/owner_kpi_grid.dart';
+import '../widgets/owner_text.dart';
+import '../widgets/paper_section_head.dart';
 
+/// Écran 198 : tableau de bord du propriétaire.
 class const OwnerHomeScreen({super.key}) extends StatelessWidget {
-  static const comingSoon = [
-    'Téléchargement des comptes rendus de gestion (PDF)',
-    'Décision sur les devis d’intervention et fin de mandat : depuis votre espace web pour le moment',
-    'Compte de versement',
-  ];
+  static void _go(BuildContext context, String route) =>
+      RouterManager.go(Navigator.of(context), route);
 
   @override
   Widget build(BuildContext context) {
-    final access = context.watch<OwnerAccessViewModel>();
-    final home = context.watch<OwnerHomeViewModel>();
-    final selected = access.selected!;
-    return ProfileHomeScaffold(
-      onRefresh: () => Future.wait([access.load(), home.load()]),
-      children: [
-        if (access.accesses.length > 1) const AgencySelector(),
-        if (selected.readOnly || selected.inGrace)
-          AccessNotice(access: selected),
-        AsyncSection<OwnerHome>(
-          title: 'Ce mois-ci',
-          state: home.state,
-          onRetry: home.load,
-          builder: (context, data) => _MonthSummary(home: data),
+    final viewModel = context.watch<OwnerHomeViewModel>();
+    return SpaceRoot(
+      subtitle: 'Espace propriétaire',
+      title: 'Tableau de bord',
+      body: AsyncBody<OwnerDashboard>(
+        skeleton: SkeletonKind.list,
+        state: viewModel.state,
+        onRetry: viewModel.load,
+        builder: (context, dashboard) => SpScroll(
+          gap: 12,
+          onRefresh: viewModel.load,
+          children: _sections(context, dashboard),
         ),
-        AsyncSection<OwnerHome>(
-          title: 'Reversements',
-          state: home.state,
-          onRetry: home.load,
-          isEmpty: (data) => data.payouts == null,
-          emptyMessage: 'Aucun reversement pour le moment.',
-          builder: (context, data) => _PayoutsSummary(payouts: data.payouts!),
-        ),
-        AsyncSection<OwnerHome>(
-          title: 'Compte rendu de gestion',
-          state: home.state,
-          onRetry: home.load,
-          isEmpty: (data) => data.lastReport == null,
-          emptyMessage: 'Aucun compte rendu publié pour le moment.',
-          builder: (context, data) => _ReportSummary(report: data.lastReport!),
-        ),
-        AsyncSection<OwnerHome>(
-          title: 'Mes biens',
-          state: home.state,
-          onRetry: home.load,
-          isEmpty: (data) => data.units.isEmpty,
-          emptyMessage: 'Aucun bien n’est rattaché à votre mandat.',
-          builder: (context, data) => Column(
-            children: [for (final unit in data.units) HomeUnitTile(unit: unit)],
-          ),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SectionLabel(title: 'Accès rapides'),
-            RuledGroup(
-              children: [
-                NavTile(
-                  icon: Icons.account_balance_wallet_outlined,
-                  title: 'Reversements',
-                  subtitle: 'Virements reçus et prochain reversement',
-                  onTap: () => Navigator.pushNamed<Object?>(
-                    context,
-                    RouteName.ownerPayouts,
-                  ),
-                ),
-                NavTile(
-                  icon: Icons.receipt_long_rounded,
-                  title: 'Relevé de compte',
-                  subtitle: 'Opérations mois par mois',
-                  onTap: () => Navigator.pushNamed<Object?>(
-                    context,
-                    RouteName.ownerStatement,
-                  ),
-                ),
-                NavTile(
-                  icon: Icons.apartment_rounded,
-                  title: 'Biens',
-                  subtitle: 'Lots sous mandat',
-                  onTap: () => Navigator.pushNamed<Object?>(
-                    context,
-                    RouteName.ownerProperties,
-                  ),
-                ),
-                NavTile(
-                  icon: Icons.folder_open_rounded,
-                  title: 'Documents',
-                  subtitle: 'Mandat, avenants et pièces partagées',
-                  onTap: () => Navigator.pushNamed<Object?>(
-                    context,
-                    RouteName.ownerDocuments,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        const ComingSoonCard(items: comingSoon),
-      ],
+      ),
     );
   }
-}
 
-class const _MonthSummary({required final OwnerHome home})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final arrears = home.arrears;
-    final days = home.arrearsMaxDays;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        KeyValueRow(
-          label: 'Période',
-          value: Formatters.monthYear(home.monthStart),
+  List<Widget> _sections(BuildContext context, OwnerDashboard dashboard) {
+    final home = dashboard.home;
+    final access = context.watch<OwnerAccessViewModel>().selected;
+    final payouts = home.payouts;
+    final payout = payouts?.pending;
+    final mandate = dashboard.mandate;
+    final alerts = _alerts(context, home);
+    return [
+      if (access != null && (access.inGrace || access.readOnly))
+        OwnerAccessNote(access: access),
+      PaperSectionHead(
+        title: SpDates.monthYear(home.monthStart),
+        trailing: HomeLink(
+          label: 'Relevés',
+          onTap: () => _go(context, RouteName.ownerStatement),
         ),
-        KeyValueRow(label: 'Loyers appelés', value: home.called.text),
-        KeyValueRow(label: 'Loyers encaissés', value: home.collected.text),
-        KeyValueRow(
-          label: 'Impayés',
-          value: arrears.isZero
-              ? 'Aucun'
-              : '${arrears.text} (${home.arrearsCount} échéance${home.arrearsCount > 1 ? 's' : ''}, jusqu’à $days jour${days > 1 ? 's' : ''} de retard)',
-          emphasized: !arrears.isZero,
+      ),
+      HomeBigFigure(collected: home.collected, called: home.called),
+      OwnerKpiGrid(
+        items: [
+          if (payouts != null)
+            OwnerKpi(
+              label: 'À verser',
+              value: (payout?.net ?? Money(0, home.currency)).text,
+              color: SpColors.okDark,
+              onTap: () => _go(context, RouteName.ownerPayouts),
+            ),
+          OwnerKpi(label: 'Travaux imputés', value: dashboard.works.text),
+          OwnerKpi(
+            label: 'En retard',
+            value: home.arrears.text,
+            color: HomeColors.error,
+            onTap: () => _go(context, RouteName.ownerProperties),
+          ),
+          OwnerKpi(label: 'Honoraires du mois', value: dashboard.fees.text),
+        ],
+      ),
+      if (home.called.minor > 0)
+        HomeCollectionRate(collected: home.collected, called: home.called),
+      if (payout != null && !payout.net.isZero) ...[
+        const PaperSectionHead(title: 'Prochain virement'),
+        HomePayoutCard(
+          net: payout.net,
+          date: payouts?.nextDate,
+          agencyName: home.agencyName,
+          onTap: () => _go(context, RouteName.ownerPayouts),
         ),
-        if (home.quotesToDecide > 0) ...[
-          const SizedBox(height: AppSpacing.sm),
-          InlineMessage(
-            message:
-                '${home.quotesToDecide} devis attend${home.quotesToDecide > 1 ? 'ent' : ''} votre décision : à traiter depuis le site.',
-            tone: PillTone.info,
+        if (payouts?.nextNotice case final notice?)
+          NoteLine(icon: SpIcons.calendar, text: payoutNoticeLabel(notice)),
+      ],
+      if (alerts.isNotEmpty) ...[
+        const PaperSectionHead(title: 'Alertes'),
+        for (final alert in alerts) HomeAlert(alert: alert),
+      ],
+      const PaperSectionHead(title: 'Activités'),
+      HomeActivities(
+        items: [
+          HomeActivity(
+            icon: OwnerIcons.report,
+            label: 'Relevés',
+            onTap: () => _go(context, RouteName.ownerStatement),
+          ),
+          HomeActivity(
+            icon: OwnerIcons.payouts,
+            label: 'Virements',
+            onTap: () => _go(context, RouteName.ownerPayouts),
+          ),
+          HomeActivity(
+            icon: OwnerIcons.tax,
+            label: 'Fiscalité',
+            onTap: () => _go(context, RouteName.ownerTax),
           ),
         ],
-      ],
-    );
-  }
-}
-
-class const _PayoutsSummary({required final HomePayouts payouts})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final pending = payouts.pending;
-    final last = payouts.last;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (pending != null) ...[
-          KeyValueRow(
-            label: 'En préparation (net)',
-            value: pending.net.text,
-            emphasized: true,
-          ),
-          KeyValueRow(label: 'Honoraires déduits', value: pending.fees.text),
+      ),
+      const PaperSectionHead(title: 'Loyers encaissés par mois'),
+      HomeBarChart(
+        bars: [
+          for (final month in dashboard.months)
+            HomeBar(month: month.month, value: dashboard.collectedIn(month)),
         ],
-        if (last != null)
-          KeyValueRow(
-            label: 'Dernier reversement',
-            value: last.date == null
-                ? last.amount.text
-                : '${last.amount.text}, ${Formatters.dateLong(last.date!)}',
+      ),
+      PaperSectionHead(
+        title: 'Mes biens',
+        ruled: false,
+        trailing: HomeLink(
+          label: 'Tout voir',
+          onTap: () => _go(context, RouteName.ownerProperties),
+        ),
+      ),
+      OwnerKpiGrid(
+        items: [
+          OwnerKpi(
+            label: 'Total biens',
+            value: '${home.units.length}',
+            icon: OwnerIcons.properties,
+            iconColor: SpColors.warnDark,
+            onTap: () => _go(context, RouteName.ownerProperties),
           ),
-        if (payouts.nextDate case final next?)
-          KeyValueRow(
-            label: 'Prochain reversement',
-            value: Formatters.dateLong(next),
+          OwnerKpi(
+            label: 'Loués',
+            value: '${home.letCount}',
+            color: SpColors.okDark,
+            icon: OwnerIcons.let,
+            iconColor: HomeColors.accent,
+            onTap: () => _go(context, RouteName.ownerProperties),
           ),
-        if (payouts.nextNotice case final notice?)
-          Text(
-            payoutNoticeLabel(notice),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: context.palette.textMuted,
-            ),
+          OwnerKpi(
+            label: 'Vacants',
+            value: '${home.vacantCount}',
+            color: SpColors.warnDark,
+            icon: OwnerIcons.vacant,
+            iconColor: SpColors.warnDark,
+            onTap: () => _go(context, RouteName.ownerProperties),
           ),
+          OwnerKpi(
+            label: 'En retard',
+            value: '${home.lateCount}',
+            color: HomeColors.error,
+            icon: OwnerIcons.alertFill,
+            iconColor: HomeColors.error,
+            onTap: () => _go(context, RouteName.ownerProperties),
+          ),
+        ],
+      ),
+      if (mandate != null) ...[
+        const PaperSectionHead(title: 'Mon mandat'),
+        HomeMandateCard(mandate: mandate, onAgencyTap: agencyPickerOf(context)),
       ],
-    );
+    ];
   }
-}
 
-class const _ReportSummary({required final HomeReport report})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          spacing: AppSpacing.sm,
-          children: [
-            if (!report.isRead)
-              const StatusPill(label: 'Non lu', tone: PillTone.info),
-          ],
+  List<HomeAlertData> _alerts(BuildContext context, OwnerHome home) {
+    final late = home.units.where((u) => u.state == UnitState.late).toList();
+    final vacant = home.units
+        .where((u) => u.state == UnitState.vacant)
+        .toList();
+    final report = home.lastReport;
+    final days = plural(home.arrearsMaxDays, 'jour', 'jours');
+    return [
+      if (home.arrearsCount > 0)
+        HomeAlertData(
+          icon: OwnerIcons.alertFill,
+          color: HomeColors.error,
+          title:
+              '${home.arrearsCount} ${plural(home.arrearsCount, 'loyer en retard', 'loyers en retard')} · ${home.arrears.text}',
+          detail: late.length == 1
+              ? '${late.first.label} · ${home.arrearsMaxDays} $days'
+              : 'Jusqu’à ${home.arrearsMaxDays} $days de retard',
+          badge: 'Impayé',
+          onTap: () => late.length == 1
+              ? Navigator.pushNamed<Object?>(
+                  context,
+                  RouteName.ownerProperty,
+                  arguments: ResourceArgs(late.first.id),
+                )
+              : _go(context, RouteName.ownerProperties),
         ),
-        KeyValueRow(label: 'Numéro', value: report.number),
-        KeyValueRow(
-          label: 'Période',
-          value: Formatters.dateRange(report.periodStart, report.periodEnd),
+      if (report != null && !report.isRead)
+        HomeAlertData(
+          icon: OwnerIcons.report,
+          color: HomeColors.accentDark,
+          title:
+              'Nouveau relevé : ${reportMonthLabel(report.periodStart, report.periodEnd)}',
+          detail: [
+            report.number,
+            if (report.publishedAt case final published?)
+              'publié le ${SpDates.full(published.toLocal())}',
+          ].join(' · '),
+          badge: 'Nouveau',
+          onTap: () => Navigator.pushNamed<Object?>(
+            context,
+            RouteName.ownerStatementDetail,
+            arguments: ResourceArgs(report.id),
+          ),
         ),
-      ],
-    );
+      if (vacant.isNotEmpty)
+        HomeAlertData(
+          icon: OwnerIcons.alert,
+          color: SpColors.warnDark,
+          title:
+              '${vacant.length} ${plural(vacant.length, 'bien vacant', 'biens vacants')}',
+          detail: vacant.map((u) => u.label).join(', '),
+          badge: 'À suivre',
+          onTap: () => _go(context, RouteName.ownerProperties),
+        ),
+    ];
   }
 }

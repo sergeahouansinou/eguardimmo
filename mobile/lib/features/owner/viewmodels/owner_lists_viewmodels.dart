@@ -1,7 +1,7 @@
 import '../../../core/state/async_view_model.dart';
 import '../models/owner_document.dart';
 import '../models/owner_payout.dart';
-import '../models/owner_unit.dart';
+import '../models/property_entry.dart';
 import '../services/owner_service.dart';
 
 class OwnerPayoutsViewModel(
@@ -17,9 +17,14 @@ class OwnerPropertiesViewModel(
   final OwnerService _service,
   final String agencyId, {
   super.logger,
-}) extends AsyncViewModel<List<OwnerUnit>> {
+}) extends AsyncViewModel<List<PropertyEntry>> {
   @override
-  Future<List<OwnerUnit>> fetch() => _service.properties(agencyId);
+  Future<List<PropertyEntry>> fetch() async {
+    final units = _service.properties(agencyId);
+    final home = _service.home(agencyId);
+    await Future.wait<Object?>([units, home]);
+    return PropertyEntry.merge(await units, await home);
+  }
 }
 
 class OwnerDocumentsViewModel(

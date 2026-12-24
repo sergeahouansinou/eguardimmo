@@ -148,7 +148,8 @@ class const _Failure({
       fill: p.surfaceMuted,
       radius: AppRadius.md,
       padding: const EdgeInsets.all(AppSpacing.xs),
-      child: Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

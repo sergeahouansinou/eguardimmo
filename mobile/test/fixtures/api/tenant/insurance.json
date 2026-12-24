@@ -1,0 +1,22 @@
+{
+  "data": {
+    "coverage": {
+      "state": "covered",
+      "ends_on": "2026-12-31"
+    },
+    "submissions": [
+      {
+        "id": "01a1ef81-5400-7000-8000-00000000f001",
+        "status": "accepted",
+        "insurer": "MAIF",
+        "policy_number": "POL-123",
+        "starts_on": "2026-01-01",
+        "ends_on": "2026-12-31",
+        "rejection_reason": null,
+        "note": null,
+        "created_at": "2026-01-01T10:00:00+00:00",
+        "decided_at": "2026-01-02T10:00:00+00:00"
+      }
+    ]
+  }
+}

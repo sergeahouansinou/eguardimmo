@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../../../core/services/api_exception.dart';
 import '../../../core/services/file_rejected_exception.dart';
 import '../../../core/state/async_view_model.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/utils/idempotency_key.dart';
 import '../../../core/utils/image_header.dart';
 import '../models/tenant_intervention.dart';
@@ -110,6 +111,22 @@ class RequestDetailViewModel(
   }
 
   Future<String?> cancel() => _act(() => _service.cancel(id));
+
+  Future<String?> confirmVisit(String visitId) =>
+      _act(() => _service.confirmVisit(id, visitId));
+
+  Future<String?> requestReschedule(
+    String visitId, {
+    required DateTime day,
+    required String slot,
+  }) => _act(
+    () => _service.requestReschedule(
+      id,
+      visitId,
+      requestedOn: Formatters.isoDate(day),
+      slot: slot,
+    ),
+  );
 
   Future<String?> _act(
     Future<TenantIntervention> Function() action, {

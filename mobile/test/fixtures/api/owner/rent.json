@@ -1,0 +1,160 @@
+{
+  "data": {
+    "month": "2026-11",
+    "mandants": [
+      {
+        "agency": {
+          "id": "0193a5e1-0000-7000-8000-0000000000b1",
+          "name": "Agence du Lac"
+        },
+        "mandant": {
+          "name": "Famille Dossou",
+          "role": "holder"
+        },
+        "currency": "XOF",
+        "units": [
+          {
+            "unit": {
+              "id": "0193a5e1-0000-7000-8000-0000000000c1",
+              "reference": "A1",
+              "property_name": "Résidence Les Filaos"
+            },
+            "amounts": {
+              "called": {
+                "amount": 700000,
+                "currency": "XOF"
+              },
+              "collected": {
+                "amount": 700000,
+                "currency": "XOF"
+              },
+              "fees": {
+                "amount": 49000,
+                "currency": "XOF"
+              },
+              "works": {
+                "amount": 0,
+                "currency": "XOF"
+              },
+              "net": {
+                "amount": 651000,
+                "currency": "XOF"
+              }
+            },
+            "arrears": {
+              "amount": 0,
+              "currency": "XOF"
+            }
+          },
+          {
+            "unit": {
+              "id": "0193a5e1-0000-7000-8000-0000000000c2",
+              "reference": "B2",
+              "property_name": "Résidence Les Filaos"
+            },
+            "amounts": {
+              "called": {
+                "amount": 500000,
+                "currency": "XOF"
+              },
+              "collected": {
+                "amount": 0,
+                "currency": "XOF"
+              },
+              "fees": {
+                "amount": 0,
+                "currency": "XOF"
+              },
+              "works": {
+                "amount": 0,
+                "currency": "XOF"
+              },
+              "net": {
+                "amount": 0,
+                "currency": "XOF"
+              }
+            },
+            "arrears": {
+              "amount": 500000,
+              "currency": "XOF"
+            }
+          },
+          {
+            "unit": {
+              "id": "0193a5e1-0000-7000-8000-0000000000c3",
+              "reference": "C3",
+              "property_name": "Résidence Les Filaos"
+            },
+            "amounts": {
+              "called": {
+                "amount": 0,
+                "currency": "XOF"
+              },
+              "collected": {
+                "amount": 0,
+                "currency": "XOF"
+              },
+              "fees": {
+                "amount": 0,
+                "currency": "XOF"
+              },
+              "works": {
+                "amount": 0,
+                "currency": "XOF"
+              },
+              "net": {
+                "amount": 0,
+                "currency": "XOF"
+              }
+            },
+            "arrears": null
+          }
+        ],
+        "others": {
+          "called": {
+            "amount": 0,
+            "currency": "XOF"
+          },
+          "collected": {
+            "amount": 0,
+            "currency": "XOF"
+          },
+          "fees": {
+            "amount": 9800,
+            "currency": "XOF"
+          },
+          "works": {
+            "amount": 0,
+            "currency": "XOF"
+          },
+          "net": {
+            "amount": -9800,
+            "currency": "XOF"
+          }
+        },
+        "totals": {
+          "called": {
+            "amount": 1200000,
+            "currency": "XOF"
+          },
+          "collected": {
+            "amount": 700000,
+            "currency": "XOF"
+          },
+          "fees": {
+            "amount": 58800,
+            "currency": "XOF"
+          },
+          "works": {
+            "amount": 0,
+            "currency": "XOF"
+          },
+          "net": {
+            "amount": 641200,
+            "currency": "XOF"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -35,14 +35,14 @@ void main() {
     );
     expect(
       find.text(
-        'Vos coordonnées bancaires sont saisies chez le prestataire de paiement : eGuardImmo ne les voit jamais.',
+        'Vous serez redirigé vers la page sécurisée du prestataire. Une quittance vous est envoyée une fois le loyer soldé.',
       ),
       findsNothing,
     );
     await tapText(tester, 'Continuer');
     expect(
       find.text(
-        'Vos coordonnées bancaires sont saisies chez le prestataire de paiement : eGuardImmo ne les voit jamais.',
+        'Vous serez redirigé vers la page sécurisée du prestataire. Une quittance vous est envoyée une fois le loyer soldé.',
       ),
       findsOneWidget,
     );
@@ -50,7 +50,7 @@ void main() {
 
     expect(sheet.presented.single.account, 'acct_1TfakeConnect01');
     expect(app.opener.opened, isEmpty);
-    expect(find.text('En attente de paiement'), findsOneWidget);
+    expect(find.text('En attente de paiement'), findsNWidgets(2));
     expect(find.text('Annuler'), findsOneWidget);
     expect(find.text('Reprendre'), findsOneWidget);
     expect(find.text('Ouvrir la page de paiement'), findsNothing);
@@ -67,7 +67,7 @@ void main() {
     await _payNow(tester);
 
     expect(sheet.presented, hasLength(1));
-    expect(find.text('En attente de paiement'), findsOneWidget);
+    expect(find.text('En attente de paiement'), findsNWidgets(2));
     expect(find.text('Reprendre'), findsNothing);
     expect(find.text('Annuler'), findsNothing);
   });
@@ -82,8 +82,8 @@ void main() {
     );
     await _payNow(tester);
 
-    expect(find.text('Paiement confirmé'), findsOneWidget);
-    expect(find.text('Voir mes loyers'), findsOneWidget);
+    expect(find.text('Paiement confirmé'), findsNWidgets(2));
+    expect(find.text('Voir mes quittances'), findsOneWidget);
     expect(find.text('Reprendre'), findsNothing);
   });
 

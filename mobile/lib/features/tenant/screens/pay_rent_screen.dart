@@ -2,35 +2,54 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../../../core/routes/route_args.dart';
 import '../../../core/routes/router_manager.dart';
 import '../../../core/services/url_opener.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_spacing.dart';
+import '../../../core/state/idempotent_writes.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/action_row.dart';
 import '../../../core/widgets/active_polling.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/async_body.dart';
-import '../../../core/widgets/inline_message.dart';
-import '../../../core/widgets/key_value_row.dart';
-import '../../../core/widgets/register_row.dart';
-import '../../../core/widgets/ruled.dart';
-import '../../../core/widgets/section_card.dart';
-import '../../../core/widgets/status_pill.dart';
-import '../../../core/widgets/sub_page_scaffold.dart';
-import '../../../core/widgets/write_reporting.dart';
+import '../../../core/widgets/skeleton.dart';
+import '../../sebook/widgets/home/home_toast.dart';
+import '../../spaces/widgets/reg_widgets.dart';
+import '../../spaces/widgets/space_controls.dart';
+import '../../spaces/widgets/space_dock.dart';
+import '../../spaces/widgets/space_layout.dart';
+import '../../spaces/widgets/space_style.dart';
 import '../models/online_payment.dart';
 import '../viewmodels/pay_rent_viewmodel.dart';
+import '../widgets/pay_rent_steps.dart';
 
+/// Écran 193 : « Payer mon loyer », en trois étapes. Le paiement passe par le
+/// prestataire (mode du compte, test ou réel selon le serveur) ; aucune donnée
+/// bancaire ne transite par l'application.
 class const PayRentScreen({super.key}) extends StatefulWidget {
   @override
   State<PayRentScreen> createState() => _PayRentScreenState();
 }
 
-class _PayRentScreenState()
-    extends State<PayRentScreen>
-    with WriteReporting<PayRentScreen> {
+class _PayRentScreenState() extends State<PayRentScreen> {
+  String? writeError;
+
+  Future<bool> report(
+    Future<WriteResult> Function() action,
+    String success,
+  ) async {
+    setState(() => writeError = null);
+    final result = await action();
+    if (!mounted) return false;
+    switch (result) {
+      case WriteDone():
+        showHomeToast(context, success);
+        return true;
+      case WriteRefused(:final message):
+        setState(() => writeError = message);
+      case WriteIgnored():
+        break;
+    }
+    return false;
+  }
+
   Future<void> _pay(PayRentViewModel viewModel) async {
     final done = await report(viewModel.pay, 'Paiement préparé.');
     if (done) await _resume(viewModel);
@@ -50,46 +69,129 @@ class _PayRentScreenState()
     }
   }
 
+  SpDock? _dock(PayRentViewModel viewModel) {
+    final options = viewModel.state.dataOrNull;
+    if (options == null || (!options.available && viewModel.payment == null)) {
+      return null;
+    }
+    return switch (viewModel.step) {
+      PayStep.select => SpDock(
+        primary: DockAction(
+          label: 'Continuer',
+          icon: SpIcons.chevron,
+          onPressed: viewModel.review,
+        ),
+      ),
+      PayStep.confirm => SpDock(
+        primary: DockAction(
+          label: viewModel.busy
+              ? 'Préparation…'
+              : 'Payer ${viewModel.selectedTotal?.text ?? ''}'.trim(),
+          icon: SpIcons.secureCard,
+          onPressed: viewModel.busy ? null : () => _pay(viewModel),
+        ),
+        secondary: [
+          DockAction(
+            label: 'Modifier ma sélection',
+            onPressed: viewModel.busy ? null : viewModel.edit,
+          ),
+        ],
+      ),
+      PayStep.result => _resultDock(viewModel),
+    };
+  }
+
+  SpDock _resultDock(PayRentViewModel viewModel) {
+    final payment = viewModel.payment!;
+    final status = payment.status;
+    final locked = viewModel.busy || viewModel.presenting;
+    if (status == OnlinePaymentStatus.succeeded) {
+      return SpDock(
+        primary: DockAction(
+          label: 'Voir mes quittances',
+          icon: SpIcons.receipt,
+          onPressed: () =>
+              RouterManager.go(Navigator.of(context), RouteName.tenantRent),
+        ),
+        secondary: [
+          if (payment.installmentIds.firstOrNull case final id?)
+            DockAction(
+              label: 'Voir mes paiements',
+              onPressed: () => Navigator.pushNamed<Object?>(
+                context,
+                RouteName.tenantPayments,
+                arguments: ResourceArgs(id),
+              ),
+            ),
+        ],
+      );
+    }
+    if (!status.isLive) {
+      return SpDock(
+        primary: DockAction(
+          label: 'Nouveau paiement',
+          onPressed: viewModel.restart,
+        ),
+      );
+    }
+    return SpDock(
+      primary: viewModel.canResume
+          ? DockAction(
+              label: viewModel.presenting ? 'Ouverture…' : 'Reprendre',
+              icon: SpIcons.secureCard,
+              onPressed: locked ? null : () => _resume(viewModel),
+            )
+          : DockAction(
+              label: 'Actualiser',
+              onPressed: locked ? null : viewModel.refreshStatus,
+            ),
+      danger: status == OnlinePaymentStatus.pending && !viewModel.submitted
+          ? DockAction(
+              label: 'Annuler',
+              onPressed: locked
+                  ? null
+                  : () => report(viewModel.cancel, 'Paiement annulé.'),
+            )
+          : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<PayRentViewModel>();
-    final options = viewModel.state.dataOrNull;
-    final blocked =
-        options == null || (!options.available && viewModel.payment == null);
     return ActivePolling(
       onActiveChanged: viewModel.setActive,
-      child: SubPageScaffold(
+      child: SpaceDetail(
         title: 'Payer mon loyer',
-        fallbackRoute: RouteName.tenantRent,
-        footer: blocked
-            ? null
-            : switch (viewModel.step) {
-                PayStep.select => _selectBar(viewModel),
-                PayStep.confirm => _confirmBar(viewModel),
-                PayStep.result => _resultBar(viewModel),
-              },
+        dock: _dock(viewModel),
         body: AsyncBody<PaymentOptions>(
+          skeleton: SkeletonKind.detail,
           state: viewModel.state,
           onRetry: viewModel.load,
-          builder: (context, options) => ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenGutter),
+          builder: (context, options) => SpScroll(
+            top: 0,
+            bottom: 110,
+            gap: 12,
             children: [
+              if (options.available || viewModel.payment != null)
+                PayStepBars(step: viewModel.step),
               ...switch (viewModel.step) {
                 _ when !options.available && viewModel.payment == null => [
-                  InlineMessage(message: options.unavailableText),
+                  NoteLine(
+                    icon: SpIcons.warning,
+                    text: options.unavailableText,
+                  ),
                   ..._inProgress(viewModel),
                 ],
                 PayStep.select => [
                   ..._inProgress(viewModel),
-                  ..._select(context, viewModel),
+                  ..._select(viewModel, options),
                 ],
                 PayStep.confirm => _confirm(viewModel),
                 PayStep.result => _result(viewModel),
               },
-              if (writeError case final error?) ...[
-                const SizedBox(height: AppSpacing.md),
-                InlineMessage(message: error),
-              ],
+              if (writeError case final error?)
+                Text(error, style: _error(context)),
             ],
           ),
         ),
@@ -97,228 +199,140 @@ class _PayRentScreenState()
     );
   }
 
-  Widget _amountBar(String label, String amount, Widget action) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(label, style: theme.textTheme.labelSmall),
-              Text(amount, style: theme.textTheme.titleMedium),
-            ],
-          ),
-        ),
-        action,
-      ],
-    );
-  }
-
-  Widget _selectBar(PayRentViewModel viewModel) => _amountBar(
-    'Montant à payer',
-    viewModel.selectedTotal?.text ?? '—',
-    AppButton(label: 'Continuer', onPressed: viewModel.review),
-  );
-
-  Widget _confirmBar(PayRentViewModel viewModel) {
-    final total = viewModel.selectedTotal;
-    return ActionRow(
-      children: [
-        TextButton(
-          onPressed: viewModel.busy ? null : viewModel.edit,
-          child: const Text('Modifier'),
-        ),
-        AppButton(
-          label: total == null ? 'Payer' : 'Payer ${total.text}',
-          loading: viewModel.busy,
-          onPressed: viewModel.busy ? null : () => _pay(viewModel),
-        ),
-      ],
-    );
-  }
-
-  Widget _resultBar(PayRentViewModel viewModel) {
-    final status = viewModel.payment!.status;
-    final locked = viewModel.busy || viewModel.presenting;
-    if (status == OnlinePaymentStatus.succeeded) {
-      return AppButton(
-        label: 'Voir mes loyers',
-        expanded: true,
-        onPressed: () =>
-            RouterManager.go(Navigator.of(context), RouteName.tenantRent),
-      );
-    }
-    if (!status.isLive) {
-      return AppButton(
-        label: 'Nouveau paiement',
-        expanded: true,
-        onPressed: viewModel.restart,
-      );
-    }
-    return ActionRow(
-      children: [
-        if (status == OnlinePaymentStatus.pending && !viewModel.submitted)
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: context.palette.onDangerSoft,
-            ),
-            onPressed: locked
-                ? null
-                : () => report(viewModel.cancel, 'Paiement annulé.'),
-            child: const Text('Annuler'),
-          )
-        else
-          const SizedBox.shrink(),
-        if (viewModel.canResume)
-          AppButton(
-            label: 'Reprendre',
-            loading: viewModel.presenting,
-            onPressed: locked ? null : () => _resume(viewModel),
-          ),
-      ],
-    );
-  }
+  TextStyle _error(BuildContext context) =>
+      const TextStyle(fontSize: 12, height: 16 / 12, color: HomeColors.error);
 
   List<Widget> _inProgress(PayRentViewModel viewModel) => [
     if (viewModel.inProgress.isNotEmpty) ...[
-      const SizedBox(height: AppSpacing.md),
-      const SectionLabel(title: 'Paiement en cours'),
-      RuledGroup(
+      const SectionHead(title: 'Paiement en cours'),
+      RegGroup(
         children: [
           for (final payment in viewModel.inProgress)
-            RegisterRow(
-              icon: Icons.hourglass_top_rounded,
-              iconTone: PillTone.info,
-              title: payment.method.label,
-              amount: payment.amount.text,
-              subtitle:
-                  'Commencé le ${Formatters.dateTime(payment.createdAt.toLocal())}',
-              status: Text(payment.status.label),
-              note: 'Reprendre',
+            RegRow(
+              onTap: () => viewModel.resume(payment),
               semanticLabel:
                   'Reprendre le paiement de ${payment.amount.text}, ${payment.status.label}',
-              onTap: () => viewModel.resume(payment),
+              child: Row(
+                spacing: 10,
+                children: [
+                  const SpIco(icon: SpIcons.pay, size: 32, radius: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(payment.method.label, style: SpText.strong),
+                        Text(
+                          'Commencé le ${Formatters.dateTime(payment.createdAt.toLocal())} · ${payment.status.label}',
+                          style: SpText.tiny,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(payment.amount.text, style: SpText.strong),
+                ],
+              ),
             ),
         ],
       ),
-      const SizedBox(height: AppSpacing.section),
     ],
   ];
 
-  List<Widget> _select(BuildContext context, PayRentViewModel viewModel) {
-    final options = viewModel.state.dataOrNull!;
+  List<Widget> _select(PayRentViewModel viewModel, PaymentOptions options) {
+    final now = DateUtils.dateOnly(DateTime.now());
+    final count = viewModel.selected.length;
     return [
-      SectionCard(
+      SectionHead(
         title: 'Échéances à régler',
+        trailing: Text(
+          '$count sélectionnée${count > 1 ? 's' : ''}',
+          style: SpText.tiny,
+        ),
+      ),
+      RegGroup(
         children: [
           for (final installment in viewModel.payable)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              value: viewModel.selected.contains(installment.id),
-              onChanged: (_) => viewModel.toggle(installment.id),
-              title: Text(
-                'Échéance du ${Formatters.dateLong(installment.dueDate)}',
-              ),
-              subtitle: Text('Reste dû : ${installment.remaining.text}'),
+            PayInstallmentRow(
+              installment: installment,
+              selected: viewModel.selected.contains(installment.id),
+              late: installment.dueDate.isBefore(now),
+              onToggle: () => viewModel.toggle(installment.id),
             ),
         ],
       ),
-      const SizedBox(height: AppSpacing.section),
-      SectionLabel(title: 'Moyen de paiement'),
-      ChipRow(
+      const SectionHead(title: 'Moyen de paiement'),
+      RegGroup(
         children: [
           for (final method in options.methods)
-            AppChoiceChip(
-              label: method.label,
+            PayMethodRow(
+              method: method,
               selected: viewModel.method == method,
-              onSelected: () => viewModel.choose(method),
+              onPick: () => viewModel.choose(method),
             ),
         ],
       ),
-      if (viewModel.selectionError case final error?) ...[
-        const SizedBox(height: AppSpacing.md),
-        InlineMessage(message: error),
-      ],
+      const NoteLine(
+        text: 'Paiement sécurisé : vous réglez sur la page de notre prestataire. Aucune donnée bancaire n’est saisie ni conservée dans l’application.',
+      ),
+      KpiGrid(
+        big: true,
+        items: [
+          KpiItem(
+            label: 'Montant dû',
+            value: viewModel.selectedTotal?.text ?? '—',
+            color: HomeColors.accentDark,
+          ),
+        ],
+      ),
+      if (viewModel.selectionError case final error?)
+        Semantics(liveRegion: true, child: Text(error, style: _error(context))),
     ];
   }
 
-  List<Widget> _confirm(PayRentViewModel viewModel) {
-    final total = viewModel.selectedTotal;
-    return [
-      SectionCard(
-        title: 'Confirmer le paiement',
-        children: [
-          KeyValueRow(
-            label: 'Échéances',
-            value: '${viewModel.selected.length}',
-          ),
-          KeyValueRow(label: 'Moyen', value: viewModel.method!.label),
-          KeyValueRow(
-            label: 'Total à payer',
-            value: total?.text ?? '—',
-            emphasized: true,
-          ),
-        ],
-      ),
-      const SizedBox(height: AppSpacing.sm),
-      Text(
-        'Vos coordonnées bancaires sont saisies chez le prestataire de paiement : eGuardImmo ne les voit jamais.',
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
-    ];
-  }
+  List<Widget> _confirm(PayRentViewModel viewModel) => [
+    const SectionHead(title: 'Confirmer le paiement'),
+    PayRecap(
+      count: viewModel.selected.length,
+      method: viewModel.method!.label,
+      total: viewModel.selectedTotal,
+    ),
+    const NoteLine(
+      icon: SpIcons.info,
+      text: 'Vous serez redirigé vers la page sécurisée du prestataire. Une quittance vous est envoyée une fois le loyer soldé.',
+    ),
+  ];
 
   List<Widget> _result(PayRentViewModel viewModel) {
     final payment = viewModel.payment!;
     final status = payment.status;
-    final tone = switch (status) {
-      OnlinePaymentStatus.succeeded => PillTone.success,
-      OnlinePaymentStatus.pending ||
-      OnlinePaymentStatus.processing => PillTone.info,
-      _ => PillTone.danger,
-    };
     return [
-      StatusPill(label: status.label, tone: tone),
-      if (status.isLive)
-        Text(
-          'Le résultat s’affichera ici dès que le prestataire l’aura confirmé.',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      const SizedBox(height: AppSpacing.md),
-      SectionCard(
-        title: 'Votre paiement',
-        trailing: status.isLive
-            ? TextButton(
-                onPressed: viewModel.refreshStatus,
-                child: const Text('Actualiser'),
-              )
-            : null,
-        children: [
-          KeyValueRow(label: 'Montant', value: payment.amount.text),
-          KeyValueRow(label: 'Moyen', value: payment.method.label),
-          KeyValueRow(
-            label: 'Échéances',
-            value: '${payment.installmentIds.length}',
-          ),
-          if (payment.confirmedAt case final at?)
-            KeyValueRow(label: 'Confirmé le', value: Formatters.dateLong(at)),
-        ],
+      const SizedBox(height: 8),
+      PayOutcome(status: status),
+      PayTicket(
+        payment: payment,
+        status: StatusPart(status.label, switch (status) {
+          OnlinePaymentStatus.succeeded => StatusTone.ok,
+          OnlinePaymentStatus.pending ||
+          OnlinePaymentStatus.processing => StatusTone.info,
+          _ => StatusTone.error,
+        }),
       ),
-      if (viewModel.checkoutError case final error? when status.isLive) ...[
-        const SizedBox(height: AppSpacing.md),
-        InlineMessage(message: error),
-      ],
-      if (viewModel.sheetError case final error?) ...[
-        const SizedBox(height: AppSpacing.md),
-        InlineMessage(message: error),
-      ],
-      if (viewModel.statusError case final error?) ...[
-        const SizedBox(height: AppSpacing.md),
-        InlineMessage(message: error),
-      ],
+      if (status.isLive && viewModel.canResume)
+        SpTextButton(label: 'Actualiser', onPressed: viewModel.refreshStatus),
+      if (status == OnlinePaymentStatus.succeeded)
+        const NoteLine(
+          icon: SpIcons.hint,
+          text: 'Votre quittance est émise dès que l’échéance est soldée ; elle apparaît dans Mes quittances.',
+        ),
+      for (final error in [
+        if (status.isLive) viewModel.checkoutError,
+        viewModel.sheetError,
+        viewModel.statusError,
+      ])
+        if (error != null)
+          Semantics(
+            liveRegion: true,
+            child: Text(error, style: _error(context)),
+          ),
     ];
   }
 }

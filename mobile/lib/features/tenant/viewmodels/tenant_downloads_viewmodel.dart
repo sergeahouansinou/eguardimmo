@@ -2,12 +2,14 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/services/api_client.dart';
 import '../../../core/services/api_exception.dart';
 import '../../../core/services/app_logger.dart';
 import '../../../core/services/file_rejected_exception.dart';
 import '../../../core/services/file_sharer.dart';
 import '../../../core/state/async_view_model.dart';
 import '../../../core/utils/api_error_text.dart';
+import '../models/document_entry.dart';
 import '../models/installment.dart';
 import '../models/lease_document.dart';
 import '../services/tenant_leases_service.dart';
@@ -52,6 +54,53 @@ class TenantDownloadsViewModel(
     origin,
   );
 
+  Future<void> entry(DocumentEntry e, {Rect? origin}) {
+    if (e.leaseDocument case final d? when e.leaseId != null) {
+      return leaseDocument(e.leaseId!, d, origin: origin);
+    }
+    if (e.receipt case final r?) return receipt(r.id, r.number, origin: origin);
+    if (e.inspection case final i?) {
+      return _runFile(
+        e.key,
+        () => _leases.inspectionFile(i.id),
+        'Etat-des-lieux-${i.kind}',
+        origin,
+      );
+    }
+    if (e.insurance case final s?) {
+      return _runFile(
+        e.key,
+        () => _leases.insuranceFile(s.id),
+        'Attestation-assurance',
+        origin,
+      );
+    }
+    return Future.value();
+  }
+
+  static const _extensions = {
+    'application/pdf': 'pdf',
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+  };
+
+  Future<void> _runFile(
+    String key,
+    Future<DownloadedFile> Function() load,
+    String baseName,
+    Rect? origin,
+  ) => _guard(key, () async {
+    final file = await load();
+    final extension = _extensions[file.contentType] ?? 'pdf';
+    await _sharer.share(
+      file.bytes,
+      fileName: '$baseName.$extension',
+      mimeType: file.contentType,
+      origin: origin,
+    );
+  });
+
   Future<void> leaseDocument(
     String leaseId,
     LeaseDocument document, {
@@ -79,19 +128,23 @@ class TenantDownloadsViewModel(
     String fileName,
     String mimeType,
     Rect? origin,
-  ) async {
+  ) => _guard(key, () async {
+    final bytes = await load();
+    await _sharer.share(
+      bytes,
+      fileName: fileName,
+      mimeType: mimeType,
+      origin: origin,
+    );
+  });
+
+  Future<void> _guard(String key, Future<void> Function() action) async {
     if (_busy != null) return;
     _busy = key;
     _error = null;
     _notify();
     try {
-      final bytes = await load();
-      await _sharer.share(
-        bytes,
-        fileName: fileName,
-        mimeType: mimeType,
-        origin: origin,
-      );
+      await action();
     } on FileRejectedException catch (failure) {
       _error = failure.message;
     } on ApiException catch (failure) {

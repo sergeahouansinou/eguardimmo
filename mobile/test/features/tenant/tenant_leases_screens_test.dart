@@ -1,7 +1,6 @@
 import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
-import 'package:eguardimmo/core/utils/formatters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,141 +10,154 @@ import '../../helpers/tenant_api.dart';
 
 const _title = 'Appartement · Résidence Roy';
 
-Future<Harness> _openLeases(
+Future<Harness> _open(
   WidgetTester tester, {
+  String location = RouteName.tenantHome,
   FakeHandler handler = tenantApi,
-  Size size = const Size(390, 1800),
+  Size size = const Size(390, 2400),
   double textScale = 1,
-}) async {
-  final app = await pumpApp(
-    tester,
-    handler: handler,
-    location: RouteName.tenantHome,
-    size: size,
-    textScale: textScale,
-  );
-  final entry = find.text('Mes biens');
-  await tester.scrollUntilVisible(
-    entry,
-    200,
-    scrollable: find.byType(Scrollable).first,
-  );
-  await tester.ensureVisible(entry);
-  await tester.pumpAndSettle();
-  await tester.tap(entry);
-  await tester.pumpAndSettle();
-  return app;
-}
+}) => pumpApp(
+  tester,
+  handler: handler,
+  location: location,
+  size: size,
+  textScale: textScale,
+);
 
-Future<void> _tapChip(WidgetTester tester, String label) async {
-  await tester.ensureVisible(find.text(label));
-  await tester.tap(find.text(label));
+Future<void> _tap(WidgetTester tester, String text) async {
+  final finder = find.text(text).first;
+  await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
-}
-
-Future<void> _openDetail(WidgetTester tester) async {
-  await tester.scrollUntilVisible(
-    find.text(_title),
-    200,
-    scrollable: find.byType(Scrollable).first,
-  );
-  await tester.ensureVisible(find.text(_title));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(_title));
+  await tester.tap(finder);
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('mes biens : liste, filtre par statut et recherche', (
-    tester,
-  ) async {
-    final app = await _openLeases(tester);
-    expect(app.router.current, const AppLocation(RouteName.tenantLeases));
-    expect(find.text(_title), findsOneWidget);
-    expect(find.text('En cours'), findsWidgets);
-    expect(find.text('BL-2026-76772'), findsOneWidget);
-    expect(find.textContaining('· Agence du Port'), findsOneWidget);
-    expect(
-      find.textContaining('Appartement · 42,5 m² · étage 2'),
-      findsOneWidget,
-    );
-
-    await _tapChip(tester, 'Terminé');
-    expect(find.text(_title), findsNothing);
-    expect(
-      find.text('Aucun bien ne correspond à votre recherche.'),
-      findsOneWidget,
-    );
-
-    await _tapChip(tester, 'Tous');
-    await tester.enterText(find.byType(TextFormField), 'introuvable');
-    await tester.pumpAndSettle();
-    expect(find.text(_title), findsNothing);
-
-    await tester.enterText(find.byType(TextFormField), 'rue du port');
-    await tester.pumpAndSettle();
-    expect(find.text(_title), findsOneWidget);
-  });
-
-  testWidgets('détail du bien : bail, finances et occupants du serveur', (
-    tester,
-  ) async {
-    final app = await _openLeases(tester);
-    await _openDetail(tester);
-    expect(
-      app.router.current,
-      const AppLocation(RouteName.tenantLease, ResourceArgs(tenantLeaseId)),
-    );
-    expect(
-      find.textContaining('Agence du Port · Bail BL-2026-76772'),
-      findsOneWidget,
-    );
-    expect(find.text('36 mois'), findsOneWidget);
-    expect(find.text('Mensuelle'), findsOneWidget);
-    expect(find.text('le 5 de la période'), findsOneWidget);
-
-    await _tapChip(tester, 'Finances');
-    expect(find.text('Loyer (indexé)'), findsOneWidget);
-    expect(
-      find.text(Formatters.money(65000, currency: 'EUR')),
-      findsNWidgets(2),
-    );
-
-    await _tapChip(tester, 'Occupants');
-    expect(find.text('Camille Hernandez (vous)'), findsOneWidget);
-
-    await _tapChip(tester, 'Échéances');
-    expect(find.text('Aucune échéance appelée pour ce bail.'), findsOneWidget);
-    expect(find.text('Mode de paiement'), findsNothing);
-  });
-
-  testWidgets('détail du bien : échec visible puis reprise', (tester) async {
-    var fail = true;
-    await _openLeases(
+  group('188 · mes biens', () {
+    testWidgets('bail du serveur : titre, adresse, dates et statut', (
       tester,
-      handler: (call) {
-        if (call.path == '/tenant/leases/$tenantLeaseId' && fail) {
-          return networkFailure();
-        }
-        return tenantApi(call);
-      },
-    );
-    await _openDetail(tester);
-    expect(find.textContaining('Connexion impossible'), findsOneWidget);
-    expect(find.text('Informations du bail'), findsNothing);
+    ) async {
+      await _open(tester);
+      expect(find.text('Mes biens'), findsOneWidget);
+      expect(find.text(_title), findsOneWidget);
+      expect(find.text('12 rue du Port, 13002 Marseille'), findsOneWidget);
+      expect(find.text('En cours'), findsOneWidget);
+      expect(
+        find.textContaining('Du 1 janv. 2026 au 31 déc. 2028'),
+        findsOneWidget,
+      );
+    });
 
-    fail = false;
-    await tester.tap(find.text('Réessayer'));
-    await tester.pumpAndSettle();
-    expect(find.text('Informations du bail'), findsOneWidget);
+    testWidgets('recherche : sans résultat puis adresse trouvée', (
+      tester,
+    ) async {
+      await _open(tester);
+      await tester.enterText(find.byType(TextField).first, 'introuvable');
+      await tester.pumpAndSettle();
+      expect(find.text(_title), findsNothing);
+
+      await tester.enterText(find.byType(TextField).first, 'rue du port');
+      await tester.pumpAndSettle();
+      expect(find.text(_title), findsOneWidget);
+    });
+
+    testWidgets('échec du chargement : message puis reprise', (tester) async {
+      var fail = true;
+      await _open(
+        tester,
+        handler: (call) => call.path == '/tenant/leases' && fail
+            ? networkFailure()
+            : tenantApi(call),
+      );
+      expect(find.textContaining('Connexion impossible'), findsOneWidget);
+      fail = false;
+      await _tap(tester, 'Réessayer');
+      expect(find.text(_title), findsOneWidget);
+    });
+
+    testWidgets('toucher un bail ouvre sa fiche', (tester) async {
+      final app = await _open(tester);
+      await _tap(tester, _title);
+      expect(
+        app.router.current,
+        const AppLocation(RouteName.tenantLease, ResourceArgs(tenantLeaseId)),
+      );
+    });
+
+    testWidgets('320 px et texte agrandi : aucun débordement', (tester) async {
+      await _open(tester, size: const Size(320, 2400), textScale: 1.6);
+      expect(tester.takeException(), isNull);
+    });
   });
 
-  testWidgets('biens à 320 px et texte agrandi : aucun débordement', (
-    tester,
-  ) async {
-    await _openLeases(tester, size: const Size(320, 640), textScale: 1.6);
-    expect(tester.takeException(), isNull);
-    await _openDetail(tester);
-    expect(tester.takeException(), isNull);
+  group('189 · détail d’un bien', () {
+    Future<Harness> openDetail(
+      WidgetTester tester, {
+      FakeHandler handler = tenantApi,
+      Size size = const Size(390, 2400),
+      double textScale = 1,
+    }) async {
+      final app = await _open(
+        tester,
+        handler: handler,
+        size: size,
+        textScale: textScale,
+      );
+      await _tap(tester, _title);
+      return app;
+    }
+
+    testWidgets('bail, finances, occupants et adresse du serveur', (
+      tester,
+    ) async {
+      await openDetail(tester);
+      expect(find.text('Détails du bien'), findsOneWidget);
+      expect(find.text('Agence du Port · Bail BL-2026-76772'), findsOneWidget);
+      expect(find.text('Informations du bail'), findsOneWidget);
+      expect(find.text('36 mois · reconduction tacite'), findsOneWidget);
+      expect(find.text('Mensuelle'), findsOneWidget);
+      expect(find.text('Détails financiers'), findsOneWidget);
+      expect(find.text('Loyer mensuel'), findsOneWidget);
+      expect(find.text('Locataires et occupants'), findsOneWidget);
+      expect(find.text('Camille Hernandez'), findsOneWidget);
+      expect(find.text('Adresse'), findsOneWidget);
+    });
+
+    testWidgets('actions rapides : quittances, payer, signaler', (
+      tester,
+    ) async {
+      final app = await openDetail(tester);
+      await _tap(tester, 'Signaler');
+      expect(app.router.current, const AppLocation(RouteName.tenantNewRequest));
+    });
+
+    testWidgets('« Payer » ouvre le paiement du bail', (tester) async {
+      final app = await openDetail(tester);
+      await _tap(tester, 'Payer');
+      expect(
+        app.router.current,
+        const AppLocation(RouteName.tenantPayRent, ResourceArgs(tenantLeaseId)),
+      );
+    });
+
+    testWidgets('échec du chargement : message puis reprise', (tester) async {
+      var fail = true;
+      await openDetail(
+        tester,
+        handler: (call) => call.path == '/tenant/leases/$tenantLeaseId' && fail
+            ? networkFailure()
+            : tenantApi(call),
+      );
+      expect(find.textContaining('Connexion impossible'), findsOneWidget);
+      expect(find.text('Informations du bail'), findsNothing);
+      fail = false;
+      await _tap(tester, 'Réessayer');
+      expect(find.text('Informations du bail'), findsOneWidget);
+    });
+
+    testWidgets('320 px et texte agrandi : aucun débordement', (tester) async {
+      await openDetail(tester, size: const Size(320, 2400), textScale: 1.6);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

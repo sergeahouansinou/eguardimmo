@@ -53,21 +53,75 @@ enum AppTab(
   ),
   tenantHome(
     RouteName.tenantHome,
-    'Accueil',
-    Icons.home_outlined,
-    Icons.home_rounded,
+    'Biens',
+    IconData(0xf447, fontFamily: 'AuthIcons'),
+    IconData(0xf6ca, fontFamily: 'AuthIcons'),
   ),
   tenantRent(
     RouteName.tenantRent,
-    'Loyers',
-    Icons.receipt_long_outlined,
-    Icons.receipt_long_rounded,
+    'Quittances',
+    IconData(0xf638, fontFamily: 'AuthIcons'),
+    IconData(0xf639, fontFamily: 'AuthIcons'),
   ),
   tenantRequests(
     RouteName.tenantRequests,
-    'Demandes',
-    Icons.build_outlined,
-    Icons.build_rounded,
+    'Incidents',
+    IconData(0xf660, fontFamily: 'AuthIcons'),
+    IconData(0xf661, fontFamily: 'AuthIcons'),
+  ),
+  tenantDocuments(
+    RouteName.tenantDocuments,
+    'Documents',
+    IconData(0xf38a, fontFamily: 'AuthIcons'),
+    IconData(0xf435, fontFamily: 'AuthIcons'),
+  ),
+  tenantMore(
+    RouteName.tenantMore,
+    'Plus',
+    IconData(0xf46a, fontFamily: 'AuthIcons'),
+    IconData(0xf46a, fontFamily: 'AuthIcons'),
+  ),
+  ownerHome(
+    RouteName.ownerHome,
+    'Accueil',
+    IconData(0xf447, fontFamily: 'AuthIcons'),
+    IconData(0xf6ca, fontFamily: 'AuthIcons'),
+  ),
+  ownerProperties(
+    RouteName.ownerProperties,
+    'Biens',
+    IconData(0xf8b5, fontFamily: 'AuthIcons'),
+    IconData(0xf8b5, fontFamily: 'AuthIcons'),
+  ),
+  ownerStatement(
+    RouteName.ownerStatement,
+    'Relevés',
+    IconData(0xf638, fontFamily: 'AuthIcons'),
+    IconData(0xf639, fontFamily: 'AuthIcons'),
+  ),
+  ownerPayouts(
+    RouteName.ownerPayouts,
+    'Virements',
+    IconData(0xf50b, fontFamily: 'AuthIcons'),
+    IconData(0xf50b, fontFamily: 'AuthIcons'),
+  ),
+  ownerMore(
+    RouteName.ownerMore,
+    'Plus',
+    IconData(0xf46a, fontFamily: 'AuthIcons'),
+    IconData(0xf46a, fontFamily: 'AuthIcons'),
+  ),
+  ownerDocuments(
+    RouteName.ownerDocuments,
+    'Documents',
+    IconData(0xf38a, fontFamily: 'AuthIcons'),
+    IconData(0xf435, fontFamily: 'AuthIcons'),
+  ),
+  ownerTax(
+    RouteName.ownerTax,
+    'Fiscalité',
+    IconData(0xf73f, fontFamily: 'AuthIcons'),
+    IconData(0xf73f, fontFamily: 'AuthIcons'),
   ),
   agencyHome(
     RouteName.agencyHome,
@@ -100,6 +154,8 @@ enum AppTab(
     Icons.grid_view_rounded,
   );
 
+  bool get opensMenu => this == tenantMore || this == ownerMore;
+
   static AppTab? named(String? route) {
     for (final tab in values) {
       if (tab.route == route) return tab;
@@ -109,7 +165,7 @@ enum AppTab(
 }
 
 /// Jeu d'onglets d'une coquille : Messages et Compte sont communs, le reste
-/// dépend de l'espace (voyageur ou locataire). [hidden] liste les écrans de
+/// dépend de l'espace (voyageur, locataire, propriétaire ou agence). [hidden] liste les écrans de
 /// l'espace servis dans la même coquille sans figurer dans la barre.
 enum AppSpace(final List<AppTab> tabs, {final List<AppTab> hidden = const []}) {
   general(
@@ -126,9 +182,19 @@ enum AppSpace(final List<AppTab> tabs, {final List<AppTab> hidden = const []}) {
     AppTab.tenantHome,
     AppTab.tenantRent,
     AppTab.tenantRequests,
-    AppTab.messages,
-    AppTab.account,
+    AppTab.tenantDocuments,
+    AppTab.tenantMore,
   ]),
+  owner(
+    [
+      AppTab.ownerHome,
+      AppTab.ownerProperties,
+      AppTab.ownerStatement,
+      AppTab.ownerPayouts,
+      AppTab.ownerMore,
+    ],
+    hidden: [AppTab.ownerDocuments, AppTab.ownerTax],
+  ),
   agency([
     AppTab.agencyHome,
     AppTab.agencyUnpaid,
@@ -141,6 +207,7 @@ enum AppSpace(final List<AppTab> tabs, {final List<AppTab> hidden = const []}) {
 
   static AppSpace of(AppTab tab) {
     if (general.all.contains(tab)) return general;
-    return tenant.tabs.contains(tab) ? tenant : agency;
+    if (tenant.all.contains(tab)) return tenant;
+    return owner.all.contains(tab) ? owner : agency;
   }
 }

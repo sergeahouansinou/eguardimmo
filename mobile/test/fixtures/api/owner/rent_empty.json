@@ -1,0 +1,63 @@
+{
+  "data": {
+    "month": "2026-06",
+    "mandants": [
+      {
+        "agency": {
+          "id": "0193a5e1-0000-7000-8000-0000000000b1",
+          "name": "Agence du Lac"
+        },
+        "mandant": {
+          "name": "Famille Dossou",
+          "role": "holder"
+        },
+        "currency": "XOF",
+        "units": [],
+        "others": {
+          "called": {
+            "amount": 0,
+            "currency": "XOF"
+          },
+          "collected": {
+            "amount": 0,
+            "currency": "XOF"
+          },
+          "fees": {
+            "amount": 0,
+            "currency": "XOF"
+          },
+          "works": {
+            "amount": 0,
+            "currency": "XOF"
+          },
+          "net": {
+            "amount": 0,
+            "currency": "XOF"
+          }
+        },
+        "totals": {
+          "called": {
+            "amount": 0,
+            "currency": "XOF"
+          },
+          "collected": {
+            "amount": 0,
+            "currency": "XOF"
+          },
+          "fees": {
+            "amount": 0,
+            "currency": "XOF"
+          },
+          "works": {
+            "amount": 0,
+            "currency": "XOF"
+          },
+          "net": {
+            "amount": 0,
+            "currency": "XOF"
+          }
+        }
+      }
+    ]
+  }
+}

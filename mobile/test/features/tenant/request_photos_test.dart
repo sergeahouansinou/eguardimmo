@@ -8,7 +8,6 @@ import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/features/tenant/models/tenant_intervention.dart';
 import 'package:eguardimmo/features/tenant/services/tenant_maintenance_service.dart';
 import 'package:eguardimmo/features/tenant/viewmodels/requests_viewmodel.dart';
-import 'package:eguardimmo/features/tenant/widgets/request_photos.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -48,8 +47,6 @@ Future<Harness> _openPhotos(
     size: size,
     photoPicker: picker,
   );
-  await tester.tap(find.text('Photos'));
-  await tester.pumpAndSettle();
   return app;
 }
 
@@ -212,10 +209,9 @@ void main() {
       tester,
     ) async {
       final app = await _openPhotos(tester, size: const Size(320, 1400));
-      expect(find.text('Montrez le problème en photo'), findsOneWidget);
-      expect(find.text(RequestPhotos.hint), findsOneWidget);
-      expect(find.text('Vos photos (1)'), findsOneWidget);
-      expect(find.text('Photos de l’équipe (1)'), findsOneWidget);
+      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text('2 jointes'), findsOneWidget);
+      expect(find.text('Ajouter'), findsOneWidget);
       expect(
         app.api.calls.where((c) => c.method == 'DOWNLOAD').map((c) => c.path),
         unorderedEquals([
@@ -229,7 +225,9 @@ void main() {
     testWidgets('galerie : photo envoyée au serveur', (tester) async {
       final picker = FakePhotoPicker((bytes: _png, name: 'IMG_0001.png'));
       final app = await _openPhotos(tester, picker: picker);
-      await tester.tap(find.text('Galerie'));
+      await tester.tap(find.text('Ajouter'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Choisir dans la photothèque'));
       await tester.pumpAndSettle();
       expect(picker.sources, [PhotoSource.gallery]);
       final posts = app.api.calls.where((c) => c.method == 'POST').toList();
@@ -239,6 +237,8 @@ void main() {
     testWidgets('sélection annulée : rien n’est envoyé', (tester) async {
       final picker = FakePhotoPicker();
       final app = await _openPhotos(tester, picker: picker);
+      await tester.tap(find.text('Ajouter'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Prendre une photo'));
       await tester.pumpAndSettle();
       expect(picker.sources, [PhotoSource.camera]);
@@ -253,7 +253,9 @@ void main() {
         name: 'anim.gif',
       ));
       final app = await _openPhotos(tester, picker: picker);
-      await tester.tap(find.text('Galerie'));
+      await tester.tap(find.text('Ajouter'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Choisir dans la photothèque'));
       await tester.pumpAndSettle();
       expect(
         find.text(RequestDetailViewModel.unsupportedPhoto),

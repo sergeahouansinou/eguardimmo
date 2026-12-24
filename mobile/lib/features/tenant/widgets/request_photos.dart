@@ -5,23 +5,21 @@ import 'package:provider/provider.dart';
 import '../../../core/services/app_logger.dart';
 import '../../../core/services/photo_picker.dart';
 import '../../../core/state/async_view_model.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/remote_photo_tile.dart';
-import '../../../core/widgets/ruled.dart';
-import '../../../core/widgets/upload_zone.dart';
+import '../../spaces/widgets/reg_widgets.dart';
+import '../../spaces/widgets/space_style.dart';
 import '../models/tenant_intervention.dart';
 import '../viewmodels/requests_viewmodel.dart';
+import 'request_form_parts.dart';
 
-/// Photos d'une demande : dépôt tant qu'elle est ouverte, puis la grille des
-/// photos du locataire et de l'équipe.
+/// Photos d'une demande : vignettes protégées (téléchargées avec le jeton) et,
+/// tant que la demande est ouverte, tuile « Ajouter ».
 class const RequestPhotos({
   super.key,
   required final TenantIntervention request,
   final AppLogger logger = const AppLogger(),
 }) extends StatefulWidget {
-  static const hint = 'JPEG, PNG ou WebP · 10 Mo maximum par photo';
   static const deniedAccess =
       'L’accès aux photos est refusé. Autorisez-le dans les réglages du téléphone.';
 
@@ -66,102 +64,111 @@ class _RequestPhotosState() extends State<RequestPhotos> {
     final viewModel = context.watch<RequestDetailViewModel>();
     final request = widget.request;
     final photos = request.photos;
-    final mine = photos.where((photo) => photo.byTenant).toList();
-    final team = photos.where((photo) => !photo.byTenant).toList();
     final documents = [
       for (final file in request.files ?? const <RequestFile>[])
         if (!file.kind.isPhoto) file,
     ];
+    final open = request.state.isOpen;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
       children: [
-        if (request.state.isOpen)
-          UploadZone(
-            title: 'Montrez le problème en photo',
-            hint: RequestPhotos.hint,
-            busy: viewModel.uploading,
-            busyLabel: 'Envoi de la photo…',
-            error: _error,
-            actions: [
-              UploadAction(
-                label: 'Prendre une photo',
-                icon: Icons.photo_camera_outlined,
-                onPressed: () => _add(PhotoSource.camera),
-              ),
-              UploadAction(
-                label: 'Galerie',
-                icon: Icons.photo_library_outlined,
-                onPressed: () => _add(PhotoSource.gallery),
-              ),
+        SectionHead(
+          title: 'Photos',
+          trailing: Text(
+            '${photos.length} jointe${photos.length > 1 ? 's' : ''}',
+            style: SpText.tiny,
+          ),
+        ),
+        if (photos.isEmpty && !open)
+          const Text(
+            'Aucune photo n’a été jointe à cette demande.',
+            style: SpText.support,
+          )
+        else
+          GridView.count(
+            crossAxisCount: 3,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (final (index, photo) in photos.indexed)
+                RemotePhotoTile(
+                  key: ValueKey(photo.id),
+                  load: () => viewModel.file(photo.id),
+                  label: '${photo.kind.label} ${index + 1}',
+                  caption: switch (photo.createdAt) {
+                    final at? =>
+                      'Ajoutée ${photo.byTenant ? 'par vous' : 'par l’équipe'} le ${Formatters.dateTime(at.toLocal())}',
+                    null => null,
+                  },
+                ),
+              if (open)
+                Semantics(
+                  button: true,
+                  label: 'Ajouter une photo',
+                  excludeSemantics: true,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: viewModel.busy
+                        ? null
+                        : () => showPhotoSourceSheet(context, onPick: _add),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: HomeColors.white,
+                        border: Border.all(color: HomeColors.control),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 4,
+                        children: [
+                          viewModel.uploading
+                              ? const SizedBox.square(
+                                  dimension: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(
+                                  SpIcons.camera,
+                                  size: 22,
+                                  color: HomeColors.accentDark,
+                                ),
+                          Text(
+                            viewModel.uploading ? 'Envoi…' : 'Ajouter',
+                            style: SpText.tiny,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
-        if (photos.isEmpty && !request.state.isOpen)
-          const _Empty(message: 'Aucune photo n’a été jointe à cette demande.'),
-        if (mine.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.section),
-          SectionLabel(title: 'Vos photos (${mine.length})'),
-          _Grid(photos: mine, viewModel: viewModel),
-        ],
-        if (team.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.section),
-          SectionLabel(title: 'Photos de l’équipe (${team.length})'),
-          _Grid(photos: team, viewModel: viewModel),
-        ],
-        if (documents.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.section),
-          SectionLabel(title: 'Documents (${documents.length})'),
-          Text(
-            documents.map((file) => file.kind.label).join(' · '),
-            style: Theme.of(context).textTheme.bodyMedium,
+        if (_error case final message?)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              message,
+              style: const TextStyle(
+                fontSize: 12,
+                height: 16 / 12,
+                color: HomeColors.error,
+              ),
+            ),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Consultez ces documents depuis votre espace web.',
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: context.palette.textMuted),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class const _Grid({
-  required final List<RequestFile> photos,
-  required final RequestDetailViewModel viewModel,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 3,
-      mainAxisSpacing: AppSpacing.sm,
-      crossAxisSpacing: AppSpacing.sm,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      children: [
-        for (final (index, photo) in photos.indexed)
-          RemotePhotoTile(
-            key: ValueKey(photo.id),
-            load: () => viewModel.file(photo.id),
-            label: '${photo.kind.label} ${index + 1}',
-            caption: switch (photo.createdAt) {
-              final at? =>
-                'Ajoutée ${photo.byTenant ? 'par vous' : 'par l’équipe'} le ${Formatters.dateTime(at.toLocal())}',
-              null => null,
-            },
+        if (documents.isNotEmpty)
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final file in documents)
+                SpTag(text: file.kind.label, tint: true),
+            ],
           ),
       ],
-    );
-  }
-}
-
-class const _Empty({required final String message}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      message,
-      style: Theme.of(context).textTheme.bodyMedium
-          ?.copyWith(color: context.palette.textMuted),
     );
   }
 }

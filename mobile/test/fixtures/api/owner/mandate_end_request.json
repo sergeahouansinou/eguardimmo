@@ -1,0 +1,11 @@
+{
+  "data": {
+    "id": "0193a5e1-0000-7000-8000-0000000000f1",
+    "mandate_id": "0193a5e1-0000-7000-8000-0000000000d1",
+    "status": "pending",
+    "reason": "Vente du bien",
+    "requested_at": "2026-11-20T09:30:00+00:00",
+    "cancelled_at": null,
+    "decided_at": null
+  }
+}

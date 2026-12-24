@@ -31,12 +31,19 @@ abstract final class RouteName() {
   static const tenantNewRequest = '$tenantRequests/nouvelle';
   static const tenantRequest = '$tenantRequests/detail';
   static const tenantDocuments = '$tenantHome/documents';
+  static const tenantMore = '$tenantHome/plus';
+  static const tenantPayments = '$tenantRent/paiements';
 
   static const ownerHome = '/profil/proprietaire';
   static const ownerPayouts = '$ownerHome/reversements';
   static const ownerStatement = '$ownerHome/releve';
   static const ownerProperties = '$ownerHome/biens';
   static const ownerDocuments = '$ownerHome/documents';
+  static const ownerMore = '$ownerHome/plus';
+  static const ownerTax = '$ownerHome/fiscalite';
+  static const ownerProperty = '$ownerProperties/detail';
+  static const ownerStatementDetail = '$ownerStatement/detail';
+  static const ownerPayout = '$ownerPayouts/detail';
 
   static const agencyHome = '/profil/agence';
   static const agencyUnpaid = '$agencyHome/impayes';

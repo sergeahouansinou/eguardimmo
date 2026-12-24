@@ -1,0 +1,139 @@
+{
+  "data": {
+    "id": "0193a5e1-0000-7000-8000-000000000402",
+    "number": "CR-2027-0001",
+    "status": "published",
+    "agency": {
+      "id": "0193a5e1-0000-7000-8000-0000000000b1",
+      "name": "Agence du Lac"
+    },
+    "mandant": {
+      "name": "Robert Fournier"
+    },
+    "period": {
+      "kind": "monthly",
+      "start": "2026-11-01",
+      "end": "2026-11-30"
+    },
+    "currency": "EUR",
+    "sections": [
+      "rent",
+      "fees",
+      "payout",
+      "arrears",
+      "works",
+      "receipts"
+    ],
+    "totals": {
+      "opening_balance": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "collected": {
+        "amount": 70000,
+        "currency": "EUR"
+      },
+      "fees": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "works": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "payout": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "adjustments": {
+        "amount": 0,
+        "currency": "EUR"
+      },
+      "closing_balance": {
+        "amount": 70000,
+        "currency": "EUR"
+      }
+    },
+    "template_version": "CRG-1",
+    "supersedes_id": null,
+    "published_at": "2027-01-10T10:00:00+00:00",
+    "first_read_at": null,
+    "options": {
+      "reminder_detail": false
+    },
+    "mandates": [
+      {
+        "id": "0193a5e1-0000-7000-8000-000000000403",
+        "reference": "M-2026-4613",
+        "status": "active",
+        "fee_kind": "percentage",
+        "fee_basis_points": 700,
+        "fee_flat_amount": null,
+        "fee_base": "rent_and_charges",
+        "fee_minimum_amount": 0,
+        "fee_tax_mode": "excl_tax",
+        "unit_ids": [
+          "0193a5e1-0000-7000-8000-000000000404"
+        ]
+      }
+    ],
+    "units": [
+      {
+        "id": "0193a5e1-0000-7000-8000-000000000404",
+        "reference": "LOT-29485",
+        "property_name": "Résidence Marchal",
+        "address": {
+          "line1": "12 rue du Port",
+          "postal_code": "13002",
+          "city": "Marseille",
+          "country": "FR"
+        },
+        "mandate_id": "0193a5e1-0000-7000-8000-000000000403",
+        "lease_id": "0193a5e1-0000-7000-8000-000000000405",
+        "lease_reference": "BL-2026-62134",
+        "tenants": [
+          "Édouard Pons"
+        ]
+      }
+    ],
+    "receipts": [
+      {
+        "number": "QT-2026-0001",
+        "lease_id": "0193a5e1-0000-7000-8000-000000000405",
+        "issued_on": "2026-11-16"
+      }
+    ],
+    "lines": [
+      {
+        "position": 1,
+        "kind": "rent_called",
+        "date": "2026-11-01",
+        "unit_id": "0193a5e1-0000-7000-8000-000000000404",
+        "lease_id": null,
+        "mandate_id": "0193a5e1-0000-7000-8000-000000000403",
+        "label": "Loyers et charges appelés, lot LOT-29485, 2026-11",
+        "amount": {
+          "amount": 70000,
+          "currency": "EUR"
+        },
+        "direction": "credit",
+        "intervention_reference": null
+      },
+      {
+        "position": 2,
+        "kind": "rent_collected",
+        "date": "2026-11-16",
+        "unit_id": "0193a5e1-0000-7000-8000-000000000404",
+        "lease_id": "0193a5e1-0000-7000-8000-000000000405",
+        "mandate_id": "0193a5e1-0000-7000-8000-000000000403",
+        "label": "Encaissement transfer du bail BL-2026-62134",
+        "amount": {
+          "amount": 70000,
+          "currency": "EUR"
+        },
+        "direction": "credit",
+        "intervention_reference": null
+      }
+    ]
+  }
+}

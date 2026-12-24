@@ -116,18 +116,8 @@ void main() {
       final server = LeasesApi();
       await openLease(tester, server);
       await openTab(tester, 'Documents');
-      final errors = <FlutterErrorDetails>[];
-      final previous = FlutterError.onError;
-      FlutterError.onError = errors.add;
-      try {
-        await tapAndSettle(tester, find.text('Télécharger le contrat'));
-      } finally {
-        FlutterError.onError = previous;
-      }
-      expect(
-        errors.map((e) => e.exception.toString()),
-        everyElement(contains('PdfRenderer')),
-      );
+      await tapAndSettle(tester, find.text('Télécharger le contrat'));
+      expect(tester.takeException(), isNull);
       expect(
         server.downloads.map((c) => c.path),
         contains('${server.leasePath}/contract'),

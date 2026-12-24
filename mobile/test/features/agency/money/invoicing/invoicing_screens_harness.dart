@@ -96,25 +96,16 @@ Object? creditNoteIssued() => {
   ),
 };
 
-/// Le harnais ne fournit pas le moteur PDF : la visionneuse échoue après avoir
-/// demandé le fichier ; cette action constate l'échec attendu, et lui seul.
+/// Ouvre la visionneuse et vérifie que le fichier a été demandé au serveur.
 Future<void> openPdf(
   WidgetTester tester,
   Harness app,
   Future<void> Function() action,
   String path,
 ) async {
-  final previous = FlutterError.onError;
-  final errors = <String>[];
-  FlutterError.onError = (details) => errors.add(details.exceptionAsString());
-  try {
-    await action();
-    await tester.pumpAndSettle();
-  } finally {
-    FlutterError.onError = previous;
-  }
-  expect(errors, isNotEmpty);
-  expect(errors, everyElement(contains('PdfRenderer')));
+  await action();
+  await tester.pumpAndSettle();
+  expect(tester.takeException(), isNull);
   expect(
     app.api.calls.where((c) => c.method == 'DOWNLOAD').map((c) => c.path),
     contains(path),

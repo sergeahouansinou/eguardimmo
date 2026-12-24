@@ -54,11 +54,12 @@ abstract final class RouterManager() {
     RouteName.tenantInstallment: RouteName.tenantRent,
     RouteName.tenantNewRequest: RouteName.tenantRequests,
     RouteName.tenantRequest: RouteName.tenantRequests,
-    RouteName.tenantDocuments: RouteName.tenantHome,
-    RouteName.ownerPayouts: RouteName.ownerHome,
-    RouteName.ownerStatement: RouteName.ownerHome,
-    RouteName.ownerProperties: RouteName.ownerHome,
-    RouteName.ownerDocuments: RouteName.ownerHome,
+    RouteName.tenantPayments: RouteName.tenantRent,
+    RouteName.tenantPayRent: RouteName.tenantRent,
+    RouteName.tenantLease: RouteName.tenantHome,
+    RouteName.ownerProperty: RouteName.ownerProperties,
+    RouteName.ownerStatementDetail: RouteName.ownerStatement,
+    RouteName.ownerPayout: RouteName.ownerPayouts,
     RouteName.agencyIntervention: RouteName.agencyInterventions,
     RouteName.agencyUnpaidItem: RouteName.agencyUnpaid,
     RouteName.agencyProperty: RouteName.agencyPortfolio,
@@ -318,7 +319,7 @@ abstract final class RouterManager() {
       messagesPage(name, arguments) ??
       supportPage(name, arguments) ??
       tenantPage(name, arguments) ??
-      ownerPage(name) ??
+      ownerPage(name, arguments) ??
       notificationsPage(name) ??
       accountPage(name) ??
       leaseSignaturePage(name, arguments) ??
@@ -344,7 +345,15 @@ abstract final class RouterManager() {
     AppTab.account => accountTab(),
     AppTab.tenantHome ||
     AppTab.tenantRent ||
-    AppTab.tenantRequests => tenantPage(tab.route, null)!,
+    AppTab.tenantRequests ||
+    AppTab.tenantDocuments => tenantPage(tab.route, null)!,
+    AppTab.ownerHome ||
+    AppTab.ownerProperties ||
+    AppTab.ownerStatement ||
+    AppTab.ownerPayouts ||
+    AppTab.ownerDocuments ||
+    AppTab.ownerTax => ownerPage(tab.route, null)!,
+    AppTab.tenantMore || AppTab.ownerMore => const SizedBox.shrink(),
     AppTab.agencyHome ||
     AppTab.agencyUnpaid ||
     AppTab.agencyInterventions ||

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../../features/spaces/widgets/more_drawer.dart';
 import '../routes/app_tab.dart';
 import '../theme/app_palette.dart';
 import 'tab_bar/shell_tab_bar.dart';
@@ -19,10 +22,18 @@ class const AppShell({
 
 class _AppShellState() extends State<AppShell> {
   final _visited = <AppTab, Widget>{};
+  int _barEpoch = 0;
+
+  Future<void> _openMenu(AppTab current) async {
+    await showMoreDrawer(context, current: current);
+    if (mounted) setState(() => _barEpoch++);
+  }
 
   Widget _floatingShell(BuildContext context, Widget pages, AppTab selected) {
     final tabs = widget.space.tabs;
-    final shown = tabs.contains(selected) ? selected : AppTab.account;
+    final shown = tabs.contains(selected)
+        ? selected
+        : tabs.firstWhere((tab) => tab.opensMenu, orElse: () => AppTab.account);
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom > 0;
     final reserve = keyboard ? 0.0 : ShellTabBar.reserve(context);
@@ -47,6 +58,7 @@ class _AppShellState() extends State<AppShell> {
               visible: !keyboard,
               maintainState: true,
               child: ShellTabBar(
+                key: ValueKey(_barEpoch),
                 items: [
                   for (final tab in tabs)
                     TabItem(
@@ -56,7 +68,14 @@ class _AppShellState() extends State<AppShell> {
                     ),
                 ],
                 index: tabs.indexOf(shown),
-                onChanged: (index) => widget.tab.value = tabs[index],
+                onChanged: (index) {
+                  final tab = tabs[index];
+                  if (tab.opensMenu) {
+                    unawaited(_openMenu(selected));
+                  } else {
+                    widget.tab.value = tab;
+                  }
+                },
               ),
             ),
           ),
@@ -76,7 +95,7 @@ class _AppShellState() extends State<AppShell> {
         }
         final p = context.palette;
         final all = widget.space.all;
-        final floating = widget.space == AppSpace.general;
+        final floating = widget.space != AppSpace.agency;
         final pages = IndexedStack(
           index: all.indexOf(selected),
           children: [

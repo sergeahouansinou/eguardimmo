@@ -1,0 +1,29 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-5300-7000-8000-00000000e001",
+      "lease_id": "01a1ef81-4fb4-70fa-a070-6b296b02b3e9",
+      "kind": "entry",
+      "performed_on": "2026-01-01",
+      "performed_by": "agent",
+      "signatories": [
+        "Camille Hernandez"
+      ],
+      "exit_matches_entry": null,
+      "open_remark_kinds": [],
+      "published_at": "2026-01-02T08:00:00+00:00"
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api.eguardimmo.test/api/v1/tenant/inspections",
+    "per_page": 100,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "data": [
+    {
+      "id": "0193a5e1-0000-7000-8000-0000000000e3",
+      "agency": {
+        "id": "0193a5e1-0000-7000-8000-0000000000b1",
+        "name": "Agence du Lac"
+      },
+      "income_year": 2025,
+      "form_version": "fr-2044-2025",
+      "status": "published",
+      "currency": "EUR",
+      "supersedes_id": "0193a5e1-0000-7000-8000-0000000000e1",
+      "has_pdf": true,
+      "published_at": "2026-01-20T12:00:00+00:00",
+      "totals": [
+        {
+          "code": "215",
+          "amount": {
+            "amount": 1368000,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "240",
+          "amount": {
+            "amount": 426100,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "250",
+          "amount": {
+            "amount": 214000,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "261",
+          "amount": {
+            "amount": 640100,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "263",
+          "amount": {
+            "amount": 727900,
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    {
+      "id": "0193a5e1-0000-7000-8000-0000000000e1",
+      "agency": {
+        "id": "0193a5e1-0000-7000-8000-0000000000b1",
+        "name": "Agence du Lac"
+      },
+      "income_year": 2025,
+      "form_version": "fr-2044-2025",
+      "status": "superseded",
+      "currency": "EUR",
+      "supersedes_id": null,
+      "has_pdf": true,
+      "published_at": "2026-01-12T12:00:00+00:00",
+      "totals": [
+        {
+          "code": "215",
+          "amount": {
+            "amount": 900000,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "240",
+          "amount": {
+            "amount": 62000,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "250",
+          "amount": {
+            "amount": 0,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "261",
+          "amount": {
+            "amount": 62000,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "263",
+          "amount": {
+            "amount": 838000,
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    {
+      "id": "0193a5e1-0000-7000-8000-0000000000d2",
+      "agency": {
+        "id": "0193a5e1-0000-7000-8000-0000000000b1",
+        "name": "Agence du Lac"
+      },
+      "income_year": 2024,
+      "form_version": "fr-2044-2025",
+      "status": "published",
+      "currency": "EUR",
+      "supersedes_id": null,
+      "has_pdf": true,
+      "published_at": "2025-01-18T12:00:00+00:00",
+      "totals": [
+        {
+          "code": "215",
+          "amount": {
+            "amount": 900000,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "240",
+          "amount": {
+            "amount": 34000,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "250",
+          "amount": {
+            "amount": 0,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "261",
+          "amount": {
+            "amount": 34000,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "263",
+          "amount": {
+            "amount": 866000,
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    {
+      "id": "0193a5e1-0000-7000-8000-0000000000c3",
+      "agency": {
+        "id": "0193a5e1-0000-7000-8000-0000000000b1",
+        "name": "Agence du Lac"
+      },
+      "income_year": 2023,
+      "form_version": "fr-2044-2025",
+      "status": "published",
+      "currency": "EUR",
+      "supersedes_id": null,
+      "has_pdf": true,
+      "published_at": "2024-01-16T12:00:00+00:00",
+      "totals": [
+        {
+          "code": "215",
+          "amount": {
+            "amount": 300000,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "240",
+          "amount": {
+            "amount": 172000,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "250",
+          "amount": {
+            "amount": 250000,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "261",
+          "amount": {
+            "amount": 422000,
+            "currency": "EUR"
+          }
+        },
+        {
+          "code": "263",
+          "amount": {
+            "amount": -122000,
+            "currency": "EUR"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "next_cursor": null,
+    "per_page": 100
+  }
+}

@@ -57,9 +57,3 @@ class const LeaseDocument({
     return '$base.$extension';
   }
 }
-
-class const LeaseDocuments({
-  required final String leaseId,
-  required final String leaseReference,
-  required final List<LeaseDocument> documents,
-}) {}

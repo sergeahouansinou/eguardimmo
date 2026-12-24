@@ -1,246 +1,228 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/async_body.dart';
-import '../../../core/widgets/inline_message.dart';
-import '../../../core/widgets/key_value_row.dart';
-import '../../../core/widgets/ruled.dart';
-import '../../../core/widgets/section_card.dart';
-import '../../../core/widgets/status_pill.dart';
-import '../../../core/widgets/sub_page_scaffold.dart';
-import '../../../core/widgets/underline_tabs.dart';
+import '../../../core/widgets/skeleton.dart';
+import '../../sebook/widgets/home/home_toast.dart';
+import '../../spaces/formatting/sp_dates.dart';
+import '../../spaces/widgets/reg_widgets.dart';
+import '../../spaces/widgets/space_controls.dart';
+import '../../spaces/widgets/space_dock.dart';
+import '../../spaces/widgets/space_layout.dart';
+import '../../spaces/widgets/space_style.dart';
 import '../models/installment.dart';
+import '../services/tenant_rent_service.dart';
 import '../viewmodels/installment_detail_viewmodel.dart';
-import '../viewmodels/rent_history_viewmodels.dart';
 import '../viewmodels/tenant_downloads_viewmodel.dart';
-import '../widgets/document_row.dart';
-import '../widgets/installment_payments.dart';
-import '../widgets/rent_cards.dart';
+import '../widgets/installment_status.dart';
+import '../widgets/lease_detail_sections.dart';
+import '../widgets/pdf_pane.dart';
 
+enum InstallmentDocument(final String label) {
+  receipt('Quittance'),
+  notice('Avis d’échéance'),
+}
+
+/// Écran 191 : « Quittance » (ou appel de loyer tant qu'elle n'est pas émise).
 class const InstallmentScreen({super.key}) extends StatefulWidget {
-  static const tabs = ['Détail', 'Paiements', 'Documents'];
-
   @override
   State<InstallmentScreen> createState() => _InstallmentScreenState();
 }
 
 class _InstallmentScreenState() extends State<InstallmentScreen> {
-  int _tab = 0;
+  InstallmentDocument? _picked;
+
+  DocumentRef? _ref(Installment i, InstallmentDocument d) =>
+      d == InstallmentDocument.receipt ? i.receipt : i.notice;
+
+  InstallmentDocument? _current(Installment i) {
+    final available = [
+      for (final d in InstallmentDocument.values)
+        if (_ref(i, d) != null) d,
+    ];
+    if (available.isEmpty) return null;
+    return _picked != null && available.contains(_picked)
+        ? _picked
+        : available.first;
+  }
+
+  Future<void> _download(Installment i, InstallmentDocument d) async {
+    final downloads = context.read<TenantDownloadsViewModel>();
+    final ref = _ref(i, d);
+    if (ref == null) return;
+    if (d == InstallmentDocument.receipt && ref.id != null) {
+      await downloads.receipt(ref.id!, ref.number);
+    } else if (d == InstallmentDocument.notice) {
+      await downloads.notice(i);
+    }
+    if (!mounted) return;
+    if (downloads.error case final error?) {
+      showHomeToast(context, error, warning: true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<InstallmentDetailViewModel>();
-    final payments = context.watch<PaymentsViewModel>();
+    final downloads = context.watch<TenantDownloadsViewModel>();
     final installment = viewModel.state.dataOrNull;
-    return SubPageScaffold(
-      title: 'Échéance',
-      fallbackRoute: RouteName.tenantRent,
-      bottom: UnderlineTabs(
-        labels: InstallmentScreen.tabs,
-        selectedIndex: _tab,
-        onChanged: (index) => setState(() => _tab = index),
-      ),
-      footer: installment != null && _PayBar.payable(installment)
-          ? _PayBar(installment: installment)
-          : null,
-      body: RefreshIndicator(
-        onRefresh: () => Future.wait([viewModel.load(), payments.load()]),
-        child: AsyncBody<Installment>(
-          state: viewModel.state,
-          onRetry: viewModel.load,
-          builder: (context, installment) => ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(AppSpacing.screenGutter),
-            children: switch (_tab) {
-              0 => [_Detail(installment: installment)],
-              1 => [
-                InstallmentPayments(
-                  installment: installment,
-                  payments: payments,
+    final doc = installment == null ? null : _current(installment);
+    return SpaceDetail(
+      title: 'Quittance',
+      dock: installment == null
+          ? null
+          : SpDock(
+              primary: DockAction(
+                label: downloads.working ? 'Préparation…' : 'Télécharger',
+                icon: SpIcons.download,
+                onPressed: doc == null || downloads.working
+                    ? null
+                    : () => _download(installment, doc),
+              ),
+              secondary: [
+                DockAction(
+                  label: 'Paiements',
+                  icon: SpIcons.pay,
+                  onPressed: () => Navigator.pushNamed<Object?>(
+                    context,
+                    RouteName.tenantPayments,
+                    arguments: ResourceArgs(installment.id),
+                  ),
                 ),
               ],
-              _ => [_Documents(installment: installment)],
-            },
-          ),
-        ),
+            ),
+      body: AsyncBody<Installment>(
+        skeleton: SkeletonKind.detail,
+        state: viewModel.state,
+        onRetry: viewModel.load,
+        builder: (context, i) {
+          final ref = doc == null ? null : _ref(i, doc);
+          return SpScroll(
+            top: 4,
+            bottom: 110,
+            gap: 12,
+            onRefresh: viewModel.load,
+            children: [
+              _Header(
+                installment: i,
+                reference: ref,
+                doc: doc,
+                onPick: (d) => setState(() => _picked = d),
+                available: [
+                  for (final d in InstallmentDocument.values)
+                    if (_ref(i, d) != null) d,
+                ],
+              ),
+              if (doc != null && ref != null)
+                PdfPane(
+                  key: ValueKey('${doc.name}:${ref.number}'),
+                  fileName: '${ref.number}.pdf',
+                  source: 'transmis par ${i.lease.name}',
+                  load: () => doc == InstallmentDocument.receipt
+                      ? context.read<TenantRentService>().receiptPdf(ref.id!)
+                      : context.read<TenantRentService>().noticePdf(i.id),
+                )
+              else
+                const SpEmpty(
+                  icon: SpIcons.receipt,
+                  title: 'Aucun document émis',
+                  message: 'L’avis d’échéance et la quittance apparaîtront ici dès leur émission par l’agence.',
+                ),
+              LeaseBlock(
+                title: 'Informations',
+                child: KvTable(
+                  rows: [
+                    KvEntry('Bail', i.lease.name),
+                    KvEntry(
+                      'Période',
+                      '${SpDates.full(i.periodStart)} – ${SpDates.full(i.periodEnd)}',
+                    ),
+                    KvEntry('À payer avant le', SpDates.full(i.dueDate)),
+                    KvEntry('Total', i.total.text),
+                    if (i.isOpen && i.remaining != null)
+                      KvEntry(
+                        'Reste dû',
+                        i.remaining!.text,
+                        color: HomeColors.error,
+                      ),
+                    if (i.notice case final notice?)
+                      KvEntry('Avis émis le', SpDates.full(notice.issuedOn)),
+                    if (i.receipt case final receipt?)
+                      KvEntry(
+                        'Quittance émise le',
+                        SpDates.full(receipt.issuedOn),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class const _PayBar({required final Installment installment})
-    extends StatelessWidget {
-  static bool payable(Installment installment) =>
-      installment.isOpen && (installment.outstanding?.minor ?? 1) > 0;
-
+class const _Header({
+  required final Installment installment,
+  required final DocumentRef? reference,
+  required final InstallmentDocument? doc,
+  required final List<InstallmentDocument> available,
+  required final ValueChanged<InstallmentDocument> onPick,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final outstanding = installment.outstanding;
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Reste dû', style: theme.textTheme.labelSmall),
-              Text(
-                (outstanding ?? installment.remaining)?.text ?? '—',
-                style: theme.textTheme.titleMedium,
-              ),
-            ],
-          ),
-        ),
-        AppButton(
-          label: outstanding == null ? 'Payer en ligne' : 'Payer le reste',
-          onPressed: () => Navigator.pushNamed<Object?>(
-            context,
-            RouteName.tenantPayRent,
-            arguments: ResourceArgs(installment.lease.id),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class const _Detail({required final Installment installment})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final remaining = installment.remaining;
-    final lines = installment.lines ?? const [];
+    final i = installment;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
       children: [
-        Text(installmentTitle(installment), style: theme.textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.xxs),
-        Wrap(
-          spacing: AppSpacing.xs,
+        Row(
           children: [
-            StatusPill(
-              label: installment.status.label,
-              tone: installmentTone(installment),
-            ),
-            if (installment.isOverdue && installment.isOpen) ...[
-              const StatusPill(label: '·', tone: PillTone.danger),
-              const StatusPill(label: 'En retard', tone: PillTone.danger),
-            ],
-          ],
-        ),
-        const SizedBox(height: AppSpacing.section),
-        SectionCard(
-          title: 'Montants',
-          children: [
-            KeyValueRow(label: 'Loyer', value: installment.rent.text),
-            KeyValueRow(label: 'Charges', value: installment.charges.text),
-            KeyValueRow(
-              label: 'Total',
-              value: installment.total.text,
-              emphasized: true,
-            ),
-            if (installment.isOpen)
-              KeyValueRow(
-                label: 'Reste dû',
-                value: remaining?.text ?? 'Non disponible',
-                emphasized: true,
+            Expanded(
+              child: Text(
+                SpDates.monthYear(i.periodStart),
+                style: SpText.strong.copyWith(fontSize: 16, height: 22 / 16),
               ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.section),
-        SectionCard(
-          title: 'Période',
-          children: [
-            KeyValueRow(label: 'Bail', value: installment.lease.name),
-            KeyValueRow(
-              label: 'Du',
-              value: Formatters.dateLong(installment.periodStart),
             ),
-            KeyValueRow(
-              label: 'Au',
-              value: Formatters.dateLong(installment.periodEnd),
-            ),
-            KeyValueRow(
-              label: 'Échéance',
-              value: Formatters.dateLong(installment.dueDate),
+            Flexible(
+              flex: 2,
+              child: StatusLine(parts: [i.statusPart, ?i.latePart]),
             ),
           ],
         ),
-        if (lines.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.section),
-          SectionCard(
-            title: 'Détail',
+        if (reference case final ref?)
+          Row(
+            spacing: 8,
             children: [
-              for (final line in lines)
-                KeyValueRow(label: line.label, value: line.amount.text),
-            ],
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class const _Documents({required final Installment installment})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final documents = context.watch<TenantDownloadsViewModel>();
-    final notice = installment.notice;
-    final receipt = installment.receipt;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SectionLabel(title: 'Documents de l’échéance'),
-        RuledGroup(
-          children: [
-            DocumentRow(
-              title: 'Avis d’échéance',
-              detail: notice == null
-                  ? 'Pas encore émis'
-                  : '${notice.number} · ${Formatters.dateLong(notice.issuedOn)}',
-              downloadLabel: 'Télécharger l’avis (PDF)',
-              busy: documents.isBusy(
-                TenantDownloadsViewModel.noticeKey(installment.id),
-              ),
-              available: notice != null,
-              onDownload: documents.working
-                  ? null
-                  : (origin) => documents.notice(installment, origin: origin),
-            ),
-            DocumentRow(
-              title: 'Quittance',
-              detail: receipt == null
-                  ? 'Non émise'
-                  : '${receipt.number} · ${Formatters.dateLong(receipt.issuedOn)}',
-              downloadLabel: 'Télécharger la quittance (PDF)',
-              busy: switch (receipt?.id) {
-                final id? => documents.isBusy(
-                  TenantDownloadsViewModel.receiptKey(id),
+              Expanded(
+                child: Text(
+                  'N° ${ref.number} · émise le ${SpDates.full(ref.issuedOn)}',
+                  style: SpText.support,
                 ),
-                null => false,
-              },
-              available: receipt?.id != null,
-              onDownload: switch ((receipt?.id, receipt?.number)) {
-                (final id?, final number?) when !documents.working => (
-                  origin,
-                ) => documents.receipt(id, number, origin: origin),
-                _ => null,
-              },
-            ),
-          ],
-        ),
-        if (documents.error case final error?) ...[
-          const SizedBox(height: AppSpacing.sm),
-          InlineMessage(message: error),
-        ],
+              ),
+              SpIconButton(
+                icon: SpIcons.copy,
+                label: 'Copier le numéro',
+                boxed: true,
+                size: 15,
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: ref.number));
+                  if (context.mounted) showHomeToast(context, 'Numéro copié');
+                },
+              ),
+            ],
+          ),
+        if (available.length > 1)
+          SpSegments<InstallmentDocument>(
+            label: 'Document',
+            selected: doc ?? available.first,
+            onSelected: onPick,
+            options: [for (final d in available) (d, d.label)],
+          ),
       ],
     );
   }

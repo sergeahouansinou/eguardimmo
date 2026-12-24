@@ -1,41 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/routes/app_routes.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_body.dart';
-import '../../../core/widgets/chat/chat_composer.dart';
 import '../../../core/widgets/confirm_sheet.dart';
-import '../../../core/widgets/inline_message.dart';
-import '../../../core/widgets/key_value_row.dart';
-import '../../../core/widgets/ruled.dart';
-import '../../../core/widgets/section_card.dart';
-import '../../../core/widgets/status_pill.dart';
-import '../../../core/widgets/sub_page_scaffold.dart';
-import '../../../core/widgets/timeline.dart';
-import '../../../core/widgets/underline_tabs.dart';
+import '../../../core/widgets/skeleton.dart';
+import '../../auth/viewmodels/session_viewmodel.dart';
+import '../../sebook/widgets/home/home_toast.dart';
+import '../../spaces/formatting/sp_dates.dart';
+import '../../spaces/widgets/reg_widgets.dart';
+import '../../spaces/widgets/space_controls.dart';
+import '../../spaces/widgets/space_layout.dart';
+import '../../spaces/widgets/space_style.dart';
 import '../models/tenant_intervention.dart';
 import '../viewmodels/requests_viewmodel.dart';
-import '../widgets/request_card.dart';
+import '../widgets/lease_detail_sections.dart';
 import '../widgets/request_photos.dart';
+import '../widgets/request_presentation.dart';
+import '../widgets/request_timeline.dart';
+import '../widgets/request_visit_card.dart';
+import '../widgets/reschedule_sheet.dart';
 
+/// Écran 196 : « Détail de l’incident ».
 class const RequestDetailScreen({super.key, final int initialTab = 0})
     extends StatefulWidget {
-  static const tabs = ['Détail', 'Photos', 'Échanges'];
-  static const photosTab = 1;
-
   @override
   State<RequestDetailScreen> createState() => _RequestDetailScreenState();
 }
 
 class _RequestDetailScreenState() extends State<RequestDetailScreen> {
   final _comment = TextEditingController();
-  late int _tab = widget.initialTab.clamp(
-    0,
-    RequestDetailScreen.tabs.length - 1,
-  );
   String? _error;
 
   @override
@@ -45,10 +39,7 @@ class _RequestDetailScreenState() extends State<RequestDetailScreen> {
   }
 
   Future<void> _send(RequestDetailViewModel viewModel) async {
-    if (_comment.text.trim().isEmpty) {
-      setState(() => _error = 'Écrivez un message avant d’envoyer.');
-      return;
-    }
+    if (_comment.text.trim().isEmpty) return;
     final error = await viewModel.comment(_comment.text);
     if (!mounted) return;
     setState(() => _error = error);
@@ -68,245 +59,231 @@ class _RequestDetailScreenState() extends State<RequestDetailScreen> {
     if (mounted) setState(() => _error = error);
   }
 
+  Future<void> _confirmVisit(
+    RequestDetailViewModel viewModel,
+    RequestVisit visit,
+  ) async {
+    final error = await viewModel.confirmVisit(visit.id);
+    if (!mounted) return;
+    setState(() => _error = error);
+    if (error == null) showHomeToast(context, 'Rendez-vous confirmé');
+  }
+
+  Future<void> _reschedule(
+    RequestDetailViewModel viewModel,
+    RequestVisit visit,
+  ) async {
+    final choice = await showRescheduleSheet(context, visit: visit);
+    if (choice == null || !mounted) return;
+    final error = await viewModel.requestReschedule(
+      visit.id,
+      day: choice.day,
+      slot: choice.slot,
+    );
+    if (!mounted) return;
+    setState(() => _error = error);
+    if (error == null) showHomeToast(context, 'Demande de report envoyée');
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<RequestDetailViewModel>();
-    final request = viewModel.state.dataOrNull;
-    return SubPageScaffold(
-      title: 'Demande',
-      fallbackRoute: RouteName.tenantRequests,
-      action: request != null && request.cancellable
-          ? TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: context.palette.onDangerSoft,
+    return SpaceDetail(
+      title: 'Détail de l’incident',
+      body: AsyncBody<TenantIntervention>(
+        skeleton: SkeletonKind.detail,
+        state: viewModel.state,
+        onRetry: viewModel.load,
+        builder: (context, r) => SpScroll(
+          top: 4,
+          gap: 12,
+          onRefresh: viewModel.load,
+          children: [
+            _Header(request: r),
+            LeaseBlock(
+              title: 'Élément concerné',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  KvTable(
+                    rows: [
+                      if (r.natureLabel case final nature?)
+                        KvEntry('Type', nature),
+                      KvEntry('Lieu', r.place),
+                      if (r.completedOn case final done?)
+                        KvEntry('Terminée le', SpDates.full(done)),
+                      if (r.declineReason case final reason?)
+                        KvEntry('Motif', reason),
+                    ],
+                  ),
+                  const SizedBox(
+                    height: 1,
+                    child: ColoredBox(color: SpColors.line),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Text(
+                      r.description,
+                      style: SpText.row.copyWith(
+                        height: 19 / 13,
+                        color: HomeColors.text2,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              onPressed: viewModel.busy ? null : () => _cancel(viewModel),
-              child: const Text('Annuler la demande'),
-            )
-          : null,
-      bottom: request == null
-          ? null
-          : UnderlineTabs(
-              labels: RequestDetailScreen.tabs,
-              selectedIndex: _tab,
-              onChanged: (index) => setState(() => _tab = index),
             ),
-      body: Column(
-        children: [
-          Expanded(child: _body(viewModel)),
-          if (request != null && _tab == 2 && request.state.isOpen)
-            ChatComposer(
-              controller: _comment,
-              sending: viewModel.busy,
-              placeholder: 'Ex. : je suis disponible jeudi matin',
-              maxLength: 500,
-              onSend: () => _send(viewModel),
-            ),
-        ],
+            RequestPhotos(request: r),
+            if (r.visits.isNotEmpty) ...[
+              const SectionHead(title: 'Rendez-vous d’intervention'),
+              for (final visit in r.visits)
+                RequestVisitCard(
+                  visit: visit,
+                  busy: viewModel.busy,
+                  onConfirm: () => _confirmVisit(viewModel, visit),
+                  onReschedule: () => _reschedule(viewModel, visit),
+                ),
+            ],
+            const SectionHead(title: 'Chronologie'),
+            RequestTimeline(request: r),
+            if (r.state.isOpen)
+              _Composer(
+                controller: _comment,
+                busy: viewModel.busy,
+                onSend: () => _send(viewModel),
+              ),
+            if (_error case final message?)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  message,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    height: 16 / 12,
+                    color: HomeColors.error,
+                  ),
+                ),
+              ),
+            if (r.cancellable)
+              SpTextButton(
+                label: 'Annuler la demande',
+                danger: true,
+                onPressed: viewModel.busy ? null : () => _cancel(viewModel),
+              ),
+          ],
+        ),
       ),
     );
   }
-
-  Widget _body(RequestDetailViewModel viewModel) => RefreshIndicator(
-    onRefresh: viewModel.load,
-    child: AsyncBody<TenantIntervention>(
-      state: viewModel.state,
-      onRetry: viewModel.load,
-      builder: (context, request) => ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppSpacing.screenGutter),
-        children: [
-          if (_error case final message?) ...[
-            InlineMessage(message: message),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          switch (_tab) {
-            0 => _Detail(request: request),
-            1 => RequestPhotos(request: request),
-            _ => _History(request: request),
-          },
-        ],
-      ),
-    ),
-  );
 }
 
-class const _Detail({required final TenantIntervention request})
+class const _Header({required final TenantIntervention request})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: context.palette.textMuted,
+    final r = request;
+    final name = context.select<SessionViewModel, String>(
+      (session) => session.user?.name ?? '',
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
       children: [
-        Text(request.title, style: theme.textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.xxs),
-        Text(
-          '${request.reference} · signalée le ${Formatters.dateLong(request.reportedOn)}',
-          style: muted,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: StatusPill(
-            label: request.state.label,
-            tone: requestTone(request.state),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Text(request.description, style: theme.textTheme.bodyMedium),
-        const SizedBox(height: AppSpacing.section),
-        SectionCard(
-          title: 'Informations',
+        Row(
+          spacing: 10,
           children: [
-            if (request.natureLabel case final nature?)
-              KeyValueRow(label: 'Nature', value: nature),
-            KeyValueRow(label: 'Lieu', value: request.place),
-            if (request.urgency case final urgency?)
-              KeyValueRow(label: 'Urgence', value: urgency.label),
-            if (request.completedOn case final done?)
-              KeyValueRow(
-                label: 'Terminée le',
-                value: Formatters.dateLong(done),
+            Expanded(
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 4,
+                children: [
+                  if (r.urgency case final urgency?)
+                    StatusLine(
+                      parts: [StatusPart(urgency.shortLabel, urgency.tone)],
+                    ),
+                  StatusLine(
+                    parts: [StatusPart(r.state.shortLabel, r.state.tone)],
+                  ),
+                ],
               ),
-            if (request.declineReason case final reason?)
-              KeyValueRow(label: 'Motif', value: reason),
+            ),
+            Text(r.reference, style: SpText.tiny),
           ],
         ),
-        if (request.visits.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.section),
-          const SectionLabel(title: 'Visites'),
-          Timeline(
-            entries: [
-              for (final visit in request.visits)
-                TimelineEntry(
-                  title:
-                      '${Formatters.dateLong(visit.scheduledOn)}, ${slotLabel(visit.slot)}',
-                  meta: [
-                    visit.status.label,
-                    if (visit.presenceRequired) 'présence demandée',
-                  ].join(' · '),
-                  icon: Icons.event_outlined,
-                  tone: visitTone(visit.status),
-                  upcoming:
-                      visit.status == VisitStatus.proposed ||
-                      visit.status == VisitStatus.confirmed,
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Pour confirmer ou déplacer une visite, utilisez votre espace web.',
-            style: muted,
-          ),
-        ],
+        Text(
+          r.title,
+          style: SpText.strong.copyWith(fontSize: 15, height: 20 / 15),
+        ),
+        if (name.isNotEmpty) _Line(SpIcons.person, 'Signalé par $name'),
+        _Line(
+          SpIcons.calendar,
+          'Signalé le ${Formatters.dateLong(r.reportedOn)}',
+        ),
       ],
     );
   }
 }
 
-PillTone visitTone(VisitStatus status) => switch (status) {
-  VisitStatus.proposed || VisitStatus.rescheduleRequested => PillTone.warning,
-  VisitStatus.confirmed => PillTone.info,
-  VisitStatus.done => PillTone.success,
-  VisitStatus.cancelled || VisitStatus.noShow => PillTone.neutral,
-};
-
-class const _History({required final TenantIntervention request})
+class const _Line(final IconData icon, final String text)
     extends StatelessWidget {
-  TimelineEntry? _milestone(String kind, {String? meta, String? body}) =>
-      switch (kind) {
-        'reported' => TimelineEntry(
-          title: 'Demande signalée',
-          meta: [request.reference, ?meta].join(' · '),
-          icon: Icons.flag_outlined,
-          tone: PillTone.info,
-        ),
-        'completed' => TimelineEntry(
-          title: 'Intervention terminée',
-          meta: meta,
-          icon: Icons.check_rounded,
-          tone: PillTone.success,
-        ),
-        'declined' => TimelineEntry(
-          title: 'Demande refusée',
-          meta: meta,
-          body: request.declineReason ?? body,
-          icon: Icons.block_rounded,
-          tone: PillTone.danger,
-        ),
-        'cancelled' => TimelineEntry(
-          title: 'Demande annulée',
-          meta: meta,
-          icon: Icons.close_rounded,
-        ),
-        _ => null,
-      };
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 6,
+    children: [
+      Icon(icon, size: 14, color: HomeColors.text2),
+      Expanded(child: Text(text, style: SpText.support)),
+    ],
+  );
+}
 
+class const _Composer({
+  required final TextEditingController controller,
+  required final bool busy,
+  required final VoidCallback onSend,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final events = request.events ?? const <RequestEvent>[];
-    final kinds = {for (final event in events) event.kind};
-    final closingKind = switch (request.state) {
-      RequestState.done => 'completed',
-      RequestState.declined => 'declined',
-      RequestState.cancelled => 'cancelled',
-      _ => null,
-    };
-    final closing = switch (closingKind) {
-      final kind? when !kinds.contains(kind) => _milestone(
-        kind,
-        meta: switch (request.completedOn) {
-          final day? => Formatters.dateLong(day),
-          null => null,
-        },
-      ),
-      _ => null,
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Row(
+      spacing: 8,
       children: [
-        const SectionLabel(title: 'Historique'),
-        const SizedBox(height: AppSpacing.xs),
-        Timeline(
-          entries: [
-            if (!kinds.contains('reported'))
-              _milestone(
-                'reported',
-                meta: Formatters.dateLong(request.reportedOn),
-              )!,
-            for (final event in events)
-              _milestone(
-                    event.kind,
-                    meta: [
-                      if (event.byTenant) 'Par vous' else 'Par l’équipe',
-                      Formatters.dateTime(event.createdAt.toLocal()),
-                    ].join(' · '),
-                    body: event.text,
-                  ) ??
-                  TimelineEntry(
-                    title: event.byTenant ? 'Vous' : 'Équipe de gestion',
-                    meta: Formatters.dateTime(event.createdAt.toLocal()),
-                    body: event.text,
-                    icon: event.byTenant
-                        ? Icons.person_outline_rounded
-                        : Icons.support_agent_rounded,
-                    tone: event.byTenant ? PillTone.neutral : PillTone.info,
-                  ),
-            ?closing,
-          ],
-        ),
-        if (events.isEmpty && request.state.isOpen) ...[
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Aucun échange pour le moment. Écrivez à l’équipe ci-dessous.',
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: context.palette.textMuted),
+        Expanded(
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: HomeColors.white,
+              border: Border.all(color: HomeColors.control),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Semantics(
+              label: 'Ajouter un commentaire',
+              textField: true,
+              child: TextField(
+                controller: controller,
+                maxLength: 500,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => onSend(),
+                style: const TextStyle(fontSize: 15, height: 20 / 15),
+                decoration: const InputDecoration(
+                  hintText: 'Ajouter un commentaire…',
+                  counterText: '',
+                  isDense: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(vertical: 10),
+                ),
+              ),
+            ),
           ),
-        ],
+        ),
+        SpIconButton(
+          icon: SpIcons.send,
+          label: 'Envoyer le commentaire',
+          boxed: true,
+          onPressed: busy ? null : onSend,
+        ),
       ],
     );
   }

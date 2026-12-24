@@ -29,6 +29,7 @@ abstract final class DeepLinkGuard() {
     RouteName.ownerStatement,
     RouteName.ownerProperties,
     RouteName.ownerDocuments,
+    RouteName.ownerTax,
     RouteName.agencyHome,
     RouteName.agencyUnpaid,
     RouteName.agencyInterventions,

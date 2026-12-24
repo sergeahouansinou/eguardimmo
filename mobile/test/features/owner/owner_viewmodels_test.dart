@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/owner_api.dart';
+import 'owner_property_api.dart';
 
 void main() {
   group('Accès', () {
@@ -59,12 +60,40 @@ void main() {
     test(
       'accueil : l’agence est transmise, jamais un identifiant libre',
       () async {
-        final api = FakeApiClient(ownerApi);
+        final api = FakeApiClient(ownerHomeApi);
         final viewModel = OwnerHomeViewModel(OwnerService(api), ownerAgencyId);
         await viewModel.load();
-        expect(api.calls.single.path, '/owner/home');
-        expect(api.calls.single.query, {'agency': ownerAgencyId});
-        expect(viewModel.state.dataOrNull?.units, hasLength(3));
+        expect(api.calls.first.path, '/owner/home');
+        expect(api.calls.first.query, {'agency': ownerAgencyId});
+        final dashboard = viewModel.state.dataOrNull!;
+        expect(dashboard.home.units, hasLength(3));
+        expect(dashboard.months, hasLength(OwnerHomeViewModel.chartMonths));
+      },
+    );
+
+    test(
+      'accueil : six mois de loyers et le mandat, tous de l’agence',
+      () async {
+        final api = FakeApiClient(ownerHomeApi);
+        final viewModel = OwnerHomeViewModel(OwnerService(api), ownerAgencyId);
+        await viewModel.load();
+        final rents = api.calls.where((c) => c.path.startsWith('/owner/rent/'));
+        expect(rents.map((c) => c.path).toList()..sort(), [
+          '/owner/rent/2026-06',
+          '/owner/rent/2026-07',
+          '/owner/rent/2026-08',
+          '/owner/rent/2026-09',
+          '/owner/rent/2026-10',
+          '/owner/rent/2026-11',
+        ]);
+        for (final call in rents) {
+          expect(call.query, {'agency': ownerAgencyId});
+        }
+        expect(
+          api.calls.where((c) => c.path.startsWith('/owner/mandates/')),
+          hasLength(1),
+        );
+        expect(viewModel.state.dataOrNull?.mandate?.reference, isNotEmpty);
       },
     );
 
@@ -88,10 +117,14 @@ void main() {
       await OwnerDocumentsViewModel(service, ownerAgencyId).load();
       expect(api.calls.map((c) => c.path), [
         '/owner/properties',
+        '/owner/home',
         '/owner/documents',
       ]);
       for (final call in api.calls) {
-        expect(call.query, {'agency': ownerAgencyId, 'per_page': 100});
+        expect(call.query, {
+          'agency': ownerAgencyId,
+          if (call.path != '/owner/home') 'per_page': 100,
+        });
       }
     });
 
@@ -99,7 +132,7 @@ void main() {
       var fail = true;
       final viewModel = OwnerHomeViewModel(
         OwnerService(
-          FakeApiClient((call) => fail ? networkFailure() : ownerApi(call)),
+          FakeApiClient((call) => fail ? networkFailure() : ownerHomeApi(call)),
         ),
         ownerAgencyId,
       );

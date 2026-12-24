@@ -75,6 +75,27 @@ class const TenantMaintenanceService(final ApiClient _api) {
   Future<TenantIntervention> cancel(String id) async =>
       _one(await _api.post('/tenant/interventions/${PathIds.uuid(id)}/cancel'));
 
+  Future<TenantIntervention> confirmVisit(
+    String id,
+    String visitId,
+  ) async => _one(
+    await _api.post(
+      '/tenant/interventions/${PathIds.uuid(id)}/visits/${PathIds.uuid(visitId)}/confirm',
+    ),
+  );
+
+  Future<TenantIntervention> requestReschedule(
+    String id,
+    String visitId, {
+    required String requestedOn,
+    required String slot,
+  }) async => _one(
+    await _api.post(
+      '/tenant/interventions/${PathIds.uuid(id)}/visits/${PathIds.uuid(visitId)}/reschedule-request',
+      body: {'requested_on': requestedOn, 'slot': slot},
+    ),
+  );
+
   /// `Idempotency-Key` : un nouvel envoi du même commentaire ne le publie
   /// pas deux fois.
   Future<TenantIntervention> comment(

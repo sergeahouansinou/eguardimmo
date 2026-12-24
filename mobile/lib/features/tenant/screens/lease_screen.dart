@@ -1,350 +1,231 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
 import '../../../core/routes/router_manager.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/action_row.dart';
-import '../../../core/widgets/app_icon_button.dart';
 import '../../../core/widgets/async_body.dart';
-import '../../../core/widgets/key_value_row.dart';
-import '../../../core/widgets/ruled.dart';
-import '../../../core/widgets/section_card.dart';
-import '../../../core/widgets/sub_page_scaffold.dart';
-import '../../../core/widgets/underline_tabs.dart';
-import '../models/installment.dart';
+import '../../../core/widgets/skeleton.dart';
+import '../../spaces/widgets/reg_widgets.dart';
+import '../../spaces/widgets/space_controls.dart';
+import '../../spaces/widgets/space_layout.dart';
+import '../../spaces/widgets/space_style.dart';
+import '../../spaces/widgets/space_thumb.dart';
+import '../models/lease_entry.dart';
 import '../models/tenant_lease_detail.dart';
 import '../viewmodels/installments_viewmodel.dart';
 import '../viewmodels/tenant_leases_viewmodels.dart';
-import '../widgets/lease_card.dart';
-import '../widgets/rent_cards.dart';
+import '../widgets/lease_detail_sections.dart';
+import '../widgets/lease_row.dart';
 
-class const LeaseScreen({super.key}) extends StatefulWidget {
-  static const tabs = ['Résumé', 'Finances', 'Échéances', 'Occupants'];
-
-  @override
-  State<LeaseScreen> createState() => _LeaseScreenState();
-}
-
-class _LeaseScreenState() extends State<LeaseScreen> {
-  int _tab = 0;
+/// Écran 189 : « Détails du bien ».
+class const LeaseScreen({super.key}) extends StatelessWidget {
+  Future<void> _write(BuildContext context, String leaseId) =>
+      Navigator.pushNamed<Object?>(
+        context,
+        RouteName.newConversation,
+        arguments: ResourceArgs(leaseId),
+      );
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TenantLeaseDetailViewModel>();
     final installments = context.watch<InstallmentsViewModel>();
-    return SubPageScaffold(
+    return SpaceDetail(
       title: 'Détails du bien',
-      fallbackRoute: RouteName.tenantLeases,
-      bottom: UnderlineTabs(
-        labels: LeaseScreen.tabs,
-        selectedIndex: _tab,
-        onChanged: (index) => setState(() => _tab = index),
-      ),
-      body: RefreshIndicator(
-        onRefresh: () => Future.wait([viewModel.load(), installments.load()]),
-        child: AsyncBody<TenantLeaseDetail>(
-          state: viewModel.state,
-          onRetry: viewModel.load,
-          builder: (context, detail) => ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(AppSpacing.screenGutter),
+      body: AsyncBody<TenantLeaseDetail>(
+        skeleton: SkeletonKind.detail,
+        state: viewModel.state,
+        onRetry: viewModel.load,
+        builder: (context, detail) {
+          final lease = detail.lease;
+          final entry = LeaseEntry.build([lease], installments.all).first;
+          final recent = [
+            for (final i in installments.all)
+              if (i.lease.id == lease.id) i,
+          ]..sort((a, b) => b.periodStart.compareTo(a.periodStart));
+          return SpScroll(
+            top: 0,
+            gap: 12,
+            onRefresh: () =>
+                Future.wait([viewModel.load(), installments.load()]),
             children: [
-              for (final section in switch (_tab) {
-                0 => [
-                  _Header(
-                    detail: detail,
-                    hasDue: installments.open.any(
-                      (i) => i.lease.id == detail.lease.id,
+              _Hero(entry: entry),
+              LeaseQuickActions(
+                actions: [
+                  LeaseQuickAction(
+                    icon: SpIcons.receipt,
+                    label: 'Quittances',
+                    onTap: () => RouterManager.go(
+                      Navigator.of(context),
+                      RouteName.tenantRent,
                     ),
                   ),
-                  _Terms(detail: detail),
-                ],
-                1 => [
-                  if (detail.terms.isEmpty)
-                    const _Empty('Aucune ligne financière sur ce bail.')
-                  else
-                    _Finance(detail: detail),
-                ],
-                2 => [
-                  _LeaseInstallments(
-                    leaseId: detail.lease.id,
-                    installments: installments,
+                  LeaseQuickAction(
+                    icon: SpIcons.pay,
+                    label: 'Payer',
+                    onTap: () => Navigator.pushNamed<Object?>(
+                      context,
+                      RouteName.tenantPayRent,
+                      arguments: ResourceArgs(lease.id),
+                    ),
+                  ),
+                  LeaseQuickAction(
+                    icon: SpIcons.incident,
+                    label: 'Signaler',
+                    tone: StatusTone.warn,
+                    onTap: () => Navigator.pushNamed<Object?>(
+                      context,
+                      RouteName.tenantNewRequest,
+                    ),
+                  ),
+                  LeaseQuickAction(
+                    icon: SpIcons.chat,
+                    label: 'Écrire',
+                    onTap: () => _write(context, lease.id),
                   ),
                 ],
-                _ => [
-                  if (detail.parties.isNotEmpty) _Parties(detail: detail),
-                  if (detail.units.isNotEmpty) _Units(detail: detail),
-                ],
-              }) ...[section, const SizedBox(height: AppSpacing.section)],
+              ),
+              LeaseBlock(
+                title: 'Informations du bail',
+                child: KvTable(rows: leaseInfoRows(detail)),
+              ),
+              if (detail.terms.isNotEmpty)
+                LeaseBlock(
+                  title: 'Détails financiers',
+                  child: KvTable(rows: leaseFinanceRows(detail)),
+                ),
+              if (recent.isNotEmpty) ...[
+                SectionHead(
+                  title: 'Échéances',
+                  trailing: SpTextButton(
+                    label: 'Tout voir',
+                    height: 32,
+                    onPressed: () => RouterManager.go(
+                      Navigator.of(context),
+                      RouteName.tenantRent,
+                    ),
+                  ),
+                ),
+                RegGroup(
+                  children: [
+                    for (final i in recent.take(3))
+                      LeaseInstallmentRow(
+                        installment: i,
+                        onTap: () => Navigator.pushNamed<Object?>(
+                          context,
+                          RouteName.tenantInstallment,
+                          arguments: ResourceArgs(i.id),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+              if (detail.parties.isNotEmpty)
+                LeaseBlock(
+                  title: 'Locataires et occupants',
+                  child: Column(
+                    spacing: 10,
+                    children: [
+                      for (final party in detail.parties)
+                        LeasePartyRow(party: party),
+                    ],
+                  ),
+                ),
+              LeaseAddressBlock(entry: entry),
+              LeaseBlock(
+                title: 'Contact de l’agence',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [
+                    Row(
+                      spacing: 12,
+                      children: [
+                        const SpThumb(size: 40, radius: 10),
+                        Expanded(
+                          child: Text(lease.agencyName, style: SpText.strong),
+                        ),
+                      ],
+                    ),
+                    SpButton(
+                      label: 'Écrire',
+                      icon: SpIcons.chat,
+                      onPressed: () => _write(context, lease.id),
+                    ),
+                  ],
+                ),
+              ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }
 }
 
-class const _Empty(final String message) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Text(
-    message,
-    style: Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(color: context.palette.textMuted),
-  );
-}
-
-class const _Header({
-  required final TenantLeaseDetail detail,
-  required final bool hasDue,
-}) extends StatelessWidget {
+class const _Hero({required final LeaseEntry entry}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final lease = detail.lease;
-    final unit = lease.mainUnit;
-    final muted = theme.textTheme.bodySmall;
+    final unit = entry.lease.mainUnit;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.xxs,
+      spacing: 4,
       children: [
-        Text(leaseTitle(lease), style: theme.textTheme.titleMedium),
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: lease.phase.label,
-                style: TextStyle(
-                  color: leasePhaseTone(lease.phase).color(context.palette),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              TextSpan(
-                text: ' · ${lease.agencyName} · Bail ${lease.reference}',
-              ),
-            ],
+        SizedBox(
+          height: 190,
+          child: LayoutBuilder(
+            builder: (context, box) => OverflowBox(
+              minWidth: box.maxWidth + 20,
+              maxWidth: box.maxWidth + 20,
+              child: const SpHero(),
+            ),
           ),
-          style: muted,
         ),
-        if (unit != null)
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${unit.details}\n${unit.address.oneLine}',
-                  style: muted,
-                ),
-              ),
-              AppIconButton(
-                icon: Icons.copy_rounded,
-                tooltip: 'Copier l’adresse',
-                color: context.palette.link,
-                onPressed: () =>
-                    _copy(context, unit.address.oneLine, 'Adresse copiée'),
-              ),
-            ],
-          ),
-        const SizedBox(height: AppSpacing.xs),
-        ActionRow(
+        const SizedBox(height: 0),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
           children: [
-            if (hasDue)
-              TextButton(
-                onPressed: () => Navigator.pushNamed<Object?>(
-                  context,
-                  RouteName.tenantPayRent,
-                  arguments: ResourceArgs(lease.id),
-                ),
-                child: const Text('Payer'),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(
+                    entry.title,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      height: 24 / 17,
+                      fontWeight: FontWeight.w700,
+                      color: HomeColors.text,
+                    ),
+                  ),
+                  Row(
+                    spacing: 6,
+                    children: [
+                      const Icon(
+                        SpIcons.building,
+                        size: 13,
+                        color: HomeColors.muted,
+                      ),
+                      Expanded(
+                        child: Text(
+                          '${entry.lease.agencyName} · Bail ${entry.lease.reference}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: SpText.tiny.copyWith(color: HomeColors.text2),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            TextButton(
-              onPressed: () =>
-                  RouterManager.go(Navigator.of(context), RouteName.tenantRent),
-              child: const Text('Mes loyers'),
             ),
-            TextButton(
-              onPressed: () => Navigator.pushNamed<Object?>(
-                context,
-                RouteName.tenantNewRequest,
-              ),
-              child: const Text('Signaler'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pushNamed<Object?>(
-                context,
-                RouteName.newConversation,
-                arguments: ResourceArgs(lease.id),
-              ),
-              child: const Text('Écrire à l’agence'),
-            ),
+            StatusLine(parts: [leaseStatus(entry.lease.phase)]),
           ],
         ),
-      ],
-    );
-  }
-
-  Future<void> _copy(BuildContext context, String text, String done) async {
-    await Clipboard.setData(ClipboardData(text: text));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(done)));
-  }
-}
-
-class const _Terms({required final TenantLeaseDetail detail})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final lease = detail.lease;
-    final notice = detail.notice;
-    return SectionCard(
-      title: 'Informations du bail',
-      children: [
-        KeyValueRow(label: 'Début', value: Formatters.dateLong(lease.startsOn)),
-        if (lease.endDate case final end?)
-          KeyValueRow(label: 'Fin', value: Formatters.dateLong(end)),
-        if (detail.durationMonths case final months?)
-          KeyValueRow(label: 'Durée', value: '$months mois'),
-        KeyValueRow(
-          label: 'Reconduction tacite',
-          value: detail.tacitRenewal ? 'Oui' : 'Non',
-        ),
-        if (detail.signedOn case final signed?)
-          KeyValueRow(label: 'Signé le', value: Formatters.dateLong(signed)),
-        KeyValueRow(label: 'Périodicité', value: detail.periodicityLabel),
-        KeyValueRow(
-          label: 'Échéance',
-          value: 'le ${detail.dueDay} de la période',
-        ),
-        if (detail.paymentMethodLabel case final method?)
-          KeyValueRow(label: 'Mode de paiement', value: method),
-        if (notice != null) ...[
-          KeyValueRow(
-            label: 'Congé reçu le',
-            value: Formatters.dateLong(notice.receivedOn),
-          ),
-          if (notice.departureOn case final departure?)
-            KeyValueRow(
-              label: 'Départ prévu le',
-              value: Formatters.dateLong(departure),
-            ),
-        ],
-      ],
-    );
-  }
-}
-
-class const _Finance({required final TenantLeaseDetail detail})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final total = detail.periodTotal;
-    return SectionCard(
-      title: 'Détails financiers',
-      children: [
-        for (final term in detail.terms)
-          KeyValueRow(
-            label: term.indexed ? '${term.label} (indexé)' : term.label,
-            value: term.amount.text,
-          ),
-        if (total != null)
-          KeyValueRow(
-            label: 'Total appelé par période',
-            value: total.text,
-            emphasized: true,
-          ),
-      ],
-    );
-  }
-}
-
-class const _LeaseInstallments({
-  required final String leaseId,
-  required final InstallmentsViewModel installments,
-}) extends StatelessWidget {
-  static const shown = 3;
-
-  @override
-  Widget build(BuildContext context) {
-    final mine = installments.all.where((i) => i.lease.id == leaseId).toList()
-      ..sort((a, b) => b.dueDate.compareTo(a.dueDate));
-    final state = installments.state;
-    final shownItems = mine.take(shown).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionLabel(
-          title: 'Dernières échéances',
-          trailing: TextButton(
-            onPressed: () =>
-                RouterManager.go(Navigator.of(context), RouteName.tenantRent),
-            child: const Text('Tout voir'),
-          ),
-        ),
-        if (shownItems.isEmpty)
-          RuledItem(
-            position: RuledPosition.only,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Text(
-                state.dataOrNull == null
-                    ? (state.isLoading
-                          ? 'Chargement des échéances…'
-                          : 'Échéances indisponibles pour le moment.')
-                    : 'Aucune échéance appelée pour ce bail.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ),
-          )
-        else
-          RuledGroup(
-            children: [
-              for (final Installment installment in shownItems)
-                InstallmentCard(
-                  installment: installment,
-                  onTap: () => Navigator.pushNamed<Object?>(
-                    context,
-                    RouteName.tenantInstallment,
-                    arguments: ResourceArgs(installment.id),
-                  ),
-                ),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
-class const _Parties({required final TenantLeaseDetail detail})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return SectionCard(
-      title: 'Locataires et occupants',
-      children: [
-        for (final party in detail.parties)
-          KeyValueRow(
-            label: party.roleLabel,
-            value: party.isMe
-                ? '${party.displayName} (vous)'
-                : party.displayName,
-          ),
-      ],
-    );
-  }
-}
-
-class const _Units({required final TenantLeaseDetail detail})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return SectionCard(
-      title: detail.units.length > 1 ? 'Lots loués' : 'Lot loué',
-      children: [
-        for (final unit in detail.units)
-          KeyValueRow(label: unit.reference, value: unit.details),
+        if (unit == null) const SizedBox.shrink(),
       ],
     );
   }

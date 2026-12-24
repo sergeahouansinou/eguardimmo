@@ -121,8 +121,6 @@ Future<Harness> pumpApp(
           Provider<ApiClient>.value(value: api),
           Provider<FileSharer>.value(value: sharer),
           Provider<MediaCache>.value(value: MemoryMediaCache()),
-          if (pdfRenderer != null)
-            Provider<PdfRenderer>.value(value: pdfRenderer),
           Provider<UrlOpener>.value(value: opener),
           Provider<VideoPlaybackFactory>.value(
             value: videoPlayback ?? FakeVideoPlaybacks().call,
@@ -133,8 +131,7 @@ Future<Harness> pumpApp(
           ),
           Provider<SocialSignIn>.value(value: social ?? FakeSocialSignIn()),
           Provider<PaymentSheet>.value(value: sheet),
-          if (pdfRenderer != null)
-            Provider<PdfRenderer>.value(value: pdfRenderer),
+          Provider<PdfRenderer>.value(value: pdfRenderer ?? FakePdfRenderer()),
           Provider<PhotoPicker>.value(value: photoPicker ?? FakePhotoPicker()),
           Provider<MapTiles>.value(value: blankTiles()),
           Provider<DeviceLocator>.value(
