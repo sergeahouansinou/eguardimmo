@@ -24,6 +24,7 @@ use App\Modules\Organizations\Models\OrganizationLegalIdentity;
 use App\Modules\Organizations\Models\OrganizationMember;
 use App\Modules\Organizations\Models\OrganizationPublicProfile;
 use App\Modules\Organizations\Models\OrganizationOwnershipTransfer;
+use App\Modules\Organizations\Models\OrganizationSetting;
 use App\Modules\Organizations\Models\SavedView;
 use App\Modules\Organizations\Queries\Memberships;
 use App\Modules\Organizations\Queries\PlatformAudiences;
@@ -50,6 +51,7 @@ final class OrganizationsServiceProvider extends ServiceProvider
             'organization_member' => OrganizationMember::class,
             'organization_legal_identity' => OrganizationLegalIdentity::class,
             'organization_public_profile' => OrganizationPublicProfile::class,
+            'organization_setting' => OrganizationSetting::class,
             'saved_view' => SavedView::class,
             'organization_application' => OrganizationApplication::class,
             'organization_application_file' => OrganizationApplicationFile::class,

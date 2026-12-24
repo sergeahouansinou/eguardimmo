@@ -1,6 +1,7 @@
 import 'bank_enums.dart';
 
 enum LineTab(final String label, final LineState? state, final bool suggested) {
+  all('Tous', null, false),
   toMatch('À pointer', LineState.unmatched, false),
   suggestions('Suggestions', LineState.unmatched, true),
   matched('Pointées', LineState.matched, false),

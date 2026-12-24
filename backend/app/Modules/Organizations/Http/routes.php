@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Organizations\Enums\SettingsSection;
 use App\Modules\Organizations\Http\Controllers\AcceptInvitationController;
 use App\Modules\Organizations\Http\Controllers\Account\AcceptOwnershipTransferController;
 use App\Modules\Organizations\Http\Controllers\Account\ListOwnershipTransfersController;
@@ -20,16 +21,20 @@ use App\Modules\Organizations\Http\Controllers\Organization\ListActivityControll
 use App\Modules\Organizations\Http\Controllers\Organization\ListMembersController;
 use App\Modules\Organizations\Http\Controllers\Organization\ListRolesController;
 use App\Modules\Organizations\Http\Controllers\Organization\ListSavedViewsController;
+use App\Modules\Organizations\Http\Controllers\Organization\ListSettingsController;
 use App\Modules\Organizations\Http\Controllers\Organization\ReactivateMemberController;
 use App\Modules\Organizations\Http\Controllers\Organization\RemoveLogoController;
 use App\Modules\Organizations\Http\Controllers\Organization\RemoveMemberController;
 use App\Modules\Organizations\Http\Controllers\Organization\ResendInvitationController;
+use App\Modules\Organizations\Http\Controllers\Organization\ResetAllSettingsController;
+use App\Modules\Organizations\Http\Controllers\Organization\ResetSettingsController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowActivityController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowLegalIdentityController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowLogoController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowOrganizationController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowPublicProfileController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowOrganizationOwnershipTransferController;
+use App\Modules\Organizations\Http\Controllers\Organization\ShowSettingsController;
 use App\Modules\Organizations\Http\Controllers\Organization\StoreSavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateLegalIdentityController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateMemberController;
@@ -38,11 +43,14 @@ use App\Modules\Organizations\Http\Controllers\Organization\UpdateOrganizationCo
 use App\Modules\Organizations\Http\Controllers\Organization\UpdatePublicProfileController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateSavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateSecurityController;
+use App\Modules\Organizations\Http\Controllers\Organization\UpdateSettingsController;
 use App\Modules\Organizations\Http\Controllers\Organization\UploadLogoController;
 use App\Modules\Organizations\Http\Controllers\ResubmitOrganizationApplicationController;
 use App\Modules\Organizations\Http\Controllers\ShowCurrentOrganizationApplicationController;
 use App\Modules\Organizations\Http\Controllers\StoreOrganizationApplicationController;
 use Illuminate\Support\Facades\Route;
+
+$sectionsDeReglages = array_map(fn (SettingsSection $s): string => $s->value, SettingsSection::cases());
 
 Route::middleware(['auth:sanctum', 'no-operator-token', 'verified'])->group(function (): void {
     Route::post('/organizations', CreateOrganizationController::class)->middleware('throttle:6,1')->name('organizations.store');
@@ -52,7 +60,7 @@ Route::middleware(['auth:sanctum', 'no-operator-token', 'verified'])->group(func
     Route::post('/invitations/acceptance', AcceptInvitationController::class)->middleware('throttle:auth')->name('organizations.invitations.accept');
 });
 
-Route::middleware(['auth:sanctum', 'space:organization', 'organization'])->prefix('org/{organization}')->group(function (): void {
+Route::middleware(['auth:sanctum', 'space:organization', 'organization'])->prefix('org/{organization}')->group(function () use ($sectionsDeReglages): void {
     Route::get('/', ShowOrganizationController::class)->name('organizations.show');
     Route::get('/members', ListMembersController::class)->name('organizations.members.index');
     Route::patch('/profile', UpdateMemberProfileController::class)->middleware('throttle:20,1,org-profile')->name('organizations.profile.update');
@@ -64,9 +72,11 @@ Route::middleware(['auth:sanctum', 'space:organization', 'organization'])->prefi
     Route::post('/saved-views', StoreSavedViewController::class)->middleware('throttle:30,1,org-saved-views-write')->name('organizations.saved-views.store');
     Route::patch('/saved-views/{savedView}', UpdateSavedViewController::class)->whereUuid('savedView')->middleware('throttle:30,1,org-saved-views-write')->name('organizations.saved-views.update');
     Route::delete('/saved-views/{savedView}', DestroySavedViewController::class)->whereUuid('savedView')->middleware('throttle:30,1,org-saved-views-write')->name('organizations.saved-views.destroy');
+    Route::get('/settings', ListSettingsController::class)->middleware('throttle:120,1,org-settings')->name('organizations.settings.index');
+    Route::get('/settings/{section}', ShowSettingsController::class)->whereIn('section', $sectionsDeReglages)->middleware('throttle:120,1,org-settings')->name('organizations.settings.show');
 });
 
-Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,admin'])->prefix('org/{organization}')->group(function (): void {
+Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,admin'])->prefix('org/{organization}')->group(function () use ($sectionsDeReglages): void {
     Route::post('/members', InviteMemberController::class)->name('organizations.members.store');
     Route::patch('/members/{member}', UpdateMemberController::class)->whereUuid('member')->name('organizations.members.update');
     Route::delete('/members/{member}', RemoveMemberController::class)->whereUuid('member')->name('organizations.members.destroy');
@@ -79,6 +89,9 @@ Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,adm
     Route::put('/public-profile', UpdatePublicProfileController::class)->middleware('throttle:20,1,org-public-profile-write')->name('organizations.public-profile.update');
     Route::post('/logo', UploadLogoController::class)->middleware('throttle:10,1,org-logo-write')->name('organizations.logo.store');
     Route::delete('/logo', RemoveLogoController::class)->middleware('throttle:10,1,org-logo-write')->name('organizations.logo.destroy');
+    Route::put('/settings/{section}', UpdateSettingsController::class)->whereIn('section', $sectionsDeReglages)->middleware('throttle:30,1,org-settings-write')->name('organizations.settings.update');
+    Route::delete('/settings/{section}', ResetSettingsController::class)->whereIn('section', $sectionsDeReglages)->middleware('throttle:30,1,org-settings-write')->name('organizations.settings.reset');
+    Route::delete('/settings', ResetAllSettingsController::class)->middleware('throttle:30,1,org-settings-write')->name('organizations.settings.reset-all');
 });
 
 Route::middleware(['auth:sanctum', 'space:organization', 'organization:owner,admin,manager', 'throttle:60,1,org-activity'])->prefix('org/{organization}')->group(function (): void {

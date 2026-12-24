@@ -1,0 +1,83 @@
+{
+    "data": [
+        {
+            "section": "general",
+            "customized": false,
+            "updated_at": null,
+            "values": {
+                "document_language": "fr",
+                "bank_holder": null,
+                "iban": null,
+                "bic": null
+            }
+        },
+        {
+            "section": "billing",
+            "customized": false,
+            "updated_at": null,
+            "values": {
+                "payment_days": 5,
+                "grace_days": 3,
+                "late_rate_basis_points": 500,
+                "auto_send_receipts": false
+            }
+        },
+        {
+            "section": "charges",
+            "customized": false,
+            "updated_at": null,
+            "values": {
+                "provision_mode": "flat",
+                "regularization_enabled": false,
+                "regularization_month": 3,
+                "allocation_key": "tantiemes",
+                "settlement": "next_rents"
+            }
+        },
+        {
+            "section": "deposit",
+            "customized": false,
+            "updated_at": null,
+            "values": {
+                "cap_months": 1,
+                "return_days_compliant": 30,
+                "return_days_damaged": 60,
+                "late_penalty_basis_points": 1000
+            }
+        },
+        {
+            "section": "irl",
+            "customized": false,
+            "updated_at": null,
+            "values": {
+                "enabled": false,
+                "reference_quarter": 1,
+                "reference_year": null,
+                "index_hundredths": null,
+                "notify_revisions": true
+            }
+        },
+        {
+            "section": "notifications",
+            "customized": false,
+            "updated_at": null,
+            "values": {
+                "due_days_before": 3,
+                "late_days_after": 5,
+                "channels": {
+                    "email": true,
+                    "push": false,
+                    "in_app": true
+                },
+                "events": {
+                    "late_rent": true,
+                    "payment_recorded": true,
+                    "charges_regularization_due": true,
+                    "lease_signed": true,
+                    "certificate_renewal": false,
+                    "intervention_request": true
+                }
+            }
+        }
+    ]
+}

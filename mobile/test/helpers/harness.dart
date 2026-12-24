@@ -121,6 +121,8 @@ Future<Harness> pumpApp(
           Provider<ApiClient>.value(value: api),
           Provider<FileSharer>.value(value: sharer),
           Provider<MediaCache>.value(value: MemoryMediaCache()),
+          if (pdfRenderer != null)
+            Provider<PdfRenderer>.value(value: pdfRenderer),
           Provider<UrlOpener>.value(value: opener),
           Provider<VideoPlaybackFactory>.value(
             value: videoPlayback ?? FakeVideoPlaybacks().call,

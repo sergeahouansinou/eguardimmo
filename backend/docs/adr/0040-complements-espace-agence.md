@@ -239,3 +239,15 @@ Ma recommandation est toujours la première.
 - **ADR 0031** : simulation des honoraires ; taux de relocation et de suivi de travaux enregistrés, facturation encore manuelle (reste à faire précisé).
 - **ADR 0032** : partage de documents au mandant écrit par l'agence (`mandate_documents`).
 - **ADR 0033** : partage refusé tant que la pièce n'est pas `clean`.
+
+## Note du 22 décembre 2026 : stockage des paramètres métier d'organisation
+
+La décision 4 constatait l'absence de stockage des réglages d'organisation. Il est ajouté, sans reprendre le magasin générique `settings` de l'ADR 0018, pour les six sections de l'écran mobile « Paramètres agence » (général, quittances et baux, charges, dépôt de garantie, révision IRL, notifications).
+
+- **Table** `organization_settings` (Organizations) : `organization_id`, `section` (CHECK sur l'enum `SettingsSection`), `payload` chiffré (`encrypted:array`, l'IBAN y est stocké), `datetimes(6)` ; unique `(organization_id, section)`. Aucune ligne tant qu'une section n'est pas personnalisée : la lecture sert les valeurs par défaut de `SettingsSchema`.
+- **Routes** sous `/org/{o}/settings` : `GET /` (six sections), `GET /{section}` pour tout membre ; `PUT /{section}` (remplacement complet), `DELETE /{section}` et `DELETE /` (remise aux valeurs par défaut, suppression de la ligne) réservés à `owner` et `admin`. Domaine `team` de `RoleMatrix` (`organizations.*`), aucune entrée nouvelle. Débit : 120 lectures et 30 écritures par minute.
+- **Validation** en liste blanche stricte (`SettingsSchema`) : toute clé inconnue est refusée, entiers et booléens stricts (« 10 » n'est pas 10), taux en points de base, indice IRL en centièmes, jamais de flottant. IBAN et BIC normalisés (espaces retirés, majuscules).
+- **Audit** : `organizations.settings.updated` (section et noms des champs modifiés) et `organizations.settings.reset` (sections remises à zéro), jamais de valeur.
+- **Pas de doublon avec l'identité légale** : dénomination, adresse, SIREN, TVA, régime de TVA, TVA sur les débits et délai de règlement des honoraires restent dans `organization_legal_identities` ; le fuseau horaire reste sur `organizations`. La remise à zéro ne touche ni l'identité légale, ni le fuseau, ni l'abonnement.
+- **Non consommé** : aucun moteur ne lit encore ces valeurs. Quittances (délais, taux de retard, envoi automatique), charges (provision, régularisation, clé, solde), dépôts de garantie (plafond, délais, pénalité), révisions IRL (indice, référence) et notifications (délais, canaux, événements) continuent d'appliquer leurs règles propres ; les brancher est un lot à planifier, module par module, avant d'annoncer ces réglages comme effectifs.
+- **IBAN masqué** : `GET /settings/general` ne renvoie l'IBAN complet qu'au titulaire et à l'administrateur ; les autres rôles reçoivent `•••• ` suivi des quatre derniers caractères. Écart restant : la modification de l'IBAN n'exige pas encore la double authentification (à exiger quand un moteur lira cette valeur).

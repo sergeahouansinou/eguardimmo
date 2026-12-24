@@ -140,7 +140,7 @@ Map<String, Object?> suggestionJson({String confidence = 'exact'}) => {
   'score': 95,
   'action': 'settle_lease',
   'targets': [
-    {'type': 'installment', 'id': leaseId, 'amount': 35000},
+    {'type': 'lease', 'id': leaseId, 'amount': 35000},
   ],
   'explanation': {
     'codes': ['amount_equals_outstanding', 'tenant_name_in_label'],
@@ -181,13 +181,13 @@ Map<String, Object?> lineJson({
   'suggestion': withSuggestion ? suggestionJson() : null,
 };
 
-Map<String, Object?> bookLineJson() => {
+Map<String, Object?> bookLineJson({int amount = 35000}) => {
   'line_id': journalLineId,
   'entry_reference': 'ECR-2026-0412',
   'entry_date': '2026-12-12',
   'entry_label': 'Loyer décembre – Hernandez',
   'side': 'debit',
-  'amount': money(35000),
+  'amount': money(amount),
   'is_reversal': false,
   'is_reversed': false,
 };
@@ -399,6 +399,7 @@ class BankingApi({final Object? Function(RecordedCall call)? onWrite}) {
     ),
   ];
   Map<String, Object?> lineBody = lineJson();
+  List<Object?> bookLines = [bookLineJson()];
   List<Object?> statements = [statementJson()];
   List<Object?> reconciliations = [reconciliationJson()];
   List<Object?> rules = [ruleJson()];
@@ -425,7 +426,7 @@ class BankingApi({final Object? Function(RecordedCall call)? onWrite}) {
       '/banking/lines' => page(lines),
       '/banking/lines/$lineId' => {'data': lineBody},
       '/banking/suggestions' => page([suggestionJson()]),
-      '/banking/book-lines' => page([bookLineJson()]),
+      '/banking/book-lines' => page(bookLines),
       '/banking/matches/$matchId' => {'data': matchJson()},
       '/banking/reconciliations' => page(reconciliations),
       '/banking/reconciliations/$reconciliationId' => {

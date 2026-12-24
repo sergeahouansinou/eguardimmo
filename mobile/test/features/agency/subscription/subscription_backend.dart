@@ -15,6 +15,8 @@ class SubscriptionBackend({
   var String invoices = 'subscription/invoices',
   var ApiException? subscriptionError,
   var ApiException? invoicesError,
+  var String identity = 'organization/legal_identity',
+  var ApiException? identityError,
   var ApiException? writeError,
   var bool requiresProof = true,
 }) {
@@ -30,6 +32,8 @@ class SubscriptionBackend({
         return apiFixture(plans);
       case ('GET', '$base/subscription/usage'):
         return apiFixture(usage);
+      case ('GET', '$base/legal-identity'):
+        return identityError ?? apiFixture(identity);
       case ('GET', '$base/subscription/invoices'):
         return invoicesError ?? apiFixture(invoices);
       case ('POST', '/auth/reauthentication'):

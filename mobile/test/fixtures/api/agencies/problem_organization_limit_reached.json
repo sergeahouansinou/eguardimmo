@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/organization_limit_reached",
+  "title": "Limite d'organisations atteinte",
+  "status": 403,
+  "detail": "Vous avez atteint le nombre maximal d'organisations que vous pouvez créer. Contactez le support si vous avez besoin d'en créer davantage.",
+  "code": "organization_limit_reached",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c5"
+}

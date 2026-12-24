@@ -1,11 +1,12 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/core/security/payment_redirect_policy.dart';
 import 'package:eguardimmo/core/services/api_client.dart';
 import 'package:eguardimmo/core/services/app_clock.dart';
 import 'package:eguardimmo/core/services/url_opener.dart';
 import 'package:eguardimmo/core/theme/app_theme.dart';
 import 'package:eguardimmo/features/agency/services/agency_access_service.dart';
 import 'package:eguardimmo/features/agency/subscription/subscription_providers.dart';
-import 'package:eguardimmo/features/agency/subscription/widgets/plans_section.dart';
+import 'package:eguardimmo/features/agency/subscription/widgets/plan_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +44,12 @@ Future<BillingApp> pumpBilling(
           value: AppClock(read: () => DateTime(2026, 12, 21, 12)),
         ),
         Provider<UrlOpener>.value(value: opener),
+        Provider<PaymentRedirectPolicy>.value(
+          value: const PaymentRedirectPolicy({
+            'checkout.stripe.com',
+            'billing.stripe.com',
+          }),
+        ),
         Provider<AgencyAccessService>.value(value: AgencyAccessService(api)),
         ...subscriptionProviders,
       ],
@@ -54,6 +61,8 @@ Future<BillingApp> pumpBilling(
         routes: {
           RouteName.accountTwoFactor: (_) =>
               const Scaffold(body: Text('Écran de double authentification')),
+          RouteName.agencySettingsGeneral: (_) =>
+              const Scaffold(body: Text('Écran des paramètres généraux')),
         },
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
@@ -68,12 +77,7 @@ Future<BillingApp> pumpBilling(
   return BillingApp(api: api, opener: opener);
 }
 
-Finder get mainScrollable => find
-    .descendant(
-      of: find.byType(RefreshIndicator),
-      matching: find.byType(Scrollable),
-    )
-    .first;
+Finder get mainScrollable => find.byType(Scrollable).first;
 
 Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(finder, 200, scrollable: mainScrollable);
@@ -99,7 +103,7 @@ Future<void> proveIdentity(WidgetTester tester) async {
 
 Future<void> tapPlan(WidgetTester tester, String name) async {
   final row = find.descendant(
-    of: find.byType(PlansSection),
+    of: find.byType(PlanPicker),
     matching: find.text(name),
   );
   await scrollTo(tester, row);

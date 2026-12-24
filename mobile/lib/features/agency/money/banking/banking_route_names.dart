@@ -10,7 +10,6 @@ abstract final class BankingRoutes() {
   static const statementImport = '${MoneyRoutes.bankAccounts}/releves/import';
 
   static const line = '${MoneyRoutes.bankLines}/detail';
-  static const bookLines = '${MoneyRoutes.bankLines}/ecritures';
   static const rules = '${MoneyRoutes.bankLines}/regles';
   static const rule = '${MoneyRoutes.bankLines}/regles/formulaire';
 

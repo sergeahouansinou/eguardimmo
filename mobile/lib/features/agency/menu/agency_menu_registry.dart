@@ -202,6 +202,18 @@ const List<AgencyMenuDomain> agencyMenuDomains = [
         route: RouteName.agencyOrganization,
       ),
       AgencyMenuEntry(
+        title: 'Mes agences',
+        subtitle: 'Créer, modifier et transférer vos agences',
+        icon: Icons.domain_outlined,
+        route: RouteName.agencyAgencies,
+      ),
+      AgencyMenuEntry(
+        title: 'Paramètres',
+        subtitle: 'Facturation, charges, dépôt, IRL et notifications',
+        icon: Icons.tune_rounded,
+        route: RouteName.agencySettings,
+      ),
+      AgencyMenuEntry(
         title: 'Équipe et rôles',
         subtitle: 'Membres, invitations et droits',
         icon: Icons.groups_outlined,

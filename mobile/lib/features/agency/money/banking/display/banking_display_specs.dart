@@ -1,47 +1,9 @@
 import '../../../../../core/display/list_display_options.dart';
 import '../models/bank_enums.dart';
-import '../models/bank_line.dart';
 import '../models/bank_reconciliation.dart';
 import '../models/bank_rule.dart';
 import '../models/bank_statement.dart';
 import '../online/models/online_payment.dart';
-
-final linesDisplay = ListDisplaySpec<BankLine>(
-  screenId: 'banque.transactions',
-  defaultAscending: false,
-  sorts: [
-    SortOption(
-      id: 'date',
-      label: 'Date',
-      compare: (a, b) => a.bookingDate.compareTo(b.bookingDate),
-      ascendingLabel: 'Du plus ancien au plus récent',
-      descendingLabel: 'Du plus récent au plus ancien',
-    ),
-    SortOption(
-      id: 'montant',
-      label: 'Montant',
-      compare: (a, b) => a.amount.minor.compareTo(b.amount.minor),
-      ascendingLabel: 'Du plus petit au plus grand',
-      descendingLabel: 'Du plus grand au plus petit',
-    ),
-    SortOption(
-      id: 'tiers',
-      label: 'Libellé',
-      compare: (a, b) =>
-          ListDisplaySpec.fold(a.title)
-              .compareTo(ListDisplaySpec.fold(b.title)),
-      ascendingLabel: 'De A à Z',
-      descendingLabel: 'De Z à A',
-    ),
-  ],
-  searchText: (line) => [
-    line.title,
-    line.label,
-    line.bankReference,
-    line.amount.text,
-  ],
-  searchHint: 'Libellé, tiers ou montant',
-);
 
 final statementsDisplay = ListDisplaySpec<BankStatement>(
   screenId: 'banque.releves',

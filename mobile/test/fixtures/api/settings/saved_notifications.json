@@ -1,0 +1,24 @@
+{
+    "data": {
+        "section": "notifications",
+        "customized": true,
+        "updated_at": "2026-12-22T00:03:12+00:00",
+        "values": {
+            "due_days_before": 7,
+            "late_days_after": 2,
+            "channels": {
+                "email": true,
+                "push": true,
+                "in_app": false
+            },
+            "events": {
+                "late_rent": true,
+                "payment_recorded": false,
+                "charges_regularization_due": true,
+                "lease_signed": true,
+                "certificate_renewal": true,
+                "intervention_request": false
+            }
+        }
+    }
+}

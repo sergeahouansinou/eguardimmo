@@ -1,0 +1,13 @@
+{
+    "type": "https://api.eguardimmo.test/problems/validation_failed",
+    "title": "Données invalides",
+    "status": 422,
+    "detail": "Certaines informations sont invalides.",
+    "code": "validation_failed",
+    "errors": {
+        "x": [
+            "Ce champ n'est pas accepté."
+        ]
+    },
+    "request_id": "01a29b0f-08a0-7156-9982-d3ab2573ef93"
+}

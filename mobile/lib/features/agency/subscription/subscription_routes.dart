@@ -11,6 +11,7 @@ import '../services/agency_access_service.dart';
 import '../widgets/agency_gate.dart';
 import 'screens/subscription_screen.dart';
 import 'services/subscription_service.dart';
+import 'viewmodels/identity_viewmodel.dart';
 import 'viewmodels/invoices_viewmodel.dart';
 import 'viewmodels/subscription_viewmodel.dart';
 
@@ -38,6 +39,11 @@ Widget subscriptionPageFor(String organization) => MultiProvider(
     ChangeNotifierProvider(
       create: (c) =>
           InvoicesViewModel(c.read<SubscriptionService>(), organization),
+    ),
+    ChangeNotifierProvider(
+      create: (c) =>
+          IdentityViewModel(c.read<SubscriptionService>(), organization)
+            ..load(),
     ),
   ],
   child: const SubscriptionScreen(),

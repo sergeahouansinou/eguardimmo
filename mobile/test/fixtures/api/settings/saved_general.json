@@ -1,0 +1,13 @@
+{
+    "data": {
+        "section": "general",
+        "customized": true,
+        "updated_at": "2026-12-22T00:03:11+00:00",
+        "values": {
+            "document_language": "en",
+            "bank_holder": "Agence du Port",
+            "iban": "FR7630006000011234567890189",
+            "bic": "AGRIFRPP"
+        }
+    }
+}

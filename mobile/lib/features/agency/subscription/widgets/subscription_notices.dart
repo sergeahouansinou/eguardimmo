@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/inline_message.dart';
-import '../../../../core/widgets/status_pill.dart';
+import '../../org_ui/ag_buttons.dart';
+import '../../org_ui/ag_reg.dart';
+import '../../org_ui/ag_style.dart';
 
+/// Messages d'écran : refus du serveur, double authentification absente,
+/// attente de confirmation du paiement.
 class const SubscriptionNotices({
   super.key,
   required final String? failure,
@@ -19,29 +20,33 @@ class const SubscriptionNotices({
     final failure = this.failure;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
+      spacing: 6,
       children: [
-        if (failure != null) InlineMessage(message: failure),
+        if (failure != null)
+          Semantics(
+            liveRegion: true,
+            child: AgNote(
+              icon: AgIcons.warning,
+              color: AgC.error,
+              text: failure,
+            ),
+          ),
         if (needsTwoFactor)
-          AppButton(
+          AgTextButton(
             label: 'Activer la double authentification',
-            style: AppButtonStyle.outline,
             expanded: true,
             onPressed: onEnableTwoFactor,
           ),
         if (awaitingPayment) ...[
-          const InlineMessage(
-            tone: PillTone.info,
-            message:
+          const AgNote(
+            text:
                 'En attente de confirmation du paiement. La formule change '
                 'dès que le paiement est confirmé.',
           ),
-          AppButton(
+          AgTextButton(
             label: 'Actualiser',
-            style: AppButtonStyle.outline,
             expanded: true,
-            loading: refreshing,
-            onPressed: onRefresh,
+            onPressed: refreshing ? null : onRefresh,
           ),
         ],
       ],

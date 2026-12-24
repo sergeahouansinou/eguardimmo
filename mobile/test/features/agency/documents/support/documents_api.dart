@@ -43,6 +43,7 @@ class DocumentsApi() {
   Object? archiveResult;
   Object? restoreResult;
   Object? download;
+  Object? certificates;
   final List<Map<String, Object?>> libraryQueries = [];
   final List<Map<String, Object?>> searchQueries = [];
   final List<RecordedCall> writes = [];
@@ -79,6 +80,12 @@ class DocumentsApi() {
           return libraryFolder ?? documentsFixture('library_unit');
         }
         return libraryFirst ?? documentsFixture('library_page');
+      case '/documents/certificates':
+        return certificates ?? apiFixture('agency/compliance/certificates');
+      case '/documents/certificates/summary':
+        return apiFixture('agency/compliance/summary');
+      case '/catalog/vocabularies/certificate_type/terms':
+        return apiFixture('agency/compliance/types');
       case '/reporting/documents':
         return overview ?? documentsFixture('register');
       case '/roles':

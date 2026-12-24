@@ -1,0 +1,83 @@
+{
+    "data": [
+        {
+            "section": "general",
+            "customized": true,
+            "updated_at": "2026-12-22T00:03:11+00:00",
+            "values": {
+                "document_language": "en",
+                "bank_holder": "Agence du Port",
+                "iban": "FR7630006000011234567890189",
+                "bic": "AGRIFRPP"
+            }
+        },
+        {
+            "section": "billing",
+            "customized": true,
+            "updated_at": "2026-12-22T00:03:12+00:00",
+            "values": {
+                "payment_days": 10,
+                "grace_days": 4,
+                "late_rate_basis_points": 800,
+                "auto_send_receipts": true
+            }
+        },
+        {
+            "section": "charges",
+            "customized": true,
+            "updated_at": "2026-12-22T00:03:12+00:00",
+            "values": {
+                "provision_mode": "estimated",
+                "regularization_enabled": true,
+                "regularization_month": 6,
+                "allocation_key": "surface",
+                "settlement": "spread_12"
+            }
+        },
+        {
+            "section": "deposit",
+            "customized": true,
+            "updated_at": "2026-12-22T00:03:12+00:00",
+            "values": {
+                "cap_months": 2,
+                "return_days_compliant": 30,
+                "return_days_damaged": 60,
+                "late_penalty_basis_points": 1000
+            }
+        },
+        {
+            "section": "irl",
+            "customized": true,
+            "updated_at": "2026-12-22T00:03:12+00:00",
+            "values": {
+                "enabled": true,
+                "reference_quarter": 3,
+                "reference_year": 2026,
+                "index_hundredths": 14527,
+                "notify_revisions": false
+            }
+        },
+        {
+            "section": "notifications",
+            "customized": true,
+            "updated_at": "2026-12-22T00:03:12+00:00",
+            "values": {
+                "due_days_before": 7,
+                "late_days_after": 2,
+                "channels": {
+                    "email": true,
+                    "push": true,
+                    "in_app": false
+                },
+                "events": {
+                    "late_rent": true,
+                    "payment_recorded": false,
+                    "charges_regularization_due": true,
+                    "lease_signed": true,
+                    "certificate_renewal": true,
+                    "intervention_request": false
+                }
+            }
+        }
+    ]
+}

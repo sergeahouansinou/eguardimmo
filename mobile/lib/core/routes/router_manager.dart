@@ -11,9 +11,11 @@ import '../../features/agency/inspections/inspections_route_names.dart';
 import '../../features/agency/maintenance/maintenance_route_names.dart';
 import '../../features/agency/maintenance_plans/maintenance_plans_route_names.dart';
 import '../../features/agency/money/money_routes.dart';
+import '../../features/agency/organization/agencies_routes.dart';
 import '../../features/agency/organization/organization_routes.dart';
 import '../../features/agency/planning/planning_route_names.dart';
 import '../../features/agency/service_requests/service_requests_route_names.dart';
+import '../../features/agency/settings/settings_routes.dart';
 import '../../features/agency/subscription/subscription_routes.dart';
 import '../../features/agency/team/team_routes.dart';
 import '../../features/auth/auth_routes.dart';
@@ -68,6 +70,23 @@ abstract final class RouterManager() {
     RouteName.agencyMember: RouteName.agencyTeam,
     RouteName.agencySubscription: RouteName.agencyOrganization,
     RouteName.agencyActivity: RouteName.agencyOrganization,
+    RouteName.agencyAgencies: RouteName.agencyMenu,
+    RouteName.agencyAgencyNew: RouteName.agencyAgencies,
+    RouteName.agencyAgencyEdit: RouteName.agencyAgencies,
+    RouteName.agencyMemberNew: RouteName.agencyTeam,
+    RouteName.agencyInvitations: RouteName.agencyTeam,
+    RouteName.agencyInvite: RouteName.agencyTeam,
+    RouteName.agencyRoles: RouteName.agencyTeam,
+    RouteName.agencyRoleForm: RouteName.agencyRoles,
+    RouteName.agencyMemberAccess: RouteName.agencyMember,
+    RouteName.agencySettings: RouteName.agencyOrganization,
+    RouteName.agencySettingsGeneral: RouteName.agencySettings,
+    RouteName.agencySettingsBilling: RouteName.agencySettings,
+    RouteName.agencySettingsCharges: RouteName.agencySettings,
+    RouteName.agencySettingsDeposit: RouteName.agencySettings,
+    RouteName.agencySettingsIrl: RouteName.agencySettings,
+    RouteName.agencySettingsNotifications: RouteName.agencySettings,
+    RouteName.agencyTransfer: RouteName.agencyOrganization,
     RouteName.agencyCampaigns: RouteName.agencyMenu,
     RouteName.agencyCampaign: RouteName.agencyCampaigns,
     RouteName.agencyNewCampaign: RouteName.agencyCampaigns,
@@ -308,6 +327,8 @@ abstract final class RouterManager() {
       ownershipTransferPage(name, arguments) ??
       agencyOrganizationPage(name, arguments) ??
       agencyTeamPage(name, arguments) ??
+      agencyAgenciesPage(name, arguments) ??
+      agencySettingsPage(name, arguments) ??
       agencySubscriptionPage(name, arguments) ??
       agencyCampaignsPage(name, arguments) ??
       agencyPage(name, arguments) ??

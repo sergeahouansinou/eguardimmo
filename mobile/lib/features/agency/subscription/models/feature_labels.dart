@@ -31,9 +31,17 @@ abstract final class FeatureLabels() {
   static String number(int value) =>
       NumberFormat.decimalPattern(Formatters.locale).format(value);
 
-  static String quantity(String feature, int value) => feature == 'storage_mb'
-      ? Formatters.fileSize(value * 1024 * 1024)
-      : number(value);
+  static String quantity(String feature, int value) =>
+      feature == 'storage_mb' ? _storage(value) : number(value);
+
+  static String _storage(int megabytes) {
+    if (megabytes < 1024) return Formatters.fileSize(megabytes * 1024 * 1024);
+    final gigabytes = NumberFormat(
+      '0.#',
+      Formatters.locale,
+    ).format(megabytes / 1024);
+    return '$gigabytes Go';
+  }
 
   static String entitlement(PlanEntitlement entitlement) {
     if (!entitlement.enabled || entitlement.limit == 0) return 'Non inclus';

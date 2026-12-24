@@ -1,224 +1,223 @@
-import 'package:eguardimmo/core/widgets/app_sheet.dart';
 import 'package:eguardimmo/features/agency/team/screens/member_detail_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/api_fixtures.dart';
+import '../../../helpers/fakes.dart';
 import 'team_harness.dart';
 
 String _path(String id, [String suffix = '']) => '$membersPath/$id$suffix';
 
-Future<void> _confirm(WidgetTester tester, String label) async {
-  await tester.tap(
-    find.descendant(of: find.byType(AppSheet), matching: find.text(label)),
-  );
-  await tester.pumpAndSettle();
-}
+Future<FakeApiClient> _open(
+  WidgetTester tester,
+  String id, {
+  TeamBackend? backend,
+  Size size = const Size(390, 2400),
+  double textScale = 1,
+}) => pumpTeam(
+  tester,
+  backend ?? TeamBackend(),
+  screen: MemberDetailScreen(memberId: id),
+  size: size,
+  textScale: textScale,
+);
 
 void main() {
-  testWidgets('le détail montre toutes les informations du membre', (
+  testWidgets('la fiche montre identité, connexion, rôle et accès', (
     tester,
   ) async {
-    await pumpTeam(tester, TeamBackend());
-    await openMember(tester, 'Moussa');
+    await _open(tester, adminId);
     expect(find.text('Moussa Traoré'), findsOneWidget);
     expect(find.text('moussa.traore@agence.bj'), findsOneWidget);
-    expect(find.text('Administrateur'), findsOneWidget);
+    expect(find.text('Administrateur'), findsWidgets);
     expect(find.text('Actif'), findsOneWidget);
-    expect(find.text('Désactivée'), findsOneWidget);
-    expect(find.text('Toute l’agence'), findsOneWidget);
-    expect(find.textContaining('18 déc. 2026 à '), findsOneWidget);
+    expect(
+      find.textContaining('Double authentification non activée.'),
+      findsOneWidget,
+    );
+    expect(find.text('Dernière connexion'), findsOneWidget);
+    expect(find.textContaining('18 déc. 2026'), findsOneWidget);
+    expect(find.text('Membre depuis'), findsOneWidget);
     expect(find.text('5 nov. 2026'), findsOneWidget);
+    expect(find.text('Tous les biens'), findsOneWidget);
+    expect(find.text('66 / 66'), findsOneWidget);
+    expect(find.text('Désactiver le collaborateur'), findsOneWidget);
+    expect(find.text('Retirer de l’agence'), findsOneWidget);
+  });
+
+  testWidgets('un membre jamais connecté est dit tel quel', (tester) async {
+    final backend = TeamBackend();
+    backend.members[1]['last_login_at'] = null;
+    await _open(tester, adminId, backend: backend);
+    expect(find.text('Jamais connecté'), findsOneWidget);
   });
 
   testWidgets('le changement de rôle envoie le rôle choisi', (tester) async {
-    final api = await pumpTeam(tester, TeamBackend());
-    await openMember(tester, 'Moussa');
-    await tapText(tester, 'Changer le rôle');
+    final api = await _open(tester, adminId);
+    await tapText(tester, 'Changer');
     await tapText(tester, 'Gestionnaire');
-    await tapText(tester, 'Enregistrer');
     final patch = callsOf(api, 'PATCH').single;
     expect(patch.path, _path(adminId));
     expect(patch.body, {'role': 'manager'});
-    expect(find.byType(AppSheet), findsNothing);
-    expect(find.text('Gestionnaire'), findsOneWidget);
-    expect(find.text('Rôle modifié.'), findsOneWidget);
+    expect(find.text('Rôle modifié : Gestionnaire'), findsOneWidget);
+    expect(find.text('41 / 66'), findsOneWidget);
   });
 
-  testWidgets(
-    'le dernier administrateur : le message du serveur reste affiché',
-    (tester) async {
-      final backend = TeamBackend(
-        overrides: {
-          'PATCH ${_path(adminId)}': apiProblem(
-            'team/problem_last_administrator',
-            status: 409,
-          ),
-        },
-      );
-      await pumpTeam(tester, backend);
-      await openMember(tester, 'Moussa');
-      await tapText(tester, 'Changer le rôle');
-      await tapText(tester, 'Comptable');
-      await tapText(tester, 'Enregistrer');
-      expect(find.byType(AppSheet), findsOneWidget);
-      expect(
-        find.text(
-          'Il doit rester au moins un administrateur dans l\'organisation.',
-        ),
-        findsOneWidget,
-      );
-    },
-  );
-
-  testWidgets('la suppression est confirmée puis retire le membre', (
+  testWidgets('le dernier administrateur : le refus du serveur est affiché', (
     tester,
   ) async {
-    final api = await pumpTeam(tester, TeamBackend());
-    await openMember(tester, 'Koffi');
-    await tapText(tester, 'Supprimer le membre');
-    expect(find.textContaining('perd immédiatement l’accès'), findsOneWidget);
-    expect(callsOf(api, 'DELETE'), isEmpty);
-    await _confirm(tester, 'Supprimer');
-    expect(callsOf(api, 'DELETE').single.path, _path(disabledId));
-    expect(find.text('Équipe et rôles'), findsOneWidget);
-    expect(find.text('Koffi Mensah'), findsNothing);
-    expect(find.text('Moussa Traoré'), findsOneWidget);
-  });
-
-  testWidgets('renoncer à la suppression n’appelle pas le serveur', (
-    tester,
-  ) async {
-    final api = await pumpTeam(tester, TeamBackend());
-    await openMember(tester, 'Koffi');
-    await tapText(tester, 'Supprimer le membre');
-    await _confirm(tester, 'Conserver');
-    expect(callsOf(api, 'DELETE'), isEmpty);
-    expect(find.text('Koffi Mensah'), findsOneWidget);
-  });
-
-  testWidgets('supprimer le titulaire refusé : 409 affiché', (tester) async {
     final backend = TeamBackend(
       overrides: {
-        'DELETE ${_path(disabledId)}': apiProblem(
-          'team/problem_owner_immutable',
+        'PATCH ${_path(adminId)}': apiProblem(
+          'team/problem_last_administrator',
           status: 409,
         ),
       },
     );
-    await pumpTeam(tester, backend);
-    await openMember(tester, 'Koffi');
-    await tapText(tester, 'Supprimer le membre');
-    await _confirm(tester, 'Supprimer');
-    expect(
-      find.text('Le titulaire de l\'organisation ne peut pas être modifié.'),
-      findsOneWidget,
-    );
-    expect(find.text('Koffi Mensah'), findsOneWidget);
-  });
-
-  testWidgets('le renvoi d’invitation réussit puis la limite 429 s’affiche', (
-    tester,
-  ) async {
-    final backend = TeamBackend(overrides: {});
-    final api = await pumpTeam(tester, backend);
-    await openMember(tester, 'Fatou');
-    expect(find.text('Renvoyer l’invitation'), findsOneWidget);
-    expect(find.text('Désactiver l’accès'), findsNothing);
-    await tapText(tester, 'Renvoyer l’invitation');
-    expect(callsOf(api, 'POST').single.path, _path(invitedId, '/invitation'));
-    expect(find.text('Invitation renvoyée.'), findsOneWidget);
-    backend.overrides.addAll({
-      'POST ${_path(invitedId, '/invitation')}': apiProblem(
-        'team/problem_resend_too_soon',
-        status: 429,
-      ),
-    });
-    await tapText(tester, 'Renvoyer l’invitation');
+    await _open(tester, adminId, backend: backend);
+    await tapText(tester, 'Changer');
+    await tapText(tester, 'Comptable');
     expect(
       find.text(
-        'Une invitation vient d\'être envoyée. Patientez avant de la renvoyer. '
-        'Réessayez dans 45 s.',
+        'Il doit rester au moins un administrateur dans l\'organisation.',
       ),
       findsOneWidget,
     );
+    expect(find.text('Rôle modifié : Comptable'), findsNothing);
+    expect(find.text('66 / 66'), findsOneWidget);
   });
 
-  testWidgets(
-    'désactiver demande confirmation puis réactiver rétablit l’accès',
-    (tester) async {
-      final api = await pumpTeam(tester, TeamBackend());
-      await openMember(tester, 'Moussa');
-      await tapText(tester, 'Désactiver l’accès');
-      expect(
-        find.textContaining('ne pourra plus se connecter'),
-        findsOneWidget,
-      );
-      await _confirm(tester, 'Désactiver');
-      expect(callsOf(api, 'POST').single.path, _path(adminId, '/deactivation'));
-      expect(find.text('Désactivé'), findsOneWidget);
-      await tapText(tester, 'Réactiver l’accès');
-      expect(
-        callsOf(api, 'DELETE').single.path,
-        _path(adminId, '/deactivation'),
-      );
-      expect(find.text('Actif'), findsOneWidget);
-    },
-  );
+  testWidgets('désactiver est confirmé puis envoyé', (tester) async {
+    final api = await _open(tester, adminId);
+    await tapText(tester, 'Désactiver le collaborateur');
+    expect(
+      find.textContaining('n’aura plus accès à l’espace de l’agence'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Désactiver');
+    expect(callsOf(api, 'POST').single.path, _path(adminId, '/deactivation'));
+    expect(find.text('Collaborateur désactivé'), findsOneWidget);
+    expect(find.text('Désactivé'), findsOneWidget);
+    expect(find.text('Réactiver le collaborateur'), findsOneWidget);
+  });
 
-  testWidgets('aucune action de gestion sur soi-même ni sur le titulaire', (
+  testWidgets('réactiver un collaborateur désactivé', (tester) async {
+    final api = await _open(tester, disabledId);
+    expect(find.text('Désactivé'), findsOneWidget);
+    await tapText(tester, 'Réactiver le collaborateur');
+    expect(
+      callsOf(api, 'DELETE').single.path,
+      _path(disabledId, '/deactivation'),
+    );
+    expect(find.text('Collaborateur réactivé'), findsOneWidget);
+    expect(find.text('Actif'), findsOneWidget);
+  });
+
+  testWidgets('retirer de l’agence confirme puis affiche le retrait', (
     tester,
   ) async {
-    await pumpTeam(tester, TeamBackend());
-    await tester.tap(find.text('Awa Diallo (vous)'));
-    await tester.pumpAndSettle();
-    expect(find.text('Modifier mon profil'), findsOneWidget);
-    expect(find.text('Changer le rôle'), findsNothing);
-    expect(find.text('Supprimer le membre'), findsNothing);
-    expect(find.text('Directrice'), findsOneWidget);
+    final api = await _open(tester, adminId);
+    await tapText(tester, 'Retirer de l’agence');
+    expect(find.text('Attention'), findsOneWidget);
+    await tapText(tester, 'Oui, continuer');
+    expect(callsOf(api, 'DELETE').single.path, _path(adminId));
+    expect(find.text('Collaborateur retiré'), findsOneWidget);
+    expect(
+      find.text('Moussa Traoré n’a plus accès à l’agence.'),
+      findsOneWidget,
+    );
+    expect(find.text('Retour aux collaborateurs'), findsOneWidget);
   });
 
-  testWidgets('un refus role_forbidden affiche le message du serveur', (
+  testWidgets('une invitation en attente se renvoie ou s’annule', (
+    tester,
+  ) async {
+    final api = await _open(tester, invitedId);
+    expect(find.text('Invité'), findsOneWidget);
+    expect(find.text('Invitation envoyée'), findsOneWidget);
+    expect(find.text('Changer'), findsNothing);
+    await tapText(tester, 'Renvoyer l’invitation');
+    expect(callsOf(api, 'POST').single.path, _path(invitedId, '/invitation'));
+    expect(find.text('Invitation renvoyée'), findsOneWidget);
+    await tapText(tester, 'Annuler l’invitation');
+    await tapText(tester, 'Oui, annuler');
+    expect(callsOf(api, 'DELETE').single.path, _path(invitedId));
+    expect(find.text('Invitation annulée'), findsOneWidget);
+  });
+
+  testWidgets('un renvoi trop rapproché affiche le refus du serveur', (
     tester,
   ) async {
     final backend = TeamBackend(
       overrides: {
-        'DELETE ${_path(disabledId)}': apiProblem(
-          'team/problem_role_forbidden',
-          status: 403,
+        'POST ${_path(invitedId, '/invitation')}': apiProblem(
+          'team/problem_resend_too_soon',
+          status: 429,
         ),
       },
     );
-    await pumpTeam(tester, backend);
-    await openMember(tester, 'Koffi');
-    await tapText(tester, 'Supprimer le membre');
-    await _confirm(tester, 'Supprimer');
-    expect(find.text('Votre rôle ne permet pas cette action.'), findsOneWidget);
+    await _open(tester, invitedId, backend: backend);
+    await tapText(tester, 'Renvoyer l’invitation');
+    expect(
+      find.text(
+        'Cette invitation vient d’être envoyée. Patientez avant de la renvoyer.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Invitation renvoyée'), findsNothing);
   });
 
-  testWidgets('un membre absent de la liste est « introuvable »', (
+  testWidgets('le titulaire n’offre aucune action de gestion', (tester) async {
+    await _open(tester, ownerId);
+    expect(find.text('Awa Diallo (vous)'), findsOneWidget);
+    expect(find.text('Changer'), findsNothing);
+    expect(find.text('Désactiver le collaborateur'), findsNothing);
+    expect(find.text('Retirer de l’agence'), findsNothing);
+    expect(find.text('Personnaliser les accès'), findsNothing);
+    expect(find.text('Modifier mon profil'), findsOneWidget);
+  });
+
+  testWidgets('un comptable consulte la fiche sans action d’écriture', (
     tester,
   ) async {
-    await pumpTeam(
+    await _open(
       tester,
-      TeamBackend(),
-      screen: const MemberDetailScreen(
-        memberId: '0198a000-0000-7000-8000-0000000000ff',
-      ),
-    );
-    expect(find.text('Membre introuvable'), findsOneWidget);
-  });
-
-  testWidgets('le détail tient à 320 px sans débordement', (tester) async {
-    await pumpTeam(
-      tester,
-      TeamBackend(),
-      size: const Size(320, 1800),
-      textScale: 1.3,
-      screen: const MemberDetailScreen(memberId: adminId),
+      adminId,
+      backend: TeamBackend(roles: 'team/roles_accountant'),
     );
     expect(find.text('Moussa Traoré'), findsOneWidget);
-    expect(find.text('Supprimer le membre'), findsOneWidget);
+    expect(find.text('Changer'), findsNothing);
+    expect(find.text('Désactiver le collaborateur'), findsNothing);
+    expect(find.text('Retirer de l’agence'), findsNothing);
+    expect(find.text('Personnaliser les accès'), findsNothing);
+  });
+
+  testWidgets('Personnaliser les accès ouvre l’écran des accès', (
+    tester,
+  ) async {
+    await _open(tester, adminId);
+    await tapText(tester, 'Personnaliser les accès');
+    expect(find.text('Droits du rôle'), findsOneWidget);
+  });
+
+  testWidgets('un membre inconnu est dit introuvable', (tester) async {
+    await _open(tester, '0198a000-0000-7000-8000-0000000000ff');
+    expect(find.text('Membre introuvable'), findsOneWidget);
+    expect(find.text('Retour aux collaborateurs'), findsOneWidget);
+  });
+
+  testWidgets('un échec de chargement propose de réessayer', (tester) async {
+    final overrides = <String, Object?>{'GET $membersPath': networkFailure()};
+    await _open(tester, adminId, backend: TeamBackend(overrides: overrides));
+    expect(find.text('Réessayer'), findsOneWidget);
+    overrides.clear();
+    await tapText(tester, 'Réessayer');
+    expect(find.text('Moussa Traoré'), findsOneWidget);
+  });
+
+  testWidgets('la fiche tient à 320 px et à 200 % de texte', (tester) async {
+    await _open(tester, adminId, size: const Size(320, 2400), textScale: 2);
+    expect(find.text('Moussa Traoré'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

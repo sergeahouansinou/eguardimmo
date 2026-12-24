@@ -43,6 +43,17 @@ abstract final class OrganizationLabels() {
     'TG': 'Togo',
   };
 
+  static const _currencies = {
+    'EUR': 'Euro (€)',
+    'XOF': 'Franc CFA (XOF)',
+    'XAF': 'Franc CFA (XAF)',
+    'CAD': 'Dollar canadien (CAD)',
+    'CHF': 'Franc suisse (CHF)',
+    'MAD': 'Dirham marocain (MAD)',
+  };
+
+  static String currency(String code) => _currencies[code] ?? code;
+
   static String country(String code) => _countries[code] ?? code;
 
   static String timezone(String id) {

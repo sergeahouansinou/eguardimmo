@@ -1,0 +1,11 @@
+{
+  "type": "https://api.eguardimmo.test/problems/validation_failed",
+  "title": "Données invalides",
+  "status": 422,
+  "detail": "Les données fournies sont invalides.",
+  "code": "validation_failed",
+  "request_id": "01a1ef81-5144-7138-a3ac-9b1463fdc9c7",
+  "errors": {
+    "address.postal_code": ["Le champ address.postal_code ne doit pas contenir plus de 12 caractères."]
+  }
+}

@@ -1,0 +1,8 @@
+{
+    "type": "https://api.eguardimmo.test/problems/role_forbidden",
+    "title": "Action réservée",
+    "status": 403,
+    "detail": "Votre rôle ne permet pas cette action.",
+    "code": "role_forbidden",
+    "request_id": "01a29b0f-335d-72d5-be9a-e8205b983143"
+}
