@@ -2,6 +2,14 @@ import 'package:eguardimmo/core/utils/json_reader.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('booleanOrNull : booléen, null ou erreur de format', () {
+    expect(Json.booleanOrNull({'a': true}, 'a'), isTrue);
+    expect(Json.booleanOrNull({'a': false}, 'a'), isFalse);
+    expect(Json.booleanOrNull({'a': null}, 'a'), isNull);
+    expect(Json.booleanOrNull(const {}, 'a'), isNull);
+    expect(() => Json.booleanOrNull({'a': 'oui'}, 'a'), throwsFormatException);
+  });
+
   test(
     'un type inattendu lève une FormatException, sans valeur par défaut',
     () {

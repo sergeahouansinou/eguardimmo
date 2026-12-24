@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Messaging\Http\Requests;
 
 use App\Modules\Messaging\Data\ThreadFilters;
+use App\Modules\Messaging\Enums\InboxTab;
 use App\Shared\Http\ListsForOwner;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 final class ListCounterpartThreadsRequest extends FormRequest
 {
@@ -27,6 +29,7 @@ final class ListCounterpartThreadsRequest extends FormRequest
             'since' => ['nullable', 'date'],
             'unread' => ['nullable', 'boolean'],
             'archived' => ['nullable', 'boolean'],
+            'tab' => ['nullable', Rule::enum(InboxTab::class)],
             'lease_id' => ['nullable', 'uuid'],
             'search' => ['nullable', 'string', 'max:100'],
         ]);
@@ -41,7 +44,7 @@ final class ListCounterpartThreadsRequest extends FormRequest
             $this->cursor(),
             $this->filled('since') ? CarbonImmutable::parse((string) $this->string('since')) : null,
             $recherche === '' ? null : $recherche,
-            null,
+            $this->filled('tab') ? InboxTab::from((string) $this->string('tab')) : null,
             $this->boolean('unread'),
             $this->boolean('archived'),
             $this->filled('lease_id') ? strtolower((string) $this->string('lease_id')) : null,

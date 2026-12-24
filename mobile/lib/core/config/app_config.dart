@@ -32,6 +32,10 @@ class const AppConfig({
   final String sebookUrl = 'https://example.com',
   final String mapTileUrl = defaultMapTileUrl,
   final String mapAttribution = defaultMapAttribution,
+  final String contactPhone = '+33 1 80 00 00 00',
+  final String contactEmail = 'contact@eguardimmo.com',
+  final String websiteUrl = 'https://example.com',
+  final String storeUrl = 'https://example.com/application',
 }) {
   static const defaultMapTileUrl =
       'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -73,6 +77,22 @@ class const AppConfig({
     mapAttribution: String.fromEnvironment(
       'MAP_ATTRIBUTION',
       defaultValue: defaultMapAttribution,
+    ),
+    contactPhone: String.fromEnvironment(
+      'CONTACT_PHONE',
+      defaultValue: '+33 1 80 00 00 00',
+    ),
+    contactEmail: String.fromEnvironment(
+      'CONTACT_EMAIL',
+      defaultValue: 'contact@eguardimmo.com',
+    ),
+    websiteUrl: String.fromEnvironment(
+      'WEBSITE_URL',
+      defaultValue: 'https://example.com',
+    ),
+    storeUrl: String.fromEnvironment(
+      'STORE_URL',
+      defaultValue: 'https://example.com/application',
     ),
   );
 
@@ -133,6 +153,8 @@ class const AppConfig({
       'PRIVACY_URL': privacyUrl,
       'SEBOOK_URL': sebookUrl,
       'MAP_TILE_URL': mapTileUrl,
+      'WEBSITE_URL': websiteUrl,
+      'STORE_URL': storeUrl,
     };
     for (final MapEntry(:key, :value) in urls.entries) {
       final uri = Uri.tryParse(value);
@@ -151,6 +173,12 @@ class const AppConfig({
     }
     if (!_emailPattern.hasMatch(supportEmail)) {
       problems.add('SUPPORT_EMAIL n’est pas une adresse e-mail valide.');
+    }
+    if (!_emailPattern.hasMatch(contactEmail)) {
+      problems.add('CONTACT_EMAIL n’est pas une adresse e-mail valide.');
+    }
+    if (!_contactPhonePattern.hasMatch(contactPhone)) {
+      problems.add('CONTACT_PHONE n’est pas un numéro international valide.');
     }
     if (pinningEnabled(debugMode: debugMode)) {
       problems.addAll(_pinProblems());
@@ -177,4 +205,8 @@ class const AppConfig({
   }
 
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final RegExp _contactPhonePattern = RegExp(r'^\+[0-9 ]{6,24}$');
+
+  /// Chiffres du numéro de contact, sans « + » ni espaces (lien WhatsApp).
+  String get contactPhoneDigits => contactPhone.replaceAll(RegExp(r'\D'), '');
 }

@@ -4,78 +4,123 @@ import 'package:provider/provider.dart';
 import '../../../core/reauth/guarded_write.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/services/api_client.dart';
-import '../../../core/services/app_clock.dart';
 import '../../../core/services/file_sharer.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_sheet.dart';
-import '../../../core/widgets/async_body.dart';
-import '../../../core/widgets/confirm_sheet.dart';
-import '../../../core/widgets/inline_message.dart';
-import '../../../core/widgets/register_row.dart';
-import '../../../core/widgets/ruled.dart';
-import '../../../core/widgets/skeleton.dart';
-import '../../../core/widgets/status_pill.dart';
-import '../../../core/widgets/sub_page_scaffold.dart';
-import '../../auth/viewmodels/session_viewmodel.dart';
-import '../../auth/widgets/session_gate.dart';
+import '../../../core/widgets/planche/planche.dart';
+import '../models/consents.dart';
 import '../models/privacy_request.dart';
 import '../services/account_service.dart';
+import '../viewmodels/consent_viewmodel.dart';
 import '../viewmodels/privacy_viewmodel.dart';
-import '../widgets/privacy_kind_sheet.dart';
-import '../widgets/privacy_request_sheet.dart';
+import '../widgets/account_scroll.dart';
+import '../widgets/planche_session_gate.dart';
+import '../widgets/privacy/privacy_request_row.dart';
+import '../widgets/privacy/privacy_request_sheet.dart';
+import '../widgets/proof/account_proof.dart';
 
-class const PrivacyScreen({super.key}) extends StatefulWidget {
+/// Maquette 47 : « Confidentialité ».
+class const PrivacyScreen({super.key}) extends StatelessWidget {
   @override
-  State<PrivacyScreen> createState() => _PrivacyScreenState();
+  Widget build(BuildContext context) {
+    return PlancheSessionGate(
+      title: 'Confidentialité',
+      signedOutMessage: 'Connectez-vous pour gérer votre confidentialité.',
+      builder: (context, _) => const _PrivacyView(),
+    );
+  }
 }
 
-class _PrivacyScreenState() extends State<PrivacyScreen> {
-  String? _failure;
+class const _PrivacyView() extends StatelessWidget {
+  static const _consents = [
+    (
+      ConsentKind.marketing,
+      'Actualités et offres eGuardImmo',
+      'Conseils et nouveautés par e-mail',
+    ),
+    (
+      ConsentKind.audience,
+      'Mesure d’audience anonyme',
+      'Améliorer l’application sans vous identifier',
+    ),
+    (
+      ConsentKind.personalized,
+      'Annonces personnalisées',
+      'Suggestions selon vos favoris et recherches',
+    ),
+  ];
 
-  void _announce(String message) =>
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
-
-  Future<void> _create(PrivacyViewModel viewModel) async {
-    final kind = await showAppSheet<PrivacyKind>(
-      context,
-      builder: (_) => const PrivacyKindSheet(),
-    );
-    if (kind == null || !mounted) return;
-    setState(() => _failure = null);
-    final outcome = await guardedWrite<PrivacyRequest>(
-      context,
-      () => viewModel.create(kind),
-      reauth: kind.needsProof,
-    );
-    if (!mounted) return;
+  Future<void> _toggle(
+    BuildContext context,
+    ConsentKind kind,
+    bool value,
+  ) async {
+    final viewModel = context.read<ConsentViewModel>();
+    final outcome = await guardedWrite<bool>(context, () async {
+      await viewModel.set(kind, value);
+      return true;
+    });
+    if (!context.mounted) return;
     switch (outcome) {
       case GuardedDone():
-        _announce('Demande enregistrée.');
+        showPlancheToast(
+          context,
+          value ? 'Consentement enregistré' : 'Consentement retiré',
+        );
       case GuardedRefused(:final message):
-        setState(() => _failure = message);
+        showPlancheToast(context, message, warning: true);
       case GuardedCancelled():
         break;
     }
   }
 
-  Future<void> _open(PrivacyViewModel viewModel, PrivacyRequest request) async {
-    final download = await showAppSheet<bool>(
+  Future<PrivacySubmission> _send(
+    BuildContext context,
+    PrivacyViewModel viewModel,
+    PrivacyKind kind,
+    String password,
+  ) async {
+    final outcome = await AccountProof(context.read<AccountService>())
+        .run<PrivacyRequest>(
+          context,
+          () => viewModel.create(kind),
+          password: password,
+        );
+    switch (outcome) {
+      case GuardedDone():
+        return (sent: true, error: null);
+      case GuardedCancelled():
+        return (sent: false, error: null);
+      case GuardedRefused(:final message, :final fieldErrors):
+        return (
+          sent: false,
+          error: fieldErrors[AccountProof.passwordKey]?.firstOrNull ?? message,
+        );
+    }
+  }
+
+  Future<void> _openSheet(
+    BuildContext context,
+    PrivacyViewModel viewModel, {
+    required bool limit,
+  }) async {
+    final sent = await showPrivacyRequestSheet(
       context,
-      builder: (_) => PrivacyRequestSheet(request: request),
+      limit: limit,
+      onSubmit: (kind, password) => _send(context, viewModel, kind, password),
     );
-    if (download != true || !mounted) return;
-    setState(() => _failure = null);
+    if (sent && context.mounted) {
+      showPlancheToast(context, 'Demande envoyée');
+    }
+  }
+
+  Future<void> _download(
+    BuildContext context,
+    PrivacyViewModel viewModel,
+    PrivacyRequest request,
+  ) async {
     final sharer = context.read<FileSharer>();
-    final outcome = await guardedWrite<DownloadedFile>(
-      context,
-      () => viewModel.export(request),
-      reauth: true,
-    );
-    if (!mounted) return;
+    final outcome = await AccountProof(context.read<AccountService>())
+        .run<DownloadedFile>(context, () => viewModel.export(request));
+    if (!context.mounted) return;
     switch (outcome) {
       case GuardedDone<DownloadedFile>(:final value?):
         await sharer.share(
@@ -83,36 +128,10 @@ class _PrivacyScreenState() extends State<PrivacyScreen> {
           fileName: 'export-donnees-personnelles.json',
           mimeType: 'application/json',
         );
+        if (context.mounted) showPlancheToast(context, 'Archive téléchargée');
       case GuardedRefused(:final message):
-        setState(() => _failure = message);
+        showPlancheToast(context, message, warning: true);
       default:
-        break;
-    }
-  }
-
-  Future<void> _deleteAccount() async {
-    final session = context.read<SessionViewModel>();
-    final service = context.read<AccountService>();
-    final confirmed = await confirmAction(
-      context,
-      title: 'Supprimer mon compte ?',
-      message: 'Votre accès est fermé immédiatement et ne peut pas être rétabli. Les pièces que la loi impose de conserver (factures, quittances) restent archivées.',
-      confirmLabel: 'Supprimer mon compte',
-      keepLabel: 'Annuler',
-    );
-    if (!confirmed || !mounted) return;
-    setState(() => _failure = null);
-    final outcome = await guardedWrite<bool>(context, () async {
-      await service.deleteAccount();
-      return true;
-    }, reauth: true);
-    if (!mounted) return;
-    switch (outcome) {
-      case GuardedDone():
-        await session.signOut();
-      case GuardedRefused(:final message):
-        setState(() => _failure = message);
-      case GuardedCancelled():
         break;
     }
   }
@@ -120,89 +139,89 @@ class _PrivacyScreenState() extends State<PrivacyScreen> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<PrivacyViewModel>();
-    final now = context.read<AppClock>().now();
-    return SubPageScaffold(
-      title: 'Données personnelles',
-      fallbackRoute: RouteName.account,
-      body: SessionGate(
-        signedOutMessage: 'Connectez-vous pour gérer vos données.',
-        builder: (context, _) => RefreshIndicator(
-          onRefresh: viewModel.load,
-          child: AsyncBody<List<PrivacyRequest>>(
-            skeleton: SkeletonKind.list,
-            state: viewModel.state,
-            onRetry: viewModel.load,
-            builder: (context, requests) => ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(AppSpacing.screenGutter),
+    final consents = context.watch<ConsentViewModel>();
+    final values = consents.state.dataOrNull;
+    return PlancheScaffold(
+      title: 'Confidentialité',
+      body: PlancheLoadBody<List<PrivacyRequest>>(
+        state: viewModel.state,
+        onRetry: viewModel.load,
+        emptyBuilder: (_) => const SizedBox.shrink(),
+        builder: (context, requests) => AccountScroll(
+          onRefresh: () async {
+            await consents.load();
+            await viewModel.load();
+          },
+          children: [
+            const PlancheSectionHeader(title: 'Consentements'),
+            PlancheList(
               children: [
-                Text(
-                  'Exercez vos droits sur vos données : accès, copie, rectification, opposition, effacement. Nous répondons sous un mois.',
-                  style: Theme.of(context).textTheme.bodyMedium,
+                for (final (kind, title, subtitle) in _consents)
+                  PlancheRow(
+                    title: title,
+                    subtitle: subtitle,
+                    switchValue: values?.valueOf(kind) ?? false,
+                    onSwitchChanged: values?.valueOf(kind) == null
+                        ? null
+                        : (value) => _toggle(context, kind, value),
+                  ),
+              ],
+            ),
+            const PlancheSectionHeader(title: 'Mes droits sur mes données'),
+            PlancheList(
+              children: [
+                PlancheRow(
+                  title: 'Exporter mes données',
+                  subtitle: 'Archive de vos informations, sous 1 mois',
+                  icon: PlancheIcons.arrowDownDoc,
+                  onTap: () => _openSheet(context, viewModel, limit: false),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                if (_failure case final message?) ...[
-                  InlineMessage(message: message),
-                  const SizedBox(height: AppSpacing.md),
-                ],
-                AppButton(
-                  label: 'Nouvelle demande',
-                  expanded: true,
-                  loading: viewModel.busy,
-                  onPressed: () => _create(viewModel),
+                PlancheRow(
+                  title: 'Rectifier mes informations',
+                  subtitle: 'Nom, téléphone, adresse',
+                  icon: PlancheIcons.pencil,
+                  onTap: () =>
+                      Navigator.of(context)
+                          .pushNamed<Object?>(RouteName.accountProfileEdit),
                 ),
-                const SizedBox(height: AppSpacing.section),
-                SectionLabel(title: 'Mes demandes (${requests.length})'),
-                if (requests.isEmpty)
-                  Text(
-                    'Aucune demande pour le moment.',
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: context.palette.textMuted),
-                  )
-                else
-                  for (var i = 0; i < requests.length; i++)
-                    RuledItem(
-                      position: RuledPosition.of(i, requests.length),
-                      child: RegisterRow(
-                        title: requests[i].label,
-                        subtitle:
-                            'Reçue le ${Formatters.dateLong(requests[i].receivedAt)}',
-                        status: StatusPill(
-                          label: requests[i].status.label,
-                          tone: _tone(requests[i].status),
-                        ),
-                        note: requests[i].status == PrivacyStatus.completed
-                            ? null
-                            : 'Réponse avant le ${Formatters.shortDateTime(requests[i].deadline, now: now)}',
-                        onTap: () => _open(viewModel, requests[i]),
-                      ),
-                    ),
-                const SizedBox(height: AppSpacing.section),
-                const SectionLabel(title: 'Supprimer mon compte'),
-                Text(
-                  'La suppression ferme votre accès à eGuardImmo sur tous vos appareils.',
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: context.palette.textMuted),
+                PlancheRow(
+                  title: 'Limiter ou refuser un traitement',
+                  subtitle: 'Restriction, opposition',
+                  icon: PlancheIcons.handRaised,
+                  onTap: () => _openSheet(context, viewModel, limit: true),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                AppButton(
-                  label: 'Supprimer mon compte',
-                  style: AppButtonStyle.dangerOutline,
-                  expanded: true,
-                  onPressed: _deleteAccount,
+                PlancheRow(
+                  title: 'Supprimer mon compte',
+                  subtitle: 'Suppression et effacement des données',
+                  icon: PlancheIcons.trash,
+                  danger: true,
+                  onTap: () =>
+                      Navigator.of(context)
+                          .pushNamed<Object?>(RouteName.accountDeletion),
                 ),
               ],
             ),
-          ),
+            if (requests.isNotEmpty) ...[
+              const PlancheSectionHeader(title: 'Mes demandes'),
+              PlancheList(
+                children: [
+                  for (final request in requests)
+                    PrivacyRequestRow(
+                      key: ValueKey(request.id),
+                      request: request,
+                      busy: viewModel.busy,
+                      onDownload: () => _download(context, viewModel, request),
+                    ),
+                ],
+              ),
+            ],
+            const PlancheNote(
+              text: 'Nous répondons sous un mois, prolongeable de deux mois pour les demandes complexes. Trois demandes par jour au maximum.',
+              icon: PlancheIcons.infoCircle,
+            ),
+          ],
         ),
       ),
     );
   }
-
-  static PillTone _tone(PrivacyStatus status) => switch (status) {
-    PrivacyStatus.received => PillTone.info,
-    PrivacyStatus.inProgress => PillTone.warning,
-    PrivacyStatus.completed => PillTone.success,
-    PrivacyStatus.refused => PillTone.danger,
-  };
 }

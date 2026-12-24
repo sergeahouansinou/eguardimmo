@@ -56,6 +56,7 @@ final class ListingsServiceProvider extends ServiceProvider
         RateLimiter::for('marketplace-reviews', fn (Request $request): Limit => Limit::perMinute(60)->by('marketplace-reviews:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
         RateLimiter::for('marketplace-review-submit', fn (Request $request): Limit => Limit::perHour(10)->by('marketplace-review-submit:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
         RateLimiter::for('marketplace-report-submit', fn (Request $request): Limit => Limit::perHour(10)->by('marketplace-report-submit:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
+        RateLimiter::for('marketplace-visit-history', fn (Request $request): Limit => Limit::perMinute(60)->by('marketplace-visit-history:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
         RateLimiter::for('marketplace-visit-requests', fn (Request $request): Limit => Limit::perHour(5)->by('marketplace-visit-requests:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
     }
 }

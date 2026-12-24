@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/services/attachment_picker.dart';
+import 'package:eguardimmo/core/services/photo_picker.dart';
+import 'package:eguardimmo/core/widgets/planche/planche.dart';
 import 'package:eguardimmo/features/profiles/models/app_profile.dart';
 import 'package:eguardimmo/features/profiles/viewmodels/profiles_viewmodel.dart';
 import 'package:flutter/material.dart';
@@ -85,6 +87,7 @@ Future<Harness> pumpAgency(
   Size size = const Size(390, 844),
   double textScale = 1,
   List<PickedAttachment> picks = const [],
+  PhotoPicker? photoPicker,
   Object? arguments,
 }) async {
   final harness = await pumpApp(
@@ -93,6 +96,7 @@ Future<Harness> pumpAgency(
     size: size,
     textScale: textScale,
     attachmentPicker: FakeAttachmentPicker(picks),
+    photoPicker: photoPicker,
     profiles: [Fixtures.organizationProfile(kind: 'agency')],
   );
   addTearDown(() async {
@@ -121,15 +125,15 @@ Future<void> fillForm(
   WidgetTester tester, {
   String subject = 'Quittance',
 }) async {
-  final fields = find.byType(TextFormField);
+  final fields = find.byType(TextField);
   await tester.enterText(fields.at(fields.evaluate().length - 2), subject);
   await tester.enterText(fields.last, 'Bonjour, voici votre quittance.');
   await tester.pump();
 }
 
 Future<void> sendForm(WidgetTester tester) async {
-  await tester.ensureVisible(find.text('Envoyer'));
-  await tester.tap(find.text('Envoyer'));
+  await tester.ensureVisible(find.text('Démarrer la conversation'));
+  await tester.tap(find.text('Démarrer la conversation'));
   await tester.pumpAndSettle();
 }
 
@@ -144,6 +148,13 @@ RecordedCall lastPost(Harness harness) =>
 Future<void> sendText(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField).last, text);
   await tester.pump();
-  await tester.tap(find.byTooltip('Envoyer le message'));
+  await tester.tap(find.byIcon(PlancheIcons.arrowUp));
+  await tester.pumpAndSettle();
+}
+
+Future<void> attachPdf(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Joindre une photo ou un fichier'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Document PDF'));
   await tester.pumpAndSettle();
 }

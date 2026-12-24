@@ -17,5 +17,6 @@ final readonly class MembershipData
         public MemberRole $role,
         public ?string $address = null,
         public ?string $logoUrl = null,
+        public bool $suspended = false,
     ) {}
 }

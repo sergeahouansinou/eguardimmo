@@ -9,6 +9,7 @@ import 'core/routes/incoming_links.dart';
 import 'core/routes/router_manager.dart';
 import 'core/theme/app_palette.dart';
 import 'core/theme/app_theme.dart';
+import 'features/account/viewmodels/appearance_viewmodel.dart';
 
 class const App({super.key, final String initialLocation = RouteName.explore})
     extends StatefulWidget {
@@ -25,37 +26,42 @@ class _AppState() extends State<App> {
       navigatorKey: _navigatorKey,
       child: MultiProvider(
         providers: providers,
-        child: MaterialApp(
-          title: 'eGuardImmo',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
-          darkTheme: AppTheme.dark(),
-          locale: const Locale('fr', 'FR'),
-          supportedLocales: const [Locale('fr', 'FR')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          navigatorKey: _navigatorKey,
-          initialRoute: widget.initialLocation,
-          onGenerateInitialRoutes: RouterManager.initialRoutes,
-          onGenerateRoute: RouterManager.generateRoute,
-          builder: (context, child) {
-            final dark = Theme.of(context).brightness == Brightness.dark;
-            final chrome = context.palette.navBackground;
-            return AnnotatedRegion<SystemUiOverlayStyle>(
-              value: SystemUiOverlayStyle(
-                statusBarColor: chrome,
-                systemNavigationBarColor: chrome,
-                systemNavigationBarDividerColor: chrome,
-                systemNavigationBarIconBrightness: dark
-                    ? Brightness.light
-                    : Brightness.dark,
-                statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-                statusBarIconBrightness: dark
-                    ? Brightness.light
-                    : Brightness.dark,
-              ),
-              child: child ?? const SizedBox.shrink(),
-            );
-          },
+        child: Consumer<AppearanceViewModel>(
+          builder: (context, appearance, _) => MaterialApp(
+            title: 'eGuardImmo',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: appearance.mode.themeMode,
+            locale: const Locale('fr', 'FR'),
+            supportedLocales: const [Locale('fr', 'FR')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            navigatorKey: _navigatorKey,
+            initialRoute: widget.initialLocation,
+            onGenerateInitialRoutes: RouterManager.initialRoutes,
+            onGenerateRoute: RouterManager.generateRoute,
+            builder: (context, child) {
+              final dark = Theme.of(context).brightness == Brightness.dark;
+              final chrome = context.palette.navBackground;
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value: SystemUiOverlayStyle(
+                  statusBarColor: chrome,
+                  systemNavigationBarColor: chrome,
+                  systemNavigationBarDividerColor: chrome,
+                  systemNavigationBarIconBrightness: dark
+                      ? Brightness.light
+                      : Brightness.dark,
+                  statusBarBrightness: dark
+                      ? Brightness.dark
+                      : Brightness.light,
+                  statusBarIconBrightness: dark
+                      ? Brightness.light
+                      : Brightness.dark,
+                ),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
+          ),
         ),
       ),
     );

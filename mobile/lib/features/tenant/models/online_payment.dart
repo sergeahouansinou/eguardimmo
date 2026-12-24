@@ -120,6 +120,9 @@ class const OnlinePayment({
   final Uri? redirectUrl,
   final PaymentSheetRequest? sheet,
   final DateTime? confirmedAt,
+  final String? leaseId,
+  final String? failureCode,
+  final bool cancellable = false,
 }) {
   factory OnlinePayment.fromJson(Map<String, Object?> json) {
     final redirect = Json.stringOrNull(json, 'redirect_url');
@@ -145,6 +148,9 @@ class const OnlinePayment({
             )
           : null,
       confirmedAt: Json.dateOrNull(json, 'confirmed_at'),
+      leaseId: Json.stringOrNull(json, 'lease_id'),
+      failureCode: Json.stringOrNull(json, 'failure_code'),
+      cancellable: Json.booleanOrNull(json, 'cancellable') ?? false,
     );
   }
 }

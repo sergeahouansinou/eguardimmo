@@ -170,7 +170,7 @@ class _BodyState() extends State<_Body> {
                   AccountRow(
                     icon: AccountIcons.invitations,
                     label: 'Mes invitations',
-                    onTap: () => _open(RouteName.notifications),
+                    onTap: () => _open(RouteName.invitations),
                   ),
                 ],
               ),
@@ -180,7 +180,7 @@ class _BodyState() extends State<_Body> {
                   AccountRow(
                     icon: AccountIcons.bookingHistory,
                     label: 'Historique des réservations',
-                    onTap: () => _go(RouteName.stays),
+                    onTap: () => _open(RouteName.accountBookingHistory),
                   ),
                   AccountRow(
                     icon: AccountIcons.toPay,
@@ -188,7 +188,7 @@ class _BodyState() extends State<_Body> {
                     semanticLabel: toPay > 0
                         ? 'Réservations à payer, $toPay à payer'
                         : null,
-                    onTap: () => _go(RouteName.stays),
+                    onTap: () => _open(RouteName.accountBookingsToPay),
                     trailing: toPay > 0
                         ? AccountTag(text: '$toPay à payer')
                         : null,
@@ -196,12 +196,12 @@ class _BodyState() extends State<_Body> {
                   AccountRow(
                     icon: AccountIcons.visits,
                     label: 'Historique des visites',
-                    onTap: () => _go(RouteName.stays),
+                    onTap: () => _open(RouteName.accountVisitHistory),
                   ),
                   AccountRow(
                     icon: AccountIcons.payments,
                     label: 'Paiements',
-                    onTap: () => _go(RouteName.stays),
+                    onTap: () => _open(RouteName.accountPayments),
                   ),
                 ],
               ),
@@ -243,7 +243,7 @@ class _BodyState() extends State<_Body> {
                   AccountRow(
                     icon: AccountIcons.becomePro,
                     label: 'Devenir Pro',
-                    onTap: () => _open(RouteName.newSupportTicket),
+                    onTap: () => _open(RouteName.proDiscovery),
                     trailing: const AccountProBadge(),
                   ),
                 ],
@@ -259,24 +259,24 @@ class _BodyState() extends State<_Body> {
                   AccountRow(
                     icon: AccountIcons.password,
                     label: 'Changer mon mot de passe',
-                    onTap: () => _open(RouteName.accountSecurity),
+                    onTap: () => _open(RouteName.accountPassword),
                   ),
                   AccountRow(
                     icon: AccountIcons.settings,
                     label: 'Paramètres',
-                    onTap: () => _open(RouteName.accountDisplay),
+                    onTap: () => _open(RouteName.accountSettings),
                   ),
                   AccountRow(
                     icon: AccountIcons.about,
                     label: 'À propos de nous',
-                    onTap: () => _open(RouteName.accountHelp),
+                    onTap: () => _open(RouteName.accountAbout),
                   ),
                 ],
               ),
               AccountDangerGroup(
                 signingOut: _signingOut,
                 onSignOut: _signOut,
-                onDelete: () => _open(RouteName.accountPrivacy),
+                onDelete: () => _open(RouteName.accountDeletion),
               ),
             ],
           ),

@@ -1,3 +1,4 @@
+import 'package:eguardimmo/core/config/app_config.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/features/profiles/models/app_profile.dart';
 import 'package:eguardimmo/features/profiles/viewmodels/profiles_viewmodel.dart';
@@ -47,9 +48,14 @@ void main() {
         handler: _supportApi,
         location: RouteName.support,
       );
+      expect(find.text('Service client'), findsOneWidget);
       expect(find.text('Support en ligne'), findsOneWidget);
-      expect(find.text('Lun–ven 9 h – 18 h (Europe/Paris)'), findsOneWidget);
-      expect(find.text('Réponse sous 1 jour ouvré'), findsOneWidget);
+      expect(
+        find.text(
+          'Lun–ven 9 h – 18 h (Europe/Paris). Réponse sous 1 jour ouvré.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Accès à mon compte'), findsOneWidget);
       expect(find.text('Question sur une facture'), findsOneWidget);
       expect(find.text('Réponse du support'), findsOneWidget);
@@ -160,10 +166,109 @@ void main() {
             ? apiFixture('messages/tenant_threads_empty')
             : _supportApi(call),
       );
-      await tester.tap(find.text('Support eGuardImmo'));
+      await tester.tap(find.text('Service client'));
       await tester.pumpAndSettle();
       expect(find.text('Mes demandes'), findsOneWidget);
     });
+
+    testWidgets('« Nous contacter » : trois moyens, horaires du serveur', (
+      tester,
+    ) async {
+      await pumpAsProfile(
+        tester,
+        profile: TestProfile.tenant,
+        handler: _supportApi,
+        location: RouteName.support,
+      );
+      await tester.tap(find.text('Nous contacter'));
+      await tester.pumpAndSettle();
+      expect(find.text('Notre équipe est à votre écoute.'), findsOneWidget);
+      expect(find.text('WhatsApp'), findsOneWidget);
+      expect(find.text('Appel téléphonique'), findsOneWidget);
+      expect(find.text('E-mail'), findsOneWidget);
+      expect(
+        find.text(
+          'Lun–ven 9 h – 18 h (Europe/Paris). Réponse sous 1 jour ouvré.',
+        ),
+        findsNWidgets(2),
+      );
+      await tester.tap(find.text('Fermer'));
+      await tester.pumpAndSettle();
+      expect(find.text('Notre équipe est à votre écoute.'), findsNothing);
+    });
+
+    testWidgets('« Nous contacter » : WhatsApp, appel et e-mail s’ouvrent', (
+      tester,
+    ) async {
+      final phones = FakePhoneLauncher();
+      final harness = await pumpAsProfile(
+        tester,
+        profile: TestProfile.tenant,
+        handler: _supportApi,
+        location: RouteName.support,
+        phones: phones,
+      );
+      const config = AppConfig.current;
+      Future<void> choose(String label) async {
+        await tester.tap(find.text('Nous contacter'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
+
+      await choose('WhatsApp');
+      expect(harness.opener.opened.single.host, 'wa.me');
+      expect(
+        harness.opener.opened.single.path,
+        '/${config.contactPhoneDigits}',
+      );
+      expect(find.text('Ouverture de WhatsApp…'), findsOneWidget);
+
+      await choose('Appel téléphonique');
+      expect(phones.called, [config.contactPhone]);
+
+      await choose('E-mail');
+      expect(harness.opener.opened.last.scheme, 'mailto');
+      expect(harness.opener.opened.last.path, config.contactEmail);
+    });
+
+    testWidgets('« Nous contacter » : ouverture impossible, message d’erreur', (
+      tester,
+    ) async {
+      await pumpAsProfile(
+        tester,
+        profile: TestProfile.tenant,
+        handler: _supportApi,
+        location: RouteName.support,
+        phones: FakePhoneLauncher(opens: false),
+      );
+      await tester.tap(find.text('Nous contacter'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Appel téléphonique'));
+      await tester.pumpAndSettle();
+      expect(find.text('L’appel n’a pas pu être lancé.'), findsOneWidget);
+    });
+
+    testWidgets(
+      '« Nous contacter » : horaires indisponibles, dit sans bloquer',
+      (tester) async {
+        await pumpAsProfile(
+          tester,
+          profile: TestProfile.tenant,
+          handler: (call) => call.path == '/support/status'
+              ? apiProblem('support/problem_hours_unavailable', status: 503)
+              : _supportApi(call),
+          location: RouteName.support,
+        );
+        await tester.tap(find.text('Nous contacter'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Les horaires du support sont indisponibles.'),
+          findsOneWidget,
+        );
+        expect(find.text('WhatsApp'), findsOneWidget);
+      },
+    );
 
     testWidgets('320 px et texte x1,6 : aucun débordement', (tester) async {
       await pumpAsProfile(

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import '../../../core/reauth/reauth_service.dart';
 import '../../../core/services/api_client.dart';
 import '../../../core/utils/json_reader.dart';
 import '../../../core/utils/path_ids.dart';
@@ -51,15 +52,21 @@ class const AccountService(final ApiClient _api) {
       _user(await _api.delete('/me/avatar'));
 
   Future<SecuritySnapshot> security() async {
-    final results = await Future.wait([
+    final results = await Future.wait<Object?>([
       _api.get('/me/security'),
       _api.get('/me/sign-in-activity'),
+      devices(),
     ]);
     return SecuritySnapshot(
       overview: SecurityOverview.fromJson(Json.data(results[0], 'sécurité')),
       activity: SignInActivity.fromJson(Json.data(results[1], 'activité')),
+      devices: results[2]! as List<MobileDevice>,
     );
   }
+
+  Future<SecurityOverview> overview() async => SecurityOverview.fromJson(
+    Json.data(await _api.get('/me/security'), 'sécurité'),
+  );
 
   Future<List<MobileDevice>> devices() async => [
     for (final entry in Json.dataList(
@@ -76,6 +83,9 @@ class const AccountService(final ApiClient _api) {
     Json.data(await _api.delete('/me/devices'), 'appareils révoqués'),
     'revoked',
   );
+
+  Future<void> prove(ReauthMethod method, String value) =>
+      ReauthService(api: _api).prove(method, value);
 
   Future<void> changePassword({
     required String? current,

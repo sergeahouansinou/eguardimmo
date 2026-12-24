@@ -9,7 +9,11 @@ import 'staff_api.dart';
 
 const _listPath = '/org/$org/reporting/tenants';
 
-Finder _fields() => find.byType(TextField);
+Future<void> _search(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(TextField).first, text);
+  await tester.pump(const Duration(milliseconds: 450));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   group('nouveau fil de l’agence', () {
@@ -24,13 +28,13 @@ void main() {
       final listing = harness.api.calls.firstWhere((c) => c.path == _listPath);
       expect(listing.query, {'page': 1, 'per_page': 20});
       expect(find.text('Awa Kpossou'), findsOneWidget);
-      expect(find.text('Bail B-2026-014'), findsOneWidget);
+      expect(find.text('Locataire'), findsWidgets);
       await choose(tester, 'Awa Kpossou');
       final leases = harness.api.calls.firstWhere(
         (c) => c.path == '/org/$org/reporting/leases',
       );
       expect(leases.query?['tenant'], tenantParty);
-      expect(find.text('B-2026-014 · Résidence Lagune'), findsOneWidget);
+      expect(find.text('Bail : B-2026-014 · Résidence Lagune'), findsOneWidget);
       await fillForm(tester);
       await sendForm(tester);
       final body = Map<String, Object?>.of(
@@ -55,9 +59,7 @@ void main() {
         StaffBackend().handle,
         location: RouteName.newConversation,
       );
-      await tester.enterText(_fields().first, 'Kpossou');
-      await tester.tap(find.byTooltip('Rechercher un destinataire'));
-      await tester.pumpAndSettle();
+      await _search(tester, 'Kpossou');
       final last = harness.api.calls.lastWhere((c) => c.path == _listPath);
       expect(last.query?['q'], 'Kpossou');
     });
@@ -114,9 +116,8 @@ void main() {
         location: RouteName.newConversation,
         arguments: ThreadKind.owner,
       );
-      expect(find.text('Mandat M-2025-003'), findsOneWidget);
+      expect(find.text('Mandant'), findsWidgets);
       await choose(tester, 'SCI Les Palmiers');
-      expect(find.text('M-2025-003'), findsOneWidget);
       await fillForm(tester, subject: 'Compte rendu');
       await sendForm(tester);
       final body = Map<String, Object?>.of(
@@ -273,7 +274,7 @@ void main() {
       );
       await fillForm(tester);
       await sendForm(tester);
-      expect(find.text('Choisissez un locataire.'), findsOneWidget);
+      expect(find.text('Rechercher un utilisateur…'), findsOneWidget);
       expect(harness.api.calls.where((c) => c.method == 'POST'), isEmpty);
     });
   });

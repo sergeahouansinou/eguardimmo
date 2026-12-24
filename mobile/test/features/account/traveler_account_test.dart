@@ -141,12 +141,12 @@ void main() {
       ('Mes favoris', RouteName.favorites),
       ('Mes notifications', RouteName.notifications),
       ('Préférences', RouteName.accountNotificationPrefs),
-      ('Changer mon mot de passe', RouteName.accountSecurity),
-      ('Paramètres', RouteName.accountDisplay),
-      ('À propos de nous', RouteName.accountHelp),
-      ('Supprimer mon compte', RouteName.accountPrivacy),
-      ('Historique des réservations', RouteName.stays),
-      ('Réservations à payer', RouteName.stays),
+      ('Changer mon mot de passe', RouteName.accountPassword),
+      ('Paramètres', RouteName.accountSettings),
+      ('À propos de nous', RouteName.accountAbout),
+      ('Supprimer mon compte', RouteName.accountDeletion),
+      ('Historique des réservations', RouteName.accountBookingHistory),
+      ('Réservations à payer', RouteName.accountBookingsToPay),
     ]) {
       testWidgets('« $label » ouvre $route', (tester) async {
         final app = await _open(tester);

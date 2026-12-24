@@ -1,0 +1,37 @@
+{
+    "data": {
+        "id": "01a29fd8-b2ff-72e2-b8ea-ebbbefa03fa7",
+        "status": "pending",
+        "expires_at": "2026-11-23T10:00:00+00:00",
+        "created_at": "2026-11-16T10:00:00+00:00",
+        "signed_at": null,
+        "refused_at": null,
+        "refusal_reason": null,
+        "document": {
+            "name": "bail-BL-2026-25042.pdf",
+            "size_bytes": 115,
+            "pages": 2,
+            "sha256": "6ffa7ac711c2310c04607b9fe9f4c1552c57c6bf033ceb3c4bbda02b49be8f9b"
+        },
+        "signer": {
+            "name": "Awa Diallo"
+        },
+        "lease": {
+            "reference": "BL-2026-25042",
+            "title": "Logement vide (loi du 6 juillet 1989)",
+            "unit_reference": "LOT-65662",
+            "address": "12 rue du Port, 13002 Marseille",
+            "landlord_name": "Agence du Port",
+            "tenant_name": "Awa Diallo",
+            "starts_on": "2026-01-01",
+            "duration_months": 36,
+            "tacit_renewal": false,
+            "rent": {
+                "amount": 65000,
+                "currency": "EUR"
+            },
+            "deposit": null
+        },
+        "signature": null
+    }
+}

@@ -60,6 +60,14 @@ enum ErrorCode: string
     case IdempotencyKeyReused = 'idempotency_key_reused';
     case NoticeLetterUnavailable = 'notice_letter_unavailable';
     case LeaseContractUnavailable = 'lease_contract_unavailable';
+    case SignatureRequestNotFound = 'lease_signature_not_found';
+    case SignatureNotAllowed = 'lease_signature_not_allowed';
+    case SignatureRequestExists = 'lease_signature_exists';
+    case SignatureSignerUnreachable = 'lease_signature_signer_unreachable';
+    case SignatureClosed = 'lease_signature_closed';
+    case SignatureDocumentAltered = 'lease_signature_document_altered';
+    case SignatureDocumentMismatch = 'lease_signature_document_mismatch';
+    case SignatureNotViewed = 'lease_signature_not_viewed';
 
     public function problem(?string $detail = null): ApiProblem
     {
@@ -70,11 +78,11 @@ enum ErrorCode: string
     {
         return match ($this) {
             self::LeaseNotFound, self::LeaseUnitNotFound, self::LeasePartyNotFound, self::LeaseTermNotFound, self::OwnerLeaseNotFound,
-            self::LeaseDocumentNotFound, self::NoticeRequestNotFound, self::InsuranceSubmissionNotFound => 404,
+            self::LeaseDocumentNotFound, self::NoticeRequestNotFound, self::InsuranceSubmissionNotFound, self::SignatureRequestNotFound => 404,
             self::InsuranceReminderTooSoon => 429,
             self::NoticeLetterUnavailable, self::LeaseContractUnavailable => 503,
             self::LeaseDocumentInvalid, self::NoticeDepartureTooEarly, self::NoticeReasonUnsupported, self::NoticeProofRequired,
-            self::LeaseJurisdictionUnsupported, self::InsurancePeriodInvalid => 422,
+            self::LeaseJurisdictionUnsupported, self::InsurancePeriodInvalid, self::SignatureSignerUnreachable => 422,
             self::LeasePeriodInvalid, self::LeaseNoMainUnit, self::LeaseNoTenant, self::LeaseNoRent, self::LeaseSignatureInvalid,
             self::LeaseNoticeInvalid, self::LeaseComponentInvalid, self::LeaseDepositOverCap,
             self::LeaseUnitNotAvailable, self::LeasePartyNotAvailable, self::JurisdictionUnsupported => 422,
@@ -136,6 +144,14 @@ enum ErrorCode: string
             self::NoticeLetterUnavailable => 'Lettre de congé indisponible',
             self::LeaseContractUnavailable => 'Fiche du bail indisponible',
             self::IdempotencyKeyReused => 'Clé d\'idempotence réutilisée',
+            self::SignatureRequestNotFound => 'Document à signer introuvable',
+            self::SignatureNotAllowed => 'Envoi à la signature impossible',
+            self::SignatureRequestExists => 'Signature déjà demandée',
+            self::SignatureSignerUnreachable => 'Locataire sans compte',
+            self::SignatureClosed => 'Signature close',
+            self::SignatureDocumentAltered => 'Document altéré',
+            self::SignatureDocumentMismatch => 'Document différent de celui présenté',
+            self::SignatureNotViewed => 'Document non consulté',
         };
     }
 
@@ -194,6 +210,14 @@ enum ErrorCode: string
             self::NoticeLetterUnavailable => 'La lettre de congé n\'a pas pu être produite : rien n\'a été enregistré, réessayez dans quelques instants.',
             self::LeaseContractUnavailable => 'La fiche du bail n\'a pas pu être produite : réessayez dans quelques instants.',
             self::IdempotencyKeyReused => 'Cette clé a déjà servi pour une demande différente.',
+            self::SignatureRequestNotFound => 'Ce document à signer n\'existe pas ou ne vous est pas adressé.',
+            self::SignatureNotAllowed => 'Seul un bail en brouillon, complet et non archivé peut être envoyé à la signature.',
+            self::SignatureRequestExists => 'Une signature est déjà en attente pour ce locataire sur ce bail : annulez-la d\'abord.',
+            self::SignatureSignerUnreachable => 'Ce locataire n\'a pas de compte eGuardImmo rattaché à sa fiche : invitez-le d\'abord.',
+            self::SignatureClosed => 'Ce document n\'est plus à signer : il est signé, refusé, expiré, annulé ou le bail a changé depuis l\'envoi.',
+            self::SignatureDocumentAltered => 'Le document conservé ne correspond plus à son empreinte : la signature est refusée par précaution.',
+            self::SignatureDocumentMismatch => 'Le document que vous avez consulté n\'est plus celui de cette demande : rechargez-le avant de signer.',
+            self::SignatureNotViewed => 'Ouvrez et lisez le document avant de le signer : aucune consultation n\'a été enregistrée pour cette demande.',
         };
     }
 }

@@ -55,8 +55,9 @@ class const AppPalette({
     navActive: EgTokens.lightActionDefault,
     successSoft: EgTokens.lightSuccessBg,
     onSuccessSoft: EgTokens.lightSuccessText,
-    warningSoft: EgTokens.lightWarningBg,
-    onWarningSoft: EgTokens.lightWarningText,
+    // Planche 207 : l'alerte est marine sur gris, jamais orange.
+    warningSoft: Color(0xFFE9EEF0),
+    onWarningSoft: Color(0xFF0B2E38),
     dangerSoft: EgTokens.lightDangerBg,
     onDangerSoft: EgTokens.lightDangerText,
     danger: EgTokens.lightDangerDefault,

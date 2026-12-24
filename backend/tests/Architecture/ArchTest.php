@@ -40,6 +40,7 @@ use App\Modules\Operations\Models\BackupReport;
 use App\Modules\Operations\Models\OperatorApproval;
 use App\Modules\Operations\Models\ScheduledTaskRun;
 use App\Modules\Organizations\Models\Organization;
+use App\Modules\Parties\Models\InvitationDismissal;
 use App\Modules\Payments\Models\PaymentFeeSchedule;
 use App\Modules\Payments\Models\PaymentProviderEvent;
 use App\Modules\Privacy\Models\PrivacyRequest;
@@ -65,7 +66,7 @@ use Illuminate\Support\ServiceProvider;
 $horsOrganisation = [User::class, Operator::class, OperatorRoleAssignment::class, OperatorApproval::class, Plan::class, PlanVersion::class, PlanPrice::class, PlanEntitlement::class, PrivacyRequest::class, PrivacyRequestEvent::class, ScheduledTaskRun::class, BackupReport::class, SocialIdentity::class, UserDevice::class, PersonalAccessToken::class, Organization::class,
     SupportTicket::class, SupportTicketMessage::class, SupportAttachment::class, SupportAccessGrant::class,
     EmailChangeRequest::class, PaymentProviderEvent::class, BillingProviderEvent::class, PaymentFeeSchedule::class, Term::class, Notification::class, NotificationPreference::class, PushToken::class, MailSuppression::class, MailProviderEvent::class,
-    Country::class, City::class, ListingFavorite::class, ListingReview::class, ListingPhoto::class, ListingReport::class, AgencyReport::class,
+    Country::class, City::class, InvitationDismissal::class, ListingFavorite::class, ListingReview::class, ListingPhoto::class, ListingReport::class, AgencyReport::class,
     VideoLike::class, VideoSave::class, VideoShare::class, VideoComment::class, VideoReport::class,
     PlatformCampaign::class, PlatformCampaignImage::class, PlatformCampaignDelivery::class, ReminderRule::class, NotificationPlatformSetting::class];
 

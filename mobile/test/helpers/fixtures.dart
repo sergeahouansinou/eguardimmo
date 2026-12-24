@@ -37,7 +37,7 @@ abstract final class Fixtures() {
   static Map<String, Object?> tenantProfile() => {
     'space': 'tenant',
     'label': 'Locataire',
-    'meta': {'leases': 1},
+    'meta': {'links': 1},
   };
 
   static Map<String, Object?> ownerProfile() => {
@@ -51,10 +51,20 @@ abstract final class Fixtures() {
     String name = 'Agence Rhône Immo',
     String id = '0193d2a0-0000-7000-8000-0000000000aa',
     String? logo,
+    String role = 'owner',
+    String? address = '12 rue de la République, 94450 Limeil-Brévannes',
+    bool suspended = false,
   }) => {
     'space': 'organization',
     'label': name,
-    'meta': {'organization': id, 'kind': kind, 'role': 'owner', 'logo': logo},
+    'meta': {
+      'organization': id,
+      'kind': kind,
+      'role': role,
+      'address': address,
+      'logo': logo,
+      'suspended': suspended,
+    },
   };
 
   static Map<String, Object?> operatorProfile() => {

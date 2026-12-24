@@ -6,7 +6,10 @@ namespace App\Modules\Bookings\Queries;
 
 use App\Modules\Bookings\Data\BookingViewData;
 use App\Modules\Bookings\Models\Booking;
+use App\Modules\Bookings\Support\Calendar;
+use App\Modules\Bookings\Support\RefundEstimate;
 use App\Modules\Identity\Models\User;
+use App\Modules\Listings\Data\ListingSummaryData;
 use App\Modules\Listings\PublicApi\ListingDirectory;
 use Carbon\CarbonImmutable;
 
@@ -23,10 +26,18 @@ final readonly class BookingViews
         $annonces = $this->annonces->summaries(array_values(array_unique(array_map(fn (Booking $b): string => $b->listing_id, $reservations))));
         $prenoms = $withTraveler ? $this->firstNames(array_values(array_unique(array_map(fn (Booking $b): string => $b->user_id, $reservations)))) : [];
 
-        return array_map(fn (Booking $b): BookingViewData => new BookingViewData(
+        return array_map(fn (Booking $b): BookingViewData => $this->view($b, $annonces[$b->listing_id] ?? null, $prenoms[$b->user_id] ?? null), $reservations);
+    }
+
+    private function view(Booking $b, ?ListingSummaryData $annonce, ?string $prenom): BookingViewData
+    {
+        $jours = Calendar::daysUntil($b->check_in);
+        $annulable = RefundEstimate::isCancellable($b->status, $jours);
+
+        return new BookingViewData(
             id: $b->id,
             reference: $b->reference,
-            listing: $annonces[$b->listing_id] ?? null,
+            listing: $annonce,
             checkIn: $b->check_in,
             checkOut: $b->check_out,
             nights: $b->nights,
@@ -43,8 +54,10 @@ final readonly class BookingViews
             cancelledAt: $b->cancelled_at === null ? null : CarbonImmutable::instance($b->cancelled_at),
             cancelReason: $b->cancel_reason,
             refundMinor: $b->refund_minor,
-            travelerFirstName: $prenoms[$b->user_id] ?? null,
-        ), $reservations);
+            travelerFirstName: $prenom,
+            refundPercent: $annulable ? $b->cancellation_policy->refundPercent($jours) : null,
+            refundEstimateMinor: $annulable ? RefundEstimate::minor($b->status, $b->total_minor, $b->cancellation_policy, $jours) : null,
+        );
     }
 
     public function one(Booking $reservation, bool $withTraveler = false): BookingViewData

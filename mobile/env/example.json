@@ -12,5 +12,9 @@
   "APPLE_SIGN_IN": "false",
   "SEBOOK_URL": "https://sebook.example.com",
   "MAP_TILE_URL": "[À RENSEIGNER] modèle d'URL des tuiles du fournisseur sous contrat, ex. https://tuiles.example.com/{z}/{x}/{y}.png ; défaut de développement : tuiles OpenStreetMap standard, à ne pas utiliser en production",
-  "MAP_ATTRIBUTION": "[À RENSEIGNER] mention d'attribution exigée par le fournisseur de tuiles"
+  "MAP_ATTRIBUTION": "[À RENSEIGNER] mention d'attribution exigée par le fournisseur de tuiles",
+  "CONTACT_PHONE": "[À RENSEIGNER] numéro de contact au format international, par exemple +33 1 80 00 00 00",
+  "CONTACT_EMAIL": "[À RENSEIGNER] adresse e-mail de contact affichée dans À propos",
+  "WEBSITE_URL": "[À RENSEIGNER] https://… site public d'eGuardImmo",
+  "STORE_URL": "[À RENSEIGNER] https://… page de l'application sur le magasin (mise à jour, avis, partage)"
 }

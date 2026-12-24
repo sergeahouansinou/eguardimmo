@@ -39,7 +39,7 @@ class const MessagingScope({
   bool get canOpenThread => space == SpaceKind.tenant;
   bool get canCloseThread => isStaff;
   bool get canCompose => canOpenThread || isStaff;
-  bool get canAttach => isStaff;
+  bool get canAttach => canWrite;
 
   /// Onglets de la boîte : l'équipe d'une organisation y ajoute ses fils
   /// internes.

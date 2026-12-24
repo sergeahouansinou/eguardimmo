@@ -52,3 +52,4 @@ flutter:
         - asset: assets/fonts/AuthIcons.ttf
   assets:
     - assets/img/auth/
+    - assets/img/flags/

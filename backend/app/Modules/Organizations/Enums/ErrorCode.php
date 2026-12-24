@@ -41,6 +41,19 @@ enum ErrorCode: string
     case SavedViewLimitReached = 'saved_view_limit_reached';
     case PublicProfileUnavailable = 'public_profile_unavailable';
     case PublicProfileIncomplete = 'public_profile_incomplete';
+    case ApplicationNotFound = 'organization_application_not_found';
+    case ApplicationAlreadyOpen = 'organization_application_already_open';
+    case ApplicationNotRejected = 'organization_application_not_rejected';
+    case ApplicationFileInvalid = 'organization_application_file_invalid';
+    case OwnershipTransferNotFound = 'ownership_transfer_not_found';
+    case OwnershipTransferAlreadyOpen = 'ownership_transfer_already_open';
+    case OwnershipTransferNotPending = 'ownership_transfer_not_pending';
+    case OwnershipTransferExpired = 'ownership_transfer_expired';
+    case OwnershipTransferStale = 'ownership_transfer_stale';
+    case OwnershipTransferRecipientInvalid = 'ownership_transfer_recipient_invalid';
+    case OwnershipTransferRecipientTwoFactorRequired = 'ownership_transfer_recipient_two_factor_required';
+    case OwnershipTransferPasswordInvalid = 'ownership_transfer_password_invalid';
+    case OwnershipTransferPasswordUnavailable = 'ownership_transfer_password_unavailable';
 
     public function problem(?int $reessayerDans = null): ApiProblem
     {
@@ -52,11 +65,13 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::OrganizationNotFound, self::MemberNotFound, self::InvitationInvalid, self::LegalIdentityNotFound, self::ActivityNotFound, self::LogoNotFound, self::SavedViewNotFound => 404,
+            self::OrganizationNotFound, self::MemberNotFound, self::InvitationInvalid, self::LegalIdentityNotFound, self::ActivityNotFound, self::LogoNotFound, self::SavedViewNotFound, self::ApplicationNotFound => 404,
             self::RoleForbidden, self::TwoFactorRequired, self::InvitationEmailMismatch, self::OrganizationSuspended, self::OrganizationLimitReached => 403,
             self::AlreadyMember, self::OwnerImmutable, self::SelfChangeForbidden, self::LastAdministrator,
-            self::NotInvited, self::NotDisabled, self::SingleMemberOrganization, self::OrganizationSuspendedAlready, self::OrganizationNotSuspended, self::SavedViewNameTaken => 409,
-            self::MemberScopeUnsupported, self::ActivityRangeTooWide, self::ActivityExportTooLarge, self::SavedViewLimitReached, self::PublicProfileUnavailable, self::PublicProfileIncomplete => 422,
+            self::NotInvited, self::NotDisabled, self::SingleMemberOrganization, self::OrganizationSuspendedAlready, self::OrganizationNotSuspended, self::SavedViewNameTaken, self::ApplicationAlreadyOpen, self::ApplicationNotRejected => 409,
+            self::MemberScopeUnsupported, self::ActivityRangeTooWide, self::ActivityExportTooLarge, self::SavedViewLimitReached, self::ApplicationFileInvalid, self::OwnershipTransferRecipientInvalid, self::OwnershipTransferRecipientTwoFactorRequired, self::OwnershipTransferPasswordInvalid, self::OwnershipTransferPasswordUnavailable, self::PublicProfileUnavailable, self::PublicProfileIncomplete => 422,
+            self::OwnershipTransferNotFound => 404,
+            self::OwnershipTransferAlreadyOpen, self::OwnershipTransferNotPending, self::OwnershipTransferExpired, self::OwnershipTransferStale => 409,
             self::InvitationRateLimited, self::InvitationDailyLimitReached, self::InvitationAddressLimitReached,
             self::InvitationResendTooSoon, self::InvitationResendLimitReached => 429,
         };
@@ -98,6 +113,19 @@ enum ErrorCode: string
             self::SavedViewLimitReached => 'Trop de vues enregistrées',
             self::PublicProfileUnavailable => 'Fiche publique indisponible',
             self::PublicProfileIncomplete => 'Fiche publique incomplète',
+            self::ApplicationNotFound => 'Demande introuvable',
+            self::ApplicationAlreadyOpen => 'Demande déjà en cours',
+            self::ApplicationNotRejected => 'Demande non refusée',
+            self::ApplicationFileInvalid => 'Pièce refusée',
+            self::OwnershipTransferNotFound => 'Transfert introuvable',
+            self::OwnershipTransferAlreadyOpen => 'Transfert déjà en cours',
+            self::OwnershipTransferNotPending => 'Transfert déjà traité',
+            self::OwnershipTransferExpired => 'Transfert expiré',
+            self::OwnershipTransferStale => 'Transfert périmé',
+            self::OwnershipTransferRecipientInvalid => 'Destinataire non éligible',
+            self::OwnershipTransferRecipientTwoFactorRequired => 'Double authentification du destinataire requise',
+            self::OwnershipTransferPasswordInvalid => 'Mot de passe incorrect',
+            self::OwnershipTransferPasswordUnavailable => 'Mot de passe non défini',
         };
     }
 
@@ -137,6 +165,19 @@ enum ErrorCode: string
             self::SavedViewLimitReached => 'Vous avez atteint 20 vues sur cet écran : supprimez-en une.',
             self::PublicProfileUnavailable => 'Seule une agence peut publier une fiche publique.',
             self::PublicProfileIncomplete => 'Renseignez d\'abord l\'identité légale de l\'agence (nom, adresse, SIREN) pour publier sa fiche.',
+            self::ApplicationNotFound => 'Vous n\'avez aucune demande d\'espace professionnel correspondante.',
+            self::ApplicationAlreadyOpen => 'Une demande d\'espace professionnel est déjà en cours ou à corriger sur votre compte.',
+            self::ApplicationNotRejected => 'Seule une demande refusée peut être corrigée et renvoyée.',
+            self::ApplicationFileInvalid => 'Ce fichier n\'est pas une pièce acceptée : PDF, JPEG, PNG ou WebP, sans code, dans la taille autorisée.',
+            self::OwnershipTransferNotFound => 'Ce transfert n\'existe pas ou ne vous concerne pas.',
+            self::OwnershipTransferAlreadyOpen => 'Un transfert de propriété est déjà en attente pour cette organisation : annulez-le avant d\'en lancer un autre.',
+            self::OwnershipTransferNotPending => 'Ce transfert a déjà été traité.',
+            self::OwnershipTransferExpired => 'Ce transfert a expiré : demandez au titulaire de le relancer.',
+            self::OwnershipTransferStale => 'Ce transfert n\'est plus applicable : les rôles de l\'équipe ont changé depuis son lancement.',
+            self::OwnershipTransferRecipientInvalid => 'Le destinataire doit être un autre membre actif de l\'organisation.',
+            self::OwnershipTransferRecipientTwoFactorRequired => 'Le destinataire doit d\'abord activer la double authentification sur son compte.',
+            self::OwnershipTransferPasswordInvalid => 'Le mot de passe saisi est incorrect.',
+            self::OwnershipTransferPasswordUnavailable => 'Votre compte n\'a pas de mot de passe : définissez-en un dans la sécurité du compte pour confirmer la reprise.',
         };
     }
 }

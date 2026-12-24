@@ -12,6 +12,10 @@ AppConfig config({
   String privacyUrl = 'https://example.fr/confidentialite',
   String supportEmail = 'contact@example.fr',
   String sebookUrl = 'https://sebook.example.fr',
+  String contactPhone = '+33 1 80 00 00 00',
+  String contactEmail = 'contact@example.fr',
+  String websiteUrl = 'https://example.fr',
+  String storeUrl = 'https://example.fr/application',
   String apiPinsRaw = '$pinA,$pinB',
   String paymentHostsRaw = '',
 }) => AppConfig(
@@ -25,6 +29,10 @@ AppConfig config({
   apiPinsRaw: apiPinsRaw,
   paymentHostsRaw: paymentHostsRaw,
   sebookUrl: sebookUrl,
+  contactPhone: contactPhone,
+  contactEmail: contactEmail,
+  websiteUrl: websiteUrl,
+  storeUrl: storeUrl,
 );
 
 void main() {
@@ -163,6 +171,34 @@ void main() {
       config(sebookUrl: 'http://sebook.example.fr').validate(),
       contains('SEBOOK_URL doit être en HTTPS (hors debug).'),
     );
+  });
+
+  test('le site et la fiche de l’application doivent être en HTTPS', () {
+    expect(
+      config(websiteUrl: 'http://example.fr').validate(),
+      contains('WEBSITE_URL doit être en HTTPS (hors debug).'),
+    );
+    expect(
+      config(storeUrl: 'http://example.fr/app').validate(),
+      contains('STORE_URL doit être en HTTPS (hors debug).'),
+    );
+    expect(config(storeUrl: 'application').validate(), hasLength(1));
+  });
+
+  test('les contacts affichés dans À propos sont contrôlés', () {
+    expect(
+      config(contactEmail: 'pas-un-mail').validate(),
+      contains('CONTACT_EMAIL n’est pas une adresse e-mail valide.'),
+    );
+    expect(
+      config(contactPhone: '0180000000').validate(),
+      contains('CONTACT_PHONE n’est pas un numéro international valide.'),
+    );
+    expect(config(contactPhone: '+229 01 97 00 00 00').validate(), isEmpty);
+  });
+
+  test('le numéro de contact se réduit à ses chiffres pour WhatsApp', () {
+    expect(config().contactPhoneDigits, '33180000000');
   });
 
   test('un e-mail invalide est refusé', () {

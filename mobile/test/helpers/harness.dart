@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/config/provider_manager.dart';
+import 'package:eguardimmo/core/documents/pdf_renderer.dart';
 import 'package:eguardimmo/core/media/media_cache.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/incoming_links.dart';
@@ -9,6 +10,7 @@ import 'package:eguardimmo/core/services/app_clock.dart';
 import 'package:eguardimmo/core/services/attachment_picker.dart';
 import 'package:eguardimmo/core/services/file_sharer.dart';
 import 'package:eguardimmo/core/services/payment_sheet.dart';
+import 'package:eguardimmo/core/services/phone_launcher.dart';
 import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/core/services/token_storage.dart';
 import 'package:eguardimmo/core/services/url_opener.dart';
@@ -72,6 +74,7 @@ Future<Harness> pumpApp(
   String location = RouteName.explore,
   Size size = const Size(390, 844),
   double textScale = 1,
+  bool disableAnimations = false,
   List<Map<String, Object?>>? profiles,
   Set<String> paymentHosts = const {'pay.fake.invalid'},
   PhotoPicker? photoPicker,
@@ -82,6 +85,8 @@ Future<Harness> pumpApp(
   SocialSignIn? social,
   VideoPlaybackFactory? videoPlayback,
   DeviceLocator? deviceLocator,
+  FakePhoneLauncher? phones,
+  PdfRenderer? pdfRenderer,
 }) async {
   SharedPreferences.setMockInitialValues(preferences);
   await initializeDateFormatting('fr_FR');
@@ -117,11 +122,14 @@ Future<Harness> pumpApp(
           Provider<VideoPlaybackFactory>.value(
             value: videoPlayback ?? FakeVideoPlaybacks().call,
           ),
+          Provider<PhoneLauncher>.value(value: phones ?? FakePhoneLauncher()),
           Provider<AuthPreferencesService>(
             create: (_) => AuthPreferencesService(),
           ),
           Provider<SocialSignIn>.value(value: social ?? FakeSocialSignIn()),
           Provider<PaymentSheet>.value(value: sheet),
+          if (pdfRenderer != null)
+            Provider<PdfRenderer>.value(value: pdfRenderer),
           Provider<PhotoPicker>.value(value: photoPicker ?? FakePhotoPicker()),
           Provider<MapTiles>.value(value: blankTiles()),
           Provider<DeviceLocator>.value(
@@ -150,8 +158,10 @@ Future<Harness> pumpApp(
           onGenerateRoute: RouterManager.generateRoute,
           navigatorObservers: [router],
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: disableAnimations,
+            ),
             child: child!,
           ),
         ),

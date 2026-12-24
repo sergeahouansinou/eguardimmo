@@ -93,14 +93,12 @@ void main() {
       }
     });
 
-    testWidgets('Séjours et Messages restent dans la coquille, via Compte', (
-      tester,
-    ) async {
+    testWidgets('Séjours et Messages restent dans la coquille', (tester) async {
       final app = await pumpApp(tester, handler: _market, size: _tall);
       await tester.tap(_tab('Compte'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Historique des réservations'));
+      app.router.go(RouteName.stays);
       await tester.pumpAndSettle();
       expect(app.router.current, const AppLocation(RouteName.stays));
       expect(find.byType(ShellTabBar), findsOneWidget);

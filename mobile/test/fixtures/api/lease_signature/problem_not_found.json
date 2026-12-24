@@ -1,0 +1,8 @@
+{
+    "type": "https://api.eguardimmo.test/problems/lease_signature_not_found",
+    "title": "Document à signer introuvable",
+    "status": 404,
+    "detail": "Ce document à signer n'existe pas ou ne vous est pas adressé.",
+    "code": "lease_signature_not_found",
+    "request_id": "01a29fd8-b3a5-707f-a18e-25eb2f99ae5b"
+}

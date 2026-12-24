@@ -2,25 +2,45 @@
   "data": {
     "types": [
       {
-        "type": "intervention.created",
-        "label": "Nouvelle intervention",
-        "group": "Interventions",
-        "audience": "organization",
-        "channels": [
-          { "channel": "in_app", "label": "Dans l’application", "enabled": true, "locked": true },
-          { "channel": "email", "label": "Par e-mail", "enabled": true, "locked": false },
-          { "channel": "push", "label": "Notification mobile", "enabled": false, "locked": false }
-        ]
-      },
-      {
-        "type": "payment.received",
-        "label": "Paiement reçu",
+        "type": "rent.overdue",
+        "label": "Loyer en retard",
         "group": "Finances",
         "audience": "organization",
         "channels": [
-          { "channel": "in_app", "label": "Dans l’application", "enabled": true, "locked": false },
-          { "channel": "email", "label": "Par e-mail", "enabled": false, "locked": false },
-          { "channel": "push", "label": "Notification mobile", "enabled": true, "locked": false }
+          { "channel": "in_app", "label": "Application", "enabled": true, "locked": false },
+          { "channel": "email", "label": "E-mail", "enabled": true, "locked": false },
+          { "channel": "push", "label": "Mobile", "enabled": false, "locked": false }
+        ]
+      },
+      {
+        "type": "rent.payment_cancelled",
+        "label": "Paiement annulé",
+        "group": "Finances",
+        "audience": "organization",
+        "channels": [
+          { "channel": "in_app", "label": "Application", "enabled": true, "locked": true },
+          { "channel": "email", "label": "E-mail", "enabled": true, "locked": false }
+        ]
+      },
+      {
+        "type": "compliance.certificate_expired",
+        "label": "Pièce expirée",
+        "group": "Conformité",
+        "audience": "organization",
+        "channels": [
+          { "channel": "in_app", "label": "Application", "enabled": true, "locked": true },
+          { "channel": "email", "label": "E-mail", "enabled": true, "locked": false },
+          { "channel": "push", "label": "Mobile", "enabled": true, "locked": false }
+        ]
+      },
+      {
+        "type": "messaging.message_received",
+        "label": "Nouveau message",
+        "group": "Messagerie",
+        "audience": "organization",
+        "channels": [
+          { "channel": "in_app", "label": "Application", "enabled": true, "locked": false },
+          { "channel": "email", "label": "E-mail", "enabled": false, "locked": false }
         ]
       }
     ]

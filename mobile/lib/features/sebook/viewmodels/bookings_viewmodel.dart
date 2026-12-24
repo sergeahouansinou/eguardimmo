@@ -1,6 +1,7 @@
 import '../../../core/services/api_exception.dart';
 import '../../../core/state/async_view_model.dart';
 import '../models/booking.dart';
+import '../models/booking_filter.dart';
 import '../models/money.dart';
 import '../services/bookings_service.dart';
 
@@ -33,7 +34,35 @@ class BookingsViewModel(
     ascending: false,
   );
 
+  /// Réservations dont le paiement reste à finaliser et dont l'échéance n'est
+  /// pas passée : le serveur libère les dates à l'expiration.
+  List<Booking> get payable => [
+    for (final booking in state.dataOrNull ?? const <Booking>[])
+      if (booking.isPayable(_now())) booking,
+  ];
+
+  /// Historique dans l'ordre du serveur (la plus récente d'abord), filtré par
+  /// statut puis par recherche sur le titre, la ville et l'hôte.
+  List<Booking> history(BookingFilter filter, String query) {
+    final needle = query.trim().toLowerCase();
+    return [
+      for (final booking in state.dataOrNull ?? const <Booking>[])
+        if (filter.accepts(booking) && _matches(booking, needle)) booking,
+    ];
+  }
+
   bool isCancelling(String id) => _cancelling.contains(id);
+
+  static bool _matches(Booking booking, String needle) {
+    if (needle.isEmpty) return true;
+    final listing = booking.listing;
+    final haystack = [
+      listing?.title,
+      listing?.city,
+      listing?.hostName,
+    ].whereType<String>().join(' ').toLowerCase();
+    return haystack.contains(needle);
+  }
 
   @override
   Future<List<Booking>> fetch() => _service.list();

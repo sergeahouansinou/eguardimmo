@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 use App\Modules\Parties\Http\Controllers\AcceptOwnerInvitationController;
 use App\Modules\Parties\Http\Controllers\AcceptTenantInvitationController;
+use App\Modules\Parties\Http\Controllers\Account\AcceptReceivedInvitationController;
+use App\Modules\Parties\Http\Controllers\Account\DeclineReceivedInvitationController;
+use App\Modules\Parties\Http\Controllers\Account\DismissReceivedInvitationController;
+use App\Modules\Parties\Http\Controllers\Account\ListReceivedInvitationsController;
 use App\Modules\Parties\Http\Controllers\Organization\AddBankAccountController;
 use App\Modules\Parties\Http\Controllers\Organization\AddContactPointController;
 use App\Modules\Parties\Http\Controllers\Organization\AddIdentifierController;
@@ -87,6 +91,13 @@ Route::middleware(['auth:sanctum', 'space:organization'])->prefix('org/{organiza
 Route::middleware(['auth:sanctum', 'no-operator-token', 'verified', 'throttle:auth'])->prefix('tenant-invitations')->group(function (): void {
     Route::post('/preview', PreviewTenantInvitationController::class)->name('parties.tenant-invitations.preview');
     Route::post('/acceptance', AcceptTenantInvitationController::class)->name('parties.tenant-invitations.accept');
+});
+
+Route::middleware(['auth:sanctum', 'no-operator-token', 'verified', 'parties.private'])->prefix('me/invitations')->group(function (): void {
+    Route::get('/', ListReceivedInvitationsController::class)->middleware('throttle:60,1,received-invitations-read')->name('parties.received-invitations.index');
+    Route::post('/{invitation}/acceptance', AcceptReceivedInvitationController::class)->whereUuid('invitation')->middleware('throttle:10,1,received-invitations-accept')->name('parties.received-invitations.accept');
+    Route::post('/{invitation}/refusal', DeclineReceivedInvitationController::class)->whereUuid('invitation')->middleware('throttle:20,1,received-invitations-write')->name('parties.received-invitations.decline');
+    Route::post('/{invitation}/dismissal', DismissReceivedInvitationController::class)->whereUuid('invitation')->middleware('throttle:20,1,received-invitations-write')->name('parties.received-invitations.dismiss');
 });
 
 Route::middleware(['auth:sanctum', 'no-operator-token', 'space:tenant', 'verified', 'throttle:30,1,tenant-links'])->prefix('tenant/links')->group(function (): void {

@@ -16,7 +16,7 @@ use LogicException;
 
 final class LeasesSecurityContext
 {
-    public const PREFIXES_EQUIPE = ['leases.documents.', 'leases.insurance', 'leases.notice-requests.', 'leases.contract'];
+    public const PREFIXES_EQUIPE = ['leases.documents.', 'leases.insurance', 'leases.notice-requests.', 'leases.contract', 'leases.signature-requests.'];
 
     /**
      * Toutes les routes d'organisation nommées `leases.*`, lues dans le routeur : une route ajoutée plus tard entre d'elle-même dans les contrôles.
@@ -69,6 +69,7 @@ final class LeasesSecurityContext
             'document' => (string) Str::uuid7(),
             'submission' => (string) Str::uuid7(),
             'noticeRequest' => (string) Str::uuid7(),
+            'signature' => (string) Str::uuid7(),
         ];
         $url = route($route['name'], array_intersect_key($valeurs, array_flip(Route::getRoutes()->getByName($route['name'])?->parameterNames() ?? [])), false);
 
@@ -109,6 +110,8 @@ final class LeasesSecurityContext
             'leases.insurance-submissions.reject' => ['reason' => 'unreadable'],
             'leases.insurance-reminders.store' => ['lease_ids' => [(string) Str::uuid7()]],
             'leases.notice-requests.acknowledge' => ['received_on' => '2026-11-10'],
+            'leases.signature-requests.store' => ['party_id' => $partie->id],
+            'leases.signature-requests.destroy' => [],
             default => throw new LogicException("Aucun corps de test pour la route {$route['name']}."),
         };
     }

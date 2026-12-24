@@ -1,4 +1,5 @@
 import '../../core/routes/app_location.dart';
+import '../../core/routes/app_routes.dart';
 import '../../core/routes/deep_link_guard.dart';
 
 /// Les liens des notifications sont des chemins de l'application web
@@ -23,6 +24,21 @@ abstract final class NotificationLinks() {
       ['interventions', final id] => '/profil/agence/interventions/$id',
       ['demandes', final id] => '/profil/locataire/demandes/$id',
       ['finances', 'impayes'] => '/profil/agence/impayes',
+      ['messages'] => RouteName.messages,
+      ['support'] => RouteName.support,
+      ['finances', 'recouvrement'] => RouteName.agencyRecoveryHome,
+      ['finances', 'encaissements'] => RouteName.agencyMoneyHome,
+      ['conformite'] || ['conformite', _] => RouteName.agencyDocumentsHome,
+      ['taches'] || ['taches', _] => RouteName.agencyTasks,
+      ['agenda'] => RouteName.agencyPlanningHome,
+      ['compte', 'donnees-personnelles'] ||
+      ['compte', 'donnees-personnelles', _] => RouteName.accountPrivacy,
+      ['transfert-propriete'] => RouteName.ownershipTransfer,
+      ['transfert-propriete', final id] => '${RouteName.ownershipTransfer}/$id',
+      ['signature-bail'] => RouteName.leaseSignature,
+      ['signature-bail', final id] => '${RouteName.leaseSignature}/$id',
+      ['invitations'] => RouteName.invitations,
+      ['compte', 'demande-professionnelle'] => RouteName.proRequest,
       ['notifications'] => '/notifications',
       _ => null,
     };

@@ -9,6 +9,7 @@ use App\Modules\Listings\Http\Controllers\Marketplace\ListAgencyListingsControll
 use App\Modules\Listings\Http\Controllers\Marketplace\ListAgencyReviewsController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ListAgencyZonesController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ListFavoritesController;
+use App\Modules\Listings\Http\Controllers\Marketplace\ListMyVisitRequestsController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ListReviewsController;
 use App\Modules\Listings\Http\Controllers\Marketplace\MapListingsController;
 use App\Modules\Listings\Http\Controllers\Marketplace\RemoveFavoriteController;
@@ -72,6 +73,7 @@ Route::prefix('marketplace')->group(function () use ($ref): void {
         Route::post('/listings/{ref}/reviews', StoreReviewController::class)->where('ref', $ref)->middleware('throttle:marketplace-review-submit')->name('listings.reviews.store');
         Route::post('/agencies/{ref}/reports', StoreAgencyReportController::class)->where('ref', $ref)->middleware('throttle:marketplace-report-submit')->name('listings.agencies.reports.store');
         Route::post('/listings/{ref}/reports', StoreReportController::class)->where('ref', $ref)->middleware('throttle:marketplace-report-submit')->name('listings.reports.store');
+        Route::get('/visit-requests', ListMyVisitRequestsController::class)->middleware('throttle:marketplace-visit-history')->name('listings.visit-requests.index');
         Route::post('/listings/{ref}/visit-requests', StoreVisitRequestController::class)->where('ref', $ref)->middleware('throttle:marketplace-visit-requests')->name('listings.visit-requests.store');
     });
 });

@@ -29,10 +29,20 @@ final readonly class AcceptInvitation
             throw ErrorCode::InvitationEmailMismatch->problem();
         }
 
+        return $this->join($user, $invitation);
+    }
+
+    /**
+     * Rattache le compte à l'invitation déjà identifiée (par jeton ou par identifiant) : verrou, contrôles et adhésion sont
+     * une seule transaction.
+     */
+    public function join(User $user, OrganizationMember $invitation): OrganizationMember
+    {
         return $this->contexte->run($invitation->organization_id, fn (): OrganizationMember => DB::transaction(function () use ($invitation, $user): OrganizationMember {
             $membre = OrganizationMember::query()->whereKey($invitation->id)->lockForUpdate()->first();
 
-            if ($membre === null || $membre->status !== MemberStatus::Invited || $membre->invitation_token_hash !== $invitation->invitation_token_hash) {
+            if ($membre === null || $membre->status !== MemberStatus::Invited || $membre->invitation_token_hash !== $invitation->invitation_token_hash
+                || $membre->invitation_expires_at === null || $membre->invitation_expires_at->isPast()) {
                 throw ErrorCode::InvitationInvalid->problem();
             }
 

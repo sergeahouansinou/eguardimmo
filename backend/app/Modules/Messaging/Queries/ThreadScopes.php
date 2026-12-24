@@ -91,4 +91,23 @@ final class ThreadScopes
             InboxTab::Unread => self::unread(self::archived($requete, $compte, false), $compte),
         };
     }
+
+    /**
+     * Onglets de la boîte du locataire et du mandant : « à répondre » quand quelqu'un d'autre a écrit en dernier, « envoyées » quand le compte lui-même a écrit en dernier.
+     *
+     * @param  Builder<Conversation>  $requete
+     * @return Builder<Conversation>
+     */
+    public static function counterpartTab(Builder $requete, InboxTab $onglet, string $compte): Builder
+    {
+        return match ($onglet) {
+            InboxTab::All => self::archived($requete, $compte, false),
+            InboxTab::Archived => self::archived($requete, $compte, true),
+            InboxTab::Sent => self::archived($requete, $compte, false)->where('conversations.last_author_user_id', $compte),
+            InboxTab::Awaiting => self::archived($requete, $compte, false)->where(fn (Builder $q) => $q
+                ->whereNull('conversations.last_author_user_id')
+                ->orWhere('conversations.last_author_user_id', '!=', $compte)),
+            InboxTab::Unread => self::unread(self::archived($requete, $compte, false), $compte),
+        };
+    }
 }

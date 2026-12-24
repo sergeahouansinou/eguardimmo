@@ -8,9 +8,13 @@ import '../../features/agency/organization/organization_routes.dart';
 import '../../features/agency/subscription/subscription_routes.dart';
 import '../../features/agency/team/team_routes.dart';
 import '../../features/auth/auth_routes.dart';
+import '../../features/invitations/invitations_routes.dart';
+import '../../features/lease_signature/lease_signature_routes.dart';
 import '../../features/messages/messages_routes.dart';
 import '../../features/notifications/notifications_routes.dart';
 import '../../features/owner/owner_routes.dart';
+import '../../features/ownership_transfer/ownership_transfer_routes.dart';
+import '../../features/pro_application/pro_routes.dart';
 import '../../features/sebook/sebook_routes.dart';
 import '../../features/support/support_routes.dart';
 import '../../features/tenant/tenant_routes.dart';
@@ -61,12 +65,29 @@ abstract final class RouterManager() {
     RouteName.notifications: RouteName.account,
     RouteName.accountProfile: RouteName.account,
     RouteName.accountSecurity: RouteName.account,
+    RouteName.accountPassword: RouteName.accountSecurity,
     RouteName.accountTwoFactor: RouteName.accountSecurity,
     RouteName.accountDevices: RouteName.accountSecurity,
     RouteName.accountNotificationPrefs: RouteName.account,
     RouteName.accountPrivacy: RouteName.account,
     RouteName.accountHelp: RouteName.account,
     RouteName.accountDisplay: RouteName.account,
+    RouteName.accountProfileEdit: RouteName.accountProfile,
+    RouteName.accountSettings: RouteName.account,
+    RouteName.accountCountry: RouteName.accountSettings,
+    RouteName.accountAbout: RouteName.account,
+    RouteName.accountPayments: RouteName.account,
+    RouteName.accountBookingHistory: RouteName.account,
+    RouteName.accountBookingsToPay: RouteName.accountBookingHistory,
+    RouteName.accountVisitHistory: RouteName.account,
+    RouteName.ownershipTransfer: RouteName.account,
+    RouteName.leaseSignature: RouteName.account,
+    RouteName.invitations: RouteName.account,
+    RouteName.accountDeletion: RouteName.accountProfile,
+    RouteName.spaceChoice: RouteName.accountProfile,
+    RouteName.proDiscovery: RouteName.account,
+    RouteName.proAssistant: RouteName.proDiscovery,
+    RouteName.proRequest: RouteName.account,
     RouteName.agencyTenantsHome: RouteName.agencyHome,
     RouteName.agencyTenant: RouteName.agencyTenantsHome,
     RouteName.agencyTenantNew: RouteName.agencyTenantsHome,
@@ -149,7 +170,9 @@ abstract final class RouterManager() {
     }
     final page =
         _page(settings.name, settings.arguments) ?? const RouteErrorScreen();
-    return slideInRoute(page, settings);
+    return settings.name == RouteName.spaceChoice
+        ? sheetRoute(page, settings)
+        : slideInRoute(page, settings);
   }
 
   static List<Route<Object?>> initialRoutes(String location) => [
@@ -227,6 +250,10 @@ abstract final class RouterManager() {
       ownerPage(name) ??
       notificationsPage(name) ??
       accountPage(name) ??
+      leaseSignaturePage(name, arguments) ??
+      invitationsPage(name, arguments) ??
+      proApplicationPage(name, arguments) ??
+      ownershipTransferPage(name, arguments) ??
       agencyOrganizationPage(name, arguments) ??
       agencyTeamPage(name, arguments) ??
       agencySubscriptionPage(name, arguments) ??

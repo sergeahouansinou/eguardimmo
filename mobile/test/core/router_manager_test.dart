@@ -214,7 +214,10 @@ void main() {
       await tester.tap(find.text('Historique des réservations'));
       await tester.pumpAndSettle();
       expect(_calls(app, '/marketplace/bookings'), 1);
-      expect(app.router.current, const AppLocation(RouteName.stays));
+      expect(
+        app.router.current,
+        const AppLocation(RouteName.accountBookingHistory),
+      );
     });
 
     testWidgets('lien profond : l’onglet de fond attend le retour', (

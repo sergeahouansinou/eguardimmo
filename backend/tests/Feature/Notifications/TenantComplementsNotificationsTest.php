@@ -13,6 +13,9 @@ use App\Modules\Leases\Events\LeaseDocumentShared;
 use App\Modules\Leases\Events\LeaseInsuranceDecided;
 use App\Modules\Leases\Events\LeaseInsuranceReminded;
 use App\Modules\Leases\Events\LeaseInsuranceSubmitted;
+use App\Modules\Leases\Events\LeaseSignatureRefused;
+use App\Modules\Leases\Events\LeaseSignatureRequested;
+use App\Modules\Leases\Events\LeaseSignatureSigned;
 use App\Modules\Leases\Events\NoticeRequestAcknowledged;
 use App\Modules\Leases\Events\NoticeRequestClosed;
 use App\Modules\Leases\Events\NoticeRequested;
@@ -56,6 +59,7 @@ it('seize types sont déclarés, avec la bonne audience et sans canal verrouill�
         'tenant.insurance_expired' => [NotificationAudience::Tenant, ['in_app', 'email', 'push'], []],
         'tenant.insurance_reminder' => [NotificationAudience::Tenant, ['in_app', 'email', 'push'], []],
         'tenant.document_shared' => [NotificationAudience::Tenant, ['in_app', 'email'], []],
+        'tenant.lease_signature_requested' => [NotificationAudience::Tenant, ['in_app', 'email'], ['in_app']],
         'tenant.inspection_published' => [NotificationAudience::Tenant, ['in_app', 'email'], []],
         'inspections.remark_received' => [NotificationAudience::Staff, ['in_app', 'email'], []],
         'tenant.inspection_remark_answered' => [NotificationAudience::Tenant, ['in_app', 'email'], []],
@@ -159,6 +163,20 @@ it('document partagé : tous les locataires du bail, ou la seule fiche visée', 
         ->and(N::types($this->comptaColoc))->toBe(['tenant.document_shared', 'tenant.document_shared'])
         ->and(N::premiere($this->moi['user'], Type::TenantDocumentShared)->link)->toBe('/documents')
         ->and(N::nombre($this->w['owner']))->toBe(0);
+});
+
+it('signature du bail : demande vers la seule fiche visée, signature et refus vers l\'équipe de gestion', function (): void {
+    $demande = ($this->id)();
+    LeaseSignatureRequested::dispatch($demande, $this->bail->id, $this->org->id, $this->moi['party']->id);
+    LeaseSignatureSigned::dispatch($demande, $this->bail->id, $this->org->id, $this->moi['party']->id);
+    LeaseSignatureRefused::dispatch($demande, $this->bail->id, $this->org->id, $this->moi['party']->id);
+
+    expect(N::types($this->moi['user']))->toBe(['tenant.lease_signature_requested'])
+        ->and(N::premiere($this->moi['user'], Type::TenantLeaseSignatureRequested)->link)->toBe("/signature-bail/{$demande}")
+        ->and(N::nombre($this->comptaColoc))->toBe(0)
+        ->and(N::types($this->w['manager']))->toBe(['leases.signature_signed', 'leases.signature_refused'])
+        ->and(N::premiere($this->w['manager'], Type::LeasesSignatureSigned)->link)->toBe("/baux/{$this->bail->id}")
+        ->and(N::nombre($this->w['accountant']))->toBe(0);
 });
 
 it('état des lieux : publication vers les locataires, remarque vers l\'équipe, réponse vers l\'auteur seul', function (): void {

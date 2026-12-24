@@ -40,15 +40,22 @@ class const Booking({
   required final DateTime checkOut,
   required final int nights,
   required final int guests,
+  required final Money nightly,
+  required final Money subtotal,
+  required final Money serviceFee,
   required final Money total,
   required final CancellationPolicy cancellationPolicy,
   required final DateTime? expiresAt,
   required final DateTime? cancelledAt,
   required final Money? refund,
+  required final int? refundPercent,
+  required final Money? refundEstimate,
 }) {
   /// `BookingResource` : montants `{amount, currency}`, `refund` en objet
   /// (renseigné après une annulation), `expires_at` tant que le paiement est
-  /// à finaliser.
+  /// à finaliser. `refund_percent` et `refund_estimate` : ce que rendrait
+  /// l'annulation à cet instant, calculé par le serveur (absents quand la
+  /// réservation ne s'annule plus).
   factory Booking.fromJson(Map<String, Object?> json) {
     final listing = Json.childOrNull(json, 'listing');
     return Booking(
@@ -60,6 +67,9 @@ class const Booking({
       checkOut: Json.day(json, 'check_out'),
       nights: Json.integer(json, 'nights'),
       guests: Json.integer(json, 'guests'),
+      nightly: Money.fromJson(json, 'nightly'),
+      subtotal: Money.fromJson(json, 'subtotal'),
+      serviceFee: Money.fromJson(json, 'service_fee'),
       total: Money.fromJson(json, 'total'),
       cancellationPolicy: CancellationPolicy.parse(
         Json.string(json, 'cancellation_policy'),
@@ -67,11 +77,17 @@ class const Booking({
       expiresAt: Json.dateOrNull(json, 'expires_at'),
       cancelledAt: Json.dateOrNull(json, 'cancelled_at'),
       refund: Money.fromJsonOrNull(json, 'refund'),
+      refundPercent: Json.integerOrNull(json, 'refund_percent'),
+      refundEstimate: Money.fromJsonOrNull(json, 'refund_estimate'),
     );
   }
 
   bool isUpcoming(DateTime today) =>
       status != BookingStatus.completed && checkOut.isAfter(today);
+
+  bool isPayable(DateTime now) =>
+      status == BookingStatus.pendingPayment &&
+      (expiresAt == null || expiresAt!.isAfter(now));
 
   bool canCancel(DateTime today) =>
       (status == BookingStatus.pendingPayment ||

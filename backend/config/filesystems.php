@@ -66,6 +66,19 @@ return [
             'report' => false,
         ],
 
+        'organization_applications' => [
+            'driver' => 'local',
+            'root' => storage_path('app/organization-applications'),
+            'visibility' => 'private',
+            'permissions' => [
+                'file' => ['public' => 0600, 'private' => 0600],
+                'dir' => ['public' => 0700, 'private' => 0700],
+            ],
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'listing_photos' => [
             'driver' => 'local',
             'root' => storage_path('app/listing-photos'),

@@ -8,6 +8,10 @@ return [
         'timeout' => min(15, (int) env('LEASES_GOTENBERG_TIMEOUT', 15)),
     ],
 
+    'signature' => [
+        'validity_days' => max(1, min(30, (int) env('LEASES_SIGNATURE_VALIDITY_DAYS', 7))),
+    ],
+
     'notice' => [
         'ack_business_days' => max(1, (int) env('TENANT_NOTICE_ACK_BUSINESS_DAYS', 2)),
         'consent_version' => '2026-11-v1',

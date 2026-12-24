@@ -2,7 +2,7 @@
   "data": [
     {
       "id": "0193e000-0000-7000-8000-000000000003",
-      "type": "message.received",
+      "type": "messaging.message_received",
       "tone": "info",
       "title": "Nouveau message de Awa Koné",
       "detail": "Bonjour, le robinet fuit toujours.",

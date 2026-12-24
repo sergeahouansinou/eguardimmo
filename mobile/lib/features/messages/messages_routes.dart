@@ -5,8 +5,7 @@ import '../../core/routes/app_routes.dart';
 import '../../core/routes/route_args.dart';
 import '../../core/routes/route_pages.dart';
 import '../../core/routes/router_manager.dart';
-import '../../core/services/api_client.dart';
-import '../../core/widgets/state_message.dart';
+import '../../core/widgets/planche/planche.dart';
 import '../agency/services/agency_access_service.dart';
 import '../auth/viewmodels/session_viewmodel.dart';
 import '../auth/widgets/session_gate.dart';
@@ -15,13 +14,9 @@ import '../profiles/viewmodels/profiles_viewmodel.dart';
 import 'models/messaging_scope.dart';
 import 'screens/messages_page_screen.dart';
 import 'screens/messages_screen.dart';
-import 'screens/new_staff_thread_screen.dart';
-import 'screens/new_thread_screen.dart';
+import 'screens/new_conversation_screen.dart';
 import 'screens/thread_screen.dart';
-import 'services/compose_directory_service.dart';
 import 'services/threads_service.dart';
-import 'viewmodels/new_staff_thread_viewmodel.dart';
-import 'viewmodels/new_thread_viewmodel.dart';
 import 'viewmodels/thread_viewmodel.dart';
 
 Widget messagesTab() => const MessagesScreen();
@@ -30,30 +25,13 @@ Widget? messagesPage(String? name, Object? arguments) => switch (name) {
   RouteName.agencyMessages => const MessagesPageScreen(),
   RouteName.newConversation => _scoped(
     (scope) => scope.canCompose,
-    (scope) => scope.isStaff
-        ? ChangeNotifierProvider(
-            key: ValueKey('new|${scope.key}'),
-            create: (context) => NewStaffThreadViewModel(
-              context.read<ThreadsService>(),
-              ComposeDirectoryService(context.read<ApiClient>()),
-              ThreadsEndpoint(scope),
-              initialKind: arguments is ThreadKind
-                  ? arguments
-                  : ThreadKind.tenant,
-            )..start(),
-            child: const NewStaffThreadScreen(),
-          )
-        : ChangeNotifierProvider(
-            create: (context) => NewThreadViewModel(
-              context.read<ThreadsService>(),
-              ThreadsEndpoint(scope),
-            )..load(),
-            child: NewThreadScreen(
-              leaseId: arguments is ResourceArgs && arguments.isValid
-                  ? arguments.id
-                  : null,
-            ),
-          ),
+    (scope) => NewConversationScreen(
+      scope: scope,
+      kind: arguments is ThreadKind ? arguments : null,
+      leaseId: arguments is ResourceArgs && arguments.isValid
+          ? arguments.id
+          : null,
+    ),
   ),
   RouteName.conversation => resourcePage(
     arguments,
@@ -89,18 +67,25 @@ Widget _scoped(
     final signedIn = context.watch<SessionViewModel>().isSignedIn;
     final scope = MessagingScope.of(ProfileSpace.of(profiles.active));
     if (signedIn && scope != null && allowed(scope)) return build(scope);
-    return Scaffold(
-      appBar: AppBar(),
-      body: SafeArea(
-        child: SessionGate(
-          signedOutMessage: 'Connectez-vous pour consulter vos messages.',
-          builder: (context, _) => StateMessage(
-            icon: Icons.chat_bubble_outline_rounded,
-            title: 'Conversation indisponible',
-            message: 'Ce profil n’a pas accès à cette conversation. Changez de profil depuis l’onglet Messages.',
-            actionLabel: 'Retour aux messages',
-            onAction: () =>
-                RouterManager.go(Navigator.of(context), RouteName.messages),
+    return PlancheScaffold(
+      title: 'Conversation',
+      body: SessionGate(
+        signedOutMessage: 'Connectez-vous pour consulter vos messages.',
+        builder: (context, _) => Padding(
+          padding: const EdgeInsets.only(top: 30),
+          child: Column(
+            children: [
+              const PlancheEmpty(
+                icon: PlancheIcons.bubbleLeftFill,
+                title: 'Conversation indisponible',
+                message: 'Ce profil n’a pas accès à cette conversation. Changez de profil depuis l’onglet Messages.',
+              ),
+              PlancheTextButton(
+                label: 'Retour aux messages',
+                onPressed: () =>
+                    RouterManager.go(Navigator.of(context), RouteName.messages),
+              ),
+            ],
           ),
         ),
       ),

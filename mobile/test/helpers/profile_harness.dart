@@ -1,4 +1,6 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/core/services/attachment_picker.dart';
+import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/features/profiles/models/app_profile.dart';
 import 'package:eguardimmo/features/profiles/viewmodels/profiles_viewmodel.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +41,10 @@ Future<Harness> pumpAsProfile(
   String location = RouteName.messages,
   Size size = const Size(390, 844),
   double textScale = 1,
+  PhotoPicker? photoPicker,
+  AttachmentPicker? attachmentPicker,
+  FakePhoneLauncher? phones,
+  DateTime? now,
 }) async {
   final entry = _entry(profile);
   final harness = await pumpApp(
@@ -48,6 +54,10 @@ Future<Harness> pumpAsProfile(
     size: size,
     textScale: textScale,
     profiles: [?entry],
+    photoPicker: photoPicker,
+    attachmentPicker: attachmentPicker,
+    phones: phones,
+    now: now,
   );
   addTearDown(() async {
     await tester.pumpWidget(const SizedBox());

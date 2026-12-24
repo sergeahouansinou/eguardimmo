@@ -1,0 +1,17 @@
+{
+  "data": {
+    "types": [
+      {
+        "type": "account.marketing",
+        "label": "Nouveautés et offres eGuardImmo",
+        "group": "Informations eGuardImmo",
+        "audience": "account",
+        "channels": [
+          { "channel": "in_app", "label": "Application", "enabled": false, "locked": false },
+          { "channel": "email", "label": "E-mail", "enabled": false, "locked": false },
+          { "channel": "push", "label": "Mobile", "enabled": false, "locked": false }
+        ]
+      }
+    ]
+  }
+}

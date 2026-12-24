@@ -46,6 +46,7 @@ final class Memberships
                     $membre->role,
                     $identite instanceof OrganizationLegalIdentity ? self::adresse($identite->address) : null,
                     OrganizationLogo::url($organisation->id, $organisation->logo_file_id),
+                    $organisation->isSuspended(),
                 );
             })
             ->all());

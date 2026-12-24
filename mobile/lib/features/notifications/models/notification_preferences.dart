@@ -69,12 +69,39 @@ class const TypePreference({
       );
 }
 
+class const PreferenceChange({
+  required final String type,
+  required final NotificationChannel channel,
+  required final bool enabled,
+}) {}
+
+/// Les types d'alerte d'un même groupe (« Finances », « Baux »…) : une
+/// ligne de l'écran, dont chaque canal s'applique à tous ses types.
+class const PreferenceGroup({
+  required final String label,
+  required final List<TypePreference> types,
+}) {
+  String get summary => [for (final type in types) type.label].join(' · ');
+
+  Iterable<ChannelSetting> settings(NotificationChannel channel) sync* {
+    for (final type in types) {
+      final setting = type.setting(channel);
+      if (setting != null) yield setting;
+    }
+  }
+}
+
 class const NotificationPreferences(final List<TypePreference> types) {
   factory NotificationPreferences.fromJson(Map<String, Object?> json) =>
       NotificationPreferences([
         for (final entry in Json.list(json['types'], 'types'))
           TypePreference.fromJson(Json.object(entry, 'type')),
       ]);
+
+  List<PreferenceGroup> get groups => [
+    for (final MapEntry(:key, :value) in byGroup.entries)
+      PreferenceGroup(label: key, types: value),
+  ];
 
   Map<String, List<TypePreference>> get byGroup {
     final groups = <String, List<TypePreference>>{};

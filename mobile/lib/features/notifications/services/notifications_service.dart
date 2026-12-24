@@ -54,17 +54,20 @@ class const NotificationsService(final ApiClient _api) {
         Json.data(await _api.get('/notifications/preferences'), 'préférences'),
       );
 
-  Future<NotificationPreferences> savePreferences({
-    required String type,
-    required NotificationChannel channel,
-    required bool enabled,
-  }) async => NotificationPreferences.fromJson(
+  Future<NotificationPreferences> savePreferences(
+    List<PreferenceChange> changes,
+  ) async => NotificationPreferences.fromJson(
     Json.data(
       await _api.put(
         '/notifications/preferences',
         body: {
           'preferences': [
-            {'type': type, 'channel': channel.wire, 'enabled': enabled},
+            for (final change in changes)
+              {
+                'type': change.type,
+                'channel': change.channel.wire,
+                'enabled': change.enabled,
+              },
           ],
         },
       ),

@@ -181,3 +181,13 @@ Reporting lit les tables des autres modules en SQL (query builder ou vues), sans
 - Listings → Organizations élargi : nouvelle `PublicApi\AgencyDirectory` (`refs`, `among`, `find`) qui renvoie `Data\PublicAgencyData` (nom commercial, identité légale publique, téléphone et e-mail seulement s'ils sont publics, `organizationId` pour relier les annonces). Organizations héberge la fiche publique (`organization_public_profiles`, `PUT /org/{organization}/public-profile`) ; Listings n'a aucune table d'agence.
 - Listings → Geography élargi : `CityDirectory::idsWithin` (communes dans un rectangle, pour la carte) et `CityDirectory::zoneOf` (département d'une adresse, `Data\ZoneData`) ; `CityData` porte désormais `region`, `latitude`, `longitude`. Geography ne dépend toujours d'aucun module.
 - Aucune clé étrangère entre modules hors `organization_id` : `agency_reports.agency_organization_id` pointe vers `organizations` (exception d'`organization_id`).
+
+## Amendement du 2026-12-22 (invitations reçues du compte, ADR 0046)
+
+- La liste et les actions composées `GET /me/invitations` et `POST /me/invitations/{invitation}/{acceptance,refusal,dismissal}` vivent dans Parties, qui regroupe les trois sortes d'invitation (équipe, propriétaire, locataire) : liens nouveaux Parties → Organizations (`PublicApi\MemberInvitations`) et Parties → Identity (`PublicApi\AccountInvitations`). Aucun cycle : ni Organizations ni Identity n'appellent Parties.
+- Organizations → Identity et Parties → Identity existaient déjà ; aucune autre dépendance n'est ajoutée. Les écritures sur les invitations restent dans le module propriétaire (Identity pour locataire et propriétaire, Organizations pour l'équipe).
+
+## Amendement du 2026-12-22 (transfert de propriété d'agence, ADR 0047)
+
+- Organizations → Identity : `PublicApi\AccountPasswords::verify` et `Enums\PasswordCheck` (le destinataire confirme son mot de passe). La vérification réutilise le verrou progressif du compte ; Organizations ne lit jamais le hachage.
+- Notifications → Organizations : événements `OwnershipTransferInitiated` et `OwnershipTransferClosed`, uniquement. Aucun cycle.

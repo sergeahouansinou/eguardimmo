@@ -1,0 +1,8 @@
+{
+    "type": "https://api.eguardimmo.test/problems/lease_signature_not_viewed",
+    "title": "Document non consulté",
+    "status": 409,
+    "detail": "Ouvrez et lisez le document avant de le signer : aucune consultation n'a été enregistrée pour cette demande.",
+    "code": "lease_signature_not_viewed",
+    "request_id": "01a29fd8-b360-723c-9687-ae11e635274c"
+}
