@@ -82,19 +82,31 @@ Future<FakeApiClient> _open(
 }
 
 void main() {
-  testWidgets('grand livre : synthèse, relevé et totaux à 320 px', (
-    tester,
-  ) async {
+  testWidgets('grand livre : relevé des locataires à 320 px', (tester) async {
     await _open(tester, MoneyRoutes.ledger);
     expect(tester.takeException(), isNull);
     expect(find.text('Grand livre'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Paiement virement'),
-      300,
-      scrollable: find.byType(Scrollable).first,
+    expect(find.text('Tous les locataires'), findsOneWidget);
+    expect(find.text('4 écritures'), findsOneWidget);
+    expect(
+      find.textContaining('Paiement virement', findRichText: true),
+      findsOneWidget,
     );
-    expect(find.text('Loyer décembre 2026'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('grand livre : compte demandé par l’adresse', (tester) async {
+    final api = await _open(
+      tester,
+      MoneyRoutes.ledger,
+      arguments: const LedgerArgs(account: bankId, currency: 'EUR'),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      api.calls.firstWhere((c) => c.path == '$base/ledger').query?['account'],
+      bankId,
+    );
+    expect(find.text('Tous les tiers'), findsOneWidget);
   });
 
   testWidgets('grand livre : texte agrandi sans débordement', (tester) async {

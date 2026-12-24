@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:eguardimmo/core/services/photo_picker.dart';
-import 'package:eguardimmo/core/utils/image_header.dart';
 import 'package:eguardimmo/features/agency/money/charges/common/models/charges_enums.dart';
 import 'package:eguardimmo/features/agency/money/charges/expenses/models/expense.dart';
 import 'package:eguardimmo/features/agency/money/charges/expenses/models/expense_input.dart';
@@ -233,7 +232,7 @@ void main() {
     test('le format vient des octets, jamais du nom', () {
       final document = ExpenseDocument.tryOf(pngHeader());
       expect(document, isNotNull);
-      expect(document!.format, ImageFormat.png);
+      expect(document!.mimeType, 'image/png');
       expect(document.fileName, 'justificatif.png');
       expect(document.toMultipart().contentType.toString(), 'image/png');
     });
@@ -241,6 +240,23 @@ void main() {
     test('des octets qui ne sont pas une image sont refusés', () {
       final bytes = Uint8List.fromList('<?php system("x");'.codeUnits);
       expect(ExpenseDocument.tryOf(bytes), isNull);
+    });
+
+    test('un PDF est reconnu à sa signature, pas à son nom', () {
+      final bytes = Uint8List.fromList('%PDF-1.7 facture'.codeUnits);
+      final document = ExpenseDocument.tryOf(bytes, name: 'facture.png');
+      expect(document!.isPdf, isTrue);
+      expect(document.mimeType, 'application/pdf');
+      expect(document.fileName, 'justificatif.pdf');
+      expect(document.label, 'facture.png');
+      expect(document.toMultipart().contentType.toString(), 'application/pdf');
+    });
+
+    test('un fichier vide ou de plus de 10 Mo est refusé', () {
+      expect(ExpenseDocument.tryOf(Uint8List(0)), isNull);
+      final heavy = Uint8List(ExpenseDocument.maxBytes + 1)
+        ..setAll(0, '%PDF-1.7'.codeUnits);
+      expect(ExpenseDocument.tryOf(heavy), isNull);
     });
 
     test('la photo du sélecteur garde un nom neutre à l’envoi', () {

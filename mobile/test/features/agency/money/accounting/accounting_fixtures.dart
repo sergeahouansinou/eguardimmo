@@ -55,7 +55,7 @@ Map<String, Object?> accountJson({
     ],
 };
 
-Map<String, Object?> accountsBody() => {
+Map<String, Object?> accountsBody({bool withExpenses = false}) => {
   'data': [
     accountJson(),
     accountJson(
@@ -65,6 +65,14 @@ Map<String, Object?> accountsBody() => {
       role: 'bank',
       balance: 35000,
     ),
+    if (withExpenses)
+      accountJson(
+        id: expensesId,
+        code: '5000',
+        label: 'Charges',
+        role: 'expenses',
+        balance: 48000,
+      ),
   ],
 };
 
@@ -80,18 +88,21 @@ Map<String, Object?> summaryBody() => {
 };
 
 Map<String, Object?> ledgerLine({
-  String id = lineA,
-  String label = 'Loyer décembre 2026',
-  int debit = 70000,
+  required String id,
+  required String reference,
+  required String date,
+  required String journal,
+  required String label,
+  int debit = 0,
   int credit = 0,
-  int balance = 70000,
+  required int balance,
   Map<String, Object?>? match,
 }) => {
   'id': id,
   'entry_id': entryId,
-  'reference': 'RENT-2026-000001',
-  'date': '2026-12-01',
-  'journal': 'rent',
+  'reference': reference,
+  'date': date,
+  'journal': journal,
   'label': label,
   'debit': money(debit),
   'credit': money(credit),
@@ -99,38 +110,123 @@ Map<String, Object?> ledgerLine({
   'match': match,
 };
 
-Map<String, Object?> ledgerBody({bool empty = false}) => {
-  'data': {
-    'account': {...receivable(), 'normal_side': 'debit'},
-    'from': '2026-01-01',
-    'to': '2026-12-21',
+Map<String, Object?> ledgerGroup(
+  Map<String, Object?>? party,
+  List<Map<String, Object?>> lines,
+) {
+  int sum(String side) => lines.fold(
+    0,
+    (total, line) =>
+        total + ((line[side]! as Map<String, Object?>)['amount']! as int),
+  );
+  final debit = sum('debit');
+  final credit = sum('credit');
+  return {
+    'party': party,
     'opening_balance': money(0),
-    'groups': empty
-        ? <Object?>[]
-        : [
-            {
-              'party': {'id': partyId, 'name': 'Camille Hernandez'},
-              'opening_balance': money(0),
-              'lines': [
-                ledgerLine(),
-                ledgerLine(
-                  id: lineB,
-                  label: 'Paiement virement',
-                  debit: 0,
-                  credit: 35000,
-                  balance: 35000,
-                ),
-              ],
-              'debit': money(70000),
-              'credit': money(35000),
-              'closing_balance': money(35000),
-            },
-          ],
-    'debit': money(empty ? 0 : 70000),
-    'credit': money(empty ? 0 : 35000),
-    'closing_balance': money(empty ? 0 : 35000),
-  },
-};
+    'lines': lines,
+    'debit': money(debit),
+    'credit': money(credit),
+    'closing_balance': money(debit - credit),
+  };
+}
+
+Map<String, Object?> ledgerEnvelope(
+  Map<String, Object?> account,
+  List<Map<String, Object?>> groups,
+) {
+  int sum(String side) => groups.fold(
+    0,
+    (total, group) =>
+        total + ((group[side]! as Map<String, Object?>)['amount']! as int),
+  );
+  return {
+    'data': {
+      'account': {...account, 'normal_side': 'debit'},
+      'from': '2026-01-01',
+      'to': '2026-12-21',
+      'opening_balance': money(0),
+      'groups': groups,
+      'debit': money(sum('debit')),
+      'credit': money(sum('credit')),
+      'closing_balance': money(sum('debit') - sum('credit')),
+    },
+  };
+}
+
+const otherPartyId = '01a24d16-88d1-729b-9006-87f05f2ef6b4';
+const expensesId = '01a24d16-9a10-7a10-8a10-000000000003';
+const lineD = '01a24d23-0002-7000-8000-00000000000d';
+const lineE = '01a24d23-0002-7000-8000-00000000000e';
+const lineF = '01a24d23-0002-7000-8000-00000000000f';
+
+Map<String, Object?> ledgerBody({bool empty = false, String? party}) {
+  final camille = ledgerGroup(
+    {'id': partyId, 'name': 'Camille Hernandez'},
+    [
+      ledgerLine(
+        id: lineA,
+        reference: '2026-000001',
+        date: '2026-12-01',
+        journal: 'rent',
+        label: 'Loyer décembre 2026',
+        debit: 70000,
+        balance: 70000,
+      ),
+      ledgerLine(
+        id: lineB,
+        reference: '2026-000003',
+        date: '2026-12-05',
+        journal: 'bank',
+        label: 'Paiement virement',
+        credit: 35000,
+        balance: 35000,
+      ),
+      ledgerLine(
+        id: lineC,
+        reference: '2026-000004',
+        date: '2026-12-10',
+        journal: 'recovery',
+        label: 'Frais de recouvrement, dossier RC-2026-0007',
+        debit: 4500,
+        balance: 39500,
+      ),
+    ],
+  );
+  final julien = ledgerGroup(
+    {'id': otherPartyId, 'name': 'Julien Martin'},
+    [
+      ledgerLine(
+        id: lineD,
+        reference: '2026-000002',
+        date: '2026-12-01',
+        journal: 'rent',
+        label: 'Loyer décembre 2026',
+        debit: 50000,
+        balance: 50000,
+      ),
+    ],
+  );
+  return ledgerEnvelope(receivable(), [
+    if (!empty && party != otherPartyId) camille,
+    if (!empty && party != partyId) julien,
+  ]);
+}
+
+Map<String, Object?> chargesLedgerBody() =>
+    ledgerEnvelope(accountRef(expensesId, '5000', 'Charges', 'expenses'), [
+      ledgerGroup(null, [
+        ledgerLine(
+          id: lineE,
+          reference: '2026-000005',
+          date: '2026-12-14',
+          journal: 'purchases',
+          label: 'Plomberie Lecoq · Appartement T3',
+          debit: 48000,
+          balance: 48000,
+        ),
+      ]),
+    ]);
 
 Map<String, Object?> journalLine({
   String id = lineA,
@@ -261,6 +357,29 @@ Map<String, Object?> partiesBody({int total = 1}) => {
   'meta': {'page': 1, 'per_page': 25, 'total': total, 'balance': money(70000)},
 };
 
+Map<String, Object?> tenantsBody({bool empty = false}) => {
+  'data': empty
+      ? <Object?>[]
+      : [
+          {
+            'party': {'id': partyId, 'name': 'Camille Hernandez'},
+            'balance': money(39500),
+            'lines': 3,
+          },
+          {
+            'party': {'id': otherPartyId, 'name': 'Julien Martin'},
+            'balance': money(50000),
+            'lines': 1,
+          },
+        ],
+  'meta': {
+    'page': 1,
+    'per_page': 25,
+    'total': empty ? 0 : 2,
+    'balance': money(empty ? 0 : 89500),
+  },
+};
+
 Map<String, Object?> movementsBody({int total = 2, int page = 1}) => {
   'data': {
     'opening_balance': money(0),
@@ -316,6 +435,11 @@ final pdfBytes = Uint8List.fromList('%PDF-1.7 export'.codeUnits);
 /// Serveur simulé de la comptabilité : réponses calquées sur le vrai staging.
 class AccountingApi() {
   bool noAccounts = false;
+  bool withExpenses = false;
+  bool emptyLedger = false;
+  bool namedTenants = false;
+  bool noParties = false;
+  ApiException? downloadFailure;
   String matchingLevel = 'write';
   ApiException? failure;
   Object? matchFailure;
@@ -342,6 +466,7 @@ class AccountingApi() {
       return null;
     }
     if (call.method == 'DOWNLOAD') {
+      if (downloadFailure case final error?) return error;
       return call.path.contains('format=pdf') ? pdfBytes : csvBytes;
     }
     if (call.method != 'GET') return null;
@@ -360,10 +485,19 @@ class AccountingApi() {
       };
     }
     if (path == '$base/accounts') {
-      return noAccounts ? {'data': <Object?>[]} : accountsBody();
+      return noAccounts
+          ? {'data': <Object?>[]}
+          : accountsBody(withExpenses: withExpenses);
     }
     if (path == '$base/ledger/summary') return summaryBody();
-    if (path == '$base/ledger') return ledgerBody();
+    if (path == '$base/ledger') {
+      return call.query?['account'] == expensesId
+          ? chargesLedgerBody()
+          : ledgerBody(
+              empty: emptyLedger,
+              party: call.query?['party'] as String?,
+            );
+    }
     if (path == '$base/lines') {
       return linesBody(page: call.query?['page'] as int? ?? 1);
     }
@@ -373,7 +507,12 @@ class AccountingApi() {
       return {'data': entryJson(id: reversalId, reversalOf: entryId)};
     }
     if (path == '$base/periods') return periodsBody();
-    if (path == '$base/accounts/$receivableId/parties') return partiesBody();
+    if (path == '$base/accounts/$receivableId/parties') {
+      if (!namedTenants) return partiesBody();
+      return call.query?['q'] == 'inconnu' || noParties
+          ? tenantsBody(empty: true)
+          : tenantsBody();
+    }
     if (path == '$base/leases/$leaseId/movements') return movementsBody();
     return agencyApi(call);
   }

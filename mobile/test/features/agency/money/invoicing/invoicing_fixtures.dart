@@ -27,17 +27,15 @@ Map<String, Object?> rowJson({
   int net = 20000,
   int? outstanding = 24000,
   String? sentAt,
+  String recipient = 'Camille Hernandez',
+  String issuedOn = '2026-12-01',
 }) => {
   'id': id,
   'kind': kind,
   'number': number,
-  'recipient': {
-    'id': partyId,
-    'name': 'Camille Hernandez',
-    'is_mandant': false,
-  },
+  'recipient': {'id': partyId, 'name': recipient, 'is_mandant': false},
   'subject': 'Honoraires de gestion — décembre',
-  'issued_on': '2026-12-01',
+  'issued_on': status == 'draft' ? null : issuedOn,
   'due_on': '2026-12-31',
   'total_net': money(net),
   'total_gross': money(gross),
@@ -118,6 +116,7 @@ Map<String, Object?> invoiceJson({
   String? sentAt,
   String? creditedInvoiceId,
   String? creditReason,
+  String? overdueFlaggedAt,
   List<Object?>? lines,
   List<Object?>? payments,
 }) => {
@@ -140,7 +139,7 @@ Map<String, Object?> invoiceJson({
   'outstanding': outstanding == null ? null : money(outstanding),
   'credit_reason': creditReason,
   'lock_version': lockVersion,
-  'overdue_flagged_at': null,
+  'overdue_flagged_at': overdueFlaggedAt,
   'sent_at': sentAt,
   'created_at': '2026-11-28T08:00:00+00:00',
   'lines': lines ?? [lineJson()],
@@ -241,10 +240,13 @@ Map<String, Object?> partyListJson() => {
   'meta': {'next_cursor': null, 'per_page': 20},
 };
 
-Map<String, Object?> partyShowJson({bool withEmail = true}) => {
+Map<String, Object?> partyShowJson({
+  bool withEmail = true,
+  String kind = 'person',
+}) => {
   'data': {
     'id': partyId,
-    'kind': 'person',
+    'kind': kind,
     'display_name': 'Camille Hernandez',
     'contact_points': [
       if (withEmail)
@@ -265,18 +267,25 @@ class InvoicingApi({final Object? Function(RecordedCall call)? onWrite}) {
   Map<String, Object?> invoice = invoiceJson();
   List<Object?> rows = [rowJson()];
   List<Object?> creditNotes = const [];
+  List<Object?> creditRows = const [];
   Map<String, Object?> roles = rolesJson();
   Map<String, Object?> parties = partyListJson();
   Map<String, Object?> party = partyShowJson();
   Map<String, Map<String, Object?>> others = {};
   Map<String, Object?> Function()? overview;
+  Object? Function(RecordedCall call)? before;
 
   Object? call(RecordedCall call) {
+    final early = before?.call(call);
+    if (early != null) return early;
     if (call.method == 'DOWNLOAD') return pdfBytes;
     if (call.method != 'GET') return onWrite?.call(call);
     if (!call.path.startsWith(base)) return null;
     final path = call.path.substring(base.length);
     if (path == '/invoices/overview') {
+      if (call.query?['state'] == 'credit_note') {
+        return overviewJson(creditRows);
+      }
       return overview?.call() ?? overviewJson(rows);
     }
     if (path == '/invoices') return cursorPage(creditNotes);

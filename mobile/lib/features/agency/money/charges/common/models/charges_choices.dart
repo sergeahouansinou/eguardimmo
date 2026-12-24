@@ -24,6 +24,7 @@ class const TermChoice(
   final String key,
   final String label, {
   final bool recoverableByDefault = false,
+  final String? semanticKey,
 }) {
   factory TermChoice.fromJson(Map<String, Object?> json) {
     final labels = Json.child(json, 'labels');
@@ -37,6 +38,7 @@ class const TermChoice(
       Json.string(json, 'key'),
       label,
       recoverableByDefault: metadata?['recoverable_by_default'] == true,
+      semanticKey: Json.stringOrNull(json, 'semantic_key'),
     );
   }
 }

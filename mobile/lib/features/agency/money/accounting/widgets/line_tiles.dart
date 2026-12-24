@@ -7,7 +7,6 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/compact_row.dart';
 import '../../../../../core/widgets/register_row.dart';
 import '../../../../../core/widgets/status_pill.dart';
-import '../models/account_ledger.dart';
 import '../models/accounting_labels.dart';
 import '../models/journal_entry.dart';
 import '../models/journal_line.dart';
@@ -69,25 +68,6 @@ class const JournalLineTile({
           );
     if (!selected) return tile;
     return ColoredBox(color: context.palette.primarySoft, child: tile);
-  }
-}
-
-class const LedgerLineTile({
-  super.key,
-  required final LedgerLine line,
-  final VoidCallback? onTap,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final debit = !line.debit.isZero;
-    return RegisterRow(
-      title: line.label,
-      amount: (debit ? line.debit : line.credit).text,
-      subtitle: lineSubtitle(line.date, line.journal, line.reference),
-      status: _Pills(debit: debit, match: line.match),
-      note: 'Solde ${line.balance.text}',
-      onTap: onTap,
-    );
   }
 }
 

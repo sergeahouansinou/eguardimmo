@@ -32,31 +32,135 @@ List<RecordedCall> _posts(FakeApiClient api) =>
 
 void main() {
   group('liste', () {
-    test('charge, puis change de statut, de période et de recherche', () async {
+    test('charge, puis change de statut et de recherche', () async {
       final s = _server(InvoicingApi());
       final model = InvoicesViewModel(s.service, agencyOrgId);
       await model.load();
-      expect(model.state.dataOrNull?.rows, hasLength(1));
+      expect(model.rows, hasLength(1));
       await model.selectScope(InvoiceScope.paid);
       await model.search('F-2026');
-      await model.setPeriod(
-        InvoicePeriod(from: DateTime(2026, 12), to: DateTime(2026, 12, 31)),
-      );
       final queries = [for (final call in s.api.calls) call.query!];
-      expect(queries.map((q) => q['tab']), ['all', 'paid', 'paid', 'paid']);
+      expect(queries.map((q) => q['tab']), ['all', 'paid', 'paid']);
       expect(queries.last['q'], 'F-2026');
-      expect(queries.last['from'], '2026-12-01');
+      expect(queries.last.containsKey('from'), isFalse);
+    });
+
+    test('Émise et Partielle : tri sur le statut de la ligne', () async {
+      final server = InvoicingApi()
+        ..rows = [
+          rowJson(),
+          rowJson(
+            id: draftId,
+            number: 'F-2026-0002',
+            status: 'partially_paid',
+            outstanding: 9000,
+          ),
+          rowJson(
+            id: creditNoteId,
+            kind: 'credit_note',
+            number: 'AV-2026-0001',
+            state: 'credit_note',
+            outstanding: null,
+          ),
+        ];
+      final model = InvoicesViewModel(_server(server).service, agencyOrgId);
+      await model.load();
+      expect(model.rows.map((r) => r.number), ['F-2026-0001', 'F-2026-0002']);
+      await model.selectScope(InvoiceScope.partiallyPaid);
+      expect(model.rows.map((r) => r.number), ['F-2026-0002']);
+      await model.selectScope(InvoiceScope.issued);
+      expect(model.rows.map((r) => r.number), ['F-2026-0001']);
+    });
+
+    test('annulée : filtre d’état envoyé, sans onglet', () async {
+      final s = _server(InvoicingApi());
+      final model = InvoicesViewModel(s.service, agencyOrgId);
+      await model.selectScope(InvoiceScope.cancelled);
+      final query = s.api.calls.last.query!;
+      expect(query['state'], 'cancelled');
+      expect(query.containsKey('tab'), isFalse);
     });
 
     test('liste vide : chargée, sans ligne', () async {
       final server = InvoicingApi()..rows = [];
-      final model = InvoicesViewModel(
-        _server(server).service,
-        agencyOrgId,
-        scope: InvoiceScope.creditNote,
-      );
+      final model = InvoicesViewModel(_server(server).service, agencyOrgId);
       await model.load();
-      expect(model.state.dataOrNull?.rows, isEmpty);
+      expect(model.rows, isEmpty);
+    });
+
+    test(
+      'émission : écriture sans corps, numéro relu, liste rechargée',
+      () async {
+        final server = InvoicingApi(
+          onWrite: (call) => {'data': invoiceJson(number: 'F-2026-0007')},
+        );
+        final s = _server(server);
+        final model = InvoicesViewModel(s.service, agencyOrgId);
+        await model.load();
+        final result = await model.issue(invoiceId);
+        expect(result, isA<WriteDone>());
+        expect(model.issued?.number, 'F-2026-0007');
+        final post = _posts(s.api).single;
+        expect(post.path, '$base/invoices/$invoiceId/issue');
+        expect(post.body, isNull);
+        expect(
+          s.api.calls.where((c) => c.path == '$base/invoices/overview'),
+          hasLength(2),
+        );
+      },
+    );
+
+    test('annulation : avoir total motivé, jamais de suppression', () async {
+      final server = InvoicingApi(
+        onWrite: (call) => {
+          'data': invoiceJson(
+            id: creditNoteId,
+            kind: 'credit_note',
+            number: 'AV-2026-0001',
+          ),
+        },
+      );
+      final s = _server(server);
+      final model = InvoicesViewModel(s.service, agencyOrgId);
+      await model.load();
+      expect(
+        await model.cancel(invoiceId, 'Émise par erreur'),
+        isA<WriteDone>(),
+      );
+      final post = _posts(s.api).single;
+      expect(post.path, '$base/invoices/$invoiceId/credit-notes');
+      final body = post.body! as Map<String, Object?>;
+      expect(body['full'], isTrue);
+      expect(body['reason'], 'Émise par erreur');
+      expect(body.containsKey('lines'), isFalse);
+      expect(model.creditNote?.number, 'AV-2026-0001');
+    });
+
+    test('abandon et envoi : écritures dédiées', () async {
+      final s = _server(InvoicingApi(onWrite: (call) => <String, Object?>{}));
+      final model = InvoicesViewModel(s.service, agencyOrgId);
+      await model.load();
+      expect(await model.discard(draftId), isA<WriteDone>());
+      expect(await model.send(invoiceId), isA<WriteDone>());
+      expect(_posts(s.api).map((c) => c.path), [
+        '$base/invoices/$draftId/discard',
+        '$base/invoices/$invoiceId/send',
+      ]);
+    });
+
+    test('refus du serveur : message conservé, liste inchangée', () async {
+      final server = InvoicingApi(
+        onWrite: (call) => problem(
+          422,
+          'invoice_einvoicing_required',
+          'Identifiant fiscal manquant.',
+        ),
+      );
+      final model = InvoicesViewModel(_server(server).service, agencyOrgId);
+      await model.load();
+      final result = await model.issue(invoiceId) as WriteRefused;
+      expect(result.message, contains('fiscal'));
+      expect(model.rows, hasLength(1));
     });
 
     test('403 agence seulement : message clair, sans renvoi au site', () async {
@@ -84,7 +188,7 @@ void main() {
 
   group('fiche', () {
     InvoicingApi sentInvoice() =>
-        InvoicingApi(onWrite: (call) => <String, Object?>{});
+        InvoicingApi(onWrite: (call) => {'data': invoiceJson()});
 
     test('charge la facture, le destinataire et ses avoirs', () async {
       final s = _server(sentInvoice());
@@ -224,7 +328,7 @@ void main() {
     test('double soumission : une seule écriture', () async {
       final gate = Completer<void>();
       final api = FakeApiClient((call) {
-        if (call.method == 'POST') return null;
+        if (call.method == 'POST') return {'data': invoiceJson()};
         return InvoicingApi().call(call);
       });
       final slow = _SlowApi(api, gate.future);

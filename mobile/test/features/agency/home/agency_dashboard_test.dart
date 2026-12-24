@@ -17,6 +17,9 @@ Object? _withRows(RecordedCall call) {
   if (call.method == 'GET' && call.path == '/org/$agencyOrgId') {
     return apiFixture('agency/visits/organization');
   }
+  if (call.method == 'GET' && call.path.endsWith('/installments')) {
+    return {'data': <Object>[], 'meta': <String, Object?>{}};
+  }
   return call.method == 'GET' && call.path.endsWith('/reporting/portfolio')
       ? apiFixture('agency/home_park_rows')
       : agencyApi(call);

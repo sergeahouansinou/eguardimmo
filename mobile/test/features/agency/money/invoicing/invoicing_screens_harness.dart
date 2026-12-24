@@ -43,8 +43,13 @@ Finder inputByHint(String hint) => find.byWidgetPredicate(
 const fieldDescription = 'Ex. Honoraires de gestion — janvier';
 const fieldQuantity = 'Ex. 1 ou 1,5';
 const fieldPrice = 'Ex. 850,00';
-const fieldReason = 'Ex. Erreur de facturation sur le mois de mars';
-const fieldCreditQuantity = 'Ex. 1 ou 0,5';
+
+const sheetDescription = 'Ex. Honoraires de gestion — décembre 2026';
+const sheetQuantity = 'Ex. 1';
+const creditReason = 'Ex. remise commerciale, facture émise par erreur…';
+const dialogReason = 'Ex. Facture émise par erreur';
+const searchInvoices = 'Numéro de facture ou destinataire…';
+const searchCreditNotes = 'Numéro, facture ou destinataire…';
 
 Future<void> scrollToFinder(WidgetTester tester, Finder finder) async {
   await tester.scrollUntilVisible(
@@ -59,4 +64,59 @@ Future<void> typeInto(WidgetTester tester, String hint, String text) async {
   await scrollToFinder(tester, inputByHint(hint));
   await tester.enterText(inputByHint(hint), text);
   await tester.pump();
+}
+
+Future<void> tapText(WidgetTester tester, String text, {int index = 0}) async {
+  final finder = find.text(text).at(index);
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Future<void> openRowMenu(WidgetTester tester, String number) async {
+  final button = find.byTooltip('Actions pour $number');
+  await tester.ensureVisible(button);
+  await tester.pumpAndSettle();
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+}
+
+Object? issued(String id, {String number = 'F-2026-0007'}) => {
+  'data': invoiceJson(id: id, number: number),
+};
+
+Object? creditNoteIssued() => {
+  'data': invoiceJson(
+    id: creditNoteId,
+    kind: 'credit_note',
+    number: 'AV-2026-0004',
+    creditedInvoiceId: invoiceId,
+    payments: [],
+  ),
+};
+
+/// Le harnais ne fournit pas le moteur PDF : la visionneuse échoue après avoir
+/// demandé le fichier ; cette action constate l'échec attendu, et lui seul.
+Future<void> openPdf(
+  WidgetTester tester,
+  Harness app,
+  Future<void> Function() action,
+  String path,
+) async {
+  final previous = FlutterError.onError;
+  final errors = <String>[];
+  FlutterError.onError = (details) => errors.add(details.exceptionAsString());
+  try {
+    await action();
+    await tester.pumpAndSettle();
+  } finally {
+    FlutterError.onError = previous;
+  }
+  expect(errors, isNotEmpty);
+  expect(errors, everyElement(contains('PdfRenderer')));
+  expect(
+    app.api.calls.where((c) => c.method == 'DOWNLOAD').map((c) => c.path),
+    contains(path),
+  );
 }

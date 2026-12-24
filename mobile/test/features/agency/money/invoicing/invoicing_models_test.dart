@@ -1,9 +1,14 @@
+import 'package:eguardimmo/core/models/money.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/models/catalog_models.dart';
+import 'package:eguardimmo/features/agency/money/invoicing/models/credit_note_context.dart';
+import 'package:eguardimmo/features/agency/money/invoicing/models/credit_note_entry.dart';
+import 'package:eguardimmo/features/agency/money/invoicing/models/credit_note_filters.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/models/draft_input.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/models/invoice_detail.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/models/invoice_enums.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/models/invoice_overview.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/models/invoice_query.dart';
+import 'package:eguardimmo/features/agency/money/invoicing/models/invoice_row.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/models/payment_credit_input.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/models/quantity.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,6 +142,20 @@ void main() {
       expect(note.canCredit, isFalse);
     });
 
+    test('destinataire : société ou particulier', () {
+      expect(
+        PartyContact.fromJson(
+          partyShowJson(kind: 'company')['data']! as Map<String, Object?>,
+        ).kindLabel,
+        'société',
+      );
+      expect(
+        PartyContact.fromJson(partyShowJson()['data']! as Map<String, Object?>)
+            .kindLabel,
+        'particulier',
+      );
+    });
+
     test('un règlement annulé n’est pas compté', () {
       final invoice = InvoiceDetail.fromJson(
         invoiceJson(
@@ -230,23 +249,161 @@ void main() {
     });
 
     test('sélection : paramètres envoyés au serveur', () {
-      final query = InvoiceQuery(
-        scope: InvoiceScope.overdue,
-        search: ' F-2026 ',
-        period: InvoicePeriod(
-          from: DateTime(2026, 12),
-          to: DateTime(2026, 12, 31),
-        ),
-      ).toQuery();
-      expect(query, {
-        'tab': 'overdue',
-        'q': 'F-2026',
-        'from': '2026-12-01',
-        'to': '2026-12-31',
-      });
+      expect(
+        const InvoiceQuery(
+          scope: InvoiceScope.overdue,
+          search: ' F-2026 ',
+        ).toQuery(),
+        {'tab': 'overdue', 'q': 'F-2026'},
+      );
       expect(const InvoiceQuery(scope: InvoiceScope.creditNote).toQuery(), {
         'state': 'credit_note',
       });
+      expect(const InvoiceQuery(scope: InvoiceScope.cancelled).toQuery(), {
+        'state': 'cancelled',
+      });
+    });
+
+    test('statuts proposés sur la liste des factures', () {
+      expect(InvoiceScope.invoiceFilters.map((s) => s.label), [
+        'Tous',
+        'Brouillon',
+        'Émise',
+        'Partielle',
+        'Payée',
+        'En retard',
+        'Annulée',
+      ]);
+    });
+  });
+
+  group('avoirs', () {
+    CreditNoteEntry entry({
+      required String id,
+      required String number,
+      required int gross,
+      String recipient = 'Camille Hernandez',
+      String issuedOn = '2026-12-01',
+      String? sentAt,
+      int originGross = 24000,
+      String originNumber = 'F-2026-0001',
+    }) => CreditNoteEntry(
+      row: InvoiceRow.fromJson(
+        rowJson(
+          id: id,
+          kind: 'credit_note',
+          number: number,
+          state: 'credit_note',
+          gross: gross,
+          outstanding: null,
+          recipient: recipient,
+          issuedOn: issuedOn,
+          sentAt: sentAt,
+        ),
+      ),
+      reason: 'Erreur',
+      origin: CreditedInvoice(
+        id: invoiceId,
+        title: originNumber,
+        totalGross: Money(originGross, 'EUR'),
+      ),
+    );
+
+    test('total ou partiel : comparé au TTC de la facture d’origine', () {
+      expect(entry(id: 'a', number: 'AV-1', gross: 24000).isFull, isTrue);
+      expect(entry(id: 'a', number: 'AV-1', gross: 9000).typeLabel, 'Partiel');
+    });
+
+    test('recherche, filtres, tri et nombre de filtres actifs', () {
+      final all = [
+        entry(
+          id: 'a',
+          number: 'AV-1',
+          gross: 24000,
+          issuedOn: '2026-10-01',
+          sentAt: '2026-10-02T08:00:00+00:00',
+        ),
+        entry(
+          id: 'b',
+          number: 'AV-2',
+          gross: 9000,
+          recipient: 'Hélène Marchand',
+          issuedOn: '2026-11-01',
+          originNumber: 'F-2026-0019',
+        ),
+      ];
+      List<String> ids(CreditNoteFilters f) => [
+        for (final e in f.apply(all)) e.row.id,
+      ];
+      expect(ids(const CreditNoteFilters()), ['b', 'a']);
+      expect(ids(const CreditNoteFilters(newestFirst: false)), ['a', 'b']);
+      expect(ids(const CreditNoteFilters(query: 'f-2026-0019')), ['b']);
+      expect(ids(const CreditNoteFilters(query: 'hélène')), ['b']);
+      expect(ids(const CreditNoteFilters(type: CreditTypeFilter.full)), ['a']);
+      expect(ids(const CreditNoteFilters(sending: CreditSendFilter.unsent)), [
+        'b',
+      ]);
+      expect(
+        const CreditNoteFilters(
+          type: CreditTypeFilter.partial,
+          newestFirst: false,
+        ).activeCount,
+        2,
+      );
+      expect(const CreditNoteFilters(query: 'x').activeCount, 0);
+    });
+  });
+
+  group('contexte d’un avoir', () {
+    InvoiceDetail origin() => InvoiceDetail.fromJson(
+      invoiceJson(
+        lines: [
+          lineJson(quantity: 2000, net: 40000),
+          lineJson(id: lineTwoId, quantity: 1000, unitPrice: 10000, net: 10000),
+        ],
+        payments: [],
+        outstanding: 60000,
+      ),
+    );
+
+    test('restant par ligne après un avoir déjà émis', () {
+      final note = InvoiceDetail.fromJson(
+        invoiceJson(
+          id: creditNoteId,
+          kind: 'credit_note',
+          creditedInvoiceId: invoiceId,
+          lines: [lineJson(quantity: 1000, net: 20000, credited: lineId)],
+          payments: [],
+        ),
+      );
+      final context = CreditNoteContext.of(origin(), [note]);
+      final first = context.invoice.lines.first;
+      expect(context.remainingMilli(first), 1000);
+      expect(context.creditedGross, 24000);
+    });
+
+    test('pas d’une unité, plafonné au restant', () {
+      final context = CreditNoteContext.of(origin(), const []);
+      final line = context.invoice.lines.first;
+      expect(context.step(line, 0, 1), 1000);
+      expect(context.step(line, 1000, 1), 2000);
+      expect(context.step(line, 2000, 1), 2000);
+      expect(context.step(line, 0, -1), 0);
+    });
+
+    test('aperçu partiel : net, TVA par taux au demi supérieur, TTC', () {
+      final context = CreditNoteContext.of(origin(), const []);
+      final ids = context.invoice.lines.map((l) => l.id).toList();
+      final preview = context.partial({ids[0]: 1000, ids[1]: 1000});
+      expect(preview.net.minor, 30000);
+      expect(preview.tax.minor, 6000);
+      expect(preview.gross.minor, 36000);
+      expect(context.partial(const {}).gross.minor, 0);
+    });
+
+    test('avoir total : TTC de la facture moins les avoirs émis', () {
+      final context = CreditNoteContext.of(origin(), const []);
+      expect(context.fullGross.minor, 24000);
     });
   });
 }

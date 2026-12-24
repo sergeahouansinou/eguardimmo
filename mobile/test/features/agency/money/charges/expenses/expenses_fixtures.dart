@@ -3,10 +3,12 @@ import 'dart:typed_data';
 import 'package:eguardimmo/core/services/api_exception.dart';
 
 import '../../../../../helpers/agency_api.dart';
+import '../../../../../helpers/api_fixtures.dart';
 import '../../../../../helpers/fakes.dart';
 import '../regularization/regularization_fixtures.dart';
 
 const categoryId = '01a1ef81-7700-7000-8000-000000000001';
+const statementCategoryId = '01a1ef81-7700-7000-8000-000000000002';
 const newExpenseId = '01a1ef81-7500-7000-8000-000000000009';
 const cancelledExpenseId = '01a1ef81-7500-7000-8000-000000000002';
 const supplierInvoiceId = '01a1ef81-7500-7000-8000-000000000003';
@@ -50,6 +52,27 @@ Map<String, Object?> expenseRecord({
   'files': files,
   'lock_version': 1,
   'created_at': '2025-06-16T09:00:00+00:00',
+};
+
+Map<String, Object?> categoryTerm(
+  String id,
+  String key,
+  String label,
+  String semanticKey,
+) => {
+  'id': id,
+  'vocabulary': 'expense_category',
+  'key': key,
+  'labels': {'fr': label},
+  'semantic_key': semanticKey,
+  'parent_id': null,
+  'position': 0,
+  'metadata': {'recoverable_by_default': true},
+  'platform': true,
+  'system': true,
+  'archived': false,
+  'hidden': false,
+  'overridden': false,
 };
 
 Map<String, Object?> expenseRowJson({
@@ -156,7 +179,19 @@ class ExpensesApi() {
     ),
   ]);
   Object? created = expenseRecord(id: newExpenseId);
+  Object? categories = {
+    'data': [
+      categoryTerm(categoryId, 'water_supply', 'Eau', 'expense.water'),
+      categoryTerm(
+        statementCategoryId,
+        'co_ownership',
+        'Charges de copropriété',
+        'expense.co_ownership',
+      ),
+    ],
+  };
   final List<RecordedCall> uploads = [];
+  bool readOnly = false;
 
   Map<String, List<Object?>> get script => base.script;
 
@@ -175,9 +210,19 @@ class ExpensesApi() {
   Object? _own(RecordedCall call, String rest) {
     const one = '/charges/expenses/$expenseId';
     return switch ((call.method, rest)) {
+      ('GET', '/roles') when readOnly => _readOnlyRoles(),
+      ('GET', '/catalog/vocabularies/expense_category/terms') => categories,
       ('GET', '/charges/expenses/overview') => overview,
       ('GET', '/charges/expenses') => register,
       ('GET', _) when rest == one => {'data': expense},
+      ('GET', '/charges/expenses/$cancelledExpenseId') => {
+        'data': expenseRecord(
+          id: cancelledExpenseId,
+          status: 'cancelled',
+          cancelReason: 'Doublon',
+          posted: false,
+        ),
+      },
       ('DOWNLOAD', _) when rest.startsWith('/charges/expenses.csv') =>
         Uint8List.fromList(
           'date;bien;total_minor\n2025-06-15;Résidence Roy;150000'.codeUnits,
@@ -197,6 +242,18 @@ class ExpensesApi() {
       },
       _ => null,
     };
+  }
+
+  Object? _readOnlyRoles() {
+    final roles = apiObject('agency/roles_manager');
+    final data = roles['data']! as Map<String, Object?>;
+    for (final domain in data['domains']! as List<Object?>) {
+      final entry = domain! as Map<String, Object?>;
+      if (entry['key'] == 'charges') {
+        (entry['levels']! as Map<String, Object?>)['manager'] = 'read';
+      }
+    }
+    return roles;
   }
 
   Object? _change({required String status}) {

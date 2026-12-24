@@ -1,3 +1,4 @@
+import '../../../../../core/models/money.dart';
 import '../../../../../core/services/api_client.dart';
 import '../../../../../core/services/api_exception.dart';
 import '../../../../../core/state/async_view_model.dart';
@@ -9,14 +10,17 @@ import '../services/invoicing_lookup_service.dart';
 import '../services/invoicing_service.dart';
 import 'invoicing_errors.dart';
 
-/// Une pièce avec ce qui l'entoure : destinataire, avoirs émis sur elle (si
-/// c'est une facture) ou facture d'origine (si c'est un avoir).
+/// Une facture avec ce qui l'entoure : destinataire et avoirs émis sur elle.
 class const InvoiceFile({
   required final InvoiceDetail invoice,
   required final List<InvoiceDetail> creditNotes,
   final PartyContact? recipient,
-  final InvoiceDetail? origin,
-}) {}
+}) {
+  Money get credited => Money(
+    creditNotes.fold(0, (sum, note) => sum + note.totalGross.minor),
+    invoice.currency,
+  );
+}
 
 class InvoiceDetailViewModel(
   final InvoicingService _service,
@@ -25,19 +29,20 @@ class InvoiceDetailViewModel(
   final String invoiceId, {
   super.logger,
 }) extends AsyncViewModel<InvoiceFile> with IdempotentWrites<InvoiceFile> {
+  InvoiceDetail? _creditNote;
+
+  /// Avoir émis par la dernière annulation de la facture.
+  InvoiceDetail? get creditNote => _creditNote;
+
   @override
   Future<InvoiceFile> fetch() async {
     final invoice = await _service.invoice(organization, invoiceId);
-    final originId = invoice.creditedInvoiceId;
-    final creditNotes = invoice.isCreditNote || invoice.isDraft
+    final creditNotes = invoice.isDraft
         ? const <InvoiceDetail>[]
         : await _service.creditNotesOf(organization, invoice);
     return InvoiceFile(
       invoice: invoice,
       creditNotes: creditNotes,
-      origin: originId == null
-          ? null
-          : await _service.invoice(organization, originId),
       recipient: await _recipient(invoice.recipientPartyId),
     );
   }
@@ -54,10 +59,9 @@ class InvoiceDetailViewModel(
   @override
   String messageFor(ApiException error) => InvoicingErrors.message(error);
 
-  Future<WriteResult> issue() => _act(
-    'issue',
-    (key) => _service.issue(organization, invoiceId, idempotencyKey: key),
-  );
+  Future<WriteResult> issue() => _act('issue', (key) async {
+    await _service.issue(organization, invoiceId, idempotencyKey: key);
+  });
 
   Future<WriteResult> discard() => write(
     'discard',
@@ -84,6 +88,17 @@ class InvoiceDetailViewModel(
     (key) =>
         _service.cancelPayment(organization, paymentId, idempotencyKey: key),
   );
+
+  /// Annulation d'une facture non réglée : avoir total motivé.
+  Future<WriteResult> cancelInvoice(String reason) =>
+      _act('cancel-invoice|$reason', (key) async {
+        _creditNote = await _service.issueCreditNote(
+          organization,
+          invoiceId,
+          CreditNoteInput(reason: reason, full: true),
+          idempotencyKey: key,
+        );
+      });
 
   Future<DownloadedFile> pdf() => _service.pdf(organization, invoiceId);
 

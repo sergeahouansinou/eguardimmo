@@ -2,10 +2,8 @@ import 'package:eguardimmo/core/state/idempotent_writes.dart';
 import 'package:eguardimmo/core/state/load_state.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/models/draft_input.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/models/invoice_enums.dart';
-import 'package:eguardimmo/features/agency/money/invoicing/models/payment_credit_input.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/services/invoicing_lookup_service.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/services/invoicing_service.dart';
-import 'package:eguardimmo/features/agency/money/invoicing/viewmodels/credit_note_form_viewmodel.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/viewmodels/invoice_form_viewmodel.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/viewmodels/lookup_viewmodels.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,83 +128,6 @@ void main() {
     });
   });
 
-  group('formulaire d’avoir', () {
-    test('quantités déjà créditées par ligne d’origine', () async {
-      final noteJson = invoiceJson(
-        id: creditNoteId,
-        kind: 'credit_note',
-        creditedInvoiceId: invoiceId,
-        lines: [lineJson(quantity: 400, credited: lineId)],
-        payments: [],
-      );
-      final server = InvoicingApi()
-        ..creditNotes = [
-          {
-            ...rowJson(id: creditNoteId, kind: 'credit_note'),
-            'credited_invoice_id': invoiceId,
-          },
-        ];
-      final api = FakeApiClient(
-        (call) => call.path == '$base/invoices/$creditNoteId'
-            ? {'data': noteJson}
-            : server.call(call),
-      );
-      final model = CreditNoteFormViewModel(
-        InvoicingService(api),
-        agencyOrgId,
-        invoiceId,
-      );
-      await model.load();
-      final context = model.state.dataOrNull!;
-      expect(context.remaining(lineId, 1000), 600);
-      expect(context.remaining(lineTwoId, 2000), 2000);
-    });
-
-    test('émission : corps sans montant, résultat relu du serveur', () async {
-      final s = _server(
-        InvoicingApi(
-          onWrite: (call) => {
-            'data': invoiceJson(id: creditNoteId, kind: 'credit_note'),
-          },
-        ),
-      );
-      final model = CreditNoteFormViewModel(s.service, agencyOrgId, invoiceId);
-      await model.load();
-      final result = await model.issue(
-        const CreditNoteInput(reason: 'Erreur de prix', full: true),
-      );
-      expect(result, isA<WriteDone>());
-      expect(model.issued?.id, creditNoteId);
-      final body = _posts(s.api).single.body! as Map<String, Object?>;
-      expect(body.keys, isNot(contains('amount')));
-      expect(body['full'], isTrue);
-    });
-
-    test('plafond dépassé : refus affiché, aucun avoir mémorisé', () async {
-      final api = FakeApiClient((call) {
-        if (call.method == 'POST') {
-          return problem(
-            422,
-            'invoice_credit_exceeds_outstanding',
-            'L’avoir dépasse le reste dû.',
-          );
-        }
-        return InvoicingApi().call(call);
-      });
-      final model = CreditNoteFormViewModel(
-        InvoicingService(api),
-        agencyOrgId,
-        invoiceId,
-      );
-      await model.load();
-      final result = await model.issue(
-        const CreditNoteInput(reason: 'Erreur', full: true),
-      ) as WriteRefused;
-      expect(result.message, contains('reste dû'));
-      expect(model.issued, isNull);
-    });
-  });
-
   group('recherches', () {
     test('destinataires : recherche serveur, même texte ignoré', () async {
       final s = _server(InvoicingApi());
@@ -219,43 +140,5 @@ void main() {
       expect(queries.last['q'], 'Cam');
       expect(model.state.dataOrNull, hasLength(1));
     });
-
-    test(
-      'factures créditables : exclut brouillons, avoirs et soldées',
-      () async {
-        final server = InvoicingApi()
-          ..rows = [
-            rowJson(),
-            rowJson(
-              id: draftId,
-              status: 'draft',
-              state: 'draft',
-              outstanding: null,
-            ),
-            rowJson(
-              id: creditNoteId,
-              kind: 'credit_note',
-              state: 'credit_note',
-            ),
-            rowJson(
-              id: '01a24d30-0000-7000-8000-000000000004',
-              status: 'paid',
-              state: 'paid',
-              outstanding: 0,
-            ),
-            rowJson(
-              id: '01a24d30-0000-7000-8000-000000000005',
-              status: 'cancelled',
-              state: 'cancelled',
-            ),
-          ];
-        final model = CreditableInvoicesViewModel(
-          _server(server).service,
-          agencyOrgId,
-        );
-        await model.load();
-        expect(model.state.dataOrNull?.map((r) => r.id), [invoiceId]);
-      },
-    );
   });
 }

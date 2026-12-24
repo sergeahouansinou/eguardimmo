@@ -98,6 +98,12 @@ class const Installment({
     );
   }
 
+  bool get isAdjustment => periodStart == periodEnd;
+
+  Money? get paidAmount => outstanding == null
+      ? null
+      : Money(total.minor - outstanding!.minor, total.currency);
+
   bool get canIssueNotice => status == InstallmentStatus.upcoming;
 
   bool get canCancel =>

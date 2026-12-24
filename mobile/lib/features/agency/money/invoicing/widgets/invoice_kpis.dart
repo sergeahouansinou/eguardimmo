@@ -1,52 +1,27 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/widgets/info_card.dart';
-import '../../../../../core/widgets/key_value_row.dart';
 import '../../../../../core/widgets/status_pill.dart';
 import '../models/invoice_overview.dart';
+import 'list_parts.dart';
 
-/// Indicateurs de l'agence calculés par le serveur (jamais recalculés ici).
+/// Indicateurs de l'agence calculés par le serveur (jamais recalculés ici) :
+/// le facturé est celui du mois courant.
 class const InvoiceKpis({super.key, required final InvoiceOverview overview})
     extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    String line(InvoiceKpi kpi) =>
-        '${kpi.amount.text} (${kpi.count} pièce${kpi.count > 1 ? 's' : ''})';
-    return InfoCard(
-      child: Column(
-        children: [
-          KeyValueRow(label: 'Facturé ce mois', value: line(overview.invoiced)),
-          KeyValueRow(
-            label: 'Reste dû',
-            value: line(overview.receivable),
-            emphasized: true,
-          ),
-          KeyValueRow(
-            label: 'En retard',
-            value: line(overview.overdue),
-            tone: overview.overdue.count > 0 ? PillTone.danger : null,
-          ),
-        ],
+  Widget build(BuildContext context) => KpiStrip(
+    cells: [
+      KpiCell(label: 'Facturé ce mois', value: overview.invoiced.amount.text),
+      KpiCell(
+        label: 'Reste dû',
+        value: overview.receivable.amount.text,
+        tone: PillTone.warning,
       ),
-    );
-  }
-}
-
-class const CreditNoteTotals({
-  super.key,
-  required final InvoiceOverview overview,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => InfoCard(
-    child: Column(
-      children: [
-        KeyValueRow(label: 'Avoirs émis', value: '${overview.total}'),
-        KeyValueRow(
-          label: 'Total crédité TTC',
-          value: overview.totalGross.text,
-          emphasized: true,
-        ),
-      ],
-    ),
+      KpiCell(
+        label: 'En retard',
+        value: overview.overdue.amount.text,
+        tone: PillTone.danger,
+      ),
+    ],
   );
 }

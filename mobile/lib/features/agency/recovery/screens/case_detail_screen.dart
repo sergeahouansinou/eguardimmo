@@ -4,32 +4,36 @@ import 'package:provider/provider.dart';
 import '../../../../core/documents/document_viewer.dart';
 import '../../../../core/media/media_repository.dart';
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/routes/route_args.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/action_row.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/async_body.dart';
-import '../../../../core/widgets/confirm_sheet.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
-import '../../../../core/widgets/underline_tabs.dart';
 import '../../../../core/widgets/write_reporting.dart';
 import '../../tenants/services/tenants_service.dart';
 import '../../viewmodels/agency_access_viewmodels.dart';
-import '../models/debtor_account.dart';
+import '../models/case_commands.dart';
+import '../models/case_detail.dart';
+import '../models/case_phase.dart';
 import '../models/recovery_case.dart';
-import '../models/recovery_enums.dart';
-import '../services/recovery_service.dart';
-import '../viewmodels/recovery_viewmodels.dart';
-import '../widgets/case_sheets.dart';
-import '../widgets/case_tabs.dart';
-import '../widgets/receivable_picker.dart';
+import '../viewmodels/case_detail_viewmodel.dart';
+import '../widgets/act_sheet.dart';
+import '../widgets/case_bundle_block.dart';
+import '../widgets/case_header_card.dart';
+import '../widgets/case_sections.dart';
+import '../widgets/close_sheet.dart';
+import '../widgets/escalate_sheet.dart';
+import '../widgets/framed.dart';
+import '../widgets/note_sheet.dart';
+import '../widgets/recovery_controls.dart';
+import '../widgets/recovery_icons.dart';
+import '../widgets/recovery_style.dart';
 import '../widgets/transmit_sheet.dart';
 
-/// Dossier de recouvrement : créances, diligences (appels, promesses, plans,
-/// mise en demeure) et dossier PDF transmis à l'huissier.
-class const CaseDetailScreen({super.key, final int initialTab = 0})
-    extends StatefulWidget {
+/// Dossier de recouvrement : synthèse, actions (escalade, action, clôture),
+/// notes, créances, dossier de pièces et historique des actions.
+class const CaseDetailScreen({super.key}) extends StatefulWidget {
   @override
   State<CaseDetailScreen> createState() => _CaseDetailScreenState();
 }
@@ -37,85 +41,64 @@ class const CaseDetailScreen({super.key, final int initialTab = 0})
 class _CaseDetailScreenState()
     extends State<CaseDetailScreen>
     with WriteReporting<CaseDetailScreen> {
-  late int _tab = widget.initialTab.clamp(0, 2);
+  Future<void> _escalate(
+    CaseDetailViewModel viewModel,
+    CaseDetail detail,
+  ) async {
+    final command = await showAppSheet<EscalateCommand>(
+      context,
+      builder: (_) => EscalateSheet(phases: detail.phase.escalations),
+    );
+    if (command == null || !mounted) return;
+    await report(
+      () => viewModel.escalate(command.phase, command.note),
+      'Phase escaladée vers ${command.phase.label}',
+    );
+  }
 
-  Future<void> _addAct(CaseDetailViewModel viewModel) async {
+  Future<void> _addAct(CaseDetailViewModel viewModel, CaseDetail detail) async {
     final command = await showAppSheet<ActCommand>(
       context,
-      builder: (_) => ActSheet(today: DateTime.now()),
+      builder: (_) => ActSheet(
+        today: viewModel.today,
+        openedOn: detail.recoveryCase.openedOn,
+      ),
     );
     if (command == null || !mounted) return;
     await report(
       () => viewModel.addAct(
         type: command.type,
-        day: command.day,
+        day: command.performedOn,
         note: command.note,
         reference: command.reference,
+        startPlan: command.startPlan,
       ),
-      'Diligence enregistrée.',
+      'Action enregistrée',
     );
   }
 
-  Future<void> _changeStatus(
-    CaseDetailViewModel viewModel,
-    RecoveryCase current,
-  ) async {
-    final command = await showAppSheet<StatusCommand>(
+  Future<void> _addNote(CaseDetailViewModel viewModel) async {
+    final note = await showAppSheet<String>(
       context,
-      builder: (_) => StatusSheet(current: current.status),
+      builder: (_) => const NoteSheet(),
+    );
+    if (note == null || !mounted) return;
+    await report(() => viewModel.addNote(note), 'Note ajoutée');
+  }
+
+  Future<void> _close(CaseDetailViewModel viewModel) async {
+    final command = await showAppSheet<CloseCommand>(
+      context,
+      builder: (_) => const CloseSheet(),
     );
     if (command == null || !mounted) return;
-    if (command.status.transitions.isEmpty) {
-      final confirmed = await confirmAction(
-        context,
-        title: 'Passer le dossier en « ${command.status.label} » ?',
-        message: 'Le dossier ne pourra plus être modifié ensuite.',
-        confirmLabel: 'Confirmer',
-        keepLabel: 'Revenir',
-        destructive: command.status == CaseStatus.uncollectible,
-      );
-      if (!confirmed || !mounted) return;
-    }
     await report(
-      () => viewModel.changeStatus(command.status, command.reason),
-      'État du dossier mis à jour.',
+      () => viewModel.close(command.status, command.reason),
+      'Dossier clôturé',
     );
   }
 
-  Future<void> _addItems(
-    CaseDetailViewModel viewModel,
-    RecoveryCase current,
-  ) async {
-    final List<Receivable> candidates;
-    try {
-      candidates = await viewModel.candidates(current);
-    } on Exception catch (error) {
-      if (mounted) setState(() => writeError = error.toString());
-      return;
-    }
-    if (!mounted) return;
-    final selection = await showAppSheet<ReceivableSelection>(
-      context,
-      builder: (_) => AddItemsSheet(receivables: candidates),
-    );
-    if (selection == null || !mounted) return;
-    await report(() => viewModel.addItems(selection), 'Créances ajoutées.');
-  }
-
-  Future<void> _removeItem(CaseDetailViewModel viewModel, CaseItem item) async {
-    final confirmed = await confirmAction(
-      context,
-      title: 'Retirer cette créance du dossier ?',
-      message: 'Elle reste due par le locataire ; seul le dossier cesse de la suivre.',
-      confirmLabel: 'Retirer',
-      keepLabel: 'Revenir',
-      destructive: true,
-    );
-    if (!confirmed || !mounted) return;
-    await report(() => viewModel.removeItem(item), 'Créance retirée.');
-  }
-
-  Future<void> _openBundle(CaseDetailViewModel viewModel, Bundle bundle) {
+  Future<void> _download(CaseDetailViewModel viewModel, Bundle bundle) {
     final media = context.read<MediaRepository>();
     return showDocumentViewer(
       context,
@@ -145,40 +128,8 @@ class _CaseDetailScreenState()
         recipientPartyId: command.recipient.id,
         validDays: command.validDays,
       ),
-      'Lien envoyé à ${command.recipient.name}.',
+      'Lien sécurisé envoyé à ${command.recipient.name}, valable ${command.validDays} jours',
     );
-  }
-
-  Widget? _footer(
-    CaseDetailViewModel viewModel,
-    CaseDetail? detail,
-    bool canWrite,
-  ) {
-    if (detail == null || !canWrite || !detail.recoveryCase.status.isActive) {
-      return null;
-    }
-    return switch (_tab) {
-      0 => AppButton(
-        label: 'Ajouter des créances',
-        expanded: true,
-        loading: viewModel.busy,
-        onPressed: () => _addItems(viewModel, detail.recoveryCase),
-      ),
-      1 => AppButton(
-        label: 'Ajouter une diligence',
-        expanded: true,
-        loading: viewModel.busy,
-        onPressed: () => _addAct(viewModel),
-      ),
-      _ => AppButton(
-        label: 'Générer le dossier PDF',
-        expanded: true,
-        loading: viewModel.busy,
-        onPressed: () async {
-          await report(viewModel.generateBundle, 'Dossier PDF généré.');
-        },
-      ),
-    };
   }
 
   @override
@@ -187,68 +138,129 @@ class _CaseDetailScreenState()
     final access = context.watch<AgencyAccessViewModel>().state.dataOrNull;
     final canWrite = access?.recoveryWrite ?? false;
     final detail = viewModel.state.dataOrNull;
-    final current = detail?.recoveryCase;
     return SubPageScaffold(
-      title: current?.number ?? 'Dossier',
+      title: detail?.recoveryCase.number ?? 'Dossier',
       fallbackRoute: RouteName.agencyRecoveryHome,
-      action:
-          canWrite && current != null && current.status.transitions.isNotEmpty
-          ? TextButton(
-              onPressed: viewModel.busy
-                  ? null
-                  : () => _changeStatus(viewModel, current),
-              child: const Text('État'),
-            )
-          : null,
-      bottom: UnderlineTabs(
-        labels: const ['Créances', 'Diligences', 'Dossier PDF'],
-        selectedIndex: _tab,
-        onChanged: (index) => setState(() => _tab = index),
-      ),
-      footer: _footer(viewModel, detail, canWrite),
       body: AsyncBody<CaseDetail>(
         state: viewModel.state,
         onRetry: viewModel.load,
-        builder: (context, detail) => RefreshIndicator(
-          onRefresh: viewModel.load,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenGutter),
-            children: [
-              if (writeError case final message?) ...[
-                InlineMessage(message: message),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              CaseHeader(
-                recoveryCase: detail.recoveryCase,
-                onOpenDebtor: () => Navigator.pushNamed<Object?>(
-                  context,
-                  RouteName.agencyTenant,
-                  arguments: ResourceArgs(detail.recoveryCase.debtorId),
-                ),
+        builder: (context, detail) {
+          final active = detail.recoveryCase.status.isActive;
+          final editable = canWrite && active;
+          return RefreshIndicator(
+            onRefresh: viewModel.load,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenGutter,
+                AppSpacing.xs,
+                AppSpacing.screenGutter,
+                AppSpacing.screenGutter,
               ),
-              const SizedBox(height: AppSpacing.lg),
-              switch (_tab) {
-                0 => CaseItemsTab(
-                  recoveryCase: detail.recoveryCase,
-                  editable: canWrite && detail.recoveryCase.status.isActive,
-                  onRemove: (item) => _removeItem(viewModel, item),
+              children: [
+                if (writeError case final message?) ...[
+                  InlineMessage(message: message),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                CaseHeaderCard(detail: detail),
+                if (editable) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  ActionRow(
+                    alignment: WrapAlignment.start,
+                    children: [
+                      PillAction(
+                        label: 'Escalader',
+                        icon: RecoveryIcons.escalate,
+                        onPressed:
+                            detail.phase == CasePhase.litigation ||
+                                viewModel.busy
+                            ? null
+                            : () => _escalate(viewModel, detail),
+                      ),
+                      PillAction(
+                        label: 'Action',
+                        icon: RecoveryIcons.action,
+                        onPressed: viewModel.busy
+                            ? null
+                            : () => _addAct(viewModel, detail),
+                      ),
+                      PillAction(
+                        label: 'Clôturer',
+                        icon: RecoveryIcons.done,
+                        muted: true,
+                        onPressed: viewModel.busy
+                            ? null
+                            : () => _close(viewModel),
+                      ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                SectionHead(
+                  title: 'Notes',
+                  trailing: editable
+                      ? TextAction(
+                          label: 'Ajouter',
+                          icon: RecoveryIcons.add,
+                          onPressed: viewModel.busy
+                              ? null
+                              : () => _addNote(viewModel),
+                        )
+                      : null,
                 ),
-                1 => CaseActsTab(acts: detail.acts),
-                _ => CaseBundlesTab(
-                  bundles: detail.bundles,
-                  editable: canWrite,
-                  active: detail.recoveryCase.status.isActive,
-                  onOpen: (bundle) => _openBundle(viewModel, bundle),
-                  onTransmit: (bundle) => _transmit(viewModel, bundle),
-                  onRevoke: (t) =>
-                      report(() => viewModel.revoke(t), 'Lien révoqué.'),
-                  onResend: (t) =>
-                      report(() => viewModel.resend(t), 'Lien renvoyé.'),
+                const SizedBox(height: AppSpacing.sm),
+                NotesBlock(notes: detail.notes),
+                const SizedBox(height: AppSpacing.sm),
+                const SectionHead(title: 'Créances', rule: false),
+                const SizedBox(height: AppSpacing.sm),
+                ItemsBlock(
+                  items: detail.recoveryCase.openItems,
+                  today: active ? viewModel.today : null,
                 ),
-              },
-            ],
-          ),
-        ),
+                const SizedBox(height: AppSpacing.sm),
+                SectionHead(
+                  title: 'Dossier de pièces',
+                  trailing: editable
+                      ? TextAction(
+                          label: 'Générer',
+                          icon: RecoveryIcons.add,
+                          onPressed: viewModel.busy
+                              ? null
+                              : () => report(
+                                  viewModel.generateBundle,
+                                  'Dossier de pièces généré',
+                                ),
+                        )
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                if (detail.bundles.isEmpty)
+                  Text(
+                    'Aucun dossier de pièces généré.',
+                    style: RecoveryText.muted(context),
+                  )
+                else
+                  for (final bundle in detail.bundles)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: CaseBundleBlock(
+                        bundle: bundle,
+                        canSend: editable,
+                        onDownload: () => _download(viewModel, bundle),
+                        onTransmit: () => _transmit(viewModel, bundle),
+                        onRevoke: (t) =>
+                            report(() => viewModel.revoke(t), 'Lien révoqué'),
+                        onResend: (t) =>
+                            report(() => viewModel.resend(t), 'Lien renvoyé'),
+                      ),
+                    ),
+                const SizedBox(height: AppSpacing.xs),
+                const SectionHead(title: 'Historique des actions'),
+                const SizedBox(height: AppSpacing.sm),
+                HistoryBlock(acts: detail.history),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

@@ -1,52 +1,56 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../core/routes/app_routes.dart';
-import '../../../../../core/routes/route_args.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/formatters.dart';
-import '../../../../../core/widgets/action_row.dart';
-import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../core/widgets/async_body.dart';
-import '../../../../../core/widgets/info_card.dart';
-import '../../../../../core/widgets/key_value_row.dart';
 import '../../../../../core/widgets/ruled.dart';
 import '../../../../../core/widgets/state_message.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
-import '../../../services/agency_service.dart';
-import '../accounting_route_names.dart';
-import '../models/account_ledger.dart';
+import '../display/ledger_format.dart';
+import '../models/ledger_row.dart';
+import '../models/ledger_view.dart';
 import '../services/accounting_export_service.dart';
 import '../services/accounting_service.dart';
 import '../viewmodels/ledger_viewmodel.dart';
-import '../widgets/account_picker_sheet.dart';
-import '../widgets/export_sheet.dart';
-import '../widgets/filter_row.dart';
-import '../widgets/lease_picker_sheet.dart';
-import '../widgets/ledger_statement.dart';
-import '../widgets/ledger_summary_card.dart';
-import '../widgets/party_picker_sheet.dart';
-import '../widgets/period_sheet.dart';
+import '../widgets/ledger_entry_row.dart';
+import '../widgets/ledger_export_sheet.dart';
+import '../widgets/ledger_filter_button.dart';
+import '../widgets/ledger_filter_sheet.dart';
+import '../widgets/ledger_help_sheet.dart';
+import '../widgets/ledger_line_sheet.dart';
+import '../widgets/ledger_summary_strip.dart';
+import '../widgets/ledger_tenant_sheet.dart';
+import '../widgets/ledger_text_action.dart';
 
 class const LedgerScreen({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<LedgerViewModel>();
     final data = viewModel.state.dataOrNull;
-    final ledger = data?.ledger;
+    final canExport = data?.account != null && data?.currency != null;
     return SubPageScaffold(
       title: 'Grand livre',
       fallbackRoute: RouteName.agencyMoneyHome,
-      action: ledger == null
-          ? null
-          : AppIconButton(
-              icon: Icons.ios_share_rounded,
-              tooltip: 'Exporter le grand livre',
-              onPressed: () =>
-                  _export(context, viewModel, ledger, data!.currency!),
-            ),
+      action: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppIconButton(
+            icon: Icons.help_outline_rounded,
+            tooltip: 'Comprendre les codes',
+            onPressed: () => showLedgerHelpSheet(context),
+          ),
+          AppIconButton(
+            icon: Icons.ios_share_rounded,
+            tooltip: 'Exporter',
+            onPressed: canExport ? () => _export(context, viewModel) : null,
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: viewModel.refresh,
         child: AsyncBody<LedgerData>(
@@ -64,104 +68,102 @@ class const LedgerScreen({super.key}) extends StatelessWidget {
   static Future<void> _export(
     BuildContext context,
     LedgerViewModel viewModel,
-    AccountLedger ledger,
-    String currency,
-  ) {
+  ) async {
+    final data = viewModel.state.dataOrNull;
+    final account = data?.account;
+    final currency = data?.currency;
+    if (account == null || currency == null) return;
+    final options = viewModel.options;
     final service = context.read<AccountingExportService>();
-    final party = viewModel.party;
-    return showExportSheet(
+    final message = await showLedgerExportSheet(
       context,
-      title: 'Exporter le grand livre',
       summary:
-          '${ledger.account.title} · $currency · ${rangeText(ledger.from, ledger.to)}'
-          '${party == null ? '' : ' · ${party.displayName}'}',
+          '${ledgerPeriodLabel(options)} · ${_tenantName(viewModel, account.role)}',
       fileBase:
-          'grand-livre-${Formatters.isoDate(ledger.from)}-${Formatters.isoDate(ledger.to)}',
-      periodDays: ledger.to.difference(ledger.from).inDays,
+          'grand-livre-${Formatters.isoDate(options.from)}-${Formatters.isoDate(options.to)}',
+      periodDays: options.periodDays,
       load: (format) => service.ledger(
         viewModel.organization,
         format: format,
-        account: ledger.account.id,
+        account: account.id,
         currency: currency,
-        from: ledger.from,
-        to: ledger.to,
-        party: party?.id,
+        from: options.from,
+        to: options.to,
+        party: viewModel.party?.id,
       ),
     );
+    if (message != null && context.mounted) _announce(context, message);
   }
+
+  static String _tenantName(LedgerViewModel viewModel, String role) =>
+      viewModel.party?.displayName ??
+      (role == LedgerViewModel.preferredRole
+          ? 'Tous les locataires'
+          : 'Tous les tiers');
+
+  static void _announce(BuildContext context, String message) =>
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
 }
 
 class const _LedgerBody({
   required final LedgerViewModel viewModel,
   required final LedgerData data,
 }) extends StatelessWidget {
-  Future<void> _pickAccount(BuildContext context) async {
-    final account = await showAccountPicker(
-      context,
-      accounts: data.accounts,
-      currency: data.currency!,
-      selectedId: viewModel.accountId,
-    );
-    if (account != null) await viewModel.selectAccount(account);
-  }
-
-  Future<void> _pickPeriod(BuildContext context) async {
-    final range = await showPeriodSheet(
-      context,
-      from: viewModel.from,
-      to: viewModel.to,
-    );
-    if (range != null) await viewModel.setPeriod(range.from, range.to);
-  }
-
-  Future<void> _pickParty(BuildContext context) async {
-    final account = viewModel.accountId;
-    if (account == null) return;
-    final choice = await showPartyPicker(
+  Future<void> _pickTenant(BuildContext context) async {
+    final account = data.account;
+    final currency = data.currency;
+    if (account == null || currency == null) return;
+    final choice = await showLedgerTenantSheet(
       context,
       service: context.read<AccountingService>(),
       organization: viewModel.organization,
-      account: account,
-      currency: data.currency!,
+      account: account.id,
+      currency: currency,
+      selected: viewModel.party,
+      tenants: account.role == LedgerViewModel.preferredRole,
     );
     if (choice != null) await viewModel.selectParty(choice.party);
   }
 
-  Future<void> _pickLease(BuildContext context) async {
-    final lease = await showLeasePicker(
+  Future<void> _filter(BuildContext context) async {
+    final next = await showLedgerFilterSheet(
       context,
-      service: context.read<AgencyService>(),
-      organization: viewModel.organization,
+      options: viewModel.options,
+      defaults: viewModel.defaults,
     );
-    if (lease == null || !context.mounted) return;
-    await Navigator.pushNamed<Object?>(
+    if (next != null) await viewModel.apply(next);
+  }
+
+  Future<void> _open(BuildContext context, LedgerRow row) async {
+    final copied = await showLedgerLineSheet(
       context,
-      AccountingRoutes.leaseStatement,
-      arguments: LeaseStatementArgs(
-        lease: lease.id,
-        currency: data.currency!,
-        label: lease.tenantNames.isEmpty
-            ? lease.reference
-            : lease.tenantNames.join(', '),
-      ),
+      row: row,
+      onCopy: (reference) => Clipboard.setData(ClipboardData(text: reference)),
     );
+    if (copied == true && context.mounted) {
+      LedgerScreen._announce(context, 'Référence copiée');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final ledger = data.ledger;
-    final account = viewModel.selectedAccount;
+    final view = viewModel.view;
+    final account = data.account;
+    final tenants = account?.role == LedgerViewModel.preferredRole;
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.all(AppSpacing.screenGutter),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenGutter,
+            AppSpacing.md,
+            AppSpacing.screenGutter,
+            0,
+          ),
           sliver: SliverList.list(
             children: [
-              if (data.summary case final summary?) ...[
-                LedgerSummaryCard(summary: summary),
-                const SizedBox(height: AppSpacing.section),
-              ],
               if (data.currencies.length > 1) ...[
                 ChipRow(
                   children: [
@@ -175,109 +177,110 @@ class const _LedgerBody({
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],
-              RuledGroup(
-                children: [
-                  FilterRow(
-                    label: 'Compte',
-                    value: account?.title ?? 'Choisir un compte',
-                    onTap: () => _pickAccount(context),
-                  ),
-                  FilterRow(
-                    label: 'Période',
-                    value: rangeText(viewModel.from, viewModel.to),
-                    onTap: () => _pickPeriod(context),
-                  ),
-                  if (account != null)
-                    FilterRow(
-                      label: 'Tiers',
-                      value: viewModel.party?.displayName ?? 'Tous',
-                      onTap: () => _pickParty(context),
-                    ),
-                ],
+              LedgerFilterButton(
+                icon: Icons.person_outline_rounded,
+                title:
+                    viewModel.party?.displayName ??
+                    (tenants ? 'Tous les locataires' : 'Tous les tiers'),
+                semanticLabel: 'Choisir un locataire',
+                trailing: Icons.expand_more_rounded,
+                onTap: account == null ? () {} : () => _pickTenant(context),
               ),
               const SizedBox(height: AppSpacing.sm),
-              ActionRow(
-                alignment: WrapAlignment.start,
-                children: [
-                  AppButton(
-                    label: 'Lignes et lettrage',
-                    style: AppButtonStyle.ghost,
-                    onPressed: account == null
-                        ? null
-                        : () => Navigator.pushNamed<Object?>(
-                            context,
-                            AccountingRoutes.lines,
-                            arguments: LinesArgs(
-                              account: account.id,
-                              currency: data.currency,
-                            ),
-                          ),
-                  ),
-                  AppButton(
-                    label: 'Situation d’un bail',
-                    style: AppButtonStyle.ghost,
-                    onPressed: () => _pickLease(context),
-                  ),
-                ],
+              LedgerFilterButton(
+                icon: Icons.event_outlined,
+                title: 'Filtres de période',
+                detail: ledgerPeriodLabel(viewModel.options),
+                trailing: Icons.chevron_right_rounded,
+                onTap: () => _filter(context),
               ),
-              if (ledger == null)
-                const SizedBox(
-                  height: 220,
-                  child: StateMessage(
-                    message:
-                        'Choisissez un compte pour afficher son grand livre.',
-                  ),
-                )
-              else ...[
+              if (view != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                _Totals(ledger: ledger),
+                LedgerSummaryStrip(view: view),
+                const SizedBox(height: AppSpacing.md),
+                _SectionHeader(viewModel: viewModel, count: view.rows.length),
+                const SizedBox(height: AppSpacing.sm),
               ],
             ],
           ),
         ),
-        if (ledger != null) ...[
-          if (ledger.lineCount == 0)
-            const SliverToBoxAdapter(
-              child: StateMessage(
-                message: 'Aucune écriture sur ce compte pour cette période.',
-              ),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screenGutter,
-              ),
-              sliver: LedgerStatement(
-                ledger: ledger,
-                onOpenLine: (line) => Navigator.pushNamed<Object?>(
-                  context,
-                  AccountingRoutes.entry,
-                  arguments: ResourceArgs(line.entryId),
-                ),
-              ),
-            ),
-          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.huge)),
-        ],
+        ..._rows(context, view, account != null),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.huge)),
       ],
     );
   }
+
+  List<Widget> _rows(BuildContext context, LedgerView? view, bool hasAccount) {
+    if (!hasAccount || view == null) {
+      return const [
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: 260,
+            child: StateMessage(
+              message: 'Aucun compte à afficher pour cette devise.',
+            ),
+          ),
+        ),
+      ];
+    }
+    if (view.rows.isEmpty) {
+      return const [
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: 320,
+            child: StateMessage(
+              icon: Icons.menu_book_outlined,
+              title: 'Aucune écriture sur cette période',
+              message:
+                  'Choisissez un autre locataire ou élargissez la période.',
+            ),
+          ),
+        ),
+      ];
+    }
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screenGutter,
+        ),
+        sliver: SliverList.builder(
+          itemCount: view.rows.length,
+          itemBuilder: (context, index) => RuledItem(
+            position: RuledPosition.of(index, view.rows.length),
+            child: LedgerEntryRow(
+              row: view.rows[index],
+              onTap: () => _open(context, view.rows[index]),
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
 }
 
-class const _Totals({required final AccountLedger ledger})
-    extends StatelessWidget {
+class const _SectionHeader({
+  required final LedgerViewModel viewModel,
+  required final int count,
+}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => InfoCard(
-    child: Column(
-      children: [
-        KeyValueRow(label: 'Solde d’ouverture', value: ledger.opening.text),
-        KeyValueRow(label: 'Débit', value: ledger.debit.text),
-        KeyValueRow(label: 'Crédit', value: ledger.credit.text),
-        KeyValueRow(
-          label: 'Solde de clôture',
-          value: ledger.closing.text,
-          emphasized: true,
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Semantics(
+          header: true,
+          child: Text(
+            ledgerCount(count),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
         ),
-      ],
-    ),
+      ),
+      Flexible(
+        child: LedgerTextAction(
+          icon: Icons.swap_vert_rounded,
+          label: viewModel.newestFirst ? 'Plus récentes' : 'Plus anciennes',
+          onPressed: viewModel.toggleOrder,
+        ),
+      ),
+    ],
   );
 }

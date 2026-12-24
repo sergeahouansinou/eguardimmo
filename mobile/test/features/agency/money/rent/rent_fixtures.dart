@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:eguardimmo/core/services/api_exception.dart';
 
 import '../../../../helpers/agency_api.dart';
@@ -56,6 +58,80 @@ Map<String, Object?> leaseSummary() => {
   ],
   'lock_version': 1,
   'archived_at': null,
+};
+
+Map<String, Object?> leaseDetailJson() => {
+  ...leaseSummary(),
+  'billing_timing': 'advance',
+  'due_day': 5,
+  'payment_method': null,
+  'signed_on': '2025-12-15',
+  'signed_file_id': null,
+  'notice': null,
+  'jurisdiction_data': <String, Object?>{},
+  'custom_fields': <String, Object?>{},
+  'note': null,
+  'units': <Object?>[],
+  'parties': <Object?>[],
+  'terms': [
+    _term('rent', 'Loyer', 65000),
+    _term('charges_provision', 'Provision pour charges', 8000),
+    {..._term('rent', 'Loyer', 60000), 'in_force': false},
+  ],
+};
+
+Map<String, Object?> _term(String key, String label, int amount) => {
+  'id': '01a24d16-88f0-7000-8000-00000000000a',
+  'component': {
+    'id': '01a24d16-88f1-7000-8000-00000000000b',
+    'key': key,
+    'label': label,
+    'semantic_key': key,
+  },
+  'amount': money(amount),
+  'vat_bp': 0,
+  'indexed': false,
+  'valid_from': '2026-01-01',
+  'end_date': null,
+  'in_force': true,
+  'reason': 'initial',
+  'replaces_id': null,
+};
+
+Map<String, Object?> onlinePaymentsJson({String status = 'succeeded'}) => {
+  'data': [
+    {
+      'id': '01a24d23-dd90-7000-8000-000000000001',
+      'created_at': '2026-12-18T09:30:00+00:00',
+      'confirmed_at': status == 'succeeded'
+          ? '2026-12-18T09:31:00+00:00'
+          : null,
+      'lease': {'id': leaseId, 'reference': 'BL-2026-71891'},
+      'tenant': {'id': _tenantId, 'name': 'Camille Hernandez'},
+      'unit': {
+        'id': _unitId,
+        'reference': 'LOT-49335',
+        'property_id': _propertyId,
+        'property_name': 'Résidence Le Roux',
+      },
+      'method': 'card',
+      'amount': money(65000),
+      'fees': null,
+      'provider_fee': null,
+      'application_fee': null,
+      'net': null,
+      'status': status,
+      'state': status == 'succeeded' ? 'paid' : 'failed',
+      'failure_code': status == 'failed' ? 'card_declined' : null,
+    },
+  ],
+  'meta': {
+    'page': 1,
+    'per_page': 100,
+    'total': 1,
+    'last_page': 1,
+    'tabs': {'all': 1, 'paid': 1, 'processing': 0, 'failed': 0},
+  },
 };
 
 Map<String, Object?> installmentJson({
@@ -289,23 +365,37 @@ class RentApi({final Object? Function(RecordedCall call)? onWrite}) {
   Map<String, Object?> rolesBody = rolesJson();
   Map<String, Object?> overviewBody = overviewJson();
   Map<String, Object?> balanceBody = balanceJson();
+  Map<String, Object?> onlineBody = onlinePaymentsJson();
+  bool offline = false;
 
   Object? call(RecordedCall call) {
-    if (call.method != 'GET') return onWrite?.call(call);
+    if (offline) return networkFailure();
+    if (call.method != 'GET' && call.method != 'DOWNLOAD') {
+      return onWrite?.call(call);
+    }
     final org = '/org/$agencyOrgId';
     if (!call.path.startsWith(org)) return null;
     return switch (call.path.substring(org.length)) {
       '/roles' => rolesBody,
       '/leases' => page([leaseSummary()]),
-      '/leases/$leaseId' => {'data': leaseSummary()},
+      '/leases/$leaseId' => {'data': leaseDetailJson()},
+      '/online-payments/overview' => onlineBody,
       '/rent/overview' => overviewBody,
-      '/rent/installments' => page([installmentBody]),
+      '/rent/installments' =>
+        call.query?['status'] != null &&
+                call.query!['status'] != installmentBody['status']
+            ? page([])
+            : page([installmentBody]),
       '/rent/installments/$installmentId' => {'data': installmentBody},
       '/rent/payments' => page(payments),
       '/rent/payments/$paymentId' => {'data': paymentJson()},
       '/rent/receipts' => page(receipts),
       '/rent/receipts/$receiptId' => {'data': receiptJson()},
       '/rent/leases/$leaseId/balance' => balanceBody,
+      '/rent/installments/$installmentId/notice/download' ||
+      '/rent/receipts/$receiptId/download' => Uint8List.fromList(
+        '%PDF-1.7\n%fake'.codeUnits,
+      ),
       _ => null,
     };
   }

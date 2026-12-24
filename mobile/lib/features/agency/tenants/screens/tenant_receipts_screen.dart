@@ -68,18 +68,10 @@ class _TenantReceiptsScreenState() extends State<TenantReceiptsScreen> {
     if (action == null || !mounted) return;
     switch (action) {
       case ReceiptAction.view:
-        final installment = receipt.installment;
-        if (receipt.state == ReceiptState.paid && installment.receipt != null) {
-          await _open(
-            RentRoutes.receipt,
-            arguments: ResourceArgs(installment.receipt!.id),
-          );
-        } else {
-          await _open(
-            RentRoutes.installment,
-            arguments: ResourceArgs(receipt.id),
-          );
-        }
+        await _open(
+          RentRoutes.installment,
+          arguments: ResourceArgs(receipt.id),
+        );
       case ReceiptAction.addPayment:
         await _open(
           RentRoutes.newPayment,

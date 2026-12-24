@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/routes/router_manager.dart';
+import 'package:eguardimmo/core/services/attachment_picker.dart';
 import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,7 @@ Future<(Harness, ExpensesApi)> openExpenses(
   Size size = const Size(320, 1400),
   double textScale = 1,
   PhotoPicker? photoPicker,
+  AttachmentPicker? attachmentPicker,
 }) async {
   final api = server ?? ExpensesApi();
   final app = await pumpApp(
@@ -26,6 +28,7 @@ Future<(Harness, ExpensesApi)> openExpenses(
     size: size,
     textScale: textScale,
     photoPicker: photoPicker,
+    attachmentPicker: attachmentPicker,
     profiles: [Fixtures.organizationProfile(kind: 'agency')],
   );
   await tester.tap(profileButton('Voyageur'));
