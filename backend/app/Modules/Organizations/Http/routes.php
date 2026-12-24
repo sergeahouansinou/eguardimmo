@@ -32,8 +32,8 @@ use App\Modules\Organizations\Http\Controllers\Organization\ShowActivityControll
 use App\Modules\Organizations\Http\Controllers\Organization\ShowLegalIdentityController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowLogoController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowOrganizationController;
-use App\Modules\Organizations\Http\Controllers\Organization\ShowPublicProfileController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowOrganizationOwnershipTransferController;
+use App\Modules\Organizations\Http\Controllers\Organization\ShowPublicProfileController;
 use App\Modules\Organizations\Http\Controllers\Organization\ShowSettingsController;
 use App\Modules\Organizations\Http\Controllers\Organization\StoreSavedViewController;
 use App\Modules\Organizations\Http\Controllers\Organization\UpdateLegalIdentityController;
