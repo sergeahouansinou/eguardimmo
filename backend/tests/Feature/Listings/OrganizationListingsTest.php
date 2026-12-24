@@ -45,15 +45,14 @@ it('accepte un brouillon minimal et indique ce qui manque pour publier', functio
 
 it('ignore organization_id, statut, référence et version envoyés par le client', function (): void {
     $autre = C::organisation();
-    $annonce = creerAnnonceApi(['organization_id' => $autre->id, 'status' => 'published', 'public_ref' => 'aaaaaaaaaaaa', 'published_at' => '2020-01-01', 'lock_version' => 99, 'unit_id' => (string) fake()->uuid()]);
+    $annonce = creerAnnonceApi(['organization_id' => $autre->id, 'status' => 'published', 'public_ref' => 'aaaaaaaaaaaa', 'published_at' => '2020-01-01', 'lock_version' => 99]);
 
     $enBase = C::dans($this->org, fn (): Listing => Listing::query()->findOrFail($annonce['id']));
     expect($enBase->organization_id)->toBe($this->org->id)
         ->and($enBase->status)->toBe(ListingStatus::Draft)
         ->and($enBase->public_ref)->not->toBe('aaaaaaaaaaaa')
         ->and($enBase->published_at)->toBeNull()
-        ->and($enBase->lock_version)->toBe(1)
-        ->and($enBase->unit_id)->toBeNull();
+        ->and($enBase->lock_version)->toBe(1);
 });
 
 it('refuse le HTML, les équipements hors liste blanche et les valeurs hors bornes', function (): void {

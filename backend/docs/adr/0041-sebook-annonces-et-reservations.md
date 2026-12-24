@@ -234,3 +234,11 @@ Maquettes mobiles 22 à 30 (espace public). Liens inter-modules : amendement du 
 - Aucune agence n'est visible tant qu'aucune organisation n'a activé sa fiche (`PUT /org/{organization}/public-profile`) : l'écran de réglage correspondant n'existe pas encore côté mobile ni web. Les agences déjà en base sont à activer à la main ou par ce `PUT`.
 - La pose de `verified_at` (vérification de la carte professionnelle par la plateforme) reste à coder dans la console.
 - Charge réelle de `GET /listings/map` et de la liste des agences non mesurée (tests sur SQLite) ; la requête de carte examine jusqu'à 5 000 lignes à trois colonnes.
+
+## Lien annonce ↔ lot (2026-12-22)
+
+- Routes organisation seulement : `unit_id` (uuid ou `null`) est lu dans le détail, la liste et la vue d'ensemble d'une annonce (`ListingResource`), accepté à la création (`POST /org/{organization}/listings`) et à la modification (`PATCH …/listings/{listing}` : clé absente = lien inchangé, `null` = détache). `GET /org/{organization}/listings?unit_id=<uuid>` retrouve l'annonce d'un lot (uuid validé, tableau refusé). Les routes `/marketplace` n'exposent toujours pas `unit_id`.
+- Le lot est vérifié par `Properties\PublicApi\UnitDirectory::find` dans la transaction ; inconnu, d'une autre organisation ou archivé : même réponse 422 `listing_unit_invalid` (aucune fuite d'existence). Un lot n'a qu'une annonce non archivée : 422 `listing_unit_already_listed`, aussi à la republication d'une annonce archivée. Le refus d'un lot archivé ne vaut qu'à l'attache : une annonce déjà liée garde son lot si celui-ci est archivé ensuite.
+- Intégrité en base : migration additive `2026_12_22_100100_add_unit_link_to_listings` (colonne virtuelle `live_unit_key` = `unit_id` si le statut n'est pas `archived`, unique ; index `(organization_id, unit_id)` pour le filtre). Une course entre deux requêtes est donc arrêtée par la base.
+- Lien inter-modules ajouté : Listings → Properties (`UnitDirectory`), lecture seule ; amendement du même jour dans l'ADR 0005, règle d'architecture de `tests/Feature/Listings/ArchitectureTest.php` ajustée (PublicApi seulement). Properties n'appelle pas Listings : pas de cycle.
+- Codes d'erreur ajoutés (à reporter dans l'ADR 0014) : `listing_unit_invalid` (422), `listing_unit_already_listed` (422).

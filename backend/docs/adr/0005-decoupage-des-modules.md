@@ -191,3 +191,12 @@ Reporting lit les tables des autres modules en SQL (query builder ou vues), sans
 
 - Organizations → Identity : `PublicApi\AccountPasswords::verify` et `Enums\PasswordCheck` (le destinataire confirme son mot de passe). La vérification réutilise le verrou progressif du compte ; Organizations ne lit jamais le hachage.
 - Notifications → Organizations : événements `OwnershipTransferInitiated` et `OwnershipTransferClosed`, uniquement. Aucun cycle.
+
+## Amendement du 2026-12-22 (stock d'articles, ADR 0046)
+
+- Nouveau module **Inventory** (famille Gestion) : articles de consommation et d'équipement d'une organisation, mouvements de stock. Ne reprend pas « Inventory » de l'ancienne API (inventaire des biens, resté dans Properties).
+- Inventory → Parties (`PartyDirectory` : fournisseur d'un article), Properties (`UnitDirectory` : bien et lot), Organizations (`MembershipDirectory` : rôle du membre pour les policies, `OrganizationDirectory` : devise) : lecture seule. Aucun module n'appelle Inventory, aucun événement.
+
+## Amendement du 2026-12-22 (lien annonce ↔ lot, ADR 0041)
+
+- Listings → Properties (`UnitDirectory::find` : le lot d'une annonce appartient à l'organisation courante et n'est pas archivé) : lecture seule, uniquement la `PublicApi`. Properties n'appelle pas Listings (BienPublié reste un événement) : pas de cycle.

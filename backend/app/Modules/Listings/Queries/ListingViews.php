@@ -66,6 +66,7 @@ final readonly class ListingViews
             status: $a->status,
             publishedAt: $a->published_at === null ? null : CarbonImmutable::instance($a->published_at),
             lockVersion: $a->lock_version,
+            unitId: $a->unit_id,
             hostName: $hotes[$a->organization_id] ?? null,
             missing: $a->missingForPublication(),
             favoritesCount: (int) ($favoris[$a->id] ?? 0),

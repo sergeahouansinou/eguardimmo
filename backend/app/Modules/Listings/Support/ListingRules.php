@@ -25,6 +25,7 @@ final class ListingRules
             'title' => PlainText::line(120),
             'description' => PlainText::text(4000),
             'city_id' => ['nullable', 'uuid'],
+            'unit_id' => ['nullable', 'uuid'],
             'neighbourhood' => PlainText::line(80),
             'price_minor' => ['nullable', 'integer', 'min:1', 'max:100000000'],
             'currency' => ['sometimes', Rule::in(ListingFields::currencies())],

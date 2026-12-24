@@ -6,11 +6,22 @@ namespace App\Modules\Listings\Http\Requests;
 
 use App\Modules\Listings\Data\ListingChangesData;
 use App\Modules\Listings\Support\ListingRules;
+use App\Shared\Http\LowercasesUuids;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
 
 final class UpdateListingRequest extends FormRequest
 {
+    use LowercasesUuids;
+
+    /**
+     * @return list<string>
+     */
+    protected function uuidFields(): array
+    {
+        return ['unit_id'];
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -31,6 +42,11 @@ final class UpdateListingRequest extends FormRequest
         /** @var array<string, mixed> $v */
         $v = $this->validated();
 
-        return new ListingChangesData((int) $v['lock_version'], Arr::except($v, ['lock_version']));
+        return new ListingChangesData(
+            (int) $v['lock_version'],
+            Arr::except($v, ['lock_version', 'unit_id']),
+            array_key_exists('unit_id', $v),
+            isset($v['unit_id']) ? (string) $v['unit_id'] : null,
+        );
     }
 }

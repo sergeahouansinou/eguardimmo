@@ -14,7 +14,7 @@ class const AgencyHomeService(final ApiClient _api) {
       Json.object(
         await _api.get(
           '${_base(organization)}/reporting/portfolio',
-          query: {'per_page': 1},
+          query: {'per_page': 100},
         ),
         'parc',
       ),

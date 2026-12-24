@@ -12,5 +12,7 @@ final readonly class ListingChangesData
     public function __construct(
         public int $lockVersion,
         public array $fields,
+        public bool $unitProvided = false,
+        public ?string $unitId = null,
     ) {}
 }

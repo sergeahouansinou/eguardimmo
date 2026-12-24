@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/listing_unit_already_listed",
+  "title": "Lot déjà annoncé",
+  "status": 422,
+  "detail": "Ce lot a déjà une annonce active.",
+  "code": "listing_unit_already_listed",
+  "request_id": "01a1ef81-9999-7000-8000-0000000000bb"
+}

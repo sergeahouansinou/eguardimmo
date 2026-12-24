@@ -2,33 +2,38 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/async_body.dart';
-import '../../../../core/widgets/sub_page_scaffold.dart';
-import '../../forms/form_page.dart';
-import '../../forms/number_input.dart';
-import '../../forms/select_field.dart';
-import '../../shared/lookup_models.dart';
+import '../../../../core/services/api_exception.dart';
+import '../../../../core/state/load_state.dart';
+import '../../../../core/utils/api_error_text.dart';
+import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/state_message.dart';
 import '../../shared/lookup_service.dart';
-import '../../shared/remote_picker.dart';
-import '../models/catalog_tag.dart';
+import '../../stock/widgets/stock_lookup_sheet.dart';
+import '../../stock/widgets/stock_undo_note.dart';
+import '../../ui/ag_dock.dart';
+import '../../ui/ag_form.dart';
+import '../../ui/ag_icons.dart';
+import '../../ui/ag_pages.dart';
+import '../../ui/ag_sheets.dart';
+import '../../ui/ag_style.dart';
 import '../models/drafts.dart';
+import '../models/lot_args.dart';
 import '../models/unit.dart';
 import '../models/unit_characteristics.dart';
+import '../models/unit_form_input.dart';
+import '../viewmodels/unit_form_state.dart';
 import '../viewmodels/unit_form_viewmodel.dart';
-import '../widgets/characteristics_controller.dart';
-import '../widgets/characteristics_editor.dart';
-import '../widgets/conflict_notice.dart';
-import '../widgets/custom_fields_controller.dart';
-import '../widgets/custom_fields_editor.dart';
-import '../widgets/tag_picker.dart';
+import '../widgets/lot_form_options.dart';
+import '../widgets/lot_form_parts.dart';
+import '../widgets/lot_icons.dart';
+import '../widgets/lot_unit_form_fields.dart';
 
 class const UnitFormScreen({super.key, required final UnitFormArgs args})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<UnitFormViewModel>();
-    final title = viewModel.isEdition ? 'Modifier le lot' : 'Nouveau lot';
+    final title = viewModel.isEdition ? 'Modifier l’unité' : 'Nouvelle unité';
     final data = viewModel.state.dataOrNull;
     if (data != null) {
       return _UnitFormBody(
@@ -38,14 +43,16 @@ class const UnitFormScreen({super.key, required final UnitFormArgs args})
         title: title,
       );
     }
-    return SubPageScaffold(
+    return AgSubPage(
       title: title,
-      fallbackRoute: RouteName.agencyPropertiesHome,
-      body: AsyncBody<UnitFormData>(
-        state: viewModel.state,
-        onRetry: viewModel.load,
-        builder: (context, data) => const SizedBox.shrink(),
-      ),
+      body: switch (viewModel.state) {
+        Failed(:final message) => StateMessage(
+          message: message,
+          actionLabel: 'Réessayer',
+          onAction: viewModel.load,
+        ),
+        _ => const Skeleton(kind: SkeletonKind.detail),
+      },
     );
   }
 }
@@ -61,312 +68,325 @@ class const _UnitFormBody({
 }
 
 class _UnitFormBodyState() extends State<_UnitFormBody> {
-  late final UnitSummary? _unit = widget.data.detail?.summary;
-  late final _reference = TextEditingController(text: _unit?.reference);
-  late final _floor = TextEditingController(text: '${_unit?.floor ?? ''}');
-  late final _surface = TextEditingController(
-    text: switch (_unit?.surfaceHundredths) {
-      final hundredths? => NumberInput.minorToText(hundredths, decimals: 2),
-      null => '',
-    },
-  );
-  late final CharacteristicsController _characteristics =
-      CharacteristicsController(_unit?.characteristics ?? const {});
-  late final CustomFieldsController _fields = CustomFieldsController(
-    widget.data.fields,
-    initial: _unit?.customFields ?? const {},
-    currency: widget.data.currency,
-  );
-  late final Set<String> _tags = {
-    for (final tag in widget.data.detail?.tags ?? const <CatalogTag>[]) tag.id,
-  };
-  late String? _propertyId = _unit?.propertyId ?? widget.args.propertyId;
-  late String? _propertyName = _unit?.propertyName ?? widget.args.propertyName;
-  late String? _parentId = _unit?.parentUnitId ?? widget.args.parentUnitId;
-  late String? _parentLabel =
-      widget.data.parent?.reference ?? widget.args.parentLabel;
-  late String? _typeId = _unit?.type.id;
-  Map<String, String> _local = const {};
-  Map<String, String> _localCharacteristics = const {};
-  int _created = 0;
+  static const _detailCount = 6;
 
-  bool get _propertyFixed => _unit != null || widget.args.propertyId != null;
-
-  UnitSense? get _sense {
-    for (final type in widget.data.types) {
-      if (type.id == _typeId) return UnitSense.of(type.semanticKey);
-    }
-    return _unit?.type.sense;
-  }
+  late final UnitFormState _form = UnitFormState(
+    widget.data,
+    propertyId: widget.args.propertyId,
+    propertyName: widget.args.propertyName,
+    parentUnitId: widget.args.parentUnitId,
+    parentLabel: widget.args.parentLabel,
+  );
 
   @override
   void dispose() {
-    for (final controller in [_reference, _floor, _surface]) {
-      controller.dispose();
-    }
-    _characteristics.dispose();
-    _fields.dispose();
+    _form.dispose();
     super.dispose();
   }
 
-  int? get _floorValue => NumberInput.integer(_floor.text);
-
-  int? get _surfaceValue => NumberInput.minor(_surface.text, decimals: 2);
-
-  Map<String, String> _validate() {
-    final floorText = _floor.text.trim();
-    final surfaceText = _surface.text.trim();
-    final reference = _reference.text.trim();
-    final floor = _floorValue;
-    return {
-      if (_propertyId == null) 'property_id': 'Choisissez un bien.',
-      if (_typeId == null) 'unit_type_term_id': 'Choisissez un type de lot.',
-      if (reference.isEmpty) 'reference': 'La référence est obligatoire.',
-      if (reference.length > 60) 'reference': '60 caractères maximum.',
-      if (floorText.isNotEmpty && (floor == null || floor < -20 || floor > 300))
-        'floor': 'Étage entre -20 et 300.',
-      if (surfaceText.isNotEmpty && _surfaceValue == null)
-        'surface_hundredths': 'Surface invalide (deux décimales au plus).',
-      for (final entry in _fields.problems().entries)
-        CustomFieldsEditor.errorKey(entry.key): entry.value,
-    };
-  }
-
-  Future<void> _submit({required bool another}) async {
-    final problems = _validate();
-    final characteristicProblems = _characteristics.problems(
-      UnitCharacteristics.of(_sense),
-    );
-    setState(() {
-      _local = problems;
-      _localCharacteristics = characteristicProblems;
-    });
-    final propertyId = _propertyId;
-    final typeId = _typeId;
-    if (problems.isNotEmpty ||
-        characteristicProblems.isNotEmpty ||
-        propertyId == null ||
-        typeId == null) {
+  Future<void> _submit() async {
+    _form.markTried();
+    if (_form.input.problems().any ||
+        _form.typeId == null ||
+        _form.effectivePropertyId == null) {
       return;
     }
-    final viewModel = context.read<UnitFormViewModel>();
-    final saved = await viewModel.submit(
-      UnitDraft(
-        propertyId: propertyId,
-        parentUnitId: _parentId,
-        unitTypeTermId: typeId,
-        reference: _reference.text,
-        floor: _floorValue,
-        surfaceHundredths: _surfaceValue,
-        characteristics: _characteristics.body(UnitCharacteristics.of(_sense)),
-        customFields: _fields.body(),
-        tagIds: _tags.toList(),
-      ),
-    );
+    final saved = await context.read<UnitFormViewModel>().submit(_form.draft());
     if (saved == null || !mounted) return;
-    if (another && !viewModel.isEdition) {
-      _again(saved);
-    } else {
-      Navigator.of(context).pop(saved.id);
-    }
-  }
-
-  void _again(UnitDetail saved) {
-    setState(() {
-      _created++;
-      _reference.clear();
-      _floor.clear();
-      _surface.clear();
-      _characteristics.clear();
-      _local = const {};
-      _localCharacteristics = const {};
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Lot ${saved.summary.reference} créé.')),
+    showAgToast(
+      context,
+      _form.edition ? 'Unité modifiée avec succès' : 'Unité créée',
     );
+    if (_form.series && !_form.edition) {
+      _form.continueSeries(saved.summary.reference);
+      return;
+    }
+    Navigator.of(context).pop(saved.id);
   }
 
-  Future<List<SelectOption<UnitOption>>> _roots(String query) async {
-    final propertyId = _propertyId;
-    if (propertyId == null) return const [];
-    return [
-      for (final unit in await context.read<LookupService>().units(
-        context.read<UnitFormViewModel>().organization,
-        q: query,
-        propertyId: propertyId,
-        rootOnly: true,
-      ))
-        if (unit.id != _unit?.id)
-          SelectOption(
-            value: unit,
-            label: unit.reference,
-            hint: unit.typeLabel,
+  Future<void> _pickType() async {
+    final types = widget.data.types;
+    final picked = await showStockLookupSheet<String>(
+      context,
+      title: _form.edition ? 'Type de lot' : 'Type d’unité',
+      searchHint: 'Rechercher un type',
+      selected: _form.typeId,
+      search: (query) async => [
+        for (final type in types)
+          if (type.label.toLowerCase().contains(query.trim().toLowerCase()))
+            StockLookupOption(value: type.id, label: type.label),
+      ],
+    );
+    if (picked?.value case final id?) _form.setType(id);
+  }
+
+  Future<void> _pickProperty() async {
+    final model = context.read<UnitFormViewModel>();
+    final lookup = context.read<LookupService>();
+    final picked = await showStockLookupSheet<String>(
+      context,
+      title: 'Propriété',
+      searchHint: 'Rechercher une propriété',
+      selected: _form.propertyIdValue,
+      search: (query) async => [
+        for (final property in await lookup.properties(
+          model.organization,
+          q: query,
+        ))
+          StockLookupOption(
+            value: property.id,
+            label: property.name,
+            sub: property.city,
           ),
-    ];
+      ],
+    );
+    if (picked?.value case final id?) _form.setProperty(id, picked!.label);
+  }
+
+  Future<void> _pickParent() async {
+    final propertyId = _form.effectivePropertyId;
+    if (propertyId == null) return;
+    final model = context.read<UnitFormViewModel>();
+    final lookup = context.read<LookupService>();
+    final picked = await showStockLookupSheet<String>(
+      context,
+      title: 'Unité de rattachement',
+      searchHint: 'Rechercher une unité',
+      selected: _form.parentId,
+      search: (query) async => [
+        for (final unit in await lookup.units(
+          model.organization,
+          q: query,
+          propertyId: propertyId,
+          rootOnly: true,
+        ))
+          if (unit.id != _form.unit?.id)
+            StockLookupOption(
+              value: unit.id,
+              label: unit.reference,
+              sub: unit.typeLabel,
+            ),
+      ],
+    );
+    if (picked?.value case final id?) _form.setParent(id, picked!.label);
+  }
+
+  Future<void> _copyLast({required bool series}) async {
+    final model = context.read<UnitFormViewModel>();
+    UnitSummary? last;
+    try {
+      last = await model.lastUnit(propertyId: _form.propertyIdValue);
+    } on ApiException catch (error) {
+      if (mounted) showAgToast(context, ApiErrorText.of(error));
+      return;
+    }
+    if (!mounted) return;
+    if (last == null) {
+      showAgToast(context, 'Aucune unité à copier.');
+      return;
+    }
+    _form.copyFrom(last, asSeries: series);
+  }
+
+  void _manageImages() {
+    final unit = _form.unit!;
+    Navigator.pushNamed<Object?>(
+      context,
+      RouteName.agencyUnitImages,
+      arguments: UnitImagesArgs(unit.id, reference: unit.reference),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final viewModel = context.watch<UnitFormViewModel>();
-    final errors = viewModel.errors;
-    String? error(String key) => _local[key] ?? errors.of(key);
-    final specs = UnitCharacteristics.of(_sense);
-    final shown = {
-      'property_id',
-      'parent_unit_id',
-      'unit_type_term_id',
-      UnitFormViewModel.referenceKey,
-      'floor',
-      'surface_hundredths',
-      'tag_ids',
-      for (final spec in specs) CharacteristicsEditor.errorKey(spec.key),
-      for (final field in widget.data.fields)
-        CustomFieldsEditor.errorKey(field.key),
-    };
-    final customErrors = {
-      for (final field in widget.data.fields)
-        field.key: ?_local[CustomFieldsEditor.errorKey(field.key)],
-    };
-    return FormPage(
-      title: widget.title,
-      fallbackRoute: RouteName.agencyPropertiesHome,
-      busy: viewModel.busy,
-      error: viewModel.conflict
-          ? null
-          : errors.unclaimed(shown) ?? viewModel.error,
-      onSubmit: () => _submit(another: false),
-      submitLabel: viewModel.isEdition ? 'Enregistrer' : 'Créer le lot',
-      children: [
-        if (viewModel.conflict)
-          ConflictNotice(
-            message: viewModel.error ?? 'Cette fiche a changé entre-temps.',
-            onReload: viewModel.reloadAfterConflict,
+    final model = context.watch<UnitFormViewModel>();
+    return ListenableBuilder(
+      listenable: _form,
+      builder: (context, _) {
+        final form = _form;
+        final edition = form.edition;
+        final input = form.input;
+        final problems = form.tried
+            ? input.problems()
+            : const UnitFormProblems();
+        final errors = model.errors;
+        final sense = form.sense;
+        final parentError = problems.parent ?? errors.of('parent_unit_id');
+        final banner = model.conflict || model.houseRefused
+            ? null
+            : errors.unclaimed(const {
+                    'property_id',
+                    'parent_unit_id',
+                    'unit_type_term_id',
+                    UnitFormViewModel.referenceKey,
+                    'floor',
+                    'surface_hundredths',
+                  }) ??
+                  model.error;
+        final missing = input.missing;
+        return AgSubPage(
+          title: widget.title,
+          dock: AgDock(
+            children: [
+              if (!edition && missing > 0)
+                AgDockCount(
+                  value: '$missing',
+                  caption: missing > 1 ? 'champs requis' : 'champ requis',
+                ),
+              AgDockButton(
+                label: edition ? 'Sauvegarder' : 'Créer l’unité',
+                icon: edition ? null : AgIcons.save,
+                busy: model.busy,
+                onPressed: _submit,
+              ),
+            ],
           ),
-        if (_propertyFixed)
-          _Fixed(label: 'Bien', value: _propertyName ?? 'Bien du lot')
-        else
-          RemotePickerField<PropertyOption>(
-            label: 'Bien *',
-            valueLabel: _propertyName,
-            errorText: error('property_id'),
-            search: (query) async => [
-              for (final property
-                  in await context.read<LookupService>().properties(
-                    context.read<UnitFormViewModel>().organization,
-                    q: query,
-                  ))
-                SelectOption(
-                  value: property,
-                  label: property.name,
-                  hint: property.city,
+          body: AgSubPage.list(
+            withDock: true,
+            top: 6,
+            spacing: 8,
+            children: [
+              if (model.conflict) ...[
+                AgInfoBanner(
+                  text: model.error ?? 'Cette fiche a changé entre-temps.',
+                  ink: AgColors.error,
+                  background: AgColors.errorTint,
+                  border: AgColors.error,
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: model.reloadAfterConflict,
+                    child: const Text('Recharger la fiche'),
+                  ),
+                ),
+              ],
+              if (banner != null)
+                AgInfoBanner(
+                  text: banner,
+                  ink: AgColors.error,
+                  background: AgColors.errorTint,
+                  border: AgColors.error,
+                ),
+              if (!edition) ...[
+                AgQuickActions(
+                  actions: [
+                    AgQuickAction(
+                      label: 'Dernière unité',
+                      icon: LotIcons.copy,
+                      onPressed: () => _copyLast(series: false),
+                    ),
+                    AgQuickAction(
+                      label: 'En série',
+                      icon: LotIcons.series,
+                      onPressed: () => _copyLast(series: true),
+                    ),
+                  ],
+                ),
+                if (form.note case final note?)
+                  StockUndoNote(message: note, onUndo: form.undo),
+                const LotFormTitle('Propriété'),
+                AgFormGroup(
+                  children: [
+                    AgFieldBlock(
+                      label: 'Propriété',
+                      required: true,
+                      error: problems.property ?? errors.of('property_id'),
+                      child: AgSelectValue(
+                        text: form.propertyNameValue ?? 'Choisir la propriété',
+                        placeholder: form.propertyNameValue == null,
+                        onTap: _pickProperty,
+                      ),
+                    ),
+                    AgFieldBlock(
+                      label: 'Type d’unité',
+                      required: true,
+                      error: errors.of('unit_type_term_id'),
+                      child: AgSelectValue(
+                        text: form.typeLabel ?? 'Choisir le type',
+                        placeholder: form.typeLabel == null,
+                        onTap: _pickType,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              LotFormTitle(edition ? 'Informations' : 'Informations générales'),
+              LotUnitFormInfo(
+                form: form,
+                model: model,
+                problems: problems,
+                onPickType: _pickType,
+              ),
+              if (edition && form.annex)
+                LotParentBlock(
+                  label: form.parentLabelValue,
+                  error: parentError,
+                  onTap: _pickParent,
+                ),
+              if (edition)
+                LotPhotosCard(
+                  unit: form.unit!,
+                  organization: model.organization,
+                  onManage: _manageImages,
+                ),
+              if (!edition && form.more && sense == UnitSense.residential) ...[
+                const LotFormTitle('Composition'),
+                LotCompositionFields(
+                  counts: form.counts,
+                  error:
+                      problems.composition ??
+                      errors.of('characteristics.rooms'),
+                  onChanged: form.touch,
+                ),
+              ],
+              if (edition)
+                LotEditCharacteristics(form: form)
+              else ...[
+                const LotFormTitle('Options'),
+                AgFormGroup(
+                  children: [
+                    for (final flag in LotFlags.of(sense))
+                      LotOptionRow(
+                        label: flag.label,
+                        icon: flag.icon,
+                        glyph: flag.glyph,
+                        value: form.flags[flag.key] ?? false,
+                        onChanged: (value) => form.setFlag(flag.key, value),
+                      ),
+                    LotOptionRow(
+                      label: 'Annexe d’une autre unité',
+                      icon: LotIcons.annex,
+                      value: form.annex,
+                      onChanged: form.setAnnex,
+                    ),
+                  ],
+                ),
+                if (form.annex)
+                  LotParentBlock(
+                    label: form.parentLabelValue,
+                    error: parentError,
+                    note: form.propertyIdValue == null
+                        ? 'Choisissez d’abord la propriété.'
+                        : null,
+                    onTap: form.propertyIdValue == null ? null : _pickParent,
+                  ),
+                if (!form.more)
+                  AgDisclosureLink(
+                    label:
+                        'Ajouter des détails · $_detailCount champs facultatifs',
+                    onPressed: form.showMore,
+                  ),
+              ],
+              if (model.houseRefused)
+                const LotNote(
+                  'Une maison ne compte qu’un seul lot principal actif. Créez cette unité comme annexe.',
+                  error: true,
                 ),
             ],
-            onChanged: (option) => setState(() {
-              _propertyId = option?.value.id;
-              _propertyName = option?.value.name;
-              _parentId = null;
-              _parentLabel = null;
-            }),
           ),
-        RemotePickerField<UnitOption>(
-          label: 'Lot parent (annexe)',
-          placeholder: 'Aucun : lot principal',
-          clearable: true,
-          valueLabel: _parentLabel,
-          errorText: error('parent_unit_id'),
-          search: _roots,
-          onChanged: (option) => setState(() {
-            _parentId = option?.value.id;
-            _parentLabel = option?.value.reference;
-          }),
-        ),
-        SelectField<String>(
-          label: 'Type de lot *',
-          value: _typeId,
-          errorText: error('unit_type_term_id'),
-          options: [
-            for (final type in widget.data.types)
-              SelectOption(value: type.id, label: type.label),
-          ],
-          onChanged: (id) => setState(() => _typeId = id),
-        ),
-        AppTextField(
-          label: 'Référence *',
-          placeholder: 'A12, RDC gauche…',
-          controller: _reference,
-          errorText: error(UnitFormViewModel.referenceKey),
-          maxLength: 60,
-          textInputAction: TextInputAction.next,
-        ),
-        AppTextField(
-          label: 'Étage',
-          placeholder: '0 pour le rez-de-chaussée',
-          controller: _floor,
-          errorText: error('floor'),
-          keyboardType: const TextInputType.numberWithOptions(signed: true),
-          textInputAction: TextInputAction.next,
-        ),
-        AppTextField(
-          label: 'Surface (m²)',
-          placeholder: '68,5',
-          controller: _surface,
-          errorText: error('surface_hundredths'),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        ),
-        if (specs.isNotEmpty) ...[
-          const FormGroupTitle('Caractéristiques'),
-          CharacteristicsEditor(
-            controller: _characteristics,
-            sense: _sense,
-            errors: errors,
-            localErrors: _localCharacteristics,
-          ),
-        ],
-        TagPicker(
-          tags: widget.data.tags,
-          selected: _tags,
-          onToggle: (id) => setState(
-            () => _tags.contains(id) ? _tags.remove(id) : _tags.add(id),
-          ),
-        ),
-        if (widget.data.fields.isNotEmpty) ...[
-          const FormGroupTitle('Informations complémentaires'),
-          CustomFieldsEditor(
-            controller: _fields,
-            terms: widget.data.terms,
-            errors: errors,
-            localErrors: customErrors,
-          ),
-        ],
-        if (!viewModel.isEdition)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: viewModel.busy ? null : () => _submit(another: true),
-              child: Text(
-                _created == 0
-                    ? 'Créer et ajouter un autre'
-                    : 'Créer et ajouter un autre ($_created créé${_created > 1 ? 's' : ''})',
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class const _Fixed({required final String label, required final String value})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 4,
-      children: [
-        Text(label, style: theme.textTheme.labelLarge),
-        Text(value, style: theme.textTheme.bodyLarge),
-      ],
+        );
+      },
     );
   }
 }

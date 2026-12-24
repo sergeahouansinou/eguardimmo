@@ -1,0 +1,198 @@
+{
+  "data": [
+    {
+      "unit": {
+        "id": "0192a0a0-0000-7000-8000-00000000a001",
+        "reference": "A-1",
+        "property": {
+          "id": "0192a0a0-0000-7000-8000-00000000b001",
+          "name": "Résidence Roy"
+        },
+        "address": {
+          "line1": "12 rue des Lilas",
+          "line2": null,
+          "postal_code": "69003",
+          "city": "Lyon",
+          "country": "FR"
+        },
+        "unit_type": {
+          "id": "0192a0a0-0000-7000-8000-00000000c001",
+          "key": "apartment",
+          "label": "Appartement",
+          "semantic_key": "residential"
+        },
+        "surface_hundredths": 5200,
+        "floor": 1,
+        "characteristics": {},
+        "cover_photo_id": null,
+        "photo_count": 0,
+        "is_archived": false
+      },
+      "occupancy": "rented",
+      "state": "up_to_date",
+      "lease": null,
+      "tenants": [],
+      "mandate": null,
+      "rent": null,
+      "debt": null
+    },
+    {
+      "unit": {
+        "id": "0192a0a0-0000-7000-8000-00000000a002",
+        "reference": "A-2",
+        "property": {
+          "id": "0192a0a0-0000-7000-8000-00000000b001",
+          "name": "Résidence Roy"
+        },
+        "address": {
+          "line1": "12 rue des Lilas",
+          "line2": null,
+          "postal_code": "69003",
+          "city": "Lyon",
+          "country": "FR"
+        },
+        "unit_type": {
+          "id": "0192a0a0-0000-7000-8000-00000000c001",
+          "key": "apartment",
+          "label": "Appartement",
+          "semantic_key": "residential"
+        },
+        "surface_hundredths": 5200,
+        "floor": 1,
+        "characteristics": {},
+        "cover_photo_id": null,
+        "photo_count": 0,
+        "is_archived": false
+      },
+      "occupancy": "rented",
+      "state": "debt",
+      "lease": null,
+      "tenants": [],
+      "mandate": null,
+      "rent": null,
+      "debt": null
+    },
+    {
+      "unit": {
+        "id": "0192a0a0-0000-7000-8000-00000000a003",
+        "reference": "B-1",
+        "property": {
+          "id": "0192a0a0-0000-7000-8000-00000000b001",
+          "name": "Villa des Pins"
+        },
+        "address": {
+          "line1": "12 rue des Lilas",
+          "line2": null,
+          "postal_code": "69003",
+          "city": "Lyon",
+          "country": "FR"
+        },
+        "unit_type": {
+          "id": "0192a0a0-0000-7000-8000-00000000c001",
+          "key": "apartment",
+          "label": "Appartement",
+          "semantic_key": "residential"
+        },
+        "surface_hundredths": 5200,
+        "floor": 1,
+        "characteristics": {},
+        "cover_photo_id": null,
+        "photo_count": 0,
+        "is_archived": false
+      },
+      "occupancy": "vacant",
+      "state": "vacant",
+      "lease": null,
+      "tenants": [],
+      "mandate": null,
+      "rent": null,
+      "debt": null
+    },
+    {
+      "unit": {
+        "id": "0192a0a0-0000-7000-8000-00000000a004",
+        "reference": "B-2",
+        "property": {
+          "id": "0192a0a0-0000-7000-8000-00000000b001",
+          "name": "Villa des Pins"
+        },
+        "address": {
+          "line1": "12 rue des Lilas",
+          "line2": null,
+          "postal_code": "69003",
+          "city": "Lyon",
+          "country": "FR"
+        },
+        "unit_type": {
+          "id": "0192a0a0-0000-7000-8000-00000000c001",
+          "key": "apartment",
+          "label": "Appartement",
+          "semantic_key": "residential"
+        },
+        "surface_hundredths": 5200,
+        "floor": 1,
+        "characteristics": {},
+        "cover_photo_id": null,
+        "photo_count": 0,
+        "is_archived": false
+      },
+      "occupancy": "notice",
+      "state": "notice",
+      "lease": null,
+      "tenants": [],
+      "mandate": null,
+      "rent": null,
+      "debt": null
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 100,
+    "total": 44,
+    "last_page": 44,
+    "as_of": "2026-11-30"
+  },
+  "counts": {
+    "all": 44,
+    "debt": 5,
+    "notice": 2,
+    "vacant": 4,
+    "mandate_renewal": 3
+  },
+  "kpis": {
+    "units": {
+      "total": 44,
+      "rented": 40,
+      "vacant": 4,
+      "under_mandate": 38,
+      "mandants": 9
+    },
+    "month": {
+      "month": "2026-11",
+      "currency": "EUR",
+      "rent_called": {
+        "amount": 1280000,
+        "currency": "EUR"
+      },
+      "rent_collected": {
+        "amount": 1243000,
+        "currency": "EUR"
+      },
+      "collection_rate_basis_points": 9710
+    },
+    "debt": {
+      "amount": {
+        "amount": 310000,
+        "currency": "EUR"
+      },
+      "units": 5
+    }
+  },
+  "facets": {
+    "cities": [],
+    "unit_types": [],
+    "properties": [],
+    "mandants": [],
+    "tenants": []
+  }
+}

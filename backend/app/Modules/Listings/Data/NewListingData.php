@@ -16,5 +16,6 @@ final readonly class NewListingData
         public ListingKind $kind,
         public ListingCategory $category,
         public array $fields,
+        public ?string $unitId = null,
     ) {}
 }

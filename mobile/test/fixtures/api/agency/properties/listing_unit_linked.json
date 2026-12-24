@@ -1,0 +1,47 @@
+{
+  "data": {
+    "id": "01a1ef81-6a00-7000-8000-0000000000b1",
+    "public_ref": "abcdefghjkmn",
+    "kind": "long_term",
+    "category": "apartment",
+    "status": "draft",
+    "title": "Appartement Roy A-1",
+    "description": "Studio calme, proche du marché.",
+    "city": {
+      "slug": "cotonou",
+      "name": "Cotonou",
+      "postal_code": null
+    },
+    "city_id": "01a1ef81-6b00-7000-8000-0000000000c1",
+    "neighbourhood": "Haie Vive",
+    "price": {
+      "amount": 75000,
+      "currency": "XOF"
+    },
+    "price_unit": "month",
+    "deposit": {
+      "amount": 150000,
+      "currency": "XOF"
+    },
+    "capacity": 4,
+    "area_m2": 45,
+    "rooms": 2,
+    "amenities": [
+      "wifi",
+      "kitchen"
+    ],
+    "min_nights": 1,
+    "cancellation_policy": "moderate",
+    "published_at": null,
+    "missing_for_publication": [],
+    "lock_version": 3,
+    "unit_id": "01a1ef81-4fa8-7000-8000-000000000001",
+    "photos": [
+      {
+        "id": "01a1ef81-6c00-7000-8000-0000000000d1",
+        "url": "https://api.eguardimmo.test/api/v1/listings/abcdefghjkmn/photos/01a1ef81-6c00-7000-8000-0000000000d1",
+        "position": 1
+      }
+    ]
+  }
+}

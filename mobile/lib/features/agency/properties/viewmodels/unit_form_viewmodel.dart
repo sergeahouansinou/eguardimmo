@@ -28,6 +28,9 @@ class UnitFormViewModel(
     with GuardedWrites<UnitFormData>, FormFeedback {
   static const referenceKey = 'reference';
 
+  bool referenceTaken = false;
+  bool houseRefused = false;
+
   late final TermCache _terms = TermCache(_catalog, organization);
 
   bool get isEdition => unitId != null;
@@ -58,11 +61,27 @@ class UnitFormViewModel(
 
   Future<void> reloadAfterConflict() {
     clearFeedback();
+    referenceTaken = false;
+    houseRefused = false;
     return load();
+  }
+
+  /// Lot créé le plus récemment : les identifiants sont des UUID v7, donc
+  /// ordonnés par date de création ; le serveur ne trie que par référence.
+  Future<UnitSummary?> lastUnit({String? propertyId}) async {
+    final listing = await _service.units(organization, propertyId: propertyId);
+    UnitSummary? latest;
+    for (final unit in listing.items) {
+      if (unit.archivedAt != null) continue;
+      if (latest == null || unit.id.compareTo(latest.id) > 0) latest = unit;
+    }
+    return latest;
   }
 
   Future<UnitDetail?> submit(UnitDraft draft) async {
     clearFeedback();
+    referenceTaken = false;
+    houseRefused = false;
     final detail = state.dataOrNull?.detail;
     UnitDetail? saved;
     final outcome = await guarded(() async {
@@ -79,6 +98,8 @@ class UnitFormViewModel(
     }, reload: false);
     if (outcome is WriteRejected) {
       applyRejection(outcome, referenceKey: referenceKey);
+      referenceTaken = outcome.code == 'unit_reference_taken';
+      houseRefused = outcome.code == 'house_single_unit';
     }
     notifySafely();
     return outcome is WriteSaved ? saved : null;

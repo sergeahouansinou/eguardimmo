@@ -170,6 +170,8 @@ final class ActivityCatalog
         'planning_task' => 'tâche',
         'housekeeping_task' => 'tâche de ménage',
         'housekeeping_room_state' => 'état de chambre',
+        'inventory_item' => 'article de stock',
+        'inventory_movement' => 'mouvement de stock',
         'property_contact' => 'contact de bien',
     ];
 

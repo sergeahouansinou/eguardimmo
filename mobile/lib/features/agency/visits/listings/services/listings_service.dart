@@ -65,6 +65,21 @@ class const ListingsService(final ApiClient _api) {
         Json.data(await _api.get(_one(organization, id)), 'annonce'),
       );
 
+  Future<Listing?> listingForUnit(String organization, String unitId) async {
+    final rows = Json.dataList(
+      await _api.get(
+        _listings(organization),
+        query: {'unit_id': PathIds.uuid(unitId), 'per_page': 100},
+      ),
+      'annonces',
+    );
+    for (final entry in rows) {
+      final listing = Listing.fromJson(Json.object(entry, 'annonce'));
+      if (!listing.isArchived) return listing;
+    }
+    return null;
+  }
+
   Future<Listing> create(String organization, ListingDraft draft) async =>
       Listing.fromJson(
         Json.data(

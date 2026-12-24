@@ -4,9 +4,16 @@ declare(strict_types=1);
 
 $autres = ['Accounting', 'Catalog', 'Documents', 'Leases', 'Mandates', 'Parties', 'Properties', 'Rent', 'Invoicing', 'Recovery', 'Messaging', 'Reporting', 'Payments', 'Inspections', 'Maintenance', 'Planning', 'Notifications', 'Bookings'];
 
-arch('Listings ne dépend que de Geography, d\'Organizations (nom public) et d\'Identity (compte)')
+arch('Listings ne dépend que de Geography, de Properties (lot de l\'annonce), d\'Organizations (nom public) et d\'Identity (compte)')
     ->expect('App\Modules\Listings')
-    ->not->toUse(array_map(fn (string $nom): string => "App\\Modules\\{$nom}", $autres));
+    ->not->toUse(array_map(fn (string $nom): string => "App\\Modules\\{$nom}", array_values(array_diff($autres, ['Properties']))));
+
+arch('Listings n\'importe de Properties que sa PublicApi')
+    ->expect('App\Modules\Listings')
+    ->not->toUse(array_map(
+        fn (string $dossier): string => 'App\\Modules\\Properties\\'.$dossier,
+        ['Actions', 'Http', 'Models', 'Queries', 'Support', 'Policies', 'Listeners', 'Database', 'Events'],
+    ));
 
 arch('Geography ne dépend d\'aucun autre module')
     ->expect('App\Modules\Geography')

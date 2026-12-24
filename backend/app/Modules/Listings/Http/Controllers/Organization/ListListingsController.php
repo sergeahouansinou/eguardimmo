@@ -13,7 +13,7 @@ final class ListListingsController
 {
     public function __invoke(ListOrganizationListingsRequest $request, OrganizationListings $annonces): AnonymousResourceCollection
     {
-        $page = $annonces->page($request->status(), $request->perPage(), $request->cursorValue());
+        $page = $annonces->page($request->status(), $request->unitId(), $request->perPage(), $request->cursorValue());
 
         return ListingResource::collection($page->items)->additional(['meta' => ['has_more' => $page->hasMore, 'next_cursor' => $page->nextCursor]]);
     }

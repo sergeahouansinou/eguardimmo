@@ -45,6 +45,7 @@ final class ListingResource extends JsonResource
             'cancellation_policy' => $a->cancellationPolicy->value,
             'published_at' => $a->publishedAt?->toIso8601String(),
             'missing_for_publication' => $a->missing,
+            'unit_id' => $a->unitId,
             'lock_version' => $a->lockVersion,
             'photos' => array_map(fn (ListingPhotoData $p): array => (new ListingPhotoResource($p))->toArray($request), $a->photos),
         ];

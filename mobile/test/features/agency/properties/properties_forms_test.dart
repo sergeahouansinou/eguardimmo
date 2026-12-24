@@ -1,5 +1,6 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/features/agency/properties/models/drafts.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/api_fixtures.dart';
@@ -83,6 +84,14 @@ void main() {
   });
 
   group('formulaire lot', () {
+    Finder reference() => find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField && widget.decoration?.hintText == 'Ex : A-12',
+    );
+    Finder field(String hint) => find.byWidgetPredicate(
+      (widget) => widget is TextField && widget.decoration?.hintText == hint,
+    );
+
     testWidgets('référence déjà prise : message sous le champ', (tester) async {
       final server = PropertiesApi();
       server.script['POST /units'] = [
@@ -100,12 +109,9 @@ void main() {
         ),
         server: server,
       );
-      await tapText(tester, 'Choisir');
-      await tapText(tester, 'Appartement');
-      expect(find.text('Pièces'), findsOneWidget);
-      await tester.enterText(fieldAt(0), 'A-1');
-      await tapText(tester, 'Créer le lot');
-      expect(find.textContaining('déjà utilisée'), findsOneWidget);
+      await tester.enterText(reference(), 'A-1');
+      await tapText(tester, 'Créer l’unité');
+      expect(find.textContaining('porte déjà cette référence'), findsOneWidget);
     });
 
     testWidgets('surface « 68,5 » envoyée en centièmes entiers', (
@@ -119,11 +125,10 @@ void main() {
           propertyName: 'Résidence Roy',
         ),
       );
-      await tapText(tester, 'Choisir');
-      await tapText(tester, 'Appartement');
-      await tester.enterText(fieldAt(0), 'A-7');
-      await tester.enterText(fieldAt(2), '68,5');
-      await tapText(tester, 'Créer le lot');
+      await tester.enterText(reference(), 'A-7');
+      await tapText(tester, 'Ajouter des détails · 6 champs facultatifs');
+      await tester.enterText(field('0,00'), '68,5');
+      await tapText(tester, 'Créer l’unité');
       final body = bodyOf(writesOf(app).single);
       expect(body['surface_hundredths'], 6850);
       expect(body['reference'], 'A-7');
@@ -141,9 +146,8 @@ void main() {
           propertyName: 'Résidence Roy',
         ),
       );
-      await tapText(tester, 'Créer le lot');
-      expect(find.text('La référence est obligatoire.'), findsOneWidget);
-      expect(find.text('Choisissez un type de lot.'), findsOneWidget);
+      await tapText(tester, 'Créer l’unité');
+      expect(find.text('Ce champ est requis'), findsOneWidget);
       expect(writesOf(app), isEmpty);
     });
   });
