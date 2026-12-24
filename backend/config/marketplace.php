@@ -8,6 +8,9 @@ return [
 
     'pending_payment_minutes' => 30,
 
+    // Délai de paiement d'un séjour saisi par l'agence (le voyageur ne règle pas en ligne). [À RENSEIGNER] : 24 h par défaut.
+    'agency_pending_payment_minutes' => 1440,
+
     'max_nights' => 90,
 
     // Fuseau qui date « aujourd'hui » pour les arrivées et les annulations : celui des logements, pas celui du serveur.

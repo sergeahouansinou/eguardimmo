@@ -88,6 +88,10 @@ abstract final class RouteName() {
   static const agencyTenant = '$agencyTenantsHome/fiche';
   static const agencyTenantNew = '$agencyTenantsHome/nouveau';
   static const agencyTenantEdit = '$agencyTenantsHome/modifier';
+  static const agencyTenantImport = '$agencyTenantsHome/importer';
+  static const agencyTenantOpeningBalance =
+      '$agencyTenantsHome/solde-ouverture';
+  static const agencyTenantReceipts = '$agencyTenantsHome/quittances';
   static const agencyRecoveryHome = '$agencyHome/recouvrement';
   static const agencyRecoveryCase = '$agencyRecoveryHome/dossier';
   static const agencyRecoveryOpen = '$agencyRecoveryHome/ouvrir';
@@ -99,6 +103,11 @@ abstract final class RouteName() {
   static const agencyLeasesHome = '$agencyHome/baux';
   static const agencyLeaseForm = '$agencyLeasesHome/formulaire';
   static const agencyLeaseAction = '$agencyLeasesHome/action';
+  static const agencyLeasePropertyChoice = '$agencyLeasesHome/choix-bien';
+  static const agencyLeaseUnitChoice = '$agencyLeasesHome/choix-logement';
+  static const agencyLeaseTermination = '$agencyLeasesHome/resiliation';
+  static const agencyLeaseRenewal = '$agencyLeasesHome/renouvellement';
+  static const agencyLeaseAttestation = '$agencyLeasesHome/attestation';
   static const agencyVisitsHome = '$agencyHome/visites';
   static const agencyVisit = '$agencyVisitsHome/detail';
   static const agencyVisitForm = '$agencyVisitsHome/formulaire';
@@ -145,6 +154,13 @@ abstract final class RouteName() {
   static const agencyMandateNew = '$agencyMandatesHome/nouveau';
   static const agencyMandants = '$agencyMandatesHome/mandants';
   static const agencyMandateTerms = '$agencyMandatesHome/honoraires';
+  static const agencyLeadsHome = '$agencyHome/leads';
+  static const agencyLead = '$agencyLeadsHome/detail';
+  static const agencyLeadNew = '$agencyLeadsHome/nouveau';
+  static const agencyReservationsHome = '$agencyHome/reservations';
+  static const agencyReservation = '$agencyReservationsHome/detail';
+  static const agencyReservationNew = '$agencyReservationsHome/nouvelle';
+  static const agencyReservationCalendar = '$agencyReservationsHome/calendrier';
   static const agencyReportsHome = '$agencyHome/rapports';
   static const agencyReport = '$agencyReportsHome/detail';
   static const agencyAnalytics = '$agencyReportsHome/analytique';

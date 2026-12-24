@@ -1,0 +1,8 @@
+{
+ "type": "https://api.example.test/problems/not_found",
+ "title": "Introuvable",
+ "status": 404,
+ "detail": "Ressource introuvable.",
+ "code": "not_found",
+ "request_id": "01a29897-a752-7030-bfc2-fd8372e3c86c"
+}

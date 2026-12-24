@@ -3,6 +3,7 @@ import '../../../../core/services/api_exception.dart';
 import '../../../../core/utils/cursor_pages.dart';
 import '../../../../core/utils/json_reader.dart';
 import '../../../../core/utils/path_ids.dart';
+import '../../leases/models/lease_detail.dart' as detail;
 import '../../recovery/models/debt_row.dart';
 import '../models/tenancy.dart';
 import '../models/tenant_input.dart';
@@ -18,6 +19,7 @@ class TenantsService(final ApiClient _api) {
   static const _tenancyBatch = 100;
 
   String? _country;
+  String? _currency;
 
   Future<List<TenantSummary>> list(String organization, Debtors debtors) async {
     final parties = await _parties(organization);
@@ -54,6 +56,7 @@ class TenantsService(final ApiClient _api) {
       state: TenantState.of(lines),
       leasesCount: own.length,
       unitLabel: (live ?? own.firstOrNull)?.unitLabel,
+      leaseId: (live ?? own.firstOrNull)?.leaseId,
       debt: debt?.outstanding,
       daysOverdue: debt?.daysOverdue,
     );
@@ -229,15 +232,23 @@ class TenantsService(final ApiClient _api) {
   Future<List<LeaseParty>> leaseParties(
     String organization,
     String lease,
+  ) async => (await leaseDetail(organization, lease)).parties;
+
+  Future<({List<LeaseParty> parties, detail.Lease lease})> leaseDetail(
+    String organization,
+    String lease,
   ) async {
     final data = Json.data(
       await _api.get('${_base(organization)}/leases/${PathIds.uuid(lease)}'),
       'bail',
     );
-    return [
-      for (final entry in Json.list(data['parties'], 'parties du bail'))
-        LeaseParty.fromJson(Json.object(entry, 'partie')),
-    ];
+    return (
+      parties: [
+        for (final entry in Json.list(data['parties'], 'parties du bail'))
+          LeaseParty.fromJson(Json.object(entry, 'partie')),
+      ],
+      lease: detail.Lease.fromJson(data),
+    );
   }
 
   Future<LeaseBalance> leaseBalance(String organization, String lease) async =>
@@ -331,7 +342,7 @@ class TenantsService(final ApiClient _api) {
         body: {
           'kind': input.kind.key,
           ...input.identity(),
-          'language': 'fr',
+          'language': input.language,
           if (allowDuplicate) 'allow_duplicate': true,
           if (address != null) 'address': address.toJson(),
           if (input.profession.trim().isNotEmpty)
@@ -370,6 +381,7 @@ class TenantsService(final ApiClient _api) {
       base,
       body: {
         'lock_version': current.lockVersion,
+        'language': input.language,
         ...input.identity(),
         'address': address?.toJson(),
         'profession': input.profession.trim().isEmpty
@@ -455,10 +467,20 @@ class TenantsService(final ApiClient _api) {
   }
 
   Future<String> _organizationCountry(String organization) async {
-    final cached = _country;
-    if (cached != null) return cached;
+    await _organization(organization);
+    return _country!;
+  }
+
+  Future<String> currency(String organization) async {
+    await _organization(organization);
+    return _currency!;
+  }
+
+  Future<void> _organization(String organization) async {
+    if (_country != null && _currency != null) return;
     final data = Json.data(await _api.get(_base(organization)), 'agence');
-    return _country = Json.string(data, 'country');
+    _country = Json.string(data, 'country');
+    _currency = Json.string(data, 'currency');
   }
 
   String _base(String organization) => '/org/${PathIds.segment(organization)}';

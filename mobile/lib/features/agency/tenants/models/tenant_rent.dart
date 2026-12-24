@@ -115,10 +115,12 @@ class const TenantAccess({
   required final TenantAccessStatus status,
   final String? emailHint,
   final DateTime? expiresAt,
+  final DateTime? linkedAt,
 }) {
   factory TenantAccess.fromJson(Map<String, Object?> json) => TenantAccess(
     status: TenantAccessStatus.parse(Json.string(json, 'status')),
     emailHint: Json.stringOrNull(json, 'email_hint'),
     expiresAt: Json.dateOrNull(json, 'expires_at'),
+    linkedAt: Json.dateOrNull(json, 'linked_at'),
   );
 }

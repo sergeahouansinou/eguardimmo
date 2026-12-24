@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Bookings\Data;
 
+use App\Modules\Bookings\Enums\BookingSource;
 use App\Modules\Bookings\Enums\BookingStatus;
 use App\Modules\Listings\Data\ListingSummaryData;
 use App\Modules\Listings\Enums\CancellationPolicy;
@@ -32,7 +33,11 @@ final readonly class BookingViewData
         public ?string $cancelReason,
         public ?int $refundMinor,
         public ?string $travelerFirstName,
+        public BookingSource $source,
+        public ?int $serviceFeeBasisPoints,
+        public CarbonImmutable $createdAt,
         public ?int $refundPercent = null,
         public ?int $refundEstimateMinor = null,
+        public ?CancellationPreviewData $cancellation = null,
     ) {}
 }

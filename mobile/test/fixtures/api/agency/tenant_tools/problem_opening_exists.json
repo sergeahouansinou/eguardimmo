@@ -1,0 +1,8 @@
+{
+ "type": "https://api.example.test/problems/opening_balance_exists",
+ "title": "Solde d'ouverture existant",
+ "status": 409,
+ "detail": "Un solde d'ouverture existe déjà pour ce bail.",
+ "code": "opening_balance_exists",
+ "request_id": "01a29897-a752-7030-bfc2-fd8372e3c86b"
+}

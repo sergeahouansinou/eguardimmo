@@ -13,6 +13,8 @@ class AttachmentPicker() {
     'jpeg': 'image/jpeg',
     'png': 'image/png',
     'webp': 'image/webp',
+    'csv': 'text/csv',
+    'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   };
 
   Future<List<PickedAttachment>> pick({

@@ -1,7 +1,8 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
 import 'package:eguardimmo/core/routes/router_manager.dart';
-import 'package:eguardimmo/core/widgets/app_sheet.dart';
+import 'package:eguardimmo/features/agency/kit/kit_fields.dart';
+import 'package:eguardimmo/features/agency/kit/kit_overlays.dart';
 import 'package:eguardimmo/features/agency/mandates/services/mandate_files_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,9 +81,27 @@ Future<void> pickToday(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> pickDate(WidgetTester tester, String label) async {
+  final field = pickField(label);
+  await tester.ensureVisible(field.first);
+  await tester.tap(field.first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+}
+
+Finder pickField(String label) => find.byWidgetPredicate(
+  (widget) => widget is KitPickField && widget.semanticLabel == label,
+);
+
+Finder fieldLabel(String text) => find.descendant(
+  of: find.byType(KitSheetBody),
+  matching: find.textContaining(text, findRichText: true),
+);
+
 Finder sheetFields() => find.descendant(
-  of: find.byType(AppSheet),
-  matching: find.byType(TextFormField),
+  of: find.byType(KitSheetBody),
+  matching: find.byType(TextField),
 );
 
 class FakeMandatePicker({final FakePlatformFile? file})

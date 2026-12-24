@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/min_nights_not_met",
+  "title": "Séjour trop court",
+  "status": 422,
+  "detail": "Ce logement exige un nombre minimal de nuits.",
+  "code": "min_nights_not_met",
+  "request_id": "01a1ef81-9999-7000-8000-000000000021"
+}

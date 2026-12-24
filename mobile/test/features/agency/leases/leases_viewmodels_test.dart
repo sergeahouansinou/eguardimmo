@@ -8,8 +8,10 @@ import 'package:eguardimmo/features/agency/leases/viewmodels/leases_list_viewmod
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/agency_api.dart';
+import '../../../helpers/api_fixtures.dart';
 import '../../../helpers/fakes.dart';
 import 'support/leases_api.dart';
+import 'support/leases_harness.dart' show apiEmptyPage;
 
 typedef _Setup = ({FakeApiClient client, LeasesApi server});
 
@@ -52,25 +54,52 @@ void main() {
     );
 
     test(
-      'un filtre de phase est envoyé au serveur, jamais appliqué en local',
+      'onglets et régime filtrent en local ; seule l’archive part au serveur',
       () async {
-        final (:client, server: _) = _setup();
+        final (:client, :server) = _setup();
+        server.page = apiFixture('agency/leases/list_page');
+        server.pageNext = apiEmptyPage();
         final list = LeasesListViewModel(LeasesService(client), agencyOrgId);
         await list.load();
-        await list.select(LeaseListFilter.running);
-        expect(client.calls.last.query?['phase'], 'running');
-        await list.select(LeaseListFilter.archivedOnly);
+        await pumpEventQueue();
+        final reads = client.calls.length;
+        expect(list.count(LeaseStatusTab.all), 6);
+        expect(list.count(LeaseStatusTab.running), 3);
+        list.selectTab(LeaseStatusTab.notice);
+        expect(list.visible.map((l) => l.reference), ['BAIL-2026-0011']);
+        list.selectTab(LeaseStatusTab.running);
+        await list.applyFilters(
+          regime: LeaseRegimeFilter.furnished,
+          archived: false,
+        );
+        expect(list.visible.map((l) => l.reference), ['BAIL-2026-0002']);
+        expect(list.filtersActive, isTrue);
+        expect(client.calls, hasLength(reads));
+        await list.applyFilters(regime: LeaseRegimeFilter.all, archived: true);
+        await pumpEventQueue();
         expect(client.calls.last.query?['archived'], 1);
         expect(client.calls.last.query?.containsKey('phase'), isFalse);
+        await list.resetFilters();
+        await pumpEventQueue();
+        expect(list.archived, isFalse);
+        expect(list.filtersActive, isFalse);
       },
     );
 
-    test('la recherche par référence part au serveur', () async {
-      final (:client, server: _) = _setup();
+    test('la recherche se fait en local, sans accent ni casse', () async {
+      final (:client, :server) = _setup();
+      server.page = apiFixture('agency/leases/list_page');
+      server.pageNext = apiEmptyPage();
       final list = LeasesListViewModel(LeasesService(client), agencyOrgId);
       await list.load();
-      await list.search('  2026-0001 ');
-      expect(client.calls.last.query?['q'], '2026-0001');
+      await pumpEventQueue();
+      final reads = client.calls.length;
+      list.search('  2026-0011 ');
+      expect(list.query, '2026-0011');
+      expect(list.visible.map((l) => l.reference), ['BAIL-2026-0011']);
+      list.search('zzz');
+      expect(list.visible, isEmpty);
+      expect(client.calls, hasLength(reads));
     });
 
     test(

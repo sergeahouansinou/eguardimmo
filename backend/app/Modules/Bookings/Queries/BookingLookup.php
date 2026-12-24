@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Bookings\Queries;
 
+use App\Modules\Bookings\Enums\BookingSource;
 use App\Modules\Bookings\Enums\BookingStatus;
 use App\Modules\Bookings\Enums\ErrorCode;
 use App\Modules\Bookings\Models\Booking;
@@ -19,11 +20,11 @@ use Illuminate\Support\Str;
 final class BookingLookup
 {
     /**
-     * La réservation d'un autre voyageur est introuvable, au même titre qu'une réservation inconnue.
+     * La réservation d'un autre voyageur est introuvable, au même titre qu'une réservation inconnue. Une réservation saisie par l'agence n'est jamais celle d'un compte voyageur.
      */
     public function owned(string $userId, string $id, bool $verrou = false): Booking
     {
-        $requete = AcrossOrganizations::query(Booking::class)->where('user_id', $userId);
+        $requete = AcrossOrganizations::query(Booking::class)->where('user_id', $userId)->where('source', BookingSource::Traveler->value);
 
         if ($verrou) {
             $requete->lockForUpdate();
@@ -55,6 +56,7 @@ final class BookingLookup
     {
         return AcrossOrganizations::query(Booking::class)
             ->where('user_id', $userId)
+            ->where('source', BookingSource::Traveler->value)
             ->where('status', BookingStatus::PendingPayment->value)
             ->where('expires_at', '>', $now)
             ->when($listingId !== null, fn (Builder $q) => $q->where('listing_id', $listingId))

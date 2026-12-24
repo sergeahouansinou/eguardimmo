@@ -54,6 +54,14 @@ Object? _withLeaseDetail(RecordedCall call) {
       RegExp(r'/leases/[0-9a-f-]{36}/terms$').hasMatch(path)) {
     return apiFixture('agency/leases/lease_terms');
   }
+  if (call.method == 'GET' &&
+      RegExp(r'/reporting/leases/[0-9a-f-]{36}$').hasMatch(path)) {
+    return apiFixture('agency/leases/detail_tenancy');
+  }
+  if (call.method == 'GET' &&
+      RegExp(r'/rent/leases/[0-9a-f-]{36}/balance$').hasMatch(path)) {
+    return apiFixture('agency/leases/detail_balance');
+  }
   return agencyApi(call);
 }
 
@@ -445,9 +453,9 @@ void main() {
       await _tapText(tester, 'Baux');
       await tester.tap(find.text('Édouard Gillet, Léa Gillet'));
       await tester.pumpAndSettle();
-      expect(find.text('Bail BAIL-2026-0001'), findsOneWidget);
-      expect(find.text('Régime'), findsOneWidget);
-      expect(find.text('Début'), findsOneWidget);
+      expect(find.text('BAIL-2026-0001'), findsOneWidget);
+      expect(find.text('Appels de loyer & quittances'), findsOneWidget);
+      expect(find.text('Finances'), findsOneWidget);
     });
 
     testWidgets('interventions : tri par priorité depuis la feuille', (

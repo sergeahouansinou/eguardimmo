@@ -1,0 +1,60 @@
+{
+  "data": {
+    "id": "01a1ef81-b000-7000-8000-000000000098",
+    "reference": "SB-2026-000098",
+    "status": "pending_payment",
+    "source": "agency",
+    "listing": {
+      "ref": "defghjkmnpqr",
+      "title": "Villa avec jardin",
+      "city": "Limeil-Brévannes"
+    },
+    "traveler": {
+      "first_name": "Karim"
+    },
+    "check_in": "2026-12-10",
+    "check_out": "2026-12-13",
+    "nights": 3,
+    "guests": 4,
+    "nightly": {
+      "amount": 28000,
+      "currency": "EUR"
+    },
+    "subtotal": {
+      "amount": 84000,
+      "currency": "EUR"
+    },
+    "service_fee": {
+      "amount": 6720,
+      "currency": "EUR"
+    },
+    "service_fee_rate": 800,
+    "total": {
+      "amount": 90720,
+      "currency": "EUR"
+    },
+    "cancellation_policy": "moderate",
+    "created_at": "2026-11-21T16:00:00+00:00",
+    "expires_at": "2026-11-22T16:00:00+00:00",
+    "confirmed_at": null,
+    "cancelled_at": null,
+    "cancel_reason": null,
+    "refund": null,
+    "cancellation": {
+      "policy": "moderate",
+      "rules": [
+        {
+          "min_days": 5,
+          "percent": 100
+        }
+      ],
+      "cancellable": true,
+      "days_until_arrival": 18,
+      "refund_percent": 100,
+      "refund": {
+        "amount": 0,
+        "currency": "EUR"
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "data": [
+    {
+      "id": "01a1ef81-d100-7000-8000-000000000001",
+      "name": "Appartement T3 · Limeil-Brévannes",
+      "type": "building",
+      "address": {
+        "line1": "Rue Émile Zola",
+        "line2": null,
+        "postal_code": "94450",
+        "city": "Limeil-Brévannes",
+        "country": "FR"
+      },
+      "active_units_count": 1,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-d100-7000-8000-000000000002",
+      "name": "Résidence Les Palmiers",
+      "type": "building",
+      "address": {
+        "line1": "Rue de Bellevue",
+        "line2": null,
+        "postal_code": "77100",
+        "city": "Boissy-Saint-Léger",
+        "country": "FR"
+      },
+      "active_units_count": 3,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-d100-7000-8000-000000000003",
+      "name": "Villa avec jardin",
+      "type": "building",
+      "address": {
+        "line1": "Allée des Tilleuls",
+        "line2": null,
+        "postal_code": "94450",
+        "city": "Limeil-Brévannes",
+        "country": "FR"
+      },
+      "active_units_count": 1,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-d100-7000-8000-000000000004",
+      "name": "Studio Carrières-sous-Poissy",
+      "type": "building",
+      "address": {
+        "line1": "Rue de la Senette",
+        "line2": null,
+        "postal_code": "78955",
+        "city": "Carrières-sous-Poissy",
+        "country": "FR"
+      },
+      "active_units_count": 1,
+      "archived_at": null
+    },
+    {
+      "id": "01a1ef81-d100-7000-8000-000000000005",
+      "name": "Terrain Champs-sur-Marne",
+      "type": "building",
+      "address": {
+        "line1": "Rue des Érables",
+        "line2": null,
+        "postal_code": "77420",
+        "city": "Champs-sur-Marne",
+        "country": "FR"
+      },
+      "active_units_count": 0,
+      "archived_at": null
+    }
+  ],
+  "links": {
+    "first": null,
+    "last": null,
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "path": "https://api.eguardimmo.test/api/v1/org/01a1ef81-4fa4-73ad-ab23-9b20322e4204/properties",
+    "per_page": 100,
+    "next_cursor": null,
+    "prev_cursor": null
+  }
+}

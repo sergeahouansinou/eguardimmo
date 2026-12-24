@@ -48,8 +48,6 @@ class const LeaseActionScreen({super.key, required final LeaseActionArgs args})
         lease: lease,
         noticeRequestId: args.noticeRequestId,
       ),
-      LeaseActionKind.terminate => LeaseTerminateForm(lease: lease),
-      LeaseActionKind.renew => LeaseRenewForm(view: view),
       LeaseActionKind.addParty => AddLeasePartyForm(lease: lease),
       LeaseActionKind.endParty => EndLeasePartyForm(
         lease: lease,

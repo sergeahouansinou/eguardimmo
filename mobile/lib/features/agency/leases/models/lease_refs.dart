@@ -57,4 +57,6 @@ class const ComponentRef({
   bool get isDeposit => semanticKey == 'deposit';
 
   bool get isRent => semanticKey == 'rent';
+
+  bool get isCharges => semanticKey == 'charges';
 }

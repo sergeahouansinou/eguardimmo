@@ -19,6 +19,7 @@ class const TenantInput({
   final String city = '',
   final IdentifierScheme? idScheme,
   final String idNumber = '',
+  final String language = 'fr',
 }) {
   factory TenantInput.from(TenantProfile profile) => TenantInput(
     kind: profile.kind,
@@ -34,6 +35,7 @@ class const TenantInput({
     addressLine2: profile.address?.line2 ?? '',
     postalCode: profile.address?.postalCode ?? '',
     city: profile.address?.city ?? '',
+    language: profile.language,
   );
 
   bool get hasAddress =>

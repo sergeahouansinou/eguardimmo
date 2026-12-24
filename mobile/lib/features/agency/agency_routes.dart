@@ -16,6 +16,7 @@ import 'documents/documents_routes.dart';
 import 'home/services/agency_home_service.dart';
 import 'home/viewmodels/agency_home_viewmodels.dart';
 import 'inspections/inspections_routes.dart';
+import 'leads/leads_routes.dart';
 import 'leases/leases_routes.dart';
 import 'maintenance/detail/intervention_detail_routes.dart';
 import 'maintenance/maintenance_routes.dart';
@@ -27,6 +28,7 @@ import 'planning/planning_routes.dart';
 import 'properties/properties_routes.dart';
 import 'recovery/recovery_routes.dart';
 import 'reports/reports_routes.dart';
+import 'reservations/reservations_routes.dart';
 import 'screens/agency_home_screen.dart';
 import 'screens/portfolio_screen.dart';
 import 'screens/unpaid_detail_screen.dart';
@@ -181,6 +183,8 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
         agencyCompliancePage(name, arguments) ??
         agencyInspectionsPage(name, arguments) ??
         agencyMandatesPage(name, arguments) ??
+        agencyLeadsPage(name, arguments) ??
+        agencyReservationsPage(name, arguments) ??
         agencyReportsPage(name, arguments),
 };
 

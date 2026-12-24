@@ -1,217 +1,269 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/documents/document_viewer.dart';
-import '../../../../core/media/media_repository.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/async_body.dart';
-import '../../../../core/widgets/confirm_sheet.dart';
-import '../../../../core/widgets/inline_message.dart';
-import '../../../../core/widgets/sub_page_scaffold.dart';
-import '../../../../core/widgets/underline_tabs.dart';
-import '../../../../core/widgets/write_reporting.dart';
-import '../../recovery/models/debt_row.dart';
-import '../../recovery/models/open_case_target.dart';
+import '../../documents/models/library_document.dart';
+import '../../kit/kit_buttons.dart';
+import '../../kit/kit_dock.dart';
+import '../../kit/kit_frame.dart';
+import '../../kit/kit_sections.dart';
+import '../../kit/kit_style.dart';
+import '../../money/rent/models/payment_commands.dart';
+import '../../money/rent/rent_route_names.dart';
 import '../../viewmodels/agency_access_viewmodels.dart';
+import '../models/opening_balance_args.dart';
 import '../models/tenant_detail.dart';
+import '../models/tenant_lease_facts.dart';
 import '../models/tenant_party.dart';
+import '../models/tenant_receipts.dart';
 import '../viewmodels/tenants_viewmodels.dart';
-import '../widgets/invite_sheet.dart';
-import '../widgets/tenant_debt_tab.dart';
-import '../widgets/tenant_leases_tab.dart';
-import '../widgets/tenant_money_tabs.dart';
-import '../widgets/tenant_overview_tab.dart';
+import '../widgets/detail/tenant_actions.dart';
+import '../widgets/detail/tenant_documents_tab.dart';
+import '../widgets/detail/tenant_header.dart';
+import '../widgets/detail/tenant_info_tab.dart';
+import '../widgets/detail/tenant_leases_tab.dart';
+import '../widgets/detail/tenant_money_tabs.dart';
+import '../widgets/detail/tenant_shortcuts.dart';
+import '../widgets/detail/tenant_tab_bar.dart';
+import '../widgets/tenant_dialog.dart';
+import '../widgets/tenant_file_sheet.dart';
+import '../widgets/tenant_icons.dart';
 
-/// Fiche locataire : identité, baux, dette et relances, paiements, documents.
+/// Fiche locataire : héros, finances, logement, raccourcis et cinq onglets.
 class const TenantDetailScreen({super.key, final int initialTab = 0})
     extends StatefulWidget {
   @override
   State<TenantDetailScreen> createState() => _TenantDetailScreenState();
 }
 
-class _TenantDetailScreenState()
-    extends State<TenantDetailScreen>
-    with WriteReporting<TenantDetailScreen> {
-  static const _labels = ['Aperçu', 'Baux', 'Dette', 'Paiements', 'Documents'];
-  late int _tab = widget.initialTab.clamp(0, _labels.length - 1);
+class _TenantDetailScreenState() extends State<TenantDetailScreen> {
+  late int _tab = widget.initialTab.clamp(0, TenantTabs.labels.length - 1);
 
-  Future<void> _remind(TenantDetailViewModel viewModel, DebtRow debt) async {
-    final confirmed = await confirmAction(
+  Future<void> _open(String route, {Object? arguments}) async {
+    final viewModel = context.read<TenantDetailViewModel>();
+    await Navigator.pushNamed<Object?>(context, route, arguments: arguments);
+    if (mounted) await viewModel.load();
+  }
+
+  Future<void> _collect(TenantDetail detail) {
+    final lease = detail.liveLease ?? detail.currentLease;
+    final unpaid = TenantReceipts.finances(
+      TenantReceipts.of(detail.installments),
+      detail.currency,
+    ).unpaid;
+    return _open(
+      RentRoutes.newPayment,
+      arguments: lease == null
+          ? null
+          : PaymentTarget(
+              leaseId: lease.line.leaseId,
+              suggested: unpaid.minor > 0 ? unpaid : null,
+            ),
+    );
+  }
+
+  Future<void> _pickFile(bool identity) async {
+    final viewModel = context.read<TenantDetailViewModel>();
+    final file = await pickTenantFile(
       context,
-      title: 'Relancer ${debt.partyName} ?',
+      title: identity ? 'Remplacer la pièce d’identité' : 'Ajouter un document',
+      cameraLabel: 'Appareil photo',
+      galleryLabel: 'Galerie photo',
+    );
+    if (file == null || !mounted) return;
+    final result = identity
+        ? await viewModel.replaceIdentity(file)
+        : await viewModel.addDocument(file);
+    if (!mounted) return;
+    TenantActions.report(
+      context,
+      result,
+      identity ? 'Pièce d’identité mise à jour' : 'Document ajouté',
+    );
+  }
+
+  Future<void> _archiveDocument(LibraryDocument document) async {
+    final viewModel = context.read<TenantDetailViewModel>();
+    final confirmed = await showTenantConfirm(
+      context,
+      title: 'Archiver ce document ?',
       message:
-          'Une notification de rappel part dans l’espace du locataire. '
-          'Il ne reçoit pas deux relances le même jour.',
-      confirmLabel: 'Envoyer la relance',
-      keepLabel: 'Revenir',
-      destructive: false,
+          '« ${document.file.name} » quitte la liste ; il reste conservé et peut être restauré depuis les documents de l’agence.',
+      confirmLabel: 'Archiver',
     );
     if (!confirmed || !mounted) return;
-    final done = await report(() => viewModel.remind(debt), 'Relance traitée.');
-    if (done && mounted) {
-      final outcome = viewModel.lastReminder?.outcome;
-      if (outcome != null) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(outcome.label)));
-      }
-    }
+    final result = await viewModel.archiveDocument(document);
+    if (!mounted) return;
+    TenantActions.report(context, result, 'Document archivé');
   }
 
-  Future<void> _invite(
-    TenantDetailViewModel viewModel,
-    TenantProfile profile,
-  ) async {
-    final email = await showAppSheet<String>(
-      context,
-      builder: (_) => InviteSheet(
-        initialEmail: profile.primary(ContactType.email)?.value ?? '',
+  Widget? _dock(TenantDetailViewModel viewModel, TenantDetail detail) {
+    final lease = detail.liveLease ?? detail.currentLease;
+    return switch (_tab) {
+      TenantTabs.receipts => KitDock(
+        primaryLabel: 'Actions et relances',
+        primaryIcon: KitIcons.bell,
+        onPrimary: () => _open(
+          RouteName.agencyTenantReceipts,
+          arguments: ResourceArgs(viewModel.partyId),
+        ),
       ),
-    );
-    if (email == null || !mounted) return;
-    await report(() => viewModel.inviteAccess(email), 'Invitation envoyée.');
+      TenantTabs.payments when lease != null => KitDock(
+        primaryLabel: 'Enregistrer un paiement',
+        primaryIcon: KitIcons.plus,
+        onPrimary: () => _collect(detail),
+      ),
+      _ => null,
+    };
   }
 
-  Future<void> _revoke(TenantDetailViewModel viewModel) async {
-    final confirmed = await confirmAction(
-      context,
-      title: 'Révoquer l’accès du locataire ?',
-      message: 'Le locataire ne pourra plus ouvrir son espace avant une nouvelle invitation.',
-      confirmLabel: 'Révoquer',
-      keepLabel: 'Revenir',
-      destructive: true,
-    );
-    if (!confirmed || !mounted) return;
-    await report(viewModel.revokeAccess, 'Accès révoqué.');
-  }
-
-  Future<void> _archive(
+  List<Widget> _tabBody(
     TenantDetailViewModel viewModel,
-    TenantProfile profile,
-  ) async {
-    final archive = !profile.isArchived;
-    final confirmed = await confirmAction(
-      context,
-      title: archive ? 'Archiver ce locataire ?' : 'Restaurer ce locataire ?',
-      message: archive
-          ? 'La fiche reste consultable et ses données sont conservées.'
-          : 'La fiche redevient active.',
-      confirmLabel: archive ? 'Archiver' : 'Restaurer',
-      keepLabel: 'Revenir',
-      destructive: false,
-    );
-    if (!confirmed || !mounted) return;
-    await report(
-      () => viewModel.setArchived(archived: archive),
-      archive ? 'Locataire archivé.' : 'Locataire restauré.',
-    );
-  }
-
-  Future<void> _openDocument(String title, String path) {
-    final media = context.read<MediaRepository>();
-    return showDocumentViewer(
-      context,
-      title: title,
-      fileName: '$title.pdf',
-      load: () => media.document(path),
-    );
+    TenantDetail detail,
+    bool canWrite,
+    List<TenantReceipt> receipts,
+  ) {
+    return switch (_tab) {
+      TenantTabs.infos => [
+        TenantInfoTab(
+          detail: detail,
+          receipts: receipts,
+          onSeeDocuments: () => setState(() => _tab = TenantTabs.documents),
+        ),
+      ],
+      TenantTabs.leases => [
+        TenantLeasesTab(
+          leases: detail.leases,
+          onOpen: (lease) => _open(
+            RouteName.agencyLease,
+            arguments: ResourceArgs(lease.line.leaseId),
+          ),
+          onOpeningBalance: canWrite
+              ? (lease) => _open(
+                  RouteName.agencyTenantOpeningBalance,
+                  arguments: OpeningBalanceArgs(
+                    partyId: viewModel.partyId,
+                    leaseId: lease.line.leaseId,
+                  ),
+                )
+              : null,
+        ),
+      ],
+      TenantTabs.receipts => [
+        TenantReceiptsList(
+          receipts: receipts,
+          onOpen: (receipt) => _open(
+            RentRoutes.installment,
+            arguments: ResourceArgs(receipt.id),
+          ),
+        ),
+      ],
+      TenantTabs.payments => [
+        TenantPaymentsList(
+          payments: detail.payments,
+          onOpen: (payment) =>
+              _open(RentRoutes.payment, arguments: ResourceArgs(payment.id)),
+        ),
+      ],
+      _ => [
+        TenantDocumentsTab(
+          documents: detail.documents,
+          canWrite: canWrite,
+          onReplaceIdentity: () => _pickFile(true),
+          onAdd: () => _pickFile(false),
+          onView: (document) => TenantActions.view(
+            context,
+            document,
+            viewModel.documentPath(document),
+          ),
+          onDownload: (document) => TenantActions.download(
+            context,
+            document,
+            viewModel.documentPath(document),
+          ),
+          onArchive: _archiveDocument,
+        ),
+      ],
+    };
   }
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TenantDetailViewModel>();
     final access = context.watch<AgencyAccessViewModel>().state.dataOrNull;
-    final canWriteParties = access?.partiesWrite ?? false;
-    final canWriteRecovery = access?.recoveryWrite ?? false;
+    final canWrite = access?.partiesWrite ?? false;
     final detail = viewModel.state.dataOrNull;
-    return SubPageScaffold(
-      title: detail?.profile.displayName ?? 'Locataire',
-      fallbackRoute: RouteName.agencyTenantsHome,
-      action: canWriteParties && detail != null
-          ? PopupMenuButton<String>(
-              tooltip: 'Actions',
-              onSelected: (value) => switch (value) {
-                'edit' => Navigator.pushNamed<Object?>(
-                  context,
-                  RouteName.agencyTenantEdit,
-                  arguments: ResourceArgs(viewModel.partyId),
-                ).then((_) => viewModel.load()),
-                _ => _archive(viewModel, detail.profile),
-              },
-              itemBuilder: (_) => [
-                const PopupMenuItem(value: 'edit', child: Text('Modifier')),
-                PopupMenuItem(
-                  value: 'archive',
-                  child: Text(
-                    detail.profile.isArchived ? 'Restaurer' : 'Archiver',
-                  ),
-                ),
-              ],
-            )
-          : null,
-      bottom: UnderlineTabs(
-        labels: _labels,
-        selectedIndex: _tab,
-        onChanged: (index) => setState(() => _tab = index),
-      ),
+    return KitScreen(
+      title: 'Locataire',
+      actions: [
+        if (canWrite && detail != null)
+          KitIconButton(
+            icon: TenantIcons.edit,
+            tooltip: 'Modifier',
+            size: 18,
+            onPressed: () => _open(
+              RouteName.agencyTenantEdit,
+              arguments: ResourceArgs(viewModel.partyId),
+            ),
+          ),
+      ],
+      dock: detail == null ? null : _dock(viewModel, detail),
       body: AsyncBody<TenantDetail>(
         state: viewModel.state,
         onRetry: viewModel.load,
-        builder: (context, detail) => RefreshIndicator(
-          onRefresh: viewModel.load,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.screenGutter),
+        builder: (context, detail) {
+          final receipts = TenantReceipts.of(detail.installments);
+          final lease = detail.liveLease;
+          final facts = lease == null ? null : TenantLeaseFacts(lease);
+          final phone = detail.profile.primary(ContactType.phone)?.value;
+          final email = detail.profile.primary(ContactType.email)?.value;
+          return KitList(
+            onRefresh: viewModel.load,
             children: [
-              if (writeError case final message?) ...[
-                InlineMessage(message: message),
-                const SizedBox(height: AppSpacing.md),
+              TenantHero(profile: detail.profile, state: detail.state),
+              TenantFinancesRow(
+                finances: TenantReceipts.finances(receipts, detail.currency),
+              ),
+              if (facts != null) ...[
+                const KitSection(title: 'Logement occupé'),
+                TenantOccupiedCard(
+                  title: facts.title,
+                  subtitle: facts.unitReference == null
+                      ? null
+                      : 'Unité : ${facts.unitReference}',
+                  onTap: () {
+                    final id = facts.propertyId;
+                    if (id == null) return;
+                    _open(
+                      RouteName.agencyProperty,
+                      arguments: ResourceArgs(id),
+                    );
+                  },
+                ),
               ],
-              switch (_tab) {
-                0 => TenantOverviewTab(
-                  detail: detail,
-                  canWrite: canWriteParties,
-                  onInvite: () => _invite(viewModel, detail.profile),
-                  onRevoke: () => _revoke(viewModel),
-                ),
-                1 => TenantLeasesTab(
-                  leases: detail.leases,
-                  partyId: detail.profile.id,
-                ),
-                2 => TenantDebtTab(
-                  account: detail.account,
-                  canWrite: canWriteRecovery,
-                  busy: viewModel.busy,
-                  onRemind: (debt) => _remind(viewModel, debt),
-                  onOpenCase: (debt) => Navigator.pushNamed<Object?>(
-                    context,
-                    RouteName.agencyRecoveryCase,
-                    arguments: ResourceArgs(debt.recoveryCase!.id),
-                  ).then((_) => viewModel.load()),
-                  onStartCase: (debt) => Navigator.pushNamed<Object?>(
-                    context,
-                    RouteName.agencyRecoveryOpen,
-                    arguments: ItemArgs(
-                      OpenCaseTarget(debt.partyId, debt.leaseId),
-                    ),
-                  ).then((_) => viewModel.load()),
-                ),
-                3 => TenantPaymentsTab(
-                  installments: detail.installments,
-                  payments: detail.payments,
-                ),
-                _ => TenantDocumentsTab(
-                  installments: detail.installments,
-                  onOpen: _openDocument,
-                  noticePath: viewModel.noticePath,
-                  receiptPath: viewModel.receiptPath,
-                ),
-              },
+              TenantShortcuts(
+                onCall: phone == null
+                    ? null
+                    : () => TenantActions.call(context, phone),
+                onMail: email == null
+                    ? null
+                    : () => TenantActions.mail(context, email),
+                onCollect: detail.currentLease == null
+                    ? null
+                    : () => _collect(detail),
+                onNewLease: () => _open(RouteName.agencyLeaseForm),
+              ),
+              TenantTabBar(
+                labels: TenantTabs.labels,
+                selected: _tab,
+                onChanged: (index) => setState(() => _tab = index),
+              ),
+              ..._tabBody(viewModel, detail, canWrite, receipts),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }

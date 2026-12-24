@@ -72,17 +72,26 @@ it('liste les demandes récentes d\'abord, avec la forme du contrat et sans coor
         ->and($reponse->json('data.0'))->toBe([
             'id' => $recente->id,
             'status' => 'new',
-            'listing' => ['id' => $this->annonce->id, 'public_ref' => $this->annonce->public_ref, 'title' => 'Studio des Canuts'],
+            'source' => 'app',
+            'listing' => [
+                'id' => $this->annonce->id,
+                'public_ref' => $this->annonce->public_ref,
+                'title' => 'Studio des Canuts',
+                'status' => 'published',
+                'city' => 'Lyon',
+                'price' => ['amount' => $this->annonce->price_minor, 'currency' => $this->annonce->currency],
+                'price_unit' => $this->annonce->price_unit->value,
+            ],
             'requested_slot' => 'Dimanche',
             'message' => 'Bonjour, je souhaite visiter.',
             'created_at' => '2026-12-02T10:00:00+00:00',
             'answered_at' => null,
             'event_id' => null,
-            'requester' => ['display_name' => 'Awa K.'],
+            'requester' => ['display_name' => 'Awa K.', 'email' => null, 'phone' => null],
         ])
         ->and($reponse->json('data.1.message'))->toBeNull();
 
-    foreach (['awa.koffi', 'example.com', $this->voyageur->id, '"user_id"', 'phone'] as $interdit) {
+    foreach (['awa.koffi', 'example.com', $this->voyageur->id, '"user_id"', '"phone":"', '"email":"'] as $interdit) {
         expect($reponse->getContent())->not->toContain($interdit);
     }
 });

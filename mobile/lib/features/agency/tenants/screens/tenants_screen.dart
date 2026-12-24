@@ -1,86 +1,176 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/display/display_list_view.dart';
-import '../../../../core/display/list_display_controller.dart';
-import '../../../../core/display/list_display_options.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
-import '../../../../core/widgets/compact_row.dart';
-import '../../../../core/widgets/info_card.dart';
-import '../../../../core/widgets/key_value_row.dart';
-import '../../../../core/widgets/sub_page_scaffold.dart';
-import '../../recovery/widgets/debt_widgets.dart';
+import '../../../../core/state/idempotent_writes.dart';
+import '../../../../core/widgets/async_body.dart';
+import '../../../../core/widgets/skeleton.dart';
+import '../../kit/kit_buttons.dart';
+import '../../kit/kit_controls.dart';
+import '../../kit/kit_frame.dart';
+import '../../kit/kit_overlays.dart';
+import '../../kit/kit_sections.dart';
+import '../../kit/kit_style.dart';
 import '../../viewmodels/agency_access_viewmodels.dart';
 import '../models/tenant_summary.dart';
-import '../viewmodels/tenants_viewmodels.dart';
-import '../widgets/tenant_card.dart';
+import '../viewmodels/tenants_list_viewmodel.dart';
+import '../widgets/list/tenant_list_row.dart';
 
-/// Locataires de l'agence : recherche, tri, filtres, dette et situation du
-/// bail en un coup d'œil ; chaque ligne ouvre la fiche.
-class const TenantsScreen({super.key}) extends StatelessWidget {
+class const TenantsScreen({super.key}) extends StatefulWidget {
+  @override
+  State<TenantsScreen> createState() => _TenantsScreenState();
+}
+
+class _TenantsScreenState() extends State<TenantsScreen> {
+  final TextEditingController _query = TextEditingController();
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  Future<void> _push(
+    String route, {
+    Object? arguments,
+    bool reload = false,
+  }) async {
+    final viewModel = context.read<TenantsViewModel>();
+    await Navigator.pushNamed<Object?>(context, route, arguments: arguments);
+    if (reload && mounted) await viewModel.load();
+  }
+
+  Future<void> _remind(TenantsViewModel viewModel, TenantSummary tenant) async {
+    final result = await viewModel.remind(tenant);
+    if (!mounted) return;
+    switch (result) {
+      case WriteDone():
+        final outcome = viewModel.lastOutcome;
+        final sent = outcome?.sent ?? false;
+        showKitToast(
+          context,
+          sent
+              ? 'Relance envoyée à ${tenant.name}'
+              : outcome?.label ?? 'Relance traitée.',
+          warning: !sent,
+        );
+      case WriteRefused(:final message):
+        showKitToast(context, message, warning: true);
+      case WriteIgnored():
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TenantsViewModel>();
     final access = context.watch<AgencyAccessViewModel>().state.dataOrNull;
-    void open(TenantSummary tenant) => Navigator.pushNamed<Object?>(
-      context,
-      RouteName.agencyTenant,
-      arguments: ResourceArgs(tenant.id),
-    );
-    return SubPageScaffold(
-      title: 'Locataires',
-      fallbackRoute: RouteName.agencyHome,
-      action: (access?.partiesWrite ?? false)
-          ? TextButton(
-              onPressed: () => Navigator.pushNamed<Object?>(
-                context,
-                RouteName.agencyTenantNew,
-              ).then((_) => viewModel.load()),
-              child: const Text('Nouveau'),
-            )
-          : null,
-      body: DisplayListView<TenantSummary>(
-        controller: context.read<ListDisplayController<TenantSummary>>(),
-        state: viewModel.state,
-        onRefresh: viewModel.load,
-        emptyMessage: 'Aucun locataire. Créez le premier avec « Nouveau ».',
-        header: [
-          if (viewModel.state.dataOrNull case final tenants?)
-            _Summary(tenants: tenants),
-        ],
-        itemBuilder: (context, tenant, mode) => switch (mode) {
-          DisplayMode.compact => CompactRow(
-            title: tenant.name,
-            subtitle: [
-              tenant.state.label,
-              if (tenant.inDebt && tenant.daysOverdue != null)
-                daysLate(tenant.daysOverdue!),
-            ].join(' · '),
-            trailing: tenant.inDebt ? tenant.debt!.text : null,
-            onTap: () => open(tenant),
+    final canWrite = access?.partiesWrite ?? false;
+    final canRemind = access?.recoveryWrite ?? false;
+    return KitScreen(
+      root: true,
+      actions: [
+        if (canWrite)
+          KitIconButton(
+            icon: KitIcons.plus,
+            tooltip: 'Nouveau locataire',
+            onPressed: () => _push(RouteName.agencyTenantNew, reload: true),
           ),
-          _ => TenantCard(tenant: tenant, onTap: () => open(tenant)),
-        },
+      ],
+      body: AsyncBody<List<TenantSummary>>(
+        state: viewModel.state,
+        onRetry: viewModel.load,
+        skeleton: SkeletonKind.list,
+        builder: (context, _) => KitList(
+          gap: 10,
+          onRefresh: viewModel.load,
+          children: [
+            _Headline(
+              total: viewModel.all.length,
+              overdue: viewModel.lateCount,
+            ),
+            Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: KitSearchField(
+                    controller: _query,
+                    hint: 'Rechercher un locataire…',
+                    semanticLabel: 'Rechercher un locataire',
+                    onChanged: viewModel.search,
+                  ),
+                ),
+                KitStatusSelect(
+                  label: 'Filtrer par statut',
+                  selected: viewModel.filter.index,
+                  options: [
+                    for (final filter in TenantFilter.values)
+                      KitSelectOption(
+                        label: filter.label,
+                        count: viewModel.count(filter),
+                      ),
+                  ],
+                  onSelected: (index) =>
+                      viewModel.setFilter(TenantFilter.values[index]),
+                ),
+              ],
+            ),
+            if (viewModel.visible.isEmpty)
+              const KitEmpty(
+                title: 'Aucun locataire trouvé',
+                message: 'Modifiez votre recherche ou le filtre.',
+              )
+            else
+              KitRegister(
+                radius: 12,
+                children: [
+                  for (final tenant in viewModel.visible)
+                    TenantListRow(
+                      key: ValueKey(tenant.id),
+                      tenant: tenant,
+                      currency: viewModel.currency,
+                      expanded: viewModel.expandedId == tenant.id,
+                      reminded: viewModel.reminded(tenant.id),
+                      busy: viewModel.busy,
+                      onToggle: () => viewModel.toggle(tenant.id),
+                      onOpen: () => _push(
+                        RouteName.agencyTenant,
+                        arguments: ResourceArgs(tenant.id),
+                        reload: true,
+                      ),
+                      onReceipts: () => _push(
+                        RouteName.agencyTenantReceipts,
+                        arguments: ResourceArgs(tenant.id),
+                      ),
+                      onRemind: canRemind
+                          ? () => _remind(viewModel, tenant)
+                          : null,
+                      onCreateLease: canWrite
+                          ? () => _push(RouteName.agencyLeaseForm)
+                          : null,
+                    ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class const _Summary({required final List<TenantSummary> tenants})
+class const _Headline({required final int total, required final int overdue})
     extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    final inDebt = tenants.where((t) => t.inDebt).length;
-    final running = tenants.where((t) => t.state == TenantState.running).length;
-    return InfoCard(
-      child: Column(
-        children: [
-          KeyValueRow(label: 'Locataires', value: '${tenants.length}'),
-          KeyValueRow(label: 'Baux en cours', value: '$running'),
-          KeyValueRow(label: 'En impayé', value: '$inDebt'),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: KitHeadline(
+      spans: [
+        KitHeadlineSpan('$total', tone: KitHeadlineSpan.accent),
+        KitHeadlineSpan(total > 1 ? ' locataires, ' : ' locataire, '),
+        KitHeadlineSpan('$overdue', tone: KitHeadlineSpan.danger),
+        const KitHeadlineSpan(' en retard de paiement.'),
+      ],
+    ),
+  );
 }

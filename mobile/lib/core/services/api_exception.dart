@@ -5,6 +5,7 @@ class const ApiException({
   final Map<String, List<String>> fieldErrors = const {},
   final int? retryAfterSeconds,
   final bool cancelled = false,
+  final Map<String, Object?> extensions = const {},
 }) implements Exception {
   bool get isUnauthorized => statusCode == 401;
   bool get isForbidden => statusCode == 403;

@@ -10,14 +10,18 @@ import '../models/lease_summary.dart';
 class const TermChange({
   required final String componentTermId,
   final int? amount,
+  final bool? indexed,
   final bool close = false,
 }) {
   Map<String, Object?> toJson() => {
     'component_term_id': PathIds.uuid(componentTermId),
     'amount': ?amount,
+    'indexed': ?indexed,
     'close': close,
   };
 }
+
+typedef CreatedLease = ({String id, String reference});
 
 class const LeasesService(final ApiClient _api) {
   static const pageSize = 50;
@@ -42,6 +46,22 @@ class const LeasesService(final ApiClient _api) {
     'baux',
     LeaseSummary.fromJson,
   );
+
+  Future<List<LeaseSummary>> unitLeases(String organization, String unitId) =>
+      CursorPages.collect(
+        (cursor) async => CursorPages.parse(
+          await _api.get(
+            '${_org(organization)}/leases',
+            query: {
+              'unit': PathIds.uuid(unitId),
+              'per_page': pageSize,
+              'cursor': ?cursor,
+            },
+          ),
+          'baux',
+          LeaseSummary.fromJson,
+        ),
+      );
 
   Future<Lease> lease(String organization, String id) async => Lease.fromJson(
     Json.data(await _api.get(_path(organization, id)), 'bail'),
@@ -88,8 +108,19 @@ class const LeasesService(final ApiClient _api) {
       CustomField.fromJson(Json.object(entry, 'champ')),
   ];
 
-  Future<String> create(String organization, Map<String, Object?> body) async =>
-      _createdId(await _api.post('${_org(organization)}/leases', body: body));
+  Future<CreatedLease> create(
+    String organization,
+    Map<String, Object?> body,
+  ) async {
+    final data = Json.data(
+      await _api.post('${_org(organization)}/leases', body: body),
+      'bail',
+    );
+    return (
+      id: PathIds.uuid(Json.string(data, 'id')),
+      reference: Json.string(data, 'reference'),
+    );
+  }
 
   Future<void> update(
     String organization,

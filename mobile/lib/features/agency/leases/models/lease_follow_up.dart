@@ -80,6 +80,7 @@ class const InsuranceSubmission({
   required final DateTime createdAt,
   final InsuranceRejection? rejectionReason,
   final String? note,
+  final DateTime? decidedAt,
 }) {
   factory InsuranceSubmission.fromJson(Map<String, Object?> json) =>
       InsuranceSubmission(
@@ -96,6 +97,7 @@ class const InsuranceSubmission({
             ? null
             : InsuranceRejection.parse(Json.string(json, 'rejection_reason')),
         note: Json.stringOrNull(json, 'note'),
+        decidedAt: Json.dateOrNull(json, 'decided_at'),
         createdAt: Json.date(json, 'created_at'),
       );
 

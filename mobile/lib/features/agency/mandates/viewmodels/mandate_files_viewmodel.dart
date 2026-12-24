@@ -51,6 +51,34 @@ class MandateFilesViewModel(
     }
     return null;
   }
+
+  /// Dépose une pièce dans la bibliothèque du mandat ; renvoie son nom, ou
+  /// null si rien n'a été déposé (choix annulé ou refus, `uploadError` dit
+  /// pourquoi).
+  Future<String?> pickAndFile() async {
+    if (_uploading) return null;
+    _uploading = true;
+    _uploadError = null;
+    notifySafely();
+    try {
+      final picked = await _picker.pick();
+      if (picked == null) return null;
+      await _service.fileToLibrary(organization, mandateId, picked);
+      await load();
+      return picked.name;
+    } on FileRejectedException catch (error) {
+      _uploadError = error.message;
+    } on ApiException catch (error) {
+      _uploadError = ApiErrorText.of(error);
+    } on Exception catch (error, stack) {
+      logger.error('Dépôt impossible', error: error, stack: stack);
+      _uploadError = AsyncViewModel.genericFailure;
+    } finally {
+      _uploading = false;
+      notifySafely();
+    }
+    return null;
+  }
 }
 
 class SearchOptionsViewModel<T>(

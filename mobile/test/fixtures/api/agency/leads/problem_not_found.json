@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/lead_not_found",
+  "title": "Demande introuvable",
+  "status": 404,
+  "detail": "Cette demande de visite n'existe pas.",
+  "code": "lead_not_found",
+  "request_id": "01a1ef81-9999-7000-8000-000000000012"
+}

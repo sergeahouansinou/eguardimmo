@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../helpers/agency_api.dart';
 import '../../../helpers/agency_people_api.dart';
 import '../../../helpers/agency_people_harness.dart';
+import '../../../helpers/agency_tenants_api.dart';
 import '../../../helpers/api_fixtures.dart';
 import '../../../helpers/harness.dart';
 
@@ -66,10 +67,14 @@ void main() {
     });
 
     testWidgets('une créance ouvre la dette du locataire', (tester) async {
-      await openPeople(tester, path: RouteName.agencyRecoveryHome);
+      await openPeople(
+        tester,
+        path: RouteName.agencyRecoveryHome,
+        server: TenantsApi(),
+      );
       await tapLabel(tester, 'Camille Hernandez');
-      expect(find.text('Relancer'), findsOneWidget);
-      expect(find.text('Ouvrir un dossier'), findsOneWidget);
+      expect(find.text('AV-2026-0001'), findsOneWidget);
+      expect(find.text('Actions et relances'), findsOneWidget);
     });
 
     testWidgets('onglet dossiers : liste et ouverture', (tester) async {
