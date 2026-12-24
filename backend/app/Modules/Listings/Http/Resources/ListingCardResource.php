@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Carte publique : ville et quartier seulement, jamais l'identifiant, l'organisation ni une coordonnée.
+ * Carte publique : ville et quartier seulement, jamais l'identifiant ni l'organisation ; `location` est une position approximative d'épingle (centre de la ville décalé d'au plus 600 m), jamais une coordonnée exacte.
  *
  * @property ListingViewData $resource
  */
@@ -37,9 +37,11 @@ final class ListingCardResource extends JsonResource
             'area_m2' => $a->areaM2,
             'amenities' => $a->amenities,
             'min_nights' => $a->minNights,
-            'host' => ['name' => $a->hostName],
+            'location' => $a->location,
+            'host' => ['name' => $a->hostName, 'agency_ref' => $a->agencyRef],
             'published_at' => $a->publishedAt?->toIso8601String(),
             'favorites_count' => $a->favoritesCount,
+            'favorited_at' => $a->favoritedAt?->toIso8601String(),
             'cover_url' => $a->photos === [] ? null : ListingPhotoRules::url($a->ref, $a->photos[0]->id),
         ];
     }

@@ -26,10 +26,21 @@ const ROUTES_PUBLIQUES = [
     'api/v1/marketplace/listings',
     'api/v1/marketplace/listings/{ref}',
     'api/v1/marketplace/listings/count',
+    'api/v1/marketplace/listings/map',
+    'api/v1/marketplace/agencies',
+    'api/v1/marketplace/agency-zones',
+    'api/v1/marketplace/agencies/{ref}',
+    'api/v1/marketplace/agencies/{ref}/listings',
+    'api/v1/marketplace/agencies/{ref}/reviews',
     'api/v1/marketplace/listings/{ref}/reviews',
     'api/v1/marketplace/listings/{ref}/photos/{photo}',
     'api/v1/marketplace/listings/{ref}/availability',
     'api/v1/marketplace/listings/{ref}/quote',
+    'api/v1/marketplace/videos',
+    'api/v1/marketplace/videos/{ref}',
+    'api/v1/marketplace/videos/{ref}/comments',
+    'api/v1/marketplace/videos/{ref}/stream',
+    'api/v1/marketplace/videos/{ref}/poster',
 ];
 
 /**
@@ -84,10 +95,21 @@ const LIMITEURS_PUBLICS_DEDIES = [
     'api/v1/marketplace/listings' => 'throttle:marketplace-listings',
     'api/v1/marketplace/listings/{ref}' => 'throttle:marketplace-listings',
     'api/v1/marketplace/listings/count' => 'throttle:marketplace-listings',
+    'api/v1/marketplace/listings/map' => 'throttle:marketplace-map',
+    'api/v1/marketplace/agencies' => 'throttle:marketplace-agencies',
+    'api/v1/marketplace/agency-zones' => 'throttle:marketplace-agencies',
+    'api/v1/marketplace/agencies/{ref}' => 'throttle:marketplace-agencies',
+    'api/v1/marketplace/agencies/{ref}/listings' => 'throttle:marketplace-agencies',
+    'api/v1/marketplace/agencies/{ref}/reviews' => 'throttle:marketplace-agencies',
     'api/v1/marketplace/listings/{ref}/reviews' => 'throttle:marketplace-listings',
     'api/v1/marketplace/listings/{ref}/photos/{photo}' => 'throttle:marketplace-photos',
     'api/v1/marketplace/listings/{ref}/availability' => 'throttle:marketplace-availability',
     'api/v1/marketplace/listings/{ref}/quote' => 'throttle:marketplace-quote',
+    'api/v1/marketplace/videos' => 'throttle:marketplace-videos',
+    'api/v1/marketplace/videos/{ref}' => 'throttle:marketplace-videos',
+    'api/v1/marketplace/videos/{ref}/comments' => 'throttle:marketplace-videos',
+    'api/v1/marketplace/videos/{ref}/stream' => 'throttle:marketplace-video-stream',
+    'api/v1/marketplace/videos/{ref}/poster' => 'throttle:marketplace-video-stream',
 ];
 
 it('limite chaque route publique par throttle:auth ou par son limiteur dédié', function (): void {

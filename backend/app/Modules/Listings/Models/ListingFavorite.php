@@ -6,6 +6,7 @@ namespace App\Modules\Listings\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Donnée du voyageur, sans organisation : la clé est le couple (compte, annonce).
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $id
  * @property string $user_id
  * @property string $listing_id
+ * @property Carbon $created_at
  */
 final class ListingFavorite extends Model
 {

@@ -9,6 +9,7 @@ class const ListingPlaceholder({
   final double radius = 0,
   final double iconFactor = .46,
   final double maxIcon = 56,
+  final bool plain = false,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -16,11 +17,14 @@ class const ListingPlaceholder({
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(radius),
-          gradient: const LinearGradient(
-            begin: Alignment(-.34, -1),
-            end: Alignment(.34, 1),
-            colors: [HomeColors.thumbTop, HomeColors.thumbBottom],
-          ),
+          color: plain ? HomeColors.white : null,
+          gradient: plain
+              ? null
+              : const LinearGradient(
+                  begin: Alignment(-.34, -1),
+                  end: Alignment(.34, 1),
+                  colors: [HomeColors.thumbTop, HomeColors.thumbBottom],
+                ),
         ),
         child: LayoutBuilder(
           builder: (context, box) {

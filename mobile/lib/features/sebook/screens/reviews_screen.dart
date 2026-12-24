@@ -35,6 +35,7 @@ class _ReviewsScreenState() extends State<ReviewsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final viewModel = context.read<ReviewsViewModel>();
+      if (widget.request.agency) return;
       if (widget.request.compose) {
         unawaited(_write(viewModel));
       } else if (context.read<SessionViewModel>().isSignedIn) {
@@ -86,16 +87,17 @@ class _ReviewsScreenState() extends State<ReviewsScreen> {
                       viewModel: viewModel,
                     ),
                   ),
-                  Positioned(
-                    left: 26,
-                    right: 26,
-                    bottom: bottom,
-                    child: AppButton(
-                      label: sent ? 'Avis envoyé' : 'Laisser un avis',
-                      expanded: true,
-                      onPressed: sent ? null : () => _write(viewModel),
+                  if (!widget.request.agency)
+                    Positioned(
+                      left: 26,
+                      right: 26,
+                      bottom: bottom,
+                      child: AppButton(
+                        label: sent ? 'Avis envoyé' : 'Laisser un avis',
+                        expanded: true,
+                        onPressed: sent ? null : () => _write(viewModel),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -145,7 +147,10 @@ class const _Content({
           ),
           const SizedBox(height: 8),
           if (empty)
-            _Empty(filtered: viewModel.filter != ReviewFilter.all)
+            _Empty(
+              filtered: viewModel.filter != ReviewFilter.all,
+              agency: request.agency,
+            )
           else
             DecoratedBox(
               decoration: BoxDecoration(
@@ -205,7 +210,8 @@ class const _MoreFooter({required final ReviewsViewModel viewModel})
   }
 }
 
-class const _Empty({required final bool filtered}) extends StatelessWidget {
+class const _Empty({required final bool filtered, required final bool agency})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -228,6 +234,8 @@ class const _Empty({required final bool filtered}) extends StatelessWidget {
           Text(
             filtered
                 ? 'Aucun avis ne correspond à ce filtre.'
+                : agency
+                ? 'Les annonces de cette agence n’ont pas encore d’avis.'
                 : 'Soyez le premier à donner votre avis sur cette annonce.',
             textAlign: TextAlign.center,
             style: const TextStyle(

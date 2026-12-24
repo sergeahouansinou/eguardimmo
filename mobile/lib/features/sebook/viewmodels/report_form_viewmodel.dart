@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/services/api_exception.dart';
 import '../../../core/services/app_logger.dart';
 import '../models/listing_report.dart';
+import '../services/agencies_service.dart';
 import '../services/marketplace_service.dart';
 
 enum ReportOutcome() {
@@ -10,16 +11,21 @@ enum ReportOutcome() {
   alreadySent,
 }
 
+/// Signalement d'une annonce ou, avec [agencies], d'une agence : la cible est
+/// alors fixée et `ref` désigne l'agence.
 class ReportFormViewModel(
   final MarketplaceService _service,
   final String ref, {
+  final AgenciesService? agencies,
   final AppLogger _logger = const AppLogger(),
 }) extends ChangeNotifier {
   static const detailsMaxLength = 1000;
   static const _genericFailure =
       'Le signalement n’a pas pu être envoyé. Réessayez dans un instant.';
 
-  ReportTarget _target = ReportTarget.listing;
+  late ReportTarget _target = agencies == null
+      ? ReportTarget.listing
+      : ReportTarget.agency;
   ReportReason? _reason;
   bool _busy = false;
   bool _disposed = false;
@@ -29,6 +35,7 @@ class ReportFormViewModel(
   ReportOutcome? _outcome;
 
   ReportTarget get target => _target;
+  bool get targetFixed => agencies != null;
   ReportReason? get reason => _reason;
   bool get busy => _busy;
   String? get error => _error;
@@ -65,12 +72,17 @@ class ReportFormViewModel(
     _error = null;
     notifyListeners();
     try {
-      await _service.reportListing(
-        ref,
-        target: _target,
-        reason: reason,
-        details: _details.trim(),
-      );
+      final agencies = this.agencies;
+      if (agencies == null) {
+        await _service.reportListing(
+          ref,
+          target: _target,
+          reason: reason,
+          details: _details.trim(),
+        );
+      } else {
+        await agencies.report(ref, reason: reason, details: _details.trim());
+      }
       _outcome = ReportOutcome.sent;
     } on ApiException catch (error) {
       if (error.isConflict) {

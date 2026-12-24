@@ -9,6 +9,7 @@ use App\Shared\Http\ApiProblem;
 enum ErrorCode: string
 {
     case ListingNotFound = 'listing_not_found';
+    case AgencyNotFound = 'agency_not_found';
     case ListingIncomplete = 'listing_incomplete';
     case ListingStaleVersion = 'listing_stale_version';
     case ListingArchived = 'listing_archived';
@@ -32,7 +33,7 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::ListingNotFound, self::LeadNotFound, self::ReviewNotFound, self::PhotoNotFound => 404,
+            self::ListingNotFound, self::AgencyNotFound, self::LeadNotFound, self::ReviewNotFound, self::PhotoNotFound => 404,
             self::ListingIncomplete, self::ListingCityInvalid, self::PhotoLimitReached, self::PhotoInvalid => 422,
             self::ListingStaleVersion, self::ListingArchived, self::ReviewAlreadySubmitted, self::ReportAlreadySubmitted => 409,
             self::ReviewForbidden, self::ReportForbidden => 403,
@@ -44,6 +45,7 @@ enum ErrorCode: string
     {
         return match ($this) {
             self::ListingNotFound => 'Annonce introuvable',
+            self::AgencyNotFound => 'Agence introuvable',
             self::ListingIncomplete => 'Annonce incomplète',
             self::ListingStaleVersion => 'Modifiée entre-temps',
             self::ListingArchived => 'Annonce archivée',
@@ -65,6 +67,7 @@ enum ErrorCode: string
     {
         return match ($this) {
             self::ListingNotFound => 'Cette annonce n\'existe pas ou n\'est pas disponible.',
+            self::AgencyNotFound => 'Cette agence n\'existe pas ou n\'est pas disponible.',
             self::ListingIncomplete => 'Pour publier, renseignez le titre, le prix, la ville et la capacité d\'accueil.',
             self::ListingStaleVersion => 'L\'annonce a été modifiée depuis sa lecture : rechargez-la avant de renvoyer vos changements.',
             self::ListingArchived => 'Une annonce archivée ne se modifie plus : republiez-la d\'abord.',
@@ -74,7 +77,7 @@ enum ErrorCode: string
             self::ReviewAlreadySubmitted => 'Vous avez déjà donné votre avis sur cette annonce.',
             self::ReviewForbidden => 'Vous ne pouvez pas noter une annonce de votre propre organisation.',
             self::ReportAlreadySubmitted => 'Vous avez déjà envoyé un signalement de ce type pour cette annonce.',
-            self::ReportForbidden => 'Vous ne pouvez pas signaler une annonce de votre propre organisation.',
+            self::ReportForbidden => 'Vous ne pouvez pas signaler une annonce ou une agence de votre propre organisation.',
             self::PhotoNotFound => 'Cette photo n\'existe pas ou n\'est pas disponible.',
             self::PhotoLimitReached => 'Une annonce porte douze photos au plus : supprimez-en une avant d\'en ajouter.',
             self::PhotoProcessingBusy => 'Trop de photos sont en cours de traitement : réessayez dans quelques secondes.',

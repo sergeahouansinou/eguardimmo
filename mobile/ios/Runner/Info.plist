@@ -48,6 +48,8 @@
 	<string>L’appareil photo sert à photographier le problème que vous signalez à votre agence.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Vos photos servent à illustrer le problème que vous signalez à votre agence.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Votre position sert à centrer la carte sur votre secteur quand vous le demandez ; elle n’est ni enregistrée ni envoyée.</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>

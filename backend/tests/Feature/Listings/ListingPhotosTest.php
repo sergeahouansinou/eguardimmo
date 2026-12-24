@@ -247,7 +247,7 @@ it('cloisonne par organisation : l\'annonce ou la photo d\'une autre organisatio
 });
 
 it('fixe la forme exacte de la carte et de la fiche publiques', function (): void {
-    $carte = ['ref', 'kind', 'category', 'title', 'city', 'neighbourhood', 'price', 'price_unit', 'capacity', 'rooms', 'area_m2', 'amenities', 'min_nights', 'host', 'published_at', 'favorites_count', 'cover_url'];
+    $carte = ['ref', 'kind', 'category', 'title', 'city', 'neighbourhood', 'price', 'price_unit', 'capacity', 'rooms', 'area_m2', 'amenities', 'min_nights', 'location', 'host', 'published_at', 'favorites_count', 'favorited_at', 'cover_url'];
 
     $liste = $this->getJson('/api/v1/marketplace/listings')->assertOk()->json('data.0');
     $fiche = $this->getJson("/api/v1/marketplace/listings/{$this->annonce->public_ref}")->assertOk()->json('data');

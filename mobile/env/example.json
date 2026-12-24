@@ -10,5 +10,7 @@
   "GOOGLE_CLIENT_ID": "[À RENSEIGNER] identifiant client OAuth Google (public) ; vide : bouton Google masqué",
   "GOOGLE_SERVER_CLIENT_ID": "[À RENSEIGNER] identifiant client web Google (audience vérifiée par le serveur)",
   "APPLE_SIGN_IN": "false",
-  "SEBOOK_URL": "https://sebook.example.com"
+  "SEBOOK_URL": "https://sebook.example.com",
+  "MAP_TILE_URL": "[À RENSEIGNER] modèle d'URL des tuiles du fournisseur sous contrat, ex. https://tuiles.example.com/{z}/{x}/{y}.png ; défaut de développement : tuiles OpenStreetMap standard, à ne pas utiliser en production",
+  "MAP_ATTRIBUTION": "[À RENSEIGNER] mention d'attribution exigée par le fournisseur de tuiles"
 }

@@ -14,6 +14,8 @@ abstract final class DeepLinkGuard() {
     RouteName.stays,
     RouteName.messages,
     RouteName.account,
+    RouteName.agencies,
+    RouteName.favorites,
     RouteName.login,
     RouteName.register,
     RouteName.forgotPassword,
@@ -77,6 +79,7 @@ abstract final class DeepLinkGuard() {
     return switch (_segments(uri)) {
       ['mot-de-passe', 'nouveau'] => _resetPassword(uri),
       ['annonces', final ref] => _listing(ref),
+      ['agences', final ref] => _agency(ref),
       ['profil', 'locataire', 'loyers', final id] => _resource(
         RouteName.tenantInstallment,
         id,
@@ -131,6 +134,11 @@ abstract final class DeepLinkGuard() {
   static AppLocation? _listing(String ref) {
     final args = ListingArgs(ref);
     return args.isValid ? AppLocation(RouteName.listing, args) : null;
+  }
+
+  static AppLocation? _agency(String ref) {
+    final args = AgencyArgs(ref);
+    return args.isValid ? AppLocation(RouteName.agency, args) : null;
   }
 
   static AppLocation? _resource(String name, String id) {

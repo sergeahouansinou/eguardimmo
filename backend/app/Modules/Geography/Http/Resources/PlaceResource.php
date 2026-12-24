@@ -14,7 +14,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 final class PlaceResource extends JsonResource
 {
     /**
-     * @return array<string, string>
+     * @return array<string, string|float|null>
      */
     public function toArray(Request $request): array
     {
@@ -23,6 +23,9 @@ final class PlaceResource extends JsonResource
             'name' => $this->resource->name,
             'postal_code' => $this->resource->postalCode,
             'country' => $this->resource->countryCode,
+            'region' => $this->resource->region,
+            'latitude' => $this->resource->latitude,
+            'longitude' => $this->resource->longitude,
         ];
     }
 }

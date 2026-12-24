@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 use App\Modules\Listings\Http\Controllers\Marketplace\AddFavoriteController;
 use App\Modules\Listings\Http\Controllers\Marketplace\CountListingsController;
+use App\Modules\Listings\Http\Controllers\Marketplace\ListAgenciesController;
+use App\Modules\Listings\Http\Controllers\Marketplace\ListAgencyListingsController;
+use App\Modules\Listings\Http\Controllers\Marketplace\ListAgencyReviewsController;
+use App\Modules\Listings\Http\Controllers\Marketplace\ListAgencyZonesController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ListFavoritesController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ListReviewsController;
+use App\Modules\Listings\Http\Controllers\Marketplace\MapListingsController;
 use App\Modules\Listings\Http\Controllers\Marketplace\RemoveFavoriteController;
 use App\Modules\Listings\Http\Controllers\Marketplace\SearchListingsController;
+use App\Modules\Listings\Http\Controllers\Marketplace\ShowAgencyController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ShowFavoriteController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ShowListingPhotoController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ShowMyReviewController;
 use App\Modules\Listings\Http\Controllers\Marketplace\ShowPublicListingController;
+use App\Modules\Listings\Http\Controllers\Marketplace\StoreAgencyReportController;
 use App\Modules\Listings\Http\Controllers\Marketplace\StoreReportController;
 use App\Modules\Listings\Http\Controllers\Marketplace\StoreReviewController;
 use App\Modules\Listings\Http\Controllers\Marketplace\StoreVisitRequestController;
@@ -41,6 +48,16 @@ Route::prefix('marketplace')->group(function () use ($ref): void {
         Route::get('/listings/{ref}/reviews', ListReviewsController::class)->where('ref', $ref)->name('listings.reviews.index');
     });
 
+    Route::get('/listings/map', MapListingsController::class)->middleware('throttle:marketplace-map')->name('listings.map');
+
+    Route::middleware('throttle:marketplace-agencies')->group(function () use ($ref): void {
+        Route::get('/agencies', ListAgenciesController::class)->name('listings.agencies.index');
+        Route::get('/agency-zones', ListAgencyZonesController::class)->name('listings.agencies.zones');
+        Route::get('/agencies/{ref}', ShowAgencyController::class)->where('ref', $ref)->name('listings.agencies.show');
+        Route::get('/agencies/{ref}/listings', ListAgencyListingsController::class)->where('ref', $ref)->name('listings.agencies.listings');
+        Route::get('/agencies/{ref}/reviews', ListAgencyReviewsController::class)->where('ref', $ref)->name('listings.agencies.reviews');
+    });
+
     Route::get('/listings/{ref}/photos/{photo}', ShowListingPhotoController::class)->where('ref', $ref)->whereUuid('photo')->middleware('throttle:marketplace-photos')->withoutMiddleware(ThrottleRequests::class.':api')->name('listings.photos.show');
 
     Route::middleware(['auth:sanctum', 'no-operator-token', 'marketplace.traveler'])->group(function () use ($ref): void {
@@ -53,6 +70,7 @@ Route::prefix('marketplace')->group(function () use ($ref): void {
 
         Route::get('/listings/{ref}/reviews/mine', ShowMyReviewController::class)->where('ref', $ref)->middleware('throttle:marketplace-reviews')->name('listings.reviews.mine');
         Route::post('/listings/{ref}/reviews', StoreReviewController::class)->where('ref', $ref)->middleware('throttle:marketplace-review-submit')->name('listings.reviews.store');
+        Route::post('/agencies/{ref}/reports', StoreAgencyReportController::class)->where('ref', $ref)->middleware('throttle:marketplace-report-submit')->name('listings.agencies.reports.store');
         Route::post('/listings/{ref}/reports', StoreReportController::class)->where('ref', $ref)->middleware('throttle:marketplace-report-submit')->name('listings.reports.store');
         Route::post('/listings/{ref}/visit-requests', StoreVisitRequestController::class)->where('ref', $ref)->middleware('throttle:marketplace-visit-requests')->name('listings.visit-requests.store');
     });

@@ -10,12 +10,14 @@ use App\Modules\Listings\Data\ReviewPageData;
 use App\Modules\Listings\Data\ReviewSummaryData;
 use App\Modules\Listings\Data\ReviewViewData;
 use App\Modules\Listings\Enums\ErrorCode;
+use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Enums\ReviewSort;
 use App\Modules\Listings\Enums\ReviewStatus;
 use App\Modules\Listings\Models\ListingReview;
 use App\Modules\Listings\Support\ReviewAuthor;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\Cursor;
 
 /**
@@ -27,9 +29,30 @@ final readonly class ListingReviews
 
     public function page(string $ref, ReviewFilters $filtres): ReviewPageData
     {
-        $annonce = $this->annonces->published($ref);
+        $annonceId = $this->annonces->published($ref)->id;
 
-        $requete = $this->published($annonce->id)
+        return $this->paginate(fn (): Builder => $this->published($annonceId), $filtres);
+    }
+
+    /**
+     * Avis publiés des annonces publiées d'une agence ; l'appelant a déjà vérifié que l'agence est visible.
+     */
+    public function agencyPage(string $organizationId, ReviewFilters $filtres): ReviewPageData
+    {
+        return $this->paginate(fn (): Builder => $this->ofAgency($organizationId), $filtres);
+    }
+
+    public function agencySummary(string $organizationId): ReviewSummaryData
+    {
+        return $this->summary(fn (): Builder => $this->ofAgency($organizationId));
+    }
+
+    /**
+     * @param  callable(): Builder<ListingReview>  $source
+     */
+    private function paginate(callable $source, ReviewFilters $filtres): ReviewPageData
+    {
+        $requete = $source()
             ->when($filtres->rating !== null && $filtres->rating <= 3, fn (Builder $q) => $q->where('rating', '<=', 3))
             ->when($filtres->rating !== null && $filtres->rating > 3, fn (Builder $q) => $q->where('rating', $filtres->rating));
 
@@ -44,7 +67,7 @@ final readonly class ListingReviews
         $avis = array_values($page->items());
         $dernier = $avis === [] ? null : $avis[array_key_last($avis)];
 
-        return new ReviewPageData($this->views($avis), $page->hasMorePages() && $dernier !== null ? self::cursorAfter($dernier, $filtres->sort) : null, $this->summary($annonce->id));
+        return new ReviewPageData($this->views($avis), $page->hasMorePages() && $dernier !== null ? self::cursorAfter($dernier, $filtres->sort) : null, $this->summary($source));
     }
 
     public function mine(string $userId, string $ref): ReviewViewData
@@ -87,10 +110,13 @@ final readonly class ListingReviews
         };
     }
 
-    private function summary(string $listingId): ReviewSummaryData
+    /**
+     * @param  callable(): Builder<ListingReview>  $source
+     */
+    private function summary(callable $source): ReviewSummaryData
     {
         /** @var array<int, int> $parNote */
-        $parNote = $this->published($listingId)->selectRaw('rating, count(*) as total')->groupBy('rating')->pluck('total', 'rating')->map(fn (mixed $n): int => (int) $n)->all();
+        $parNote = $source()->selectRaw('rating, count(*) as total')->groupBy('rating')->pluck('total', 'rating')->map(fn (mixed $n): int => (int) $n)->all();
         $distribution = [];
         $somme = 0;
         $total = 0;
@@ -103,6 +129,16 @@ final readonly class ListingReviews
         }
 
         return new ReviewSummaryData($total === 0 ? null : round($somme / $total, 1), $total, $distribution);
+    }
+
+    /**
+     * @return Builder<ListingReview>
+     */
+    private function ofAgency(string $organizationId): Builder
+    {
+        return ListingReview::query()
+            ->whereIn('listing_id', fn (QueryBuilder $q) => $q->select('id')->from('listings')->where('organization_id', $organizationId)->where('status', ListingStatus::Published->value))
+            ->where('status', ReviewStatus::Published->value);
     }
 
     /**

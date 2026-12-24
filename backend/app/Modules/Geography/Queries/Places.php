@@ -55,8 +55,21 @@ final class Places
         return $resultat;
     }
 
+    /**
+     * @return list<string> identifiants des communes dont le centre est dans le rectangle
+     */
+    public function idsWithin(float $sud, float $ouest, float $nord, float $est): array
+    {
+        return array_values(City::query()
+            ->whereBetween('latitude', [$sud, $nord])
+            ->whereBetween('longitude', [$ouest, $est])
+            ->pluck('id')
+            ->map(fn (mixed $id): string => (string) $id)
+            ->all());
+    }
+
     private static function data(City $ville): CityData
     {
-        return new CityData($ville->id, $ville->slug, $ville->name, $ville->postal_code, (string) $ville->country?->code);
+        return new CityData($ville->id, $ville->slug, $ville->name, $ville->postal_code, (string) $ville->country?->code, $ville->region, (float) $ville->latitude, (float) $ville->longitude);
     }
 }

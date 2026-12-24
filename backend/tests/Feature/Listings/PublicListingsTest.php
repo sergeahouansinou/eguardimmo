@@ -25,7 +25,7 @@ it('sert la fiche publique d\'une annonce publiée, sans compte, sans adresse ni
         ->and($data['neighbourhood'])->toBe('Croix-Rousse')
         ->and($data['price'])->toBe(['amount' => 9000, 'currency' => 'EUR'])
         ->and($data['deposit'])->toBe(['amount' => 30000, 'currency' => 'EUR'])
-        ->and($data['host'])->toBe(['name' => 'Agence du Port'])
+        ->and($data['host'])->toBe(['name' => 'Agence du Port', 'agency_ref' => null])
         ->and($data['cancellation_policy'])->toBe('moderate');
 
     $corps = $reponse->getContent();
@@ -153,5 +153,5 @@ it('affiche le nom de l\'organisation et rien d\'autre sur elle', function (): v
 
     $carte = $this->getJson('/api/v1/marketplace/listings')->assertOk()->json('data.0');
 
-    expect(array_keys($carte['host']))->toBe(['name'])->and(array_keys($carte))->not->toContain('id', 'organization_id', 'status', 'unit_id');
+    expect(array_keys($carte['host']))->toBe(['name', 'agency_ref'])->and(array_keys($carte))->not->toContain('id', 'organization_id', 'status', 'unit_id');
 });

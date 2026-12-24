@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Listings;
 
 use App\Modules\Listings\Http\Middleware\EnsureTraveler;
+use App\Modules\Listings\Models\AgencyReport;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Models\ListingFavorite;
 use App\Modules\Listings\Models\ListingLead;
@@ -12,6 +13,7 @@ use App\Modules\Listings\Models\ListingPhoto;
 use App\Modules\Listings\Models\ListingReport;
 use App\Modules\Listings\Models\ListingReview;
 use App\Modules\Listings\Queries\ReminderTargets;
+use App\Modules\Listings\Support\VideoBootstrap;
 use App\Shared\Http\RateLimitIp;
 use App\Shared\Http\SebookRelay;
 use App\Shared\Reminders\ReminderRegistry;
@@ -28,6 +30,7 @@ final class ListingsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->make(Router::class)->aliasMiddleware('marketplace.traveler', EnsureTraveler::class);
+        VideoBootstrap::register();
 
         Relation::enforceMorphMap([
             'listing' => Listing::class,
@@ -35,6 +38,7 @@ final class ListingsServiceProvider extends ServiceProvider
             'listing_lead' => ListingLead::class,
             'listing_review' => ListingReview::class,
             'listing_report' => ListingReport::class,
+            'agency_report' => AgencyReport::class,
             'listing_photo' => ListingPhoto::class,
         ]);
 
@@ -45,6 +49,8 @@ final class ListingsServiceProvider extends ServiceProvider
 
         // Clé = IP vue par Laravel (proxies de confiance seulement), jamais un en-tête du client ; seule exception, le relais de SeBook sous sa clé.
         RateLimiter::for('marketplace-listings', fn (Request $request): Limit => SebookRelay::limite($request) ?? Limit::perMinute(60)->by('marketplace-listings:'.RateLimitIp::of($request)));
+        RateLimiter::for('marketplace-map', fn (Request $request): Limit => Limit::perMinute(30)->by('marketplace-map:'.RateLimitIp::of($request)));
+        RateLimiter::for('marketplace-agencies', fn (Request $request): Limit => Limit::perMinute(60)->by('marketplace-agencies:'.RateLimitIp::of($request)));
         RateLimiter::for('marketplace-favorites', fn (Request $request): Limit => Limit::perMinute(60)->by('marketplace-favorites:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));
         RateLimiter::for('marketplace-photos', fn (Request $request): Limit => Limit::perMinute(300)->by('marketplace-photos:'.RateLimitIp::of($request)));
         RateLimiter::for('marketplace-reviews', fn (Request $request): Limit => Limit::perMinute(60)->by('marketplace-reviews:'.($request->user()?->getAuthIdentifier() ?? RateLimitIp::of($request))));

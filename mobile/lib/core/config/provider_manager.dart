@@ -29,12 +29,20 @@ import '../../features/owner/viewmodels/owner_access_viewmodel.dart';
 import '../../features/profiles/models/profile_space.dart';
 import '../../features/profiles/services/profiles_service.dart';
 import '../../features/profiles/viewmodels/profiles_viewmodel.dart';
+import '../../features/sebook/services/agencies_service.dart';
 import '../../features/sebook/services/bookings_service.dart';
+import '../../features/sebook/services/device_locator.dart';
+import '../../features/sebook/services/listing_map_service.dart';
+import '../../features/sebook/services/map_tiles.dart';
 import '../../features/sebook/services/marketplace_service.dart';
+import '../../features/sebook/services/videos_service.dart';
 import '../../features/sebook/viewmodels/bookings_viewmodel.dart';
 import '../../features/sebook/viewmodels/explore_viewmodel.dart';
 import '../../features/sebook/viewmodels/favorites_viewmodel.dart';
+import '../../features/sebook/viewmodels/map_viewmodel.dart';
 import '../../features/sebook/viewmodels/place_search_viewmodel.dart';
+import '../../features/sebook/viewmodels/videos_viewmodel.dart';
+import '../../features/sebook/widgets/video/video_playback.dart';
 import '../../features/support/services/support_service.dart';
 import '../../features/tenant/services/tenant_leases_service.dart';
 import '../../features/tenant/services/tenant_maintenance_service.dart';
@@ -71,8 +79,16 @@ final List<SingleChildWidget> independentServices = [
   Provider<MediaCache>(create: (_) => MediaCache()),
   Provider<PdfRenderer>(create: (_) => PdfRenderer()),
   Provider<PhotoPicker>(create: (_) => PhotoPicker()),
+  Provider<MapTiles>(
+    create: (_) => MapTiles(
+      urlTemplate: AppConfig.current.mapTileUrl,
+      attribution: AppConfig.current.mapAttribution,
+    ),
+  ),
+  Provider<DeviceLocator>(create: (_) => const DeviceLocator()),
   Provider<AttachmentPicker>(create: (_) => AttachmentPicker()),
   Provider<UrlOpener>(create: (_) => const UrlOpener()),
+  Provider<VideoPlaybackFactory>.value(value: networkVideoPlayback),
   Provider<SocialSignIn>(
     create: (_) => PlatformSocialSignIn(AppConfig.current),
   ),
@@ -134,6 +150,9 @@ final List<SingleChildWidget> dependentServices = [
   ProxyProvider<ApiClient, MarketplaceService>(
     update: (_, api, _) => MarketplaceService(api),
   ),
+  ProxyProvider<ApiClient, AgenciesService>(
+    update: (_, api, _) => AgenciesService(api),
+  ),
   ProxyProvider<ApiClient, BookingsService>(
     update: (_, api, _) => BookingsService(api),
   ),
@@ -141,6 +160,16 @@ final List<SingleChildWidget> dependentServices = [
     create: (context) =>
         ExploreViewModel(context.read<MarketplaceService>())..load(),
     update: (_, _, viewModel) => viewModel!,
+  ),
+  ProxyProvider<ApiClient, ListingMapService>(
+    update: (_, api, _) => ListingMapService(api),
+  ),
+  ChangeNotifierProxyProvider2<ListingMapService, DeviceLocator, MapViewModel>(
+    create: (context) => MapViewModel(
+      context.read<ListingMapService>(),
+      context.read<DeviceLocator>(),
+    ),
+    update: (_, _, _, viewModel) => viewModel!,
   ),
   ChangeNotifierProxyProvider<MarketplaceService, PlaceSearchViewModel>(
     create: (context) =>
@@ -154,6 +183,18 @@ final List<SingleChildWidget> dependentServices = [
   >(
     create: (context) => FavoritesViewModel(context.read<MarketplaceService>()),
     update: (_, _, session, viewModel) => viewModel!..bind(session.user?.id),
+  ),
+  ProxyProvider<ApiClient, VideosService>(
+    update: (_, api, _) => VideosService(api),
+  ),
+  ChangeNotifierProxyProvider2<
+    VideosService,
+    SessionViewModel,
+    VideosViewModel
+  >(
+    create: (context) => VideosViewModel(context.read<VideosService>()),
+    update: (_, _, session, viewModel) =>
+        viewModel!..useAccount(session.user?.id),
   ),
   ChangeNotifierProxyProvider2<
     BookingsService,

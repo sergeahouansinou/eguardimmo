@@ -15,6 +15,11 @@ abstract final class RouteName() {
   static const listing = '/annonces/detail';
   static const listingPhotos = '$listing/photos';
   static const listingReviews = '$listing/avis';
+  static const placeSearch = '$map/recherche';
+  static const agencies = '/agences';
+  static const agency = '$agencies/detail';
+  static const agencyReviews = '$agency/avis';
+  static const favorites = '$account/favoris';
 
   static const tenantHome = '/profil/locataire';
   static const tenantLeases = '$tenantHome/biens';
