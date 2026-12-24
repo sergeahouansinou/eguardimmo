@@ -1,5 +1,6 @@
 import '../../../../core/state/async_view_model.dart';
 import '../../../../core/state/idempotent_writes.dart';
+import '../../planning/viewmodels/parallel_reads.dart';
 import '../models/quote_listing.dart';
 import '../services/agency_interventions_service.dart';
 import '../services/maintenance_catalog_service.dart';
@@ -40,7 +41,7 @@ class QuotesViewModel(
     final results = await (
       _service.quotes(organization, statuses: _scope.statuses),
       _catalog.supplierNames(organization),
-    ).wait;
+    ).read;
     return QuotesData(quotes: results.$1, supplierNames: results.$2);
   }
 }

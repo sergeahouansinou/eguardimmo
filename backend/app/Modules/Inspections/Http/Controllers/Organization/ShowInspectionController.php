@@ -11,6 +11,6 @@ final class ShowInspectionController
 {
     public function __invoke(string $inspection, Inspections $etats): InspectionResource
     {
-        return new InspectionResource($etats->get($inspection));
+        return new InspectionResource($etats->detail($inspection));
     }
 }

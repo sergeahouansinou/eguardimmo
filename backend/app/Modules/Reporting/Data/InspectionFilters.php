@@ -16,6 +16,7 @@ final readonly class InspectionFilters
         public ?string $propertyId,
         public ?string $leaseId,
         public ?bool $published,
+        public ?string $status,
         public string $view,
         public string $sort,
         public bool $descending,

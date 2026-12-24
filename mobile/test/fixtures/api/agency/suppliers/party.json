@@ -42,7 +42,15 @@
         "is_primary": true
       }
     ],
-    "identifiers": [],
+    "identifiers": [
+      {
+        "id": "01a29878-a720-7211-9d3a-0c64d3f55e1a",
+        "scheme": "siret",
+        "country": "FR",
+        "value": "81234567800019",
+        "last4": "0019"
+      }
+    ],
     "bank_accounts": []
   }
 }

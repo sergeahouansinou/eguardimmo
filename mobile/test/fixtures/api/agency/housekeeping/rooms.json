@@ -1,0 +1,37 @@
+{
+  "data": [
+    {
+      "unit_id": "01a2b001-4d00-7e02-8d02-dd0000000002",
+      "reference": "Chambre 2",
+      "property": {
+        "id": "01a2b001-4d00-7e01-8d01-dd0000000001",
+        "name": "Hôtel du Parc"
+      },
+      "condition": "dirty",
+      "note": "Fuite au robinet signalée",
+      "last_cleaned_at": null
+    },
+    {
+      "unit_id": "01a2b001-4d00-7e03-8d03-dd0000000003",
+      "reference": "Chambre 5",
+      "property": {
+        "id": "01a2b001-4d00-7e01-8d01-dd0000000001",
+        "name": "Hôtel du Parc"
+      },
+      "condition": "clean",
+      "note": null,
+      "last_cleaned_at": "2026-12-21T14:30:00+00:00"
+    },
+    {
+      "unit_id": "01a2b001-4d00-7e04-8d04-dd0000000004",
+      "reference": "Chambre 7",
+      "property": {
+        "id": "01a2b001-4d00-7e01-8d01-dd0000000001",
+        "name": "Hôtel du Parc"
+      },
+      "condition": "out_of_service",
+      "note": null,
+      "last_cleaned_at": null
+    }
+  ]
+}

@@ -68,4 +68,11 @@ final class Settings
 
         return max(10, is_int($annees) ? $annees : 10);
     }
+
+    public static function contractExpiryWindowDays(): int
+    {
+        $jours = config('maintenance.contract_expiry_window_days');
+
+        return max(1, is_int($jours) ? $jours : 60);
+    }
 }

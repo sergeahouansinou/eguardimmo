@@ -18,7 +18,7 @@ final class RecordInspectionController
         /** @var User $user */
         $user = $request->user();
         $fichier = $request->uploaded();
-        $resultat = $action->handle($user, $lease, $request->toData(), FileSource::path((string) $fichier->getRealPath()), $fichier->getClientOriginalName());
+        $resultat = $action->handle($user, $lease, $request->toData(), $fichier === null ? null : FileSource::path((string) $fichier->getRealPath()), $fichier?->getClientOriginalName());
 
         return (new InspectionResource($resultat['inspection']))->response()->setStatusCode($resultat['replayed'] ? 200 : 201);
     }

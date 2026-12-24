@@ -1,0 +1,30 @@
+{
+    "data": [
+        {
+            "id": "01a29e43-94fa-7121-a4d6-97fec289ba47",
+            "inspection_id": "01a29e43-94f9-7217-9e1d-7531d9984efc",
+            "unit_id": "01a29e43-94a8-7344-98b1-a5f90c8e3d63",
+            "unit": {
+                "id": "01a29e43-94a8-7344-98b1-a5f90c8e3d63",
+                "reference": "T3",
+                "property_name": "Résidence Les Pins"
+            },
+            "zone": "Cuisine",
+            "element": "Évier",
+            "condition": "damaged"
+        },
+        {
+            "id": "01a29e43-94fa-7121-a4d6-97fec37236c3",
+            "inspection_id": "01a29e43-94f9-7217-9e1d-7531d9984efc",
+            "unit_id": "01a29e43-94a8-7344-98b1-a5f90c8e3d63",
+            "unit": {
+                "id": "01a29e43-94a8-7344-98b1-a5f90c8e3d63",
+                "reference": "T3",
+                "property_name": "Résidence Les Pins"
+            },
+            "zone": "Salon",
+            "element": "Fenêtre",
+            "condition": null
+        }
+    ]
+}

@@ -1,0 +1,46 @@
+{
+    "data": {
+        "id": "01a29e65-798a-711d-b9ab-50e17331827c",
+        "reference": "PLN-0001",
+        "title": "Entretien annuel de la chaudière",
+        "description": "Ramonage, contrôle de combustion et remplacement du joint de vase d’expansion.",
+        "frequency": "annual",
+        "priority": "normal",
+        "estimated_minutes": 90,
+        "is_active": true,
+        "is_overdue": false,
+        "next_due_on": "2027-11-18",
+        "last_run_on": "2026-11-18",
+        "notes": "Prévenir le locataire 48 h avant.",
+        "equipment": {
+            "id": "01a29e65-7962-73e7-bcc0-1ef1e2dee45f",
+            "reference": "EQP-0001",
+            "name": "Chaudière Saunier Duval",
+            "brand": "Saunier Duval",
+            "category": "hvac"
+        },
+        "assignee": {
+            "id": "01a29e65-792c-72f1-9d19-9b5f34f94113",
+            "name": "Awa Diallo"
+        },
+        "checklist": [
+            {
+                "id": "01a29e65-798a-711d-b9ab-50e1749489fc",
+                "label": "Contrôler la combustion",
+                "done": true
+            },
+            {
+                "id": "01a29e65-798a-711d-b9ab-50e174ea91e6",
+                "label": "Ramoner le conduit",
+                "done": true
+            },
+            {
+                "id": "01a29e65-798a-711d-b9ab-50e175b97645",
+                "label": "Remplacer le joint du vase d’expansion",
+                "done": false
+            }
+        ],
+        "lock_version": 2,
+        "created_at": "2026-11-18T10:00:00+00:00"
+    }
+}

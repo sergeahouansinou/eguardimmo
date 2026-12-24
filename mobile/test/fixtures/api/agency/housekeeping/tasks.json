@@ -1,0 +1,144 @@
+{
+  "data": [
+    {
+      "id": "01a2b002-5e00-7f01-8e01-ee0000000001",
+      "reference": "HK-3FA201",
+      "status": "pending",
+      "cleaning_type": "departure",
+      "priority": "high",
+      "scheduled_on": "2026-12-22",
+      "property": {
+        "id": "01a2b001-4d00-7e01-8d01-dd0000000001",
+        "name": "Hôtel du Parc",
+        "city": "Lyon"
+      },
+      "unit": {
+        "id": "01a2b001-4d00-7e02-8d02-dd0000000002",
+        "reference": "Chambre 2"
+      },
+      "assignee": {
+        "user_id": "01a24d16-8716-7a22-9d33-b55bcc6e9471",
+        "name": "Esther Sossoukpé",
+        "active": true
+      },
+      "assigned_at": "2026-12-21T08:00:00+00:00",
+      "started_at": null,
+      "completed_at": null,
+      "inspected_at": null,
+      "inspected_by": null,
+      "duration_minutes": null,
+      "notes": "Client parti tôt, chambre à refaire.",
+      "checklist": {
+        "done": 0,
+        "total": 3
+      },
+      "items": null,
+      "created_by_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470"
+    },
+    {
+      "id": "01a2b002-5e00-7f02-8e02-ee0000000002",
+      "reference": "HK-3FA202",
+      "status": "in_progress",
+      "cleaning_type": "stay",
+      "priority": "normal",
+      "scheduled_on": "2026-12-22",
+      "property": {
+        "id": "01a2b001-4d00-7e01-8d01-dd0000000001",
+        "name": "Hôtel du Parc",
+        "city": "Lyon"
+      },
+      "unit": {
+        "id": "01a2b001-4d00-7e03-8d03-dd0000000003",
+        "reference": "Chambre 5"
+      },
+      "assignee": {
+        "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+        "name": "Agence Test",
+        "active": true
+      },
+      "assigned_at": "2026-12-21T08:00:00+00:00",
+      "started_at": "2026-12-22T08:00:00+00:00",
+      "completed_at": null,
+      "inspected_at": null,
+      "inspected_by": null,
+      "duration_minutes": null,
+      "notes": null,
+      "checklist": {
+        "done": 1,
+        "total": 3
+      },
+      "items": null,
+      "created_by_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470"
+    },
+    {
+      "id": "01a2b002-5e00-7f03-8e03-ee0000000003",
+      "reference": "HK-3FA203",
+      "status": "completed",
+      "cleaning_type": "deep",
+      "priority": "urgent",
+      "scheduled_on": "2026-12-22",
+      "property": {
+        "id": "01a2b001-4d00-7e01-8d01-dd0000000001",
+        "name": "Hôtel du Parc",
+        "city": "Lyon"
+      },
+      "unit": null,
+      "assignee": null,
+      "assigned_at": null,
+      "started_at": "2026-12-22T07:00:00+00:00",
+      "completed_at": "2026-12-22T08:10:00+00:00",
+      "inspected_at": null,
+      "inspected_by": null,
+      "duration_minutes": 70,
+      "notes": null,
+      "checklist": {
+        "done": 3,
+        "total": 3
+      },
+      "items": null,
+      "created_by_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470"
+    },
+    {
+      "id": "01a2b002-5e00-7f04-8e04-ee0000000004",
+      "reference": "HK-3FA204",
+      "status": "inspected",
+      "cleaning_type": "inspection",
+      "priority": "low",
+      "scheduled_on": "2026-12-21",
+      "property": {
+        "id": "01a2b001-4d00-7e01-8d01-dd0000000001",
+        "name": "Hôtel du Parc",
+        "city": "Lyon"
+      },
+      "unit": {
+        "id": "01a2b001-4d00-7e02-8d02-dd0000000002",
+        "reference": "Chambre 2"
+      },
+      "assignee": {
+        "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+        "name": "Agence Test",
+        "active": true
+      },
+      "assigned_at": "2026-12-21T08:00:00+00:00",
+      "started_at": "2026-12-21T07:00:00+00:00",
+      "completed_at": "2026-12-21T07:40:00+00:00",
+      "inspected_at": "2026-12-21T08:00:00+00:00",
+      "inspected_by": {
+        "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+        "name": "Agence Test"
+      },
+      "duration_minutes": 40,
+      "notes": null,
+      "checklist": {
+        "done": 0,
+        "total": 0
+      },
+      "items": null,
+      "created_by_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470"
+    }
+  ],
+  "meta": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

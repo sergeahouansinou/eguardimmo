@@ -1,13 +1,20 @@
+import 'package:eguardimmo/core/services/app_clock.dart';
 import 'package:eguardimmo/core/services/phone_launcher.dart';
 import 'package:eguardimmo/core/state/idempotent_writes.dart';
 import 'package:eguardimmo/core/utils/amount_input.dart';
+import 'package:eguardimmo/features/agency/equipment/services/equipment_service.dart';
 import 'package:eguardimmo/features/agency/maintenance/models/emergency_draft.dart';
+import 'package:eguardimmo/features/agency/maintenance/models/form_references.dart';
+import 'package:eguardimmo/features/agency/maintenance/models/maintenance_new.dart';
 import 'package:eguardimmo/features/agency/maintenance/services/maintenance_catalog_service.dart';
+import 'package:eguardimmo/features/agency/maintenance/services/maintenance_references_service.dart';
 import 'package:eguardimmo/features/agency/maintenance/viewmodels/emergency_form_viewmodel.dart';
 import 'package:eguardimmo/features/agency/maintenance/viewmodels/emergency_viewmodel.dart';
-import 'package:eguardimmo/features/agency/maintenance/viewmodels/new_intervention_viewmodel.dart';
+import 'package:eguardimmo/features/agency/maintenance/viewmodels/maintenance_new_viewmodel.dart';
+import 'package:eguardimmo/features/agency/maintenance_plans/services/maintenance_plans_service.dart';
 import 'package:eguardimmo/features/agency/models/agency_intervention.dart';
 import 'package:eguardimmo/features/agency/models/intervention_commands.dart';
+import 'package:eguardimmo/features/agency/planning/services/planning_lookup_service.dart';
 import 'package:eguardimmo/features/agency/services/agency_maintenance_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,13 +40,8 @@ void main() {
       () async {
         final server = MaintenanceApi();
         final api = FakeApiClient(server.call);
-        final model = NewInterventionViewModel(
-          MaintenanceCatalogService(api),
-          AgencyMaintenanceService(api),
-          agencyOrgId,
-        );
-        final result = await model.create(command);
-        expect(result, isA<WriteDone>());
+        final detail = await AgencyMaintenanceService(api)
+            .create(agencyOrgId, command, idempotencyKey: 'cle-de-test');
         final post = api.calls.single;
         expect(post.path, '/org/$agencyOrgId/interventions');
         expect(post.body, {
@@ -51,13 +53,26 @@ void main() {
           'priority': 'low',
           'reported_urgency': 'soon',
         });
-        expect(post.headers?['Idempotency-Key'], hasLength(greaterThan(7)));
-        expect(
-          model.createdId,
-          interventionIdOf(interventionResponse('reported')),
-        );
+        expect(post.headers?['Idempotency-Key'], 'cle-de-test');
+        expect(detail.id, interventionIdOf(interventionResponse('reported')));
       },
     );
+
+    test('équipement et échéance : envoyés quand ils sont renseignés', () {
+      final dated = NewIntervention(
+        natureTermId: natureId,
+        title: 'Entretien',
+        description: 'Contrôle annuel',
+        unitId: unitId,
+        equipmentId: 'equipement',
+        dueOn: DateTime(2026, 11, 30),
+      );
+      expect(dated.toJson(), containsPair('equipment_id', 'equipement'));
+      expect(dated.toJson(), containsPair('due_on', '2026-11-30'));
+      expect(command.toJson().containsKey('equipment_id'), isFalse);
+      expect(command.toJson().containsKey('due_on'), isFalse);
+      expect(dated.fingerprint, isNot(command.fingerprint));
+    });
 
     test(
       'panne réseau : la reprise rejoue la même clé, pas de doublon',
@@ -68,16 +83,13 @@ void main() {
             error: problem(503, 'unavailable', 'Service indisponible.'),
           ));
         final api = FakeApiClient(server.call);
-        final model = NewInterventionViewModel(
-          MaintenanceCatalogService(api),
-          AgencyMaintenanceService(api),
-          agencyOrgId,
-        );
-        expect(await model.create(command), isA<WriteRefused>());
-        expect(await model.create(command), isA<WriteDone>());
+        final model = _newModel(api);
+        expect(await model.submit(), isA<WriteRefused>());
+        expect(await model.submit(), isA<WriteDone>());
         final keys = [
           for (final call in api.calls) call.headers?['Idempotency-Key'],
         ];
+        expect(keys, hasLength(2));
         expect(keys.first, keys.last);
       },
     );
@@ -96,15 +108,28 @@ void main() {
           ),
         ));
       final api = FakeApiClient(server.call);
-      final model = NewInterventionViewModel(
-        MaintenanceCatalogService(api),
-        AgencyMaintenanceService(api),
-        agencyOrgId,
-      );
-      final result = await model.create(command) as WriteRefused;
+      final result = await _newModel(api).submit() as WriteRefused;
       expect(result.status, 422);
       expect(result.fieldErrors['title'], ['Le titre est trop court.']);
-      expect(model.createdId, isNull);
+    });
+
+    test('formulaire incomplet : aucune écriture, erreurs de champ', () async {
+      final api = FakeApiClient(MaintenanceApi().call);
+      final model = MaintenanceNewViewModel(
+        MaintenanceCatalogService(api),
+        MaintenanceReferencesService(api),
+        PlanningLookupService(api),
+        EquipmentService(api),
+        MaintenancePlansService(api),
+        AgencyMaintenanceService(api),
+        AppClock(read: () => DateTime(2026, 11, 25)),
+        agencyOrgId,
+      );
+      expect(await model.submit(), isNull);
+      expect(model.unitError, 'Lot requis');
+      expect(model.natureError, 'Nature requise');
+      expect(model.fieldError(NewField.title), 'Au moins 3 caractères');
+      expect(api.calls, isEmpty);
     });
 
     test('parties communes : bail ou mandat, jamais le lot', () {
@@ -118,6 +143,14 @@ void main() {
       expect(common.toJson()['common_area'], true);
       expect(common.toJson()['lease_id'], 'bail');
       expect(common.toJson().containsKey('unit_id'), isFalse);
+    });
+
+    test('jour saisi : JJ/MM/AAAA strict, dates impossibles refusées', () {
+      expect(DayInput.parse('30/11/2026'), DateTime(2026, 11, 30));
+      expect(DayInput.parse('31/11/2026'), isNull);
+      expect(DayInput.parse('2026-11-30'), isNull);
+      expect(DayInput.parse('1/1/2026'), isNull);
+      expect(DayInput.parse(''), isNull);
     });
   });
 
@@ -289,3 +322,30 @@ void main() {
 
 String interventionIdOf(Map<String, Object?> fiche) =>
     (fiche['data']! as Map<String, Object?>)['id']! as String;
+
+MaintenanceNewViewModel _newModel(FakeApiClient api) {
+  final model = MaintenanceNewViewModel(
+    MaintenanceCatalogService(api),
+    MaintenanceReferencesService(api),
+    PlanningLookupService(api),
+    EquipmentService(api),
+    MaintenancePlansService(api),
+    AgencyMaintenanceService(api),
+    AppClock(read: () => DateTime(2026, 11, 25)),
+    agencyOrgId,
+  );
+  final unit = UnitOption.fromJson(
+    ((apiObject('agency/maintenance/units')['data']! as List<Object?>).first!
+        as Map<String, Object?>),
+  );
+  final nature = NatureTerm.fromJson(
+    ((apiObject('agency/maintenance/natures')['data']! as List<Object?>).first!
+        as Map<String, Object?>),
+  );
+  model
+    ..selectUnit(unit)
+    ..selectNature(nature)
+    ..setText(NewField.title, 'Fuite sous l’évier')
+    ..setText(NewField.description, 'Eau au sol depuis hier');
+  return model;
+}

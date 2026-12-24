@@ -1,0 +1,53 @@
+{
+  "data": {
+    "id": "01a2b002-5e00-7f01-8e01-ee0000000001",
+    "reference": "HK-3FA201",
+    "status": "pending",
+    "cleaning_type": "departure",
+    "priority": "high",
+    "scheduled_on": "2026-12-22",
+    "property": {
+      "id": "01a2b001-4d00-7e01-8d01-dd0000000001",
+      "name": "Hôtel du Parc",
+      "city": "Lyon"
+    },
+    "unit": {
+      "id": "01a2b001-4d00-7e02-8d02-dd0000000002",
+      "reference": "Chambre 2"
+    },
+    "assignee": {
+      "user_id": "01a24d16-8716-7a22-9d33-b55bcc6e9471",
+      "name": "Esther Sossoukpé",
+      "active": true
+    },
+    "assigned_at": "2026-12-21T08:00:00+00:00",
+    "started_at": null,
+    "completed_at": null,
+    "inspected_at": null,
+    "inspected_by": null,
+    "duration_minutes": null,
+    "notes": "Client parti tôt, chambre à refaire.",
+    "checklist": {
+      "done": 0,
+      "total": 3
+    },
+    "items": [
+      {
+        "id": "01a2b003-6f00-7a01-8f01-ff0000000001",
+        "label": "Aérer la chambre",
+        "done": false
+      },
+      {
+        "id": "01a2b003-6f00-7a02-8f02-ff0000000002",
+        "label": "Changer les draps",
+        "done": false
+      },
+      {
+        "id": "01a2b003-6f00-7a03-8f03-ff0000000003",
+        "label": "Nettoyer la salle de bain",
+        "done": false
+      }
+    ],
+    "created_by_user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470"
+  }
+}

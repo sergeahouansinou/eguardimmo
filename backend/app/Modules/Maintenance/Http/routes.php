@@ -3,20 +3,31 @@
 declare(strict_types=1);
 
 use App\Modules\Maintenance\Http\Controllers\Organization\AcceptQuoteController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ActivateContractController;
 use App\Modules\Maintenance\Http\Controllers\Organization\AssignSupplierController;
 use App\Modules\Maintenance\Http\Controllers\Organization\CancelAllocationController;
 use App\Modules\Maintenance\Http\Controllers\Organization\CancelInterventionController;
 use App\Modules\Maintenance\Http\Controllers\Organization\CancelSupplierInvoiceController;
 use App\Modules\Maintenance\Http\Controllers\Organization\CancelSupplierPaymentController;
 use App\Modules\Maintenance\Http\Controllers\Organization\CancelVisitController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ChangeEquipmentStatusController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ChangePlanActivityController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ChangeSupplierStatusController;
 use App\Modules\Maintenance\Http\Controllers\Organization\CloseInterventionController;
 use App\Modules\Maintenance\Http\Controllers\Organization\CompleteInterventionController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ConfirmVisitController;
 use App\Modules\Maintenance\Http\Controllers\Organization\DeclineInterventionController;
+use App\Modules\Maintenance\Http\Controllers\Organization\DeleteContractController;
+use App\Modules\Maintenance\Http\Controllers\Organization\DeleteContractDocumentController;
+use App\Modules\Maintenance\Http\Controllers\Organization\DeletePlanController;
+use App\Modules\Maintenance\Http\Controllers\Organization\DownloadContractDocumentController;
 use App\Modules\Maintenance\Http\Controllers\Organization\DownloadInterventionFileController;
 use App\Modules\Maintenance\Http\Controllers\Organization\EngageInterventionController;
+use App\Modules\Maintenance\Http\Controllers\Organization\GeneratePlansController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ListContractsController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ListEquipmentController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ListInterventionsController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ListPlansController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ListQuotesController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ListSuppliersController;
 use App\Modules\Maintenance\Http\Controllers\Organization\MarkVisitDoneController;
@@ -26,21 +37,33 @@ use App\Modules\Maintenance\Http\Controllers\Organization\RecordApprovalDecision
 use App\Modules\Maintenance\Http\Controllers\Organization\RefuseQuoteController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ReopenInterventionController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ShareFileController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ShowContractController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ShowEquipmentController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ShowInterventionContextController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ShowInterventionController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ShowMaintenanceOverviewController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ShowPlanController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ShowQuoteSubmissionController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ShowSupplierController;
 use App\Modules\Maintenance\Http\Controllers\Organization\ShowSupplierInvoiceController;
+use App\Modules\Maintenance\Http\Controllers\Organization\StartInterventionController;
 use App\Modules\Maintenance\Http\Controllers\Organization\StoreAllocationController;
 use App\Modules\Maintenance\Http\Controllers\Organization\StoreCommentController;
+use App\Modules\Maintenance\Http\Controllers\Organization\StoreContractController;
+use App\Modules\Maintenance\Http\Controllers\Organization\StoreContractDocumentController;
+use App\Modules\Maintenance\Http\Controllers\Organization\StoreEquipmentController;
 use App\Modules\Maintenance\Http\Controllers\Organization\StoreInterventionController;
 use App\Modules\Maintenance\Http\Controllers\Organization\StoreInterventionFileController;
+use App\Modules\Maintenance\Http\Controllers\Organization\StorePlanController;
 use App\Modules\Maintenance\Http\Controllers\Organization\StoreQuoteController;
 use App\Modules\Maintenance\Http\Controllers\Organization\StoreSupplierController;
 use App\Modules\Maintenance\Http\Controllers\Organization\StoreSupplierInvoiceController;
 use App\Modules\Maintenance\Http\Controllers\Organization\StoreSupplierPaymentController;
 use App\Modules\Maintenance\Http\Controllers\Organization\StoreVisitController;
 use App\Modules\Maintenance\Http\Controllers\Organization\SubmitQuoteController;
+use App\Modules\Maintenance\Http\Controllers\Organization\TerminateContractController;
+use App\Modules\Maintenance\Http\Controllers\Organization\ToggleChecklistItemController;
+use App\Modules\Maintenance\Http\Controllers\Organization\UpdateContractController;
 use App\Modules\Maintenance\Http\Controllers\Organization\UpdateInterventionController;
 use App\Modules\Maintenance\Http\Controllers\Organization\UpdateQuoteController;
 use App\Modules\Maintenance\Http\Controllers\Organization\UpdateSupplierController;
@@ -89,6 +112,9 @@ Route::middleware(['auth:sanctum', 'space:organization', 'no-operator-token', 'm
         Route::get('/quotes/{quote}/submission', ShowQuoteSubmissionController::class)->whereUuid('quote')->name('maintenance.quotes.submission');
         Route::get('/suppliers', ListSuppliersController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier'])->name('maintenance.suppliers.index');
         Route::get('/suppliers/{supplier}', ShowSupplierController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier'])->name('maintenance.suppliers.show');
+        Route::get('/supplier-contracts', ListContractsController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier', 'contract'])->name('maintenance.contracts.index');
+        Route::get('/supplier-contracts/{contract}', ShowContractController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier', 'contract'])->name('maintenance.contracts.show');
+        Route::get('/supplier-contracts/{contract}/document', DownloadContractDocumentController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier', 'contract'])->name('maintenance.contracts.document.download');
     });
 
     Route::middleware(['organization:owner,admin,manager', 'entitled:maintenance', 'throttle:60,1,maintenance-ecriture'])->group(function (): void {
@@ -123,6 +149,33 @@ Route::middleware(['auth:sanctum', 'space:organization', 'no-operator-token', 'm
         Route::post('/suppliers/{supplier}/suspend', ChangeSupplierStatusController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier'])->name('maintenance.suppliers.suspend')->defaults('status', 'suspended');
         Route::post('/suppliers/{supplier}/activate', ChangeSupplierStatusController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier'])->name('maintenance.suppliers.activate')->defaults('status', 'active');
         Route::post('/suppliers/{supplier}/archive', ChangeSupplierStatusController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier'])->name('maintenance.suppliers.archive')->defaults('status', 'archived');
+        Route::post('/supplier-contracts', StoreContractController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier', 'contract'])->name('maintenance.contracts.store');
+        Route::patch('/supplier-contracts/{contract}', UpdateContractController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier', 'contract'])->name('maintenance.contracts.update');
+        Route::delete('/supplier-contracts/{contract}', DeleteContractController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier', 'contract'])->name('maintenance.contracts.destroy');
+        Route::post('/supplier-contracts/{contract}/activate', ActivateContractController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier', 'contract'])->name('maintenance.contracts.activate');
+        Route::post('/supplier-contracts/{contract}/terminate', TerminateContractController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier', 'contract'])->name('maintenance.contracts.terminate');
+        Route::post('/supplier-contracts/{contract}/document', StoreContractDocumentController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier', 'contract'])->name('maintenance.contracts.document.store')->middleware('throttle:30,1,maintenance-contrat-fichiers');
+        Route::delete('/supplier-contracts/{contract}/document', DeleteContractDocumentController::class)->whereUuid(['intervention', 'visit', 'quote', 'approval', 'invoice', 'file', 'allocation', 'payment', 'supplier', 'contract'])->name('maintenance.contracts.document.destroy')->middleware('throttle:30,1,maintenance-contrat-fichiers');
+    });
+
+    Route::middleware(['organization:owner,admin,manager,accountant', 'entitled:maintenance', 'throttle:120,1,maintenance-equipement-lecture'])->group(function (): void {
+        Route::get('/equipment', ListEquipmentController::class)->name('maintenance.equipment.index');
+        Route::get('/equipment/{equipment}', ShowEquipmentController::class)->whereUuid(['intervention', 'equipment', 'plan', 'item'])->name('maintenance.equipment.show');
+        Route::get('/maintenance-plans', ListPlansController::class)->name('maintenance.plans.index');
+        Route::get('/maintenance-plans/{plan}', ShowPlanController::class)->whereUuid(['intervention', 'equipment', 'plan', 'item'])->name('maintenance.plans.show');
+        Route::get('/maintenance/overview', ShowMaintenanceOverviewController::class)->name('maintenance.overview');
+    });
+
+    Route::middleware(['organization:owner,admin,manager', 'entitled:maintenance', 'throttle:60,1,maintenance-equipement-ecriture'])->group(function (): void {
+        Route::post('/equipment', StoreEquipmentController::class)->name('maintenance.equipment.store');
+        Route::post('/equipment/{equipment}/status', ChangeEquipmentStatusController::class)->whereUuid(['intervention', 'equipment', 'plan', 'item'])->name('maintenance.equipment.status');
+        Route::post('/maintenance-plans', StorePlanController::class)->name('maintenance.plans.store');
+        Route::post('/maintenance-plans/generate', GeneratePlansController::class)->name('maintenance.plans.generate')->middleware('throttle:6,1,maintenance-plans-generation');
+        Route::post('/maintenance-plans/{plan}/activate', ChangePlanActivityController::class)->whereUuid(['intervention', 'equipment', 'plan', 'item'])->name('maintenance.plans.activate')->defaults('active', 'active');
+        Route::post('/maintenance-plans/{plan}/deactivate', ChangePlanActivityController::class)->whereUuid(['intervention', 'equipment', 'plan', 'item'])->name('maintenance.plans.deactivate')->defaults('active', 'inactive');
+        Route::delete('/maintenance-plans/{plan}', DeletePlanController::class)->whereUuid(['intervention', 'equipment', 'plan', 'item'])->name('maintenance.plans.destroy');
+        Route::post('/interventions/{intervention}/start', StartInterventionController::class)->whereUuid(['intervention', 'equipment', 'plan', 'item'])->name('maintenance.interventions.start');
+        Route::patch('/interventions/{intervention}/checklist/{item}', ToggleChecklistItemController::class)->whereUuid(['intervention', 'equipment', 'plan', 'item'])->name('maintenance.checklist.toggle');
     });
 
     Route::middleware(['organization:owner,admin,manager,accountant', 'entitled:maintenance', 'throttle:60,1,maintenance-factures'])->group(function (): void {

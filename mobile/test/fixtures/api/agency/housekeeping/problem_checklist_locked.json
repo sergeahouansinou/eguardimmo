@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/housekeeping_checklist_locked",
+  "title": "Checklist verrouillée",
+  "status": 409,
+  "detail": "La checklist ne se coche que pendant que la tâche est en cours.",
+  "code": "housekeeping_checklist_locked",
+  "request_id": "01a2a0ff-0000-7000-8000-000000000001"
+}

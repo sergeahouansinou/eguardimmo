@@ -11,10 +11,13 @@ import '../../core/services/app_clock.dart';
 import '../account/screens/account_screen.dart';
 import '../profiles/widgets/profile_route_gate.dart';
 import 'compliance/compliance_routes.dart';
+import 'contracts/contracts_routes.dart';
 import 'display/agency_display_specs.dart';
 import 'documents/documents_routes.dart';
 import 'home/services/agency_home_service.dart';
 import 'home/viewmodels/agency_home_viewmodels.dart';
+import 'housekeeping/housekeeping_routes.dart';
+import 'incidents/incidents_routes.dart';
 import 'inspections/inspections_routes.dart';
 import 'leads/leads_routes.dart';
 import 'leases/leases_routes.dart';
@@ -178,7 +181,10 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
         maintenancePage(name, arguments) ??
         interventionDetailPage(name, arguments) ??
         suppliersPage(name, arguments) ??
+        contractsPage(name, arguments) ??
         planningPage(name, arguments) ??
+        housekeepingPage(name, arguments) ??
+        incidentsPage(name, arguments) ??
         agencyDocumentsPage(name, arguments) ??
         agencyCompliancePage(name, arguments) ??
         agencyInspectionsPage(name, arguments) ??

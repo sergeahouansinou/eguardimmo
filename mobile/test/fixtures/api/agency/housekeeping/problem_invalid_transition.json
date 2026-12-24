@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/housekeeping_invalid_transition",
+  "title": "Changement de statut impossible",
+  "status": 409,
+  "detail": "Le statut actuel de cette tâche ne permet pas cette action : rechargez-la.",
+  "code": "housekeeping_invalid_transition",
+  "request_id": "01a2a0ff-0000-7000-8000-000000000001"
+}

@@ -1,0 +1,8 @@
+{
+    "type": "https://api.eguardimmo.test/problems/incident_unit_invalid",
+    "title": "Lot invalide",
+    "status": 422,
+    "detail": "Le lot indiqué n'existe pas dans votre organisation.",
+    "code": "incident_unit_invalid",
+    "request_id": "01a29e45-112f-7309-8ba1-1d287b4cf854"
+}

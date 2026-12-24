@@ -15,6 +15,7 @@ use App\Shared\Money\MoneyCast;
 use App\Shared\Tenancy\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Money\Money;
@@ -53,6 +54,9 @@ use Money\Money;
  * @property string|null $completion_note
  * @property Carbon|null $closed_at
  * @property string|null $follows_intervention_id
+ * @property string|null $equipment_id
+ * @property string|null $maintenance_plan_id
+ * @property Carbon|null $started_on
  * @property array<string, mixed>|null $custom_fields
  * @property string|null $idempotency_key
  * @property string|null $request_hash
@@ -119,6 +123,22 @@ final class Intervention extends Model
     }
 
     /**
+     * @return BelongsTo<Equipment, $this>
+     */
+    public function equipment(): BelongsTo
+    {
+        return $this->belongsTo(Equipment::class, 'equipment_id');
+    }
+
+    /**
+     * @return HasMany<InterventionChecklistItem, $this>
+     */
+    public function checklistItems(): HasMany
+    {
+        return $this->hasMany(InterventionChecklistItem::class, 'intervention_id')->orderBy('position');
+    }
+
+    /**
      * @return list<string>
      */
     public function auditMasked(): array
@@ -146,6 +166,7 @@ final class Intervention extends Model
             'reported_on' => 'date:Y-m-d',
             'due_on' => 'date:Y-m-d',
             'completed_on' => 'date:Y-m-d',
+            'started_on' => 'date:Y-m-d',
             'estimated_amount' => MoneyCast::class.':currency',
             'ceiling_amount' => MoneyCast::class.':currency',
             'closed_at' => 'datetime',

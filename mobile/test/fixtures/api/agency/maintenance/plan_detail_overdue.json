@@ -1,0 +1,46 @@
+{
+    "data": {
+        "id": "01a29e65-799c-72af-acf9-90615be06a21",
+        "reference": "PLN-0004",
+        "title": "Contrôle de la VMC",
+        "description": "Nettoyage des bouches, contrôle des débits",
+        "frequency": "semiannual",
+        "priority": "normal",
+        "estimated_minutes": 90,
+        "is_active": true,
+        "is_overdue": true,
+        "next_due_on": "2026-11-18",
+        "last_run_on": null,
+        "notes": "Prévenir le locataire 48 h avant le passage.",
+        "equipment": {
+            "id": "01a29e65-7972-71fd-a821-5252a9608d97",
+            "reference": "EQP-0003",
+            "name": "VMC double flux",
+            "brand": "Aldes",
+            "category": "hvac"
+        },
+        "assignee": {
+            "id": "01a29e65-792c-72f1-9d19-9b5f34f94113",
+            "name": "Awa Diallo"
+        },
+        "checklist": [
+            {
+                "id": "01a29e65-799c-72af-acf9-90615ce60a55",
+                "label": "Nettoyer les bouches d’extraction",
+                "done": false
+            },
+            {
+                "id": "01a29e65-799c-72af-acf9-90615dbf80a2",
+                "label": "Contrôler le débit",
+                "done": false
+            },
+            {
+                "id": "01a29e65-799c-72af-acf9-90615dc50432",
+                "label": "Remplacer les filtres",
+                "done": false
+            }
+        ],
+        "lock_version": 1,
+        "created_at": "2026-11-18T10:00:00+00:00"
+    }
+}

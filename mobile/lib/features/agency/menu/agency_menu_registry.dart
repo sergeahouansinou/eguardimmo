@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/routes/app_routes.dart';
+import '../housekeeping/housekeeping_route_names.dart';
+import '../incidents/incidents_route_names.dart';
+import '../inspections/inspections_route_names.dart';
 import 'menu_entry.dart';
 
 /// Registre déclaratif du menu agence. Un domaine sans entrée n'est pas
@@ -61,15 +64,51 @@ const List<AgencyMenuDomain> agencyMenuDomains = [
       ),
       AgencyMenuEntry(
         title: 'Maintenance',
-        subtitle: 'Interventions, devis et prestataires',
+        subtitle: 'Journal, équipements et plans',
         icon: Icons.build_outlined,
         route: RouteName.agencyMaintenanceHome,
+      ),
+      AgencyMenuEntry(
+        title: 'Devis',
+        subtitle: 'Devis des prestataires à examiner',
+        icon: Icons.request_quote_outlined,
+        route: RouteName.agencyQuotes,
+      ),
+      AgencyMenuEntry(
+        title: 'Fournisseurs',
+        subtitle: 'Prestataires, artisans et contrats',
+        icon: Icons.engineering_outlined,
+        route: RouteName.agencySuppliers,
       ),
       AgencyMenuEntry(
         title: 'Planning',
         subtitle: 'Agenda et tâches de l’équipe',
         icon: Icons.calendar_month_outlined,
         route: RouteName.agencyPlanningHome,
+      ),
+      AgencyMenuEntry(
+        title: 'Ménage',
+        subtitle: 'Tâches, chambres et statistiques',
+        icon: Icons.cleaning_services_outlined,
+        route: HousekeepingRoutes.menage,
+      ),
+      AgencyMenuEntry(
+        title: 'Entretiens',
+        subtitle: 'Nettoyages et remises en état',
+        icon: Icons.handyman_outlined,
+        route: HousekeepingRoutes.entretiens,
+      ),
+      AgencyMenuEntry(
+        title: 'Incidents',
+        subtitle: 'Dégâts et anomalies signalés',
+        icon: Icons.report_problem_outlined,
+        route: IncidentRoutes.list,
+      ),
+      AgencyMenuEntry(
+        title: 'Demandes de service',
+        subtitle: 'Demandes des locataires à traiter',
+        icon: Icons.support_agent_outlined,
+        route: RouteName.agencyTenantRequests,
       ),
     ],
   ),
@@ -100,6 +139,12 @@ const List<AgencyMenuDomain> agencyMenuDomains = [
         subtitle: 'Entrées, sorties et incidents',
         icon: Icons.fact_check_outlined,
         route: RouteName.agencyInspections,
+      ),
+      AgencyMenuEntry(
+        title: 'Check-out',
+        subtitle: 'Sorties à venir et états des lieux de sortie',
+        icon: Icons.logout_rounded,
+        route: InspectionRoutes.exits,
       ),
       AgencyMenuEntry(
         title: 'Mandats',

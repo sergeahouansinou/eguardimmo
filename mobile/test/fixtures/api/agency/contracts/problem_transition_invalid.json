@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/supplier_contract_status_invalid",
+  "title": "État du contrat incompatible",
+  "status": 409,
+  "detail": "État du contrat incompatible.",
+  "code": "supplier_contract_status_invalid",
+  "request_id": "01a29ea1-591a-739d-8c7e-ea6e757e22e0"
+}

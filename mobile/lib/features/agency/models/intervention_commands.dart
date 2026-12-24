@@ -57,6 +57,8 @@ class const NewIntervention({
   final String availability = '',
   final InterventionPriority priority = InterventionPriority.normal,
   final ReportedUrgency? reportedUrgency,
+  final String? equipmentId,
+  final DateTime? dueOn,
 }) {
   Map<String, Object?> toJson() => {
     'nature_term_id': natureTermId,
@@ -70,10 +72,12 @@ class const NewIntervention({
     if (availability.isNotEmpty) 'availability': availability,
     'priority': priority.name,
     'reported_urgency': ?reportedUrgency?.key,
+    'equipment_id': ?equipmentId,
+    if (dueOn case final day?) 'due_on': Formatters.isoDate(day),
   };
 
   String get fingerprint =>
-      '$natureTermId|$title|$description|$unitId|$leaseId|$mandateId|$commonArea|$room|$availability|${priority.name}|${reportedUrgency?.key}';
+      '$natureTermId|$title|$description|$unitId|$leaseId|$mandateId|$commonArea|$room|$availability|${priority.name}|${reportedUrgency?.key}|$equipmentId|${dueOn == null ? '' : Formatters.isoDate(dueOn!)}';
 }
 
 class const DeclineCommand({

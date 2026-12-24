@@ -1,20 +1,33 @@
 {
   "data": {
-    "id": "01a29878-e0e8-70cf-ba02-8d0cc5b1df16",
+    "id": "01a29ea1-58c4-7292-b74e-e06cf437f583",
     "party": {
-      "id": "01a29878-a70c-735b-b542-1f430b16bad5",
-      "name": "[TEST] Plomberie Mobile",
+      "id": "01a29ea1-58a5-721d-9e1b-62b649a5d454",
+      "name": "Plomberie Marne & Fils",
       "is_anonymized": false
     },
     "status": "active",
-    "preferred": false,
+    "preferred": true,
     "payment_terms_days": 45,
-    "internal_note": "Facturation par virement.",
+    "internal_note": null,
     "trade_term_ids": [
-      "01a24cd7-e558-737a-95e0-565fa44006b5",
-      "01a24cd7-e55d-7005-99f8-2b00299c473a"
+      "01a24cd7-e558-737a-95e0-565fa44006b5"
     ],
     "custom_fields": null,
-    "lock_version": 2
+    "lock_version": 2,
+    "created_at": "2026-11-18T10:00:00+00:00",
+    "contracts_count": 2,
+    "contact": {
+      "kind": "company",
+      "legal_form": null,
+      "email": "contact@plomberie-marne.fr",
+      "phone": "01 45 94 12 30",
+      "address": {
+        "line1": "12 rue des Écoles",
+        "postal_code": "77420",
+        "city": "Champs-sur-Marne",
+        "country": "FR"
+      }
+    }
   }
 }

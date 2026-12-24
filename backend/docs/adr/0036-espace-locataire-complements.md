@@ -257,3 +257,7 @@ Décisions prises à la correction des 10 constats de la revue indépendante (0 
 9. **Rapprochement** : `payments:reconcile` lit les intentions vivantes par pages de `payments.reconcile_batch` (500, identifiant croissant) jusqu'à épuisement ; une intention que le PSP ignore encore après `payments.expire_unknown_after_days` (7) expire localement (un succès tardif l'emporte toujours, audité `late`).
 
 Amendements à reporter : ADR 0014 (`payment_installments_in_progress`, `lease_document_invalid`), ADR 0016 (`leases.insurance.downloaded`, `payments.online_payment.mismatch`, `rent.card_payment.rejected`), ADR 0024 (borne des échéances et pièces par la sortie de la ligne).
+
+## Amendement du 2026-12-22 (ADR 0060)
+
+- § 6 : la saisie pièce par pièce, les photos structurées, la clôture avec signataires (signature ou refus motivé) et l'envoi du rapport sont décidés par l'ADR 0060. Le PDF reste la pièce probante et la publication au locataire, les remarques et leurs fenêtres restent inchangées.

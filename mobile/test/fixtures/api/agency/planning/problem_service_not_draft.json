@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/planning_service_not_draft",
+  "title": "Service déjà publié",
+  "status": 409,
+  "detail": "Seul un service en brouillon peut être publié.",
+  "code": "planning_service_not_draft",
+  "request_id": "01a2a0ff-0000-7000-8000-000000000001"
+}

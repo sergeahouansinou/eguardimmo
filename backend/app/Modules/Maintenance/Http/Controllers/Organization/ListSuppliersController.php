@@ -14,6 +14,6 @@ final class ListSuppliersController
     {
         $page = $prestataires->page($request->status(), $request->cursor(), $request->perPage());
 
-        return new SupplierPageResource($page, $prestataires->parties($page->getCollection()));
+        return new SupplierPageResource($page, $prestataires->parties($page->getCollection()), $prestataires->cards($page->getCollection()));
     }
 }

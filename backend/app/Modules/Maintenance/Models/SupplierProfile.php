@@ -10,6 +10,7 @@ use App\Shared\Tenancy\BelongsToOrganization;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $internal_note
  * @property array<string, mixed>|null $custom_fields
  * @property int $lock_version
+ * @property Carbon|null $created_at
  */
 final class SupplierProfile extends Model
 {
@@ -38,6 +40,14 @@ final class SupplierProfile extends Model
     public function trades(): HasMany
     {
         return $this->hasMany(SupplierTrade::class, 'supplier_profile_id')->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<SupplierContract, $this>
+     */
+    public function contracts(): HasMany
+    {
+        return $this->hasMany(SupplierContract::class, 'supplier_profile_id');
     }
 
     /**

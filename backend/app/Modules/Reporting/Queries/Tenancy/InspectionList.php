@@ -107,7 +107,8 @@ final readonly class InspectionList
             && ($f->performedBy === null || $etat->performedBy->value === $f->performedBy)
             && ($f->propertyId === null || $lot?->propertyId === $f->propertyId)
             && ($f->leaseId === null || $etat->leaseId === $f->leaseId)
-            && ($f->published === null || ($etat->publishedOn !== null) === $f->published);
+            && ($f->published === null || ($etat->publishedOn !== null) === $f->published)
+            && ($f->status === null || $etat->status->value === $f->status);
     }
 
     private function sortKey(InspectionRowData $ligne, string $tri): ?string

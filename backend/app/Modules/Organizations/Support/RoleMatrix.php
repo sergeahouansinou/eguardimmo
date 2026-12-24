@@ -57,6 +57,8 @@ final class RoleMatrix
             self::domain('properties', ['properties.*'], [], 'wwwr'),
             self::domain('planning', ['planning.*'], ['planning.tasks.complete', 'planning.tasks.reopen'], 'wwwr'),
             self::domain('planning_task_progress', ['planning.tasks.complete', 'planning.tasks.reopen'], [], 'wwww', code: true),
+            self::domain('housekeeping', ['housekeeping.*'], [], 'wwwr'),
+            self::domain('incidents', ['incidents.*'], [], 'wwwr'),
             self::domain('leases', ['leases.*'], ['leases.documents.*', 'leases.insurance*', 'leases.notice-requests.*', 'leases.contract', 'leases.signature-requests.*'], 'wwwr'),
             self::domain('leases_followup', ['leases.documents.*', 'leases.insurance*', 'leases.notice-requests.*', 'leases.contract', 'leases.signature-requests.*'], [], 'www-'),
             self::domain('inspections', ['inspections.*'], [], 'www-'),

@@ -63,10 +63,13 @@ final class InterventionResource extends JsonResource
             'emergency_reason' => $i->emergency_reason,
             'decline_reason' => $i->decline_reason,
             'decline_note' => $i->decline_note,
+            'started_on' => $i->started_on?->toDateString(),
             'completed_on' => $i->completed_on?->toDateString(),
             'completion_note' => $i->completion_note,
             'closed_at' => $i->closed_at?->toIso8601String(),
             'follows_intervention_id' => $i->follows_intervention_id,
+            'equipment_id' => $i->equipment_id,
+            'maintenance_plan_id' => $i->maintenance_plan_id,
             'custom_fields' => $i->custom_fields,
             'lock_version' => $i->lock_version,
             'created_at' => $i->created_at?->toIso8601String(),
@@ -101,6 +104,8 @@ final class InterventionResource extends JsonResource
             ])->values()->all(),
             'approvals' => $i->approvals->map(fn ($a): array => (new ApprovalResource($a))->toArray($request))->values()->all(),
             'invoices' => $i->invoices->map(fn ($f): array => (new SupplierInvoiceResource($f))->toArray($request))->values()->all(),
+            'equipment' => $i->equipment === null ? null : ['id' => $i->equipment->id, 'reference' => $i->equipment->reference, 'name' => $i->equipment->name, 'category' => $i->equipment->category->value],
+            'checklist' => $i->checklistItems->map(fn ($point): array => (new ChecklistItemResource($point))->toArray($request))->values()->all(),
         ];
     }
 

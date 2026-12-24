@@ -60,7 +60,7 @@ void main() {
     testWidgets('titre obligatoire : aucune requête envoyée', (tester) async {
       final (app, _) = await openTaskForm(tester);
       expect(find.text('Nouvelle tâche'), findsOneWidget);
-      expect(find.text('Ex. Relever les compteurs'), findsOneWidget);
+      expect(find.text('Ex. Relever les compteurs d’eau'), findsOneWidget);
       await tapText(tester, 'Créer la tâche');
       expect(find.text('Le titre est obligatoire.'), findsOneWidget);
       expect(callsOf(app, 'POST'), isEmpty);
@@ -75,14 +75,15 @@ void main() {
         'Relever les compteurs',
       );
       await tester.pumpAndSettle();
-      await tapText(tester, 'Urgente');
+      await tester.enterText(find.byType(EditableText).at(1), '22122026');
+      await tester.pumpAndSettle();
       await tapText(tester, 'Créer la tâche');
       final post = callsOf(app, 'POST').single;
       expect(post.path, '$planning/tasks');
       final body = post.body! as Map<String, Object?>;
       expect(body['title'], 'Relever les compteurs');
-      expect(body['priority'], 'urgent');
-      expect(body['due_on'], '2026-12-21');
+      expect(body['priority'], 'normal');
+      expect(body['due_on'], '2026-12-22');
       expect(body['assignee_user_id'], selfUserId);
       expect(body['client_id'], isNotEmpty);
     });
@@ -94,35 +95,24 @@ void main() {
         ..script['POST /planning/tasks'] = [
           apiProblem('agency/planning/problem_task_validation', status: 422),
         ];
-      await openTaskForm(tester, server: server);
+      final (app, _) = await openTaskForm(tester, server: server);
       await tester.enterText(find.byType(EditableText).first, 'Doublon');
+      await tester.enterText(find.byType(EditableText).at(1), '22122026');
       await tester.pumpAndSettle();
       await tapText(tester, 'Créer la tâche');
-      expect(find.text('Le format du champ title est invalide.'), findsWidgets);
       expect(
-        find.text(
-          'Le champ remind days before ne doit pas être supérieur à 90.',
-        ),
+        find.text('Le format du champ title est invalide.'),
         findsOneWidget,
       );
+      expect(callsOf(app, 'POST'), hasLength(1));
     });
 
     testWidgets('320 px à échelle 2 : aucun débordement', (tester) async {
       final server = PlanningApi()
-        ..script['GET /planning/tasks?tab=mine'] = [
+        ..script['GET /planning/tasks?with_cancelled=1'] = [
           {
             'data': <Object?>[],
-            'meta': {
-              'has_more': false,
-              'next_cursor': null,
-              'tabs': {
-                'mine': 0,
-                'team': 0,
-                'overdue': 0,
-                'done': 0,
-                'open': 0,
-              },
-            },
+            'meta': {'has_more': false, 'next_cursor': null},
           },
         ];
       await openTaskForm(
@@ -246,7 +236,7 @@ void main() {
       );
       expect(find.text('Marquer terminée'), findsNothing);
       await tapText(tester, 'Rouvrir la tâche');
-      await tester.tap(find.text('Rouvrir').last);
+      await tester.tap(find.text('Oui, continuer'));
       await tester.pumpAndSettle();
       expect(
         callsOf(app, 'POST').single.path,

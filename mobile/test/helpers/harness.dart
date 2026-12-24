@@ -89,6 +89,7 @@ Future<Harness> pumpApp(
   FakePhoneLauncher? phones,
   PdfRenderer? pdfRenderer,
   List<SingleChildWidget> extraProviders = const [],
+  Route<Object?>? Function(RouteSettings settings)? extraRoute,
 }) async {
   SharedPreferences.setMockInitialValues(preferences);
   await initializeDateFormatting('fr_FR');
@@ -158,7 +159,9 @@ Future<Harness> pumpApp(
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           initialRoute: location,
           onGenerateInitialRoutes: RouterManager.initialRoutes,
-          onGenerateRoute: RouterManager.generateRoute,
+          onGenerateRoute: (settings) =>
+              extraRoute?.call(settings) ??
+              RouterManager.generateRoute(settings),
           navigatorObservers: [router],
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(

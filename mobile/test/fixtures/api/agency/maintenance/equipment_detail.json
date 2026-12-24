@@ -1,0 +1,54 @@
+{
+    "data": {
+        "id": "01a29e65-7962-73e7-bcc0-1ef1e2dee45f",
+        "reference": "EQP-0001",
+        "name": "Chaudière Saunier Duval",
+        "brand": "Saunier Duval",
+        "model": "ThemaPlus Condens F30",
+        "serial_number": "SD-30-48215",
+        "category": "hvac",
+        "status": "operational",
+        "property": {
+            "id": "01a29e65-7938-71c2-800f-4e395e579bfd",
+            "name": "Résidence Bigot"
+        },
+        "unit": {
+            "id": "01a29e65-7939-72c9-80a4-c070e12c5296",
+            "reference": "LOT-38599",
+            "property_name": "Résidence Bigot"
+        },
+        "installed_on": "2019-03-14",
+        "warranty_ends_on": "2029-03-14",
+        "last_maintenance_on": null,
+        "next_maintenance_on": "2026-12-15",
+        "notes": "Chaudière au gaz dans le cellier. Clé du local chez le gardien.",
+        "lock_version": 1,
+        "created_at": "2026-11-18T10:00:00+00:00",
+        "interventions": [
+            {
+                "id": "01a29e65-7a4d-7311-83fc-ccbe5b34bcc6",
+                "reference": "INT-2026-0005",
+                "title": "Fuite sous l'évier",
+                "status": "cancelled",
+                "due_on": null,
+                "reported_on": "2026-11-18"
+            },
+            {
+                "id": "01a29e65-79a7-72cb-bd97-97c25343b580",
+                "reference": "INT-2026-0002",
+                "title": "Panne de chaudière",
+                "status": "in_progress",
+                "due_on": "2026-11-19",
+                "reported_on": "2026-11-18"
+            },
+            {
+                "id": "01a29e65-798f-73fe-9d1a-030229639d2c",
+                "reference": "INT-2026-0001",
+                "title": "Entretien annuel de la chaudière",
+                "status": "scheduled",
+                "due_on": "2026-11-24",
+                "reported_on": "2026-11-18"
+            }
+        ]
+    }
+}

@@ -1,0 +1,59 @@
+{
+    "data": {
+        "id": "01a29e43-94c4-71b8-b222-8a0bda06c2bc",
+        "status": "pending",
+        "priority": "high",
+        "description": "Fuite sous l'évier",
+        "zone": "Cuisine",
+        "element": "Plomberie",
+        "condition": "damaged",
+        "condition_note": "Joint détérioré",
+        "inspection_id": null,
+        "inspection_element_id": null,
+        "unit_id": "01a29e43-94a8-7344-98b1-a5f90c8e3d63",
+        "unit": {
+            "id": "01a29e43-94a8-7344-98b1-a5f90c8e3d63",
+            "reference": "T3",
+            "property_name": "Résidence Les Pins",
+            "city": "Marseille"
+        },
+        "lease_id": "01a29e43-94a9-7150-b568-8b99a78c2d88",
+        "reporter": {
+            "id": "01a29e43-94a1-733b-adfd-001cef8b5c08",
+            "name": "Awa Diallo"
+        },
+        "reported_on": "2026-11-22",
+        "resolved_on": null,
+        "task_count": 2,
+        "lock_version": 1,
+        "created_at": "2026-11-22T09:00:00+00:00",
+        "address": {
+            "line1": "12 rue du Port",
+            "line2": null,
+            "postal_code": "13002",
+            "city": "Marseille",
+            "country": "FR"
+        },
+        "tasks": [
+            {
+                "id": "01a29e43-94ca-72e4-bc0c-972f98becd89",
+                "title": "Appeler le plombier",
+                "status": "open",
+                "due_on": "2026-12-05",
+                "done_on": null,
+                "assignee": null
+            },
+            {
+                "id": "01a29e43-94d3-7271-a135-0e34c2735128",
+                "title": "Contrôler la réparation",
+                "status": "done",
+                "due_on": "2026-12-10",
+                "done_on": "2026-11-22",
+                "assignee": {
+                    "id": "01a29e43-94cf-72ff-9213-eead2fc638c2",
+                    "name": "Marc Chevalier"
+                }
+            }
+        ]
+    }
+}

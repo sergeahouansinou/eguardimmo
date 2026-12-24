@@ -154,26 +154,80 @@ void main() {
   });
 
   group('liste des tâches', () {
-    test('onglet « Mes tâches » par défaut, compteurs du serveur', () async {
+    test('filtre « Toutes » par défaut : annulées comprises', () async {
       final s = _setup();
       final viewModel = TasksViewModel(s.service, s.lookup, agencyOrgId);
       await viewModel.load();
-      final list = viewModel.state.dataOrNull!;
-      expect(s.api.calls.single.query!['tab'], 'mine');
-      expect(list.tasks.single.id, taskId);
-      expect(list.counts.of(TaskTab.done), 2);
+      final tasks = viewModel.state.dataOrNull!;
+      expect(s.api.calls.single.query!['with_cancelled'], 1);
+      expect(viewModel.filter, TaskFilter.all);
+      expect(tasks.map((t) => t.id), [
+        overdueTaskId,
+        taskId,
+        doneTaskId,
+        cancelledTaskId,
+      ]);
     });
 
-    test('changer d’onglet recharge et vide la sélection', () async {
+    test('tri : ouvertes par échéance, puis terminées, puis annulées', () {
+      final tasks = (fixtureData('tasks')['data']! as List<Object?>)
+          .cast<Map<String, Object?>>()
+          .map(PlanningTask.fromJson)
+          .toList()
+          .reversed
+          .toList();
+      expect(TasksViewModel.sorted(tasks).map((t) => t.status), [
+        TaskStatus.open,
+        TaskStatus.open,
+        TaskStatus.done,
+        TaskStatus.cancelled,
+      ]);
+      expect(TasksViewModel.sorted(tasks).first.dueOn, DateTime(2026, 12));
+    });
+
+    test('changer de filtre recharge et vide la sélection', () async {
       final s = _setup();
       final viewModel = TasksViewModel(s.service, s.lookup, agencyOrgId);
       await viewModel.load();
+      viewModel.toggleSelecting();
       viewModel.toggle(taskId);
       expect(viewModel.selecting, isTrue);
-      await viewModel.selectTab(TaskTab.done);
-      expect(viewModel.selecting, isFalse);
-      expect(s.api.calls.last.query!['tab'], 'done');
-      expect(viewModel.state.dataOrNull!.tasks, hasLength(2));
+      await viewModel.setFilter(TaskFilter.done);
+      expect(viewModel.selected, isEmpty);
+      expect(s.api.calls.last.query!['status'], 'done');
+      expect(viewModel.state.dataOrNull!.single.id, doneTaskId);
+    });
+
+    test('même filtre : aucune requête de plus', () async {
+      final s = _setup();
+      final viewModel = TasksViewModel(s.service, s.lookup, agencyOrgId);
+      await viewModel.load();
+      await viewModel.setFilter(TaskFilter.all);
+      await viewModel.setMineOnly(value: false);
+      await viewModel.setQuery('');
+      expect(s.api.calls, hasLength(1));
+    });
+
+    test('« Mes tâches » : filtre assignee=me', () async {
+      final s = _setup();
+      final viewModel = TasksViewModel(s.service, s.lookup, agencyOrgId);
+      await viewModel.load();
+      await viewModel.setMineOnly(value: true);
+      expect(s.api.calls.last.query!['assignee'], 'me');
+      expect(viewModel.state.dataOrNull!.map((t) => t.id), [
+        taskId,
+        doneTaskId,
+      ]);
+    });
+
+    test('recherche : terme rogné envoyé au serveur', () async {
+      final s = _setup();
+      final viewModel = TasksViewModel(s.service, s.lookup, agencyOrgId);
+      await viewModel.load();
+      await viewModel.setQuery('  responsable ');
+      expect(s.api.calls.last.query!['q'], 'responsable');
+      expect(viewModel.query, 'responsable');
+      expect(viewModel.state.dataOrNull!.single.id, overdueTaskId);
     });
 
     test(
@@ -182,6 +236,7 @@ void main() {
         final s = _setup();
         final viewModel = TasksViewModel(s.service, s.lookup, agencyOrgId);
         await viewModel.load();
+        viewModel.toggleSelecting();
         viewModel.toggle(taskId);
         final result = await viewModel.completeSelected();
         expect(result, isA<WriteDone>());
@@ -255,7 +310,9 @@ void main() {
       final s = _setup();
       final viewModel = TasksViewModel(s.service, s.lookup, agencyOrgId);
       await viewModel.load();
-      final task = viewModel.state.dataOrNull!.tasks.single;
+      final task = viewModel.state.dataOrNull!.firstWhere(
+        (t) => t.id == taskId,
+      );
       expect(await viewModel.complete(task), isA<WriteDone>());
       expect(
         s.api.calls.singleWhere((c) => c.method == 'POST').path,
@@ -274,7 +331,7 @@ void main() {
   group('fiche tâche', () {
     test('terminer : POST puis fiche relue', () async {
       final s = _setup();
-      final viewModel = TaskViewModel(s.service, s.lookup, agencyOrgId, taskId);
+      final viewModel = TaskViewModel(s.service, agencyOrgId, taskId);
       await viewModel.load();
       expect(await viewModel.complete(), isA<WriteDone>());
       expect(
@@ -293,12 +350,7 @@ void main() {
         s.server.script['POST /planning/tasks/$taskId/complete'] = [
           apiProblem('agency/planning/problem_task_not_open', status: 409),
         ];
-        final viewModel = TaskViewModel(
-          s.service,
-          s.lookup,
-          agencyOrgId,
-          taskId,
-        );
+        final viewModel = TaskViewModel(s.service, agencyOrgId, taskId);
         await viewModel.load();
         final result = await viewModel.complete();
         expect((result as WriteRefused).status, 409);
@@ -307,18 +359,13 @@ void main() {
     );
 
     test(
-      'tâche terminée : le nom de la personne est lu dans les membres',
+      'tâche terminée : le nom de la personne vient de la ressource',
       () async {
         final s = _setup();
         s.server.script['GET /planning/tasks/$taskId'] = [
           apiFixture('agency/planning/task_done'),
         ];
-        final viewModel = TaskViewModel(
-          s.service,
-          s.lookup,
-          agencyOrgId,
-          taskId,
-        );
+        final viewModel = TaskViewModel(s.service, agencyOrgId, taskId);
         await viewModel.load();
         expect(viewModel.state.dataOrNull!.doneByName, 'Agence Test');
       },

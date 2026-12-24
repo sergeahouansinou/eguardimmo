@@ -1,0 +1,35 @@
+{
+    "data": [],
+    "links": {
+        "first": null,
+        "last": null,
+        "prev": null,
+        "next": null
+    },
+    "meta": {
+        "path": "https://api.eguardimmo.test/api/v1/org/01a29e4b-7023-7240-9e9e-785baf99a394/interventions",
+        "per_page": 100,
+        "next_cursor": null,
+        "prev_cursor": null,
+        "tabs": {
+            "open": 0,
+            "done": 0,
+            "archived": 0
+        },
+        "kpis": {
+            "open": {
+                "count": 4,
+                "urgent": 2
+            },
+            "quotes_to_submit": {
+                "count": 0,
+                "first": null
+            },
+            "completed_last_month": {
+                "month": "2026-10",
+                "count": 1,
+                "average_days": 5
+            }
+        }
+    }
+}

@@ -63,6 +63,7 @@ class const SupplierContact({
   final String? email,
   final String? phone,
   final PartyAddress? address,
+  final String? siret,
 }) {
   factory SupplierContact.fromJson(Map<String, Object?> json) {
     final points = [
@@ -81,6 +82,13 @@ class const SupplierContact({
     }
 
     final address = Json.childOrNull(json, 'address');
+    String? siret;
+    for (final entry in Json.list(json['identifiers'], 'identifiers')) {
+      final identifier = Json.object(entry, 'identifiers');
+      if (Json.string(identifier, 'scheme') == 'siret') {
+        siret = Json.stringOrNull(identifier, 'value');
+      }
+    }
     return SupplierContact(
       partyId: Json.string(json, 'id'),
       name: Json.string(json, 'display_name'),
@@ -88,48 +96,34 @@ class const SupplierContact({
       email: primary('email'),
       phone: primary('phone'),
       address: address == null ? null : PartyAddress.fromJson(address),
+      siret: siret,
     );
   }
 
-  bool get hasAnyContact => email != null || phone != null || address != null;
+  bool get hasAnyContact =>
+      email != null || phone != null || address != null || siret != null;
 }
 
-/// Nouvelle partie créée depuis le formulaire prestataire.
-class const NewParty({
+/// Coordonnées principales servies avec chaque prestataire (liste et fiche) :
+/// type de contact, forme juridique, e-mail, téléphone et adresse.
+class const SupplierContactCard({
   required final PartyKind kind,
-  final String companyName = '',
-  final String firstName = '',
-  final String lastName = '',
-  final String email = '',
-  final String phone = '',
-  final String line1 = '',
-  final String postalCode = '',
-  final String city = '',
-  final String country = '',
+  final String? legalForm,
+  final String? email,
+  final String? phone,
+  final PartyAddress? address,
 }) {
-  bool get hasAddress =>
-      line1.isNotEmpty || postalCode.isNotEmpty || city.isNotEmpty;
+  factory SupplierContactCard.fromJson(Map<String, Object?> json) {
+    final address = Json.childOrNull(json, 'address');
+    return SupplierContactCard(
+      kind: PartyKind.parse(Json.string(json, 'kind')),
+      legalForm: Json.stringOrNull(json, 'legal_form'),
+      email: Json.stringOrNull(json, 'email'),
+      phone: Json.stringOrNull(json, 'phone'),
+      address: address == null ? null : PartyAddress.fromJson(address),
+    );
+  }
 
-  Map<String, Object?> toBody({required bool allowDuplicate}) => {
-    'kind': kind.key,
-    if (kind == PartyKind.company) 'company_name': companyName,
-    if (kind == PartyKind.person) ...{
-      'last_name': lastName,
-      if (firstName.isNotEmpty) 'first_name': firstName,
-    },
-    'contact_points': [
-      if (email.isNotEmpty) {'type': 'email', 'value': email, 'primary': true},
-      if (phone.isNotEmpty) {'type': 'phone', 'value': phone, 'primary': true},
-    ],
-    if (hasAddress)
-      'address': {
-        'line1': line1,
-        if (postalCode.isNotEmpty) 'postal_code': postalCode,
-        'city': city,
-        'country': country,
-      },
-    if (allowDuplicate) 'allow_duplicate': true,
-  };
-
-  String get fingerprint => toBody(allowDuplicate: false).toString();
+  /// « Société · Champs-sur-Marne » : type de contact et ville.
+  String get headline => [kind.label, ?address?.city].join(' · ');
 }

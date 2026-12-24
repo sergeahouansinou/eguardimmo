@@ -1,0 +1,8 @@
+{
+  "type": "https://api-stagging.eguardimmo.com/problems/planning_service_not_found",
+  "title": "Service introuvable",
+  "status": 404,
+  "detail": "Ce service n'existe pas dans votre organisation.",
+  "code": "planning_service_not_found",
+  "request_id": "01a2a0ff-0000-7000-8000-000000000001"
+}

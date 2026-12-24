@@ -4,8 +4,8 @@ import '../../../../core/utils/json_reader.dart';
 import '../../../../core/utils/path_ids.dart';
 import '../models/supplier_party.dart';
 
-/// Annuaire des contacts (module Parties) : coordonnées d'un prestataire,
-/// recherche d'une partie existante et création d'une nouvelle.
+/// Annuaire des contacts (module Parties) : identité d'un prestataire et
+/// recherche d'une partie existante.
 class const SupplierPartiesService(final ApiClient _api) {
   static const minQueryLength = 2;
   static const searchPageSize = 20;
@@ -27,29 +27,14 @@ class const SupplierPartiesService(final ApiClient _api) {
   }) async => CursorPages.parse(
     await _api.get(
       '${_org(organization)}/parties',
-      query: {'q': query.trim(), 'per_page': searchPageSize, 'cursor': ?cursor},
+      query: {
+        if (query.trim().isNotEmpty) 'q': query.trim(),
+        'per_page': searchPageSize,
+        'cursor': ?cursor,
+      },
     ),
     'contacts',
     PartyHit.fromJson,
-  );
-
-  Future<SupplierContact> create(
-    String organization,
-    NewParty party, {
-    required bool allowDuplicate,
-  }) async => SupplierContact.fromJson(
-    Json.data(
-      await _api.post(
-        '${_org(organization)}/parties',
-        body: party.toBody(allowDuplicate: allowDuplicate),
-      ),
-      'contact',
-    ),
-  );
-
-  Future<String> organizationCountry(String organization) async => Json.string(
-    Json.data(await _api.get(_org(organization)), 'organisation'),
-    'country',
   );
 
   String _org(String organization) => '/org/${PathIds.segment(organization)}';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Planning\Support;
 
+use App\Modules\Organizations\Data\TeamMemberData;
 use App\Modules\Organizations\PublicApi\MembershipDirectory;
 use App\Modules\Parties\PublicApi\PartyDirectory;
 
@@ -22,13 +23,21 @@ final readonly class PeopleNames
      */
     public function team(): array
     {
-        $noms = [];
+        return array_map(fn (TeamMemberData $m): string => trim("{$m->firstName} {$m->lastName}"), $this->members());
+    }
+
+    /**
+     * @return array<string, TeamMemberData> membres actifs par identifiant de compte
+     */
+    public function members(): array
+    {
+        $membres = [];
 
         foreach ($this->adhesions->activeTeam() as $membre) {
-            $noms[$membre->userId] = trim("{$membre->firstName} {$membre->lastName}");
+            $membres[$membre->userId] = $membre;
         }
 
-        return $noms;
+        return $membres;
     }
 
     /**

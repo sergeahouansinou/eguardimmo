@@ -123,3 +123,7 @@ Succès :
 
 - Recovery : `recovery_idempotency_key_required` (422), en-tête `Idempotency-Key` présent mais hors du motif `^[A-Za-z0-9._:-]{8,64}$` ; `recovery_idempotency_key_reused` (409), clé déjà employée par le même auteur pour un autre contenu ou un autre dossier.
 - Maintenance : `idempotency_key_required` (422) et `maintenance_idempotency_key_reused` (409) s'appliquent aussi, sans nouveau code, à `POST /org/{organization}/interventions/{intervention}/comments`. Sur ce commentaire et sur `POST /org/{organization}/recovery/cases/{case}/acts`, la clé est facultative : sans en-tête, rien ne change ; avec une clé valide, rejouer la même requête (même auteur, même contenu, même ressource) renvoie 200 avec la ressource déjà créée, sans nouvelle écriture ni nouvel audit.
+
+## Amendement du 2026-12-22 (ADR 0060)
+
+- Codes ajoutés. Inspections : `inspection_not_in_progress` (409), `inspection_not_closable` (409), `inspection_elements_limit` (409), `inspection_report_unavailable` (409), `inspection_catalog_system` (409), `inspection_catalog_limit` (409), `inspection_catalog_not_found` (404). Réutilisés : `inspection_not_found`, `inspection_stale_version`, `inspection_not_publishable`, `idempotency_key_reused`.

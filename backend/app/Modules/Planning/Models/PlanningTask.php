@@ -36,6 +36,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $client_id
  * @property string $created_by_user_id
  * @property int $lock_version
+ * @property CarbonInterface|null $created_at
  */
 #[UseFactory(PlanningTaskFactory::class)]
 final class PlanningTask extends Model

@@ -30,10 +30,11 @@ final class TaskResource extends JsonResource
             'is_overdue' => $t->isOverdue,
             'assignee_user_id' => $t->assigneeUserId,
             'assignee_active' => $t->assigneeActive,
-            'assignee' => $t->assigneeUserId === null ? null : ['user_id' => $t->assigneeUserId, 'name' => $t->assigneeName],
+            'assignee' => $t->assigneeUserId === null ? null : ['user_id' => $t->assigneeUserId, 'name' => $t->assigneeName, 'role' => $t->assigneeRole],
             'priority' => $t->priority->value,
             'done_at' => $t->doneAt?->toIso8601String(),
             'done_by_user_id' => $t->doneByUserId,
+            'done_by' => $t->doneByUserId === null ? null : ['user_id' => $t->doneByUserId, 'name' => $t->doneByName],
             'remind_days_before' => $t->remindDaysBefore,
             'property_id' => $t->propertyId,
             'unit_id' => $t->unitId,
@@ -42,6 +43,8 @@ final class TaskResource extends JsonResource
             'unit' => $t->unitReference === null ? null : ['id' => $t->unitId, 'reference' => $t->unitReference],
             'tenants' => $t->tenants,
             'created_by_user_id' => $t->createdByUserId,
+            'created_by' => ['user_id' => $t->createdByUserId, 'name' => $t->createdByName],
+            'created_at' => $t->createdAt?->toIso8601String(),
             'lock_version' => $t->lockVersion,
         ];
     }

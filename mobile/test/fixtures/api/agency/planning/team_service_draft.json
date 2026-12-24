@@ -1,0 +1,23 @@
+{
+  "data": {
+    "id": "01a2a001-1a00-7b02-8a02-aa0000000002",
+    "reference": "SRV-0002",
+    "name": "Service du soir",
+    "type": "evening",
+    "status": "draft",
+    "start_time": "17:00",
+    "end_time": "22:00",
+    "color": "#0B2E38",
+    "is_recurring": false,
+    "recurrence_days": [],
+    "description": null,
+    "assignments_count": 0,
+    "created_by": {
+      "user_id": "01a24d16-8716-731e-b6bc-b55bcc6e9470",
+      "name": "Agence Test",
+      "active": true
+    },
+    "published_at": null,
+    "created_at": "2026-12-21T09:15:00+00:00"
+  }
+}

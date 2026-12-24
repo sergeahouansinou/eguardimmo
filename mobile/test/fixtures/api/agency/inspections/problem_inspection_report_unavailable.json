@@ -1,0 +1,8 @@
+{
+    "type": "https://api.eguardimmo.test/problems/inspection_report_unavailable",
+    "title": "Rapport indisponible",
+    "status": 409,
+    "detail": "Cet état des lieux n'a pas encore de rapport PDF.",
+    "code": "inspection_report_unavailable",
+    "request_id": "01a29dd0-23f7-720b-b33b-a14f5a93cbf3"
+}

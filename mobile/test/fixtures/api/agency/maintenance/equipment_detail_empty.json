@@ -1,0 +1,25 @@
+{
+    "data": {
+        "id": "01a29e65-7975-7289-b56e-b93b99790be3",
+        "reference": "EQP-0004",
+        "name": "Interphone du hall",
+        "brand": "Urmet",
+        "model": null,
+        "serial_number": null,
+        "category": "security",
+        "status": "out_of_service",
+        "property": {
+            "id": "01a29e65-7938-71c2-800f-4e395e579bfd",
+            "name": "Résidence Bigot"
+        },
+        "unit": null,
+        "installed_on": null,
+        "warranty_ends_on": null,
+        "last_maintenance_on": null,
+        "next_maintenance_on": null,
+        "notes": null,
+        "lock_version": 4,
+        "created_at": "2026-11-18T10:00:00+00:00",
+        "interventions": []
+    }
+}

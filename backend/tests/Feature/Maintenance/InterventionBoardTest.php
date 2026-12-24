@@ -115,7 +115,7 @@ it('signale le devis à soumettre sur la ligne, dans les indicateurs et sur la f
         ->assertJsonPath('data.quotes.0.supplier_name', $intervenant)
         ->assertJsonPath('data.pending_quote.supplier_name', $intervenant)
         ->assertJsonPath('data.files.0.mime_type', 'application/pdf')
-        ->assertJsonStructure(['data' => ['address' => ['line1', 'city'], 'files' => [['name', 'size_bytes']]]]);
+        ->assertJsonStructure(['data' => ['address' => ['line1', 'city'], 'files' => [['name', 'size_bytes']], 'tenants' => [['id', 'name', 'phone', 'email', 'lease_id']]]]);
 });
 
 it('annonce le mandant, le plafond et le locataire d\'un lot avant la saisie', function (): void {

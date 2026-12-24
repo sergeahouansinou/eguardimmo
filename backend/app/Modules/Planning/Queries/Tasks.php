@@ -46,7 +46,7 @@ final readonly class Tasks
         $tabs = $this->tabs($base, $filtres->viewerUserId, $aujourdhui);
 
         $requete = (clone $base)
-            ->when($filtres->status === null, fn (Builder $q) => $q->whereIn('status', [TaskStatus::Open->value, TaskStatus::Done->value]))
+            ->when($filtres->status === null && ! $filtres->withCancelled, fn (Builder $q) => $q->whereIn('status', [TaskStatus::Open->value, TaskStatus::Done->value]))
             ->when($filtres->status !== null, fn (Builder $q) => $q->where('status', $filtres->status?->value))
             ->when($filtres->overdue || $filtres->tab === TaskTab::Overdue, fn (Builder $q) => $q->where('status', TaskStatus::Open->value)->where('due_on', '<', $aujourdhui))
             ->when($filtres->tab === TaskTab::Mine, fn (Builder $q) => $q->where('assignee_user_id', $filtres->viewerUserId))
@@ -77,7 +77,9 @@ final readonly class Tasks
      */
     public function views(array $taches): array
     {
+        $membres = $this->noms->members();
         $equipe = $this->noms->team();
+        $nom = fn (?string $id): ?string => $id === null || ($equipe[$id] ?? '') === '' ? null : $equipe[$id];
 
         $aujourdhui = $this->aujourdhui();
         $libelles = $this->libelles->of(
@@ -108,6 +110,10 @@ final readonly class Tasks
             $t->property_id === null ? null : ($libelles->properties[$t->property_id] ?? null),
             $t->unit_id === null ? null : ($libelles->units[$t->unit_id]->reference ?? null),
             $t->lease_id === null ? [] : ($libelles->tenants[$t->lease_id] ?? []),
+            $t->created_at,
+            $nom($t->created_by_user_id),
+            $nom($t->done_by_user_id),
+            $t->assignee_user_id === null ? null : ($membres[$t->assignee_user_id]->role->value ?? null),
         ), $taches);
     }
 
@@ -138,13 +144,31 @@ final readonly class Tasks
         $biens = in_array($dans, ['all', 'property'], true) ? $this->recherche->properties(PlanningTask::query(), $terme) : ['units' => [], 'properties' => []];
         $baux = in_array($dans, ['all', 'tenant'], true) ? $this->recherche->leasesOfTenants(PlanningTask::query(), $terme, CarbonImmutable::parse($aujourdhui)) : [];
 
-        $requete->where(function (Builder $q) use ($dans, $terme, $biens, $baux): void {
-            $q->whereIn('lease_id', $baux)->orWhereIn('unit_id', $biens['units'])->orWhereIn('property_id', $biens['properties']);
+        $responsables = in_array($dans, ['all', 'assignee'], true) ? $this->assigneesNamed($terme) : [];
+
+        $requete->where(function (Builder $q) use ($dans, $terme, $biens, $baux, $responsables): void {
+            $q->whereIn('lease_id', $baux)->orWhereIn('unit_id', $biens['units'])->orWhereIn('property_id', $biens['properties'])->orWhereIn('assignee_user_id', $responsables);
 
             if (in_array($dans, ['all', 'title'], true)) {
                 $q->orWhereRaw("LOWER(title) LIKE ? ESCAPE '!'", [LikePattern::contains($terme)]);
             }
         });
+    }
+
+    /**
+     * @return list<string> membres actifs dont le nom contient le terme
+     */
+    private function assigneesNamed(string $terme): array
+    {
+        $trouves = [];
+
+        foreach ($this->noms->team() as $id => $nom) {
+            if (mb_stripos($nom, $terme) !== false) {
+                $trouves[] = $id;
+            }
+        }
+
+        return $trouves;
     }
 
     /**

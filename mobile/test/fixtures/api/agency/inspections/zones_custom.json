@@ -1,0 +1,76 @@
+{
+    "data": [
+        {
+            "id": "system:entree",
+            "name": "Entrée",
+            "floor": 0,
+            "system": true
+        },
+        {
+            "id": "system:salon",
+            "name": "Salon",
+            "floor": 0,
+            "system": true
+        },
+        {
+            "id": "system:cuisine",
+            "name": "Cuisine",
+            "floor": 0,
+            "system": true
+        },
+        {
+            "id": "system:chambre-1",
+            "name": "Chambre 1",
+            "floor": 1,
+            "system": true
+        },
+        {
+            "id": "system:salle-de-bain",
+            "name": "Salle de bain",
+            "floor": 1,
+            "system": true
+        },
+        {
+            "id": "system:cave",
+            "name": "Cave",
+            "floor": -1,
+            "system": true
+        },
+        {
+            "id": "system:chambre-2",
+            "name": "Chambre 2",
+            "floor": 1,
+            "system": true
+        },
+        {
+            "id": "system:wc",
+            "name": "WC",
+            "floor": 0,
+            "system": true
+        },
+        {
+            "id": "system:couloir",
+            "name": "Couloir",
+            "floor": 0,
+            "system": true
+        },
+        {
+            "id": "system:balcon-ou-terrasse",
+            "name": "Balcon ou terrasse",
+            "floor": 0,
+            "system": true
+        },
+        {
+            "id": "system:garage",
+            "name": "Garage",
+            "floor": -1,
+            "system": true
+        },
+        {
+            "id": "01a29dd0-24b4-7335-b3cc-f87827cb03b1",
+            "name": "Terrasse",
+            "floor": 0,
+            "system": false
+        }
+    ]
+}

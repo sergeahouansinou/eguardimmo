@@ -29,6 +29,10 @@ final readonly class PublishInspection
                 return $verrouille;
             }
 
+            if ($verrouille->stored_file_id === null) {
+                throw ErrorCode::InspectionNotPublishable->problem('Clôturez et signez l\'état des lieux avant de le publier.');
+            }
+
             if ($verrouille->kind === InspectionKind::Exit && $verrouille->exit_matches_entry === null) {
                 throw ErrorCode::InspectionNotPublishable->problem('Indiquez d\'abord si l\'état des lieux de sortie est conforme à celui d\'entrée.');
             }

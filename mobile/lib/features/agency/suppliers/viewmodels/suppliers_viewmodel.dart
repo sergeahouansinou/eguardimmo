@@ -1,60 +1,69 @@
 import '../../../../core/state/async_view_model.dart';
-import '../../../../core/state/load_state.dart';
-import '../models/supplier_directory.dart';
+import '../../contracts/models/supplier_contract.dart';
+import '../../contracts/services/contracts_service.dart';
+import '../../planning/viewmodels/parallel_reads.dart';
 import '../models/supplier_profile.dart';
-import '../models/trade_term.dart';
+import '../models/suppliers_home.dart';
 import '../services/suppliers_service.dart';
-import 'parallel_reads.dart';
-
-enum SupplierFilter(final String label, final SupplierStatus? status) {
-  all('Tous', null),
-  active('Actifs', SupplierStatus.active),
-  suspended('Suspendus', SupplierStatus.suspended),
-  archived('Archivés', SupplierStatus.archived),
-}
 
 class SuppliersViewModel(
-  final SuppliersService _service,
+  final SuppliersService _suppliers,
+  final ContractsService _contracts,
   final String organization, {
   super.logger,
-}) extends AsyncViewModel<SupplierDirectory> {
-  SupplierFilter _filter = SupplierFilter.all;
-  String? _tradeId;
-  List<TradeTerm>? _terms;
+}) extends AsyncViewModel<SuppliersHome> {
+  SuppliersTab _tab = SuppliersTab.suppliers;
+  SupplierFilter _supplierFilter = SupplierFilter.all;
+  ContractFilter _contractFilter = ContractFilter.all;
+  String _query = '';
 
-  SupplierFilter get filter => _filter;
+  SuppliersTab get tab => _tab;
+  SupplierFilter get supplierFilter => _supplierFilter;
+  ContractFilter get contractFilter => _contractFilter;
+  String get query => _query;
 
-  String? get tradeId => _tradeId;
-
-  LoadState<List<SupplierRow>> get rows =>
-      state.map((directory) => directory.rows(tradeId: _tradeId));
-
-  Future<void> select(SupplierFilter filter) {
-    if (filter == _filter) return Future.value();
-    _filter = filter;
-    return load(keepPrevious: false);
+  @override
+  Future<SuppliersHome> fetch() async {
+    final (suppliers, contracts, terms) = await (
+      _suppliers.list(organization),
+      _contracts.list(organization),
+      _suppliers.tradeTerms(organization),
+    ).read;
+    return SuppliersHome(
+      suppliers: suppliers,
+      contracts: contracts,
+      terms: terms,
+    );
   }
 
-  void selectTrade(String? id) {
-    if (id == _tradeId) return;
-    _tradeId = id;
+  List<SupplierProfile> suppliers(SuppliersHome home) =>
+      home.visibleSuppliers(_supplierFilter, _query);
+
+  List<SupplierContract> contracts(SuppliersHome home) =>
+      home.visibleContracts(_contractFilter, _query);
+
+  void selectTab(SuppliersTab value) {
+    if (value == _tab) return;
+    _tab = value;
+    _query = '';
     notifySafely();
   }
 
-  Future<List<TradeTerm>> _loadTerms() async =>
-      _terms ??= await _service.tradeTerms(organization);
+  void selectSupplierFilter(SupplierFilter value) {
+    if (value == _supplierFilter) return;
+    _supplierFilter = value;
+    notifySafely();
+  }
 
-  @override
-  Future<SupplierDirectory> fetch() async {
-    final (profiles, terms) = await readBoth(
-      _service.list(organization, status: _filter.status),
-      _loadTerms(),
-    );
-    final directory = SupplierDirectory(profiles: profiles, terms: terms);
-    if (_tradeId != null &&
-        !directory.usedTrades.any((term) => term.id == _tradeId)) {
-      _tradeId = null;
-    }
-    return directory;
+  void selectContractFilter(ContractFilter value) {
+    if (value == _contractFilter) return;
+    _contractFilter = value;
+    notifySafely();
+  }
+
+  void search(String value) {
+    if (value == _query) return;
+    _query = value;
+    notifySafely();
   }
 }

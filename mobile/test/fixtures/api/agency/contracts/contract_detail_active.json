@@ -1,0 +1,35 @@
+{
+  "data": {
+    "id": "01a29ea1-58e2-72a9-81c8-a0f166abf222",
+    "reference": "CT-2026-001",
+    "title": "Astreinte plomberie",
+    "description": null,
+    "status": "active",
+    "frequency": "monthly",
+    "amount_minor": 22000,
+    "currency": "EUR",
+    "starts_on": "2026-07-01",
+    "ends_on": "2026-12-31",
+    "auto_renew": false,
+    "renewal_notice_days": null,
+    "expires_soon": true,
+    "contact_name": null,
+    "supplier": {
+      "id": "01a29ea1-58c4-7292-b74e-e06cf437f583",
+      "party_id": "01a29ea1-58a5-721d-9e1b-62b649a5d454",
+      "name": "Plomberie Marne & Fils",
+      "is_anonymized": false,
+      "status": "active"
+    },
+    "property": null,
+    "document": null,
+    "renews_contract_id": null,
+    "created_by": {
+      "id": "01a29ea1-588f-70b9-84ad-b7d55d4c91c3",
+      "name": "Awa Diallo"
+    },
+    "terminated_at": null,
+    "created_at": "2026-11-18T10:00:00+00:00",
+    "lock_version": 2
+  }
+}

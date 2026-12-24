@@ -90,6 +90,30 @@ class const AgencyMaintenanceService(final ApiClient _api) {
     if (command.reason.isNotEmpty) 'reason': command.reason,
   }, idempotencyKey);
 
+  Future<void> start(
+    String organization,
+    String id, {
+    required int lockVersion,
+    required String idempotencyKey,
+  }) => _post('${_path(organization, id)}/start', {
+    'lock_version': lockVersion,
+  }, idempotencyKey);
+
+  Future<ChecklistItem> setChecklistItem(
+    String organization,
+    String id,
+    String itemId, {
+    required bool done,
+  }) async => ChecklistItem.fromJson(
+    Json.data(
+      await _api.patch(
+        '${_path(organization, id)}/checklist/${PathIds.uuid(itemId)}',
+        body: {'done': done},
+      ),
+      'point de checklist',
+    ),
+  );
+
   Future<void> complete(
     String organization,
     String id,

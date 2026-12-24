@@ -34,5 +34,9 @@ final readonly class TaskViewData
         public ?string $propertyName,
         public ?string $unitReference,
         public array $tenants,
+        public ?CarbonInterface $createdAt = null,
+        public ?string $createdByName = null,
+        public ?string $doneByName = null,
+        public ?string $assigneeRole = null,
     ) {}
 }

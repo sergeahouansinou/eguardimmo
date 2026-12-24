@@ -145,14 +145,90 @@ void main() {
       );
     });
 
-    test('compteurs d’onglets de la liste', () {
-      final counts = TaskTabCounts.fromJson(
-        (fixtureData('tasks')['meta']! as Map<String, Object?>)['tabs']!
-            as Map<String, Object?>,
+    test('filtres de la liste : ordre et libellés', () {
+      expect(TaskFilter.values.map((f) => f.key), [
+        'all',
+        'open',
+        'overdue',
+        'done',
+        'cancelled',
+      ]);
+      expect(TaskFilter.values.map((f) => f.label), [
+        'Toutes',
+        'Ouvertes',
+        'En retard',
+        'Terminées',
+        'Annulées',
+      ]);
+    });
+
+    test('liste : quatre tâches lues, annulée comprise', () {
+      final tasks = _list('tasks').map(PlanningTask.fromJson).toList();
+      expect(tasks.map((t) => t.status), [
+        TaskStatus.open,
+        TaskStatus.open,
+        TaskStatus.done,
+        TaskStatus.cancelled,
+      ]);
+      expect(tasks.map((t) => t.id), [
+        taskId,
+        overdueTaskId,
+        doneTaskId,
+        cancelledTaskId,
+      ]);
+    });
+
+    test('noms et rôle lus dans les objets de la ressource', () {
+      final done = PlanningTask.fromJson(
+        fixtureData('task_done')['data']! as Map<String, Object?>,
       );
-      expect(counts.of(TaskTab.mine), 3);
-      expect(counts.of(TaskTab.done), 2);
-      expect(counts.of(TaskTab.overdue), 0);
+      expect(done.assigneeRole, 'owner');
+      expect(done.createdByName, 'Agence Test');
+      expect(done.doneByName, 'Agence Test');
+      expect(done.createdAt, DateTime.utc(2026, 12, 21, 11, 40, 12));
+    });
+
+    test('sans responsable : libellé « Non assignée », pas de rôle', () {
+      final task = PlanningTask.fromJson(
+        fixtureData('task_unassigned_overdue')['data']! as Map<String, Object?>,
+      );
+      expect(task.assigneeLabel, 'Non assignée');
+      expect(task.assigneeRole, isNull);
+      expect(task.doneByName, isNull);
+      expect(task.isOverdue, isTrue);
+    });
+
+    test('libellé du responsable : inactif ou ancien membre', () {
+      final base = fixtureData('task')['data']! as Map<String, Object?>;
+      final inactive = PlanningTask.fromJson({
+        ...base,
+        'assignee_active': false,
+      });
+      expect(inactive.assigneeLabel, 'Agence Test (inactif)');
+      final gone = PlanningTask.fromJson({
+        ...base,
+        'assignee': {'user_id': selfUserId, 'name': null, 'role': null},
+        'assignee_active': false,
+      });
+      expect(gone.assigneeLabel, 'Ancien membre (inactif)');
+    });
+
+    test('tâche rattachée à un bail : locataires listés', () {
+      final task = PlanningTask.fromJson({
+        ...(fixtureData('task')['data']! as Map<String, Object?>),
+        'lease_id': '01a29877-0000-7000-8000-00000000aaaa',
+        'tenants': [
+          {
+            'id': '01a29877-0000-7000-8000-00000000bbb1',
+            'name': 'Émilie Garnier',
+          },
+          {
+            'id': '01a29877-0000-7000-8000-00000000bbb2',
+            'name': 'Paul Garnier',
+          },
+        ],
+      });
+      expect(task.tenantsLabel, 'Émilie Garnier, Paul Garnier');
     });
   });
 

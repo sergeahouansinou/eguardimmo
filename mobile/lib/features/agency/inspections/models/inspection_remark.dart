@@ -1,9 +1,9 @@
 import '../../../../core/utils/json_reader.dart';
 
 enum RemarkKind(final String key, final String label) {
-  complement('complement', 'Complément à l’entrée'),
+  complement('complement', 'Complément'),
   heating('heating', 'Chauffage'),
-  comment('comment', 'Commentaire sur la sortie');
+  comment('comment', 'Commentaire');
 
   static RemarkKind parse(String value) => switch (value) {
     'complement' => complement,
@@ -16,7 +16,7 @@ enum RemarkKind(final String key, final String label) {
 enum RemarkAnswer(final String key, final String label, final String verb) {
   accepted('accepted', 'Acceptée', 'Accepter'),
   refused('refused', 'Refusée', 'Refuser'),
-  noted('noted', 'Prise en note', 'Prendre en note');
+  noted('noted', 'Notée', 'Prendre note');
 
   static RemarkAnswer parse(String value) => switch (value) {
     'accepted' => accepted,

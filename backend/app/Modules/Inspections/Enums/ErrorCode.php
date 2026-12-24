@@ -16,6 +16,13 @@ enum ErrorCode: string
     case InspectionStaleVersion = 'inspection_stale_version';
     case InspectionRemarkAnswered = 'inspection_remark_answered';
     case IdempotencyKeyReused = 'idempotency_key_reused';
+    case InspectionNotInProgress = 'inspection_not_in_progress';
+    case InspectionNotClosable = 'inspection_not_closable';
+    case InspectionElementsLimit = 'inspection_elements_limit';
+    case InspectionReportUnavailable = 'inspection_report_unavailable';
+    case InspectionCatalogNotFound = 'inspection_catalog_not_found';
+    case InspectionCatalogSystem = 'inspection_catalog_system';
+    case InspectionCatalogLimit = 'inspection_catalog_limit';
 
     public function problem(?string $detail = null): ApiProblem
     {
@@ -25,7 +32,7 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::InspectionNotFound, self::InspectionRemarkNotFound => 404,
+            self::InspectionNotFound, self::InspectionRemarkNotFound, self::InspectionCatalogNotFound => 404,
             default => 409,
         };
     }
@@ -41,6 +48,13 @@ enum ErrorCode: string
             self::InspectionStaleVersion => 'État des lieux modifié entre-temps',
             self::InspectionRemarkAnswered => 'Remarque déjà traitée',
             self::IdempotencyKeyReused => 'Clé d\'idempotence réutilisée',
+            self::InspectionNotInProgress => 'État des lieux déjà clôturé',
+            self::InspectionNotClosable => 'État des lieux non clôturable',
+            self::InspectionElementsLimit => 'Trop d\'éléments dans l\'état des lieux',
+            self::InspectionReportUnavailable => 'Rapport indisponible',
+            self::InspectionCatalogNotFound => 'Suggestion introuvable',
+            self::InspectionCatalogSystem => 'Suggestion du catalogue de base',
+            self::InspectionCatalogLimit => 'Trop de suggestions personnalisées',
         };
     }
 
@@ -55,6 +69,13 @@ enum ErrorCode: string
             self::InspectionStaleVersion => 'L\'état des lieux a changé depuis votre lecture : rechargez-le.',
             self::InspectionRemarkAnswered => 'Cette remarque a déjà reçu une réponse.',
             self::IdempotencyKeyReused => 'Cette clé a déjà servi pour une demande différente.',
+            self::InspectionNotInProgress => 'Cet état des lieux n\'est plus en cours de saisie.',
+            self::InspectionNotClosable => 'Ajoutez au moins un élément avant de clôturer l\'état des lieux.',
+            self::InspectionElementsLimit => 'Un état des lieux ne peut pas dépasser 300 éléments.',
+            self::InspectionReportUnavailable => 'Cet état des lieux n\'a pas encore de rapport PDF.',
+            self::InspectionCatalogNotFound => 'Cette suggestion n\'existe pas.',
+            self::InspectionCatalogSystem => 'Les suggestions du catalogue de base ne se modifient ni ne se suppriment.',
+            self::InspectionCatalogLimit => 'Vous ne pouvez pas dépasser 100 suggestions personnalisées.',
         };
     }
 }

@@ -3,8 +3,17 @@ import 'package:flutter/widgets.dart';
 import '../../features/account/account_routes.dart';
 import '../../features/agency/agency_routes.dart';
 import '../../features/agency/campaigns/campaigns_routes.dart';
+import '../../features/agency/contracts/contracts_route_names.dart';
+import '../../features/agency/equipment/equipment_route_names.dart';
+import '../../features/agency/housekeeping/housekeeping_routes.dart';
+import '../../features/agency/incidents/incidents_route_names.dart';
+import '../../features/agency/inspections/inspections_route_names.dart';
+import '../../features/agency/maintenance/maintenance_route_names.dart';
+import '../../features/agency/maintenance_plans/maintenance_plans_route_names.dart';
 import '../../features/agency/money/money_routes.dart';
 import '../../features/agency/organization/organization_routes.dart';
+import '../../features/agency/planning/planning_route_names.dart';
+import '../../features/agency/service_requests/service_requests_route_names.dart';
 import '../../features/agency/subscription/subscription_routes.dart';
 import '../../features/agency/team/team_routes.dart';
 import '../../features/auth/auth_routes.dart';
@@ -136,6 +145,18 @@ abstract final class RouterManager() {
     RouteName.agencyTasks: RouteName.agencyPlanningHome,
     RouteName.agencyTask: RouteName.agencyTasks,
     RouteName.agencyTaskForm: RouteName.agencyTasks,
+    PlanningRoutes.team: RouteName.agencyPlanningHome,
+    PlanningRoutes.service: PlanningRoutes.team,
+    PlanningRoutes.assignment: PlanningRoutes.team,
+    PlanningRoutes.unavailability: PlanningRoutes.team,
+    ...housekeepingParents,
+    ...inspectionsParents,
+    ...incidentsParents,
+    ...serviceRequestsParents,
+    ...equipmentParents,
+    ...maintenancePlansParents,
+    ...maintenanceParents,
+    ...contractsParents,
     ...moneyParents,
     RouteName.agencyDocumentsHome: RouteName.agencyHome,
     RouteName.agencyDocument: RouteName.agencyDocumentsHome,

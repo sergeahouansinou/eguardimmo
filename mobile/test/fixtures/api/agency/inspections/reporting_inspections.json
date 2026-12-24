@@ -1,136 +1,166 @@
 {
-  "data": [
-    {
-      "id": "01a2987d-98eb-7162-a1c0-11814453f5b4",
-      "kind": "entry",
-      "performed_on": "2026-11-10",
-      "performed_by": "agent",
-      "recorded_by": {
-        "id": "01a2987d-98c7-73a0-8ee1-d14953708084",
-        "name": "Anne de la Michel"
-      },
-      "signatories": 2,
-      "state": "signed",
-      "published_on": "2026-11-16",
-      "lease": {
-        "id": "01a2987d-98c2-71b4-a8f0-ccb86d017019",
-        "reference": "BL-2026-87122"
-      },
-      "tenants": [
+    "data": [
         {
-          "id": "01a2987d-98c0-70cd-a1b9-23fed8efc89e",
-          "display_name": "Louis Martins"
+            "id": "01a29dd0-2480-730c-b8a8-ec7dafe8e5bb",
+            "reference": "INS-000003",
+            "status": "in_progress",
+            "kind": "exit",
+            "performed_on": "2026-11-15",
+            "performed_by": "agent",
+            "recorded_by": {
+                "id": "01a29dd0-23c7-73ad-8993-f8ea86d3531e",
+                "name": "Dominique de la Olivier"
+            },
+            "signatories": 0,
+            "elements_count": 0,
+            "exit_matches_entry": null,
+            "state": "unsigned",
+            "published_on": null,
+            "lease": {
+                "id": "01a29dd0-23b5-71fa-883a-f7248ca9c549",
+                "reference": "BL-2026-72687"
+            },
+            "tenants": [
+                {
+                    "id": "01a29dd0-23b3-7069-b3cc-e90c38bf27e0",
+                    "display_name": "Denise Pichon"
+                }
+            ],
+            "unit": {
+                "id": "01a29dd0-23b7-7367-ba1f-2918a62f8fc0",
+                "reference": "LOT-88973",
+                "property": {
+                    "id": "01a29dd0-23b6-7227-aeac-465c52d0032b",
+                    "name": "Résidence Vallee"
+                },
+                "address": {
+                    "line1": "12 rue du Port",
+                    "postal_code": "13002",
+                    "city": "Marseille",
+                    "country": "FR"
+                },
+                "unit_type": {
+                    "key": "apartment",
+                    "semantic_key": "residential"
+                },
+                "surface_hundredths": 5200,
+                "floor": 1
+            }
+        },
+        {
+            "id": "01a29dd0-2472-71dc-8d64-b974f77684af",
+            "reference": "INS-000002",
+            "status": "recorded",
+            "kind": "exit",
+            "performed_on": "2026-11-12",
+            "performed_by": "agent",
+            "recorded_by": {
+                "id": "01a29dd0-23c7-73ad-8993-f8ea86d3531e",
+                "name": "Dominique de la Olivier"
+            },
+            "signatories": 2,
+            "elements_count": 1,
+            "exit_matches_entry": false,
+            "state": "signed",
+            "published_on": null,
+            "lease": {
+                "id": "01a29dd0-23b5-71fa-883a-f7248ca9c549",
+                "reference": "BL-2026-72687"
+            },
+            "tenants": [
+                {
+                    "id": "01a29dd0-23b3-7069-b3cc-e90c38bf27e0",
+                    "display_name": "Denise Pichon"
+                }
+            ],
+            "unit": {
+                "id": "01a29dd0-23b7-7367-ba1f-2918a62f8fc0",
+                "reference": "LOT-88973",
+                "property": {
+                    "id": "01a29dd0-23b6-7227-aeac-465c52d0032b",
+                    "name": "Résidence Vallee"
+                },
+                "address": {
+                    "line1": "12 rue du Port",
+                    "postal_code": "13002",
+                    "city": "Marseille",
+                    "country": "FR"
+                },
+                "unit_type": {
+                    "key": "apartment",
+                    "semantic_key": "residential"
+                },
+                "surface_hundredths": 5200,
+                "floor": 1
+            }
+        },
+        {
+            "id": "01a29dd0-23ec-70e3-b8a2-cca497907532",
+            "reference": "INS-000001",
+            "status": "published",
+            "kind": "entry",
+            "performed_on": "2026-11-10",
+            "performed_by": "agent",
+            "recorded_by": {
+                "id": "01a29dd0-23c7-73ad-8993-f8ea86d3531e",
+                "name": "Dominique de la Olivier"
+            },
+            "signatories": 1,
+            "elements_count": 6,
+            "exit_matches_entry": null,
+            "state": "signed",
+            "published_on": "2026-11-16",
+            "lease": {
+                "id": "01a29dd0-23b5-71fa-883a-f7248ca9c549",
+                "reference": "BL-2026-72687"
+            },
+            "tenants": [
+                {
+                    "id": "01a29dd0-23b3-7069-b3cc-e90c38bf27e0",
+                    "display_name": "Denise Pichon"
+                }
+            ],
+            "unit": {
+                "id": "01a29dd0-23b7-7367-ba1f-2918a62f8fc0",
+                "reference": "LOT-88973",
+                "property": {
+                    "id": "01a29dd0-23b6-7227-aeac-465c52d0032b",
+                    "name": "Résidence Vallee"
+                },
+                "address": {
+                    "line1": "12 rue du Port",
+                    "postal_code": "13002",
+                    "city": "Marseille",
+                    "country": "FR"
+                },
+                "unit_type": {
+                    "key": "apartment",
+                    "semantic_key": "residential"
+                },
+                "surface_hundredths": 5200,
+                "floor": 1
+            }
         }
-      ],
-      "unit": {
-        "id": "01a2987d-98c3-7133-b12c-b43fc4b101a4",
-        "reference": "LOT-74737",
-        "property": {
-          "id": "01a2987d-98c2-71b4-a8f0-ccb86de8d6a1",
-          "name": "Résidence Chevalier"
-        },
-        "address": {
-          "line1": "12 rue du Port",
-          "postal_code": "13002",
-          "city": "Marseille",
-          "country": "FR"
-        },
-        "unit_type": {
-          "key": "apartment",
-          "semantic_key": "residential"
-        },
-        "surface_hundredths": 5200,
-        "floor": 1
-      }
+    ],
+    "meta": {
+        "page": 1,
+        "per_page": 100,
+        "total": 3,
+        "last_page": 1,
+        "as_of": "2026-11-16"
     },
-    {
-      "id": "01a2987d-990f-71bb-8e05-446e77002f29",
-      "kind": "exit",
-      "performed_on": "2026-11-10",
-      "performed_by": "agent",
-      "recorded_by": {
-        "id": "01a2987d-98c7-73a0-8ee1-d14953708084",
-        "name": "Anne de la Michel"
-      },
-      "signatories": 0,
-      "state": "unsigned",
-      "published_on": null,
-      "lease": {
-        "id": "01a2987d-98c2-71b4-a8f0-ccb86d017019",
-        "reference": "BL-2026-87122"
-      },
-      "tenants": [
-        {
-          "id": "01a2987d-98c0-70cd-a1b9-23fed8efc89e",
-          "display_name": "Louis Martins"
-        }
-      ],
-      "unit": {
-        "id": "01a2987d-98c3-7133-b12c-b43fc4b101a4",
-        "reference": "LOT-74737",
-        "property": {
-          "id": "01a2987d-98c2-71b4-a8f0-ccb86de8d6a1",
-          "name": "Résidence Chevalier"
-        },
-        "address": {
-          "line1": "12 rue du Port",
-          "postal_code": "13002",
-          "city": "Marseille",
-          "country": "FR"
-        },
-        "unit_type": {
-          "key": "apartment",
-          "semantic_key": "residential"
-        },
-        "surface_hundredths": 5200,
-        "floor": 1
-      }
+    "counts": {
+        "all": 3,
+        "signed": 2,
+        "unsigned": 1
     },
-    {
-      "id": "01a2987d-9a00-7000-8000-000000000003",
-      "kind": "entry",
-      "performed_on": "2026-12-02",
-      "performed_by": "agent",
-      "recorded_by": null,
-      "signatories": 0,
-      "state": "unsigned",
-      "published_on": null,
-      "lease": {
-        "id": "01a2987d-9a00-7000-8000-0000000000c2",
-        "reference": "BL-2026-87999"
-      },
-      "tenants": [
-        {
-          "id": "01a2987d-9a00-7000-8000-0000000000d1",
-          "display_name": "Émilie Garnier"
-        },
-        {
-          "id": "01a2987d-9a00-7000-8000-0000000000d2",
-          "display_name": "Paul Garnier"
-        }
-      ],
-      "unit": null
+    "kpis": [],
+    "facets": {
+        "properties": [
+            {
+                "id": "01a29dd0-23b6-7227-aeac-465c52d0032b",
+                "label": "Résidence Vallee"
+            }
+        ]
     }
-  ],
-  "meta": {
-    "page": 1,
-    "per_page": 100,
-    "total": 3,
-    "last_page": 1,
-    "as_of": "2026-11-16"
-  },
-  "counts": {
-    "all": 3,
-    "signed": 1,
-    "unsigned": 2
-  },
-  "kpis": [],
-  "facets": {
-    "properties": [
-      {
-        "id": "01a2987d-98c2-71b4-a8f0-ccb86de8d6a1",
-        "label": "Résidence Chevalier"
-      }
-    ]
-  }
 }

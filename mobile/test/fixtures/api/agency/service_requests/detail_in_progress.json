@@ -1,0 +1,94 @@
+{
+    "data": {
+        "id": "01a29e4b-708c-73d4-b096-709917735dbc",
+        "reference": "INT-2026-0005",
+        "origin": "tenant",
+        "status": "in_progress",
+        "priority": "urgent",
+        "reported_urgency": "urgent",
+        "nature_term_id": "01a29e4b-7006-7015-86c7-e7637bd80a6d",
+        "title": "Chaudière en panne",
+        "description": "De l'eau coule sous l'évier de la cuisine.",
+        "room": null,
+        "availability": null,
+        "property_id": "01a29e4b-702c-718a-b47d-6f0aec42216c",
+        "unit_id": "01a29e4b-702d-70a7-8923-53f881377391",
+        "unit": {
+            "id": "01a29e4b-702d-70a7-8923-53f881377391",
+            "reference": "LOT-61222",
+            "property_name": "Résidence Gaillard"
+        },
+        "property": {
+            "id": "01a29e4b-702c-718a-b47d-6f0aec42216c",
+            "name": "Résidence Gaillard"
+        },
+        "lease_id": "01a29e4b-7034-7030-8bf8-b8c22c8837c9",
+        "mandate_id": null,
+        "mandant": null,
+        "reporter": {
+            "id": "01a29e4b-7034-7030-8bf8-b8c22be39b27",
+            "name": "Caroline Guillaume"
+        },
+        "supplier": null,
+        "responsibility": "undetermined",
+        "reported_on": "2026-11-18",
+        "due_on": "2026-11-25",
+        "estimated_amount": null,
+        "ceiling_amount": null,
+        "approval_basis": null,
+        "emergency_reason": null,
+        "decline_reason": null,
+        "decline_note": null,
+        "started_on": null,
+        "completed_on": null,
+        "completion_note": null,
+        "closed_at": null,
+        "follows_intervention_id": null,
+        "equipment_id": null,
+        "maintenance_plan_id": null,
+        "custom_fields": null,
+        "lock_version": 1,
+        "created_at": "2026-11-18T10:00:00+00:00",
+        "pending_quote": null,
+        "committed_amount": {
+            "amount": null,
+            "currency": "EUR"
+        },
+        "events": [
+            {
+                "id": "01a29e4b-708c-73d4-b096-709917eb88f8",
+                "kind": "reported",
+                "actor_kind": "tenant",
+                "text": "Demande signalée.",
+                "metadata": null,
+                "visible_to_owner": false,
+                "visible_to_tenant": true,
+                "created_at": "2026-11-18T10:00:00+00:00"
+            }
+        ],
+        "address": {
+            "line1": "12 rue du Port",
+            "postal_code": "13002",
+            "city": "Marseille",
+            "country": "FR"
+        },
+        "mandate": null,
+        "tenants": [
+            {
+                "id": "01a29e4b-7034-7030-8bf8-b8c22be39b27",
+                "name": "Caroline Guillaume",
+                "phone": null,
+                "email": null,
+                "lease_id": "01a29e4b-7034-7030-8bf8-b8c22c8837c9"
+            }
+        ],
+        "supplier_contact": null,
+        "files": [],
+        "visits": [],
+        "quotes": [],
+        "approvals": [],
+        "invoices": [],
+        "equipment": null,
+        "checklist": []
+    }
+}

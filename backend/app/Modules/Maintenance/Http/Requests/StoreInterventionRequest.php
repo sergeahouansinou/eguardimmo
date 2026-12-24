@@ -35,6 +35,8 @@ final class StoreInterventionRequest extends FormRequest
             'priority' => ['nullable', Rule::enum(Priority::class)],
             'reported_urgency' => ['nullable', Rule::enum(ReportedUrgency::class)],
             'availability' => ['nullable', 'string', 'max:200'],
+            'equipment_id' => ['nullable', 'uuid'],
+            'due_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
         ];
     }
 
@@ -56,6 +58,8 @@ final class StoreInterventionRequest extends FormRequest
             isset($v['priority']) ? Priority::from((string) $v['priority']) : null,
             isset($v['availability']) ? trim((string) $v['availability']) : null,
             IdempotencyHeader::read($this),
+            isset($v['equipment_id']) ? (string) $v['equipment_id'] : null,
+            isset($v['due_on']) ? (string) $v['due_on'] : null,
         );
     }
 }

@@ -33,6 +33,22 @@ it('refuse un jeton opérateur, même détenu par un membre, sur les routes Plan
         ['post', '/planning/tasks/bulk/complete'],
         ['post', '/planning/tasks/bulk/postpone'],
         ['post', '/planning/tasks/bulk/assign'],
+        ['get', '/planning/services'],
+        ['get', "/planning/services/{$id}"],
+        ['post', '/planning/services'],
+        ['post', "/planning/services/{$id}/publish"],
+        ['post', "/planning/services/{$id}/archive"],
+        ['delete', "/planning/services/{$id}"],
+        ['get', '/planning/assignments'],
+        ['get', "/planning/assignments/{$id}"],
+        ['post', '/planning/assignments'],
+        ['delete', "/planning/assignments/{$id}"],
+        ['get', '/planning/unavailabilities'],
+        ['get', "/planning/unavailabilities/{$id}"],
+        ['post', '/planning/unavailabilities'],
+        ['post', "/planning/unavailabilities/{$id}/approve"],
+        ['delete', "/planning/unavailabilities/{$id}"],
+        ['get', '/planning/team/stats'],
         ['get', '/activity'],
         ['get', "/activity/{$id}"],
         ['get', '/activity/export'],
@@ -53,5 +69,5 @@ it('refuse un jeton opérateur, même détenu par un membre, sur les routes Plan
 it('couvre toutes les routes Planning par ce contrôle', function (): void {
     $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r): bool => str_starts_with((string) $r->getName(), 'planning.'));
 
-    expect($routes)->toHaveCount(15);
+    expect($routes)->toHaveCount(31);
 });

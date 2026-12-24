@@ -1,0 +1,131 @@
+{
+    "data": {
+        "id": "01a29dd0-23ec-70e3-b8a2-cca497907532",
+        "reference": "INS-000001",
+        "lease_id": "01a29dd0-23b5-71fa-883a-f7248ca9c549",
+        "kind": "entry",
+        "status": "recorded",
+        "performed_on": "2026-11-10",
+        "performed_by": "agent",
+        "notes": "Compteur relevé en présence du locataire.",
+        "signatories": [
+            {
+                "name": "Koffi Adjovi",
+                "capacity": "Agent",
+                "date": "2026-11-10",
+                "outcome": "signed",
+                "refusal_reason": null
+            },
+            {
+                "name": "Célestin Houdo",
+                "capacity": "Locataire",
+                "date": "2026-11-10",
+                "outcome": "refused",
+                "refusal_reason": "Désaccord sur l'état de la cuisine"
+            }
+        ],
+        "exit_matches_entry": null,
+        "stored_file_id": "01a29dd0-243b-7311-bffa-e51a7e02d6aa",
+        "client": {
+            "first_name": "Awa",
+            "last_name": "Diallo",
+            "email": "awa@example.test"
+        },
+        "has_identity_document": false,
+        "published_at": null,
+        "published_by_user_id": null,
+        "created_by_user_id": "01a29dd0-23c7-73ad-8993-f8ea86d3531e",
+        "lock_version": 3,
+        "created_at": "2026-11-16T10:00:00+00:00",
+        "closed_at": "2026-11-16T10:00:00+00:00",
+        "elements_count": 6,
+        "elements": [
+            {
+                "id": "01a29dd0-2410-711c-bc8c-a31c53187e64",
+                "inspection_id": "01a29dd0-23ec-70e3-b8a2-cca497907532",
+                "zone": "Entrée",
+                "type": "Clé de la boîte aux lettres",
+                "condition": "missing",
+                "comment": "Un seul exemplaire remis sur deux.",
+                "meter_reading": null,
+                "photos": [],
+                "position": 1,
+                "created_at": "2026-11-16T10:00:00+00:00"
+            },
+            {
+                "id": "01a29dd0-2416-7074-a733-43b32beef2ab",
+                "inspection_id": "01a29dd0-23ec-70e3-b8a2-cca497907532",
+                "zone": "Salon",
+                "type": "Murs",
+                "condition": "new",
+                "comment": "Peinture refaite avant l'entrée.",
+                "meter_reading": null,
+                "photos": [
+                    {
+                        "id": "01a29dd0-241b-7033-8c2f-f2b3db9fb957",
+                        "position": 1
+                    },
+                    {
+                        "id": "01a29dd0-241c-73b6-bdf1-bdf0c7370bdf",
+                        "position": 2
+                    }
+                ],
+                "position": 2,
+                "created_at": "2026-11-16T10:00:00+00:00"
+            },
+            {
+                "id": "01a29dd0-241f-70b4-a41c-e011dc522ca4",
+                "inspection_id": "01a29dd0-23ec-70e3-b8a2-cca497907532",
+                "zone": "Salon",
+                "type": "Fenêtres",
+                "condition": "ok",
+                "comment": null,
+                "meter_reading": null,
+                "photos": [],
+                "position": 3,
+                "created_at": "2026-11-16T10:00:00+00:00"
+            },
+            {
+                "id": "01a29dd0-2422-733a-af3f-522c2892011e",
+                "inspection_id": "01a29dd0-23ec-70e3-b8a2-cca497907532",
+                "zone": "Cuisine",
+                "type": "Évier",
+                "condition": "damaged",
+                "comment": "Joint silicone décollé autour du bac.",
+                "meter_reading": null,
+                "photos": [
+                    {
+                        "id": "01a29dd0-2423-7086-8ecf-43bf5def7ec6",
+                        "position": 1
+                    }
+                ],
+                "position": 4,
+                "created_at": "2026-11-16T10:00:00+00:00"
+            },
+            {
+                "id": "01a29dd0-2426-7309-ac4a-d9e0ba9ad8db",
+                "inspection_id": "01a29dd0-23ec-70e3-b8a2-cca497907532",
+                "zone": "Chambre 1",
+                "type": "Prise électrique",
+                "condition": "broken",
+                "comment": "Cache arraché côté fenêtre.",
+                "meter_reading": null,
+                "photos": [],
+                "position": 5,
+                "created_at": "2026-11-16T10:00:00+00:00"
+            },
+            {
+                "id": "01a29dd0-2429-7264-b4d9-50ce33c4858d",
+                "inspection_id": "01a29dd0-23ec-70e3-b8a2-cca497907532",
+                "zone": "Salle de bain",
+                "type": "Compteur d'eau",
+                "condition": "ok",
+                "comment": null,
+                "meter_reading": "142.380",
+                "photos": [],
+                "position": 6,
+                "created_at": "2026-11-16T10:00:00+00:00"
+            }
+        ]
+    }
+}

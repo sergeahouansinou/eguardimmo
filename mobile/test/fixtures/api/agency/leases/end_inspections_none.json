@@ -2,6 +2,8 @@
   "data": [
     {
       "id": "01a2987d-98eb-7162-a1c0-11814453f5b4",
+      "reference": "EDL-2026-00001",
+      "status": "published",
       "kind": "entry",
       "performed_on": "2026-11-10",
       "performed_by": "agent",
@@ -10,6 +12,8 @@
         "name": "Anne de la Michel"
       },
       "signatories": 2,
+      "elements_count": 0,
+      "exit_matches_entry": null,
       "state": "signed",
       "published_on": "2026-11-16",
       "lease": {

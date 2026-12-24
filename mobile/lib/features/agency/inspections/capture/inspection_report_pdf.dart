@@ -6,14 +6,21 @@ import 'capture_models.dart';
 import 'pdf_composer.dart';
 import 'pdf_images.dart';
 
-/// Rédige le PDF de l'état des lieux saisi sur l'appareil : en-tête, pièces
-/// et éléments avec leur état et leurs photos, signatures ou refus motivés.
-/// Le serveur ne conserve que ce PDF et les signataires déclarés.
+/// Rédige le PDF de l'état des lieux sur l'appareil : en-tête, compteurs,
+/// pièces et éléments avec leur état et leurs photos, signatures ou refus
+/// motivés. Le serveur conserve ce PDF comme pièce probante.
 abstract final class InspectionReportPdf() {
   static Future<Uint8List> build(CaptureReport report) async {
     final header = report.header;
-    final composer = PdfComposer(footer: 'État des lieux eGuardImmo');
+    final composer = PdfComposer(footer: '${header.reference} · eGuardImmo');
     composer
+      ..text(header.agency, size: 14, bold: true)
+      ..text(
+        'Réf. ${header.reference} · ${Formatters.dateLong(header.performedOn)}',
+        tone: PdfTone.muted,
+      )
+      ..space(4)
+      ..rule()
       ..text(
         'État des lieux ${header.kind == InspectionKind.entry ? 'd’entrée' : 'de sortie'}',
         size: 20,
@@ -28,8 +35,17 @@ abstract final class InspectionReportPdf() {
     if (header.unitLabel case final unit?) {
       composer.text('Bien : $unit', tone: PdfTone.muted);
     }
+    if (header.address case final address?) {
+      composer.text('Adresse : $address', tone: PdfTone.muted);
+    }
     if (header.tenants.isNotEmpty) {
       composer.text('Locataire : ${header.tenants}', tone: PdfTone.muted);
+    }
+    if (header.client case final client?) {
+      composer.text(
+        'Client présent : ${client.fullName} (${client.email})',
+        tone: PdfTone.muted,
+      );
     }
     composer
       ..space(4)
@@ -40,40 +56,63 @@ abstract final class InspectionReportPdf() {
         ..text(report.note.trim())
         ..space(6);
     }
+    _meters(composer, report.elements);
     await _elements(composer, report.elements);
-    await _signatures(composer, report.signatures);
+    if (report.preview) {
+      composer
+        ..space(10)
+        ..text(
+          'Aperçu avant signature : ce document n’est pas signé.',
+          tone: PdfTone.warning,
+        );
+    } else {
+      await _signatures(composer, report.signatures);
+    }
     return composer.build();
+  }
+
+  static void _meters(PdfComposer composer, List<CaptureElement> elements) {
+    final metered = [
+      for (final element in elements)
+        if (element.meter.trim().isNotEmpty) element,
+    ];
+    if (metered.isEmpty) return;
+    composer.text('Compteurs relevés', size: 13, bold: true, after: 3);
+    for (final element in metered) {
+      composer.text(
+        '${element.type} (${element.zone}) : ${element.meter.trim()}',
+        indent: 6,
+      );
+    }
+    composer.space(6);
   }
 
   static Future<void> _elements(
     PdfComposer composer,
     List<CaptureElement> elements,
   ) async {
-    final areas = <String>[];
+    final zones = <String>[];
     for (final element in elements) {
-      if (!areas.contains(element.area)) areas.add(element.area);
+      if (!zones.contains(element.zone)) zones.add(element.zone);
     }
-    for (final area in areas) {
+    for (final zone in zones) {
       composer
         ..space(6)
-        ..text(area, size: 13, bold: true, after: 3);
-      for (final element in elements.where((e) => e.area == area)) {
+        ..text(zone, size: 13, bold: true, after: 3);
+      for (final element in elements.where((e) => e.zone == zone)) {
         composer.text(
-          '${element.name} : ${element.condition.label}',
+          '${element.type} : ${element.condition.label}',
           bold: true,
           tone: element.condition.defect ? PdfTone.danger : PdfTone.ink,
           indent: 6,
         );
-        if (element.meter.trim().isNotEmpty) {
-          composer.text('Relevé : ${element.meter.trim()}', indent: 6);
-        }
         if (element.comment.trim().isNotEmpty) {
           composer.text(element.comment.trim(), tone: PdfTone.muted, indent: 6);
         }
         if (element.photos.isNotEmpty) {
           composer.gallery([
             for (final photo in element.photos)
-              await PdfImages.fromPhoto(photo.bytes),
+              await PdfImages.fromPhoto(photo),
           ]);
         }
         composer.space(2);

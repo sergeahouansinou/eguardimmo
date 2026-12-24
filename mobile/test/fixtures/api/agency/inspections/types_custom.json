@@ -1,0 +1,69 @@
+{
+    "data": [
+        {
+            "id": "system:murs",
+            "name": "Murs",
+            "system": true
+        },
+        {
+            "id": "system:sol",
+            "name": "Sol",
+            "system": true
+        },
+        {
+            "id": "system:plafond",
+            "name": "Plafond",
+            "system": true
+        },
+        {
+            "id": "system:fenetres",
+            "name": "Fenêtres",
+            "system": true
+        },
+        {
+            "id": "system:porte-dentree",
+            "name": "Porte d'entrée",
+            "system": true
+        },
+        {
+            "id": "system:evier",
+            "name": "Évier",
+            "system": true
+        },
+        {
+            "id": "system:plaque-de-cuisson",
+            "name": "Plaque de cuisson",
+            "system": true
+        },
+        {
+            "id": "system:prise-electrique",
+            "name": "Prise électrique",
+            "system": true
+        },
+        {
+            "id": "system:compteur-deau",
+            "name": "Compteur d'eau",
+            "system": true
+        },
+        {
+            "id": "system:compteur-delectricite",
+            "name": "Compteur d'électricité",
+            "system": true
+        },
+        {
+            "id": "system:compteur-de-gaz",
+            "name": "Compteur de gaz",
+            "system": true
+        },
+        {
+            "id": "system:cles-remises",
+            "name": "Clés remises",
+            "system": true
+        },
+        {
+            "id": "01a29dd0-24b6-73ad-8075-97e86814681e",
+            "name": "Rideau",
+            "system": false
+        }
+    ]
+}

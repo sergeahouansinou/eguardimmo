@@ -19,6 +19,15 @@ enum ErrorCode: string
     case EventCancelled = 'planning_event_cancelled';
     case SeriesLimitReached = 'planning_series_limit_reached';
     case IdempotencyKeyReused = 'idempotency_key_reused';
+    case ServiceNotFound = 'planning_service_not_found';
+    case AssignmentNotFound = 'planning_assignment_not_found';
+    case UnavailabilityNotFound = 'planning_unavailability_not_found';
+    case ServiceNotDraft = 'planning_service_not_draft';
+    case ServiceNotPublished = 'planning_service_not_published';
+    case AssignmentDuplicate = 'planning_assignment_duplicate';
+    case CollaboratorUnavailable = 'planning_collaborator_unavailable';
+    case UnavailabilityLocked = 'planning_unavailability_locked';
+    case UnavailabilityApproved = 'planning_unavailability_approved';
 
     public function problem(): ApiProblem
     {
@@ -28,9 +37,11 @@ enum ErrorCode: string
     public function status(): int
     {
         return match ($this) {
-            self::EventNotFound, self::TaskNotFound => 404,
+            self::EventNotFound, self::TaskNotFound, self::ServiceNotFound, self::AssignmentNotFound, self::UnavailabilityNotFound => 404,
             self::LinkInvalid, self::AssigneeInvalid, self::RangeTooWide, self::BulkTooLarge, self::SeriesLimitReached => 422,
-            self::TaskNotOpen, self::VersionConflict, self::EventCancelled, self::IdempotencyKeyReused => 409,
+            self::TaskNotOpen, self::VersionConflict, self::EventCancelled, self::IdempotencyKeyReused,
+            self::ServiceNotDraft, self::ServiceNotPublished, self::AssignmentDuplicate, self::CollaboratorUnavailable,
+            self::UnavailabilityLocked, self::UnavailabilityApproved => 409,
         };
     }
 
@@ -48,6 +59,15 @@ enum ErrorCode: string
             self::EventCancelled => 'Événement annulé',
             self::SeriesLimitReached => 'Trop de séries récurrentes',
             self::IdempotencyKeyReused => 'Clé d\'idempotence réutilisée',
+            self::ServiceNotFound => 'Service introuvable',
+            self::AssignmentNotFound => 'Affectation introuvable',
+            self::UnavailabilityNotFound => 'Indisponibilité introuvable',
+            self::ServiceNotDraft => 'Service déjà publié',
+            self::ServiceNotPublished => 'Service non publié',
+            self::AssignmentDuplicate => 'Affectation déjà existante',
+            self::CollaboratorUnavailable => 'Collaborateur indisponible',
+            self::UnavailabilityLocked => 'Indisponibilité approuvée',
+            self::UnavailabilityApproved => 'Indisponibilité déjà approuvée',
         };
     }
 
@@ -65,6 +85,15 @@ enum ErrorCode: string
             self::EventCancelled => 'Un événement annulé ne se modifie plus.',
             self::SeriesLimitReached => 'Le nombre de séries récurrentes actives de l\'organisation est atteint : annulez ou terminez une série avant d\'en ajouter une.',
             self::IdempotencyKeyReused => 'Cette clé a déjà servi pour une demande différente.',
+            self::ServiceNotFound => 'Ce service n\'existe pas dans votre organisation.',
+            self::AssignmentNotFound => 'Cette affectation n\'existe pas dans votre organisation.',
+            self::UnavailabilityNotFound => 'Cette indisponibilité n\'existe pas dans votre organisation.',
+            self::ServiceNotDraft => 'Seul un service en brouillon peut être publié.',
+            self::ServiceNotPublished => 'Seul un service publié peut recevoir des affectations ou être archivé.',
+            self::AssignmentDuplicate => 'Ce collaborateur est déjà affecté à ce service ce jour-là.',
+            self::CollaboratorUnavailable => 'Ce collaborateur a une indisponibilité approuvée ce jour-là.',
+            self::UnavailabilityLocked => 'Une indisponibilité approuvée est en lecture seule.',
+            self::UnavailabilityApproved => 'Cette indisponibilité est déjà approuvée.',
         };
     }
 }

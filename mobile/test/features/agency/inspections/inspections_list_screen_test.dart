@@ -1,126 +1,155 @@
-import 'package:eguardimmo/core/routes/app_routes.dart';
-import 'package:eguardimmo/features/agency/inspections/widgets/inspection_presentation.dart';
-import 'package:flutter/material.dart';
+import 'dart:ui';
+
+import 'package:eguardimmo/core/routes/route_args.dart';
+import 'package:eguardimmo/features/agency/shared/planche/planche.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fakes.dart';
-import 'inspections_api.dart';
 import 'inspections_harness.dart';
 
 void main() {
-  testWidgets('liste les états des lieux du plus récent au plus ancien', (
-    tester,
-  ) async {
-    final (app, _) = await openInspections(tester);
-    expect(find.text('États des lieux'), findsOneWidget);
-    expect(find.byType(InspectionCard), findsNWidgets(3));
-    final dates = tester
-        .widgetList<Text>(find.textContaining('· '))
-        .map((t) => t.data)
-        .whereType<String>()
-        .where((t) => t.startsWith('Entrée') || t.startsWith('Sortie'))
-        .toList();
-    expect(dates, [
-      'Entrée · 2 déc. 2026',
-      'Entrée · 10 nov. 2026',
-      'Sortie · 10 nov. 2026',
-    ]);
-    final read = app.api.calls.firstWhere(
-      (c) => c.path.endsWith('/reporting/inspections'),
-    );
-    expect(read.query?['per_page'], 100);
+  setUpInspections();
+
+  group('104 · Check-in', () {
+    testWidgets('liste chargée : entrées seulement, avec statut et compteur', (
+      tester,
+    ) async {
+      final (app, _) = await openInspections(tester, entriesRoute);
+      expect(find.text('Check-in'), findsOneWidget);
+      for (final text in [
+        'Entrée',
+        'Publié',
+        '6 éléments',
+        'Résidence Vallee',
+        'Denise Pichon',
+      ]) {
+        expect(find.text(text), findsWidgets, reason: text);
+      }
+      expect(find.byType(PlancheEntityCard), findsOneWidget);
+      final rows = callsOf(
+        app,
+        'GET',
+      ).singleWhere((c) => c.path.endsWith('/reporting/inspections'));
+      expect(rows.query!['kind'], 'entry');
+    });
+
+    testWidgets('aucun état des lieux : message centré, sans cadre', (
+      tester,
+    ) async {
+      final server = InspectionsApi()..rows = 'reporting_inspections_none';
+      await openInspections(tester, entriesRoute, server: server);
+      expect(find.text('Aucun état des lieux trouvé'), findsOneWidget);
+      expect(
+        find.text('Changez de filtre ou créez un état des lieux d’entrée.'),
+        findsOneWidget,
+      );
+      expect(find.byType(PlancheEntityCard), findsNothing);
+    });
+
+    testWidgets('lecture en échec : message puis Réessayer', (tester) async {
+      final server = InspectionsApi()
+        ..script['GET /reporting/inspections'] = [networkFailure()];
+      await openInspections(tester, entriesRoute, server: server);
+      expect(find.text('Chargement impossible'), findsOneWidget);
+      await tester.tap(find.text('Réessayer'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PlancheEntityCard), findsOneWidget);
+    });
+
+    testWidgets('filtre de statut : « En cours » ne garde aucune entrée', (
+      tester,
+    ) async {
+      await openInspections(tester, entriesRoute);
+      await tester.tap(find.byTooltip('Filtrer par statut'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('En cours').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(PlancheEntityCard), findsNothing);
+      expect(find.text('Aucun état des lieux trouvé'), findsOneWidget);
+    });
+
+    testWidgets('toucher une carte ouvre la fiche', (tester) async {
+      final (app, _) = await openInspections(tester, entriesRoute);
+      await tester.tap(find.byType(PlancheEntityCard));
+      await tester.pumpAndSettle();
+      expect(app.router.current.name, detailRoute);
+      expect((app.router.current.arguments! as ResourceArgs).id, entryId);
+    });
+
+    testWidgets('« + » ouvre la création, engrenage la configuration', (
+      tester,
+    ) async {
+      final (app, _) = await openInspections(tester, entriesRoute);
+      await tester.tap(find.byTooltip('Nouvel état des lieux'));
+      await tester.pumpAndSettle();
+      expect(app.router.current.name, newRoute);
+      app.router.pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Configuration des états des lieux'));
+      await tester.pumpAndSettle();
+      expect(app.router.current.name, configRoute);
+    });
+
+    testWidgets('comptable : ni ajout ni configuration, aucune écriture', (
+      tester,
+    ) async {
+      final server = InspectionsApi()..roles = 'agency/roles_accountant';
+      final (app, _) = await openInspections(
+        tester,
+        entriesRoute,
+        server: server,
+      );
+      expect(find.byTooltip('Nouvel état des lieux'), findsNothing);
+      expect(find.byTooltip('Configuration des états des lieux'), findsNothing);
+      expect(callsOf(app, 'POST'), isEmpty);
+    });
   });
 
-  testWidgets('distingue publié, brouillon, signé et non signé', (
-    tester,
-  ) async {
-    await openInspections(tester);
-    expect(find.text('Publié'), findsOneWidget);
-    expect(find.text('Brouillon'), findsNWidgets(2));
-    expect(find.text('2 signataires'), findsOneWidget);
-    expect(find.text('Non signé'), findsNWidgets(2));
+  group('105 · Check-out', () {
+    testWidgets('liste des sorties, une par statut', (tester) async {
+      final (app, _) = await openInspections(tester, exitsRoute);
+      expect(find.text('Check-out'), findsOneWidget);
+      expect(find.byType(PlancheEntityCard), findsNWidgets(2));
+      expect(find.text('Sortie'), findsWidgets);
+      expect(find.text('En cours'), findsWidgets);
+      expect(find.text('Enregistré'), findsWidgets);
+      final rows = callsOf(
+        app,
+        'GET',
+      ).singleWhere((c) => c.path.endsWith('/reporting/inspections'));
+      expect(rows.query!['kind'], 'exit');
+    });
+
+    testWidgets('« + » propose la sortie et ouvre la création', (tester) async {
+      final (app, _) = await openInspections(tester, exitsRoute);
+      await tester.tap(find.byTooltip('Nouvel état des lieux de sortie'));
+      await tester.pumpAndSettle();
+      expect(app.router.current.name, newRoute);
+    });
+
+    testWidgets('aucune sortie : message d’invitation', (tester) async {
+      final server = InspectionsApi()..rows = 'reporting_inspections_none';
+      await openInspections(tester, exitsRoute, server: server);
+      expect(
+        find.text('Changez de filtre ou créez un état des lieux de sortie.'),
+        findsOneWidget,
+      );
+    });
   });
 
-  testWidgets('recherche par locataire puis par bail', (tester) async {
-    await openInspections(tester);
-    await tester.enterText(find.byType(TextField), 'garnier');
-    await tester.pumpAndSettle();
-    expect(find.byType(InspectionCard), findsOneWidget);
-    expect(find.text('Émilie Garnier, Paul Garnier'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'BL-2026-87122');
-    await tester.pumpAndSettle();
-    expect(find.byType(InspectionCard), findsNWidgets(2));
-    await tester.enterText(find.byType(TextField), 'introuvable');
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Aucun état des lieux ne correspond à ces critères.'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('le mode compact est proposé et gardé', (tester) async {
-    await openInspections(tester);
-    await tapText(tester, 'Affichage');
-    await tapText(tester, 'Compact');
-    await tapText(tester, 'Terminé');
-    expect(find.byType(InspectionCard), findsNothing);
-    expect(find.textContaining('Sortie · Résidence Chevalier'), findsOneWidget);
-  });
-
-  testWidgets('filtre sur les brouillons depuis la feuille d’affichage', (
-    tester,
-  ) async {
-    await openInspections(tester);
-    await tapText(tester, 'Affichage');
-    await tester.tap(find.text('Brouillons'));
-    await tester.pumpAndSettle();
-    await tapText(tester, 'Terminé');
-    expect(find.byType(InspectionCard), findsNWidgets(2));
-    expect(find.text('Publié'), findsNothing);
-  });
-
-  testWidgets('une panne réseau est affichée avec un bouton Réessayer', (
-    tester,
-  ) async {
-    final server = InspectionsApi()
-      ..script['GET /reporting/inspections'] = [networkFailure()];
-    await openInspections(tester, server: server);
-    expect(find.text('Réessayer'), findsOneWidget);
-    expect(find.byType(InspectionCard), findsNothing);
-    await tapText(tester, 'Réessayer');
-    expect(find.byType(InspectionCard), findsNWidgets(3));
-  });
-
-  testWidgets('une liste vide invite à créer le premier état des lieux', (
-    tester,
-  ) async {
-    final server = InspectionsApi()
-      ..rows = {
-        'data': <Object?>[],
-        'meta': {'page': 1, 'per_page': 100, 'total': 0, 'last_page': 1},
-      };
-    await openInspections(tester, server: server);
-    expect(find.byType(InspectionCard), findsNothing);
-    expect(find.text('Nouveau'), findsWidgets);
-  });
-
-  testWidgets('toucher une ligne ouvre sa fiche', (tester) async {
-    final (app, _) = await openInspections(tester);
-    await tester.tap(find.byType(InspectionCard).last);
-    await tester.pumpAndSettle();
-    expect(app.router.current.name, RouteName.agencyInspection);
-    expect(find.text('Fiche'), findsOneWidget);
-  });
-
-  testWidgets('« Nouveau » ouvre la création', (tester) async {
-    final (app, _) = await openInspections(tester);
-    await tapText(tester, 'Nouveau');
-    expect(app.router.current.name, RouteName.agencyInspectionNew);
-  });
-
-  testWidgets('320 px et texte agrandi : aucun débordement', (tester) async {
-    await openInspections(tester, size: const Size(320, 3200), textScale: 1.6);
-    expect(tester.takeException(), isNull);
-    expect(find.byType(InspectionCard), findsNWidgets(3));
-  });
+  for (final (width, scale) in [(375.0, 1.0), (320.0, 1.0), (320.0, 2.0)]) {
+    testWidgets('sans débordement à ${width.toInt()} px, texte ×$scale', (
+      tester,
+    ) async {
+      for (final route in [entriesRoute, exitsRoute]) {
+        await openInspections(
+          tester,
+          route,
+          size: Size(width, 1600),
+          textScale: scale,
+        );
+        expect(tester.takeException(), isNull, reason: route);
+      }
+    });
+  }
 }

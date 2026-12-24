@@ -25,6 +25,7 @@ final class InspectionFactory extends Factory
     public function definition(): array
     {
         return [
+            'reference' => sprintf('INS-%06d', fake()->unique()->numberBetween(1, 999999)),
             'lease_id' => Str::uuid7()->toString(),
             'kind' => InspectionKind::Entry,
             'performed_on' => '2026-11-16',

@@ -1,0 +1,33 @@
+{
+    "data": {
+        "id": "01a29e65-7996-7292-bdce-e09fc1fb2d95",
+        "reference": "PLN-0003",
+        "title": "Détartrage du ballon",
+        "description": "Contrôle de la combustion et nettoyage du corps de chauffe.",
+        "frequency": "quarterly",
+        "priority": "low",
+        "estimated_minutes": 90,
+        "is_active": false,
+        "is_overdue": false,
+        "next_due_on": "2026-12-15",
+        "last_run_on": null,
+        "notes": null,
+        "equipment": {
+            "id": "01a29e65-796e-73f0-87e7-eef7c6b37434",
+            "reference": "EQP-0002",
+            "name": "Ballon d’eau chaude 200 L",
+            "brand": "Atlantic",
+            "category": "plumbing"
+        },
+        "assignee": null,
+        "checklist": [
+            {
+                "id": "01a29e65-7996-7292-bdce-e09fc2caff2b",
+                "label": "Vidanger le ballon",
+                "done": false
+            }
+        ],
+        "lock_version": 2,
+        "created_at": "2026-11-18T10:00:00+00:00"
+    }
+}

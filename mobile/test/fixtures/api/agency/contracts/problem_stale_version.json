@@ -1,0 +1,8 @@
+{
+  "type": "https://api.eguardimmo.test/problems/supplier_contract_stale_version",
+  "title": "Contrat modifié entre-temps",
+  "status": 409,
+  "detail": "Contrat modifié entre-temps.",
+  "code": "supplier_contract_stale_version",
+  "request_id": "01a29ea1-5920-7374-9d03-746ac8558a5a"
+}
