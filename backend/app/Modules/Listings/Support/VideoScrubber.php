@@ -4,74 +4,104 @@ declare(strict_types=1);
 
 namespace App\Modules\Listings\Support;
 
+use App\Modules\Listings\Enums\VideoErrorCode;
+
 /**
- * Neutralise sur place les métadonnées d'un MP4 ou d'un QuickTime (position GPS, appareil, titre) : les atomes `udta` et `meta` du
- * `moov` et de ses pistes deviennent des atomes `free` de même taille, donc aucun décalage ne change et la lecture reste intacte.
- * Les autres conteneurs sont laissés tels quels.
+ * Efface sur place les métadonnées d'une vidéo (position GPS, appareil, titre) sans changer aucune taille ni aucun décalage. Un fichier
+ * qu'on ne peut pas parcourir en entier est refusé. MP4 et QuickTime : les atomes `udta`, `meta` et `uuid` deviennent des atomes `free`
+ * remplis de zéros. WebM : voir WebmScrubber.
  */
 final class VideoScrubber
 {
-    private const int MAX_ENTRIES = 256;
+    private const int MAX_BOXES = 100_000;
 
-    private const array STRIPPED = ['udta', 'meta'];
+    private const int BLOC = 65_536;
+
+    // `free` et `skip` compris : un ancien passage renommait les atomes en `free` sans en effacer le contenu.
+    private const array STRIPPED = ['udta', 'meta', 'uuid', 'free', 'skip'];
+
+    private const array CONTENEURS = ['' => 'moov', 'moov' => 'trak', 'trak' => 'mdia'];
 
     public static function scrub(string $chemin, string $type): void
     {
-        if ($type === 'video/webm') {
-            return;
-        }
-
         $flux = @fopen($chemin, 'r+b');
 
         if ($flux === false) {
-            return;
+            self::refuse();
         }
 
         try {
             $taille = (int) (fstat($flux)['size'] ?? 0);
 
-            foreach (self::boxes($flux, 0, $taille) as [$atome, $position, $fin, $entete]) {
-                if ($atome === 'moov') {
-                    self::clean($flux, $position + $entete, $fin, true);
-                }
+            if ($type === 'video/webm') {
+                WebmScrubber::scrub($flux, $taille);
+            } else {
+                self::clean($flux, 0, $taille, '');
+            }
+
+            if (! fflush($flux)) {
+                self::refuse();
             }
         } finally {
             fclose($flux);
         }
     }
 
+    public static function refuse(): never
+    {
+        throw VideoErrorCode::VideoMetadataUnremovable->problem();
+    }
+
     /**
      * @param  resource  $flux
      */
-    private static function clean($flux, int $debut, int $fin, bool $descendre): void
+    public static function write($flux, int $position, string $octets): void
     {
-        foreach (self::boxes($flux, $debut, $fin) as [$type, $position, $limite, $entete]) {
-            if (in_array($type, self::STRIPPED, true)) {
-                fseek($flux, $position + 4);
-                fwrite($flux, 'free');
-            } elseif ($descendre && $type === 'trak') {
-                self::clean($flux, $position + $entete, $limite, false);
-            }
+        if (fseek($flux, $position) !== 0 || fwrite($flux, $octets) !== strlen($octets)) {
+            self::refuse();
         }
     }
 
     /**
-     * Atomes enfants d'une zone : type, position de l'atome, fin de l'atome, taille de l'en-tête.
+     * @param  resource  $flux
+     */
+    public static function zero($flux, int $debut, int $fin): void
+    {
+        for ($position = $debut; $position < $fin; $position += self::BLOC) {
+            self::write($flux, $position, str_repeat("\0", min(self::BLOC, $fin - $position)));
+        }
+    }
+
+    /**
+     * Vrai si la zone ne contient que du remplissage nul.
      *
      * @param  resource  $flux
-     * @return list<array{string, int, int, int}>
      */
-    private static function boxes($flux, int $debut, int $fin): array
+    public static function blank($flux, int $debut, int $fin): bool
     {
-        $atomes = [];
+        fseek($flux, $debut);
+        $octets = (string) fread($flux, min(self::BLOC, max(1, $fin - $debut)));
+
+        return $fin - $debut <= self::BLOC && trim($octets, "\0") === '';
+    }
+
+    /**
+     * @param  resource  $flux
+     */
+    private static function clean($flux, int $debut, int $fin, string $parent): void
+    {
         $position = $debut;
 
-        for ($i = 0; $i < self::MAX_ENTRIES && $position + 8 <= $fin; $i++) {
+        for ($i = 0; $position + 8 <= $fin; $i++) {
+            if ($i >= self::MAX_BOXES) {
+                self::refuse();
+            }
+
             fseek($flux, $position);
             $brut = (string) fread($flux, 16);
 
             if (strlen($brut) < 8) {
-                break;
+                self::refuse();
             }
 
             /** @var array{size: int, type: string} $champs */
@@ -88,14 +118,26 @@ final class VideoScrubber
                 $longueur = $fin - $position;
             }
 
-            if ($longueur < $entete || $position + $longueur > $fin) {
-                break;
+            if ($longueur < $entete || $longueur > $fin - $position) {
+                self::refuse();
             }
 
-            $atomes[] = [$champs['type'], $position, $position + $longueur, $entete];
+            $atome = $champs['type'];
+
+            if (in_array($atome, self::STRIPPED, true)) {
+                self::write($flux, $position + 4, 'free');
+                self::zero($flux, $position + $entete, $position + $longueur);
+            } elseif ($atome === 'cmov') {
+                self::refuse();
+            } elseif ($atome === (self::CONTENEURS[$parent] ?? null)) {
+                self::clean($flux, $position + $entete, $position + $longueur, $atome);
+            }
+
             $position += $longueur;
         }
 
-        return $atomes;
+        if ($position < $fin && ! self::blank($flux, $position, $fin)) {
+            self::refuse();
+        }
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Listings;
 
+use App\Modules\Listings\Console\ScrubVideosCommand;
 use App\Modules\Listings\Http\Middleware\EnsureTraveler;
 use App\Modules\Listings\Models\AgencyReport;
 use App\Modules\Listings\Models\Listing;
@@ -31,6 +32,10 @@ final class ListingsServiceProvider extends ServiceProvider
     {
         $this->app->make(Router::class)->aliasMiddleware('marketplace.traveler', EnsureTraveler::class);
         VideoBootstrap::register();
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([ScrubVideosCommand::class]);
+        }
 
         Relation::enforceMorphMap([
             'listing' => Listing::class,

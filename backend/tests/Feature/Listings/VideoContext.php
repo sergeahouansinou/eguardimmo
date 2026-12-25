@@ -40,7 +40,22 @@ final class VideoContext
         $info = $element("\x2A\xD7\xB1", pack('N', 1_000_000)).($secondes === null ? '' : $element("\x44\x89", pack('E', $secondes * 1000)));
         $entete = $element("\x1A\x45\xDF\xA3", "\x42\x82\x84webm");
 
-        return $entete.$element("\x18\x53\x80\x67", $element("\x15\x49\xA9\x66", $info).str_repeat("\x01", 512));
+        return $entete.$element("\x18\x53\x80\x67", $element("\x15\x49\xA9\x66", $info).$element("\xEC", str_repeat("\x01", 512)));
+    }
+
+    /**
+     * WebM à la façon d'un enregistreur : segment et cluster de taille inconnue, titre dans `Info`, tags avant et après le cluster.
+     */
+    public static function webmAvecMetadonnees(string $secret): string
+    {
+        $element = fn (string $id, string $contenu): string => $id.pack('N', 0x10000000 | strlen($contenu)).$contenu;
+        $inconnue = "\x01\xFF\xFF\xFF\xFF\xFF\xFF\xFF";
+        $info = $element("\xBF", 'crc!').$element("\x7B\xA9", $secret).$element("\x44\x89", pack('E', 8000.0));
+        $tags = $element("\x12\x54\xC3\x67", $element("\x73\x73", $secret));
+        $cluster = "\x1F\x43\xB6\x75".$inconnue.$element("\xA3", 'image-conservee');
+
+        return $element("\x1A\x45\xDF\xA3", "\x42\x82\x84webm")
+            ."\x18\x53\x80\x67".$inconnue.$element("\x15\x49\xA9\x66", $info).$tags.$cluster.$tags;
     }
 
     public static function envoi(string $contenu, string $nom = 'visite.mp4'): UploadedFile

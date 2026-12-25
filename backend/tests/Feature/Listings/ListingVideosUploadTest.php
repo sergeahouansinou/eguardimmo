@@ -67,7 +67,15 @@ it('ne conserve aucune position GPS ni métadonnée d\'appareil dans le MP4 stoc
 
     $stocke = Storage::disk('listing_videos')->get(ListingVideo::query()->firstOrFail()->path);
 
-    expect(strlen((string) $stocke))->toBe(strlen($source))->and($stocke)->not->toContain('udta')->and(substr((string) $stocke, -256))->toBe(str_repeat("\x01", 256));
+    expect(strlen((string) $stocke))->toBe(strlen($source))->and($stocke)->not->toContain('udta')->not->toContain('+48.8584+002.2945')->and(substr((string) $stocke, -256))->toBe(str_repeat("\x01", 256));
+});
+
+it('refuse une vidéo dont les métadonnées ne peuvent pas être effacées, sans rien stocker', function (): void {
+    $this->actingAs($this->titulaire);
+
+    ($this->envoyer)(['video' => V::envoi(V::mp4(12).pack('N', 999).'udta+48.8584+002.2945/')])->assertUnprocessable()->assertJsonPath('code', 'video_metadata_unremovable');
+
+    expect(ListingVideo::query()->count())->toBe(0)->and(Storage::disk('listing_videos')->allFiles())->toBe([]);
 });
 
 it('accepte MP4, QuickTime et WebM ; le WebM sans durée lisible prend la durée déclarée', function (): void {

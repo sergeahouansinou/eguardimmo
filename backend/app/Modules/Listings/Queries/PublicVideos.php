@@ -14,6 +14,7 @@ use App\Modules\Listings\Enums\VideoStatus;
 use App\Modules\Listings\Models\ListingVideo;
 use App\Modules\Listings\Support\PublicRef;
 use App\Modules\Listings\Support\VideoRules;
+use App\Modules\Organizations\PublicApi\OrganizationDirectory;
 use App\Shared\Tenancy\AcrossOrganizations;
 use finfo;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,13 +24,16 @@ use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
- * Lectures publiques : une vidéo publiée d'une annonce publiée, jamais une autre ; le type est relu sur le contenu.
+ * Lectures publiques : une vidéo publiée d'une annonce publiée d'une organisation non suspendue, jamais une autre ; le type est relu sur le contenu.
  */
 final readonly class PublicVideos
 {
     private const int SNIFF_BYTES = 4096;
 
-    public function __construct(private VideoViews $vues) {}
+    public function __construct(
+        private VideoViews $vues,
+        private OrganizationDirectory $organisations,
+    ) {}
 
     public function published(string $ref): ListingVideo
     {
@@ -121,6 +125,7 @@ final readonly class PublicVideos
     {
         return AcrossOrganizations::query(ListingVideo::class)
             ->where('status', VideoStatus::Published->value)
+            ->whereNotIn('organization_id', $this->organisations->suspendedIds())
             ->whereIn('listing_id', fn (QueryBuilder $q) => $q->select('id')->from('listings')->where('status', ListingStatus::Published->value));
     }
 }

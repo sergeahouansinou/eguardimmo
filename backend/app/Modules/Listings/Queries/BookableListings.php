@@ -29,7 +29,9 @@ final readonly class BookableListings
      */
     public function bookable(string $ref, bool $verrou): ListingBookingData
     {
-        $requete = AcrossOrganizations::query(Listing::class)->where('status', ListingStatus::Published->value);
+        $requete = AcrossOrganizations::query(Listing::class)
+            ->where('status', ListingStatus::Published->value)
+            ->whereNotIn('organization_id', $this->organisations->suspendedIds());
 
         if ($verrou) {
             $requete->lockForUpdate();

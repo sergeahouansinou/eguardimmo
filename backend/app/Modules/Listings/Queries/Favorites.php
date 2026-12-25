@@ -12,6 +12,7 @@ use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Models\ListingFavorite;
 use App\Modules\Listings\Support\PublicRef;
+use App\Modules\Organizations\PublicApi\OrganizationDirectory;
 use App\Shared\Tenancy\AcrossOrganizations;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -25,13 +26,15 @@ final readonly class Favorites
     public function __construct(
         private ListingViews $vues,
         private PublicListings $annonces,
+        private OrganizationDirectory $organisations,
     ) {}
 
     public function page(string $userId, int $parPage, ?string $apres, ?ListingKind $genre = null): ListingPageData
     {
+        $suspendues = $this->organisations->suspendedIds();
         $page = ListingFavorite::query()
             ->where('user_id', $userId)
-            ->whereIn('listing_id', fn (QueryBuilder $q) => $q->select('id')->from('listings')->where('status', ListingStatus::Published->value)->when($genre !== null, fn (QueryBuilder $r) => $r->where('kind', $genre?->value)))
+            ->whereIn('listing_id', fn (QueryBuilder $q) => $q->select('id')->from('listings')->where('status', ListingStatus::Published->value)->whereNotIn('organization_id', $suspendues)->when($genre !== null, fn (QueryBuilder $r) => $r->where('kind', $genre?->value)))
             ->orderByDesc('id')
             ->cursorPaginate($parPage, cursor: $apres === null ? null : Cursor::fromEncoded($apres));
 

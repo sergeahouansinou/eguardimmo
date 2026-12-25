@@ -8,6 +8,7 @@ use App\Modules\Organizations\Data\LegalIdentityData;
 use App\Modules\Organizations\Queries\LegalIdentities;
 use App\Modules\Organizations\Queries\MemberAddresses;
 use App\Modules\Organizations\Queries\OrganizationNames;
+use App\Modules\Organizations\Queries\ReminderTargets;
 use App\Modules\Organizations\Support\OrganizationCurrency;
 use Money\Currency;
 
@@ -21,6 +22,7 @@ final readonly class OrganizationDirectory
         private OrganizationNames $noms,
         private LegalIdentities $identites,
         private MemberAddresses $adresses,
+        private ReminderTargets $rappels,
     ) {}
 
     /**
@@ -30,6 +32,16 @@ final readonly class OrganizationDirectory
     public function names(array $ids): array
     {
         return $this->noms->of($ids);
+    }
+
+    /**
+     * Organisations suspendues, à écarter de tout ce qui est montré ou réservable publiquement.
+     *
+     * @return list<string>
+     */
+    public function suspendedIds(): array
+    {
+        return $this->rappels->suspendedIds();
     }
 
     /**

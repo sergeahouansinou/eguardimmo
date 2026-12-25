@@ -34,7 +34,7 @@ final readonly class AddListingVideo
     public function __construct(private RecordAudit $audit, private OrganizationVideos $videos) {}
 
     /**
-     * Suppose le contexte d'organisation. Le fichier est copié sous un nom régénéré, jamais réencodé, après neutralisation de ses métadonnées MP4 (position GPS comprise) ; sa durée est lue dans son en-tête, la durée déclarée ne sert que si le conteneur n'en porte pas. Le quota se vérifie sous le verrou de l'annonce, et les fichiers sont retirés si l'enregistrement échoue.
+     * Suppose le contexte d'organisation. Le fichier est copié sous un nom régénéré, jamais réencodé, après effacement de ses métadonnées (position GPS comprise) ; sa durée est lue dans son en-tête, la durée déclarée ne sert que si le conteneur n'en porte pas. Le quota se vérifie sous le verrou de l'annonce, et les fichiers sont retirés si l'enregistrement échoue.
      */
     public function handle(Listing $annonce, string $userId, NewVideoData $donnees): OrganizationVideoData
     {

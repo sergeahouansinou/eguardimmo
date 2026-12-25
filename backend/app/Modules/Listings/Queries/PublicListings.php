@@ -14,23 +14,25 @@ use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Support\PublicRef;
 use App\Modules\Listings\Support\SearchText;
+use App\Modules\Organizations\PublicApi\OrganizationDirectory;
 use App\Shared\Tenancy\AcrossOrganizations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\Cursor;
 
 /**
- * Lectures publiques : annonces publiées seulement, toutes organisations confondues.
+ * Lectures publiques : annonces publiées des organisations non suspendues.
  */
 final readonly class PublicListings
 {
     public function __construct(
         private ListingViews $vues,
         private CityDirectory $villes,
+        private OrganizationDirectory $organisations,
     ) {}
 
     public function published(string $ref): Listing
     {
-        return (PublicRef::isValid($ref) ? self::base()->where('public_ref', $ref)->first() : null) ?? throw ErrorCode::ListingNotFound->problem();
+        return (PublicRef::isValid($ref) ? $this->base()->where('public_ref', $ref)->first() : null) ?? throw ErrorCode::ListingNotFound->problem();
     }
 
     public function show(string $ref): ListingViewData
@@ -95,7 +97,7 @@ final readonly class PublicListings
             return null;
         }
 
-        $requete = self::base()
+        $requete = $this->base()
             ->when($organizationId !== null, fn (Builder $q) => $q->where('organization_id', $organizationId))
             ->when($ville !== null, fn (Builder $q) => $q->where('city_id', $ville?->id))
             ->when($filtres->kind !== null, fn (Builder $q) => $q->where('kind', $filtres->kind?->value))
@@ -115,9 +117,11 @@ final readonly class PublicListings
     /**
      * @return Builder<Listing>
      */
-    private static function base(): Builder
+    private function base(): Builder
     {
-        return AcrossOrganizations::query(Listing::class)->where('status', ListingStatus::Published->value);
+        return AcrossOrganizations::query(Listing::class)
+            ->where('status', ListingStatus::Published->value)
+            ->whereNotIn('organization_id', $this->organisations->suspendedIds());
     }
 
     /**

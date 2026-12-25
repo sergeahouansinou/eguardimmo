@@ -12,8 +12,6 @@ final class VideoProbe
 {
     private const int MAX_ENTRIES = 64;
 
-    private const int MAX_EBML_SIZE = 8;
-
     public static function duration(string $chemin, string $type): ?int
     {
         $flux = @fopen($chemin, 'rb');
@@ -126,7 +124,7 @@ final class VideoProbe
         $valeur = strlen($octets) === 4 ? unpack('Gv', $octets) : unpack('Ev', $octets);
         $ticks = is_array($valeur) ? (float) $valeur['v'] : 0.0;
 
-        if ($echelle !== null && $echelle[1] - $echelle[0] >= 1 && $echelle[1] - $echelle[0] <= self::MAX_EBML_SIZE) {
+        if ($echelle !== null && $echelle[1] - $echelle[0] >= 1 && $echelle[1] - $echelle[0] <= Ebml::MAX_SIZE) {
             fseek($flux, $echelle[0]);
             $nanos = self::uint($flux, $echelle[1] - $echelle[0]) ?? 1_000_000;
         } else {
@@ -148,8 +146,8 @@ final class VideoProbe
 
         for ($i = 0; $i < self::MAX_ENTRIES && $position < $fin; $i++) {
             fseek($flux, $position);
-            $id = self::vint($flux, true);
-            $longueur = self::vint($flux, false);
+            $id = Ebml::vint($flux, true);
+            $longueur = Ebml::vint($flux, false);
 
             if ($id === null || $longueur === null) {
                 return null;
@@ -174,48 +172,6 @@ final class VideoProbe
         }
 
         return null;
-    }
-
-    /**
-     * Entier de longueur variable EBML : valeur, et vrai quand la taille est « inconnue » (tous les bits à un).
-     *
-     * @param  resource  $flux
-     * @return array{int, bool}|null
-     */
-    private static function vint($flux, bool $garderMarqueur): ?array
-    {
-        $premier = fread($flux, 1);
-
-        if ($premier === false || $premier === '') {
-            return null;
-        }
-
-        $octet = ord($premier);
-        $longueur = 1;
-
-        while ($longueur <= self::MAX_EBML_SIZE && ($octet & (0x80 >> ($longueur - 1))) === 0) {
-            $longueur++;
-        }
-
-        if ($longueur > self::MAX_EBML_SIZE) {
-            return null;
-        }
-
-        $reste = $longueur > 1 ? (string) fread($flux, $longueur - 1) : '';
-
-        if (strlen($reste) !== $longueur - 1) {
-            return null;
-        }
-
-        $valeur = $garderMarqueur ? $octet : $octet & (0xFF >> $longueur);
-        $tousUn = ($octet & (0xFF >> $longueur)) === (0xFF >> $longueur);
-
-        foreach (str_split($reste) as $caractere) {
-            $valeur = ($valeur << 8) | ord($caractere);
-            $tousUn = $tousUn && ord($caractere) === 0xFF;
-        }
-
-        return [$valeur, ! $garderMarqueur && $tousUn];
     }
 
     /**

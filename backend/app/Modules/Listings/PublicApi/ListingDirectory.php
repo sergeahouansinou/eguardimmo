@@ -16,7 +16,7 @@ final readonly class ListingDirectory
     public function __construct(private BookableListings $annonces) {}
 
     /**
-     * Lève listing_not_found (404) si l'annonce n'est pas publiée ou n'existe pas.
+     * Lève listing_not_found (404) si l'annonce n'est pas publiée, n'existe pas ou appartient à une organisation suspendue.
      */
     public function bookable(string $ref): ListingBookingData
     {
