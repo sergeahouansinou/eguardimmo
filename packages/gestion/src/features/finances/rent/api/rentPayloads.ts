@@ -1,6 +1,6 @@
 import { minorDigits } from '../../../../format/money';
 import type { Currency } from '../../../../format/money';
-import { PAYMENT_METHODS } from '../model';
+import { RECORDABLE_METHODS } from '../model';
 import type { PaymentInput } from '../model';
 import { invalidInput } from './rentErrors';
 
@@ -26,7 +26,7 @@ export function paymentPayload(input: PaymentInput, today: string): Record<strin
   if (input.leaseId === '') throw invalidInput('Choisissez le bail concerné par ce paiement.');
   const amount = parseMinorUnits(input.amount, input.currency);
   if (amount === null || amount <= 0 || amount > MAX_AMOUNT) throw invalidInput(`Indiquez un montant strictement positif. ${amountHint(input.currency)}.`);
-  if (!PAYMENT_METHODS.includes(input.method)) throw invalidInput('Choisissez le mode de règlement.');
+  if (!RECORDABLE_METHODS.some((method) => method === input.method)) throw invalidInput('Choisissez le mode de règlement.');
   if (!DATE_PATTERN.test(input.receivedOn) || input.receivedOn < '2000-01-01') throw invalidInput('Indiquez la date de réception du paiement.');
   if (input.receivedOn > today) throw invalidInput('La date de réception ne peut pas être dans le futur.');
   if (input.reference.trim().length > 120) throw invalidInput('La référence ne peut pas dépasser 120 caractères.');

@@ -6,7 +6,7 @@ import { RentApiError } from './api/rentErrors';
 import { amountHint, parseMinorUnits } from './api/rentPayloads';
 import { useLeaseBalance, useRecordPayment } from './hooks';
 import { methodLabel, moneyText } from './labels';
-import { PAYMENT_METHODS } from './model';
+import { RECORDABLE_METHODS } from './model';
 import type { PaymentInput, PaymentMethod } from './model';
 import { rentPaths } from './paths';
 import { RequiredFieldsCount } from './RequiredFieldsCount';
@@ -17,8 +17,8 @@ import { links } from '../../locataires/kit/links';
 import { currencySymbol } from '../../../format/money';
 import type { Currency } from '../../../format/money';
 
-const methodOptions = PAYMENT_METHODS.map((method) => ({ value: method, label: methodLabel[method] }));
-const isMethod = (value: string): value is PaymentMethod => PAYMENT_METHODS.some((method) => method === value);
+const methodOptions = RECORDABLE_METHODS.map((method) => ({ value: method, label: methodLabel[method] }));
+const isMethod = (value: string): value is PaymentMethod => RECORDABLE_METHODS.some((method) => method === value);
 
 type Field = 'leaseId' | 'amount' | 'receivedOn' | 'reference' | 'note';
 const API_FIELD: Readonly<Record<string, Field>> = { lease_id: 'leaseId', amount: 'amount', received_on: 'receivedOn', reference: 'reference', note: 'note' };

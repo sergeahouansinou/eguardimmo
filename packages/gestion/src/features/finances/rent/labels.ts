@@ -21,6 +21,8 @@ export const methodLabel: Record<PaymentMethod, string> = {
   cheque: 'Chèque',
   cash: 'Espèces',
   direct_debit: 'Prélèvement',
+  card: 'Carte bancaire',
+  charge_credit: 'Crédit de charges',
 };
 
 export const receiptStateLabel: Record<ReceiptState, string> = {

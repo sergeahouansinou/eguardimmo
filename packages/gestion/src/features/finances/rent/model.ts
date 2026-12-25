@@ -8,7 +8,8 @@ export interface Money {
 export const INSTALLMENT_STATUSES = ['upcoming', 'issued', 'partially_paid', 'paid', 'cancelled'] as const;
 export type InstallmentStatus = (typeof INSTALLMENT_STATUSES)[number];
 
-export const PAYMENT_METHODS = ['transfer', 'cheque', 'cash', 'direct_debit'] as const;
+export const RECORDABLE_METHODS = ['transfer', 'cheque', 'cash', 'direct_debit', 'card'] as const;
+export const PAYMENT_METHODS = [...RECORDABLE_METHODS, 'charge_credit'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const PAYMENT_STATUSES = ['recorded', 'cancelled'] as const;

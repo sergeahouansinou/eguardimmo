@@ -61,7 +61,7 @@ const payment = z.object({
   id: z.uuid(),
   lease: leaseRef,
   status: z.enum(['recorded', 'cancelled']),
-  method: z.enum(['transfer', 'cheque', 'cash', 'direct_debit']),
+  method: z.enum(['transfer', 'cheque', 'cash', 'direct_debit', 'card', 'charge_credit']),
   amount: moneySchema,
   received_on: isoDate,
   cancelled_on: isoDate.nullable(),

@@ -39,6 +39,14 @@ describe("mes paiements", () => {
     await expectNoA11yViolations(container);
   });
 
+  it("affiche un paiement en ligne par carte au lieu de rejeter la liste", async () => {
+    const online = clone(paymentsAll);
+    Object.assign(nth(online.data, 0), { method: "card" });
+    stubApi({ ...LEASES_STUB, [LIST]: { body: online } });
+    renderApi(<PaymentsScreen />);
+    expect(nth(await rows(), 0).textContent).toContain("Carte bancaire");
+  });
+
   it("annonce l’absence de paiement", async () => {
     stubApi({ ...LEASES_STUB, [LIST]: { body: paymentsEmpty } });
 

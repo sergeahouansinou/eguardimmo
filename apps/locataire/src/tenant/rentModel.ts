@@ -2,7 +2,7 @@ import type { Money } from './model';
 
 export type InstallmentStatus = 'issued' | 'partially_paid' | 'paid';
 export type PaymentStatus = 'recorded' | 'cancelled';
-export type PaymentMethod = 'transfer' | 'cheque' | 'cash' | 'direct_debit';
+export type PaymentMethod = 'transfer' | 'cheque' | 'cash' | 'direct_debit' | 'card' | 'charge_credit';
 
 export interface LeaseRef {
   id: string;
