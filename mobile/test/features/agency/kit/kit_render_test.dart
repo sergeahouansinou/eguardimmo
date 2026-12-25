@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:eguardimmo/core/theme/app_theme.dart';
 import 'package:eguardimmo/features/agency/kit/kit_buttons.dart';
 import 'package:eguardimmo/features/agency/kit/kit_controls.dart';
@@ -86,10 +88,8 @@ void main() {
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
-    await savePng(
-      tester,
-      key,
-      '/private/tmp/claude-501/s/221759063909/scratchpad/shots/kit_probe.png',
-    );
+    const sortie =
+        '/private/tmp/claude-501/s/221759063909/scratchpad/shots/kit_probe.png';
+    if (File(sortie).parent.existsSync()) await savePng(tester, key, sortie);
   });
 }
