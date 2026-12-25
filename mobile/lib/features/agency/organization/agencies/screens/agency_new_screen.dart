@@ -200,7 +200,7 @@ class _AgencyNewScreenState() extends State<AgencyNewScreen> {
               child: Semantics(
                 label: 'Pays : France, non modifiable',
                 excludeSemantics: true,
-                child: const Row(
+                child: Row(
                   spacing: 8,
                   children: [
                     Expanded(

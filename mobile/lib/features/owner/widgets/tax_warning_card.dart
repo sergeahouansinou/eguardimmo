@@ -20,7 +20,7 @@ class const TaxWarningCard({super.key, required final List<String> messages})
                 child: Row(
                   spacing: 6,
                   children: [
-                    const ExcludeSemantics(
+                    ExcludeSemantics(
                       child: Icon(
                         SpIcons.incident,
                         size: 16,

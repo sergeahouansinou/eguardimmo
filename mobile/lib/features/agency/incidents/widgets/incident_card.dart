@@ -46,7 +46,7 @@ class const IncidentCard(
               icon: PlancheIcons.clock,
             ),
             if (incident.status == IncidentStatus.resolved)
-              const PlancheMeta(
+              PlancheMeta(
                 text: 'Résolu',
                 icon: PlancheIcons.checkCircle,
                 color: PlancheColors.accentDark,

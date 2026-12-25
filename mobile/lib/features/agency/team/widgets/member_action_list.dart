@@ -55,7 +55,7 @@ class const _Row({required final MemberAction action}) extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Icon(AgIcons.chevronRight, size: 14, color: AgC.muted),
+                Icon(AgIcons.chevronRight, size: 14, color: AgC.muted),
               ],
             ),
           ),

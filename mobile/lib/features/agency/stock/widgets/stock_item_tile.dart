@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../ui/ag_glyph.dart';
 import '../../ui/ag_icons.dart';
 import '../../ui/ag_style.dart';
@@ -12,7 +14,8 @@ class const StockItemTile({
   required final StockItem item,
   required final VoidCallback onTap,
 }) extends StatelessWidget {
-  static const _track = Color(0xFFE0E0E0);
+  static Color get _track =>
+      EgBrightness.pick(const Color(0xFFE0E0E0), EgTokens.darkBgMuted);
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +140,7 @@ class const StockItemTile({
                               borderRadius: BorderRadius.circular(2),
                               child: Stack(
                                 children: [
-                                  const Positioned.fill(
+                                  Positioned.fill(
                                     child: ColoredBox(color: _track),
                                   ),
                                   FractionallySizedBox(
@@ -161,7 +164,7 @@ class const StockItemTile({
                             if (supplier != null)
                               Expanded(
                                 child: _Meta(
-                                  icon: const AgGlyph(
+                                  icon: AgGlyph(
                                     AgGlyphs.box,
                                     size: 12,
                                     color: AgColors.muted,
@@ -173,7 +176,7 @@ class const StockItemTile({
                               const Spacer(),
                             Expanded(
                               child: _Meta(
-                                icon: const Icon(
+                                icon: Icon(
                                   StockIcons.building,
                                   size: 12,
                                   color: AgColors.muted,
@@ -188,8 +191,8 @@ class const StockItemTile({
                     ],
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(top: 2),
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
                   child: Icon(AgIcons.chevron, size: 16, color: AgColors.muted),
                 ),
               ],

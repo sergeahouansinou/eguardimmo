@@ -60,7 +60,7 @@ class const _Kpi({
       label: '$label : $value',
       excludeSemantics: true,
       child: ColoredBox(
-        color: AgC.white,
+        color: AgC.card,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Column(
@@ -69,7 +69,7 @@ class const _Kpi({
             children: [
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 16 / 12,
                   fontWeight: FontWeight.w500,
@@ -140,7 +140,7 @@ class const ReconciliationBanner({
                   ],
                 ),
               ),
-              const Icon(AgIcons.chevronRight, size: 16, color: AgC.muted),
+              Icon(AgIcons.chevronRight, size: 16, color: AgC.muted),
             ],
           ),
         ),

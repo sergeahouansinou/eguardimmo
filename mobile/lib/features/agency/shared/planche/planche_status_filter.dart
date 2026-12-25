@@ -39,7 +39,7 @@ class const PlancheStatusFilter<T>({
         onSelected: onSelected,
         position: PopupMenuPosition.under,
         offset: const Offset(0, 6),
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         surfaceTintColor: Colors.transparent,
         shadowColor: const Color(0x290B2E38),
         elevation: 8,
@@ -47,7 +47,7 @@ class const PlancheStatusFilter<T>({
         constraints: const BoxConstraints(minWidth: 190, maxWidth: 280),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(PlancheLayout.radius),
-          side: const BorderSide(color: PlancheColors.border),
+          side: BorderSide(color: PlancheColors.border),
         ),
         itemBuilder: (context) => [
           for (var i = 0; i < options.length; i++)
@@ -69,7 +69,7 @@ class const PlancheStatusFilter<T>({
           ),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: PlancheColors.white,
+              color: PlancheColors.card,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: isSet ? PlancheColors.accent : PlancheColors.border,
@@ -121,7 +121,7 @@ class const _MenuRow<T>({
       decoration: BoxDecoration(
         border: first
             ? null
-            : const Border(top: BorderSide(color: PlancheColors.menuLine)),
+            : Border(top: BorderSide(color: PlancheColors.menuLine)),
       ),
       child: Row(
         spacing: 12,
@@ -140,13 +140,13 @@ class const _MenuRow<T>({
           if (option.count != null)
             Text(
               '${option.count}',
-              style: const TextStyle(fontSize: 13, color: PlancheColors.subtle),
+              style: TextStyle(fontSize: 13, color: PlancheColors.subtle),
             ),
           SizedBox(
             width: 18,
             child: Opacity(
               opacity: selected ? 1 : 0,
-              child: const Icon(
+              child: Icon(
                 PlancheIcons.check,
                 size: 16,
                 color: PlancheColors.accent,

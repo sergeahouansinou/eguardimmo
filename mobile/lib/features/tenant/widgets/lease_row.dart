@@ -101,7 +101,7 @@ class const LeaseRow({
                   ],
                 ),
               ),
-              const SizedBox(
+              SizedBox(
                 width: 40,
                 height: 72,
                 child: Icon(SpIcons.chevron, size: 15, color: HomeColors.muted),

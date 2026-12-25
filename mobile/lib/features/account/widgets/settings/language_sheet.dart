@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/planche/planche.dart';
 import '../../../auth/models/auth_language.dart';
 import '../country_flag.dart';
@@ -50,7 +52,7 @@ class const _LanguagePanel({required final AuthLanguage current})
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         borderRadius: BorderRadius.circular(22),
         boxShadow: const [
           BoxShadow(
@@ -70,13 +72,13 @@ class const _LanguagePanel({required final AuthLanguage current})
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12,
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Choisir la langue', style: PlancheText.sheetTitle),
                       Padding(
-                        padding: EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.only(top: 2),
                         child: Text(
                           'L’application s’affiche dans la langue choisie.',
                           style: PlancheText.t2,
@@ -121,15 +123,14 @@ class const _CloseButton({required final VoidCallback onTap})
           width: 32,
           height: 32,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Color(0xFFF1F4F5),
+            color: EgBrightness.pick(
+              const Color(0xFFF1F4F5),
+              EgTokens.darkBgMuted,
+            ),
           ),
-          child: const Icon(
-            PlancheIcons.xmark,
-            size: 18,
-            color: PlancheColors.text2,
-          ),
+          child: Icon(PlancheIcons.xmark, size: 18, color: PlancheColors.text2),
         ),
       ),
     );
@@ -155,10 +156,15 @@ class const _LanguageOption({
         constraints: const BoxConstraints(minHeight: 64),
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: selected ? PlancheColors.infoTint : PlancheColors.white,
+          color: selected ? PlancheColors.infoTint : PlancheColors.card,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? PlancheColors.accent : const Color(0xFFD3DCDE),
+            color: selected
+                ? PlancheColors.accent
+                : EgBrightness.pick(
+                    const Color(0xFFD3DCDE),
+                    EgTokens.darkBorderDefault,
+                  ),
             width: selected ? 2 : 1,
           ),
         ),
@@ -172,7 +178,7 @@ class const _LanguageOption({
                 children: [
                   Text(
                     language.nativeName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       height: 20 / 15,
                       fontWeight: FontWeight.w600,
@@ -189,7 +195,7 @@ class const _LanguageOption({
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? PlancheColors.accent : null,
+                color: selected ? PlancheColors.accentFill : null,
                 border: Border.all(
                   color: selected
                       ? PlancheColors.accent
@@ -201,7 +207,7 @@ class const _LanguageOption({
                   ? const Icon(
                       PlancheIcons.checkmark,
                       size: 14,
-                      color: PlancheColors.white,
+                      color: PlancheColors.onAccent,
                     )
                   : null,
             ),

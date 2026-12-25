@@ -74,7 +74,7 @@ class _SendSheetState() extends State<_SendSheet> {
                       _email.text = widget.tenantEmail!;
                     }),
                   ),
-                const Text('Ou saisir une adresse', style: PlancheText.t3),
+                Text('Ou saisir une adresse', style: PlancheText.t3),
                 PlancheFieldGroup(
                   children: [
                     PlancheField(
@@ -167,7 +167,7 @@ class const _TenantShortcut({
                 ],
               ),
             ),
-            const ExcludeSemantics(
+            ExcludeSemantics(
               child: Icon(
                 PlancheIcons.chevron,
                 size: 16,

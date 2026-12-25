@@ -29,7 +29,7 @@ class const AgencyLogoBox({
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: bytes == null
-                  ? const Column(
+                  ? Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       spacing: 4,
                       children: [
@@ -45,7 +45,7 @@ class const AgencyLogoBox({
                       fit: BoxFit.cover,
                       semanticLabel: 'Logo choisi',
                       errorBuilder: (_, _, _) =>
-                          const Icon(_camera, size: 26, color: AgC.muted),
+                          Icon(_camera, size: 26, color: AgC.muted),
                     ),
             ),
           ),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
 import 'planche_style.dart';
 
 /// Squelette d'un écran de planche : fond #F6F8F8, [header] fixe, [filters]
@@ -47,14 +48,20 @@ class const PlanchePage({
               right: 0,
               bottom: 0,
               height: 94 + safeBottom,
-              child: const IgnorePointer(
+              child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      stops: [0, .72],
-                      colors: [Color(0x00F6F8F8), PlancheColors.background],
+                      stops: const [0, .72],
+                      colors: [
+                        EgBrightness.pick(
+                          const Color(0x00F6F8F8),
+                          const Color(0x00181818),
+                        ),
+                        PlancheColors.background,
+                      ],
                     ),
                   ),
                 ),

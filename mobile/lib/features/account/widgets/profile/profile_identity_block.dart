@@ -73,14 +73,14 @@ class const ProfileIdentityBlock({super.key, required final AppUser user})
               child: Row(
                 spacing: 8,
                 children: [
-                  const ExcludeSemantics(
+                  ExcludeSemantics(
                     child: Icon(
                       PlancheIcons.calendar,
                       size: 16,
                       color: PlancheColors.muted,
                     ),
                   ),
-                  const Flexible(
+                  Flexible(
                     child: Text(
                       'Dernière connexion',
                       style: TextStyle(
@@ -93,7 +93,7 @@ class const ProfileIdentityBlock({super.key, required final AppUser user})
                     child: Text(
                       AccountDates.login(lastLogin),
                       textAlign: TextAlign.end,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: PlancheColors.text,

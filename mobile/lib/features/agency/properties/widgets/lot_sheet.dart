@@ -24,7 +24,7 @@ Future<T?> showLotSheet<T>(
     ),
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: AgColors.white,
+        color: AgColors.card,
         borderRadius: BorderRadius.circular(22),
         boxShadow: const [
           BoxShadow(
@@ -44,7 +44,7 @@ Future<T?> showLotSheet<T>(
               padding: const EdgeInsets.only(top: 18, bottom: 16),
               child: builder(sheetContext),
             ),
-            const Positioned(
+            Positioned(
               top: 7,
               left: 0,
               right: 0,
@@ -55,7 +55,7 @@ Future<T?> showLotSheet<T>(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: AgColors.sheetHandle,
-                      borderRadius: BorderRadius.all(Radius.circular(3)),
+                      borderRadius: const BorderRadius.all(Radius.circular(3)),
                     ),
                   ),
                 ),
@@ -162,9 +162,9 @@ class const LotSheetSection({
           children: [
             for (var i = 0; i < children.length; i++) ...[
               if (i > 0)
-                const ColoredBox(
+                ColoredBox(
                   color: AgColors.line,
-                  child: SizedBox(height: 1),
+                  child: const SizedBox(height: 1),
                 ),
               children[i],
             ],
@@ -210,7 +210,7 @@ class const LotGroupRow({
               ),
               ?trailing,
               if (chevron)
-                const Icon(AgIcons.chevron, size: 14, color: AgColors.muted),
+                Icon(AgIcons.chevron, size: 14, color: AgColors.muted),
             ],
           ),
         ),

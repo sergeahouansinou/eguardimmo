@@ -170,8 +170,8 @@ class _ThreadComposerAreaState() extends State<ThreadComposerArea> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!scope.isStaff)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 4, 16, 4),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
             child: Text(notANoticeText, style: PlancheText.t3),
           ),
         if (viewModel.sendError case final error?)

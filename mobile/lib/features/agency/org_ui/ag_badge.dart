@@ -2,13 +2,22 @@ import 'package:flutter/material.dart';
 
 import 'ag_style.dart';
 
-enum AgTone(final Color color) {
-  ok(AgC.ok),
-  error(AgC.error),
-  warn(AgC.warn),
-  info(AgC.accentDark),
-  neutral(AgC.muted),
-  accent(AgC.accent),
+enum AgTone() {
+  ok,
+  error,
+  warn,
+  info,
+  neutral,
+  accent;
+
+  Color get color => switch (this) {
+    ok => AgC.ok,
+    error => AgC.error,
+    warn => AgC.warn,
+    info => AgC.accentDark,
+    neutral => AgC.muted,
+    accent => AgC.accent,
+  };
 }
 
 /// Statut en texte coloré, sans pastille (`.bd`).
@@ -41,7 +50,7 @@ class const AgBadges({super.key, required final List<AgBadge> badges})
       children: [
         for (var i = 0; i < badges.length; i++) ...[
           if (i > 0)
-            const Text(
+            Text(
               '·',
               style: TextStyle(color: AgC.chevron, height: 16 / 12),
             ),

@@ -235,7 +235,7 @@ class _NewMandateSheetState() extends State<NewMandateSheet> {
                 if (_error case final message?) SheetError(message: message),
               ],
             ),
-          const Text(
+          Text(
             'Le mandat est créé en brouillon : les logements, les conditions détaillées et la signature se complètent sur sa fiche.',
             style: KitText.tiny,
           ),
@@ -280,7 +280,7 @@ class const _StartAndDuration({
             ),
           ),
         ),
-        const VerticalDivider(width: 13, thickness: 1, color: KitColors.line),
+        VerticalDivider(width: 13, thickness: 1, color: KitColors.line),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -342,7 +342,7 @@ class const _Owners({
             hint: 'Nom du propriétaire',
           ),
         if (items.isEmpty)
-          const Text('Aucun propriétaire trouvé.', style: KitText.sub)
+          Text('Aucun propriétaire trouvé.', style: KitText.sub)
         else
           Container(
             constraints: const BoxConstraints(maxHeight: 220),
@@ -356,11 +356,7 @@ class const _Owners({
                 children: [
                   for (var i = 0; i < items.length; i++) ...[
                     if (i > 0)
-                      const Divider(
-                        height: 1,
-                        thickness: 1,
-                        color: KitColors.line,
-                      ),
+                      Divider(height: 1, thickness: 1, color: KitColors.line),
                     _OwnerRadio(
                       label: items[i].name,
                       selected: items[i].id == selected?.id,
@@ -401,7 +397,7 @@ class const _OwnerRadio({
                 height: 22,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: selected ? KitColors.accent : Colors.transparent,
+                  color: selected ? KitColors.accentFill : Colors.transparent,
                   border: Border.all(
                     color: selected ? KitColors.accent : KitColors.control,
                     width: 1.5,
@@ -411,7 +407,7 @@ class const _OwnerRadio({
                     ? const Icon(
                         KitIcons.check,
                         size: 12,
-                        color: KitColors.white,
+                        color: KitColors.onAccent,
                       )
                     : null,
               ),
@@ -449,7 +445,7 @@ class const _MissingDefaults({required final VoidCallback onOpen})
   Widget build(BuildContext context) => Column(
     spacing: 8,
     children: [
-      const Text(
+      Text(
         'Les honoraires par défaut de l’agence ne sont pas encore définis : ils servent de base aux conditions d’un nouveau mandat.',
         style: KitText.sub,
       ),

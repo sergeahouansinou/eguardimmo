@@ -27,7 +27,7 @@ class const PlancheChip({
           };
     final fill = selected && !danger
         ? PlancheColors.selected
-        : PlancheColors.white;
+        : PlancheColors.card;
     final edge = selected
         ? (danger ? PlancheColors.error : PlancheColors.accent)
         : PlancheColors.box;

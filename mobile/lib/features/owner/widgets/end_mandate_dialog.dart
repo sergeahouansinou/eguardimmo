@@ -42,7 +42,7 @@ class _EndMandateDialogState() extends State<_EndMandateDialog> {
     final left = endReasonLimit - _reason.text.characters.length;
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      backgroundColor: HomeColors.white,
+      backgroundColor: HomeColors.card,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: SingleChildScrollView(
@@ -54,7 +54,7 @@ class _EndMandateDialogState() extends State<_EndMandateDialog> {
           children: [
             Semantics(
               header: true,
-              child: const Row(
+              child: Row(
                 spacing: 8,
                 children: [
                   ExcludeSemantics(
@@ -84,7 +84,7 @@ class _EndMandateDialogState() extends State<_EndMandateDialog> {
             ),
             DecoratedBox(
               decoration: BoxDecoration(
-                color: HomeColors.white,
+                color: HomeColors.card,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: HomeColors.control),
               ),
@@ -93,7 +93,7 @@ class _EndMandateDialogState() extends State<_EndMandateDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Motif (facultatif)',
                       style: TextStyle(
                         fontSize: 13,
@@ -111,12 +111,12 @@ class _EndMandateDialogState() extends State<_EndMandateDialog> {
                       ],
                       onChanged: (_) => setState(() {}),
                       textInputAction: TextInputAction.newline,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         height: 20 / 15,
                         color: HomeColors.text,
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText:
                             'Pourquoi souhaitez-vous mettre fin au mandat ?',
                         isDense: true,
@@ -124,7 +124,7 @@ class _EndMandateDialogState() extends State<_EndMandateDialog> {
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
-                        contentPadding: EdgeInsets.only(top: 6),
+                        contentPadding: const EdgeInsets.only(top: 6),
                         hintStyle: TextStyle(color: HomeColors.muted),
                       ),
                     ),

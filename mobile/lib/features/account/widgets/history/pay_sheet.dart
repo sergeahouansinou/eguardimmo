@@ -37,7 +37,7 @@ class _PayPanelState() extends State<_PayPanel> {
           label: bookingTitle(booking),
           value: booking.total.text,
         ),
-        const Text('Mode de paiement', style: PlancheText.label),
+        Text('Mode de paiement', style: PlancheText.label),
         Semantics(
           container: true,
           child: Column(
@@ -104,7 +104,7 @@ class const _MethodOption({
         semanticLabel: '$label, $detail',
         builder: (context, pressed) => DecoratedBox(
           decoration: BoxDecoration(
-            color: pressed ? PlancheColors.pressed : PlancheColors.white,
+            color: pressed ? PlancheColors.pressed : PlancheColors.card,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: selected ? PlancheColors.accent : PlancheColors.box,
@@ -136,7 +136,7 @@ class const _MethodOption({
                             height: 10,
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              color: PlancheColors.accent,
+                              color: PlancheColors.accentFill,
                             ),
                           )
                         : null,

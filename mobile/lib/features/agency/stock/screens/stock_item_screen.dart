@@ -308,10 +308,10 @@ class const _PropertyLink({
     label: 'Bien : $name',
     excludeSemantics: true,
     child: Material(
-      color: AgColors.white,
+      color: AgColors.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AgLayout.radius),
-        side: const BorderSide(color: AgColors.control),
+        side: BorderSide(color: AgColors.control),
       ),
       child: InkWell(
         customBorder: RoundedRectangleBorder(
@@ -323,11 +323,7 @@ class const _PropertyLink({
           child: Row(
             spacing: 10,
             children: [
-              const Icon(
-                StockIcons.building,
-                size: 20,
-                color: AgColors.accentDark,
-              ),
+              Icon(StockIcons.building, size: 20, color: AgColors.accentDark),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,7 +338,7 @@ class const _PropertyLink({
                   ],
                 ),
               ),
-              const Icon(AgIcons.chevron, size: 16, color: AgColors.muted),
+              Icon(AgIcons.chevron, size: 16, color: AgColors.muted),
             ],
           ),
         ),

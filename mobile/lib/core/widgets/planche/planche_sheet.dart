@@ -114,7 +114,7 @@ class const PlancheSheetOption({
                   ),
                 ),
                 if (selected)
-                  const ExcludeSemantics(
+                  ExcludeSemantics(
                     child: Icon(
                       PlancheIcons.checkmark,
                       size: 20,

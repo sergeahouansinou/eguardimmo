@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/app_tab.dart';
 import '../../../core/routes/router_manager.dart';
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import '../../auth/viewmodels/session_viewmodel.dart';
 import '../../profiles/models/app_profile.dart';
 import '../../profiles/viewmodels/profiles_viewmodel.dart';
@@ -190,8 +192,8 @@ class _DrawerState() extends State<_Drawer> {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
                   child: Text(
                     'Navigation',
                     style: TextStyle(
@@ -243,8 +245,15 @@ class const _Header({required final String name, required final String email})
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFDDE4E5))),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: EgBrightness.pick(
+              const Color(0xFFDDE4E5),
+              EgTokens.darkBorderDefault,
+            ),
+          ),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
@@ -255,13 +264,13 @@ class const _Header({required final String name, required final String email})
               width: 44,
               height: 44,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: HomeColors.accentTint,
               ),
               child: Text(
                 initialsOf(name),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: HomeColors.accentDark,
@@ -317,7 +326,7 @@ class const _SectionHead({
                 Expanded(
                   child: Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 16 / 13,
                       fontWeight: FontWeight.w600,
@@ -368,7 +377,7 @@ class const _Item({
                     width: 3,
                     height: 18,
                     decoration: BoxDecoration(
-                      color: HomeColors.accent,
+                      color: HomeColors.accentFill,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -415,12 +424,19 @@ class const _Item({
 class const _Footer() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return const DecoratedBox(
+    return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Color(0xFFDDE4E5))),
+        border: Border(
+          top: BorderSide(
+            color: EgBrightness.pick(
+              const Color(0xFFDDE4E5),
+              EgTokens.darkBorderDefault,
+            ),
+          ),
+        ),
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 30),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

@@ -378,7 +378,7 @@ class _BankLineScreenState() extends State<BankLineScreen> {
           Row(
             spacing: 8,
             children: [
-              const Text('Écart', style: AgText.title),
+              Text('Écart', style: AgText.title),
               Expanded(
                 child: Align(
                   alignment: Alignment.centerRight,

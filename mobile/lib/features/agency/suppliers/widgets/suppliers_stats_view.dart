@@ -57,7 +57,7 @@ class const SuppliersStatsView(final SuppliersHome home, {super.key})
                 ),
               ),
               if (total == null && home.activeContracts.isNotEmpty)
-                const Text(
+                Text(
                   'Devises différentes : total indisponible.',
                   style: PlancheText.t3,
                 ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/models/money.dart';
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../spaces/formatting/sp_dates.dart';
 import '../../spaces/widgets/reg_widgets.dart';
@@ -8,7 +10,8 @@ import '../../spaces/widgets/space_style.dart';
 import '../models/online_payment.dart';
 import '../viewmodels/pay_rent_viewmodel.dart';
 
-const _control = Color(0xFFB7C4C7);
+Color get _control =>
+    EgBrightness.pick(const Color(0xFFB7C4C7), EgTokens.darkBorderToggle);
 
 /// Trois barres de 4 px : l'étape en cours et les précédentes sont pleines.
 class const PayStepBars({super.key, required final PayStep step})
@@ -29,8 +32,11 @@ class const PayStepBars({super.key, required final PayStep step})
                   height: 4,
                   decoration: BoxDecoration(
                     color: i <= step.index
-                        ? HomeColors.accent
-                        : const Color(0xFFD9E1E3),
+                        ? HomeColors.accentFill
+                        : EgBrightness.pick(
+                            const Color(0xFFD9E1E3),
+                            EgTokens.darkBorderDefault,
+                          ),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -70,7 +76,7 @@ class const PayInstallmentRow({
                   height: 22,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: selected ? HomeColors.accent : null,
+                    color: selected ? HomeColors.accentFill : null,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: selected ? HomeColors.accent : _control,
@@ -180,12 +186,12 @@ class const PayRecap({
             KvEntry('Moyen de paiement', method),
           ],
         ),
-        const SizedBox(height: 1, child: ColoredBox(color: SpColors.line)),
+        SizedBox(height: 1, child: ColoredBox(color: SpColors.line)),
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Row(
             children: [
-              const Flexible(
+              Flexible(
                 child: Text(
                   'Total à payer',
                   maxLines: 1,
@@ -219,7 +225,7 @@ class const PayTicket({
     final at = payment.confirmedAt ?? payment.createdAt;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: HomeColors.white,
+        color: HomeColors.card,
         border: Border.all(color: SpColors.rule),
         borderRadius: BorderRadius.circular(12),
       ),
@@ -228,10 +234,7 @@ class const PayTicket({
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(
-              height: 4,
-              child: ColoredBox(color: HomeColors.accent),
-            ),
+            SizedBox(height: 4, child: ColoredBox(color: HomeColors.accent)),
             Padding(padding: const EdgeInsets.all(14), child: _ticketBody(at)),
           ],
         ),

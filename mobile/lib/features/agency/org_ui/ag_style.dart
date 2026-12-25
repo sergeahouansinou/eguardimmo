@@ -1,32 +1,65 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
+
 /// Jetons des planches agence (variables CSS `:root` des maquettes).
 abstract final class AgC() {
-  static const bg = Color(0xFFF6F8F8);
-  static const surface = Color(0xFFEEF2F2);
-  static const white = Color(0xFFFFFFFF);
-  static const box = Color(0xFFD3DCDE);
-  static const line = Color(0xFFDFE6E7);
-  static const text = Color(0xFF14202A);
-  static const text2 = Color(0xFF334349);
-  static const muted = Color(0xFF5F7176);
-  static const accent = Color(0xFF1A6F84);
-  static const accentDark = Color(0xFF145A6B);
-  static const accentTint = Color(0xFFE3F1F5);
-  static const selected = Color(0xFFEDF5F7);
-  static const error = Color(0xFFB42318);
-  static const errorTint = Color(0xFFFEF3F2);
-  static const ok = Color(0xFF067647);
-  static const okTint = Color(0xFFECFDF3);
-  static const warn = Color(0xFF0B2E38);
-  static const warnTint = Color(0xFFE9EEF0);
-  static const control = Color(0xFF7F9195);
-  static const disabled = Color(0xFFE3EAEC);
-  static const onDisabled = Color(0xFF7F9195);
-  static const chevron = Color(0xFF9AAAAE);
-  static const dangerLine = Color(0xFFE4B8B3);
+  static Color get bg =>
+      EgBrightness.pick(const Color(0xFFF6F8F8), EgTokens.darkBgPage);
+  static Color get surface =>
+      EgBrightness.pick(const Color(0xFFEEF2F2), EgTokens.darkBgMuted);
+  static Color get card =>
+      EgBrightness.pick(const Color(0xFFFFFFFF), EgTokens.darkBgSurface);
+  static const onAccent = Color(0xFFFFFFFF);
+  static const accentFill = Color(0xFF1A6F84);
+  static const accentDarkFill = Color(0xFF145A6B);
+  static const errorFill = Color(0xFFB42318);
+  static Color get inkFill =>
+      EgBrightness.pick(const Color(0xFF14202A), const Color(0xFF334349));
+  static Color get box =>
+      EgBrightness.pick(const Color(0xFFD3DCDE), EgTokens.darkBorderDefault);
+  static Color get line =>
+      EgBrightness.pick(const Color(0xFFDFE6E7), EgTokens.darkBorderDefault);
+  static Color get text =>
+      EgBrightness.pick(const Color(0xFF14202A), EgTokens.darkTextDefault);
+  static Color get text2 =>
+      EgBrightness.pick(const Color(0xFF334349), EgTokens.darkTextMuted);
+  static Color get muted =>
+      EgBrightness.pick(const Color(0xFF5F7176), EgTokens.darkTextSubtle);
+  static Color get accent =>
+      EgBrightness.pick(const Color(0xFF1A6F84), EgTokens.darkActionOnSubtle);
+  static Color get accentDark =>
+      EgBrightness.pick(const Color(0xFF145A6B), EgTokens.darkActionOnSubtle);
+  static Color get accentTint =>
+      EgBrightness.pick(const Color(0xFFE3F1F5), EgTokens.darkActionSubtle);
+  static Color get selected =>
+      EgBrightness.pick(const Color(0xFFEDF5F7), EgTokens.darkActionSubtle);
+  static Color get error =>
+      EgBrightness.pick(const Color(0xFFB42318), EgTokens.darkTextDanger);
+  static Color get errorTint =>
+      EgBrightness.pick(const Color(0xFFFEF3F2), EgTokens.darkDangerBg);
+  static Color get ok =>
+      EgBrightness.pick(const Color(0xFF067647), EgTokens.darkSuccessBorder);
+  static Color get okTint =>
+      EgBrightness.pick(const Color(0xFFECFDF3), EgTokens.darkSuccessBg);
+  static Color get warn =>
+      EgBrightness.pick(const Color(0xFF0B2E38), EgTokens.darkTextMuted);
+  static Color get warnTint =>
+      EgBrightness.pick(const Color(0xFFE9EEF0), EgTokens.darkBgMuted);
+  static Color get control =>
+      EgBrightness.pick(const Color(0xFF7F9195), EgTokens.darkTextSubtle);
+  static Color get disabled =>
+      EgBrightness.pick(const Color(0xFFE3EAEC), EgTokens.darkBgDisabled);
+  static Color get onDisabled =>
+      EgBrightness.pick(const Color(0xFF7F9195), EgTokens.darkTextSubtle);
+  static Color get chevron =>
+      EgBrightness.pick(const Color(0xFF9AAAAE), EgTokens.darkTextSubtle);
+  static Color get dangerLine =>
+      EgBrightness.pick(const Color(0xFFE4B8B3), EgTokens.darkDangerBorder);
   static const scrim = Color(0x6614202A);
-  static const switchOff = Color(0xFFC4CFD1);
+  static Color get switchOff =>
+      EgBrightness.pick(const Color(0xFFC4CFD1), EgTokens.darkBorderToggle);
 }
 
 /// Disposition commune : gouttière de 16 px, 12 px entre blocs, pied flottant
@@ -70,54 +103,43 @@ abstract final class AgIcons() {
 }
 
 abstract final class AgText() {
-  static const title = TextStyle(
+  static TextStyle get title => TextStyle(
     fontSize: 14,
     height: 20 / 14,
     fontWeight: FontWeight.w600,
     color: AgC.text,
     fontFeatures: [FontFeature.tabularFigures()],
   );
-  static const caption = TextStyle(
-    fontSize: 12,
-    height: 16 / 12,
-    color: AgC.muted,
-  );
-  static const tiny = TextStyle(
-    fontSize: 11,
-    height: 14 / 11,
-    color: AgC.muted,
-  );
-  static const body = TextStyle(fontSize: 14, height: 20 / 14, color: AgC.text);
-  static const input = TextStyle(
-    fontSize: 15,
-    height: 20 / 15,
-    color: AgC.text,
-  );
-  static const label = TextStyle(
+  static TextStyle get caption =>
+      TextStyle(fontSize: 12, height: 16 / 12, color: AgC.muted);
+  static TextStyle get tiny =>
+      TextStyle(fontSize: 11, height: 14 / 11, color: AgC.muted);
+  static TextStyle get body =>
+      TextStyle(fontSize: 14, height: 20 / 14, color: AgC.text);
+  static TextStyle get input =>
+      TextStyle(fontSize: 15, height: 20 / 15, color: AgC.text);
+  static TextStyle get label => TextStyle(
     fontSize: 13,
     height: 17 / 13,
     fontWeight: FontWeight.w500,
     color: AgC.text2,
   );
-  static const error = TextStyle(
-    fontSize: 12,
-    height: 16 / 12,
-    color: AgC.error,
-  );
-  static const section = TextStyle(
+  static TextStyle get error =>
+      TextStyle(fontSize: 12, height: 16 / 12, color: AgC.error);
+  static TextStyle get section => TextStyle(
     fontSize: 13,
     height: 18 / 13,
     fontWeight: FontWeight.w600,
     color: AgC.text,
   );
-  static const amount = TextStyle(
+  static TextStyle get amount => TextStyle(
     fontSize: 15,
     height: 20 / 15,
     fontWeight: FontWeight.w600,
     color: AgC.text,
     fontFeatures: [FontFeature.tabularFigures()],
   );
-  static const bigTitle = TextStyle(
+  static TextStyle get bigTitle => TextStyle(
     fontSize: 26,
     height: 32 / 26,
     fontWeight: FontWeight.w600,

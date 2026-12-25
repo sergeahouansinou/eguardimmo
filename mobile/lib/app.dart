@@ -9,6 +9,7 @@ import 'core/routes/incoming_links.dart';
 import 'core/routes/router_manager.dart';
 import 'core/theme/app_palette.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/brightness_sync.dart';
 import 'features/account/viewmodels/appearance_viewmodel.dart';
 
 class const App({super.key, final String initialLocation = RouteName.explore})
@@ -58,7 +59,9 @@ class _AppState() extends State<App> {
                       ? Brightness.light
                       : Brightness.dark,
                 ),
-                child: child ?? const SizedBox.shrink(),
+                child: EgBrightnessSync(
+                  child: child ?? const SizedBox.shrink(),
+                ),
               );
             },
           ),

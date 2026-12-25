@@ -89,7 +89,7 @@ void main() {
     ];
     expect(fills, contains(PlancheColors.error));
     final text = tester.widget<Text>(find.text('Supprimer définitivement'));
-    expect(text.style?.color, PlancheColors.white);
+    expect(text.style?.color, PlancheColors.onAccent);
   });
 
   testWidgets('PlancheSteps annonce l’étape courante', (tester) async {

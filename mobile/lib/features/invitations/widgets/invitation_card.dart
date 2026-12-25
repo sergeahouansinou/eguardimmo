@@ -133,7 +133,7 @@ class const InvitationCard({
               ],
             )
           else ...[
-            const Text(
+            Text(
               'Cette invitation a expiré. Demandez à l’agence de la renvoyer.',
               style: PlancheText.error,
             ),

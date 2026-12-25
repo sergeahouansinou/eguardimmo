@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../ui/ag_registry.dart';
 import '../../ui/ag_style.dart';
@@ -111,7 +113,7 @@ class const StockStatsView({
                       child: Row(
                         spacing: 10,
                         children: [
-                          const SizedBox.square(
+                          SizedBox.square(
                             dimension: 8,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
@@ -196,7 +198,7 @@ class const _Kpi({required final (String, String, Color) cell})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: AgColors.white,
+    color: AgColors.card,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Column(
@@ -249,14 +251,19 @@ class const _CategoryBar({
               borderRadius: BorderRadius.circular(3),
               child: Stack(
                 children: [
-                  const Positioned.fill(
-                    child: ColoredBox(color: Color(0xFFE0E0E0)),
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: EgBrightness.pick(
+                        const Color(0xFFE0E0E0),
+                        EgTokens.darkBgMuted,
+                      ),
+                    ),
                   ),
                   FractionallySizedBox(
                     widthFactor: ratio.clamp(0, 1),
-                    child: const ColoredBox(
+                    child: ColoredBox(
                       color: AgColors.accent,
-                      child: SizedBox.expand(),
+                      child: const SizedBox.expand(),
                     ),
                   ),
                 ],

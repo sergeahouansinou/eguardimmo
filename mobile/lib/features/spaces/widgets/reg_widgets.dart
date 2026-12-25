@@ -14,7 +14,7 @@ class const RegGroup({
       padding: margin,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: HomeColors.white,
+          color: HomeColors.card,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: HomeColors.control),
         ),
@@ -38,7 +38,7 @@ class const RegGroup({
 class const _Rule() extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
-      const SizedBox(height: 1, child: ColoredBox(color: SpColors.line));
+      SizedBox(height: 1, child: ColoredBox(color: SpColors.line));
 }
 
 /// Ligne tactile d'un [RegGroup] : marges 12/14.
@@ -81,7 +81,7 @@ class const SectionHead({
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   height: 18 / 13,
                   fontWeight: FontWeight.w600,
@@ -158,11 +158,7 @@ class const KpiGrid({
               Expanded(
                 child: _Kpi(item: pair[0], big: big),
               ),
-              const VerticalDivider(
-                width: 1,
-                thickness: 1,
-                color: SpColors.line,
-              ),
+              VerticalDivider(width: 1, thickness: 1, color: SpColors.line),
               Expanded(
                 child: pair.length > 1
                     ? _Kpi(item: pair[1], big: big)
@@ -189,7 +185,7 @@ class const _Kpi({required final KpiItem item, required final bool big})
         children: [
           Text(
             item.label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 16 / 12,
               fontWeight: FontWeight.w500,
@@ -217,12 +213,20 @@ class const _Kpi({required final KpiItem item, required final bool big})
   }
 }
 
-enum StatusTone(final Color color) {
-  ok(SpColors.okDark),
-  warn(SpColors.warnDark),
-  info(HomeColors.accentDark),
-  error(HomeColors.error),
-  neutral(HomeColors.text2),
+enum StatusTone() {
+  ok,
+  warn,
+  info,
+  error,
+  neutral;
+
+  Color get color => switch (this) {
+    ok => SpColors.okDark,
+    warn => SpColors.warnDark,
+    info => HomeColors.accentDark,
+    error => HomeColors.error,
+    neutral => HomeColors.text2,
+  };
 }
 
 class const StatusPart(final String label, final StatusTone tone) {}
@@ -236,7 +240,7 @@ class const StatusLine({super.key, required final List<StatusPart> parts})
     for (var i = 0; i < parts.length; i++) {
       if (i > 0) {
         spans.add(
-          const TextSpan(
+          TextSpan(
             text: ' · ',
             style: TextStyle(color: SpColors.dot, fontWeight: FontWeight.w400),
           ),
@@ -304,7 +308,7 @@ class const SpEmpty({
             child: Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: HomeColors.accentTint,
               ),
@@ -330,7 +334,7 @@ class const SpCap({super.key, required final String text})
       header: true,
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           height: 18 / 13,
           fontWeight: FontWeight.w600,
@@ -360,7 +364,7 @@ class const KvTable({super.key, required final List<KvEntry> rows})
             decoration: BoxDecoration(
               border: i == rows.length - 1
                   ? null
-                  : const Border(bottom: BorderSide(color: SpColors.line)),
+                  : Border(bottom: BorderSide(color: SpColors.line)),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 9),

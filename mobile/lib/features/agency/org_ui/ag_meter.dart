@@ -28,7 +28,7 @@ class const AgMeter({
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const ColoredBox(color: AgC.accentTint),
+                ColoredBox(color: AgC.accentTint),
                 FractionallySizedBox(
                   alignment: Alignment.centerLeft,
                   widthFactor: ratio.clamp(0.0, 1.0),

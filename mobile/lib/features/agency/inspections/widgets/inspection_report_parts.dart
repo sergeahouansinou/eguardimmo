@@ -102,7 +102,7 @@ class const ReportPdfFrame(final InspectionReport report, {super.key})
       child: Column(
         children: [
           Container(
-            color: PlancheColors.white,
+            color: PlancheColors.card,
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Row(
               spacing: 10,
@@ -112,18 +112,18 @@ class const ReportPdfFrame(final InspectionReport report, {super.key})
                   height: 36,
                   alignment: Alignment.bottomCenter,
                   padding: const EdgeInsets.only(bottom: 4),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     border: Border.fromBorderSide(
                       BorderSide(color: PlancheColors.accent, width: 1.5),
                     ),
-                    borderRadius: BorderRadius.only(
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(3),
                       topRight: Radius.circular(9),
                       bottomLeft: Radius.circular(3),
                       bottomRight: Radius.circular(3),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'PDF',
                     style: TextStyle(
                       fontSize: 9,
@@ -155,7 +155,7 @@ class const ReportPdfFrame(final InspectionReport report, {super.key})
               ],
             ),
           ),
-          const Divider(height: 1, color: PlancheColors.border),
+          Divider(height: 1, color: PlancheColors.border),
           SizedBox(
             height: height,
             child: PdfPreview(bytes: report.pdf),
@@ -177,7 +177,7 @@ class const ReportSignatories(final List<Signatory> signatories, {super.key})
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Signataires déclarés', style: PlancheText.t3),
+          Text('Signataires déclarés', style: PlancheText.t3),
           for (var i = 0; i < signatories.length; i++)
             PlancheKvr(
               label: '${signatories[i].name} · ${signatories[i].capacity}',
@@ -235,7 +235,7 @@ class const ReportRemarkRow({
           ),
           Text(
             remark.body,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 18 / 13,
               color: PlancheColors.text,
@@ -280,7 +280,7 @@ class const ReportRemarkRow({
                     TextSpan(text: ' · ${remark.answerBody ?? ''}'),
                   ],
                 ),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 16 / 12,
                   color: PlancheColors.muted,

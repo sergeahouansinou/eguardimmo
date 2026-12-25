@@ -51,7 +51,7 @@ class const MemberCard({
                         text: member.fullName,
                         children: [
                           if (member.isSelf)
-                            const TextSpan(text: ' · vous', style: AgText.tiny),
+                            TextSpan(text: ' · vous', style: AgText.tiny),
                         ],
                       ),
                       maxLines: 1,
@@ -119,7 +119,7 @@ class const _RemoveButton({
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
             onTap: onPressed,
-            child: const SizedBox.square(
+            child: SizedBox.square(
               dimension: 36,
               child: Icon(AgIcons.trash, size: 16, color: AgC.error),
             ),

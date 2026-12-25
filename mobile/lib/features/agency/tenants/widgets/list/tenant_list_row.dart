@@ -56,7 +56,7 @@ class const TenantListRow({
 
 class const _Sent() extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => const SizedBox(
+  Widget build(BuildContext context) => SizedBox(
     height: 32,
     child: Center(
       child: Text(

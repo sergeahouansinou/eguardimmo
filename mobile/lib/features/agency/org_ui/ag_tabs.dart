@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'ag_style.dart';
 
 /// Onglets d'un écran racine (`.tbs`) : une rangée de 44 px, filet du bas,
@@ -17,8 +19,15 @@ class const AgTabs({
       container: true,
       label: semanticLabel,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Color(0xFFD9E1E3))),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: EgBrightness.pick(
+                const Color(0xFFD9E1E3),
+                EgTokens.darkBorderDefault,
+              ),
+            ),
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -73,7 +82,7 @@ class const _Tab({
                 ),
               ),
               if (selected)
-                const Positioned(
+                Positioned(
                   left: 16,
                   right: 16,
                   bottom: -1,
@@ -82,7 +91,9 @@ class const _Tab({
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: AgC.accent,
-                        borderRadius: BorderRadius.all(Radius.circular(2)),
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(2),
+                        ),
                       ),
                     ),
                   ),

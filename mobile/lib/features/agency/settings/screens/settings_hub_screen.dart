@@ -144,7 +144,7 @@ class const _Hub({required final SettingsData data}) extends StatelessWidget {
           expanded: true,
           onPressed: data.canEdit && !busy ? () => _reset(context) : null,
         ),
-        const Text(
+        Text(
           'Les six sections reviennent à leurs valeurs par défaut. Abonnement et propriété restent inchangés.',
           textAlign: TextAlign.center,
           style: AgText.caption,

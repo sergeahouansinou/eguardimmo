@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../org_ui/ag_badge.dart';
 import '../../org_ui/ag_buttons.dart';
 import '../../org_ui/ag_fields.dart';
@@ -92,7 +94,7 @@ class _AccessSheetState() extends State<_AccessSheet> {
                     ],
                   ),
                   if (_editor.scope == EditorScope.selected)
-                    const AgNote(
+                    AgNote(
                       icon: AgIcons.warning,
                       color: AgC.error,
                       text:
@@ -111,8 +113,15 @@ class _AccessSheetState() extends State<_AccessSheet> {
               ),
             ),
             DecoratedBox(
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: Color(0xFFD9E1E3))),
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: EgBrightness.pick(
+                      const Color(0xFFD9E1E3),
+                      EgTokens.darkBorderDefault,
+                    ),
+                  ),
+                ),
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
@@ -176,7 +185,7 @@ class const _RoleAccessSheet({
                       header: true,
                       child: Text(
                         group.label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: AgC.muted,
@@ -208,7 +217,7 @@ class const _AccessRow({
     return Container(
       constraints: const BoxConstraints(minHeight: 36),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: AgC.line)),
       ),
       child: Row(

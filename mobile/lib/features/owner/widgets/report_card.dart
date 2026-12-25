@@ -16,11 +16,8 @@ class const ReportCard({
   required final VoidCallback onOpen,
   required final void Function(Rect? origin) onDownload,
 }) extends StatelessWidget {
-  static const _muted = TextStyle(
-    fontSize: 12,
-    height: 16 / 12,
-    color: HomeColors.muted,
-  );
+  static TextStyle get _muted =>
+      TextStyle(fontSize: 12, height: 16 / 12, color: HomeColors.muted);
 
   String get _note {
     if (replacedBy != null) return ' · remplacé par $replacedBy';
@@ -61,7 +58,7 @@ class const ReportCard({
                     runSpacing: 2,
                     children: [
                       if (report.isNew)
-                        const FinanceTag(
+                        FinanceTag(
                           label: 'Nouveau',
                           color: HomeColors.accentDark,
                         ),
@@ -86,7 +83,7 @@ class const ReportCard({
                   const TextSpan(text: 'Réf : '),
                   TextSpan(
                     text: report.number,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w600,
                       color: HomeColors.text,
                     ),
@@ -143,7 +140,7 @@ class const _Line(final String label, final String value)
         Flexible(
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 20 / 13,
               color: HomeColors.muted,
@@ -152,12 +149,12 @@ class const _Line(final String label, final String value)
         ),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             height: 20 / 13,
             fontWeight: FontWeight.w600,
             color: HomeColors.text,
-            fontFeatures: [FontFeature.tabularFigures()],
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],
@@ -168,7 +165,7 @@ class const _Line(final String label, final String value)
 class const _Total(final String amount) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       border: Border(top: BorderSide(color: SpColors.line)),
     ),
     child: Padding(
@@ -179,7 +176,7 @@ class const _Total(final String amount) extends StatelessWidget {
         textBaseline: TextBaseline.alphabetic,
         spacing: 8,
         children: [
-          const Flexible(
+          Flexible(
             child: Text(
               'Net reversé',
               style: TextStyle(

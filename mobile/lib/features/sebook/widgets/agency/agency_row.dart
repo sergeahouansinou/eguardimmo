@@ -46,7 +46,7 @@ class const AgencyRow({super.key, required final AgencySummary agency})
                     Row(
                       spacing: 3,
                       children: [
-                        const Icon(
+                        Icon(
                           PublicIcons.pin,
                           size: 13,
                           color: HomeColors.muted,
@@ -67,13 +67,13 @@ class const AgencyRow({super.key, required final AgencySummary agency})
                         spacing: 10,
                         children: [
                           if (agency.hasPhone)
-                            const Icon(
+                            Icon(
                               PublicIcons.phone,
                               size: 15,
                               color: HomeColors.accent,
                             ),
                           if (agency.hasEmail)
-                            const Icon(
+                            Icon(
                               PublicIcons.mail,
                               size: 15,
                               color: HomeColors.accent,
@@ -90,11 +90,7 @@ class const AgencyRow({super.key, required final AgencySummary agency})
                   ],
                 ),
               ),
-              const Icon(
-                PublicIcons.chevron,
-                size: 16,
-                color: HomeColors.muted,
-              ),
+              Icon(PublicIcons.chevron, size: 16, color: HomeColors.muted),
             ],
           ),
         ),

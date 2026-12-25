@@ -119,7 +119,7 @@ class const PropertyTile({
                 excludeSemantics: true,
                 child: InkWell(
                   onTap: onMore,
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 44,
                     child: Center(
                       child: Icon(

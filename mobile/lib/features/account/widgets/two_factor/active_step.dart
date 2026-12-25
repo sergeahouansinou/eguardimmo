@@ -65,7 +65,7 @@ class _ActiveStepState() extends State<ActiveStep> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Double authentification activée',
                       style: PlancheText.t1,
                     ),
@@ -107,7 +107,7 @@ class _ActiveStepState() extends State<ActiveStep> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              const Text(
+              Text(
                 'Pour désactiver la double authentification, saisissez un code de votre application.',
                 style: PlancheText.t2,
               ),

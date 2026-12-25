@@ -73,7 +73,7 @@ class _PlaceSearchScreenState() extends State<PlaceSearchScreen> {
   Widget build(BuildContext context) {
     final search = context.watch<PlaceSearchViewModel>();
     return Scaffold(
-      backgroundColor: HomeColors.white,
+      backgroundColor: HomeColors.card,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         bottom: false,
@@ -171,7 +171,7 @@ class const _Header({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       border: Border(bottom: BorderSide(color: MapColors.handle)),
     ),
     child: SizedBox(
@@ -190,7 +190,7 @@ class const _Header({
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => Navigator.maybePop(context),
-                  child: const SizedBox.square(
+                  child: SizedBox.square(
                     dimension: 44,
                     child: Icon(
                       MapIcons.back,
@@ -206,7 +206,7 @@ class const _Header({
                 height: 40,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: HomeColors.white,
+                  color: HomeColors.card,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: HomeColors.control),
                 ),
@@ -224,12 +224,12 @@ class const _Header({
                           onSubmitted: (_) => onSubmitted(),
                           textInputAction: TextInputAction.search,
                           maxLength: PlaceSearchViewModel.maxLength,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             height: 20 / 15,
                             color: HomeColors.text,
                           ),
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             hintText: 'Rechercher une ville ou un code postal',
                             semanticCounterText: '',
                             counterText: '',
@@ -238,7 +238,9 @@ class const _Header({
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
                             focusedBorder: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(vertical: 10),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 10,
+                            ),
                             hintStyle: TextStyle(color: HomeColors.muted),
                           ),
                         ),
@@ -257,7 +259,7 @@ class const _Header({
                                 child: GestureDetector(
                                   behavior: HitTestBehavior.opaque,
                                   onTap: onClear,
-                                  child: const SizedBox(
+                                  child: SizedBox(
                                     width: 32,
                                     height: 38,
                                     child: Icon(

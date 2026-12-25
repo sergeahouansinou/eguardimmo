@@ -17,7 +17,7 @@ class const PlancheCard({
   @override
   Widget build(BuildContext context) {
     Widget frame(bool pressed) => PlancheFrame(
-      color: pressed ? PlancheColors.pressed : PlancheColors.white,
+      color: pressed ? PlancheColors.pressed : PlancheColors.card,
       padding: padding,
       child: child,
     );

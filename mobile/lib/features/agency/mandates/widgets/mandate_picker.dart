@@ -114,8 +114,8 @@ class _PickerBodyState<T>() extends State<_PickerBody<T>> {
                 };
               }
               if (items.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.all(24),
+                return Padding(
+                  padding: const EdgeInsets.all(24),
                   child: Text(
                     'Aucun résultat. Modifiez la recherche.',
                     textAlign: TextAlign.center,

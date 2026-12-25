@@ -130,7 +130,7 @@ class const _ReasonRow({
                 height: 22,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: selected ? KitColors.accent : Colors.transparent,
+                  color: selected ? KitColors.accentFill : Colors.transparent,
                   border: Border.all(
                     color: selected ? KitColors.accent : KitColors.control,
                     width: 1.5,
@@ -140,14 +140,14 @@ class const _ReasonRow({
                     ? const Icon(
                         LeaseIcons.check,
                         size: 12,
-                        color: KitColors.white,
+                        color: KitColors.onAccent,
                       )
                     : null,
               ),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     height: 20 / 15,
                     color: KitColors.text,

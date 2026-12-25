@@ -166,7 +166,7 @@ class _PlaceMapScreenState() extends State<PlaceMapScreen> {
               label: 'Ma position',
               excludeSemantics: true,
               child: Material(
-                color: AgColors.accent,
+                color: AgColors.accentFill,
                 borderRadius: BorderRadius.circular(12),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
@@ -180,7 +180,7 @@ class _PlaceMapScreenState() extends State<PlaceMapScreen> {
                     child: Icon(
                       AgExtraIcons.crosshair,
                       size: 22,
-                      color: AgColors.white,
+                      color: AgColors.onAccent,
                     ),
                   ),
                 ),

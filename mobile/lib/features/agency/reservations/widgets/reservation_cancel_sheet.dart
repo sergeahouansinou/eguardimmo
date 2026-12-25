@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../kit/kit_buttons.dart';
 import '../../kit/kit_overlays.dart';
 import '../../kit/kit_sections.dart';
@@ -68,7 +70,7 @@ class _CancelSheetState() extends State<_CancelSheet> {
                   ),
                 ],
               ),
-            const Text(
+            Text(
               'Les dates sont libérées dans le calendrier. L’annulation ne peut pas être annulée.',
               style: KitText.tiny,
             ),
@@ -120,7 +122,7 @@ class const _ReasonRow({
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: selected ? KitColors.accent : null,
+                  color: selected ? KitColors.accentFill : null,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: selected ? KitColors.accent : KitColors.control,
@@ -131,7 +133,7 @@ class const _ReasonRow({
                     ? const Icon(
                         KitIcons.check,
                         size: 12,
-                        color: KitColors.white,
+                        color: KitColors.onAccent,
                       )
                     : null,
               ),
@@ -156,8 +158,15 @@ class const _DangerButton({
     label: label,
     excludeSemantics: true,
     child: Material(
-      color: KitColors.white,
-      shape: const StadiumBorder(side: BorderSide(color: Color(0xFFE4B8B3))),
+      color: KitColors.card,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: EgBrightness.pick(
+            const Color(0xFFE4B8B3),
+            EgTokens.darkDangerBorder,
+          ),
+        ),
+      ),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onPressed,
@@ -168,7 +177,7 @@ class const _DangerButton({
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 height: 20 / 14,
                 fontWeight: FontWeight.w600,

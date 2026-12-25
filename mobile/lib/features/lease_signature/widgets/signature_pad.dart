@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/dashed_frame.dart';
 import '../../../core/widgets/planche/planche.dart';
 
@@ -14,7 +16,8 @@ class const SignaturePad({
   required final VoidCallback onTap,
 }) extends StatelessWidget {
   static const height = 150.0;
-  static const _ink = Color(0xFF0B2E38);
+  static Color get _ink =>
+      EgBrightness.pick(const Color(0xFF0B2E38), EgTokens.darkTextDefault);
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +42,7 @@ class const SignaturePad({
         builder: (context, pressed) => signed
             ? DecoratedBox(
                 decoration: BoxDecoration(
-                  color: PlancheColors.white,
+                  color: PlancheColors.card,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: PlancheColors.accent, width: 1.5),
                 ),
@@ -69,7 +72,7 @@ class const _Empty() extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 6,
       children: [
-        const ExcludeSemantics(
+        ExcludeSemantics(
           child: Icon(
             PlancheIcons.signature,
             size: 30,
@@ -104,7 +107,7 @@ class const _Signed({
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 38,
                 height: 44 / 38,
                 fontWeight: FontWeight.w500,
@@ -121,7 +124,7 @@ class const _Signed({
           height: 14,
           child: Transform.rotate(
             angle: -2 * 3.1415926535 / 180,
-            child: const DecoratedBox(
+            child: DecoratedBox(
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(color: SignaturePad._ink, width: 2.5),
@@ -134,7 +137,7 @@ class const _Signed({
             ),
           ),
         ),
-        const Positioned(
+        Positioned(
           left: 18,
           right: 18,
           bottom: 30,

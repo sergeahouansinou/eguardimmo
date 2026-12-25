@@ -51,7 +51,7 @@ class const DetailHeader({
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: HomeColors.background,
         border: Border(
           bottom: BorderSide(color: DetailColors.topLine, width: .5),
@@ -77,7 +77,7 @@ class const DetailHeader({
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     height: 24 / 16,
                     fontWeight: FontWeight.w600,

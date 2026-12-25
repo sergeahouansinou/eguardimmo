@@ -5,6 +5,8 @@ import '../../../../core/services/api_client.dart';
 import '../../../../core/services/api_exception.dart';
 import '../../../../core/services/file_rejected_exception.dart';
 import '../../../../core/state/async_view_model.dart';
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/api_error_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../org_ui/ag_async.dart';
@@ -50,7 +52,10 @@ class _DocumentPreviewCardState() extends State<DocumentPreviewCard> {
       label: 'Aperçu de ${file.name}',
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xFFF0F4F5),
+          color: EgBrightness.pick(
+            const Color(0xFFF0F4F5),
+            EgTokens.darkBgMuted,
+          ),
           borderRadius: BorderRadius.circular(AgLayout.radius),
           border: Border.all(color: AgC.box),
         ),
@@ -60,7 +65,7 @@ class _DocumentPreviewCardState() extends State<DocumentPreviewCard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(
-                color: AgC.white,
+                color: AgC.card,
                 padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
                 child: Row(
                   spacing: 10,
@@ -82,7 +87,7 @@ class _DocumentPreviewCardState() extends State<DocumentPreviewCard> {
                       child: Text(
                         label,
                         maxLines: 1,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 9,
                           height: 10 / 9,
                           fontWeight: FontWeight.w700,
@@ -143,7 +148,7 @@ class _DocumentPreviewCardState() extends State<DocumentPreviewCard> {
                         downloaded.bytes,
                         fit: BoxFit.contain,
                         semanticLabel: file.name,
-                        errorBuilder: (_, _, _) => const Center(
+                        errorBuilder: (_, _, _) => Center(
                           child: Text(
                             'Cet aperçu ne peut pas être affiché.',
                             style: AgText.caption,
@@ -165,5 +170,5 @@ class _DocumentPreviewCardState() extends State<DocumentPreviewCard> {
 class const AgRuleLine({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
-      const ColoredBox(color: AgC.box, child: SizedBox(height: 1));
+      ColoredBox(color: AgC.box, child: const SizedBox(height: 1));
 }

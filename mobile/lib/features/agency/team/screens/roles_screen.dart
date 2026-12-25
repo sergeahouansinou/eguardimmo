@@ -43,9 +43,9 @@ class const RolesScreen({super.key}) extends StatelessWidget {
           ),
         ),
         const AgSection(title: 'Rôles personnalisés'),
-        const AgCard(
+        AgCard(
           alignment: CrossAxisAlignment.center,
-          padding: EdgeInsets.all(20),
+          padding: const EdgeInsets.all(20),
           children: [
             Icon(_noCustomIcon, size: 32, color: AgC.muted),
             Text('Aucun rôle personnalisé', style: AgText.title),

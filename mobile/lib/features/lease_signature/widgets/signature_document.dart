@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/documents/pdf_preview.dart';
 import '../../../core/services/api_client.dart';
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/planche/planche.dart';
 import '../models/lease_signature.dart';
@@ -41,8 +43,11 @@ class _SignatureDocumentFrameState() extends State<SignatureDocumentFrame> {
       container: true,
       label: 'Aperçu PDF de ${document.name}',
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Color(0xFFF0F4F5),
+        decoration: BoxDecoration(
+          color: EgBrightness.pick(
+            const Color(0xFFF0F4F5),
+            EgTokens.darkBgMuted,
+          ),
           border: Border.symmetric(
             horizontal: BorderSide(color: PlancheColors.border),
           ),
@@ -51,7 +56,7 @@ class _SignatureDocumentFrameState() extends State<SignatureDocumentFrame> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ColoredBox(
-              color: PlancheColors.white,
+              color: PlancheColors.card,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                 child: Row(
@@ -87,7 +92,7 @@ class _SignatureDocumentFrameState() extends State<SignatureDocumentFrame> {
                 ),
               ),
             ),
-            const Divider(height: 1, thickness: 1, color: PlancheColors.border),
+            Divider(height: 1, thickness: 1, color: PlancheColors.border),
             SizedBox(
               height: _expanded
                   ? SignatureDocumentFrame.expandedHeight
@@ -134,7 +139,7 @@ class const _PdfBadge() extends StatelessWidget {
             bottomRight: Radius.circular(3),
           ),
         ),
-        child: const Text(
+        child: Text(
           'PDF',
           style: TextStyle(
             fontSize: 9,

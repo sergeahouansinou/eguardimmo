@@ -34,7 +34,7 @@ class const PlancheAvatar({
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: large ? PlancheColors.avatarLargeFill : PlancheColors.white,
+          color: large ? PlancheColors.avatarLargeFill : PlancheColors.card,
           border: large
               ? null
               : Border.all(color: PlancheColors.avatarBorder, width: 1.5),

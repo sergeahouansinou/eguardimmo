@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../models/review.dart';
 import '../home/home_segments.dart';
 import '../home/home_style.dart';
@@ -73,10 +75,15 @@ class const _FilterChip({
               padding: const EdgeInsets.symmetric(horizontal: 12),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? HomeColors.chipSelected : HomeColors.white,
+                color: selected ? HomeColors.chipSelected : HomeColors.card,
                 borderRadius: BorderRadius.circular(15),
                 border: Border.all(
-                  color: selected ? HomeColors.accent : const Color(0xFFDDE4E5),
+                  color: selected
+                      ? HomeColors.accent
+                      : EgBrightness.pick(
+                          const Color(0xFFDDE4E5),
+                          EgTokens.darkBorderDefault,
+                        ),
                 ),
               ),
               child: Text(

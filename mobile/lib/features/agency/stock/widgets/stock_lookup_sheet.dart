@@ -241,7 +241,7 @@ class const _Row<T>({
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: DecoratedBox(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(top: BorderSide(color: AgColors.hairline)),
           ),
           child: Padding(
@@ -261,11 +261,7 @@ class const _Row<T>({
                 ),
                 Opacity(
                   opacity: selected ? 1 : 0,
-                  child: const Icon(
-                    AgIcons.check,
-                    size: 20,
-                    color: AgColors.accent,
-                  ),
+                  child: Icon(AgIcons.check, size: 20, color: AgColors.accent),
                 ),
               ],
             ),

@@ -57,16 +57,12 @@ class const TenantDocumentsTab({
             Row(
               spacing: 10,
               children: [
-                const Icon(
-                  TenantIcons.idCard,
-                  size: 22,
-                  color: KitColors.okDark,
-                ),
+                Icon(TenantIcons.idCard, size: 22, color: KitColors.okDark),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Pièce d’identité', style: _strong),
+                      Text('Pièce d’identité', style: _strong),
                       Text(
                         identity == null
                             ? 'Aucun document'
@@ -134,16 +130,14 @@ class const TenantDocumentsTab({
                   decoration: BoxDecoration(
                     border: i == others.length - 1
                         ? null
-                        : const Border(
-                            bottom: BorderSide(color: KitColors.line),
-                          ),
+                        : Border(bottom: BorderSide(color: KitColors.line)),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
                     child: Row(
                       spacing: 8,
                       children: [
-                        const Icon(
+                        Icon(
                           TenantIcons.pdf,
                           size: 20,
                           color: KitColors.okDark,
@@ -199,7 +193,7 @@ class const TenantDocumentsTab({
   }
 }
 
-const _strong = TextStyle(
+TextStyle get _strong => TextStyle(
   fontSize: 13,
   height: 18 / 13,
   fontWeight: FontWeight.w600,

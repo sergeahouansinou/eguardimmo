@@ -122,7 +122,7 @@ class const LotUnitCard({
                   child: InkResponse(
                     radius: 24,
                     onTap: onMenu,
-                    child: const SizedBox.square(
+                    child: SizedBox.square(
                       dimension: 40,
                       child: Icon(
                         AgIcons.more,
@@ -141,11 +141,7 @@ class const LotUnitCard({
               child: Row(
                 spacing: 6,
                 children: [
-                  const Icon(
-                    LotIcons.link,
-                    size: 14,
-                    color: AgColors.accentDark,
-                  ),
+                  Icon(LotIcons.link, size: 14, color: AgColors.accentDark),
                   Expanded(
                     child: Text(
                       'Annexes : ${annexes.join(' · ')}',
@@ -187,7 +183,7 @@ class const LotUnitCard({
                         mainAxisSize: MainAxisSize.min,
                         spacing: 4,
                         children: [
-                          const Icon(
+                          Icon(
                             LotIcons.camera,
                             size: 16,
                             color: AgColors.accentDark,

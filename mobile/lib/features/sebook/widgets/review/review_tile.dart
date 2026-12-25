@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../models/review.dart';
 import '../detail/detail_style.dart';
@@ -31,7 +33,7 @@ class const ReviewTile({super.key, required final ListingReview review})
                   children: [
                     Text(
                       review.authorName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         height: 20 / 14,
                         fontWeight: FontWeight.w600,
@@ -40,7 +42,7 @@ class const ReviewTile({super.key, required final ListingReview review})
                     ),
                     Text(
                       Formatters.dateLong(review.createdAt.toLocal()),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         height: 16 / 12,
                         color: HomeColors.muted,
@@ -52,7 +54,7 @@ class const ReviewTile({super.key, required final ListingReview review})
                 if (comment != null && comment.isNotEmpty)
                   Text(
                     comment,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 19 / 13,
                       color: HomeColors.text2,
@@ -66,14 +68,14 @@ class const ReviewTile({super.key, required final ListingReview review})
                       runSpacing: 4,
                       children: [
                         if (review.verifiedStay)
-                          const ReviewBadge(
+                          ReviewBadge(
                             label: 'Séjour vérifié',
                             icon: ReviewIcons.verified,
                             background: DetailColors.okTint,
                             foreground: DetailColors.okText,
                           ),
                         if (review.awaitingModeration)
-                          const ReviewBadge(
+                          ReviewBadge(
                             label: 'En attente de modération',
                             background: DetailColors.neutralTint,
                             foreground: DetailColors.neutralText,
@@ -99,13 +101,19 @@ class const ReviewAvatar({super.key, required final String initials})
       height: 32,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: HomeColors.white,
+        color: HomeColors.card,
         shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFBFD8DF), width: 1.5),
+        border: Border.all(
+          color: EgBrightness.pick(
+            const Color(0xFFBFD8DF),
+            EgTokens.darkBorderToggle,
+          ),
+          width: 1.5,
+        ),
       ),
       child: Text(
         initials,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: HomeColors.accentDark,

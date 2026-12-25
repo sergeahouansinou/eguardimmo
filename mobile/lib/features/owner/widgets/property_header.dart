@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
 import '../../../core/utils/formatters.dart';
 import '../../spaces/widgets/space_style.dart';
 import '../../spaces/widgets/space_thumb.dart';
@@ -33,7 +34,7 @@ class const PropertyHeader({super.key, required final PropertyDetail detail})
                 Expanded(
                   child: Text(
                     unit.typeLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 16 / 12,
                       fontWeight: FontWeight.w600,
@@ -43,7 +44,7 @@ class const PropertyHeader({super.key, required final PropertyDetail detail})
                 ),
                 Text(
                   unit.reference,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 16 / 12,
                     fontWeight: FontWeight.w600,
@@ -56,7 +57,7 @@ class const PropertyHeader({super.key, required final PropertyDetail detail})
               header: true,
               child: Text(
                 unit.propertyName,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   height: 24 / 17,
                   fontWeight: FontWeight.w600,
@@ -69,8 +70,8 @@ class const PropertyHeader({super.key, required final PropertyDetail detail})
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 4,
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 1),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
                     child: ExcludeSemantics(
                       child: Icon(
                         OwnerIcons.pin,
@@ -88,7 +89,7 @@ class const PropertyHeader({super.key, required final PropertyDetail detail})
               Text.rich(
                 TextSpan(
                   text: rent.text,
-                  children: const [
+                  children: [
                     TextSpan(
                       text: ' / mois',
                       style: TextStyle(
@@ -100,12 +101,12 @@ class const PropertyHeader({super.key, required final PropertyDetail detail})
                     ),
                   ],
                 ),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   height: 26 / 22,
                   fontWeight: FontWeight.w600,
                   color: HomeColors.text,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
           ],
@@ -143,10 +144,10 @@ class const _Hero({required final PropertyDetail detail})
               child: ExcludeSemantics(
                 child: Container(
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      begin: Alignment(-.3, -1),
-                      end: Alignment(.3, 1),
+                      begin: const Alignment(-.3, -1),
+                      end: const Alignment(.3, 1),
                       colors: [HomeColors.thumbTop, HomeColors.thumbBottom],
                     ),
                   ),
@@ -183,12 +184,15 @@ class const _Pill({required final String label}) extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: const Color(0xF2FFFFFF),
+        color: EgBrightness.pick(
+          const Color(0xF2FFFFFF),
+          const Color(0xF21F1F1F),
+        ),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           height: 16 / 12,
           fontWeight: FontWeight.w600,
@@ -205,7 +209,7 @@ class const _Tiles({required final List<(String, String)> cells})
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: HomeColors.white,
+        color: HomeColors.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: HomeColors.control),
       ),
@@ -217,11 +221,7 @@ class const _Tiles({required final List<(String, String)> cells})
             children: [
               for (var i = 0; i < cells.length; i++) ...[
                 if (i > 0)
-                  const VerticalDivider(
-                    width: 1,
-                    thickness: 1,
-                    color: SpColors.line,
-                  ),
+                  VerticalDivider(width: 1, thickness: 1, color: SpColors.line),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -236,7 +236,7 @@ class const _Tiles({required final List<(String, String)> cells})
                           cells[i].$2,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             height: 18 / 14,
                             fontWeight: FontWeight.w700,

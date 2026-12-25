@@ -65,7 +65,7 @@ class const _Option({
       selected: best,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: best ? HomeColors.chipSelected : HomeColors.white,
+          color: best ? HomeColors.chipSelected : HomeColors.card,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: best ? HomeColors.accent : HomeColors.control,

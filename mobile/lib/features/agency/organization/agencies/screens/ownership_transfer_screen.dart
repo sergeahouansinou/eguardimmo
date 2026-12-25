@@ -259,7 +259,7 @@ class const _CardTitle(final String text) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(
+    style: TextStyle(
       fontSize: 11,
       height: 16 / 11,
       fontWeight: FontWeight.w600,
@@ -282,9 +282,7 @@ class const _ReasonField({
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Text('Raison (optionnel)', style: AgText.label),
-              ),
+              Expanded(child: Text('Raison (optionnel)', style: AgText.label)),
               Text(
                 '${controller.text.length} / $_countLimit',
                 style: AgText.tiny,

@@ -51,8 +51,8 @@ class const HomeListingRow({super.key, required final ListingSummary listing})
       child: Padding(
         padding: const EdgeInsets.only(bottom: PostColors.gap),
         child: Container(
-          decoration: const BoxDecoration(
-            color: HomeColors.white,
+          decoration: BoxDecoration(
+            color: HomeColors.card,
             border: Border.symmetric(
               horizontal: BorderSide(color: PostColors.divider, width: .5),
             ),
@@ -111,7 +111,7 @@ class const HomeListingRow({super.key, required final ListingSummary listing})
                                           listing.price.minor,
                                           currency: listing.price.currency,
                                         ),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 17,
                                           height: 22 / 17,
                                           fontWeight: FontWeight.w700,
@@ -120,7 +120,7 @@ class const HomeListingRow({super.key, required final ListingSummary listing})
                                       ),
                                       TextSpan(
                                         text: ' ${listing.priceUnit.short}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13,
                                           height: 18 / 13,
                                           color: PostColors.muted,
@@ -141,7 +141,7 @@ class const HomeListingRow({super.key, required final ListingSummary listing})
                               listing.title,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 height: 20 / 15,
                                 color: PostColors.text,
@@ -152,10 +152,10 @@ class const HomeListingRow({super.key, required final ListingSummary listing})
                             TextSpan(
                               children: [
                                 if (place != null) ...[
-                                  const WidgetSpan(
+                                  WidgetSpan(
                                     alignment: PlaceholderAlignment.middle,
                                     child: Padding(
-                                      padding: EdgeInsets.only(right: 4),
+                                      padding: const EdgeInsets.only(right: 4),
                                       child: Icon(
                                         HomeIcons.pin,
                                         size: 13,
@@ -168,7 +168,7 @@ class const HomeListingRow({super.key, required final ListingSummary listing})
                                 TextSpan(text: rest),
                               ],
                             ),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               height: 18 / 13,
                               color: PostColors.muted,
@@ -229,7 +229,7 @@ class const _NewBadge() extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
       decoration: BoxDecoration(
-        color: HomeColors.accentDark,
+        color: HomeColors.accentDarkFill,
         borderRadius: BorderRadius.circular(6),
       ),
       child: const Text(
@@ -238,7 +238,7 @@ class const _NewBadge() extends StatelessWidget {
           fontSize: 10,
           height: 14 / 10,
           fontWeight: FontWeight.w600,
-          color: HomeColors.white,
+          color: HomeColors.onAccent,
         ),
       ),
     );

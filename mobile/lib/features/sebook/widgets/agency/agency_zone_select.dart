@@ -31,7 +31,7 @@ class const AgencyZoneSelect({
               height: 36,
               padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
               decoration: BoxDecoration(
-                color: HomeColors.white,
+                color: HomeColors.card,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: active ? HomeColors.accent : PublicColors.border,

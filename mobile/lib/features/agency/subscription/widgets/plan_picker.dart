@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../org_ui/ag_badge.dart';
 import '../../org_ui/ag_fields.dart';
@@ -102,7 +104,12 @@ class const _Plan({
           padding: EdgeInsets.all(selected ? 9 : 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: selected ? const Color(0xFFF1F6F7) : null,
+            color: selected
+                ? EgBrightness.pick(
+                    const Color(0xFFF1F6F7),
+                    EgTokens.darkBgMuted,
+                  )
+                : null,
             border: Border.all(
               color: selected ? AgC.accent : Colors.transparent,
               width: selected ? 2 : 1,
@@ -151,7 +158,7 @@ class const _Plan({
                               dimension: 5,
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  color: AgC.accent,
+                                  color: AgC.accentFill,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -160,7 +167,7 @@ class const _Plan({
                           Expanded(
                             child: Text(
                               line,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 height: 16 / 12,
                                 color: AgC.text2,

@@ -34,7 +34,7 @@ class const ImportColumnRow({
                 text: label,
                 children: [
                   if (required)
-                    const TextSpan(
+                    TextSpan(
                       text: ' *',
                       style: TextStyle(color: KitColors.error),
                     ),
@@ -51,7 +51,7 @@ class const ImportColumnRow({
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: KitColors.white,
+                color: KitColors.card,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: invalid ? KitColors.error : KitColors.border,

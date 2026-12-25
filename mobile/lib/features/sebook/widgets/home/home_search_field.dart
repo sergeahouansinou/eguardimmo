@@ -16,14 +16,14 @@ class const HomeSearchField({
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: HomeColors.white,
+        color: HomeColors.card,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: HomeColors.control),
       ),
       child: Row(
         spacing: 8,
         children: [
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: Icon(HomeIcons.search, size: 18, color: HomeColors.muted),
           ),
           Expanded(
@@ -33,12 +33,12 @@ class const HomeSearchField({
               onSubmitted: (_) => onSubmitted(),
               textInputAction: TextInputAction.search,
               maxLength: PlaceSearchViewModel.maxLength,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 height: 20 / 15,
                 color: HomeColors.text,
               ),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Rechercher une ville…',
                 semanticCounterText: '',
                 counterText: '',
@@ -47,7 +47,7 @@ class const HomeSearchField({
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 10),
+                contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 hintStyle: TextStyle(color: HomeColors.muted),
               ),
             ),

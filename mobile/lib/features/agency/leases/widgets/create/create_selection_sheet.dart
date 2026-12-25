@@ -155,7 +155,7 @@ class _SelectionSheetState<T>() extends State<_SelectionSheet<T>> {
                   child: Column(
                     spacing: 8,
                     children: [
-                      const Text(
+                      Text(
                         'La recherche a échoué. Vérifiez votre connexion.',
                         textAlign: TextAlign.center,
                         style: KitText.error,
@@ -165,8 +165,8 @@ class _SelectionSheetState<T>() extends State<_SelectionSheet<T>> {
                   ),
                 )
               else if (visible.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.all(18),
+                Padding(
+                  padding: const EdgeInsets.all(18),
                   child: Text(
                     'Aucun résultat',
                     textAlign: TextAlign.center,
@@ -180,7 +180,7 @@ class _SelectionSheetState<T>() extends State<_SelectionSheet<T>> {
                     selected: row.id == widget.selectedId,
                     onTap: () => Navigator.pop(context, row.value),
                   ),
-                  const Divider(height: 1, color: KitColors.line),
+                  Divider(height: 1, color: KitColors.line),
                 ],
                 if (_rows.length > _shown)
                   Center(
@@ -245,7 +245,7 @@ class const _Row<T>({
                 ),
               ),
               if (selected)
-                const Icon(KitIcons.check, size: 20, color: KitColors.accent),
+                Icon(KitIcons.check, size: 20, color: KitColors.accent),
             ],
           ),
         ),

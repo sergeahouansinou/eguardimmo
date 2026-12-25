@@ -10,7 +10,7 @@ class const AgFormGroup({super.key, required final List<Widget> children})
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AgColors.white,
+      color: AgColors.card,
       borderRadius: BorderRadius.circular(AgLayout.radius),
       border: Border.all(color: AgColors.control),
     ),
@@ -23,7 +23,7 @@ class const AgFormGroup({super.key, required final List<Widget> children})
           children: [
             for (var i = 0; i < children.length; i++) ...[
               if (i > 0)
-                const SizedBox(
+                SizedBox(
                   height: 1,
                   child: ColoredBox(color: AgColors.hairline),
                 ),
@@ -49,7 +49,7 @@ class const AgFieldLabel({
       style: style ?? AgText.label,
       children: [
         if (required)
-          const TextSpan(
+          TextSpan(
             text: ' *',
             style: TextStyle(color: AgColors.error),
           ),
@@ -191,7 +191,7 @@ class const AgSplitFields({
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(child: left),
-        const SizedBox(width: 1, child: ColoredBox(color: AgColors.hairline)),
+        SizedBox(width: 1, child: ColoredBox(color: AgColors.hairline)),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.only(left: 12),
@@ -308,15 +308,18 @@ class const AgInfoBanner({
   super.key,
   required final String text,
   final IconData icon = AgIcons.info,
-  final Color ink = AgColors.accentDark,
+  Color? ink,
   final Color? background,
   final Color? border,
 }) extends StatelessWidget {
+  final Color? _ink = ink;
+  Color get ink => _ink ?? AgColors.accentDark;
+
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(10),
     decoration: BoxDecoration(
-      color: background ?? AgColors.white,
+      color: background ?? AgColors.card,
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: border ?? AgColors.control),
     ),
@@ -341,7 +344,7 @@ class const AgQuickActions({
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AgColors.white,
+      color: AgColors.card,
       borderRadius: BorderRadius.circular(AgLayout.radius),
       border: Border.all(color: AgColors.control),
     ),
@@ -353,10 +356,7 @@ class const AgQuickActions({
           children: [
             for (var i = 0; i < actions.length; i++) ...[
               if (i > 0)
-                const SizedBox(
-                  width: 1,
-                  child: ColoredBox(color: AgColors.hairline),
-                ),
+                SizedBox(width: 1, child: ColoredBox(color: AgColors.hairline)),
               Expanded(child: actions[i]),
             ],
           ],

@@ -8,28 +8,25 @@ abstract final class PaperIcons() {
 }
 
 abstract final class PaperText() {
-  static const rowTitle = TextStyle(
+  static TextStyle get rowTitle => TextStyle(
     fontSize: 13,
     height: 18 / 13,
     fontWeight: FontWeight.w600,
     color: HomeColors.text,
   );
-  static const lineTitle = TextStyle(
+  static TextStyle get lineTitle => TextStyle(
     fontSize: 13,
     height: 20 / 13,
     fontWeight: FontWeight.w600,
     color: HomeColors.text,
   );
-  static const lineSub = TextStyle(
-    fontSize: 11,
-    height: 20 / 11,
-    color: HomeColors.muted,
-  );
-  static const amount = TextStyle(
+  static TextStyle get lineSub =>
+      TextStyle(fontSize: 11, height: 20 / 11, color: HomeColors.muted);
+  static TextStyle get amount => TextStyle(
     fontSize: 13,
     height: 20 / 13,
     fontWeight: FontWeight.w700,
     color: HomeColors.text,
-    fontFeatures: [FontFeature.tabularFigures()],
+    fontFeatures: const [FontFeature.tabularFigures()],
   );
 }

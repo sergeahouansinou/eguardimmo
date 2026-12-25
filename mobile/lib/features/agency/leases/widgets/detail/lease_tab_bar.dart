@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/brightness.dart';
+import '../../../../../core/theme/tokens.dart';
 import '../../../kit/kit_style.dart';
 
 /// Barre d'onglets défilante du contrat (.tbs.sc) : 44 px, filet d'accent
@@ -49,8 +51,15 @@ class _LeaseTabBarState() extends State<LeaseTabBar> {
             minWidth: box.maxWidth + 20,
             maxWidth: box.maxWidth + 20,
             child: DecoratedBox(
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: Color(0xFFD9E1E3))),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: EgBrightness.pick(
+                      const Color(0xFFD9E1E3),
+                      EgTokens.darkBorderDefault,
+                    ),
+                  ),
+                ),
               ),
               child: SingleChildScrollView(
                 controller: _controller,
@@ -111,7 +120,7 @@ class const _Tab({
               ),
             ),
             if (selected)
-              const Positioned(
+              Positioned(
                 left: 8,
                 right: 8,
                 bottom: 0,
@@ -119,7 +128,7 @@ class const _Tab({
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: KitColors.accent,
-                    borderRadius: BorderRadius.all(Radius.circular(2)),
+                    borderRadius: const BorderRadius.all(Radius.circular(2)),
                   ),
                 ),
               ),

@@ -60,7 +60,7 @@ class const PayoutCard({
                     '# ${entry.number}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 14 / 12,
                       color: HomeColors.text2,
@@ -75,12 +75,12 @@ class const PayoutCard({
             ),
             Text(
               entry.amount.text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 height: 24 / 18,
                 fontWeight: FontWeight.w600,
                 color: HomeColors.text,
-                fontFeatures: [FontFeature.tabularFigures()],
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
             if (dateLabel.isNotEmpty)
@@ -129,7 +129,7 @@ class const _Detail({required final IconData icon, required final String text})
       Expanded(
         child: Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             height: 20 / 12,
             color: HomeColors.text2,

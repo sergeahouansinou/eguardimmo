@@ -70,7 +70,7 @@ class const PayCard({
                 child: Row(
                   spacing: 6,
                   children: [
-                    const ExcludeSemantics(
+                    ExcludeSemantics(
                       child: Icon(
                         PlancheIcons.clock,
                         size: 14,

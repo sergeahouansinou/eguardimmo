@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'ag_style.dart';
 
-BoxDecoration agFrame({Color color = AgC.white}) => BoxDecoration(
-  color: color,
+BoxDecoration agFrame({Color? color}) => BoxDecoration(
+  color: color ?? AgC.card,
   borderRadius: BorderRadius.circular(AgLayout.radius),
   border: Border.all(color: AgC.box),
 );
@@ -40,7 +40,7 @@ class const AgReg({
 class const AgRule({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
-      const ColoredBox(color: AgC.line, child: SizedBox(height: 1));
+      ColoredBox(color: AgC.line, child: const SizedBox(height: 1));
 }
 
 /// Titre de section : libellé, filet, action à droite.
@@ -75,7 +75,7 @@ class const AgSection({
                 ),
                 Expanded(
                   child: rule
-                      ? const Divider(height: 1, thickness: 1, color: AgC.line)
+                      ? Divider(height: 1, thickness: 1, color: AgC.line)
                       : const SizedBox.shrink(),
                 ),
                 if (trailing case final trailing?) Flexible(child: trailing),
@@ -128,9 +128,7 @@ class const AgKv({
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 9),
       decoration: BoxDecoration(
-        border: ruled
-            ? const Border(bottom: BorderSide(color: AgC.line))
-            : null,
+        border: ruled ? Border(bottom: BorderSide(color: AgC.line)) : null,
       ),
       child: LayoutBuilder(
         builder: (context, box) => Row(
@@ -142,7 +140,7 @@ class const AgKv({
               constraints: BoxConstraints(maxWidth: box.maxWidth * .45),
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   height: 20 / 13,
                   color: AgC.muted,
@@ -173,8 +171,11 @@ class const AgNote({
   super.key,
   required final String text,
   final IconData icon = AgIcons.info,
-  final Color color = AgC.muted,
+  Color? color,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? AgC.muted;
+
   @override
   Widget build(BuildContext context) {
     return Row(

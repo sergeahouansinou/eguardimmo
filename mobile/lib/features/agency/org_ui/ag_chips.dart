@@ -2,10 +2,28 @@ import 'package:flutter/material.dart';
 
 import 'ag_style.dart';
 
-enum AgChipTone(final Color text, final Color border, final Color fill) {
-  accent(AgC.accentDark, AgC.accent, AgC.selected),
-  warn(AgC.warn, AgC.accent, AgC.selected),
-  error(AgC.error, AgC.error, AgC.white),
+enum AgChipTone() {
+  accent,
+  warn,
+  error;
+
+  Color get text => switch (this) {
+    accent => AgC.accentDark,
+    warn => AgC.warn,
+    error => AgC.error,
+  };
+
+  Color get border => switch (this) {
+    accent => AgC.accent,
+    warn => AgC.accent,
+    error => AgC.error,
+  };
+
+  Color get fill => switch (this) {
+    accent => AgC.selected,
+    warn => AgC.selected,
+    error => AgC.card,
+  };
 }
 
 /// Puce de filtre (`.chip`) : pilule de 30 px dans une zone tactile de 44 px,
@@ -41,7 +59,7 @@ class const AgChip({
               padding: const EdgeInsets.symmetric(horizontal: 12),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? tone.fill : AgC.white,
+                color: selected ? tone.fill : AgC.card,
                 borderRadius: BorderRadius.circular(15),
                 border: Border.all(color: selected ? tone.border : AgC.box),
               ),

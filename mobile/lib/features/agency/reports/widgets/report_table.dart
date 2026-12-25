@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../org_ui/ag_reg.dart';
 import '../../org_ui/ag_style.dart';
 import '../models/report_figures.dart';
@@ -26,7 +28,7 @@ class const ReportTable({
               columns: columns,
               row: FigureRow([for (final column in columns) column.label]),
               background: AgC.surface,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 height: 16 / 11,
                 fontWeight: FontWeight.w600,
@@ -39,7 +41,10 @@ class const ReportTable({
             _Line(
               columns: columns,
               row: footer,
-              background: const Color(0xFFF1F6F7),
+              background: EgBrightness.pick(
+                const Color(0xFFF1F6F7),
+                EgTokens.darkBgMuted,
+              ),
               bold: true,
               ruled: true,
             ),
@@ -106,7 +111,7 @@ class const _Line({
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         decoration: BoxDecoration(
           color: background,
-          border: ruled ? const Border(top: BorderSide(color: AgC.line)) : null,
+          border: ruled ? Border(top: BorderSide(color: AgC.line)) : null,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,

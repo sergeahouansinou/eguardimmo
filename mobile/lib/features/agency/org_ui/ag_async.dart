@@ -37,11 +37,7 @@ class const AgFailure({
             child: Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
-                height: 20 / 14,
-                color: AgC.text2,
-              ),
+              style: TextStyle(fontSize: 14, height: 20 / 14, color: AgC.text2),
             ),
           ),
           AgTextButton(label: 'Réessayer', onPressed: onRetry),

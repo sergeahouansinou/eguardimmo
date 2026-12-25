@@ -257,11 +257,10 @@ class const _Summary(final InspectionDetail detail) extends StatelessWidget {
               ),
             ],
           ),
-          const Divider(height: 1, color: PlancheColors.line),
+          Divider(height: 1, color: PlancheColors.line),
           if (tenant != null)
             _TenantRow(tenant: tenant, leaseReference: row!.leaseReference),
-          if (tenant != null)
-            const Divider(height: 1, color: PlancheColors.line),
+          if (tenant != null) Divider(height: 1, color: PlancheColors.line),
           Column(
             children: [
               PlancheKvr(
@@ -319,7 +318,7 @@ class const _TenantRow({
               ],
             ),
           ),
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: Icon(
               PlancheIcons.chevron,
               size: 16,

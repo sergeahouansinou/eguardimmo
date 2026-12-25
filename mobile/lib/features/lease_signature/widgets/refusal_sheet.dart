@@ -169,7 +169,7 @@ class const _ReasonOption({
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
             color: selected
-                ? PlancheColors.white
+                ? PlancheColors.card
                 : (pressed ? PlancheColors.pressed : null),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(

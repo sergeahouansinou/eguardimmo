@@ -26,7 +26,7 @@ class const HomeMandateCard({
     final head = Row(
       spacing: 10,
       children: [
-        const SizedBox.square(
+        SizedBox.square(
           dimension: 24,
           child: Center(
             child: Icon(
@@ -65,7 +65,7 @@ class const HomeMandateCard({
           ),
         ),
         if (onAgencyTap != null)
-          const Icon(SpIcons.chevronDown, size: 14, color: HomeColors.muted),
+          Icon(SpIcons.chevronDown, size: 14, color: HomeColors.muted),
       ],
     );
     return Column(

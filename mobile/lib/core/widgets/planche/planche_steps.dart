@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/brightness.dart';
+import '../../theme/tokens.dart';
 import 'planche_style.dart';
 
 /// Indicateur d'étapes `.steps` : barres de 4 px séparées de 4 px, les
@@ -26,7 +28,10 @@ class const PlancheSteps({
                   decoration: BoxDecoration(
                     color: step <= current
                         ? PlancheColors.accent
-                        : const Color(0xFFDDE4E5),
+                        : EgBrightness.pick(
+                            const Color(0xFFDDE4E5),
+                            EgTokens.darkBorderDefault,
+                          ),
                     borderRadius: BorderRadius.circular(2),
                   ),
                   child: const SizedBox(height: 4),

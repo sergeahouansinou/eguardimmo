@@ -16,17 +16,17 @@ class const InspectionMicButton({
       label: tooltip,
       excludeSemantics: true,
       child: Material(
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: PlancheColors.border),
+          side: BorderSide(color: PlancheColors.border),
         ),
         child: InkWell(
           customBorder: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
           onTap: onPressed,
-          child: const SizedBox.square(
+          child: SizedBox.square(
             dimension: PlancheLayout.control,
             child: Icon(
               PlancheIcons.mic,

@@ -30,7 +30,7 @@ class const PublicMoreFooter({
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 18 / 13,
                 color: HomeColors.error,

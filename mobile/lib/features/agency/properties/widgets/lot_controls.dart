@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/media/auth_image.dart';
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../ui/ag_icons.dart';
 import '../../ui/ag_style.dart';
 import '../../ui/ag_svg_path.dart';
 import 'lot_icons.dart';
 
 const lotPillVeil = Color(0x9914202A);
-const lotChipWhite = Color(0xF2FFFFFF);
+Color get lotChipWhite =>
+    EgBrightness.pick(const Color(0xF2FFFFFF), const Color(0xF21F1F1F));
 
 /// Pastille blanche posée sur une photo (état du bien, photo principale).
 class const LotPhotoBadge(final String label, {super.key})
@@ -46,10 +49,10 @@ class const LotPhotoPill({
       mainAxisSize: MainAxisSize.min,
       spacing: 4,
       children: [
-        if (icon != null) Icon(icon, size: 14, color: AgColors.white),
+        if (icon != null) Icon(icon, size: 14, color: AgColors.onAccent),
         Text(
           text,
-          style: AgText.of(fontSize, lineHeight, color: AgColors.white),
+          style: AgText.of(fontSize, lineHeight, color: AgColors.onAccent),
         ),
       ],
     ),
@@ -62,11 +65,17 @@ class const LotPlaceholder({super.key, final double icon = 44})
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment(-.34, -.94),
-          end: Alignment(.34, .94),
-          colors: [Color(0xFFEDF5F7), AgColors.thumbEnd],
+          begin: const Alignment(-.34, -.94),
+          end: const Alignment(.34, .94),
+          colors: [
+            EgBrightness.pick(
+              const Color(0xFFEDF5F7),
+              EgTokens.darkActionSubtle,
+            ),
+            AgColors.thumbEnd,
+          ],
         ),
       ),
       child: Center(
@@ -161,7 +170,7 @@ class const LotSwitch({
             width: 48,
             height: 28,
             decoration: BoxDecoration(
-              color: value ? AgColors.accent : AgColors.sheetHandle,
+              color: value ? AgColors.accentFill : AgColors.sheetHandle,
               borderRadius: BorderRadius.circular(14),
             ),
             child: AnimatedAlign(
@@ -173,7 +182,7 @@ class const LotSwitch({
                   dimension: 24,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AgColors.white,
+                      color: AgColors.onAccent,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -230,10 +239,10 @@ class const _StepButton({
     label: label,
     excludeSemantics: true,
     child: Material(
-      color: AgColors.white,
+      color: AgColors.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: const BorderSide(color: AgColors.control),
+        side: BorderSide(color: AgColors.control),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
@@ -271,12 +280,20 @@ class const LotCountText(final String text, {super.key})
   );
 }
 
-enum LotBadgeTone(final Color ink) {
-  ok(AgColors.successDark),
-  warning(AgColors.warningDark),
-  error(AgColors.error),
-  info(AgColors.accentDark),
-  neutral(AgColors.muted),
+enum LotBadgeTone() {
+  ok,
+  warning,
+  error,
+  info,
+  neutral;
+
+  Color get ink => switch (this) {
+    ok => AgColors.successDark,
+    warning => AgColors.warningDark,
+    error => AgColors.error,
+    info => AgColors.accentDark,
+    neutral => AgColors.muted,
+  };
 }
 
 /// État en texte coloré, sans fond : le style des pastilles hors photo.

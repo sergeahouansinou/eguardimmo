@@ -57,7 +57,7 @@ List<Widget> historyChildren(
   return [
     const KitSection(title: 'Versions des conditions'),
     if (versions.isEmpty)
-      const Text('Aucune version de conditions.', style: KitText.sub)
+      Text('Aucune version de conditions.', style: KitText.sub)
     else
       MandateTimeline(entries: versions),
     const KitSection(title: 'Événements'),
@@ -70,9 +70,9 @@ List<Widget> historyChildren(
         ],
       )
     else if (data == null)
-      const Text('Chargement des événements…', style: KitText.sub)
+      Text('Chargement des événements…', style: KitText.sub)
     else if (events.isEmpty)
-      const Text('Aucun fait enregistré pour ce mandat.', style: KitText.sub)
+      Text('Aucun fait enregistré pour ce mandat.', style: KitText.sub)
     else
       MandateTimeline(entries: events),
   ];

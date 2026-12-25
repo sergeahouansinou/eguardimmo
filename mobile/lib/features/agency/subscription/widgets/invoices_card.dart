@@ -36,7 +36,7 @@ class const InvoicesCard({
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Factures eGuardImmo',
                     style: TextStyle(
                       fontSize: 13,

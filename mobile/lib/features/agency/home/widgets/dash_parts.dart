@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/state/load_state.dart';
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../ui/ag_style.dart';
 
@@ -48,9 +50,14 @@ class const DashCard({super.key, required final Widget child})
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AgColors.white,
+      color: AgColors.card,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0xFFD9E1E3)),
+      border: Border.all(
+        color: EgBrightness.pick(
+          const Color(0xFFD9E1E3),
+          EgTokens.darkBorderDefault,
+        ),
+      ),
     ),
     child: child,
   );

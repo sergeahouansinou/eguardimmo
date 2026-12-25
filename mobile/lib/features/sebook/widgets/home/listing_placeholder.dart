@@ -17,12 +17,12 @@ class const ListingPlaceholder({
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(radius),
-          color: plain ? HomeColors.white : null,
+          color: plain ? HomeColors.card : null,
           gradient: plain
               ? null
-              : const LinearGradient(
-                  begin: Alignment(-.34, -1),
-                  end: Alignment(.34, 1),
+              : LinearGradient(
+                  begin: const Alignment(-.34, -1),
+                  end: const Alignment(.34, 1),
                   colors: [HomeColors.thumbTop, HomeColors.thumbBottom],
                 ),
         ),

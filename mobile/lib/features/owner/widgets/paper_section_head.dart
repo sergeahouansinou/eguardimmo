@@ -28,7 +28,7 @@ class const PaperSectionHead({
                   alignment: Alignment.centerLeft,
                   children: [
                     if (ruled)
-                      const SizedBox(
+                      SizedBox(
                         width: double.infinity,
                         height: 1,
                         child: ColoredBox(color: HomeColors.line),
@@ -41,7 +41,7 @@ class const PaperSectionHead({
                           header: true,
                           child: Text(
                             title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               height: 18 / 13,
                               fontWeight: FontWeight.w600,

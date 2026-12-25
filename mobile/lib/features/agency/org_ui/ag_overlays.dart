@@ -30,7 +30,7 @@ class const AgSheetTitle({super.key, required final String title})
       header: true,
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 17,
           height: 24 / 17,
           fontWeight: FontWeight.w600,
@@ -60,7 +60,7 @@ class const AgSheetHeader({
                 header: true,
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     height: 24 / 18,
                     fontWeight: FontWeight.w800,
@@ -135,7 +135,7 @@ class const AgSheetOption({
               if (checkable)
                 Opacity(
                   opacity: selected ? 1 : 0,
-                  child: const Icon(AgIcons.check, size: 20, color: AgC.accent),
+                  child: Icon(AgIcons.check, size: 20, color: AgC.accent),
                 ),
             ],
           ),
@@ -159,7 +159,7 @@ Future<bool> showAgConfirm(
     context: context,
     barrierColor: AgC.scrim,
     builder: (context) => Dialog(
-      backgroundColor: AgC.white,
+      backgroundColor: AgC.card,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(

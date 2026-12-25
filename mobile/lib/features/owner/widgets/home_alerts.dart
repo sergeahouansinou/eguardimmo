@@ -21,10 +21,10 @@ class const HomeAlert({super.key, required final HomeAlertData alert})
       label: '${alert.title}. ${alert.detail}. ${alert.badge}',
       excludeSemantics: true,
       child: Material(
-        color: HomeColors.white,
+        color: HomeColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: HomeColors.control),
+          side: BorderSide(color: HomeColors.control),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -56,7 +56,7 @@ class const HomeAlert({super.key, required final HomeAlertData alert})
                     ],
                   ),
                 ),
-                const Icon(SpIcons.chevron, size: 16, color: HomeColors.muted),
+                Icon(SpIcons.chevron, size: 16, color: HomeColors.muted),
               ],
             ),
           ),

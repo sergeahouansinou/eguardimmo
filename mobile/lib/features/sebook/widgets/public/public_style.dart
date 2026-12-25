@@ -1,20 +1,37 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
+import '../home/home_style.dart';
+
 abstract final class PublicColors() {
-  static const border = Color(0xFFD3DCDE);
-  static const line = Color(0xFFDFE6E7);
-  static const headerLine = Color(0xFFD9E1E3);
-  static const ok = Color(0xFF067647);
-  static const dark = Color(0xFF0B2E38);
-  static const chevron = Color(0xFF9AAAAE);
-  static const dot = Color(0xFF9AAAAE);
-  static const circle = Color(0xFFF1F9FB);
-  static const pressed = Color(0xFFF1F6F7);
-  static const track = Color(0xFFE9EEF0);
+  static Color get border =>
+      EgBrightness.pick(const Color(0xFFD3DCDE), EgTokens.darkBorderDefault);
+  static Color get line =>
+      EgBrightness.pick(const Color(0xFFDFE6E7), EgTokens.darkBorderDefault);
+  static Color get headerLine =>
+      EgBrightness.pick(const Color(0xFFD9E1E3), EgTokens.darkBorderDefault);
+  static Color get ok =>
+      EgBrightness.pick(const Color(0xFF067647), EgTokens.darkSuccessBorder);
+  static Color get dark =>
+      EgBrightness.pick(const Color(0xFF0B2E38), EgTokens.darkTextMuted);
+  static Color get chevron =>
+      EgBrightness.pick(const Color(0xFF9AAAAE), EgTokens.darkTextSubtle);
+  static Color get dot =>
+      EgBrightness.pick(const Color(0xFF9AAAAE), EgTokens.darkTextSubtle);
+  static Color get circle =>
+      EgBrightness.pick(const Color(0xFFF1F9FB), EgTokens.darkActionSubtle);
+  static Color get pressed =>
+      EgBrightness.pick(const Color(0xFFF1F6F7), EgTokens.darkBgMuted);
+  static Color get track =>
+      EgBrightness.pick(const Color(0xFFE9EEF0), EgTokens.darkBgMuted);
   static const avatar = Color(0x1F1A6F84);
-  static const dangerTint = Color(0xFFFEF3F2);
-  static const badgeOnPhoto = Color(0xF2FFFFFF);
-  static const selectChevron = Color(0xFF5B7076);
+  static Color get dangerTint =>
+      EgBrightness.pick(const Color(0xFFFEF3F2), EgTokens.darkDangerBg);
+  static Color get badgeOnPhoto =>
+      EgBrightness.pick(const Color(0xF2FFFFFF), const Color(0xF21F1F1F));
+  static Color get selectChevron =>
+      EgBrightness.pick(const Color(0xFF5B7076), EgTokens.darkTextSubtle);
 }
 
 abstract final class PublicIcons() {
@@ -45,32 +62,26 @@ abstract final class PublicLayout() {
 }
 
 abstract final class PublicText() {
-  static const body = TextStyle(
+  static TextStyle get body => TextStyle(
     fontSize: 14,
     height: 20 / 14,
     fontWeight: FontWeight.w600,
-    color: Color(0xFF14202A),
+    color: HomeColors.text,
   );
-  static const caption = TextStyle(
-    fontSize: 12,
-    height: 16 / 12,
-    color: Color(0xFF5F7176),
-  );
-  static const tiny = TextStyle(
-    fontSize: 11,
-    height: 14 / 11,
-    color: Color(0xFF5F7176),
-  );
-  static const heading = TextStyle(
+  static TextStyle get caption =>
+      TextStyle(fontSize: 12, height: 16 / 12, color: HomeColors.muted);
+  static TextStyle get tiny =>
+      TextStyle(fontSize: 11, height: 14 / 11, color: HomeColors.muted);
+  static TextStyle get heading => TextStyle(
     fontSize: 15,
     height: 20 / 15,
     fontWeight: FontWeight.w600,
-    color: Color(0xFF14202A),
+    color: HomeColors.text,
   );
-  static const price = TextStyle(
+  static TextStyle get price => TextStyle(
     fontSize: 15,
     height: 20 / 15,
     fontWeight: FontWeight.w600,
-    color: Color(0xFF14202A),
+    color: HomeColors.text,
   );
 }

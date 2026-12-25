@@ -68,7 +68,7 @@ class _LeadsScreenState() extends State<LeadsScreen> {
                       'Leads',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 26,
                         height: 32 / 26,
                         fontWeight: FontWeight.w600,

@@ -57,7 +57,7 @@ class const PlaceMapThumb({
                   bottom: 8,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AgColors.white,
+                      color: AgColors.card,
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: const [
                         BoxShadow(
@@ -75,7 +75,7 @@ class const PlaceMapThumb({
                           mainAxisSize: MainAxisSize.min,
                           spacing: 6,
                           children: [
-                            const AgGlyph(
+                            AgGlyph(
                               AgGlyphs.map,
                               size: 14,
                               color: AgColors.accentDark,

@@ -32,7 +32,7 @@ class _PdfPaneState() extends State<PdfPane> {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: HomeColors.white,
+        color: HomeColors.card,
         border: Border.all(color: SpColors.line),
         borderRadius: BorderRadius.circular(14),
       ),
@@ -61,7 +61,7 @@ class _PdfPaneState() extends State<PdfPane> {
                           color: SpColors.errorTint,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Text(
+                        child: Text(
                           'PDF',
                           style: TextStyle(
                             fontSize: 11,

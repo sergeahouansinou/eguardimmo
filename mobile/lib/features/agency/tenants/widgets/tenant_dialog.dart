@@ -15,7 +15,7 @@ Future<bool> showTenantConfirm(
     context: context,
     barrierColor: const Color(0x6614202A),
     builder: (dialog) => Dialog(
-      backgroundColor: KitColors.white,
+      backgroundColor: KitColors.card,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Semantics(
@@ -33,7 +33,7 @@ Future<bool> showTenantConfirm(
               Row(
                 spacing: 8,
                 children: [
-                  const ExcludeSemantics(
+                  ExcludeSemantics(
                     child: Icon(
                       KitIcons.warning,
                       size: 23,
@@ -43,7 +43,7 @@ Future<bool> showTenantConfirm(
                   Expanded(
                     child: Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         height: 24 / 18,
                         fontWeight: FontWeight.w600,
@@ -55,7 +55,7 @@ Future<bool> showTenantConfirm(
               ),
               Text(
                 message,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   height: 18 / 13,
                   color: KitColors.text2,

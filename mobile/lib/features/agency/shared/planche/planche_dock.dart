@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
 import 'planche_buttons.dart';
 import 'planche_style.dart';
 
@@ -21,14 +22,17 @@ class const PlancheDockButton._({
   final IconData? icon,
   final bool danger = false,
   final bool loading = false,
-  final Color color = PlancheColors.accent,
+  Color? color,
 }) {
+  final Color? _color = color;
+  Color get color => _color ?? PlancheColors.accent;
+
   const PlancheDockButton.primary({
     required String label,
     required VoidCallback? onPressed,
     IconData? icon,
     bool loading = false,
-    Color color = PlancheColors.accent,
+    Color? color,
   }) : this._(
          kind: PlancheDockKind.primary,
          label: label,
@@ -89,7 +93,7 @@ class const PlancheDockCounter({
               children: [
                 Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     height: 18 / 15,
                     fontWeight: FontWeight.w600,
@@ -98,7 +102,7 @@ class const PlancheDockCounter({
                 ),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     height: 13 / 11,
                     color: PlancheColors.muted,
@@ -171,13 +175,30 @@ class const PlancheDock({
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(25),
-            border: Border.all(color: const Color(0x1F14202A)),
-            gradient: const LinearGradient(
+            border: Border.all(
+              color: EgBrightness.pick(
+                const Color(0x1F14202A),
+                const Color(0x1FFFFFFF),
+              ),
+            ),
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xB8FFFFFF), Color(0x80FFFFFF)],
+              colors: [
+                EgBrightness.pick(
+                  const Color(0xB8FFFFFF),
+                  const Color(0xB81F1F1F),
+                ),
+                EgBrightness.pick(
+                  const Color(0x80FFFFFF),
+                  const Color(0x801F1F1F),
+                ),
+              ],
             ),
-            color: const Color(0x66F6F8F8),
+            color: EgBrightness.pick(
+              const Color(0x66F6F8F8),
+              const Color(0x66181818),
+            ),
           ),
           child: Padding(
             padding: const EdgeInsets.all(4),
@@ -242,7 +263,10 @@ class const _Pill({required final PlancheDockButton button})
         label: button.label,
         excludeSemantics: true,
         child: Material(
-          color: const Color(0xDBFFFFFF),
+          color: EgBrightness.pick(
+            const Color(0xDBFFFFFF),
+            const Color(0xDB1F1F1F),
+          ),
           shape: StadiumBorder(
             side: BorderSide(
               color: danger
@@ -314,7 +338,7 @@ class const _TextAction({required final PlancheDockButton button})
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: outlined
                 ? BoxDecoration(
-                    color: PlancheColors.white,
+                    color: PlancheColors.card,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: PlancheColors.errorBorder),
                   )

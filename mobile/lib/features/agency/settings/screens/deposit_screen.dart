@@ -258,8 +258,11 @@ class _DepositFormState() extends State<_DepositForm> {
 class const _Amount({
   required final String label,
   required final String value,
-  final Color color = AgC.text,
+  Color? color,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? AgC.text;
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,

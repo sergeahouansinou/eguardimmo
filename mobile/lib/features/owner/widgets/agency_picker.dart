@@ -45,8 +45,8 @@ class const _AgencySheet({required final OwnerAccessViewModel access})
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 22, 16, 6),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 22, 16, 6),
             child: Text('Agence', style: SpText.heading),
           ),
           for (final item in access.accesses)
@@ -74,11 +74,7 @@ class const _AgencySheet({required final OwnerAccessViewModel access})
                         ),
                       ),
                       if (item.accessId == access.selected?.accessId)
-                        const Icon(
-                          SpIcons.check,
-                          size: 18,
-                          color: HomeColors.accent,
-                        ),
+                        Icon(SpIcons.check, size: 18, color: HomeColors.accent),
                     ],
                   ),
                 ),

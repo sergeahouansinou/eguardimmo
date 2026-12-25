@@ -79,7 +79,7 @@ class _ReservationsScreenState() extends State<ReservationsScreen> {
                       'Réservations',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 26,
                         height: 32 / 26,
                         fontWeight: FontWeight.w600,
@@ -206,17 +206,17 @@ class const _FilterButton({required final VoidCallback onPressed})
       label: 'Filtres',
       excludeSemantics: true,
       child: Material(
-        color: KitColors.white,
+        color: KitColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: KitColors.border),
+          side: BorderSide(color: KitColors.border),
         ),
         child: InkWell(
           customBorder: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
           onTap: onPressed,
-          child: const SizedBox.square(
+          child: SizedBox.square(
             dimension: 40,
             child: Icon(
               ReservationIcons.filter,

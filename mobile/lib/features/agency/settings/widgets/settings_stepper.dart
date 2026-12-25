@@ -34,9 +34,9 @@ class const SettingsStepper({
             child: Text(
               '$value $unit',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                fontFeatures: [FontFeature.tabularFigures()],
+                fontFeatures: const [FontFeature.tabularFigures()],
                 color: AgC.text,
               ),
             ),
@@ -72,7 +72,7 @@ class const SettingsStepperRow({
             children: [
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   height: 18 / 13,
                   fontWeight: FontWeight.w600,

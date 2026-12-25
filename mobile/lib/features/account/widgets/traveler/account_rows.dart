@@ -68,11 +68,7 @@ class const AccountRow({
                 ),
                 if (trailing case final tag?) Flexible(child: tag),
                 if (chevron)
-                  const Icon(
-                    AccountIcons.chevron,
-                    size: 14,
-                    color: HomeColors.muted,
-                  ),
+                  Icon(AccountIcons.chevron, size: 14, color: HomeColors.muted),
               ],
             ),
           ),
@@ -93,7 +89,7 @@ class const AccountCountBadge({super.key, required final int count})
       padding: const EdgeInsets.symmetric(horizontal: 6),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: HomeColors.error,
+        color: HomeColors.errorFill,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
@@ -102,7 +98,7 @@ class const AccountCountBadge({super.key, required final int count})
           fontSize: 11,
           height: 20 / 11,
           fontWeight: FontWeight.w700,
-          color: HomeColors.white,
+          color: HomeColors.onAccent,
         ),
       ),
     );
@@ -122,7 +118,7 @@ class const AccountTag({super.key, required final String text})
       ),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           height: 16 / 12,
           fontWeight: FontWeight.w600,
@@ -142,7 +138,7 @@ class const AccountProBadge({super.key}) extends StatelessWidget {
         height: 22,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
-          color: HomeColors.accent,
+          color: HomeColors.accentFill,
           borderRadius: BorderRadius.circular(10),
         ),
         child: const FittedBox(
@@ -151,14 +147,14 @@ class const AccountProBadge({super.key}) extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 3,
             children: [
-              Icon(AccountIcons.star, size: 12, color: HomeColors.white),
+              Icon(AccountIcons.star, size: 12, color: HomeColors.onAccent),
               Text(
                 'Pro',
                 style: TextStyle(
                   fontSize: 11,
                   height: 14 / 11,
                   fontWeight: FontWeight.w700,
-                  color: HomeColors.white,
+                  color: HomeColors.onAccent,
                 ),
               ),
             ],

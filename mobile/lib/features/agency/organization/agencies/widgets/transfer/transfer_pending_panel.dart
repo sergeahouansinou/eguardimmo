@@ -24,8 +24,8 @@ class const TransferPendingPanel({
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 2,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(bottom: 4),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
           child: Text(
             'Transfert en cours',
             style: TextStyle(
@@ -45,10 +45,7 @@ class const TransferPendingPanel({
               ),
               TextSpan(
                 text: transfer.email,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AgC.text,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w700, color: AgC.text),
               ),
               TextSpan(
                 text:
@@ -72,7 +69,7 @@ class const TransferPendingPanel({
               ? 'En attente, $left jour${left > 1 ? 's' : ''} restant${left > 1 ? 's' : ''}'
               : 'En attente, expire aujourd’hui',
         ),
-        const _Step(
+        _Step(
           icon: _next,
           color: AgC.muted,
           title: 'Vous devenez administrateur',
@@ -104,7 +101,7 @@ class const _Step({
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     height: 20 / 14,
                     fontWeight: FontWeight.w600,

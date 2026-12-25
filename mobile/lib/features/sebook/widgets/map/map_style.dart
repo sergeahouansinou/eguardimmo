@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
+
 abstract final class MapIcons() {
   static const zone = IconData(0xf4e3, fontFamily: 'AuthIcons');
   static const myPosition = IconData(0xf6ee, fontFamily: 'AuthIcons');
@@ -28,8 +31,11 @@ abstract final class MapLayout() {
 }
 
 abstract final class MapColors() {
-  static const water = Color(0xFFE9F0F2);
-  static const handle = Color(0xFFDDE4E5);
-  static const separator = Color(0xFF9AAAAE);
+  static Color get water =>
+      EgBrightness.pick(const Color(0xFFE9F0F2), EgTokens.darkBgMuted);
+  static Color get handle =>
+      EgBrightness.pick(const Color(0xFFDDE4E5), EgTokens.darkBorderDefault);
+  static Color get separator =>
+      EgBrightness.pick(const Color(0xFF9AAAAE), EgTokens.darkTextSubtle);
   static const shadow = Color(0x2E14202A);
 }

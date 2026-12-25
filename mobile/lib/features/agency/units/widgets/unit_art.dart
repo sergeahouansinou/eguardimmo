@@ -63,9 +63,9 @@ class const _HouseArt() extends StatelessWidget {
     height: 44,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment(-.35, -1),
-        end: Alignment(.35, 1),
+      gradient: LinearGradient(
+        begin: const Alignment(-.35, -1),
+        end: const Alignment(.35, 1),
         colors: [AgColors.chipSelected, AgColors.thumbEnd],
       ),
       borderRadius: BorderRadius.circular(10),
@@ -105,11 +105,11 @@ class const _HousePainter() extends CustomPainter {
 }
 
 /// Pictogramme « surface » (flèches d'agrandissement), absent de la police.
-class const SurfaceGlyph({
-  super.key,
-  final double size = 14,
-  final Color color = AgColors.muted,
-}) extends StatelessWidget {
+class const SurfaceGlyph({super.key, final double size = 14, Color? color})
+    extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? AgColors.muted;
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox.square(

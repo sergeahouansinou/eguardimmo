@@ -57,7 +57,7 @@ class const ActivationScreen({super.key, required final String email})
                       width: 22,
                       height: 22,
                       alignment: Alignment.center,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AuthColors.accentTint,
                         shape: BoxShape.circle,
                       ),

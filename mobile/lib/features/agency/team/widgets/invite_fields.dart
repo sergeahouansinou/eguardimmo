@@ -31,7 +31,7 @@ class const InviteNameRow({super.key, required final InviteFormController form})
                 ),
               ),
             ),
-            const VerticalDivider(width: 1, color: AgC.line),
+            VerticalDivider(width: 1, color: AgC.line),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(left: 12),
@@ -72,7 +72,7 @@ class const _Cell({
           Text.rich(
             TextSpan(
               text: label,
-              children: const [
+              children: [
                 TextSpan(
                   text: '\u00a0*',
                   style: TextStyle(color: AgC.error),

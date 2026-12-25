@@ -150,7 +150,7 @@ class const HubDueCard({
             Row(
               spacing: 12,
               children: [
-                const Icon(AgFileIcons.alert, size: 20, color: AgC.warn),
+                Icon(AgFileIcons.alert, size: 20, color: AgC.warn),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

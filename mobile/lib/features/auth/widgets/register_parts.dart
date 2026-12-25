@@ -27,7 +27,7 @@ class const ProfilePicker({
         const SizedBox(height: 4),
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AuthColors.card,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AuthColors.control),
           ),
@@ -186,7 +186,7 @@ class _TermsRowState() extends State<TermsRow> {
                               height: 22,
                               decoration: BoxDecoration(
                                 color: widget.accepted
-                                    ? AuthColors.accent
+                                    ? AuthColors.accentFill
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(

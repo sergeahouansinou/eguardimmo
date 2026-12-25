@@ -81,7 +81,7 @@ class _RequestPhotosState() extends State<RequestPhotos> {
           ),
         ),
         if (photos.isEmpty && !open)
-          const Text(
+          Text(
             'Aucune photo n’a été jointe à cette demande.',
             style: SpText.support,
           )
@@ -116,7 +116,7 @@ class _RequestPhotosState() extends State<RequestPhotos> {
                         : () => showPhotoSourceSheet(context, onPick: _add),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: HomeColors.white,
+                        color: HomeColors.card,
                         border: Border.all(color: HomeColors.control),
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -131,7 +131,7 @@ class _RequestPhotosState() extends State<RequestPhotos> {
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Icon(
+                              : Icon(
                                   SpIcons.camera,
                                   size: 22,
                                   color: HomeColors.accentDark,
@@ -152,7 +152,7 @@ class _RequestPhotosState() extends State<RequestPhotos> {
             liveRegion: true,
             child: Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 height: 16 / 12,
                 color: HomeColors.error,

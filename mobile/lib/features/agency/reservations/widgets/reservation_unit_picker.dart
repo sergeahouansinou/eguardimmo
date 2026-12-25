@@ -58,7 +58,7 @@ class const _UnitRow({
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: selected ? KitColors.accent : null,
+                    color: selected ? KitColors.accentFill : null,
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: selected ? KitColors.accent : KitColors.control,
@@ -69,7 +69,7 @@ class const _UnitRow({
                       ? const Icon(
                           KitIcons.check,
                           size: 12,
-                          color: KitColors.white,
+                          color: KitColors.onAccent,
                         )
                       : null,
                 ),

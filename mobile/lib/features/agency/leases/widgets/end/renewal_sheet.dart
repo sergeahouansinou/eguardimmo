@@ -277,7 +277,7 @@ class const _SumRow({
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 20 / 13,
                 color: KitColors.muted,

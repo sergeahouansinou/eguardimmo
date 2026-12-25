@@ -22,7 +22,7 @@ class const DetailTitleCard({super.key, required final ListingDetail listing})
           header: true,
           child: Text(
             summary.title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               height: 22 / 16,
               fontWeight: FontWeight.w700,
@@ -35,8 +35,8 @@ class const DetailTitleCard({super.key, required final ListingDetail listing})
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 4,
             children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 2),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
                 child: ExcludeSemantics(
                   child: Icon(
                     HomeIcons.pin,
@@ -48,7 +48,7 @@ class const DetailTitleCard({super.key, required final ListingDetail listing})
               Expanded(
                 child: Text(
                   address,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     height: 18 / 13,
                     color: HomeColors.muted,
@@ -86,14 +86,10 @@ class const DetailTitleCard({super.key, required final ListingDetail listing})
                   mainAxisSize: MainAxisSize.min,
                   spacing: 4,
                   children: [
-                    const Icon(
-                      HomeIcons.heart,
-                      size: 16,
-                      color: HomeColors.muted,
-                    ),
+                    Icon(HomeIcons.heart, size: 16, color: HomeColors.muted),
                     Text(
                       '$favorites',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         height: 16 / 12,
                         color: HomeColors.muted,
@@ -193,7 +189,7 @@ class const _Fact({
       label: '$caption : $value',
       excludeSemantics: true,
       child: ColoredBox(
-        color: HomeColors.white,
+        color: HomeColors.card,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Column(
@@ -205,7 +201,7 @@ class const _Fact({
                 fit: BoxFit.scaleDown,
                 child: Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     height: 24 / 18,
                     fontWeight: FontWeight.w600,
@@ -217,7 +213,7 @@ class const _Fact({
                 fit: BoxFit.scaleDown,
                 child: Text(
                   caption,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     height: 14 / 11,
                     color: HomeColors.muted,
@@ -254,7 +250,7 @@ class const DetailPriceRow({super.key, required final ListingSummary listing})
                   children: [
                     TextSpan(
                       text: price,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         height: 28 / 22,
                         fontWeight: FontWeight.w700,
@@ -263,7 +259,7 @@ class const DetailPriceRow({super.key, required final ListingSummary listing})
                     ),
                     TextSpan(
                       text: ' ${listing.priceUnit.short}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: HomeColors.muted,
@@ -277,7 +273,7 @@ class const DetailPriceRow({super.key, required final ListingSummary listing})
         ),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: HomeColors.white,
+            color: HomeColors.card,
             borderRadius: BorderRadius.circular(22),
             border: Border.all(color: DetailColors.border),
           ),

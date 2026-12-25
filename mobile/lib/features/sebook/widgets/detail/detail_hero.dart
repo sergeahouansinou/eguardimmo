@@ -120,7 +120,7 @@ class const _Strip({
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: DetailColors.border)),
       ),
       child: SizedBox(

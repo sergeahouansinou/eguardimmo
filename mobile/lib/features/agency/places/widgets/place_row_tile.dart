@@ -26,8 +26,8 @@ class const PlaceRowTile({
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 10,
           children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 2),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
               child: SizedBox(
                 width: 24,
                 height: 24,
@@ -85,7 +85,7 @@ class const PlaceRowTile({
               child: InkResponse(
                 onTap: onMap,
                 radius: 20,
-                child: const SizedBox(
+                child: SizedBox(
                   width: 36,
                   height: 36,
                   child: Icon(

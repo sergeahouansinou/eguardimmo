@@ -69,7 +69,7 @@ class const MandateSummary({
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(name, style: KitText.title),
-                      const Text('Propriétaire · mandant', style: KitText.tiny),
+                      Text('Propriétaire · mandant', style: KitText.tiny),
                     ],
                   ),
                 ),
@@ -110,11 +110,11 @@ class const EndRequestCard({
         Row(
           spacing: 6,
           children: [
-            const Icon(MandateIcons.alert, size: 18, color: KitColors.night),
+            Icon(MandateIcons.alert, size: 18, color: KitColors.night),
             Expanded(
               child: Semantics(
                 header: true,
-                child: const Text(
+                child: Text(
                   'Le propriétaire demande la fin du mandat',
                   style: TextStyle(
                     fontSize: 13,
@@ -170,8 +170,8 @@ class const EndedCard({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 2),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(
             spacing: 6,
             children: [

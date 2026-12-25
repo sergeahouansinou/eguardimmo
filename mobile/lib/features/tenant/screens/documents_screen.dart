@@ -96,7 +96,7 @@ class _DocumentsScreenState() extends State<DocumentsScreen> {
                   liveRegion: true,
                   child: Text(
                     message,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 16 / 12,
                       color: HomeColors.error,

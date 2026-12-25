@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'space_style.dart';
 
 /// Vignette d'un bien : dégradé de la maquette et pictogramme de maison
@@ -19,9 +21,9 @@ class const SpThumb({
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(radius),
-          gradient: const LinearGradient(
-            begin: Alignment(-.3, -1),
-            end: Alignment(.3, 1),
+          gradient: LinearGradient(
+            begin: const Alignment(-.3, -1),
+            end: const Alignment(.3, 1),
             colors: [HomeColors.thumbTop, HomeColors.thumbBottom],
           ),
         ),
@@ -41,7 +43,10 @@ class const SpHero({super.key, final double height = 190})
         height: height,
         width: double.infinity,
         alignment: Alignment.center,
-        color: const Color(0xFFDCE9ED),
+        color: EgBrightness.pick(
+          const Color(0xFFDCE9ED),
+          EgTokens.darkBorderDefault,
+        ),
         child: const SpHouse(size: 60),
       ),
     );

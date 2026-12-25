@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../sebook/widgets/home/home_toast.dart';
 import '../../spaces/formatting/sp_dates.dart';
@@ -57,7 +59,7 @@ class const LeaseQuickActions({
                           action.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             height: 20 / 11,
                             fontWeight: FontWeight.w600,
@@ -204,13 +206,19 @@ class const LeasePartyRow({super.key, required final LeaseParty party})
           height: 32,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: HomeColors.white,
+            color: HomeColors.card,
             shape: BoxShape.circle,
-            border: Border.all(color: const Color(0xFFBFD8DF), width: 1.5),
+            border: Border.all(
+              color: EgBrightness.pick(
+                const Color(0xFFBFD8DF),
+                EgTokens.darkBorderToggle,
+              ),
+              width: 1.5,
+            ),
           ),
           child: Text(
             initialsOfName(party.displayName),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: HomeColors.accentDark,
@@ -252,7 +260,7 @@ class const LeaseAddressBlock({super.key, required final LeaseEntry entry})
       child: Row(
         spacing: 12,
         children: [
-          const Icon(SpIcons.pin, size: 20, color: HomeColors.accentDark),
+          Icon(SpIcons.pin, size: 20, color: HomeColors.accentDark),
           Expanded(
             child: Text(
               '${address.line1}\n${address.postalCode} ${address.city}',

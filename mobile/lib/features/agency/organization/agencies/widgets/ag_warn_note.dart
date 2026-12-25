@@ -27,7 +27,7 @@ class const AgWarnNote({
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 17 / 12,
                   color: AgC.error,

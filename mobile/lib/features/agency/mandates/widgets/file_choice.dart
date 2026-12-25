@@ -47,8 +47,8 @@ Future<ChosenFile?> showFileChoice(
               child: Text(message, style: KitText.error),
             ),
           if (library.any((file) => file.readable)) ...[
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
               child: Text(
                 'Ou une pièce déjà déposée pour ce mandat',
                 style: KitText.sub,

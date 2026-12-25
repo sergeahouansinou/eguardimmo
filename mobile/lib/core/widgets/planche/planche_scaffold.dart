@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../features/sebook/widgets/detail/detail_top_bar.dart';
+import '../../theme/brightness.dart';
 import 'planche_dock.dart';
 import 'planche_style.dart';
 
@@ -60,15 +61,18 @@ class const PlancheScaffold({
                       right: 0,
                       bottom: 0,
                       height: 94 + pad,
-                      child: const IgnorePointer(
+                      child: IgnorePointer(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              stops: [0, .72],
+                              stops: const [0, .72],
                               colors: [
-                                Color(0x00F6F8F8),
+                                EgBrightness.pick(
+                                  const Color(0x00F6F8F8),
+                                  const Color(0x00181818),
+                                ),
                                 PlancheColors.background,
                               ],
                             ),

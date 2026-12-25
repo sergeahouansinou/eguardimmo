@@ -134,7 +134,7 @@ class _MemberNewScreenState() extends State<MemberNewScreen> {
             children: [
               Text(
                 _step == 1 ? 'Identité et rôle' : 'Accès et invitation',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: AgC.accentDark,
@@ -142,7 +142,7 @@ class _MemberNewScreenState() extends State<MemberNewScreen> {
               ),
               Text(
                 'Étape $_step / 2',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: AgC.muted,

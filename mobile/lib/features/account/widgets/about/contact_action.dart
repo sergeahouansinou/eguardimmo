@@ -29,7 +29,7 @@ class const ContactAction({
               Text(
                 label,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 16 / 12,
                   fontWeight: FontWeight.w600,

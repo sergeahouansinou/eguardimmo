@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../models/place.dart';
 import '../home/home_style.dart';
 import 'map_style.dart';
 
-const _hairline = BorderSide(color: HomeColors.line);
+BorderSide get _hairline => BorderSide(color: HomeColors.line);
 
 /// Nom sans accents ni majuscules, pour reconnaître le début saisi.
 String foldText(String value) {
@@ -55,7 +57,7 @@ class const PlaceRow({
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         height: 16 / 12,
                         color: HomeColors.muted,
@@ -65,11 +67,7 @@ class const PlaceRow({
                 ),
               ),
               if (chevron)
-                const Icon(
-                  HomeIcons.chevron,
-                  size: 14,
-                  color: HomeColors.muted,
-                ),
+                Icon(HomeIcons.chevron, size: 14, color: HomeColors.muted),
             ],
           ),
         ),
@@ -107,11 +105,7 @@ class const PlaceTitle({
       ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
-        fontSize: 14,
-        height: 20 / 14,
-        color: HomeColors.text,
-      ),
+      style: TextStyle(fontSize: 14, height: 20 / 14, color: HomeColors.text),
     );
   }
 }
@@ -127,7 +121,7 @@ class const PlaceResultList({
   Widget build(BuildContext context) => Container(
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      color: HomeColors.white,
+      color: HomeColors.card,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: HomeColors.control),
     ),
@@ -136,7 +130,7 @@ class const PlaceResultList({
         for (var i = 0; i < places.length; i++)
           DecoratedBox(
             decoration: BoxDecoration(
-              border: i == 0 ? null : const Border(top: _hairline),
+              border: i == 0 ? null : Border(top: _hairline),
             ),
             child: PlaceRow(
               icon: HomeIcons.pin,
@@ -175,7 +169,15 @@ class const PlaceEmptyState({
         DecoratedBox(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: error ? const Color(0xFFFEF3F2) : const Color(0xFFF1F9FB),
+            color: error
+                ? EgBrightness.pick(
+                    const Color(0xFFFEF3F2),
+                    EgTokens.darkDangerBg,
+                  )
+                : EgBrightness.pick(
+                    const Color(0xFFF1F9FB),
+                    EgTokens.darkActionSubtle,
+                  ),
           ),
           child: SizedBox.square(
             dimension: 72,
@@ -190,7 +192,7 @@ class const PlaceEmptyState({
           Text(
             title!,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               height: 20 / 15,
               fontWeight: FontWeight.w600,
@@ -202,7 +204,7 @@ class const PlaceEmptyState({
           child: Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 16 / 12,
               color: HomeColors.muted,
@@ -233,7 +235,7 @@ class const NearbyCities({
             children: [
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: box.maxWidth * .7),
-                child: const Text(
+                child: Text(
                   'Villes proches',
                   style: TextStyle(
                     fontSize: 13,
@@ -243,7 +245,7 @@ class const NearbyCities({
                   ),
                 ),
               ),
-              const Expanded(
+              Expanded(
                 child: SizedBox(
                   height: 1,
                   child: ColoredBox(color: HomeColors.line),
@@ -283,13 +285,13 @@ class const _CityChip({
         padding: const EdgeInsets.symmetric(horizontal: 12),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: HomeColors.white,
+          color: HomeColors.card,
           borderRadius: BorderRadius.circular(15),
           border: Border.all(color: HomeColors.control),
         ),
         child: Text(
           name,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             height: 20 / 13,
             fontWeight: FontWeight.w500,
@@ -307,7 +309,7 @@ class const AroundMeRow({super.key, required final VoidCallback onTap})
   @override
   Widget build(BuildContext context) => PlaceRow(
     icon: MapIcons.myPosition,
-    title: const Text(
+    title: Text(
       'Autour de moi',
       style: TextStyle(
         fontSize: 14,

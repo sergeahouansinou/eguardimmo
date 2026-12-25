@@ -82,7 +82,7 @@ class const _Groups({required final PreferencesViewModel viewModel})
         PlancheScaffold.bottomSpace(context, hasDock: true),
       ),
       children: [
-        const Text(
+        Text(
           'Choisissez comment être prévenu pour chaque type d’événement. Le réglage s’applique à tous les événements du groupe.',
           style: PlancheText.t2,
         ),

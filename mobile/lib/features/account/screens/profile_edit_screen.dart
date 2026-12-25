@@ -181,7 +181,7 @@ class _ProfileEditFormState() extends State<_ProfileEditForm> {
           avatarPath: user.avatarPath,
           onTap: () => showAvatarSheet(context, user: user),
         ),
-        const Text(
+        Text(
           'Votre identité apparaît dans les messages, les baux et les quittances.',
           textAlign: TextAlign.center,
           style: PlancheText.t2,

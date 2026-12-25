@@ -92,11 +92,7 @@ class const PlanEquipmentCard({
               ],
             ),
           ),
-          const Icon(
-            PlancheIcons.chevron,
-            size: 15,
-            color: PlancheColors.chevron,
-          ),
+          Icon(PlancheIcons.chevron, size: 15, color: PlancheColors.chevron),
         ],
       ),
     ),

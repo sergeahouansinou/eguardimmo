@@ -27,7 +27,7 @@ class const TenantInfoCard({
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 16 / 12,
                   fontWeight: FontWeight.w700,

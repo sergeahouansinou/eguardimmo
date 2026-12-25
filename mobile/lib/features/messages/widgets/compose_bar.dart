@@ -41,7 +41,7 @@ class const ComposeBar({
               constraints: const BoxConstraints(minHeight: 40),
               padding: const EdgeInsets.only(left: 14),
               decoration: BoxDecoration(
-                color: PlancheColors.white,
+                color: PlancheColors.card,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: PlancheColors.box),
               ),
@@ -106,7 +106,7 @@ class const ComposeBar({
                   height: 44,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    color: PlancheColors.accent,
+                    color: PlancheColors.accentFill,
                     borderRadius: BorderRadius.all(Radius.circular(20)),
                   ),
                   child: sending
@@ -115,13 +115,13 @@ class const ComposeBar({
                           height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: PlancheColors.white,
+                            color: PlancheColors.onAccent,
                           ),
                         )
                       : const Icon(
                           PlancheIcons.arrowUp,
                           size: 22,
-                          color: PlancheColors.white,
+                          color: PlancheColors.onAccent,
                         ),
                 ),
               ),

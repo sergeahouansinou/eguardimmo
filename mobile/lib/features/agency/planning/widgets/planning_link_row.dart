@@ -37,7 +37,7 @@ class const PlanningLinkRow({
               ),
             ),
             if (onTap != null)
-              const ExcludeSemantics(
+              ExcludeSemantics(
                 child: Icon(
                   PlancheIcons.chevron,
                   size: 16,

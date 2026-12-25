@@ -41,7 +41,7 @@ class const HomeActivities({super.key, required final List<HomeActivity> items})
                           item.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             height: 20 / 12,
                             fontWeight: FontWeight.w600,

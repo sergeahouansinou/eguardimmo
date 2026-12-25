@@ -21,11 +21,11 @@ class const PaperEmpty({
             child: Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: SpColors.infoTint,
               ),
-              child: const Icon(
+              child: Icon(
                 PaperIcons.emptyFolder,
                 size: 32,
                 color: HomeColors.accent,
@@ -38,7 +38,7 @@ class const PaperEmpty({
             child: Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 height: 20 / 15,
                 fontWeight: FontWeight.w600,

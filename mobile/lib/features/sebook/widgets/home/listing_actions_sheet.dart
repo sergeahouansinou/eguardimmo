@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../auth/widgets/require_sign_in.dart';
 import '../../models/listing.dart';
 import '../../models/listing_enums.dart';
@@ -106,7 +108,7 @@ class const ListingActionsSheet({
                   header: true,
                   child: Text(
                     listing.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       height: 20 / 15,
                       fontWeight: FontWeight.w600,
@@ -169,11 +171,16 @@ class const ListingActionsSheet({
             chevron: true,
             onTap: () => unawaited(_reviews(context, compose: true)),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: SizedBox(
               height: 1,
-              child: ColoredBox(color: Color(0xFFDDE4E5)),
+              child: ColoredBox(
+                color: EgBrightness.pick(
+                  const Color(0xFFDDE4E5),
+                  EgTokens.darkBorderDefault,
+                ),
+              ),
             ),
           ),
           _ActionRow(
@@ -195,10 +202,10 @@ class const ListingActionsSheet({
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => _close(context),
-            child: const SizedBox(
+            child: SizedBox(
               height: 52,
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   spacing: 12,
                   children: [
@@ -225,8 +232,11 @@ class const _ActionRow({
   required final String subtitle,
   required final VoidCallback onTap,
   final bool chevron = false,
-  final Color titleColor = HomeColors.text,
+  Color? titleColor,
 }) extends StatelessWidget {
+  final Color? _titleColor = titleColor;
+  Color get titleColor => _titleColor ?? HomeColors.text;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -262,7 +272,7 @@ class const _ActionRow({
                       ),
                       Text(
                         subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           height: 16 / 12,
                           color: HomeColors.muted,
@@ -272,11 +282,7 @@ class const _ActionRow({
                   ),
                 ),
                 if (chevron)
-                  const Icon(
-                    HomeIcons.chevron,
-                    size: 20,
-                    color: HomeColors.muted,
-                  ),
+                  Icon(HomeIcons.chevron, size: 20, color: HomeColors.muted),
               ],
             ),
           ),
@@ -291,18 +297,24 @@ class const _Badge(final String label) extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFFECFDF3),
+        color: EgBrightness.pick(
+          const Color(0xFFECFDF3),
+          EgTokens.darkSuccessBg,
+        ),
         borderRadius: BorderRadius.circular(11),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         child: Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             height: 16 / 11,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF067647),
+            color: EgBrightness.pick(
+              const Color(0xFF067647),
+              EgTokens.darkSuccessBorder,
+            ),
           ),
         ),
       ),

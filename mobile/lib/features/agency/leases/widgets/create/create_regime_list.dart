@@ -53,7 +53,7 @@ class const _RegimeRow({
                   children: [
                     Text(
                       regime.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         height: 18 / 13,
                         fontWeight: FontWeight.w600,
@@ -77,7 +77,7 @@ class const _Radio({required final bool selected}) extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: selected ? KitColors.accent : KitColors.white,
+      color: selected ? KitColors.accentFill : KitColors.card,
       border: Border.all(
         color: selected ? KitColors.accent : KitColors.control,
         width: 1.5,
@@ -86,7 +86,7 @@ class const _Radio({required final bool selected}) extends StatelessWidget {
     child: SizedBox.square(
       dimension: 22,
       child: selected
-          ? const Icon(KitIcons.check, size: 14, color: KitColors.white)
+          ? const Icon(KitIcons.check, size: 14, color: KitColors.onAccent)
           : null,
     ),
   );

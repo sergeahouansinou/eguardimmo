@@ -158,7 +158,7 @@ class const _Leases({required final NewStaffThreadViewModel viewModel})
             semanticLabel:
                 '${lease.label}${lease == viewModel.lease ? ', choisi' : ''}',
             trailing: lease == viewModel.lease
-                ? const Icon(
+                ? Icon(
                     PlancheIcons.checkmark,
                     size: 20,
                     color: PlancheColors.accent,

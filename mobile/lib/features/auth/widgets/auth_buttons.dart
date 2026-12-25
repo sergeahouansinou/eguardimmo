@@ -19,7 +19,7 @@ class const AuthButton({
       child: Opacity(
         opacity: onPressed == null ? 0.45 : 1,
         child: Material(
-          color: AuthColors.accent,
+          color: AuthColors.accentFill,
           borderRadius: BorderRadius.circular(20),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -76,8 +76,11 @@ class const AuthTextButton({
   final bool small = false,
   final bool bold = false,
   final bool wide = false,
-  final Color color = AuthColors.accentDark,
+  Color? color,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? AuthColors.accentDark;
+
   @override
   Widget build(BuildContext context) {
     final style =

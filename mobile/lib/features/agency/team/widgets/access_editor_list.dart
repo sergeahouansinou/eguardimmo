@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../org_ui/ag_badge.dart';
 import '../../org_ui/ag_fields.dart';
 import '../../org_ui/ag_style.dart';
@@ -13,13 +15,13 @@ const _cellWidth = 52.0;
 class const AccessLegend({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 11,
       fontWeight: FontWeight.w600,
       color: AgC.muted,
     );
-    return const Padding(
-      padding: EdgeInsets.fromLTRB(12, 0, 10, 0),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 10, 0),
       child: Row(
         children: [
           Expanded(child: Text('Droits par module', style: style)),
@@ -137,9 +139,14 @@ class const _DomainRow({
       constraints: const BoxConstraints(minHeight: 44),
       padding: const EdgeInsets.only(left: 12),
       decoration: BoxDecoration(
-        color: AgC.white,
+        color: AgC.card,
         borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: const Color(0xFFD9E1E3)),
+        border: Border.all(
+          color: EgBrightness.pick(
+            const Color(0xFFD9E1E3),
+            EgTokens.darkBorderDefault,
+          ),
+        ),
       ),
       child: Row(
         spacing: 4,
@@ -152,7 +159,7 @@ class const _DomainRow({
                   text: domain.label,
                   children: [
                     if (domain.twoFactor)
-                      const TextSpan(
+                      TextSpan(
                         text: '  2FA',
                         style: TextStyle(
                           fontSize: 12,
@@ -178,7 +185,7 @@ class const _DomainRow({
               onTap: () => controller.toggleWrite(domain),
             )
           else
-            const SizedBox(
+            SizedBox(
               width: _cellWidth,
               child: Center(
                 child: Text('—', style: TextStyle(color: AgC.muted)),

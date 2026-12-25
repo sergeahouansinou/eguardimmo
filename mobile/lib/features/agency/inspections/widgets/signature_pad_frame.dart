@@ -17,7 +17,7 @@ class const SignaturePadFrame({
     height: height,
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      color: PlancheColors.white,
+      color: PlancheColors.card,
       borderRadius: BorderRadius.circular(PlancheLayout.radius),
       border: Border.all(color: PlancheColors.border),
     ),
@@ -30,7 +30,7 @@ class const SignaturePadFrame({
           bottom: 46,
           child: ExcludeSemantics(child: _Baseline()),
         ),
-        const Positioned(
+        Positioned(
           left: 20,
           bottom: 52,
           child: ExcludeSemantics(
@@ -47,9 +47,9 @@ class const SignaturePadFrame({
               listenable: controller,
               builder: (_, _) => controller.hasDrawn
                   ? const SizedBox.shrink()
-                  : const Center(
+                  : Center(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 24),
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           spacing: 6,

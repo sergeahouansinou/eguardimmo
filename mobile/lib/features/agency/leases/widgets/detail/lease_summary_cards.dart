@@ -22,7 +22,7 @@ class const _TitledText({required final String title, final String? subtitle})
     children: [
       Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           height: 18 / 13,
           fontWeight: FontWeight.w600,
@@ -45,7 +45,7 @@ class const LeaseMandateCard({
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     decoration: BoxDecoration(
-      color: KitColors.white,
+      color: KitColors.card,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: KitColors.border),
     ),
@@ -68,7 +68,7 @@ class const LeaseMandateCard({
           child: InkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: onOpen,
-            child: const SizedBox(
+            child: SizedBox(
               height: 32,
               child: Row(
                 mainAxisSize: MainAxisSize.min,

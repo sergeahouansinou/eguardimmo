@@ -56,11 +56,7 @@ class const RequestStatsView(final RequestStats stats, {super.key})
           child: Row(
             spacing: 10,
             children: [
-              const Icon(
-                PlancheIcons.timer,
-                size: 20,
-                color: PlancheColors.accent,
-              ),
+              Icon(PlancheIcons.timer, size: 20, color: PlancheColors.accent),
               Expanded(
                 child: Text('Temps moyen de résolution', style: PlancheText.t1),
               ),
@@ -84,7 +80,7 @@ class const RequestStatsView(final RequestStats stats, {super.key})
               Row(
                 spacing: 10,
                 children: [
-                  const Icon(
+                  Icon(
                     PlancheIcons.chartBar,
                     size: 20,
                     color: PlancheColors.accent,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import 'home_style.dart';
 
 /// Feuille basse de la maquette : fond blanc, coins hauts à 16, poignée de 36×5,
@@ -27,14 +29,14 @@ class const _SheetFrame({required final Widget child}) extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: HomeColors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        decoration: BoxDecoration(
+          color: HomeColors.card,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: Stack(
           children: [
             SafeArea(top: false, child: child),
-            const Positioned(
+            Positioned(
               top: 7,
               left: 0,
               right: 0,
@@ -44,8 +46,11 @@ class const _SheetFrame({required final Widget child}) extends StatelessWidget {
                   height: 5,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Color(0xFFC4CFD1),
-                      borderRadius: BorderRadius.all(Radius.circular(3)),
+                      color: EgBrightness.pick(
+                        const Color(0xFFC4CFD1),
+                        EgTokens.darkBorderToggle,
+                      ),
+                      borderRadius: const BorderRadius.all(Radius.circular(3)),
                     ),
                   ),
                 ),

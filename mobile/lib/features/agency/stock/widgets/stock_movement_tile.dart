@@ -100,7 +100,7 @@ class const StockMovementTile({
                                   '${movement.quantityBefore}',
                                   style: AgText.tiny,
                                 ),
-                                const Icon(
+                                Icon(
                                   StockIcons.arrow,
                                   size: 11,
                                   color: AgColors.muted,

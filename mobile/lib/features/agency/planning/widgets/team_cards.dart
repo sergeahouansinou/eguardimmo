@@ -127,9 +127,9 @@ class const _RegisterRow({
                   children: children,
                 ),
               ),
-              const ExcludeSemantics(
+              ExcludeSemantics(
                 child: Padding(
-                  padding: EdgeInsets.only(right: 10),
+                  padding: const EdgeInsets.only(right: 10),
                   child: Icon(
                     PlancheIcons.chevron,
                     size: 16,

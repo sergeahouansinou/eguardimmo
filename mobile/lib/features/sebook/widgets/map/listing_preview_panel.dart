@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../auth/widgets/require_sign_in.dart';
 import '../../models/listing.dart';
@@ -44,7 +46,7 @@ class const ListingPreviewPanel({
               label: 'Aperçu du bien',
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: HomeColors.white,
+                  color: HomeColors.card,
                   borderRadius: BorderRadius.circular(22),
                   boxShadow: const [
                     BoxShadow(
@@ -89,7 +91,7 @@ class const _Handle({required final VoidCallback onClose})
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onClose,
-        child: const SizedBox(
+        child: SizedBox(
           width: 64,
           height: 28,
           child: Center(
@@ -99,7 +101,7 @@ class const _Handle({required final VoidCallback onClose})
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: MapColors.handle,
-                  borderRadius: BorderRadius.all(Radius.circular(2)),
+                  borderRadius: const BorderRadius.all(Radius.circular(2)),
                 ),
               ),
             ),
@@ -129,7 +131,7 @@ class const _Heading({required final ListingMapPin pin})
                 listing.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   height: 20 / 14,
                   fontWeight: FontWeight.w600,
@@ -142,17 +144,13 @@ class const _Heading({required final ListingMapPin pin})
                   child: Row(
                     spacing: 3,
                     children: [
-                      const Icon(
-                        HomeIcons.pin,
-                        size: 13,
-                        color: HomeColors.muted,
-                      ),
+                      Icon(HomeIcons.pin, size: 13, color: HomeColors.muted),
                       Expanded(
                         child: Text(
                           place,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             height: 16 / 12,
                             color: HomeColors.muted,
@@ -219,16 +217,21 @@ class const _Badges({required final ListingSummary listing})
           TextSpan(
             text: listing.kind.label,
             style: TextStyle(
-              color: longTerm ? const Color(0xFF067647) : HomeColors.accentDark,
+              color: longTerm
+                  ? EgBrightness.pick(
+                      const Color(0xFF067647),
+                      EgTokens.darkSuccessBorder,
+                    )
+                  : HomeColors.accentDark,
             ),
           ),
-          const TextSpan(
+          TextSpan(
             text: '  ·  ',
             style: TextStyle(color: MapColors.separator),
           ),
           TextSpan(
             text: listing.category.singular,
-            style: const TextStyle(color: HomeColors.muted),
+            style: TextStyle(color: HomeColors.muted),
           ),
         ],
       ),
@@ -299,7 +302,7 @@ class const _PriceRow({required final ListingSummary listing})
                     listing.price.minor,
                     currency: listing.price.currency,
                   ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     height: 22 / 17,
                     fontWeight: FontWeight.w600,
@@ -308,7 +311,7 @@ class const _PriceRow({required final ListingSummary listing})
                 ),
                 TextSpan(
                   text: ' $unit',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 16 / 12,
                     color: HomeColors.muted,
@@ -358,7 +361,7 @@ class const _Meta(
           Flexible(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 height: 14 / 11,
                 color: HomeColors.text2,
@@ -382,7 +385,7 @@ class const _HostLink({
       child: Row(
         spacing: 6,
         children: [
-          const Icon(MapIcons.agency, size: 15, color: HomeColors.accent),
+          Icon(MapIcons.agency, size: 15, color: HomeColors.accent),
           Expanded(
             child: Text.rich(
               TextSpan(
@@ -390,7 +393,7 @@ class const _HostLink({
                   const TextSpan(text: 'Proposé par '),
                   TextSpan(
                     text: name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: HomeColors.text,
                     ),
@@ -399,7 +402,7 @@ class const _HostLink({
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 height: 16 / 12,
                 color: HomeColors.muted,
@@ -407,7 +410,7 @@ class const _HostLink({
             ),
           ),
           if (onTap != null)
-            const Icon(HomeIcons.chevron, size: 13, color: HomeColors.muted),
+            Icon(HomeIcons.chevron, size: 13, color: HomeColors.muted),
         ],
       ),
     );
@@ -439,7 +442,7 @@ class const _DetailsButton({required final VoidCallback onTap})
         padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: HomeColors.accent,
+          color: HomeColors.accentFill,
           borderRadius: BorderRadius.circular(20),
         ),
         child: const Row(
@@ -454,11 +457,11 @@ class const _DetailsButton({required final VoidCallback onTap})
                   fontSize: 14,
                   height: 20 / 14,
                   fontWeight: FontWeight.w600,
-                  color: HomeColors.white,
+                  color: HomeColors.onAccent,
                 ),
               ),
             ),
-            Icon(MapIcons.next, size: 16, color: HomeColors.white),
+            Icon(MapIcons.next, size: 16, color: HomeColors.onAccent),
           ],
         ),
       ),

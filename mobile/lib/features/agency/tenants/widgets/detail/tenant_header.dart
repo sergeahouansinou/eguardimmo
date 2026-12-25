@@ -135,8 +135,11 @@ class const TenantFinancesRow({
 class const _Figure({
   required final String label,
   required final String value,
-  final Color color = KitColors.text,
+  Color? color,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? KitColors.text;
+
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,

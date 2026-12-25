@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../home/home_style.dart';
 import 'public_controls.dart';
 import 'public_style.dart';
@@ -102,7 +104,7 @@ class _LookupSheetState() extends State<_LookupSheet> {
             constraints: BoxConstraints(maxHeight: limit),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: HomeColors.white,
+                color: HomeColors.card,
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: const [
                   BoxShadow(
@@ -132,7 +134,7 @@ class _LookupSheetState() extends State<_LookupSheet> {
                                   header: true,
                                   child: Text(
                                     widget.title,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 17,
                                       height: 24 / 17,
                                       fontWeight: FontWeight.w600,
@@ -171,7 +173,7 @@ class _LookupSheetState() extends State<_LookupSheet> {
                             children: [
                               for (final (index, option) in shown.indexed) ...[
                                 if (index > 0)
-                                  const SizedBox(
+                                  SizedBox(
                                     height: 1,
                                     child: ColoredBox(color: PublicColors.line),
                                   ),
@@ -183,8 +185,8 @@ class _LookupSheetState() extends State<_LookupSheet> {
                                 ),
                               ],
                               if (found.isEmpty)
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
                                     horizontal: 16,
                                     vertical: 18,
                                   ),
@@ -214,7 +216,7 @@ class _LookupSheetState() extends State<_LookupSheet> {
                       ],
                     ),
                   ),
-                  const Positioned(
+                  Positioned(
                     top: 7,
                     left: 0,
                     right: 0,
@@ -224,8 +226,13 @@ class _LookupSheetState() extends State<_LookupSheet> {
                         height: 5,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: Color(0xFFC4CFD1),
-                            borderRadius: BorderRadius.all(Radius.circular(3)),
+                            color: EgBrightness.pick(
+                              const Color(0xFFC4CFD1),
+                              EgTokens.darkBorderToggle,
+                            ),
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(3),
+                            ),
                           ),
                         ),
                       ),
@@ -252,14 +259,14 @@ class const _SearchField({
       height: PublicLayout.controlHeight,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: HomeColors.white,
+        color: HomeColors.card,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: PublicColors.border),
       ),
       child: Row(
         spacing: 8,
         children: [
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: Icon(PublicIcons.search, size: 18, color: HomeColors.muted),
           ),
           Expanded(
@@ -270,7 +277,7 @@ class const _SearchField({
                 controller: controller,
                 onChanged: onChanged,
                 textInputAction: TextInputAction.search,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   height: 20 / 15,
                   color: HomeColors.text,
@@ -283,7 +290,7 @@ class const _SearchField({
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                  hintStyle: const TextStyle(color: HomeColors.muted),
+                  hintStyle: TextStyle(color: HomeColors.muted),
                 ),
               ),
             ),
@@ -322,7 +329,7 @@ class const _OptionRow({
                     children: [
                       Text(
                         option.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           height: 20 / 14,
                           color: HomeColors.text,

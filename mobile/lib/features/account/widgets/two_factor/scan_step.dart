@@ -58,9 +58,9 @@ class _ScanStepState() extends State<ScanStep> {
             children: [
               Semantics(
                 header: true,
-                child: const Text('Scannez le QR code', style: PlancheText.h),
+                child: Text('Scannez le QR code', style: PlancheText.h),
               ),
-              const Text(
+              Text(
                 'Ouvrez votre application d’authentification et scannez ce code, ou saisissez la clé ci-dessous.',
                 textAlign: TextAlign.center,
                 style: PlancheText.t2,

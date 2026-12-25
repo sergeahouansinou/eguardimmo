@@ -83,7 +83,7 @@ class _PanelState() extends State<_Panel> {
             selected: _kind,
             onSelected: (kind) => setState(() => _kind = kind),
           ),
-        const Text(
+        Text(
           'Pour votre sécurité, confirmez votre mot de passe avant d’envoyer la demande.',
           style: PlancheText.t2,
         ),

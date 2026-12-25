@@ -15,11 +15,8 @@ class const ReportHeader({
   required final bool busy,
   required final VoidCallback onDownload,
 }) extends StatelessWidget {
-  static const _t3 = TextStyle(
-    fontSize: 11,
-    height: 14 / 11,
-    color: HomeColors.muted,
-  );
+  static TextStyle get _t3 =>
+      TextStyle(fontSize: 11, height: 14 / 11, color: HomeColors.muted);
 
   @override
   Widget build(BuildContext context) {
@@ -57,12 +54,12 @@ class const ReportHeader({
               Text(
                 summary.totals.payout.text,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 30,
                   height: 36 / 30,
                   fontWeight: FontWeight.w700,
                   color: SpColors.okDark,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               Text(

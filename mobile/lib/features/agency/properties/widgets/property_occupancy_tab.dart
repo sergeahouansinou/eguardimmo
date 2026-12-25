@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../ui/ag_style.dart';
 import '../viewmodels/property_occupancy.dart';
 import 'lot_blocks.dart';
@@ -9,7 +11,8 @@ import 'lot_controls.dart';
 /// trente prochains jours.
 class const PropertyOccupancyTab(final PropertyOccupancy occupancy, {super.key})
     extends StatelessWidget {
-  static const _freeDay = Color(0xFFD9E1E3);
+  static Color get _freeDay =>
+      EgBrightness.pick(const Color(0xFFD9E1E3), EgTokens.darkBorderDefault);
   static const _reservedDay = Color(0x661A6F84);
 
   Color _colorOf(OccupationDay day) => switch (day) {
@@ -67,12 +70,12 @@ class const PropertyOccupancyTab(final PropertyOccupancy occupancy, {super.key})
               height: 6,
               child: Stack(
                 children: [
-                  const Positioned.fill(
+                  Positioned.fill(
                     child: ColoredBox(color: AgColors.accentTint),
                   ),
                   FractionallySizedBox(
                     widthFactor: occupancy.percent / 100,
-                    child: const ColoredBox(color: AgColors.accent),
+                    child: ColoredBox(color: AgColors.accent),
                   ),
                 ],
               ),

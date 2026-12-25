@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 
 import '../../../../../core/documents/pdf_renderer.dart';
 import '../../../../../core/services/file_rejected_exception.dart';
+import '../../../../../core/theme/brightness.dart';
+import '../../../../../core/theme/tokens.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../kit/kit_buttons.dart';
 import '../../../kit/kit_style.dart';
@@ -97,8 +99,11 @@ class _AttestationPdfCardState() extends State<AttestationPdfCard> {
       container: true,
       label: 'Aperçu PDF de ${attestation.fileName}',
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: Color(0xFFF0F4F5),
+        decoration: BoxDecoration(
+          color: EgBrightness.pick(
+            const Color(0xFFF0F4F5),
+            EgTokens.darkBgMuted,
+          ),
           border: Border.symmetric(
             horizontal: BorderSide(color: KitColors.border),
           ),
@@ -108,8 +113,8 @@ class _AttestationPdfCardState() extends State<AttestationPdfCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             DecoratedBox(
-              decoration: const BoxDecoration(
-                color: KitColors.white,
+              decoration: BoxDecoration(
+                color: KitColors.card,
                 border: Border(bottom: BorderSide(color: KitColors.border)),
               ),
               child: Padding(
@@ -131,7 +136,7 @@ class _AttestationPdfCardState() extends State<AttestationPdfCard> {
                             attestation.fileName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               height: 20 / 15,
                               fontWeight: FontWeight.w600,
@@ -205,9 +210,9 @@ class _AttestationPdfCardState() extends State<AttestationPdfCard> {
           width: width,
           height: height,
           child: DecoratedBox(
-            decoration: const BoxDecoration(
-              color: KitColors.white,
-              boxShadow: [
+            decoration: BoxDecoration(
+              color: KitColors.card,
+              boxShadow: const [
                 BoxShadow(
                   color: Color(0x470B2E38),
                   blurRadius: 3,
@@ -227,7 +232,7 @@ class _AttestationPdfCardState() extends State<AttestationPdfCard> {
                   );
                 }
                 if (snapshot.hasError) {
-                  return const Center(
+                  return Center(
                     child: Text(PdfRenderer.unreadable, style: KitText.sub),
                   );
                 }
@@ -272,7 +277,7 @@ class const _PdfBadge() extends StatelessWidget {
         ),
         border: Border.all(color: KitColors.accent, width: 1.5),
       ),
-      child: const Text(
+      child: Text(
         'PDF',
         style: TextStyle(
           fontSize: 9,

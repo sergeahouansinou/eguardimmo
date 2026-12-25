@@ -40,14 +40,14 @@ List<Widget> unitsChildren(
       Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: KitColors.white,
+          color: KitColors.card,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: KitColors.border),
         ),
         child: Column(children: cells),
       )
     else
-      const Text('Aucun logement couvert par ce mandat.', style: KitText.sub),
+      Text('Aucun logement couvert par ce mandat.', style: KitText.sub),
     if (onAdd != null)
       Align(
         alignment: Alignment.centerLeft,
@@ -81,7 +81,7 @@ class const _UnitRow({
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: separated
-                ? const Border(top: BorderSide(color: KitColors.line))
+                ? Border(top: BorderSide(color: KitColors.line))
                 : null,
           ),
           child: Padding(
@@ -89,11 +89,7 @@ class const _UnitRow({
             child: Row(
               spacing: 10,
               children: [
-                const Icon(
-                  MandateIcons.home,
-                  size: 20,
-                  color: KitColors.accentDark,
-                ),
+                Icon(MandateIcons.home, size: 20, color: KitColors.accentDark),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,7 +124,7 @@ class const _UnitRow({
                           style: KitText.title.copyWith(fontSize: 13),
                         ),
                       if (ended != null)
-                        const Text(
+                        Text(
                           'Sorti',
                           style: TextStyle(
                             fontSize: 12,

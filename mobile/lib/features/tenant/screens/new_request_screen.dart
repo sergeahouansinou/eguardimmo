@@ -225,7 +225,7 @@ class _NewRequestScreenState() extends State<NewRequestScreen> {
                 liveRegion: true,
                 child: Text(
                   message,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 16 / 12,
                     color: HomeColors.error,
@@ -370,7 +370,7 @@ class _NewRequestScreenState() extends State<NewRequestScreen> {
           liveRegion: true,
           child: Text(
             error,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 16 / 12,
               color: HomeColors.error,
@@ -411,14 +411,14 @@ class const _Alert() extends StatelessWidget {
         color: SpColors.errorTint,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
         children: [
           Icon(SpIcons.incident, size: 18, color: HomeColors.error),
           Expanded(
             child: Text.rich(
-              TextSpan(
+              const TextSpan(
                 children: [
                   TextSpan(
                     text: 'Dégât des eaux ou risque immédiat ? ',

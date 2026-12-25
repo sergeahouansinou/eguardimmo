@@ -16,7 +16,7 @@ class const AgButton({
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !busy;
-    final fill = danger ? AgC.error : AgC.accent;
+    final fill = danger ? AgC.errorFill : AgC.accentFill;
     final button = Semantics(
       button: true,
       enabled: enabled,
@@ -38,7 +38,7 @@ class const AgButton({
                 spacing: 6,
                 children: [
                   if (busy)
-                    const SizedBox.square(
+                    SizedBox.square(
                       dimension: 16,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
@@ -136,9 +136,12 @@ class const AgIconButton({
   required final IconData icon,
   required final String label,
   required final VoidCallback? onPressed,
-  final Color color = AgC.text2,
+  Color? color,
   final double size = 20,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? AgC.text2;
+
   @override
   Widget build(BuildContext context) {
     return Tooltip(

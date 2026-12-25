@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'ag_reg.dart';
 import 'ag_style.dart';
 
@@ -49,7 +51,7 @@ class const AgFieldRow({
         text: label,
         children: [
           if (required)
-            const TextSpan(
+            TextSpan(
               text: '\u00a0*',
               style: TextStyle(color: AgC.error),
             ),
@@ -149,7 +151,7 @@ class const AgTextInput({
           isDense: true,
           counterText: '',
           hintText: placeholder,
-          hintStyle: const TextStyle(fontSize: 15, color: AgC.muted),
+          hintStyle: TextStyle(fontSize: 15, color: AgC.muted),
           prefixText: prefixText,
           prefixStyle: AgText.input,
           suffixIcon: suffix,
@@ -202,7 +204,7 @@ class const AgPickerField({
         child: Container(
           constraints: const BoxConstraints(minHeight: 46),
           decoration: invalid
-              ? const BoxDecoration(
+              ? BoxDecoration(
                   border: Border(
                     bottom: BorderSide(color: AgC.error, width: 2),
                   ),
@@ -218,7 +220,7 @@ class const AgPickerField({
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: value == null
-                      ? const TextStyle(fontSize: 15, color: AgC.muted)
+                      ? TextStyle(fontSize: 15, color: AgC.muted)
                       : AgText.input,
                 ),
               ),
@@ -261,7 +263,7 @@ class const AgSwitch({
               alignment: value ? Alignment.centerRight : Alignment.centerLeft,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                color: value ? AgC.accent : AgC.switchOff,
+                color: value ? AgC.accentFill : AgC.switchOff,
               ),
               child: const DecoratedBox(
                 decoration: BoxDecoration(
@@ -333,7 +335,10 @@ class const AgSegments<T>({
       child: Container(
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(
-          color: const Color(0xFFE9EEF0),
+          color: EgBrightness.pick(
+            const Color(0xFFE9EEF0),
+            EgTokens.darkBgMuted,
+          ),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
@@ -354,7 +359,7 @@ class const AgSegments<T>({
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       decoration: BoxDecoration(
-                        color: value == selected ? Colors.white : null,
+                        color: value == selected ? AgC.card : null,
                         borderRadius: BorderRadius.circular(8),
                         border: value == selected
                             ? Border.all(color: AgC.box)
@@ -392,7 +397,7 @@ class const AgCheck({super.key, required final bool checked})
       width: 22,
       height: 22,
       decoration: BoxDecoration(
-        color: checked ? AgC.accent : null,
+        color: checked ? AgC.accentFill : null,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
           color: checked ? AgC.accent : AgC.control,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../kit/kit_style.dart';
 
 /// Pastille d'initiales des mandats (.av) : fond blanc, filet d'accent clair.
@@ -15,9 +17,15 @@ class const MandateAvatar({
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: KitColors.white,
+        color: KitColors.card,
         shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFBFD8DF), width: 1.5),
+        border: Border.all(
+          color: EgBrightness.pick(
+            const Color(0xFFBFD8DF),
+            EgTokens.darkBorderToggle,
+          ),
+          width: 1.5,
+        ),
       ),
       child: Text(
         initials,

@@ -25,7 +25,7 @@ class const AgencyIdentityCard({
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: HomeColors.white,
+        color: HomeColors.card,
         borderRadius: BorderRadius.circular(PublicLayout.radius),
         border: Border.all(color: PublicColors.border),
       ),
@@ -49,7 +49,7 @@ class const AgencyIdentityCard({
                       header: true,
                       child: Text(
                         agency.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           height: 20 / 16,
                           fontWeight: FontWeight.w600,
@@ -61,8 +61,8 @@ class const AgencyIdentityCard({
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 3,
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.only(top: 1.5),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1.5),
                           child: Icon(
                             PublicIcons.pin,
                             size: 13,
@@ -85,7 +85,7 @@ class const AgencyIdentityCard({
                           runSpacing: 4,
                           children: [
                             if (agency.verified)
-                              const PublicBadge(
+                              PublicBadge(
                                 text: 'Agence vérifiée',
                                 color: PublicColors.ok,
                                 icon: PublicIcons.verified,
@@ -143,7 +143,7 @@ class const _Stats({
   Widget build(BuildContext context) {
     final reviews = rating;
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: PublicColors.line)),
       ),
       child: Padding(
@@ -172,12 +172,12 @@ class const _Stats({
                     onTap: onReviews,
                     child: _Stat(
                       value: reviews == null
-                          ? const Text('—', style: _valueStyle)
+                          ? Text('—', style: _valueStyle)
                           : Row(
                               mainAxisSize: MainAxisSize.min,
                               spacing: 3,
                               children: [
-                                const Icon(
+                                Icon(
                                   PublicIcons.star,
                                   size: 14,
                                   color: HomeColors.accent,
@@ -212,7 +212,7 @@ class const _Stats({
     );
   }
 
-  static const _valueStyle = TextStyle(
+  static TextStyle get _valueStyle => TextStyle(
     fontSize: 18,
     height: 24 / 18,
     fontWeight: FontWeight.w600,
@@ -246,5 +246,5 @@ class const _Stat({
 class const _Divider() extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
-      const SizedBox(width: 1, child: ColoredBox(color: PublicColors.line));
+      SizedBox(width: 1, child: ColoredBox(color: PublicColors.line));
 }

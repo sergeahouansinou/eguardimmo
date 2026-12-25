@@ -248,14 +248,14 @@ class const _CurrencyValue({required final String currency})
         child: Row(
           spacing: 8,
           children: [
-            const Icon(SettingsIcons.deposit, size: 16, color: AgC.text2),
+            Icon(SettingsIcons.deposit, size: 16, color: AgC.text2),
             Expanded(
               child: Text(
                 SettingsCurrency.name(currency),
-                style: const TextStyle(fontSize: 14, color: AgC.text2),
+                style: TextStyle(fontSize: 14, color: AgC.text2),
               ),
             ),
-            const Flexible(
+            Flexible(
               child: Text(
                 'Pays de l’agence',
                 style: AgText.tiny,

@@ -12,7 +12,7 @@ Future<void> showPlanLimitDialog(BuildContext context, {int? seatLimit}) {
     context: context,
     barrierColor: AgC.scrim,
     builder: (dialog) => Dialog(
-      backgroundColor: AgC.white,
+      backgroundColor: AgC.card,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
@@ -25,11 +25,11 @@ Future<void> showPlanLimitDialog(BuildContext context, {int? seatLimit}) {
             Row(
               spacing: 8,
               children: [
-                const Icon(AgIcons.info, size: 23, color: AgC.warn),
+                Icon(AgIcons.info, size: 23, color: AgC.warn),
                 Expanded(
                   child: Semantics(
                     header: true,
-                    child: const Text(
+                    child: Text(
                       'Passez au plan supérieur',
                       style: TextStyle(
                         fontSize: 18,
@@ -64,11 +64,7 @@ Future<void> showPlanLimitDialog(BuildContext context, {int? seatLimit}) {
                   ),
                 ],
               ),
-              style: const TextStyle(
-                fontSize: 14,
-                height: 20 / 14,
-                color: AgC.text,
-              ),
+              style: TextStyle(fontSize: 14, height: 20 / 14, color: AgC.text),
             ),
             const SizedBox(height: 0),
             AgButton(

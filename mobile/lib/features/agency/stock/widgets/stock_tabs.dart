@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../ui/ag_style.dart';
 
 /// Onglets de l'écran : texte centré, filet de 2 px sous l'onglet actif.
@@ -9,14 +11,15 @@ class const StockTabs({
   required final int selected,
   required final ValueChanged<int> onSelected,
 }) extends StatelessWidget {
-  static const _line = Color(0xFFDDE4E5);
+  static Color get _line =>
+      EgBrightness.pick(const Color(0xFFDDE4E5), EgTokens.darkBorderDefault);
 
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
     label: 'Sections du stock',
     child: DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: _line)),
       ),
       child: Padding(
@@ -53,7 +56,7 @@ class const StockTabs({
                             ),
                           ),
                           if (i == selected)
-                            const Positioned(
+                            Positioned(
                               left: 16,
                               right: 16,
                               bottom: 0,
@@ -62,7 +65,7 @@ class const StockTabs({
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
                                     color: AgColors.accent,
-                                    borderRadius: BorderRadius.all(
+                                    borderRadius: const BorderRadius.all(
                                       Radius.circular(2),
                                     ),
                                   ),

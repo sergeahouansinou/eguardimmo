@@ -293,7 +293,7 @@ class _TerminationSheetState() extends State<TerminationSheet> {
       ],
     ),
     if (_truce)
-      const KitNote(
+      KitNote(
         text: TerminationTexts.truceNote,
         icon: EndIcons.truce,
         color: KitColors.night,

@@ -58,7 +58,7 @@ class _CountryScreenState() extends State<CountryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Pays actuel', style: PlancheText.t3),
+                    Text('Pays actuel', style: PlancheText.t3),
                     Text(
                       '${current.name} · ${current.currency}',
                       style: PlancheText.t1,

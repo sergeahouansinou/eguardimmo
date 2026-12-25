@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../../../core/theme/app_palette.dart';
 import '../../../../../../../core/theme/app_radius.dart';
 import '../../../../../../../core/theme/app_spacing.dart';
+import '../../../../../org_ui/ag_style.dart';
 import 'fieldset.dart';
 
 /// Pastille de choix du formulaire : cadre fin, teinte accent quand elle est
@@ -188,7 +189,7 @@ class const SwitchRow({
                   ),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AgC.card,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(

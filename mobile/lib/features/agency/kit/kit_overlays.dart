@@ -35,7 +35,7 @@ class const _SheetFrame({required final Widget child}) extends StatelessWidget {
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: KitColors.white,
+          color: KitColors.card,
           borderRadius: BorderRadius.circular(KitLayout.sheetRadius),
         ),
         child: Stack(
@@ -44,7 +44,7 @@ class const _SheetFrame({required final Widget child}) extends StatelessWidget {
               padding: const EdgeInsets.only(top: 18, bottom: 12),
               child: child,
             ),
-            const Positioned(
+            Positioned(
               top: 7,
               left: 0,
               right: 0,
@@ -55,7 +55,7 @@ class const _SheetFrame({required final Widget child}) extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: KitColors.toggleOff,
-                      borderRadius: BorderRadius.all(Radius.circular(3)),
+                      borderRadius: const BorderRadius.all(Radius.circular(3)),
                     ),
                   ),
                 ),
@@ -78,7 +78,7 @@ class const KitSheetTitle(final String text, {super.key})
       header: true,
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 17,
           height: 24 / 17,
           fontWeight: FontWeight.w600,
@@ -95,10 +95,13 @@ class const KitSheetOption({
   required final String label,
   required final VoidCallback? onTap,
   final IconData? icon,
-  final Color color = KitColors.text,
+  Color? color,
   final bool selected = false,
   final String? detail,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? KitColors.text;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -137,7 +140,7 @@ class const KitSheetOption({
                   ),
                 ),
                 if (selected)
-                  const Icon(KitIcons.check, size: 18, color: KitColors.accent),
+                  Icon(KitIcons.check, size: 18, color: KitColors.accent),
               ],
             ),
           ),

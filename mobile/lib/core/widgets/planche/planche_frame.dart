@@ -8,9 +8,12 @@ class const PlancheFrame({
   super.key,
   required final Widget child,
   final double radius = PlancheLayout.cardRadius,
-  final Color color = PlancheColors.white,
+  Color? color,
   final EdgeInsetsGeometry? padding,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? PlancheColors.card;
+
   @override
   Widget build(BuildContext context) {
     return Container(

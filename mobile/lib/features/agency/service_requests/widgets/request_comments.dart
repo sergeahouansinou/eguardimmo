@@ -63,7 +63,7 @@ class _RequestCommentsState() extends State<RequestComments> {
         spacing: 10,
         children: [
           if (comments.isEmpty)
-            const Text('Aucun commentaire.', style: PlancheText.t2),
+            Text('Aucun commentaire.', style: PlancheText.t2),
           for (final comment in comments) _CommentTile(comment),
           if (widget.onSend != null) ...[
             PlancheSwitchRow(
@@ -96,7 +96,7 @@ class _RequestCommentsState() extends State<RequestComments> {
               ],
             ),
             if (_tried)
-              const Text('Saisissez un commentaire.', style: PlancheText.error),
+              Text('Saisissez un commentaire.', style: PlancheText.error),
           ],
         ],
       ),

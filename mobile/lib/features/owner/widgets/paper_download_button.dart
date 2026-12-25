@@ -46,7 +46,7 @@ class const PaperDownloadButton({
           child: InkWell(
             borderRadius: BorderRadius.circular(10),
             onTap: download == null ? null : () => download(_origin(context)),
-            child: const SizedBox.square(
+            child: SizedBox.square(
               dimension: 40,
               child: Center(
                 child: Icon(

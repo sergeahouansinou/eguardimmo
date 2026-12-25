@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
 import '../../ui/ag_style.dart';
 import 'lot_icons.dart';
 
@@ -10,7 +11,8 @@ void showLotToast(BuildContext context, String message, {bool error = false}) {
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: error ? AgColors.error : AgColors.text,
+        closeIconColor: EgBrightness.pick(null, Colors.white),
+        backgroundColor: error ? AgColors.errorFill : AgColors.inkFill,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 104),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -20,7 +22,7 @@ void showLotToast(BuildContext context, String message, {bool error = false}) {
           child: Row(
             spacing: 8,
             children: [
-              const Icon(LotIcons.done, size: 16, color: AgColors.white),
+              const Icon(LotIcons.done, size: 16, color: AgColors.onAccent),
               Expanded(
                 child: Text(
                   message,
@@ -28,7 +30,7 @@ void showLotToast(BuildContext context, String message, {bool error = false}) {
                     13,
                     18,
                     weight: FontWeight.w500,
-                    color: AgColors.white,
+                    color: AgColors.onAccent,
                   ),
                 ),
               ),

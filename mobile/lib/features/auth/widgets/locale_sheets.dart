@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import '../models/auth_country.dart';
 import '../models/auth_language.dart';
 import 'auth_style.dart';
@@ -42,9 +44,9 @@ class const _SheetFrame({
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          decoration: BoxDecoration(
+            color: AuthColors.card,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
           ),
           child: Stack(
             children: [
@@ -110,7 +112,10 @@ class const _SheetFrame({
                     width: 36,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFC4CFD1),
+                      color: EgBrightness.pick(
+                        const Color(0xFFC4CFD1),
+                        EgTokens.darkBorderToggle,
+                      ),
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -176,7 +181,7 @@ class _CountrySheetState() extends State<_CountrySheet> {
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: on
-                                    ? AuthColors.accent
+                                    ? AuthColors.accentFill
                                     : AuthColors.surface,
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -289,7 +294,7 @@ class const _Flag({
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(2),
       boxShadow: selected
-          ? const [BoxShadow(color: AuthColors.accent, spreadRadius: 1.5)]
+          ? [BoxShadow(color: AuthColors.accent, spreadRadius: 1.5)]
           : null,
     ),
     child: ClipRRect(
@@ -335,7 +340,7 @@ class const _Option({
 class const _Rule() extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
-      const SizedBox(height: 1, child: ColoredBox(color: AuthColors.line));
+      SizedBox(height: 1, child: ColoredBox(color: AuthColors.line));
 }
 
 class const _SearchField({required final ValueChanged<String> onChanged})
@@ -345,7 +350,7 @@ class const _SearchField({required final ValueChanged<String> onChanged})
     height: 40,
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: AuthColors.card,
       borderRadius: BorderRadius.circular(10),
       border: Border.all(color: AuthColors.control),
     ),

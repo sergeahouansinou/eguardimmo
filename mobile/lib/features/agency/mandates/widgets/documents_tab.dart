@@ -30,7 +30,7 @@ List<Widget> documentsChildren({
           ],
         )
       else
-        const Text('Chargement des documents…', style: KitText.sub),
+        Text('Chargement des documents…', style: KitText.sub),
     ];
   }
   if (rows.isEmpty) {
@@ -88,7 +88,7 @@ class const _DocumentRow({
                   child: Row(
                     spacing: 10,
                     children: [
-                      const Icon(
+                      Icon(
                         MandateIcons.document,
                         size: 20,
                         color: KitColors.accentDark,
@@ -122,7 +122,7 @@ class const _DocumentRow({
             constraints: BoxConstraints(
               maxWidth: MediaQuery.sizeOf(context).width * .2,
             ),
-            child: const Text(
+            child: Text(
               'Partagé',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

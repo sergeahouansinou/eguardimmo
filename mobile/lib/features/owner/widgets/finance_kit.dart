@@ -56,7 +56,7 @@ class const FinanceCard({
     final content = Padding(padding: padding, child: child);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: HomeColors.white,
+        color: HomeColors.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: HomeColors.control),
       ),
@@ -78,7 +78,7 @@ class const FinanceCard({
 class const FinanceRule({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
-      const SizedBox(height: 1, child: ColoredBox(color: SpColors.line));
+      SizedBox(height: 1, child: ColoredBox(color: SpColors.line));
 }
 
 /// Titre de section de la fiche : 13/18 gras, 18 px au-dessus, 2 px dessous.
@@ -91,7 +91,7 @@ class const FinanceHead({super.key, required final String title})
       header: true,
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           height: 18 / 13,
           fontWeight: FontWeight.w600,
@@ -122,7 +122,7 @@ class const FinanceKv({
         Flexible(
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 20 / 13,
               color: HomeColors.muted,
@@ -175,8 +175,8 @@ class const FinanceTag({
 }
 
 abstract final class FinanceColors() {
-  static const credit = SpColors.okDark;
-  static const debit = HomeColors.error;
+  static Color get credit => SpColors.okDark;
+  static Color get debit => HomeColors.error;
 }
 
 abstract final class FinanceIcons() {
@@ -203,9 +203,7 @@ class const FinanceRuledKv({
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      border: last
-          ? null
-          : const Border(bottom: BorderSide(color: SpColors.line)),
+      border: last ? null : Border(bottom: BorderSide(color: SpColors.line)),
     ),
     child: FinanceKv(
       label: label,

@@ -2,36 +2,52 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../ui/ag_icons.dart';
 import '../../ui/ag_style.dart';
 
-enum PlaceMapStyle(
-  final Color ground,
-  final Color grid,
-  final Color road,
-  final Color? roadEdge,
-  final Color park,
-  final Color water,
-  final Color label,
-) {
-  plan(
-    Color(0xFFE6EDEF),
-    Color(0xFFCFDBDE),
-    Color(0xFFFFFFFF),
-    Color(0xFFD0DCD4),
-    Color(0xFFD4E3E6),
-    Color(0xFFB9D8EE),
-    Color(0xFF5F7176),
-  ),
-  hybrid(
-    Color(0xFF3F5660),
-    Color(0xFF4A6068),
-    Color(0xFF8E9A92),
-    null,
-    Color(0xFF2F4650),
-    Color(0xFF2D5B7A),
-    Color(0xFFE8EEEF),
-  ),
+enum PlaceMapStyle() {
+  plan,
+  hybrid;
+
+  Color get ground => switch (this) {
+    plan => EgBrightness.pick(const Color(0xFFE6EDEF), const Color(0xFF1F1F1F)),
+    hybrid => Color(0xFF3F5660),
+  };
+
+  Color get grid => switch (this) {
+    plan => EgBrightness.pick(const Color(0xFFCFDBDE), const Color(0xFF2A2A2A)),
+    hybrid => Color(0xFF4A6068),
+  };
+
+  Color get road => switch (this) {
+    plan => EgBrightness.pick(const Color(0xFFFFFFFF), const Color(0xFF3A3A3A)),
+    hybrid => Color(0xFF8E9A92),
+  };
+
+  Color? get roadEdge => switch (this) {
+    plan => EgBrightness.pick(const Color(0xFFD0DCD4), const Color(0xFF3A3A3A)),
+    hybrid => null,
+  };
+
+  Color get park => switch (this) {
+    plan => EgBrightness.pick(const Color(0xFFD4E3E6), const Color(0xFF1E2A2C)),
+    hybrid => Color(0xFF2F4650),
+  };
+
+  Color get water => switch (this) {
+    plan => EgBrightness.pick(const Color(0xFFB9D8EE), const Color(0xFF16303F)),
+    hybrid => Color(0xFF2D5B7A),
+  };
+
+  Color get label => switch (this) {
+    plan => EgBrightness.pick(const Color(0xFF5F7176), EgTokens.darkTextSubtle),
+    hybrid => EgBrightness.pick(
+      const Color(0xFFE8EEEF),
+      EgTokens.darkBorderDefault,
+    ),
+  };
 }
 
 enum _ShapeKind() {
@@ -245,11 +261,11 @@ class const PlacePin({super.key, final String? tip}) extends StatelessWidget {
             ),
           ),
         ),
-      const Icon(
+      Icon(
         AgIcons.pin,
         size: 40,
         color: AgColors.error,
-        shadows: [
+        shadows: const [
           Shadow(color: Color(0x5914202A), offset: Offset(0, 2), blurRadius: 2),
         ],
       ),

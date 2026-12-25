@@ -10,18 +10,19 @@ Future<bool> showLotDialog(
   required IconData icon,
   required String confirmLabel,
   String cancelLabel = 'Annuler',
-  Color tone = AgColors.text,
+  Color? tone,
   bool destructive = false,
   String? message,
   Widget? body,
   String Function()? confirmLabelOf,
   Listenable? repaintOn,
 }) async {
+  tone ??= AgColors.text;
   final result = await showDialog<bool>(
     context: context,
     barrierColor: AgColors.veil,
     builder: (dialogContext) => Dialog(
-      backgroundColor: AgColors.white,
+      backgroundColor: AgColors.card,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(

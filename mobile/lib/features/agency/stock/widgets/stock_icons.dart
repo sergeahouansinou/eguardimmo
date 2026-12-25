@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../ui/ag_glyph.dart';
 import '../models/movement_kind.dart';
 import '../models/stock_category.dart';
@@ -36,8 +38,13 @@ class const StockCategoryIcon(
   final StockCategory category, {
   super.key,
   final double size = 20,
-  final Color color = const Color(0xFF145A6B),
+  Color? color,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color =>
+      _color ??
+      EgBrightness.pick(const Color(0xFF145A6B), EgTokens.darkActionOnSubtle);
+
   @override
   Widget build(BuildContext context) {
     final glyph = switch (category) {

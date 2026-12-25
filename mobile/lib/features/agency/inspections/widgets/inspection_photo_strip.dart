@@ -30,10 +30,8 @@ class const InspectionPhotoStrip({
                   fit: BoxFit.cover,
                   cacheWidth: 240,
                   semanticLabel: 'Photo ${i + 1}',
-                  errorBuilder: (_, _, _) => const Icon(
-                    PlancheIcons.warning,
-                    color: PlancheColors.muted,
-                  ),
+                  errorBuilder: (_, _, _) =>
+                      Icon(PlancheIcons.warning, color: PlancheColors.muted),
                 ),
               ),
               Positioned(
@@ -86,7 +84,7 @@ class const InspectionPhotoStrip({
                 fill: const Color(0x0F1A6F84),
                 radius: 12,
                 strokeWidth: 1.5,
-                child: const FittedBox(
+                child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

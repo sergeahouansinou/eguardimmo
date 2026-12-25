@@ -44,13 +44,10 @@ class const PlaceLinkRow({
   required final VoidCallback onTap,
   final String? badge,
 }) extends StatelessWidget {
-  static final _labelStyle = AgText.of(14, 20, weight: FontWeight.w500);
-  static final _badgeStyle = AgText.of(
-    12,
-    16,
-    weight: FontWeight.w600,
-    color: AgColors.successDark,
-  );
+  static TextStyle get _labelStyle =>
+      AgText.of(14, 20, weight: FontWeight.w500);
+  static TextStyle get _badgeStyle =>
+      AgText.of(12, 16, weight: FontWeight.w600, color: AgColors.successDark);
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +85,7 @@ class const PlaceLinkRow({
                   Expanded(child: Text(label, style: _labelStyle)),
                   if (badge case final text?) Text(text, style: _badgeStyle),
                 ],
-                const Icon(AgIcons.chevron, size: 16, color: AgColors.muted),
+                Icon(AgIcons.chevron, size: 16, color: AgColors.muted),
               ],
             ),
           ),

@@ -49,7 +49,7 @@ class _ReasonFormState() extends State<_ReasonForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
               children: [
-                const Text(
+                Text(
                   'Le mouvement redevient à pointer.',
                   style: AgText.caption,
                 ),

@@ -21,7 +21,7 @@ class const LotPhotosCard({
     final cover = unit.coverPhotoId;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AgColors.white,
+        color: AgColors.card,
         borderRadius: BorderRadius.circular(AgLayout.radius),
         border: Border.all(color: AgColors.control),
       ),

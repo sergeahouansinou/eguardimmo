@@ -21,14 +21,14 @@ class const PlancheSearchField({
       constraints: const BoxConstraints(minHeight: 40),
       padding: const EdgeInsets.only(left: 12),
       decoration: BoxDecoration(
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         borderRadius: BorderRadius.circular(PlancheLayout.fieldRadius),
         border: Border.all(color: PlancheColors.box),
       ),
       child: Row(
         spacing: 8,
         children: [
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: Icon(
               PlancheIcons.search,
               size: 18,

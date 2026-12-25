@@ -8,7 +8,7 @@ import '../viewmodels/inspection_signature_viewmodel.dart';
 import 'signature_pad.dart';
 import 'signature_pad_frame.dart';
 
-const _stepTitle = TextStyle(
+TextStyle get _stepTitle => TextStyle(
   fontSize: 16,
   height: 22 / 16,
   fontWeight: FontWeight.w600,
@@ -29,7 +29,7 @@ class const SignatureInfoStep({
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: PlancheLayout.gap,
     children: [
-      const Column(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Informations du client', style: _stepTitle),
@@ -204,7 +204,7 @@ class const SignatureDoneStep({
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Signataires', style: PlancheText.t3),
+              Text('Signataires', style: PlancheText.t3),
               for (var i = 0; i < inspection.signatories.length; i++)
                 PlancheKvr(
                   label:

@@ -82,7 +82,7 @@ class _LeasesScreenState() extends State<LeasesScreen> {
                 Expanded(
                   child: Semantics(
                     header: true,
-                    child: const Text(
+                    child: Text(
                       'Contrats',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -166,7 +166,7 @@ class const _FilterButton({
         value: active ? 'actifs' : null,
         excludeSemantics: true,
         child: Material(
-          color: KitColors.white,
+          color: KitColors.card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
             side: BorderSide(
@@ -178,7 +178,7 @@ class const _FilterButton({
               borderRadius: BorderRadius.circular(10),
             ),
             onTap: onPressed,
-            child: const SizedBox.square(
+            child: SizedBox.square(
               dimension: 40,
               child: Icon(LeaseIcons.filter, size: 20, color: KitColors.accent),
             ),
@@ -215,7 +215,7 @@ class const _Leases({
           ),
         ],
         if (viewModel.loadingMore)
-          const Text('Chargement des baux suivants…', style: KitText.sub),
+          Text('Chargement des baux suivants…', style: KitText.sub),
         if (viewModel.moreError case final message?) ...[
           KitNote(text: message, color: KitColors.error),
           Align(
@@ -234,14 +234,14 @@ class const _Leases({
 class const _ListHeader() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 11,
       height: 14 / 11,
       fontWeight: FontWeight.w700,
       color: KitColors.muted,
     );
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 14),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         spacing: 8,

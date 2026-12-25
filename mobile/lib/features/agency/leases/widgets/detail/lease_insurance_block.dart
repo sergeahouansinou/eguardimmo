@@ -131,7 +131,7 @@ class const _Card({
         Row(
           spacing: 10,
           children: [
-            const SizedBox.square(
+            SizedBox.square(
               dimension: 24,
               child: Center(
                 child: Icon(
@@ -147,7 +147,7 @@ class const _Card({
                 children: [
                   Text(
                     _title(s),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 18 / 13,
                       fontWeight: FontWeight.w600,

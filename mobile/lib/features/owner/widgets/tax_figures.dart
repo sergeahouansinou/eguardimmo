@@ -22,11 +22,7 @@ class const TaxFigures({
               Expanded(
                 child: _Figure(label: receiptsLabel, value: receipts),
               ),
-              const VerticalDivider(
-                width: 1,
-                thickness: 1,
-                color: SpColors.line,
-              ),
+              VerticalDivider(width: 1, thickness: 1, color: SpColors.line),
               Expanded(
                 child: _Figure(label: chargesLabel, value: charges),
               ),
@@ -58,12 +54,12 @@ class const _Figure({required final String label, required final String value})
             child: Text(
               value,
               maxLines: 1,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 height: 28 / 20,
                 fontWeight: FontWeight.w600,
                 color: HomeColors.text,
-                fontFeatures: [FontFeature.tabularFigures()],
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),

@@ -25,18 +25,14 @@ class const HomeLink({
             children: [
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   height: 20 / 13,
                   fontWeight: FontWeight.w600,
                   color: HomeColors.accentDark,
                 ),
               ),
-              const Icon(
-                SpIcons.chevron,
-                size: 14,
-                color: HomeColors.accentDark,
-              ),
+              Icon(SpIcons.chevron, size: 14, color: HomeColors.accentDark),
             ],
           ),
         ),

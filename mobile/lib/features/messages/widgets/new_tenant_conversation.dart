@@ -128,7 +128,7 @@ class _FormState() extends State<_Form> {
                       size: PlancheAvatarSize.small,
                     ),
                     trailing: entry == option
-                        ? const Icon(
+                        ? Icon(
                             PlancheIcons.checkmark,
                             size: 20,
                             color: PlancheColors.accent,

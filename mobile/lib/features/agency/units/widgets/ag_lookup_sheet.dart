@@ -138,7 +138,7 @@ class _LookupSheetState<T>() extends State<_LookupSheet<T>> {
                   ),
                 for (var i = 0; i < visible.length; i++) ...[
                   if (i > 0)
-                    const SizedBox(
+                    SizedBox(
                       height: 1,
                       child: ColoredBox(color: AgColors.hairline),
                     ),
@@ -197,11 +197,7 @@ class const _LookupRow<T>({
               ),
               Opacity(
                 opacity: selected ? 1 : 0,
-                child: const Icon(
-                  AgIcons.check,
-                  size: 20,
-                  color: AgColors.accent,
-                ),
+                child: Icon(AgIcons.check, size: 20, color: AgColors.accent),
               ),
             ],
           ),

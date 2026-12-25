@@ -17,7 +17,7 @@ class const ContractSupplierPicker({
   @override
   Widget build(BuildContext context) {
     if (suppliers.isEmpty) {
-      return const PlancheNote(
+      return PlancheNote(
         text: 'Aucun fournisseur disponible : créez d’abord un fournisseur.',
         icon: PlancheIcons.warning,
         color: PlancheColors.error,

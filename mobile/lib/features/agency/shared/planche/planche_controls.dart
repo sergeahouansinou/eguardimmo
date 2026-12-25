@@ -32,7 +32,9 @@ class const PlancheSwitch({
               padding: const EdgeInsets.all(2),
               alignment: value ? Alignment.centerRight : Alignment.centerLeft,
               decoration: BoxDecoration(
-                color: value ? PlancheColors.accent : PlancheColors.switchOff,
+                color: value
+                    ? PlancheColors.accentFill
+                    : PlancheColors.switchOff,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Container(
@@ -108,7 +110,7 @@ class const PlancheCheck({
       height: 22,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: value ? PlancheColors.accent : Colors.transparent,
+        color: value ? PlancheColors.accentFill : Colors.transparent,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
           color: value ? PlancheColors.accent : PlancheColors.control,
@@ -173,7 +175,7 @@ class const PlancheSegments<T>({
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: value == selected
-                            ? PlancheColors.white
+                            ? PlancheColors.card
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(8),
                         border: value == selected
@@ -246,7 +248,7 @@ class const PlancheChip({
               decoration: BoxDecoration(
                 color: selected && !danger
                     ? PlancheColors.accentSoft
-                    : PlancheColors.white,
+                    : PlancheColors.card,
                 borderRadius: BorderRadius.circular(15),
                 border: Border.all(
                   color: selected ? accent : PlancheColors.border,
@@ -319,7 +321,7 @@ class const PlancheTabs({
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: PlancheColors.hairline)),
       ),
       child: Row(
@@ -369,7 +371,7 @@ class const PlancheTabs({
                               height: 2,
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  color: PlancheColors.accent,
+                                  color: PlancheColors.accentFill,
                                   borderRadius: BorderRadius.all(
                                     Radius.circular(2),
                                   ),
@@ -413,7 +415,7 @@ class const PlancheSteps({
                   height: 4,
                   decoration: BoxDecoration(
                     color: i < current
-                        ? PlancheColors.accent
+                        ? PlancheColors.accentFill
                         : PlancheColors.hairline,
                     borderRadius: BorderRadius.circular(2),
                   ),
@@ -449,7 +451,7 @@ class const PlancheProgress({
               child: FractionallySizedBox(
                 widthFactor: value.clamp(0, 1),
                 heightFactor: 1,
-                child: const ColoredBox(color: PlancheColors.accent),
+                child: ColoredBox(color: PlancheColors.accent),
               ),
             ),
           ),

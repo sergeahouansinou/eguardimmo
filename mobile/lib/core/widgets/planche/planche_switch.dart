@@ -15,7 +15,7 @@ class const PlancheSwitchTrack({super.key, required final bool value})
       width: 48,
       height: 28,
       decoration: BoxDecoration(
-        color: value ? PlancheColors.accent : PlancheColors.toggleOff,
+        color: value ? PlancheColors.accentFill : PlancheColors.toggleOff,
         borderRadius: BorderRadius.circular(14),
       ),
       child: AnimatedAlign(
@@ -25,7 +25,7 @@ class const PlancheSwitchTrack({super.key, required final bool value})
           padding: EdgeInsets.all(2),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: PlancheColors.white,
+              color: PlancheColors.onAccent,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(

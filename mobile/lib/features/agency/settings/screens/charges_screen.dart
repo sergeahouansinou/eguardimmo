@@ -131,7 +131,7 @@ class _ChargesFormState() extends State<_ChargesForm> {
                   ),
                 ],
               ),
-              const SettingsHint(
+              SettingsHint(
                 text: 'Une alerte de régularisation est envoyée à l’équipe avant l’échéance.',
                 icon: AgIcons.bell,
                 iconColor: AgC.warn,

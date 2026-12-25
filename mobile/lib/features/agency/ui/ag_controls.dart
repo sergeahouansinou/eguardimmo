@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'ag_icons.dart';
 import 'ag_style.dart';
 
@@ -16,14 +18,14 @@ class const AgSearchField({
     height: AgLayout.control,
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
-      color: AgColors.white,
+      color: AgColors.card,
       borderRadius: BorderRadius.circular(10),
       border: Border.all(color: AgColors.control),
     ),
     child: Row(
       spacing: 8,
       children: [
-        const Icon(AgIcons.search, size: 18, color: AgColors.muted),
+        Icon(AgIcons.search, size: 18, color: AgColors.muted),
         Expanded(
           child: Semantics(
             label: semanticLabel,
@@ -64,10 +66,10 @@ class const AgSquareButton({
       label: tooltip,
       excludeSemantics: true,
       child: Material(
-        color: AgColors.white,
+        color: AgColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: const BorderSide(color: AgColors.control),
+          side: BorderSide(color: AgColors.control),
         ),
         child: InkWell(
           customBorder: RoundedRectangleBorder(
@@ -148,10 +150,12 @@ class const AgChip({
             height: 30,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: selected ? AgColors.chipSelected : AgColors.white,
+              color: selected ? AgColors.chipSelected : AgColors.card,
               borderRadius: BorderRadius.circular(15),
               border: Border.all(
-                color: selected ? (tone ?? AgColors.accent) : AgColors.control,
+                color: selected
+                    ? (tone ?? AgColors.accentFill)
+                    : AgColors.control,
               ),
             ),
             child: Row(
@@ -214,7 +218,7 @@ class const AgSegments<T>({
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     decoration: value == selected
                         ? BoxDecoration(
-                            color: AgColors.white,
+                            color: AgColors.card,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: AgColors.control),
                           )
@@ -268,7 +272,7 @@ class const AgStatusSelect({
     final picked = await showMenu<int>(
       context: context,
       position: position,
-      color: AgColors.white,
+      color: AgColors.card,
       elevation: 8,
       shadowColor: const Color(0x290B2E38),
       surfaceTintColor: Colors.transparent,
@@ -276,7 +280,7 @@ class const AgStatusSelect({
       constraints: const BoxConstraints.tightFor(width: 190),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AgColors.control),
+        side: BorderSide(color: AgColors.control),
       ),
       items: [
         for (var i = 0; i < options.length; i++)
@@ -288,7 +292,7 @@ class const AgStatusSelect({
               decoration: BoxDecoration(
                 border: i == 0
                     ? null
-                    : const Border(top: BorderSide(color: AgColors.menuLine)),
+                    : Border(top: BorderSide(color: AgColors.menuLine)),
               ),
               child: SizedBox(
                 height: 44,
@@ -312,11 +316,7 @@ class const AgStatusSelect({
                       ),
                     ),
                     if (i == selected)
-                      const Icon(
-                        AgIcons.check,
-                        size: 16,
-                        color: AgColors.accent,
-                      ),
+                      Icon(AgIcons.check, size: 16, color: AgColors.accent),
                   ],
                 ),
               ),
@@ -341,7 +341,7 @@ class const AgStatusSelect({
           height: 36,
           padding: const EdgeInsets.only(left: 12, right: 8),
           decoration: BoxDecoration(
-            color: AgColors.white,
+            color: AgColors.card,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AgColors.control),
           ),
@@ -353,10 +353,13 @@ class const AgStatusSelect({
                 options[selected],
                 style: AgText.of(13, 18, weight: FontWeight.w600),
               ),
-              const Icon(
+              Icon(
                 AgIcons.chevronDown,
                 size: 13,
-                color: Color(0xFF5B7076),
+                color: EgBrightness.pick(
+                  const Color(0xFF5B7076),
+                  EgTokens.darkTextSubtle,
+                ),
               ),
             ],
           ),

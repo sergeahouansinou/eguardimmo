@@ -83,7 +83,7 @@ class _NewPasswordScreenState() extends State<NewPasswordScreen> {
           Center(
             child: Semantics(
               label: 'Vérification du lien',
-              child: const CircularProgressIndicator(color: AuthColors.accent),
+              child: CircularProgressIndicator(color: AuthColors.accent),
             ),
           ),
         ],

@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import '../home/home_style.dart';
 import 'map_style.dart';
 
-const _controlBorder = Border.fromBorderSide(
-  BorderSide(color: HomeColors.control),
-);
+Border get _controlBorder =>
+    Border.fromBorderSide(BorderSide(color: HomeColors.control));
 
 /// Champ de recherche posé sur la carte : ouvre l'écran de saisie du lieu.
 class const MapSearchBar({super.key, required final VoidCallback onTap})
@@ -28,11 +27,11 @@ class const MapSearchBar({super.key, required final VoidCallback onTap})
           constraints: const BoxConstraints(minHeight: MapLayout.searchHeight),
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: HomeColors.white,
+            color: HomeColors.card,
             borderRadius: BorderRadius.circular(12),
             border: _controlBorder,
           ),
-          child: const Row(
+          child: Row(
             spacing: 10,
             children: [
               Icon(HomeIcons.search, size: 19, color: HomeColors.muted),
@@ -90,9 +89,9 @@ class const MapRoundButton({
               children: [
                 Positioned.fill(
                   child: DecoratedBox(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: HomeColors.white,
+                      color: HomeColors.card,
                       border: _controlBorder,
                     ),
                     child: Icon(
@@ -121,9 +120,9 @@ class const _Badge(final int count) extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 5),
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: HomeColors.accent,
+      color: HomeColors.accentFill,
       borderRadius: BorderRadius.circular(9),
-      boxShadow: const [BoxShadow(color: HomeColors.white, spreadRadius: 1.5)],
+      boxShadow: [BoxShadow(color: HomeColors.card, spreadRadius: 1.5)],
     ),
     child: Text(
       '$count',
@@ -131,7 +130,7 @@ class const _Badge(final int count) extends StatelessWidget {
         fontSize: 11,
         height: 18 / 11,
         fontWeight: FontWeight.w700,
-        color: HomeColors.white,
+        color: HomeColors.onAccent,
       ),
     ),
   );
@@ -163,7 +162,7 @@ class const MapZonePill({
             constraints: const BoxConstraints(minHeight: 36),
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: HomeColors.white,
+              color: HomeColors.card,
               borderRadius: BorderRadius.circular(20),
               border: _controlBorder,
             ),
@@ -171,17 +170,13 @@ class const MapZonePill({
               mainAxisSize: MainAxisSize.min,
               spacing: 6,
               children: [
-                const Icon(
-                  MapIcons.zone,
-                  size: 16,
-                  color: HomeColors.accentDark,
-                ),
+                Icon(MapIcons.zone, size: 16, color: HomeColors.accentDark),
                 Flexible(
                   child: Text(
                     busy ? 'Recherche en cours…' : 'Rechercher dans cette zone',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 16 / 12,
                       fontWeight: FontWeight.w600,
@@ -220,7 +215,7 @@ class const MapCountChip({super.key, required final String text})
             constraints: const BoxConstraints(minHeight: 28),
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: HomeColors.white,
+              color: HomeColors.card,
               borderRadius: BorderRadius.circular(14),
               border: _controlBorder,
             ),
@@ -230,7 +225,7 @@ class const MapCountChip({super.key, required final String text})
                 text,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 16 / 12,
                   fontWeight: FontWeight.w500,

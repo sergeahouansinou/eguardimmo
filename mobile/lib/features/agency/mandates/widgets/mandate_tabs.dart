@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../kit/kit_style.dart';
 
 /// Onglets défilants de la fiche (.tbs.sc) : filet continu, soulignement
@@ -23,8 +25,15 @@ class const MandateTabs({
           container: true,
           label: 'Sections du mandat',
           child: DecoratedBox(
-            decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Color(0xFFDDE4E5))),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: EgBrightness.pick(
+                    const Color(0xFFDDE4E5),
+                    EgTokens.darkBorderDefault,
+                  ),
+                ),
+              ),
             ),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,

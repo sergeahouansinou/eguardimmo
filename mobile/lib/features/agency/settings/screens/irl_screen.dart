@@ -197,8 +197,8 @@ class _IrlFormState() extends State<_IrlForm> {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 6,
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 1),
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
                   child: Icon(AgIcons.info, size: 14, color: AgC.ok),
                 ),
                 Expanded(
@@ -208,7 +208,7 @@ class _IrlFormState() extends State<_IrlForm> {
                       children: [
                         TextSpan(
                           text: reference,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'monospace',
                             fontWeight: FontWeight.w600,
                             color: AgC.accentDark,
@@ -216,7 +216,7 @@ class _IrlFormState() extends State<_IrlForm> {
                         ),
                       ],
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 16 / 12,
                       color: AgC.muted,

@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
+
 abstract final class DetailColors() {
-  static const okTint = Color(0xFFECFDF3);
-  static const okText = Color(0xFF067647);
-  static const neutralTint = Color(0xFFE9EEF0);
-  static const neutralText = Color(0xFF0B2E38);
-  static const border = Color(0xFFDDE4E5);
-  static const topLine = Color(0x2414202A);
-  static const dockLine = Color(0x1F14202A);
+  static Color get okTint =>
+      EgBrightness.pick(const Color(0xFFECFDF3), EgTokens.darkSuccessBg);
+  static Color get okText =>
+      EgBrightness.pick(const Color(0xFF067647), EgTokens.darkSuccessBorder);
+  static Color get neutralTint =>
+      EgBrightness.pick(const Color(0xFFE9EEF0), EgTokens.darkBgMuted);
+  static Color get neutralText =>
+      EgBrightness.pick(const Color(0xFF0B2E38), EgTokens.darkTextMuted);
+  static Color get border =>
+      EgBrightness.pick(const Color(0xFFDDE4E5), EgTokens.darkBorderDefault);
+  static Color get topLine =>
+      EgBrightness.pick(const Color(0x2414202A), const Color(0x24FFFFFF));
+  static Color get dockLine =>
+      EgBrightness.pick(const Color(0x1F14202A), const Color(0x1FFFFFFF));
 }
 
 abstract final class DetailIcons() {

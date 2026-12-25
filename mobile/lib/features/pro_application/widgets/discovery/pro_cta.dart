@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/planche/planche.dart';
 import '../pro_colors.dart';
 
@@ -33,11 +35,14 @@ class const ProCta({super.key, required final VoidCallback onPressed})
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: pressed
-                      ? const Color(0xFFEAF2F4)
-                      : PlancheColors.white,
+                      ? EgBrightness.pick(
+                          const Color(0xFFEAF2F4),
+                          EgTokens.darkBgMuted,
+                        )
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(24),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 8,
                   children: [

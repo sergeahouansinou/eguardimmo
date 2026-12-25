@@ -275,7 +275,7 @@ class const TenantMoreLink({super.key, required final VoidCallback onTap})
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 40),
-        child: const Row(
+        child: Row(
           spacing: 8,
           children: [
             Icon(KitIcons.plusCircle, size: 18, color: KitColors.accentDark),

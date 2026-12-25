@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/state/idempotent_writes.dart';
+import '../../../../core/theme/brightness.dart';
 import '../../../sebook/widgets/home/home_style.dart';
 import '../../shared/planche/planche.dart';
 import '../../viewmodels/agency_access_viewmodels.dart';
@@ -15,18 +16,16 @@ bool canWriteSuppliers(BuildContext context) =>
 /// Message bref des fiches : la maquette peint chaque confirmation dans la
 /// couleur de l'action (nuit pour une suspension ou une résiliation, accent
 /// sinon).
-void showSupplierToast(
-  BuildContext context,
-  String message, {
-  Color color = PlancheColors.accent,
-}) {
+void showSupplierToast(BuildContext context, String message, {Color? color}) {
+  color ??= PlancheColors.accent;
   ScaffoldMessenger.of(context)
     ..clearSnackBars()
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         duration: const Duration(milliseconds: 1800),
-        backgroundColor: color,
+        closeIconColor: EgBrightness.pick(null, Colors.white),
+        backgroundColor: EgBrightness.fill(color),
         elevation: 8,
         margin: const EdgeInsets.fromLTRB(26, 0, 26, 92),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -57,8 +56,9 @@ void reportSupplierWrite(
   BuildContext context,
   WriteResult result,
   String success, {
-  Color color = PlancheColors.accent,
+  Color? color,
 }) {
+  color ??= PlancheColors.accent;
   if (!context.mounted) return;
   switch (result) {
     case WriteDone():
@@ -94,7 +94,7 @@ Future<bool> confirmSupplierAction(
         child: Container(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
           decoration: BoxDecoration(
-            color: PlancheColors.white,
+            color: PlancheColors.card,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -111,7 +111,7 @@ Future<bool> confirmSupplierAction(
                       header: true,
                       child: Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           height: 24 / 18,
                           fontWeight: FontWeight.w600,
@@ -124,7 +124,7 @@ Future<bool> confirmSupplierAction(
               ),
               Text(
                 message,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   height: 20 / 14,
                   color: PlancheColors.text2,

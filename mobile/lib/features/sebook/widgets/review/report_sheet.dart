@@ -95,8 +95,8 @@ class _ReportSheetState() extends State<ReportSheet> {
         Row(
           spacing: AppSpacing.sm,
           children: [
-            const DecoratedBox(
-              decoration: BoxDecoration(
+            DecoratedBox(
+              decoration: const BoxDecoration(
                 color: Color(0x1AB42318),
                 shape: BoxShape.circle,
               ),

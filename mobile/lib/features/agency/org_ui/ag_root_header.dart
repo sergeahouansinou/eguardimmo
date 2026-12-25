@@ -42,7 +42,7 @@ class const AgRootHeader({
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             height: 20 / 15,
                             fontWeight: FontWeight.w600,
@@ -81,7 +81,7 @@ class const _Ring({required final String initials}) extends StatelessWidget {
           child: Center(
             child: Text(
               initials,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: AgC.accentDark,

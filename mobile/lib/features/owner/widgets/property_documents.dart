@@ -56,7 +56,7 @@ class const _DocumentLine({
       child: Row(
         spacing: 10,
         children: [
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: SizedBox.square(
               dimension: 24,
               child: Center(

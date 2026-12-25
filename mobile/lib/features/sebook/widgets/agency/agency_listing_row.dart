@@ -57,7 +57,7 @@ class const AgencyListingRow({super.key, required final ListingSummary listing})
                         Row(
                           spacing: 3,
                           children: [
-                            const Icon(
+                            Icon(
                               PublicIcons.pin,
                               size: 13,
                               color: HomeColors.muted,

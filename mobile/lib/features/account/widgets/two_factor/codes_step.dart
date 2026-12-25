@@ -51,7 +51,7 @@ class _CodesStepState() extends State<CodesStep> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Codes de secours', style: PlancheText.t1),
+                      Text('Codes de secours', style: PlancheText.t1),
                       Text(
                         '${codes.length} codes à usage unique. Conservez-les hors de votre téléphone.',
                         style: PlancheText.t2,
@@ -89,7 +89,7 @@ class _CodesStepState() extends State<CodesStep> {
               label: 'J’ai conservé mes codes de secours en lieu sûr',
             ),
             if (_tried && !_saved)
-              const Text(
+              Text(
                 'Confirmez avoir conservé vos codes pour terminer.',
                 style: PlancheText.error,
               ),

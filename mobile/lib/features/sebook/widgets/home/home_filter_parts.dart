@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../models/place.dart';
 import '../../viewmodels/place_search_viewmodel.dart';
 import 'home_style.dart';
@@ -8,7 +10,7 @@ import 'home_style.dart';
 class const FilterHairline({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
-      const SizedBox(height: 1, child: ColoredBox(color: HomeColors.line));
+      SizedBox(height: 1, child: ColoredBox(color: HomeColors.line));
 }
 
 class const FilterTextAction({
@@ -64,7 +66,7 @@ class const FilterLabel(final String text, {super.key})
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(
+    style: TextStyle(
       fontSize: 13,
       height: 17 / 13,
       fontWeight: FontWeight.w500,
@@ -94,11 +96,7 @@ class const FilterInput({
       inputFormatters: numeric
           ? [FilteringTextInputFormatter.digitsOnly]
           : const [],
-      style: const TextStyle(
-        fontSize: 15,
-        height: 20 / 15,
-        color: HomeColors.text,
-      ),
+      style: TextStyle(fontSize: 15, height: 20 / 15, color: HomeColors.text),
       decoration: InputDecoration(
         hintText: hint,
         semanticCounterText: '',
@@ -109,7 +107,7 @@ class const FilterInput({
         enabledBorder: InputBorder.none,
         focusedBorder: InputBorder.none,
         contentPadding: const EdgeInsets.symmetric(vertical: 13),
-        hintStyle: const TextStyle(color: HomeColors.muted),
+        hintStyle: TextStyle(color: HomeColors.muted),
       ),
     ),
   );
@@ -147,18 +145,14 @@ class const FilterPlaceTag({
                     place.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: HomeColors.accentDark,
                     ),
                   ),
                 ),
-                const Icon(
-                  HomeIcons.close,
-                  size: 14,
-                  color: HomeColors.accentDark,
-                ),
+                Icon(HomeIcons.close, size: 14, color: HomeColors.accentDark),
               ],
             ),
           ),
@@ -188,7 +182,7 @@ class const FilterSuggestions({
           onTap: search.retry,
           child: Text(
             '${search.failure ?? 'Recherche indisponible.'} Réessayer',
-            style: const TextStyle(fontSize: 12, color: HomeColors.error),
+            style: TextStyle(fontSize: 12, color: HomeColors.error),
           ),
         ),
       );
@@ -208,20 +202,13 @@ class const FilterSuggestions({
                 child: Row(
                   spacing: 8,
                   children: [
-                    const Icon(
-                      HomeIcons.pin,
-                      size: 16,
-                      color: HomeColors.accentDark,
-                    ),
+                    Icon(HomeIcons.pin, size: 16, color: HomeColors.accentDark),
                     Expanded(
                       child: Text(
                         place.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: HomeColors.text,
-                        ),
+                        style: TextStyle(fontSize: 13, color: HomeColors.text),
                       ),
                     ),
                   ],
@@ -275,8 +262,8 @@ class const FilterPriceRow({
           ],
         ),
         if (invalid)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 8),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               'Le prix minimum doit être inférieur au prix maximum.',
               style: TextStyle(
@@ -346,7 +333,7 @@ class const FilterGuestsRow({
               child: Text(
                 '$guests',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 15, color: HomeColors.text),
+                style: TextStyle(fontSize: 15, color: HomeColors.text),
               ),
             ),
             FilterStepButton(
@@ -401,7 +388,12 @@ class const FilterApplyButton({
         height: 40,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: enabled ? HomeColors.accent : const Color(0xFFE3EAEC),
+          color: enabled
+              ? HomeColors.accentFill
+              : EgBrightness.pick(
+                  const Color(0xFFE3EAEC),
+                  EgTokens.darkBgDisabled,
+                ),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -411,7 +403,12 @@ class const FilterApplyButton({
             Icon(
               HomeIcons.apply,
               size: 18,
-              color: enabled ? HomeColors.white : const Color(0xFF7F9195),
+              color: enabled
+                  ? HomeColors.onAccent
+                  : EgBrightness.pick(
+                      const Color(0xFF7F9195),
+                      EgTokens.darkTextSubtle,
+                    ),
             ),
             Flexible(
               child: Text(
@@ -421,7 +418,12 @@ class const FilterApplyButton({
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: enabled ? HomeColors.white : const Color(0xFF7F9195),
+                  color: enabled
+                      ? HomeColors.onAccent
+                      : EgBrightness.pick(
+                          const Color(0xFF7F9195),
+                          EgTokens.darkTextSubtle,
+                        ),
                 ),
               ),
             ),

@@ -67,7 +67,7 @@ class const _Cell({required final PlancheKpi item, required final bool big})
       label: '${item.label} : ${item.value}',
       excludeSemantics: true,
       child: Container(
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,7 +140,7 @@ class const PlancheExpressBar({
       label: semanticLabel,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: PlancheColors.white,
+          color: PlancheColors.card,
           borderRadius: BorderRadius.circular(PlancheLayout.radius),
           border: Border.all(color: PlancheColors.border),
         ),
@@ -155,10 +155,7 @@ class const PlancheExpressBar({
                   children: [
                     for (var i = 0; i < items.length; i++) ...[
                       if (i > 0)
-                        const VerticalDivider(
-                          width: 1,
-                          color: PlancheColors.line,
-                        ),
+                        VerticalDivider(width: 1, color: PlancheColors.line),
                       Expanded(child: _ExpressButton(item: items[i])),
                     ],
                   ],
@@ -170,13 +167,13 @@ class const PlancheExpressBar({
                     horizontal: 14,
                     vertical: 9,
                   ),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     border: Border(top: BorderSide(color: PlancheColors.line)),
                   ),
                   child: Row(
                     spacing: 8,
                     children: [
-                      const Icon(
+                      Icon(
                         PlancheIcons.checkCircleFill,
                         size: 16,
                         color: PlancheColors.okDark,
@@ -199,7 +196,7 @@ class const PlancheExpressBar({
                                 minHeight: 32,
                                 minWidth: 44,
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: Text(
                                   'Annuler',
                                   style: TextStyle(
@@ -247,7 +244,7 @@ class const _ExpressButton({required final PlancheExpressItem item})
                   child: Text(
                     item.label,
                     maxLines: 1,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 14 / 12,
                       fontWeight: FontWeight.w600,

@@ -135,7 +135,7 @@ class const _StatGroup({required final List<_Stat> cells})
                     label: '${cell.label} : ${cell.value}',
                     excludeSemantics: true,
                     child: Container(
-                      color: PlancheColors.white,
+                      color: PlancheColors.card,
                       padding: const EdgeInsets.all(10),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

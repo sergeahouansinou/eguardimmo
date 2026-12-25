@@ -123,7 +123,7 @@ class _BodyState() extends State<_Body> {
             padding: const EdgeInsets.only(bottom: 6),
             child: Semantics(
               header: true,
-              child: const Text(
+              child: Text(
                 'Compte',
                 style: TextStyle(
                   fontSize: 26,

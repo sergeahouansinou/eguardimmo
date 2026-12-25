@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
 import '../../ui/ag_style.dart';
 import 'lot_controls.dart';
 import 'lot_icons.dart';
@@ -78,7 +79,9 @@ class const _HeroBadge({required final String label, required final bool dark})
     padding: const EdgeInsets.symmetric(horizontal: 8),
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: dark ? AgColors.warningDark : const Color(0xEBFFFFFF),
+      color: dark
+          ? AgColors.nightFill
+          : EgBrightness.pick(const Color(0xEBFFFFFF), const Color(0xEB1F1F1F)),
       borderRadius: BorderRadius.circular(6),
     ),
     child: Text(
@@ -89,7 +92,7 @@ class const _HeroBadge({required final String label, required final bool dark})
         12,
         16,
         weight: FontWeight.w600,
-        color: dark ? AgColors.white : AgColors.text,
+        color: dark ? AgColors.onAccent : AgColors.text,
       ),
     ),
   );

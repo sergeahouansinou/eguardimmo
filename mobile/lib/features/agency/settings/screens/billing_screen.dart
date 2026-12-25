@@ -113,7 +113,7 @@ class _BillingFormState() extends State<_BillingForm> {
           title: 'Références des documents',
           gap: 8,
           children: [
-            const Text(
+            Text(
               'Numérotation continue, par type et par année. Le format est verrouillé : des références ont déjà été générées.',
               style: AgText.caption,
             ),
@@ -158,7 +158,7 @@ class _BillingFormState() extends State<_BillingForm> {
           title: 'Taux de retard',
           gap: 8,
           children: [
-            const Text(
+            Text(
               'Appliqué aux loyers non réglés dans les délais.',
               style: AgText.caption,
             ),
@@ -254,25 +254,25 @@ class const _ReferenceRow({
         constraints: const BoxConstraints(minHeight: 40),
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: AgC.white,
+          color: AgC.card,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AgC.box),
         ),
         child: Row(
           spacing: 8,
           children: [
-            const Icon(SettingsIcons.deposit, size: 15, color: AgC.text2),
+            Icon(SettingsIcons.deposit, size: 15, color: AgC.text2),
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(fontSize: 13, color: AgC.text2),
+                style: TextStyle(fontSize: 13, color: AgC.text2),
               ),
             ),
             Flexible(
               child: Text(
                 format,
                 textAlign: TextAlign.end,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'monospace',

@@ -14,7 +14,7 @@ Future<bool> showUnitExitDialog(
     barrierColor: const Color(0x6614202A),
     useRootNavigator: true,
     builder: (dialogContext) => Dialog(
-      backgroundColor: KitColors.white,
+      backgroundColor: KitColors.card,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
@@ -26,7 +26,7 @@ Future<bool> showUnitExitDialog(
           children: [
             Semantics(
               header: true,
-              child: const Row(
+              child: Row(
                 spacing: 8,
                 children: [
                   Icon(MandateIcons.alert, size: 23, color: KitColors.error),
@@ -46,7 +46,7 @@ Future<bool> showUnitExitDialog(
             ),
             Text(
               '$name ne sera plus géré par l’agence à compter d’aujourd’hui. Les baux en cours restent consultables.',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 height: 20 / 14,
                 color: KitColors.text,

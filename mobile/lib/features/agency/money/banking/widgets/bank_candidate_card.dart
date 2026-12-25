@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/brightness.dart';
+import '../../../../../core/theme/tokens.dart';
 import '../../../org_ui/ag_badge.dart';
 import '../../../org_ui/ag_fields.dart';
 import '../../../org_ui/ag_style.dart';
@@ -32,9 +34,14 @@ class const BankCandidateCard({
           padding: const EdgeInsets.all(10),
           margin: const EdgeInsets.all(0),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFF1F6F7) : null,
+            color: selected
+                ? EgBrightness.pick(
+                    const Color(0xFFF1F6F7),
+                    EgTokens.darkBgMuted,
+                  )
+                : null,
             border: Border.all(
-              color: selected ? AgC.accent : Colors.transparent,
+              color: selected ? AgC.accentFill : Colors.transparent,
             ),
             borderRadius: BorderRadius.circular(12),
           ),
@@ -58,7 +65,7 @@ class const BankCandidateCard({
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               height: 20 / 13,
                               fontWeight: FontWeight.w600,
@@ -92,7 +99,7 @@ class const BankCandidateCard({
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           reasons!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             height: 14 / 11,
                             color: AgC.accentDark,

@@ -38,7 +38,7 @@ class const ProfileAvatar({
                     ),
                     child: Text(
                       PlancheAvatar.initialsOf(name),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w600,
                         color: PlancheColors.accentDark,

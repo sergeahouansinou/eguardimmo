@@ -65,11 +65,7 @@ class const _PickRow<T>({
               Expanded(child: Text(option.label, style: AgText.body)),
               Opacity(
                 opacity: selected ? 1 : 0,
-                child: const Icon(
-                  AgIcons.check,
-                  size: 18,
-                  color: AgColors.accent,
-                ),
+                child: Icon(AgIcons.check, size: 18, color: AgColors.accent),
               ),
             ],
           ),

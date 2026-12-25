@@ -31,11 +31,11 @@ class const HomeFilterButton({
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: HomeColors.white,
+                    color: HomeColors.card,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: HomeColors.control),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     HomeIcons.filter,
                     size: 20,
                     color: HomeColors.accentDark,
@@ -53,7 +53,7 @@ class const HomeFilterButton({
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       alignment: Alignment.center,
                       decoration: const BoxDecoration(
-                        color: HomeColors.accent,
+                        color: HomeColors.accentFill,
                         borderRadius: BorderRadius.all(Radius.circular(8)),
                       ),
                       child: Text(
@@ -62,7 +62,7 @@ class const HomeFilterButton({
                           fontSize: 10,
                           height: 14 / 10,
                           fontWeight: FontWeight.w600,
-                          color: HomeColors.white,
+                          color: HomeColors.onAccent,
                         ),
                       ),
                     ),

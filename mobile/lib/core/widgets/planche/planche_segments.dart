@@ -80,7 +80,7 @@ class const _Segment({
         padding: const EdgeInsets.symmetric(horizontal: 4),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: on ? PlancheColors.white : Colors.transparent,
+          color: on ? PlancheColors.card : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: on ? Border.all(color: PlancheColors.box) : null,
         ),

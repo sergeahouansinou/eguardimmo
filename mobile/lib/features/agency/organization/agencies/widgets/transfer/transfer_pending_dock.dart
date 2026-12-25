@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../../../../../core/theme/brightness.dart';
 import '../../../../org_ui/ag_style.dart';
 
 const _resend = IconData(0xf422, fontFamily: 'AuthIcons');
@@ -22,11 +23,25 @@ class const TransferPendingDock({
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(29),
-            border: Border.all(color: const Color(0x1F14202A)),
-            gradient: const LinearGradient(
+            border: Border.all(
+              color: EgBrightness.pick(
+                const Color(0x1F14202A),
+                const Color(0x1FFFFFFF),
+              ),
+            ),
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xB8FFFFFF), Color(0x80FFFFFF)],
+              colors: [
+                EgBrightness.pick(
+                  const Color(0xB8FFFFFF),
+                  const Color(0xB81F1F1F),
+                ),
+                EgBrightness.pick(
+                  const Color(0x80FFFFFF),
+                  const Color(0x801F1F1F),
+                ),
+              ],
             ),
           ),
           child: Padding(

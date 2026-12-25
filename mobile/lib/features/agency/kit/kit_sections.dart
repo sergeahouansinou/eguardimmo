@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'kit_style.dart';
 
 /// Titre de section (.sech) : libellé de 13 px suivi d'un filet, action facultative.
@@ -50,7 +52,7 @@ class const KitSection({
 class const _Rule() extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
-      const SizedBox(height: 1, child: ColoredBox(color: KitColors.line));
+      SizedBox(height: 1, child: ColoredBox(color: KitColors.line));
 }
 
 /// Registre (.reg, .lst) : un seul cadre blanc, un filet entre deux lignes.
@@ -59,13 +61,16 @@ class const KitRegister({
   required final List<Widget> children,
   final EdgeInsetsGeometry padding = EdgeInsets.zero,
   final double radius = 14,
-  final Color borderColor = KitColors.border,
+  Color? borderColor,
 }) extends StatelessWidget {
+  final Color? _borderColor = borderColor;
+  Color get borderColor => _borderColor ?? KitColors.border;
+
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: KitColors.white,
+        color: KitColors.card,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: borderColor),
       ),
@@ -75,8 +80,7 @@ class const KitRegister({
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0)
-              const Divider(height: 1, thickness: 1, color: KitColors.line),
+            if (i > 0) Divider(height: 1, thickness: 1, color: KitColors.line),
             children[i],
           ],
         ],
@@ -104,7 +108,7 @@ class const KitCard({
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: KitColors.white,
+        color: KitColors.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: KitColors.border),
       ),
@@ -131,7 +135,7 @@ class const KitKeyValue({
         decoration: BoxDecoration(
           border: last
               ? null
-              : const Border(bottom: BorderSide(color: KitColors.line)),
+              : Border(bottom: BorderSide(color: KitColors.line)),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 9),
@@ -146,7 +150,7 @@ class const KitKeyValue({
                   constraints: BoxConstraints(maxWidth: box.maxWidth * .55),
                   child: Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 20 / 13,
                       color: KitColors.muted,
@@ -248,8 +252,9 @@ class const KitHeadline({
 }
 
 class const KitHeadlineSpan(final String text, {final Color? tone}) {
-  static const accent = Color(0xFF1A6F84);
-  static const danger = KitColors.error;
+  static Color get accent =>
+      EgBrightness.pick(const Color(0xFF1A6F84), EgTokens.darkActionOnSubtle);
+  static Color get danger => KitColors.error;
 }
 
 /// État vide centré, sans cadre (.emp) : pastille d'icône, titre, message.
@@ -274,7 +279,7 @@ class const KitEmpty({
             Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: KitColors.accentPale,
                 shape: BoxShape.circle,
               ),
@@ -284,7 +289,7 @@ class const KitEmpty({
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 height: 20 / 15,
                 fontWeight: FontWeight.w600,
@@ -306,8 +311,11 @@ class const KitNote({
   super.key,
   required final String text,
   final IconData icon = KitIcons.warning,
-  final Color color = KitColors.muted,
+  Color? color,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? KitColors.muted;
+
   @override
   Widget build(BuildContext context) {
     return Row(

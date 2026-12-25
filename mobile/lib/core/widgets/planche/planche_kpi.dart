@@ -75,14 +75,14 @@ class const PlancheKpiGroup({super.key, required final List<PlancheKpi> items})
 
 class const _Rule() extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => const ExcludeSemantics(
+  Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox(height: 1, child: ColoredBox(color: PlancheColors.line)),
   );
 }
 
 class const _VRule() extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => const ExcludeSemantics(
+  Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox(width: 1, child: ColoredBox(color: PlancheColors.line)),
   );
 }

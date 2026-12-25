@@ -9,7 +9,7 @@ class const AuthFieldLabel(final String text, {super.key})
     TextSpan(
       text: text,
       style: AuthText.label,
-      children: const [
+      children: [
         TextSpan(
           text: ' *',
           style: TextStyle(color: AuthColors.error),
@@ -140,15 +140,21 @@ class const AuthOrDivider({super.key}) extends StatelessWidget {
     height: 20,
     child: Row(
       children: [
-        const Expanded(
-          child: ColoredBox(color: AuthColors.rule, child: SizedBox(height: 1)),
+        Expanded(
+          child: ColoredBox(
+            color: AuthColors.rule,
+            child: const SizedBox(height: 1),
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Text('OU', style: AuthText.or),
         ),
-        const Expanded(
-          child: ColoredBox(color: AuthColors.rule, child: SizedBox(height: 1)),
+        Expanded(
+          child: ColoredBox(
+            color: AuthColors.rule,
+            child: const SizedBox(height: 1),
+          ),
         ),
       ],
     ),
@@ -260,7 +266,7 @@ class const AuthToast(final String message, {super.key})
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: AuthColors.text,
+        color: AuthColors.inkFill,
         borderRadius: BorderRadius.circular(12),
         boxShadow: const [
           BoxShadow(

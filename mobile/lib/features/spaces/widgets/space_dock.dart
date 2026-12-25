@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'space_style.dart';
 
 class const DockAction({
@@ -39,11 +41,25 @@ class const SpDock({
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(25),
-            border: Border.all(color: const Color(0x1F14202A)),
-            gradient: const LinearGradient(
+            border: Border.all(
+              color: EgBrightness.pick(
+                const Color(0x1F14202A),
+                const Color(0x1FFFFFFF),
+              ),
+            ),
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xB8FFFFFF), Color(0x80FFFFFF)],
+              colors: [
+                EgBrightness.pick(
+                  const Color(0xB8FFFFFF),
+                  const Color(0xB81F1F1F),
+                ),
+                EgBrightness.pick(
+                  const Color(0x80FFFFFF),
+                  const Color(0x801F1F1F),
+                ),
+              ],
             ),
           ),
           child: Padding(
@@ -60,7 +76,7 @@ class const SpDock({
                         padding: const EdgeInsets.only(left: 14, right: 10),
                         child: Text(
                           hint!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             height: 14 / 11,
                             color: HomeColors.muted,
@@ -101,15 +117,23 @@ class const _Primary({
     final Color ink;
     BorderSide side = BorderSide.none;
     if (inactive) {
-      fill = const Color(0xFFE3EAEC);
+      fill = EgBrightness.pick(
+        const Color(0xFFE3EAEC),
+        EgTokens.darkBgDisabled,
+      );
       ink = SpColors.arrow;
     } else if (outlineDanger) {
-      fill = HomeColors.white;
+      fill = HomeColors.card;
       ink = HomeColors.error;
-      side = const BorderSide(color: Color(0xFFE4B8B3));
+      side = BorderSide(
+        color: EgBrightness.pick(
+          const Color(0xFFE4B8B3),
+          EgTokens.darkDangerBorder,
+        ),
+      );
     } else {
-      fill = HomeColors.accent;
-      ink = HomeColors.white;
+      fill = HomeColors.accentFill;
+      ink = HomeColors.onAccent;
     }
     return Semantics(
       button: true,

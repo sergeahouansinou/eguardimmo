@@ -30,7 +30,7 @@ class const PlancheCheck({
             height: 22,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: value ? PlancheColors.accent : Colors.transparent,
+              color: value ? PlancheColors.accentFill : Colors.transparent,
               borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: value ? PlancheColors.accent : PlancheColors.control,
@@ -41,7 +41,7 @@ class const PlancheCheck({
                 ? const Icon(
                     PlancheIcons.checkmark,
                     size: 14,
-                    color: PlancheColors.white,
+                    color: PlancheColors.onAccent,
                   )
                 : null,
           ),

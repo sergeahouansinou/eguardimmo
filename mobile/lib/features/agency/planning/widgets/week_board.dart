@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/theme/brightness.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../shared/planche/planche.dart';
 import '../models/planning_enums.dart';
@@ -21,8 +22,16 @@ class const WeekSelector({
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(width: .5, color: Color(0x2414202A))),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            width: .5,
+            color: EgBrightness.pick(
+              const Color(0x2414202A),
+              const Color(0x24FFFFFF),
+            ),
+          ),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -50,7 +59,7 @@ class const WeekSelector({
                           week.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             height: 18 / 13,
                             fontWeight: FontWeight.w600,
@@ -141,7 +150,7 @@ class const _DayColumn({
     return Container(
       width: WeekColumns.columnWidth,
       decoration: BoxDecoration(
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         borderRadius: BorderRadius.circular(PlancheLayout.radius),
         border: Border.all(color: PlancheColors.border),
       ),
@@ -157,9 +166,7 @@ class const _DayColumn({
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: isToday ? PlancheColors.accentSoft : null,
-                border: const Border(
-                  bottom: BorderSide(color: PlancheColors.line),
-                ),
+                border: Border(bottom: BorderSide(color: PlancheColors.line)),
               ),
               child: Column(
                 children: [
@@ -191,8 +198,8 @@ class const _DayColumn({
           ),
           Expanded(
             child: items.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.all(8),
+                ? Padding(
+                    padding: const EdgeInsets.all(8),
                     child: Text(
                       'Aucun',
                       style: TextStyle(
@@ -206,7 +213,7 @@ class const _DayColumn({
                     padding: EdgeInsets.zero,
                     itemCount: items.length,
                     separatorBuilder: (_, _) =>
-                        const Divider(height: 1, color: PlancheColors.line),
+                        Divider(height: 1, color: PlancheColors.line),
                     itemBuilder: (context, index) => _ItemCard(
                       item: items[index],
                       onOpenAssignment: onOpenAssignment,
@@ -307,7 +314,7 @@ class const _Card({
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 16 / 12,
                     fontWeight: FontWeight.w600,
@@ -328,7 +335,7 @@ class const _Card({
                     line.text,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       height: 14 / 11,
                       color: PlancheColors.text2,

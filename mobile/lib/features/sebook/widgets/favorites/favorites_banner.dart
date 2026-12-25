@@ -18,22 +18,18 @@ class const FavoritesBanner({super.key, required final int count})
       child: Container(
         constraints: const BoxConstraints(minHeight: 40),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: HomeColors.surface,
           border: Border(bottom: BorderSide(color: PublicColors.headerLine)),
         ),
         child: Row(
           spacing: 8,
           children: [
-            const Icon(
-              PublicIcons.heartFilled,
-              size: 16,
-              color: HomeColors.error,
-            ),
+            Icon(PublicIcons.heartFilled, size: 16, color: HomeColors.error),
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   height: 18 / 13,
                   color: HomeColors.text2,

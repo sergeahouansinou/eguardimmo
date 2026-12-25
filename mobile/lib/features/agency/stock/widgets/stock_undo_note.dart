@@ -14,7 +14,7 @@ class const StockUndoNote({
     liveRegion: true,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: AgColors.white,
+        color: AgColors.card,
         borderRadius: BorderRadius.circular(AgLayout.radius),
         border: Border.all(color: AgColors.control),
       ),
@@ -23,7 +23,7 @@ class const StockUndoNote({
         child: Row(
           spacing: 8,
           children: [
-            const Icon(StockIcons.done, size: 16, color: AgColors.successDark),
+            Icon(StockIcons.done, size: 16, color: AgColors.successDark),
             Expanded(
               child: Text(
                 message,

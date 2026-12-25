@@ -27,7 +27,7 @@ class const PlancheFieldGroup({super.key, required final List<Widget> children})
           children: [
             for (var i = 0; i < children.length; i++) ...[
               if (i > 0)
-                const ExcludeSemantics(
+                ExcludeSemantics(
                   child: SizedBox(
                     height: 1,
                     child: ColoredBox(color: PlancheColors.line),

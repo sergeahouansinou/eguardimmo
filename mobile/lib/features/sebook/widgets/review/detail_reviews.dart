@@ -99,14 +99,10 @@ class const _Loaded({
             child: Row(
               spacing: 4,
               children: [
-                const Icon(
-                  ReviewIcons.star,
-                  size: 16,
-                  color: HomeColors.accent,
-                ),
+                Icon(ReviewIcons.star, size: 16, color: HomeColors.accent),
                 Text(
                   reviewAverage(shown),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     height: 20 / 14,
                     fontWeight: FontWeight.w600,
@@ -115,7 +111,7 @@ class const _Loaded({
                 ),
                 Text(
                   '($count)',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     height: 20 / 14,
                     color: HomeColors.text2,
@@ -125,7 +121,7 @@ class const _Loaded({
             ),
           )
         else
-          const Text(
+          Text(
             'Aucun avis pour le moment.',
             style: TextStyle(
               fontSize: 14,
@@ -136,7 +132,7 @@ class const _Loaded({
         if (page.items.isNotEmpty)
           DecoratedBox(
             decoration: BoxDecoration(
-              color: HomeColors.white,
+              color: HomeColors.card,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: DetailColors.border),
             ),
@@ -145,8 +141,7 @@ class const _Loaded({
               child: Column(
                 children: [
                   for (final (index, review) in page.items.indexed) ...[
-                    if (index > 0)
-                      const Divider(height: 1, color: HomeColors.line),
+                    if (index > 0) Divider(height: 1, color: HomeColors.line),
                     ReviewTile(review: review),
                   ],
                 ],

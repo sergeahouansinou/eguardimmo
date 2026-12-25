@@ -40,7 +40,7 @@ class const InstallmentCard({
                     Row(
                       spacing: 6,
                       children: [
-                        const Icon(
+                        Icon(
                           SpIcons.receipt,
                           size: 16,
                           color: HomeColors.accentDark,
@@ -77,13 +77,13 @@ class const InstallmentCard({
                       value: i.charges.text,
                       strong: false,
                     ),
-                    const SizedBox(
+                    SizedBox(
                       height: 1,
                       child: ColoredBox(color: SpColors.line),
                     ),
                     Row(
                       children: [
-                        const Text(
+                        Text(
                           'Total',
                           style: TextStyle(
                             fontSize: 12,
@@ -160,7 +160,7 @@ class const _Amount({
       children: [
         TextSpan(
           text: '$label ',
-          style: const TextStyle(color: HomeColors.muted),
+          style: TextStyle(color: HomeColors.muted),
         ),
         TextSpan(
           text: value,

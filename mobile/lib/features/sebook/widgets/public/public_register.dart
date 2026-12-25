@@ -17,13 +17,13 @@ class const PublicRegister({super.key, required final List<Widget> children})
       child: ClipRRect(
         borderRadius: BorderRadius.circular(PublicLayout.radius - 1),
         child: Material(
-          color: HomeColors.white,
+          color: HomeColors.card,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (index, child) in children.indexed) ...[
                 if (index > 0)
-                  const SizedBox(
+                  SizedBox(
                     height: 1,
                     child: ColoredBox(color: PublicColors.line),
                   ),
@@ -60,7 +60,7 @@ class const PublicSectionTitle({
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   height: 18 / 13,
                   fontWeight: FontWeight.w600,
@@ -71,7 +71,7 @@ class const PublicSectionTitle({
           ),
           Expanded(
             child: rule
-                ? const SizedBox(
+                ? SizedBox(
                     height: 1,
                     child: ColoredBox(color: PublicColors.line),
                   )

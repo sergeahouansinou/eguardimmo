@@ -194,7 +194,7 @@ class const _Hero({required final LeaseEntry entry}) extends StatelessWidget {
                 children: [
                   Text(
                     entry.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       height: 24 / 17,
                       fontWeight: FontWeight.w700,
@@ -204,11 +204,7 @@ class const _Hero({required final LeaseEntry entry}) extends StatelessWidget {
                   Row(
                     spacing: 6,
                     children: [
-                      const Icon(
-                        SpIcons.building,
-                        size: 13,
-                        color: HomeColors.muted,
-                      ),
+                      Icon(SpIcons.building, size: 13, color: HomeColors.muted),
                       Expanded(
                         child: Text(
                           '${entry.lease.agencyName} · Bail ${entry.lease.reference}',

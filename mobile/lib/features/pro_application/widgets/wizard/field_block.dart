@@ -16,7 +16,7 @@ class const BlockLabel({
         style: PlancheText.groupedLabel,
         children: [
           if (isRequired)
-            const TextSpan(
+            TextSpan(
               text: '\u00a0*',
               style: TextStyle(color: PlancheColors.error),
             ),

@@ -45,7 +45,7 @@ class const PlancheIconButton({
           alignment: Alignment.center,
           decoration: boxed
               ? BoxDecoration(
-                  color: PlancheColors.white,
+                  color: PlancheColors.card,
                   borderRadius: BorderRadius.circular(
                     PlancheLayout.fieldRadius,
                   ),

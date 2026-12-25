@@ -29,11 +29,11 @@ class const LiveFeed({
                   width: 28,
                   height: 28,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AgColors.accentTint,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     AgIcons.info,
                     size: 14,
                     color: AgColors.accentDark,

@@ -16,16 +16,19 @@ class const HubFigureRow({
   required final VoidCallback onTap,
   final AgTone tone = AgTone.info,
   final String? figure,
-  final Color figureColor = AgC.text,
+  Color? figureColor,
   final bool loading = false,
   final String? failure,
 }) extends StatelessWidget {
+  final Color? _figureColor = figureColor;
+  Color get figureColor => _figureColor ?? AgC.text;
+
   @override
   Widget build(BuildContext context) {
     final failed = failure != null;
     final Widget trailing;
     if (failed) {
-      trailing = const Text(
+      trailing = Text(
         'Réessayer',
         style: TextStyle(
           fontSize: 13,
@@ -34,13 +37,13 @@ class const HubFigureRow({
         ),
       );
     } else if (loading || figure == null) {
-      trailing = const SizedBox(
+      trailing = SizedBox(
         width: 64,
         height: 14,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AgC.surface,
-            borderRadius: BorderRadius.all(Radius.circular(4)),
+            borderRadius: const BorderRadius.all(Radius.circular(4)),
           ),
         ),
       );

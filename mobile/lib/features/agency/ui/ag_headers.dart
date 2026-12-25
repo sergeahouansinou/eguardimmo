@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/router_manager.dart';
+import '../../../core/theme/brightness.dart';
 import '../../../core/utils/initials.dart';
 import '../../auth/viewmodels/session_viewmodel.dart';
 import '../../notifications/widgets/notification_bell.dart';
@@ -83,7 +84,7 @@ class const AgRootHeader({
             spacing: 2,
             children: [
               ...actions,
-              const NotificationBell(color: AgColors.text2),
+              NotificationBell(color: AgColors.text2),
             ],
           ),
         ],
@@ -108,7 +109,7 @@ class const AgAvatarRing({
             width: 34,
             height: 34,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AgColors.accentTint,
               shape: BoxShape.circle,
             ),
@@ -160,8 +161,16 @@ class const AgSubHeader({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: Color(0x2414202A), width: .5)),
+    decoration: BoxDecoration(
+      border: Border(
+        bottom: BorderSide(
+          color: EgBrightness.pick(
+            const Color(0x2414202A),
+            const Color(0x24FFFFFF),
+          ),
+          width: .5,
+        ),
+      ),
     ),
     child: Padding(
       padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
@@ -176,7 +185,7 @@ class const AgSubHeader({
               child: InkResponse(
                 radius: 26,
                 onTap: onBack ?? () => Navigator.maybePop(context),
-                child: const SizedBox.square(
+                child: SizedBox.square(
                   dimension: 44,
                   child: Center(
                     child: Icon(AgIcons.back, size: 22, color: AgColors.accent),

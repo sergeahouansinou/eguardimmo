@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../ui/ag_style.dart';
 
 /// Liste vide : pastille de 72 px, titre de 15 px et phrase d'aide de 12 px.
@@ -20,8 +22,11 @@ class const StockEmpty({
           width: 72,
           height: 72,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: Color(0xFFF1F9FB),
+          decoration: BoxDecoration(
+            color: EgBrightness.pick(
+              const Color(0xFFF1F9FB),
+              EgTokens.darkActionSubtle,
+            ),
             shape: BoxShape.circle,
           ),
           child: icon,

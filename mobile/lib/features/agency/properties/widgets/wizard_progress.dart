@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../ui/ag_icons.dart';
 import '../../ui/ag_style.dart';
 import '../viewmodels/property_wizard_viewmodel.dart';
@@ -17,7 +19,7 @@ class const WizardProgress({
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: const Color(0xFFFDF1F0),
+      color: EgBrightness.pick(const Color(0xFFFDF1F0), EgTokens.darkDangerBg),
       borderRadius: BorderRadius.circular(AgLayout.radius),
       border: Border.all(color: AgColors.error),
     ),

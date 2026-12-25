@@ -90,12 +90,12 @@ Future<ReminderChoice?> showReceiptReminders(
         Row(
           spacing: 10,
           children: [
-            const Icon(KitIcons.bell, size: 22, color: KitColors.okDark),
+            Icon(KitIcons.bell, size: 22, color: KitColors.okDark),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Historique des relances',
                     style: TextStyle(
                       fontSize: 15,
@@ -151,7 +151,7 @@ class const _ReminderRow({
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(vertical: 8),
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       border: Border(top: BorderSide(color: KitColors.line)),
     ),
     child: Row(
@@ -161,20 +161,20 @@ class const _ReminderRow({
           width: 28,
           height: 28,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: KitColors.accentTint,
             shape: BoxShape.circle,
           ),
           child: Text(
             '$index',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: KitColors.accentDark,
             ),
           ),
         ),
-        const Expanded(
+        Expanded(
           child: Text(
             'Relance',
             style: TextStyle(

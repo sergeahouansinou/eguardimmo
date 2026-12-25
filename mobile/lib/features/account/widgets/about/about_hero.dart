@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/planche/planche.dart';
 
 /// Bandeau `.hero` de la maquette 41 : trois vignettes à pictogramme et logo
@@ -40,11 +42,20 @@ class const _Tile() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment(-.35, -1),
-          end: Alignment(.35, 1),
-          colors: [Color(0xFFEDF5F7), Color(0xFFDCE9ED)],
+          begin: const Alignment(-.35, -1),
+          end: const Alignment(.35, 1),
+          colors: [
+            EgBrightness.pick(
+              const Color(0xFFEDF5F7),
+              EgTokens.darkActionSubtle,
+            ),
+            EgBrightness.pick(
+              const Color(0xFFDCE9ED),
+              EgTokens.darkBorderDefault,
+            ),
+          ],
         ),
       ),
       child: Center(
@@ -110,7 +121,7 @@ class const _Logo() extends StatelessWidget {
         height: 68,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: PlancheColors.accent,
+          color: PlancheColors.accentFill,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: PlancheColors.background, width: 4),
           boxShadow: const [
@@ -125,7 +136,7 @@ class const _Logo() extends StatelessWidget {
           child: Icon(
             PlancheIcons.building2Fill,
             size: 34,
-            color: PlancheColors.white,
+            color: PlancheColors.onAccent,
           ),
         ),
       ),

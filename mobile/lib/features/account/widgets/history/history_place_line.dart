@@ -11,7 +11,7 @@ class const HistoryPlaceLine({super.key, required final String text})
     return Row(
       spacing: 3,
       children: [
-        const ExcludeSemantics(
+        ExcludeSemantics(
           child: Icon(
             PlancheIcons.locationFill,
             size: 12,

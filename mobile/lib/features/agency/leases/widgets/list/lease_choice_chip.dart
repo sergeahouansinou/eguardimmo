@@ -24,7 +24,7 @@ class const LeaseChoiceChip({
           padding: const EdgeInsets.symmetric(horizontal: 12),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? KitColors.accentTint : KitColors.white,
+            color: selected ? KitColors.accentTint : KitColors.card,
             borderRadius: BorderRadius.circular(15),
             border: Border.all(
               color: selected ? Colors.transparent : KitColors.border,

@@ -80,7 +80,7 @@ class const _LeaseCard({
                             facts.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               height: 18 / 13,
                               fontWeight: FontWeight.w600,

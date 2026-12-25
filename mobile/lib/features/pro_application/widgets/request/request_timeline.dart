@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
 import '../../../../core/widgets/planche/planche.dart';
 import '../../models/pro_application.dart';
 import '../../models/pro_enums.dart';
@@ -103,18 +104,18 @@ class const _StepRow({required final _Step step, required final bool last})
   Widget build(BuildContext context) {
     final (fill, ink, icon) = switch (step.mark) {
       _Mark.done => (
-        PlancheColors.accent,
-        PlancheColors.white,
+        PlancheColors.accentFill,
+        PlancheColors.onAccent,
         PlancheIcons.checkmark,
       ),
       _Mark.current => (
         PlancheColors.warningTint,
-        PlancheColors.warning,
+        EgBrightness.pick(PlancheColors.nightFill, PlancheColors.text),
         PlancheIcons.clock,
       ),
       _Mark.bad => (
-        PlancheColors.error,
-        PlancheColors.white,
+        PlancheColors.errorFill,
+        PlancheColors.onAccent,
         PlancheIcons.xmark,
       ),
       _Mark.future => (
@@ -147,7 +148,7 @@ class const _StepRow({required final _Step step, required final bool last})
                     child: Icon(icon, size: 14, color: ink),
                   ),
                   if (!last)
-                    const Expanded(
+                    Expanded(
                       child: SizedBox(
                         width: 2,
                         child: ColoredBox(color: PlancheColors.line),

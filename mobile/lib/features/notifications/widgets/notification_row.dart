@@ -27,7 +27,7 @@ class const NotificationRow({
       builder: (context, pressed) => DecoratedBox(
         decoration: BoxDecoration(
           color: pressed ? PlancheColors.pressed : Colors.transparent,
-          border: const Border(bottom: BorderSide(color: PlancheColors.line)),
+          border: Border(bottom: BorderSide(color: PlancheColors.line)),
         ),
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -72,7 +72,7 @@ class const NotificationRow({
                         detail,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           height: 18 / 13,
                           color: PlancheColors.text2,
@@ -88,7 +88,7 @@ class const NotificationRow({
                     width: 8,
                     height: 8,
                     margin: const EdgeInsets.only(top: 6),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: PlancheColors.accent,
                       shape: BoxShape.circle,
                     ),

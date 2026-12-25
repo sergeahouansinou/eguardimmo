@@ -28,7 +28,7 @@ class const AgDashedButton({
             constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: AgC.white,
+              color: AgC.card,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(

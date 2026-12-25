@@ -42,7 +42,7 @@ class _NewChecklistFieldState() extends State<NewChecklistField> {
               Expanded(
                 child: Text(
                   widget.items[i],
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     height: 18 / 13,
                     color: PlancheColors.text,
@@ -57,7 +57,7 @@ class _NewChecklistFieldState() extends State<NewChecklistField> {
                   excludeSemantics: true,
                   child: InkResponse(
                     onTap: () => widget.onRemove(i),
-                    child: const SizedBox.square(
+                    child: SizedBox.square(
                       dimension: 40,
                       child: Icon(
                         PlancheIcons.minusCircle,

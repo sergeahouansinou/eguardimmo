@@ -7,8 +7,11 @@ class const SettingsHint({
   super.key,
   required final String text,
   final IconData icon = AgIcons.info,
-  final Color iconColor = AgC.ok,
+  Color? iconColor,
 }) extends StatelessWidget {
+  final Color? _iconColor = iconColor;
+  Color get iconColor => _iconColor ?? AgC.ok;
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -22,11 +25,7 @@ class const SettingsHint({
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              fontSize: 12,
-              height: 16 / 12,
-              color: AgC.muted,
-            ),
+            style: TextStyle(fontSize: 12, height: 16 / 12, color: AgC.muted),
           ),
         ),
       ],

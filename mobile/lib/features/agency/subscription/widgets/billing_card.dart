@@ -47,7 +47,7 @@ class const BillingCard({
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Moyen de paiement',
                         style: TextStyle(
                           fontSize: 13,
@@ -123,7 +123,7 @@ class const BillingCard({
       ),
     ],
     Failed<BillingIdentity?>() => [
-      const AgNote(
+      AgNote(
         icon: AgIcons.warning,
         color: AgC.error,
         text: 'L’identité légale n’a pas pu être chargée.',

@@ -16,7 +16,7 @@ enum BadgeTone() {
   Color color(AppPalette p) => switch (this) {
     ok => p.onSuccessSoft,
     info => p.onPrimarySoft,
-    warn => p.onAccent,
+    warn => p.onWarningSoft,
     danger => p.onDangerSoft,
     mute => p.textSubtle,
   };

@@ -33,7 +33,7 @@ class const ReservationMonthGrid({
                     child: Center(
                       child: Text(
                         letter,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: KitColors.muted,
@@ -87,12 +87,12 @@ class const _DayCell({
         ReservationFormat.shortDay(day) +
         (dots.isEmpty ? '' : ', ${ReservationFormat.stays(dots.length)}');
     final fill = selected
-        ? KitColors.accent
+        ? KitColors.accentFill
         : today
         ? KitColors.accent.withValues(alpha: .2)
         : null;
     final ink = selected
-        ? KitColors.white
+        ? KitColors.onAccent
         : today
         ? KitColors.accentDark
         : KitColors.text;

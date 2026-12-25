@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../org_ui/ag_style.dart';
 import '../models/report_figures.dart';
 
@@ -18,7 +20,10 @@ class const ReportBars({
   static (Color, Color) _colors(BarShade shade) => switch (shade) {
     BarShade.accent => (const Color(0xFF7FB8C7), AgC.accent),
     BarShade.light => (AgC.accentTint, const Color(0xFF7FB8C7)),
-    BarShade.mid => (const Color(0xFFBFD8DF), const Color(0xFF7FB8C7)),
+    BarShade.mid => (
+      EgBrightness.pick(const Color(0xFFBFD8DF), EgTokens.darkBorderToggle),
+      const Color(0xFF7FB8C7),
+    ),
     BarShade.danger => (AgC.dangerLine, AgC.error),
   };
 

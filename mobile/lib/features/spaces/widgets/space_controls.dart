@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'space_style.dart';
 
 /// Bouton plein de 40 px (rayon 20) ; en bas d'écran, utiliser [SpDock].
@@ -16,11 +18,11 @@ class const SpButton({
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
     final fill = outline
-        ? HomeColors.white
-        : (danger ? HomeColors.error : HomeColors.accent);
+        ? HomeColors.card
+        : (danger ? HomeColors.errorFill : HomeColors.accentFill);
     final ink = outline
         ? (danger ? HomeColors.error : HomeColors.accentDark)
-        : HomeColors.white;
+        : HomeColors.onAccent;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -32,7 +34,7 @@ class const SpButton({
           color: fill,
           shape: StadiumBorder(
             side: outline
-                ? const BorderSide(color: HomeColors.control)
+                ? BorderSide(color: HomeColors.control)
                 : BorderSide.none,
           ),
           child: InkWell(
@@ -129,10 +131,13 @@ class const SpIconButton({
   required final IconData icon,
   required final String label,
   required final VoidCallback? onPressed,
-  final Color color = HomeColors.text2,
+  Color? color,
   final double size = 20,
   final bool boxed = false,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? HomeColors.text2;
+
   @override
   Widget build(BuildContext context) {
     return Tooltip(
@@ -151,7 +156,7 @@ class const SpIconButton({
             alignment: Alignment.center,
             decoration: boxed
                 ? BoxDecoration(
-                    color: HomeColors.white,
+                    color: HomeColors.card,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: HomeColors.control),
                   )
@@ -178,14 +183,14 @@ class const SpSearch({
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: HomeColors.white,
+        color: HomeColors.card,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: HomeColors.control),
       ),
       child: Row(
         spacing: 8,
         children: [
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: Icon(SpIcons.search, size: 18, color: HomeColors.muted),
           ),
           Expanded(
@@ -197,7 +202,7 @@ class const SpSearch({
                 onChanged: onChanged,
                 textInputAction: TextInputAction.search,
                 maxLength: 80,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   height: 20 / 15,
                   color: HomeColors.text,
@@ -211,7 +216,7 @@ class const SpSearch({
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                  hintStyle: const TextStyle(color: HomeColors.muted),
+                  hintStyle: TextStyle(color: HomeColors.muted),
                 ),
               ),
             ),
@@ -266,7 +271,7 @@ class const SpChips<T>({
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: on ? HomeColors.chipSelected : HomeColors.white,
+                    color: on ? HomeColors.chipSelected : HomeColors.card,
                     borderRadius: BorderRadius.circular(15),
                     border: Border.all(
                       color: on ? HomeColors.accent : HomeColors.control,
@@ -329,7 +334,7 @@ class const SpSegments<T>({
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: value == selected
-                            ? HomeColors.white
+                            ? HomeColors.card
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(8),
                         border: value == selected
@@ -396,7 +401,7 @@ class const StatusSelect<T>({
         onSelected: onSelected,
         position: PopupMenuPosition.under,
         offset: const Offset(0, 6),
-        color: HomeColors.white,
+        color: HomeColors.card,
         surfaceTintColor: Colors.transparent,
         elevation: 8,
         shadowColor: const Color(0x290B2E38),
@@ -404,7 +409,7 @@ class const StatusSelect<T>({
         constraints: const BoxConstraints(minWidth: 190, maxWidth: 280),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: HomeColors.control),
+          side: BorderSide(color: HomeColors.control),
         ),
         itemBuilder: (context) => [
           for (var i = 0; i < options.length; i++)
@@ -424,7 +429,7 @@ class const StatusSelect<T>({
           constraints: const BoxConstraints(maxWidth: 168),
           padding: const EdgeInsets.only(left: 12, right: 8),
           decoration: BoxDecoration(
-            color: HomeColors.white,
+            color: HomeColors.card,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: active ? HomeColors.accent : HomeColors.control,
@@ -450,7 +455,12 @@ class const StatusSelect<T>({
               Icon(
                 SpIcons.chevronDown,
                 size: 13,
-                color: active ? HomeColors.accent : const Color(0xFF5B7076),
+                color: active
+                    ? HomeColors.accent
+                    : EgBrightness.pick(
+                        const Color(0xFF5B7076),
+                        EgTokens.darkTextSubtle,
+                      ),
               ),
             ],
           ),
@@ -471,9 +481,7 @@ class const _MenuLine<T>({
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: first
-              ? null
-              : const Border(top: BorderSide(color: SpColors.rule)),
+          border: first ? null : Border(top: BorderSide(color: SpColors.rule)),
         ),
         child: SizedBox(
           height: first ? 44 : 43,
@@ -495,16 +503,18 @@ class const _MenuLine<T>({
               ),
               Text(
                 '${option.count}',
-                style: const TextStyle(fontSize: 13, color: Color(0xFF5B7076)),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: EgBrightness.pick(
+                    const Color(0xFF5B7076),
+                    EgTokens.darkTextSubtle,
+                  ),
+                ),
               ),
               SizedBox(
                 width: 18,
                 child: on
-                    ? const Icon(
-                        SpIcons.check,
-                        size: 16,
-                        color: HomeColors.accent,
-                      )
+                    ? Icon(SpIcons.check, size: 16, color: HomeColors.accent)
                     : null,
               ),
             ],

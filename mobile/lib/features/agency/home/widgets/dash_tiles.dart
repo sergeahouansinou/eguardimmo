@@ -9,10 +9,16 @@ class const DashTileData({
   required final String value,
   required final String detail,
   required final VoidCallback onTap,
-  final Color valueColor = AgColors.text,
-  final Color detailColor = AgColors.muted,
+  Color? valueColor,
+  Color? detailColor,
   final double? ring,
-}) {}
+}) {
+  final Color? _valueColor = valueColor;
+  Color get valueColor => _valueColor ?? AgColors.text;
+
+  final Color? _detailColor = detailColor;
+  Color get detailColor => _detailColor ?? AgColors.muted;
+}
 
 /// Quatre indicateurs en grille 2 × 2, séparés par un filet de 1 px.
 class const DashTiles({super.key, required final List<DashTileData> tiles})
@@ -39,7 +45,7 @@ class const DashTiles({super.key, required final List<DashTileData> tiles})
                     Expanded(
                       child: col < tiles.length
                           ? _Tile(data: tiles[col])
-                          : const ColoredBox(color: AgColors.white),
+                          : ColoredBox(color: AgColors.card),
                     ),
                 ],
               ),
@@ -57,7 +63,7 @@ class const _Tile({required final DashTileData data}) extends StatelessWidget {
     label: '${data.label} : ${data.value}, ${data.detail}',
     excludeSemantics: true,
     child: Material(
-      color: AgColors.white,
+      color: AgColors.card,
       child: InkWell(
         onTap: data.onTap,
         child: Padding(

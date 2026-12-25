@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../ui/ag_style.dart';
 import '../models/stock_item.dart';
 import 'stock_icons.dart';
@@ -23,7 +25,7 @@ class const StockFacts({
     children: [
       for (final fact in facts)
         DecoratedBox(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: AgColors.line)),
           ),
           child: Padding(
@@ -132,8 +134,13 @@ class const StockLevelCard({
                 borderRadius: BorderRadius.circular(6),
                 child: Stack(
                   children: [
-                    const Positioned.fill(
-                      child: ColoredBox(color: Color(0xFFE0E0E0)),
+                    Positioned.fill(
+                      child: ColoredBox(
+                        color: EgBrightness.pick(
+                          const Color(0xFFE0E0E0),
+                          EgTokens.darkBgMuted,
+                        ),
+                      ),
                     ),
                     FractionallySizedBox(
                       widthFactor: item.percent / 100,
@@ -161,7 +168,7 @@ class const StockLowBanner({super.key, required final int minimum})
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
     decoration: BoxDecoration(
-      color: AgColors.white,
+      color: AgColors.card,
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: AgColors.control),
     ),
@@ -170,7 +177,7 @@ class const StockLowBanner({super.key, required final int minimum})
       child: Row(
         spacing: 10,
         children: [
-          const Icon(StockIcons.alert, size: 20, color: AgColors.error),
+          Icon(StockIcons.alert, size: 20, color: AgColors.error),
           Expanded(
             child: Text(
               'Stock en dessous du seuil minimum ($minimum). Réapprovisionnement recommandé.',
@@ -198,7 +205,7 @@ class const StockQuickAction({
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: filled ? AgColors.accent : Colors.transparent,
+        color: filled ? AgColors.accentFill : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
@@ -209,7 +216,7 @@ class const StockQuickAction({
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 6,
               children: [
-                Icon(icon, size: 18, color: filled ? AgColors.white : color),
+                Icon(icon, size: 18, color: filled ? AgColors.onAccent : color),
                 Flexible(
                   child: Text(
                     label,
@@ -219,7 +226,7 @@ class const StockQuickAction({
                       13,
                       20,
                       weight: FontWeight.w600,
-                      color: filled ? AgColors.white : color,
+                      color: filled ? AgColors.onAccent : color,
                     ),
                   ),
                 ),

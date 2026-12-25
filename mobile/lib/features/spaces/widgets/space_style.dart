@@ -1,21 +1,34 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import '../../sebook/widgets/home/home_style.dart';
 
 export '../../sebook/widgets/home/home_style.dart';
 
 abstract final class SpColors() {
-  static const line = Color(0xFFDFE6E7);
-  static const rule = Color(0xFFE6ECED);
-  static const dot = Color(0xFF9AAAAE);
-  static const okDark = Color(0xFF067647);
-  static const okTint = Color(0xFFECFDF3);
-  static const warnDark = Color(0xFF0B2E38);
-  static const warnTint = Color(0xFFE9EEF0);
-  static const infoTint = Color(0xFFF1F9FB);
-  static const errorTint = Color(0xFFFEF3F2);
-  static const track = Color(0xFFE9EEF0);
-  static const arrow = Color(0xFF7F9195);
+  static Color get line =>
+      EgBrightness.pick(const Color(0xFFDFE6E7), EgTokens.darkBorderDefault);
+  static Color get rule =>
+      EgBrightness.pick(const Color(0xFFE6ECED), EgTokens.darkBorderDefault);
+  static Color get dot =>
+      EgBrightness.pick(const Color(0xFF9AAAAE), EgTokens.darkTextSubtle);
+  static Color get okDark =>
+      EgBrightness.pick(const Color(0xFF067647), EgTokens.darkSuccessBorder);
+  static Color get okTint =>
+      EgBrightness.pick(const Color(0xFFECFDF3), EgTokens.darkSuccessBg);
+  static Color get warnDark =>
+      EgBrightness.pick(const Color(0xFF0B2E38), EgTokens.darkTextMuted);
+  static Color get warnTint =>
+      EgBrightness.pick(const Color(0xFFE9EEF0), EgTokens.darkBgMuted);
+  static Color get infoTint =>
+      EgBrightness.pick(const Color(0xFFF1F9FB), EgTokens.darkActionSubtle);
+  static Color get errorTint =>
+      EgBrightness.pick(const Color(0xFFFEF3F2), EgTokens.darkDangerBg);
+  static Color get track =>
+      EgBrightness.pick(const Color(0xFFE9EEF0), EgTokens.darkBgMuted);
+  static Color get arrow =>
+      EgBrightness.pick(const Color(0xFF7F9195), EgTokens.darkTextSubtle);
 }
 
 abstract final class SpIcons() {
@@ -71,51 +84,39 @@ abstract final class SpIcons() {
 }
 
 abstract final class SpText() {
-  static const title = TextStyle(
+  static TextStyle get title => TextStyle(
     fontSize: 26,
     height: 32 / 26,
     fontWeight: FontWeight.w600,
     color: HomeColors.text,
     letterSpacing: -.52,
   );
-  static const heading = TextStyle(
+  static TextStyle get heading => TextStyle(
     fontSize: 16,
     height: 24 / 16,
     fontWeight: FontWeight.w600,
     color: HomeColors.text,
   );
-  static const strong = TextStyle(
+  static TextStyle get strong => TextStyle(
     fontSize: 14,
     height: 20 / 14,
     fontWeight: FontWeight.w600,
     color: HomeColors.text,
     fontFeatures: [FontFeature.tabularFigures()],
   );
-  static const body = TextStyle(
-    fontSize: 14,
-    height: 20 / 14,
-    color: HomeColors.text,
-  );
-  static const support = TextStyle(
-    fontSize: 12,
-    height: 16 / 12,
-    color: HomeColors.muted,
-  );
-  static const tiny = TextStyle(
-    fontSize: 11,
-    height: 14 / 11,
-    color: HomeColors.muted,
-  );
-  static const amount = TextStyle(
+  static TextStyle get body =>
+      TextStyle(fontSize: 14, height: 20 / 14, color: HomeColors.text);
+  static TextStyle get support =>
+      TextStyle(fontSize: 12, height: 16 / 12, color: HomeColors.muted);
+  static TextStyle get tiny =>
+      TextStyle(fontSize: 11, height: 14 / 11, color: HomeColors.muted);
+  static TextStyle get amount => TextStyle(
     fontSize: 15,
     height: 20 / 15,
     fontWeight: FontWeight.w600,
     color: HomeColors.text,
     fontFeatures: [FontFeature.tabularFigures()],
   );
-  static const row = TextStyle(
-    fontSize: 13,
-    height: 18 / 13,
-    color: HomeColors.text,
-  );
+  static TextStyle get row =>
+      TextStyle(fontSize: 13, height: 18 / 13, color: HomeColors.text);
 }

@@ -79,7 +79,7 @@ class const AgencyTile({
                           Row(
                             spacing: 4,
                             children: [
-                              const Icon(_pin, size: 12, color: AgC.muted),
+                              Icon(_pin, size: 12, color: AgC.muted),
                               Expanded(
                                 child: Text(
                                   agency.address ?? 'Adresse non renseignée',

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'ag_badge.dart';
 import 'ag_style.dart';
 
@@ -51,13 +53,19 @@ class const AgInitials({super.key, required final String name})
         height: 32,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AgC.white,
+          color: AgC.card,
           shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFFBFD8DF), width: 1.5),
+          border: Border.all(
+            color: EgBrightness.pick(
+              const Color(0xFFBFD8DF),
+              EgTokens.darkBorderToggle,
+            ),
+            width: 1.5,
+          ),
         ),
         child: Text(
           of(name),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: AgC.accentDark,

@@ -21,7 +21,7 @@ class const MessageBubble({
 
   @override
   Widget build(BuildContext context) {
-    final ink = _out ? PlancheColors.white : PlancheColors.text;
+    final ink = _out ? PlancheColors.onAccent : PlancheColors.text;
     final images = [
       for (final a in message.attachments)
         if (a.mimeType.startsWith('image/')) a,
@@ -50,12 +50,12 @@ class const MessageBubble({
           button: onTap != null,
           label: 'Message de $who, $time',
           child: Material(
-            color: _out ? PlancheColors.accent : Colors.transparent,
+            color: _out ? PlancheColors.accentFill : Colors.transparent,
             shape: RoundedRectangleBorder(
               borderRadius: radius,
               side: _out
                   ? BorderSide.none
-                  : const BorderSide(color: PlancheColors.box),
+                  : BorderSide(color: PlancheColors.box),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -173,7 +173,7 @@ class const _Pictures({
                     color: PlancheColors.accentTint,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     PlancheIcons.photo,
                     size: 28,
                     color: PlancheColors.accent,

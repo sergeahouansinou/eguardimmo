@@ -158,11 +158,7 @@ class const _CountLine({
                 ),
               ),
               if (onAgencyTap != null)
-                const Icon(
-                  SpIcons.chevronDown,
-                  size: 12,
-                  color: HomeColors.muted,
-                ),
+                Icon(SpIcons.chevronDown, size: 12, color: HomeColors.muted),
             ],
           );
     return Row(

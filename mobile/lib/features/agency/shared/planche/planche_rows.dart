@@ -30,7 +30,7 @@ class const PlancheKvr({
         padding: EdgeInsets.symmetric(vertical: compact ? 3 : 9),
         decoration: BoxDecoration(
           border: divider && !compact
-              ? const Border(bottom: BorderSide(color: PlancheColors.line))
+              ? Border(bottom: BorderSide(color: PlancheColors.line))
               : null,
         ),
         child: Row(
@@ -99,9 +99,9 @@ class const PlancheSectionHeader({
               ),
               Expanded(
                 child: rule
-                    ? const ColoredBox(
+                    ? ColoredBox(
                         color: PlancheColors.line,
-                        child: SizedBox(height: 1),
+                        child: const SizedBox(height: 1),
                       )
                     : const SizedBox.shrink(),
               ),
@@ -140,7 +140,7 @@ class const PlancheCard({
     final body = boxed
         ? DecoratedBox(
             decoration: BoxDecoration(
-              color: PlancheColors.white,
+              color: PlancheColors.card,
               borderRadius: BorderRadius.circular(PlancheLayout.radius),
               border: Border.all(color: PlancheColors.border),
             ),
@@ -167,7 +167,7 @@ class const PlancheRegister({
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         borderRadius: BorderRadius.circular(PlancheLayout.radius),
         border: Border.all(color: PlancheColors.border),
       ),
@@ -180,9 +180,9 @@ class const PlancheRegister({
             children: [
               for (var i = 0; i < children.length; i++) ...[
                 if (i > 0)
-                  const ColoredBox(
+                  ColoredBox(
                     color: PlancheColors.line,
-                    child: SizedBox(height: 1),
+                    child: const SizedBox(height: 1),
                   ),
                 children[i],
               ],
@@ -243,7 +243,7 @@ class const PlancheListItem({
             ),
             ?trailing,
             if (chevron)
-              const ExcludeSemantics(
+              ExcludeSemantics(
                 child: Icon(
                   PlancheIcons.chevron,
                   size: 15,
@@ -284,8 +284,11 @@ class const PlancheNote({
   super.key,
   required final String text,
   final IconData icon = PlancheIcons.info,
-  final Color color = PlancheColors.muted,
+  Color? color,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? PlancheColors.muted;
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -309,10 +312,13 @@ class const PlancheMeta({
   super.key,
   required final String text,
   final IconData? icon,
-  final Color color = PlancheColors.muted,
+  Color? color,
   final FontWeight? weight,
   final int maxLines = 1,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? PlancheColors.muted;
+
   @override
   Widget build(BuildContext context) {
     return Row(

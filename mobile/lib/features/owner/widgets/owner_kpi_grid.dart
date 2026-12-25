@@ -8,9 +8,12 @@ class const OwnerKpi({
   required final String value,
   final Color? color,
   final IconData? icon,
-  final Color iconColor = HomeColors.muted,
+  Color? iconColor,
   final VoidCallback? onTap,
-}) {}
+}) {
+  final Color? _iconColor = iconColor;
+  Color get iconColor => _iconColor ?? HomeColors.muted;
+}
 
 /// Chiffres sur deux colonnes à filets : la dernière cellule d'un nombre impair
 /// occupe toute la ligne ; chaque cellule peut ouvrir un écran.
@@ -28,11 +31,7 @@ class const OwnerKpiGrid({super.key, required final List<OwnerKpi> items})
             children: [
               Expanded(child: _Cell(item: pair[0])),
               if (pair.length > 1) ...[
-                const VerticalDivider(
-                  width: 1,
-                  thickness: 1,
-                  color: SpColors.line,
-                ),
+                VerticalDivider(width: 1, thickness: 1, color: SpColors.line),
                 Expanded(child: _Cell(item: pair[1])),
               ],
             ],
@@ -58,7 +57,7 @@ class const _Cell({required final OwnerKpi item}) extends StatelessWidget {
               Expanded(
                 child: Text(
                   item.label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 16 / 12,
                     fontWeight: FontWeight.w500,

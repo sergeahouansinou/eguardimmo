@@ -37,7 +37,7 @@ class const PlancheStatusFilter<T>({
         tooltip: label,
         position: PopupMenuPosition.under,
         offset: const Offset(0, 6),
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         surfaceTintColor: Colors.transparent,
         elevation: 8,
         shadowColor: const Color(0x290B2E38),
@@ -45,7 +45,7 @@ class const PlancheStatusFilter<T>({
         constraints: const BoxConstraints(minWidth: 190, maxWidth: 280),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(PlancheLayout.cardRadius),
-          side: const BorderSide(color: PlancheColors.box),
+          side: BorderSide(color: PlancheColors.box),
         ),
         onSelected: onSelected,
         itemBuilder: (context) => [
@@ -58,9 +58,7 @@ class const PlancheStatusFilter<T>({
                 decoration: BoxDecoration(
                   border: index == 0
                       ? null
-                      : const Border(
-                          top: BorderSide(color: PlancheColors.line),
-                        ),
+                      : Border(top: BorderSide(color: PlancheColors.line)),
                 ),
                 child: Semantics(
                   selected: option.value == selected,
@@ -85,13 +83,13 @@ class const PlancheStatusFilter<T>({
                       if (option.count case final count?)
                         Text(
                           '$count',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: PlancheColors.muted,
                           ),
                         ),
                       if (option.value == selected)
-                        const ExcludeSemantics(
+                        ExcludeSemantics(
                           child: Icon(
                             PlancheIcons.checkmark,
                             size: 16,
@@ -114,7 +112,7 @@ class const PlancheStatusFilter<T>({
             constraints: const BoxConstraints(minWidth: 44),
             padding: const EdgeInsets.only(left: 12, right: 8),
             decoration: BoxDecoration(
-              color: PlancheColors.white,
+              color: PlancheColors.card,
               borderRadius: BorderRadius.circular(PlancheLayout.fieldRadius),
               border: Border.all(
                 color: active ? PlancheColors.accent : PlancheColors.box,

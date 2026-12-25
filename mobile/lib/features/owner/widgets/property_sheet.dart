@@ -32,7 +32,7 @@ Future<PropertyAction?> showPropertySheet(
               header: true,
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   height: 24 / 17,
                   fontWeight: FontWeight.w600,

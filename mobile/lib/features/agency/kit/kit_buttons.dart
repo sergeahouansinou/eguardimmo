@@ -15,7 +15,7 @@ class const KitButton({
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !busy;
-    final fill = danger ? KitColors.error : KitColors.accent;
+    final fill = danger ? KitColors.errorFill : KitColors.accentFill;
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -26,11 +26,11 @@ class const KitButton({
             dimension: 16,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: KitColors.white,
+              color: KitColors.onAccent,
             ),
           )
         else if (icon != null)
-          Icon(icon, size: 18, color: KitColors.white),
+          Icon(icon, size: 18, color: KitColors.onAccent),
         Flexible(
           child: Text(
             label,
@@ -40,7 +40,7 @@ class const KitButton({
               fontSize: 14,
               height: 20 / 14,
               fontWeight: FontWeight.w600,
-              color: KitColors.white,
+              color: KitColors.onAccent,
             ),
           ),
         ),
@@ -69,7 +69,7 @@ class const KitButton({
                 child: enabled
                     ? content
                     : DefaultTextStyle.merge(
-                        style: const TextStyle(color: KitColors.disabledText),
+                        style: TextStyle(color: KitColors.disabledText),
                         child: content,
                       ),
               ),
@@ -88,9 +88,12 @@ class const KitTextButton({
   required final VoidCallback? onPressed,
   final IconData? icon,
   final bool small = false,
-  final Color color = KitColors.accentDark,
+  Color? color,
   final bool busy = false,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? KitColors.accentDark;
+
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !busy;
@@ -149,9 +152,12 @@ class const KitIconButton({
   required final IconData icon,
   required final String tooltip,
   required final VoidCallback? onPressed,
-  final Color color = KitColors.accent,
+  Color? color,
   final double size = 22,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? KitColors.accent;
+
   @override
   Widget build(BuildContext context) {
     return Tooltip(

@@ -41,7 +41,7 @@ class const WeightedSegments<T>({
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: value == selected
-                          ? PlancheColors.white
+                          ? PlancheColors.card
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(8),
                       border: value == selected

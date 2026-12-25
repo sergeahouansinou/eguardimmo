@@ -19,7 +19,7 @@ class const HomeBigFigure({
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 4,
         children: [
-          const Text(
+          Text(
             'Loyers encaissés',
             style: TextStyle(
               fontSize: 12,
@@ -34,12 +34,12 @@ class const HomeBigFigure({
             child: Text(
               collected.text,
               maxLines: 1,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 height: 32 / 24,
                 fontWeight: FontWeight.w600,
                 color: HomeColors.text,
-                fontFeatures: [FontFeature.tabularFigures()],
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -71,14 +71,14 @@ class const HomeCollectionRate({
           Row(
             spacing: 6,
             children: [
-              const ExcludeSemantics(
+              ExcludeSemantics(
                 child: Icon(
                   OwnerIcons.rate,
                   size: 16,
                   color: HomeColors.accent,
                 ),
               ),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Taux d’encaissement',
                   style: TextStyle(
@@ -90,12 +90,12 @@ class const HomeCollectionRate({
               ),
               Text(
                 tenthsPercentText(tenths),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   height: 20 / 18,
                   fontWeight: FontWeight.w600,
                   color: HomeColors.text,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
@@ -109,14 +109,14 @@ class const HomeCollectionRate({
                 height: 6,
                 child: Stack(
                   children: [
-                    const Positioned.fill(
+                    Positioned.fill(
                       child: ColoredBox(color: HomeColors.accentTint),
                     ),
                     Positioned.fill(
                       child: FractionallySizedBox(
                         alignment: Alignment.centerLeft,
                         widthFactor: ratio,
-                        child: const ColoredBox(color: HomeColors.accent),
+                        child: ColoredBox(color: HomeColors.accent),
                       ),
                     ),
                   ],

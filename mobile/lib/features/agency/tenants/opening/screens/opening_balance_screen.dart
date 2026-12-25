@@ -222,10 +222,7 @@ class _OpeningBalanceScreenState() extends State<OpeningBalanceScreen> {
       primaryBusy: model.busy,
       onPrimary: () => _save(model),
       note: invalid
-          ? const Text(
-              'Corrigez les champs signalés en rouge.',
-              style: KitText.error,
-            )
+          ? Text('Corrigez les champs signalés en rouge.', style: KitText.error)
           : missing > 0
           ? KitDockCounter(
               count: missing,

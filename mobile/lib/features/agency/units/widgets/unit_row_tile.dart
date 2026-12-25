@@ -118,8 +118,8 @@ class const UnitRowTile({
                     ],
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(top: 2),
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
                   child: Icon(AgIcons.more, size: 18, color: AgColors.muted),
                 ),
               ],

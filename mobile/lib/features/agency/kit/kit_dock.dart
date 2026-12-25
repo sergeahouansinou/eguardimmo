@@ -2,6 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'kit_buttons.dart';
 import 'kit_style.dart';
 
@@ -51,9 +53,17 @@ class const KitDock({
           label: action.label,
           excludeSemantics: true,
           child: Material(
-            color: const Color(0xDBFFFFFF),
-            shape: const StadiumBorder(
-              side: BorderSide(color: Color(0xFFBFD8DF)),
+            color: EgBrightness.pick(
+              const Color(0xDBFFFFFF),
+              const Color(0xDB1F1F1F),
+            ),
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: EgBrightness.pick(
+                  const Color(0xFFBFD8DF),
+                  EgTokens.darkBorderToggle,
+                ),
+              ),
             ),
             child: InkWell(
               customBorder: const StadiumBorder(),
@@ -69,7 +79,7 @@ class const KitDock({
                       action.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: KitColors.accentDark,
@@ -89,9 +99,17 @@ class const KitDock({
         filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: const Color(0xB8FFFFFF),
+            color: EgBrightness.pick(
+              const Color(0xB8FFFFFF),
+              const Color(0xB81F1F1F),
+            ),
             borderRadius: BorderRadius.circular(25),
-            border: Border.all(color: const Color(0x1F14202A)),
+            border: Border.all(
+              color: EgBrightness.pick(
+                const Color(0x1F14202A),
+                const Color(0x1FFFFFFF),
+              ),
+            ),
           ),
           child: Padding(
             padding: const EdgeInsets.all(4),
@@ -150,7 +168,7 @@ class const _Solo({
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: enabled ? KitColors.accent : KitColors.disabledFill,
+        color: enabled ? KitColors.accentFill : KitColors.disabledFill,
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
@@ -161,7 +179,7 @@ class const _Solo({
                     dimension: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: KitColors.white,
+                      color: KitColors.onAccent,
                     ),
                   )
                 : Row(
@@ -173,7 +191,7 @@ class const _Solo({
                           icon,
                           size: 18,
                           color: enabled
-                              ? KitColors.white
+                              ? KitColors.onAccent
                               : KitColors.disabledText,
                         ),
                       Flexible(
@@ -185,7 +203,7 @@ class const _Solo({
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: enabled
-                                ? KitColors.white
+                                ? KitColors.onAccent
                                 : KitColors.disabledText,
                           ),
                         ),
@@ -261,7 +279,7 @@ class const KitDockCounter({
         children: [
           Text(
             '$count',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               height: 18 / 15,
               fontWeight: FontWeight.w600,

@@ -21,7 +21,7 @@ class const ActiveFiltersBar({
         children: [
           Text(
             '$count filtre${count > 1 ? 's' : ''} actif${count > 1 ? 's' : ''}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 16 / 12,
               fontWeight: FontWeight.w600,
@@ -40,7 +40,7 @@ class const ActiveFiltersBar({
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: HomeColors.error,
+                  color: HomeColors.errorFill,
                   borderRadius: BorderRadius.circular(15),
                 ),
                 child: const Text(
@@ -49,7 +49,7 @@ class const ActiveFiltersBar({
                     fontSize: 12,
                     height: 16 / 12,
                     fontWeight: FontWeight.w600,
-                    color: HomeColors.white,
+                    color: HomeColors.onAccent,
                   ),
                 ),
               ),

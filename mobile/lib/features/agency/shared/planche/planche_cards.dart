@@ -33,7 +33,7 @@ class const PlancheRegisterCard({
             ),
           ),
           if (chevron)
-            const SizedBox(
+            SizedBox(
               width: 34,
               child: ExcludeSemantics(
                 child: Center(

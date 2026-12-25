@@ -20,7 +20,7 @@ class const UnitChoiceCard({
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: KitColors.white,
+        color: KitColors.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: KitColors.border),
       ),
@@ -28,7 +28,7 @@ class const UnitChoiceCard({
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(property: property),
-          const Divider(height: 1, thickness: 1, color: KitColors.line),
+          Divider(height: 1, thickness: 1, color: KitColors.line),
           ..._content(),
         ],
       ),
@@ -66,8 +66,7 @@ class const UnitChoiceCard({
     }
     return [
       for (var i = 0; i < property.units.length; i++) ...[
-        if (i > 0)
-          const Divider(height: 1, thickness: 1, color: KitColors.line),
+        if (i > 0) Divider(height: 1, thickness: 1, color: KitColors.line),
         UnitChoiceRow(
           unit: property.units[i],
           selected: property.units[i].id == selectedId,

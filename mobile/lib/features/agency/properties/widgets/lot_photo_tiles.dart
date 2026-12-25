@@ -51,7 +51,7 @@ class const LotPhotoSquare({
                     child: Icon(
                       LotIcons.trash,
                       size: 16,
-                      color: AgColors.white,
+                      color: AgColors.onAccent,
                     ),
                   ),
                 ),

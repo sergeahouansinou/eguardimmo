@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../home/home_style.dart';
 
 /// Feuille modale détachée de la carte : 10 px sur les côtés, 18 px sous la
@@ -35,7 +37,7 @@ class const MapSheetFrame({super.key, required final Widget child})
     ),
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: HomeColors.white,
+        color: HomeColors.card,
         borderRadius: BorderRadius.circular(22),
         boxShadow: const [
           BoxShadow(
@@ -50,7 +52,7 @@ class const MapSheetFrame({super.key, required final Widget child})
         child: Stack(
           children: [
             Padding(padding: const EdgeInsets.only(top: 18), child: child),
-            const Positioned(
+            Positioned(
               top: 7,
               left: 0,
               right: 0,
@@ -60,8 +62,11 @@ class const MapSheetFrame({super.key, required final Widget child})
                   height: 5,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Color(0xFFC4CFD1),
-                      borderRadius: BorderRadius.all(Radius.circular(3)),
+                      color: EgBrightness.pick(
+                        const Color(0xFFC4CFD1),
+                        EgTokens.darkBorderToggle,
+                      ),
+                      borderRadius: const BorderRadius.all(Radius.circular(3)),
                     ),
                   ),
                 ),

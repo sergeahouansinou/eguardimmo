@@ -39,7 +39,7 @@ class const StockSelectRow({
                 ),
               ),
             ),
-            const Icon(AgIcons.chevronDown, size: 16, color: AgColors.muted),
+            Icon(AgIcons.chevronDown, size: 16, color: AgColors.muted),
           ],
         ),
       ),

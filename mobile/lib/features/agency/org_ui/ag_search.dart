@@ -16,14 +16,14 @@ class const AgSearchField({
       height: 42,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AgC.card,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AgC.box),
       ),
       child: Row(
         spacing: 8,
         children: [
-          const Icon(AgIcons.search, size: 18, color: AgC.muted),
+          Icon(AgIcons.search, size: 18, color: AgC.muted),
           Expanded(
             child: Semantics(
               label: semanticLabel ?? placeholder,
@@ -38,7 +38,7 @@ class const AgSearchField({
                   isDense: true,
                   border: InputBorder.none,
                   hintText: placeholder,
-                  hintStyle: const TextStyle(fontSize: 15, color: AgC.muted),
+                  hintStyle: TextStyle(fontSize: 15, color: AgC.muted),
                 ),
               ),
             ),
@@ -74,11 +74,11 @@ class const AgStatusSelect({
           onSelected: onSelected,
           position: PopupMenuPosition.under,
           offset: const Offset(0, 6),
-          color: Colors.white,
+          color: AgC.card,
           elevation: 8,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: AgC.box),
+            side: BorderSide(color: AgC.box),
           ),
           constraints: const BoxConstraints(minWidth: 190, maxWidth: 280),
           itemBuilder: (context) => [
@@ -104,7 +104,7 @@ class const AgStatusSelect({
                     if (i < counts.length && counts[i] != null)
                       Text(
                         '${counts[i]}',
-                        style: const TextStyle(fontSize: 13, color: AgC.muted),
+                        style: TextStyle(fontSize: 13, color: AgC.muted),
                       ),
                     Icon(
                       AgIcons.check,
@@ -119,7 +119,7 @@ class const AgStatusSelect({
             height: 36,
             padding: const EdgeInsets.only(left: 12, right: 8),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AgC.card,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: set ? AgC.accent : AgC.box),
             ),

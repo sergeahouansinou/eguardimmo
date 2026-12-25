@@ -50,7 +50,7 @@ class _ReportFilterSheetState() extends State<_ReportFilterSheet> {
         children: [
           Semantics(
             header: true,
-            child: const Text(
+            child: Text(
               'Filtrer les relevés',
               style: TextStyle(
                 fontSize: 17,
@@ -114,7 +114,7 @@ class const _Field({required final String label, required final Widget child})
     children: [
       Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           height: 16 / 12,
           fontWeight: FontWeight.w600,

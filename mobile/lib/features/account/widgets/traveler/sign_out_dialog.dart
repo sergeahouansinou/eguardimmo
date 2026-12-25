@@ -20,7 +20,7 @@ class const _SignOutDialog() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: HomeColors.white,
+      backgroundColor: HomeColors.card,
       surfaceTintColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -33,7 +33,7 @@ class const _SignOutDialog() extends StatelessWidget {
           children: [
             Semantics(
               header: true,
-              child: const Row(
+              child: Row(
                 spacing: 8,
                 children: [
                   ExcludeSemantics(
@@ -57,7 +57,7 @@ class const _SignOutDialog() extends StatelessWidget {
                 ],
               ),
             ),
-            const Text(
+            Text(
               'Vous êtes sur le point de vous déconnecter, voulez-vous continuer ?',
               style: TextStyle(
                 fontSize: 14,

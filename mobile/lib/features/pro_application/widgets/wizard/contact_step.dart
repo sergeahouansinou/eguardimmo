@@ -128,7 +128,7 @@ class const _Country() extends StatelessWidget {
         color: PlancheColors.surface,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: const Row(
+      child: Row(
         spacing: 8,
         children: [
           ExcludeSemantics(

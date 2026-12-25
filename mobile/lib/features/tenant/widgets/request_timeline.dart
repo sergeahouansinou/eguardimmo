@@ -90,7 +90,7 @@ class const RequestTimeline({
                       glyph: 13,
                     ),
                     if (i < entries.length - 1)
-                      const Expanded(
+                      Expanded(
                         child: SizedBox(
                           width: 2,
                           child: ColoredBox(color: SpColors.rule),

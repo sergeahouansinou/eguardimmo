@@ -21,14 +21,14 @@ class const ThreadSubjectBanner({
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         borderRadius: BorderRadius.circular(PlancheLayout.fieldRadius),
         border: Border.all(color: PlancheColors.box),
       ),
       child: Row(
         spacing: 10,
         children: [
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: Icon(
               PlancheIcons.docText,
               size: 16,
@@ -39,7 +39,7 @@ class const ThreadSubjectBanner({
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Objet', style: PlancheText.t3),
+                Text('Objet', style: PlancheText.t3),
                 Text(
                   summary.subject,
                   maxLines: 1,

@@ -27,7 +27,7 @@ class const AttestationNotice({
             Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: KitColors.nightTint,
                 shape: BoxShape.circle,
               ),
@@ -37,7 +37,7 @@ class const AttestationNotice({
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 height: 20 / 14,
                 fontWeight: FontWeight.w600,

@@ -26,7 +26,7 @@ class const StockLevelSummary({
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: AgColors.white,
+            color: AgColors.card,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: AgColors.control),
           ),
@@ -56,7 +56,7 @@ class const StockLevelSummary({
                 ),
               ),
               if (after != null) ...[
-                const Icon(StockIcons.arrow, size: 16, color: AgColors.muted),
+                Icon(StockIcons.arrow, size: 16, color: AgColors.muted),
                 Text(
                   '$after',
                   style: AgText.of(

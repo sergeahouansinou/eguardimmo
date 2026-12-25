@@ -35,15 +35,15 @@ class const PlancheButton({
     final fill = grey
         ? PlancheColors.disabledFill
         : solid
-        ? PlancheColors.error
+        ? PlancheColors.errorFill
         : danger
-        ? PlancheColors.white
-        : PlancheColors.accent;
+        ? PlancheColors.card
+        : PlancheColors.accentFill;
     final ink = grey
         ? PlancheColors.disabledText
         : danger
         ? PlancheColors.error
-        : PlancheColors.white;
+        : PlancheColors.onAccent;
     final glyph = compact ? null : icon;
     final style = PlancheText.button.copyWith(
       fontSize: compact ? 13 : 14,

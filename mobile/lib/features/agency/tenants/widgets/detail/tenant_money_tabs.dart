@@ -57,9 +57,7 @@ class const _ReceiptRow({
     final state = receipt.state;
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: last
-            ? null
-            : const Border(bottom: BorderSide(color: KitColors.line)),
+        border: last ? null : Border(bottom: BorderSide(color: KitColors.line)),
       ),
       child: Row(
         children: [
@@ -124,7 +122,7 @@ class const _ReceiptRow({
               excludeSemantics: true,
               child: InkWell(
                 onTap: onActions,
-                child: const SizedBox.square(
+                child: SizedBox.square(
                   dimension: 40,
                   child: Icon(
                     TenantIcons.more,
@@ -140,7 +138,7 @@ class const _ReceiptRow({
   }
 }
 
-const _strong = TextStyle(
+TextStyle get _strong => TextStyle(
   fontSize: 13,
   height: 18 / 13,
   fontWeight: FontWeight.w600,
@@ -168,7 +166,7 @@ class const TenantPaymentsList({
             decoration: BoxDecoration(
               border: i == payments.length - 1
                   ? null
-                  : const Border(bottom: BorderSide(color: KitColors.line)),
+                  : Border(bottom: BorderSide(color: KitColors.line)),
             ),
             child: Semantics(
               button: true,
@@ -182,7 +180,7 @@ class const TenantPaymentsList({
                   child: Row(
                     spacing: 10,
                     children: [
-                      const Icon(
+                      Icon(
                         TenantIcons.collect,
                         size: 20,
                         color: KitColors.okDark,

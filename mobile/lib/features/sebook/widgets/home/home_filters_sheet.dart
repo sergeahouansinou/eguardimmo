@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../models/amenity.dart';
 import '../../models/listing_enums.dart';
 import '../../models/listing_filters.dart';
@@ -178,7 +180,7 @@ class _HomeFiltersSheetState() extends State<HomeFiltersSheet> {
           padding: const EdgeInsets.fromLTRB(16, 22, 6, 4),
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Filtrer les annonces',
                   style: TextStyle(
@@ -206,7 +208,7 @@ class _HomeFiltersSheetState() extends State<HomeFiltersSheet> {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => Navigator.of(context).pop(),
-                  child: const SizedBox.square(
+                  child: SizedBox.square(
                     dimension: 44,
                     child: Icon(
                       HomeIcons.close,
@@ -224,9 +226,14 @@ class _HomeFiltersSheetState() extends State<HomeFiltersSheet> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: HomeColors.white,
+                color: HomeColors.card,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFDDE4E5)),
+                border: Border.all(
+                  color: EgBrightness.pick(
+                    const Color(0xFFDDE4E5),
+                    EgTokens.darkBorderDefault,
+                  ),
+                ),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -386,7 +393,7 @@ class _HomeFiltersSheetState() extends State<HomeFiltersSheet> {
         ),
         Container(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(top: BorderSide(color: HomeColors.line)),
           ),
           child: FilterApplyButton(

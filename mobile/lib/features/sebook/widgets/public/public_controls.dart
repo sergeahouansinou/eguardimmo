@@ -10,9 +10,12 @@ class const PublicTextAction({
   required final String label,
   required final VoidCallback onTap,
   final double fontSize = 14,
-  final Color color = HomeColors.accentDark,
+  Color? color,
   final TextDecoration? decoration,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? HomeColors.accentDark;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -62,7 +65,7 @@ class const PublicButton({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final foreground = filled ? HomeColors.white : HomeColors.accentDark;
+    final foreground = filled ? HomeColors.onAccent : HomeColors.accentDark;
     return Semantics(
       button: true,
       label: label,
@@ -77,7 +80,7 @@ class const PublicButton({
               height: PublicLayout.controlHeight,
               padding: EdgeInsets.symmetric(horizontal: filled ? 16 : 8),
               decoration: BoxDecoration(
-                color: filled ? HomeColors.accent : Colors.transparent,
+                color: filled ? HomeColors.accentFill : Colors.transparent,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -115,8 +118,11 @@ class const PublicIconButton({
   required final String label,
   required final VoidCallback onTap,
   final double size = 18,
-  final Color color = HomeColors.accent,
+  Color? color,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? HomeColors.accent;
+
   @override
   Widget build(BuildContext context) {
     return Tooltip(
@@ -156,7 +162,7 @@ class const PublicBadge({
       spacing: 5,
       children: [
         if (separated)
-          const Text(
+          Text(
             '·',
             style: TextStyle(
               fontSize: 12,
@@ -205,7 +211,7 @@ class const PublicEmpty({
           children: [
             ExcludeSemantics(
               child: DecoratedBox(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: PublicColors.circle,
                   shape: BoxShape.circle,
                 ),

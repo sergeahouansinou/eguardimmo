@@ -19,14 +19,14 @@ class const PublicSearchField({
       height: PublicLayout.controlHeight,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: HomeColors.white,
+        color: HomeColors.card,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: PublicColors.border),
       ),
       child: Row(
         spacing: 8,
         children: [
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: Icon(PublicIcons.search, size: 18, color: HomeColors.muted),
           ),
           Expanded(
@@ -38,7 +38,7 @@ class const PublicSearchField({
                 onChanged: onChanged,
                 maxLength: maxLength,
                 textInputAction: TextInputAction.search,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   height: 20 / 15,
                   color: HomeColors.text,
@@ -53,7 +53,7 @@ class const PublicSearchField({
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                  hintStyle: const TextStyle(color: HomeColors.muted),
+                  hintStyle: TextStyle(color: HomeColors.muted),
                 ),
               ),
             ),

@@ -15,6 +15,7 @@ import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/core/services/token_storage.dart';
 import 'package:eguardimmo/core/services/url_opener.dart';
 import 'package:eguardimmo/core/theme/app_theme.dart';
+import 'package:eguardimmo/core/theme/brightness_sync.dart';
 import 'package:eguardimmo/features/auth/services/auth_preferences_service.dart';
 import 'package:eguardimmo/features/auth/services/social_sign_in.dart';
 import 'package:eguardimmo/features/profiles/models/app_profile.dart';
@@ -90,6 +91,7 @@ Future<Harness> pumpApp(
   PdfRenderer? pdfRenderer,
   List<SingleChildWidget> extraProviders = const [],
   Route<Object?>? Function(RouteSettings settings)? extraRoute,
+  ThemeMode themeMode = ThemeMode.light,
 }) async {
   SharedPreferences.setMockInitialValues(preferences);
   await initializeDateFormatting('fr_FR');
@@ -153,6 +155,8 @@ Future<Harness> pumpApp(
         child: MaterialApp(
           navigatorKey: navigatorKey,
           theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: themeMode,
           locale: const Locale('fr', 'FR'),
           supportedLocales: const [Locale('fr', 'FR')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
@@ -167,7 +171,7 @@ Future<Harness> pumpApp(
               textScaler: TextScaler.linear(textScale),
               disableAnimations: disableAnimations,
             ),
-            child: child!,
+            child: EgBrightnessSync(child: child!),
           ),
         ),
       ),

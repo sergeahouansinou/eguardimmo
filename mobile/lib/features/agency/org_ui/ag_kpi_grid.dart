@@ -7,8 +7,11 @@ import 'ag_style.dart';
 class const AgKpi({
   required final String label,
   required final String value,
-  final Color color = AgC.text,
-}) {}
+  Color? color,
+}) {
+  final Color? _color = color;
+  Color get color => _color ?? AgC.text;
+}
 
 /// Grille de chiffres sur deux colonnes (`.kg`) : cadre blanc, filets de 1 px
 /// entre cellules ; une cellule seule en dernière ligne occupe toute la largeur.
@@ -26,7 +29,7 @@ class const AgKpiGrid({super.key, required final List<AgKpi> kpis})
             children: [
               for (var j = 0; j < pair.length; j++) ...[
                 if (j > 0)
-                  const ColoredBox(color: AgC.line, child: SizedBox(width: 1)),
+                  ColoredBox(color: AgC.line, child: const SizedBox(width: 1)),
                 Expanded(child: _Cell(kpi: pair[j])),
               ],
             ],
@@ -56,7 +59,7 @@ class const _Cell({required final AgKpi kpi}) extends StatelessWidget {
       label: '${kpi.label} : ${kpi.value}',
       excludeSemantics: true,
       child: ColoredBox(
-        color: AgC.white,
+        color: AgC.card,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Column(
@@ -65,7 +68,7 @@ class const _Cell({required final AgKpi kpi}) extends StatelessWidget {
             children: [
               Text(
                 kpi.label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 16 / 12,
                   fontWeight: FontWeight.w500,

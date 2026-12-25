@@ -47,7 +47,7 @@ class const _DetachedSheet({required final Widget child})
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: PlancheColors.white,
+          color: PlancheColors.card,
           borderRadius: BorderRadius.circular(PlancheLayout.sheetRadius),
         ),
         child: ClipRRect(
@@ -60,7 +60,7 @@ class const _DetachedSheet({required final Widget child})
                   padding: const EdgeInsets.fromLTRB(0, 18, 0, 28),
                   child: child,
                 ),
-                const Positioned(
+                Positioned(
                   top: 7,
                   left: 0,
                   right: 0,
@@ -71,7 +71,9 @@ class const _DetachedSheet({required final Widget child})
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: PlancheColors.switchOff,
-                          borderRadius: BorderRadius.all(Radius.circular(3)),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(3),
+                          ),
                         ),
                       ),
                     ),
@@ -96,7 +98,7 @@ class const PlancheSheetTitle(final String title, {super.key})
       header: true,
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 17,
           height: 24 / 17,
           fontWeight: FontWeight.w600,
@@ -170,7 +172,7 @@ class const PlancheSheetOption({
               if (selected || showCheck)
                 Opacity(
                   opacity: selected ? 1 : 0,
-                  child: const Icon(
+                  child: Icon(
                     PlancheIcons.check,
                     size: 20,
                     color: PlancheColors.accentDark,
@@ -226,7 +228,7 @@ class const PlancheDialog({
         child: Container(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
           decoration: BoxDecoration(
-            color: PlancheColors.white,
+            color: PlancheColors.card,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -257,7 +259,7 @@ class const PlancheDialog({
               if (message != null)
                 Text(
                   message!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     height: 20 / 14,
                     color: PlancheColors.text2,

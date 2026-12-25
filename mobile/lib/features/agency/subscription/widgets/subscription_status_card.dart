@@ -123,7 +123,7 @@ class const SubscriptionStatusCard({
                     text: left > 1
                         ? '$left jours restants'
                         : '$left jour restant',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AgC.text,
                     ),
@@ -170,7 +170,7 @@ class const SubscriptionStatusCard({
             'Vous gardez votre formule jusqu’à cette date. '
             'Aucune donnée n’est supprimée ni masquée.',
       ),
-      SubscriptionStatus.pastDue => const AgNote(
+      SubscriptionStatus.pastDue => AgNote(
         icon: AgIcons.warning,
         color: AgC.error,
         text:

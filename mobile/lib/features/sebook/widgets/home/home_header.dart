@@ -50,7 +50,9 @@ class const HomeHeader({
                             fontSize: 15,
                             height: 20 / 15,
                             fontWeight: FontWeight.w600,
-                            color: onDark ? HomeColors.white : HomeColors.text,
+                            color: onDark
+                                ? HomeColors.onAccent
+                                : HomeColors.text,
                           ),
                         ),
                         Text(
@@ -74,7 +76,9 @@ class const HomeHeader({
             _SignInButton(onDark: onDark)
           else if (user != null)
             _SpaceButton(onDark: onDark),
-          NotificationBell(color: onDark ? HomeColors.white : HomeColors.text2),
+          NotificationBell(
+            color: onDark ? HomeColors.onAccent : HomeColors.text2,
+          ),
         ],
       ),
     );
@@ -105,7 +109,7 @@ class const _SignInButton({required final bool onDark})
               child: Icon(
                 HomeIcons.account,
                 size: 22,
-                color: onDark ? HomeColors.white : HomeColors.accentDark,
+                color: onDark ? HomeColors.onAccent : HomeColors.accentDark,
               ),
             ),
           ),
@@ -138,7 +142,7 @@ class const _SpaceButton({required final bool onDark}) extends StatelessWidget {
                 child: Icon(
                   HomeIcons.space,
                   size: 20,
-                  color: onDark ? HomeColors.white : HomeColors.accentDark,
+                  color: onDark ? HomeColors.onAccent : HomeColors.accentDark,
                 ),
               ),
             ),

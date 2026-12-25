@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/planche/planche.dart';
 import '../../models/security_level.dart';
 
@@ -48,12 +50,17 @@ class const SecurityLevelCard({super.key, required final SecurityLevel level})
                 height: 6,
                 child: Stack(
                   children: [
-                    const Positioned.fill(
-                      child: ColoredBox(color: Color(0xFFE3F1F5)),
+                    Positioned.fill(
+                      child: ColoredBox(
+                        color: EgBrightness.pick(
+                          const Color(0xFFE3F1F5),
+                          EgTokens.darkActionSubtle,
+                        ),
+                      ),
                     ),
                     FractionallySizedBox(
                       widthFactor: level.fraction,
-                      child: const ColoredBox(color: PlancheColors.accent),
+                      child: ColoredBox(color: PlancheColors.accent),
                     ),
                   ],
                 ),

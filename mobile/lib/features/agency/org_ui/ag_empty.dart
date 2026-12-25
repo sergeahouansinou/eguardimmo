@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'ag_style.dart';
 
 /// Liste vide : cercle teinté, titre, phrase d'aide, sans cadre.
@@ -19,9 +21,12 @@ class const AgEmpty({
           Container(
             width: 72,
             height: 72,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Color(0xFFF1F9FB),
+              color: EgBrightness.pick(
+                const Color(0xFFF1F9FB),
+                EgTokens.darkActionSubtle,
+              ),
             ),
             child: Icon(icon, size: 32, color: AgC.accent),
           ),
@@ -29,7 +34,7 @@ class const AgEmpty({
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               height: 20 / 15,
               fontWeight: FontWeight.w600,

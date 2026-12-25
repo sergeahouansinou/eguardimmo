@@ -67,7 +67,7 @@ class const _Row({
         decoration: BoxDecoration(
           border: last
               ? null
-              : const Border(bottom: BorderSide(color: PublicColors.line)),
+              : Border(bottom: BorderSide(color: PublicColors.line)),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 9),
@@ -81,7 +81,7 @@ class const _Row({
                   constraints: BoxConstraints(maxWidth: box.maxWidth * .45),
                   child: Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 20 / 13,
                       color: HomeColors.muted,
@@ -92,7 +92,7 @@ class const _Row({
                   child: Text(
                     value,
                     textAlign: TextAlign.right,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 20 / 13,
                       fontWeight: FontWeight.w600,

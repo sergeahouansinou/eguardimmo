@@ -12,8 +12,11 @@ class const PostAction({
   required final VoidCallback onTap,
   final bool selected = false,
   final int? count,
-  final Color color = PostColors.muted,
+  Color? color,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? PostColors.muted;
+
   @override
   Widget build(BuildContext context) {
     final shown = count;

@@ -14,7 +14,7 @@ class const PlaceSuggestionsList({
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AgColors.white,
+      color: AgColors.card,
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: AgColors.control),
     ),
@@ -47,7 +47,7 @@ class const PlaceSuggestionsList({
                   child: Row(
                     spacing: 10,
                     children: [
-                      const Icon(
+                      Icon(
                         AgExtraIcons.edit,
                         size: 18,
                         color: AgColors.accentDark,
@@ -80,7 +80,7 @@ class const PlaceSuggestionsList({
                     child: Row(
                       spacing: 10,
                       children: [
-                        const Icon(
+                        Icon(
                           AgExtraIcons.mapPin,
                           size: 18,
                           color: AgColors.accent,

@@ -116,10 +116,7 @@ class _RequestDetailScreenState() extends State<RequestDetailScreen> {
                         KvEntry('Motif', reason),
                     ],
                   ),
-                  const SizedBox(
-                    height: 1,
-                    child: ColoredBox(color: SpColors.line),
-                  ),
+                  SizedBox(height: 1, child: ColoredBox(color: SpColors.line)),
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
                     child: Text(
@@ -157,7 +154,7 @@ class _RequestDetailScreenState() extends State<RequestDetailScreen> {
                 liveRegion: true,
                 child: Text(
                   message,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 16 / 12,
                     color: HomeColors.error,
@@ -251,7 +248,7 @@ class const _Composer({
             height: 40,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: HomeColors.white,
+              color: HomeColors.card,
               border: Border.all(color: HomeColors.control),
               borderRadius: BorderRadius.circular(10),
             ),

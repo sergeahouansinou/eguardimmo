@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
 import 'planche_icons.dart';
 import 'planche_style.dart';
 
@@ -71,7 +72,7 @@ class const PlancheListHeader({
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   height: 20 / 15,
                   fontWeight: FontWeight.w600,
@@ -137,13 +138,13 @@ class const _Ring({
               width: 34,
               height: 34,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: PlancheColors.accentTint,
                 shape: BoxShape.circle,
               ),
               child: Text(
                 initials,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: PlancheColors.accentDark,
@@ -191,9 +192,17 @@ class const PlancheDetailHeader({
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: PlancheColors.background,
-        border: Border(bottom: BorderSide(width: .5, color: Color(0x2414202A))),
+        border: Border(
+          bottom: BorderSide(
+            width: .5,
+            color: EgBrightness.pick(
+              const Color(0x2414202A),
+              const Color(0x24FFFFFF),
+            ),
+          ),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
@@ -210,7 +219,7 @@ class const PlancheDetailHeader({
                       onBack ??
                       () => Navigator.maybeOf(context)?.maybePop<Object?>(),
                   radius: 24,
-                  child: const SizedBox.square(
+                  child: SizedBox.square(
                     dimension: 44,
                     child: Icon(
                       PlancheIcons.back,

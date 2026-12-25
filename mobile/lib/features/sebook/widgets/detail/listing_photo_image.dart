@@ -23,9 +23,11 @@ class const ListingPhotoImage({
       gaplessPlayback: true,
       loadingBuilder: (context, child, progress) => progress == null
           ? child
-          : const ColoredBox(
+          : ColoredBox(
               color: HomeColors.thumbBottom,
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              child: const Center(
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
             ),
       errorBuilder: (context, error, stack) =>
           const ListingPlaceholder(iconFactor: .2),

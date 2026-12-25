@@ -48,7 +48,7 @@ class const _UnitBlock({required final ReportUnitFigures figures})
                       figures.unit.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         height: 20 / 13,
                         fontWeight: FontWeight.w600,
@@ -90,15 +90,16 @@ class const _UnitBlock({required final ReportUnitFigures figures})
 class const _UnitLine(
   final String label,
   final String value, {
-  final Color color = HomeColors.text,
+  Color? color,
   final bool last = false,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? HomeColors.text;
+
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      border: last
-          ? null
-          : const Border(bottom: BorderSide(color: SpColors.line)),
+      border: last ? null : Border(bottom: BorderSide(color: SpColors.line)),
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
@@ -109,7 +110,7 @@ class const _UnitLine(
           Flexible(
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 20 / 13,
                 color: HomeColors.muted,
@@ -181,7 +182,7 @@ class const _MovementRow({required final ReportMovement movement})
                     line.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 20 / 13,
                       fontWeight: FontWeight.w500,
@@ -242,7 +243,7 @@ class const ReportReceiptsTab({super.key, required final ReportDetail report})
               child: Row(
                 spacing: 12,
                 children: [
-                  const ExcludeSemantics(
+                  ExcludeSemantics(
                     child: Icon(
                       SpIcons.receipt,
                       size: 24,
@@ -257,7 +258,7 @@ class const ReportReceiptsTab({super.key, required final ReportDetail report})
                           receipts[i].number,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             height: 20 / 13,
                             fontWeight: FontWeight.w600,
@@ -271,7 +272,7 @@ class const ReportReceiptsTab({super.key, required final ReportDetail report})
                       ],
                     ),
                   ),
-                  const FinanceTag(label: 'Payée', color: SpColors.okDark),
+                  FinanceTag(label: 'Payée', color: SpColors.okDark),
                 ],
               ),
             ),

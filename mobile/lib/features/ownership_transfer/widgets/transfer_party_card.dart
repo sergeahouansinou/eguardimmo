@@ -42,7 +42,7 @@ class const TransferPartyCard({
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: mine ? PlancheColors.white : null,
+          color: mine ? PlancheColors.card : null,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: mine ? PlancheColors.accent : const Color(0x00000000),
@@ -73,7 +73,7 @@ class const _AgencyThumb() extends StatelessWidget {
         color: PlancheColors.infoTint,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const ExcludeSemantics(
+      child: ExcludeSemantics(
         child: Icon(PlancheIcons.house, size: 22, color: PlancheColors.accent),
       ),
     );

@@ -16,7 +16,7 @@ class const TwoUpFields({
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: _UpCell(field: first)),
-          const VerticalDivider(width: 1, thickness: 1, color: AgC.line),
+          VerticalDivider(width: 1, thickness: 1, color: AgC.line),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(left: 12),
@@ -53,14 +53,14 @@ class const _UpCell({required final UpField field}) extends StatelessWidget {
           Text.rich(
             TextSpan(
               text: field.label,
-              children: const [
+              children: [
                 TextSpan(
                   text: '\u00a0*',
                   style: TextStyle(color: AgC.error),
                 ),
               ],
             ),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               height: 14 / 11,
               fontWeight: FontWeight.w500,
@@ -82,7 +82,7 @@ class const _UpCell({required final UpField field}) extends StatelessWidget {
                 isDense: true,
                 counterText: '',
                 hintText: field.placeholder,
-                hintStyle: const TextStyle(fontSize: 15, color: AgC.muted),
+                hintStyle: TextStyle(fontSize: 15, color: AgC.muted),
                 contentPadding: const EdgeInsets.symmetric(vertical: 6),
                 border: invalid
                     ? UnderlineInputBorder(

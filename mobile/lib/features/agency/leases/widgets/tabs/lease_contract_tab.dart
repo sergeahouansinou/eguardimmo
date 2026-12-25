@@ -28,7 +28,7 @@ List<Widget> leaseContractTab(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Reconduction tacite',
                 style: TextStyle(
                   fontSize: 13,

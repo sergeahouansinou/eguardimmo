@@ -36,7 +36,7 @@ class const HomeSectionTitle({
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           height: 18 / 13,
                           fontWeight: FontWeight.w600,
@@ -45,10 +45,10 @@ class const HomeSectionTitle({
                       ),
                     ),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: ColoredBox(
                       color: HomeColors.line,
-                      child: SizedBox(height: 1),
+                      child: const SizedBox(height: 1),
                     ),
                   ),
                   if (onMore != null)
@@ -63,7 +63,7 @@ class const HomeSectionTitle({
                           constraints: BoxConstraints(
                             maxWidth: box.maxWidth * .35,
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             spacing: 2,
                             children: [

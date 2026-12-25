@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/brightness.dart';
 import 'planche_style.dart';
 
 /// Statut `.bd` : texte coloré de 12/16 w600, sans pastille (langage
@@ -37,7 +38,10 @@ class const PlancheBadge({
     if (!overlay) return content;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xF2FFFFFF),
+        color: EgBrightness.pick(
+          const Color(0xF2FFFFFF),
+          const Color(0xF21F1F1F),
+        ),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Padding(
@@ -62,7 +66,7 @@ class const PlancheBadgeRow({
       children: [
         for (var i = 0; i < badges.length; i++) ...[
           if (i > 0)
-            const ExcludeSemantics(
+            ExcludeSemantics(
               child: Text('·', style: TextStyle(color: PlancheColors.chevron)),
             ),
           badges[i],

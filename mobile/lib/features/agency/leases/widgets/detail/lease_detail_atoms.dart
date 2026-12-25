@@ -62,10 +62,11 @@ class const LeaseSectionTitle(final String title, {super.key})
   );
 }
 
-class const _Glyph(
-  final IconData icon, {
-  final Color color = KitColors.accentDark,
-}) extends StatelessWidget {
+class const _Glyph(final IconData icon, {Color? color})
+    extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? KitColors.accentDark;
+
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: 24,
@@ -106,7 +107,7 @@ class const LeaseLinkRow({
                     children: [
                       Text(
                         label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           height: 20 / 14,
                           fontWeight: FontWeight.w500,
@@ -155,7 +156,7 @@ class const LeaseDisabledRow({
                     children: [
                       Text(
                         label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           height: 18 / 13,
                           fontWeight: FontWeight.w600,
@@ -181,10 +182,13 @@ class const LeaseKeyRow({
   super.key,
   required final String label,
   required final String value,
-  final Color valueColor = KitColors.text,
+  Color? valueColor,
   final String? badge,
   final KitTone badgeTone = KitTone.ok,
 }) extends StatelessWidget {
+  final Color? _valueColor = valueColor;
+  Color get valueColor => _valueColor ?? KitColors.text;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -202,7 +206,7 @@ class const LeaseKeyRow({
                 flex: 2,
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 16 / 12,
                     color: KitColors.muted,
@@ -244,9 +248,14 @@ class const LeaseOutlineButton({
   super.key,
   required final String label,
   required final VoidCallback? onPressed,
-  final Color color = KitColors.accentDark,
-  final Color borderColor = KitColors.border,
+  Color? color,
+  Color? borderColor,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? KitColors.accentDark;
+
+  final Color? _borderColor = borderColor;
+  Color get borderColor => _borderColor ?? KitColors.border;
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;

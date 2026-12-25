@@ -98,8 +98,8 @@ Future<PaymentMethodChoice?> showPaymentMethodSheet(
             ? 'Changer de moyen de paiement'
             : 'Ajouter un moyen de paiement',
       ),
-      const Padding(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, 6),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
         child: Text(
           'Vous serez redirigé vers notre prestataire de paiement sécurisé.',
           style: AgText.caption,

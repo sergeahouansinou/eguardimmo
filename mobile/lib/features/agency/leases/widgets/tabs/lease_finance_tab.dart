@@ -76,7 +76,7 @@ List<Widget> leaseFinanceTab(LeaseDetailContext c) {
                   : null,
             )
           else
-            const LeaseKeyRow(
+            LeaseKeyRow(
               label: 'Caution encaissée',
               value: _unavailable,
               valueColor: KitColors.muted,
@@ -86,7 +86,7 @@ List<Widget> leaseFinanceTab(LeaseDetailContext c) {
         if (balance != null)
           LeaseKeyRow(label: 'Avance encaissée', value: balance.advance.text)
         else if (extras?.balanceUnavailable ?? false)
-          const LeaseKeyRow(
+          LeaseKeyRow(
             label: 'Avance encaissée',
             value: _unavailable,
             valueColor: KitColors.muted,
@@ -114,7 +114,7 @@ List<Widget> leaseFinanceTab(LeaseDetailContext c) {
             valueColor: KitColors.okDark,
           )
         else if (extras?.tenancyUnavailable ?? false)
-          const LeaseKeyRow(
+          LeaseKeyRow(
             label: 'Total mensuel',
             value: _unavailable,
             valueColor: KitColors.muted,
@@ -122,7 +122,7 @@ List<Widget> leaseFinanceTab(LeaseDetailContext c) {
         if (balance != null)
           _balanceRow(balance.balance)
         else if (extras?.balanceUnavailable ?? false)
-          const LeaseKeyRow(
+          LeaseKeyRow(
             label: 'Solde du locataire',
             value: _unavailable,
             valueColor: KitColors.muted,

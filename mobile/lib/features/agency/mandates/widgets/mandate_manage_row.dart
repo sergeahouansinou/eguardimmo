@@ -41,11 +41,7 @@ class const MandateManageRow({
                       style: KitText.title.copyWith(color: color),
                     ),
                   ),
-                  const Icon(
-                    MandateIcons.chevron,
-                    size: 14,
-                    color: KitColors.muted,
-                  ),
+                  Icon(MandateIcons.chevron, size: 14, color: KitColors.muted),
                 ],
               ),
             ),

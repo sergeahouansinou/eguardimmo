@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
+import '../../../core/theme/brightness.dart';
 import '../models/listing_map_pin.dart';
 import '../models/map_bounds.dart';
 import '../models/place_search_result.dart';
@@ -278,11 +279,14 @@ class _MapScreenState()
                       child: IgnorePointer(
                         child: Text(
                           _tiles.attribution,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
                             height: 12 / 10,
                             color: HomeColors.text2,
-                            backgroundColor: Color(0xCCFFFFFF),
+                            backgroundColor: EgBrightness.pick(
+                              const Color(0xCCFFFFFF),
+                              const Color(0xCC1F1F1F),
+                            ),
                           ),
                         ),
                       ),

@@ -200,7 +200,7 @@ class _PayRentScreenState() extends State<PayRentScreen> {
   }
 
   TextStyle _error(BuildContext context) =>
-      const TextStyle(fontSize: 12, height: 16 / 12, color: HomeColors.error);
+      TextStyle(fontSize: 12, height: 16 / 12, color: HomeColors.error);
 
   List<Widget> _inProgress(PayRentViewModel viewModel) => [
     if (viewModel.inProgress.isNotEmpty) ...[

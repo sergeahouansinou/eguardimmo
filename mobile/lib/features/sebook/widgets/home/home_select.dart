@@ -22,7 +22,7 @@ class const HomeSelect({
         initialValue: selected,
         onSelected: onSelected,
         position: PopupMenuPosition.under,
-        color: HomeColors.white,
+        color: HomeColors.card,
         itemBuilder: (context) => [
           for (var i = 0; i < options.length; i++)
             PopupMenuItem<int>(
@@ -45,7 +45,7 @@ class const HomeSelect({
             height: 32,
             padding: const EdgeInsets.only(left: 12, right: 8),
             decoration: BoxDecoration(
-              color: HomeColors.white,
+              color: HomeColors.card,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: HomeColors.control),
             ),
@@ -57,18 +57,14 @@ class const HomeSelect({
                 Text(
                   options[selected],
                   maxLines: 1,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     height: 20 / 13,
                     fontWeight: FontWeight.w500,
                     color: HomeColors.text,
                   ),
                 ),
-                const Icon(
-                  HomeIcons.chevronDown,
-                  size: 16,
-                  color: HomeColors.muted,
-                ),
+                Icon(HomeIcons.chevronDown, size: 16, color: HomeColors.muted),
               ],
             ),
           ),

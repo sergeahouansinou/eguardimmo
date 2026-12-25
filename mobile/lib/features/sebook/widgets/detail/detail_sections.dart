@@ -24,7 +24,7 @@ class const DetailSection({
             header: true,
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 height: 20 / 14,
                 fontWeight: FontWeight.w600,
@@ -56,13 +56,13 @@ class const DetailHost({super.key, required final String name})
               width: 44,
               height: 44,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: HomeColors.accentTint,
                 shape: BoxShape.circle,
               ),
               child: Text(
                 _initials(name),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: HomeColors.accentDark,
@@ -73,7 +73,7 @@ class const DetailHost({super.key, required final String name})
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Proposé par',
                     style: TextStyle(
                       fontSize: 11,
@@ -85,7 +85,7 @@ class const DetailHost({super.key, required final String name})
                     name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       height: 20 / 14,
                       fontWeight: FontWeight.w600,
@@ -133,7 +133,7 @@ class const DetailAmenities({super.key, required final List<String> amenities})
                     Expanded(
                       child: Text(
                         Amenities.label(id),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           height: 18 / 13,
                           color: HomeColors.text,
@@ -157,11 +157,8 @@ class const DetailDescription({super.key, required final String text})
 }
 
 class _DetailDescriptionState() extends State<DetailDescription> {
-  static const _style = TextStyle(
-    fontSize: 13,
-    height: 19 / 13,
-    color: HomeColors.text2,
-  );
+  static TextStyle get _style =>
+      TextStyle(fontSize: 13, height: 19 / 13, color: HomeColors.text2);
   static const _lines = 3;
   bool _expanded = false;
 
@@ -303,7 +300,7 @@ class const _KeyValue(final String label, final String value)
             constraints: BoxConstraints(maxWidth: box.maxWidth * .5),
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 18 / 13,
                 color: HomeColors.muted,
@@ -314,7 +311,7 @@ class const _KeyValue(final String label, final String value)
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 18 / 13,
                 fontWeight: FontWeight.w600,
@@ -340,7 +337,7 @@ class const _Note({required final IconData icon, required final String text})
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 16 / 12,
               color: HomeColors.muted,
@@ -367,7 +364,7 @@ class const DetailLocation({
           Row(
             spacing: 6,
             children: [
-              const ExcludeSemantics(
+              ExcludeSemantics(
                 child: Icon(
                   HomeIcons.pin,
                   size: 18,
@@ -377,7 +374,7 @@ class const DetailLocation({
               Expanded(
                 child: Text(
                   place,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     height: 18 / 13,
                     color: HomeColors.text2,

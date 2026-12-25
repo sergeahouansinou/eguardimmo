@@ -68,7 +68,7 @@ class const _Cell(final (String, String) cell) extends StatelessWidget {
     label: '${cell.$2} : ${cell.$1}',
     excludeSemantics: true,
     child: ColoredBox(
-      color: PlancheColors.white,
+      color: PlancheColors.card,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Column(
@@ -79,17 +79,17 @@ class const _Cell(final (String, String) cell) extends StatelessWidget {
               cell.$1,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 height: 24 / 18,
                 fontWeight: FontWeight.w600,
                 color: PlancheColors.text,
-                fontFeatures: [FontFeature.tabularFigures()],
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
             Text(
               cell.$2,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 height: 13 / 11,
                 color: PlancheColors.muted,

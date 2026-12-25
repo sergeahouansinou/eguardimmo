@@ -36,7 +36,7 @@ class const SpaceChoiceRow({
             : null,
         color: active
             ? PlancheColors.selected
-            : (pressed ? PlancheColors.pressed : PlancheColors.white),
+            : (pressed ? PlancheColors.pressed : PlancheColors.card),
         child: Row(
           spacing: 10,
           children: [

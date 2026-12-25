@@ -46,7 +46,7 @@ class const PlancheRadioRow({
             decoration: BoxDecoration(
               color: selected ? const Color(0x121A6F84) : null,
               border: divider
-                  ? const Border(top: BorderSide(color: PlancheColors.line))
+                  ? Border(top: BorderSide(color: PlancheColors.line))
                   : null,
             ),
             child: Row(
@@ -110,7 +110,7 @@ class const PlancheCheckRow({
           constraints: const BoxConstraints(minHeight: 44),
           decoration: BoxDecoration(
             border: divider
-                ? const Border(top: BorderSide(color: PlancheColors.line))
+                ? Border(top: BorderSide(color: PlancheColors.line))
                 : null,
           ),
           child: Row(
@@ -171,7 +171,7 @@ class const PlancheDropZone({
                     label,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 18 / 13,
                       fontWeight: FontWeight.w600,
@@ -212,7 +212,7 @@ class const PlancheMoreRow({
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     height: 20 / 14,
                     fontWeight: FontWeight.w600,
@@ -242,7 +242,7 @@ class const PlancheBanner({
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: PlancheColors.border),
       ),
@@ -253,7 +253,7 @@ class const PlancheBanner({
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 18 / 13,
                 fontWeight: FontWeight.w600,
@@ -282,8 +282,8 @@ class const PlancheTimelineItem({
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 5),
+          Padding(
+            padding: const EdgeInsets.only(top: 5),
             child: SizedBox.square(
               dimension: 8,
               child: DecoratedBox(
@@ -300,7 +300,7 @@ class const PlancheTimelineItem({
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     height: 18 / 13,
                     fontWeight: FontWeight.w600,

@@ -94,14 +94,14 @@ class const _Radio({required final bool selected}) extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: selected ? KitColors.accent : null,
+        color: selected ? KitColors.accentFill : null,
         border: Border.all(
           color: selected ? KitColors.accent : KitColors.control,
           width: 1.5,
         ),
       ),
       child: selected
-          ? const Icon(KitIcons.check, size: 14, color: KitColors.white)
+          ? const Icon(KitIcons.check, size: 14, color: KitColors.onAccent)
           : null,
     );
   }

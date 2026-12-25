@@ -34,8 +34,8 @@ class const HomeListingPost({super.key, required final ListingSummary listing})
       child: Padding(
         padding: const EdgeInsets.only(bottom: PostColors.gap),
         child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: HomeColors.white,
+          decoration: BoxDecoration(
+            color: HomeColors.card,
             border: Border.symmetric(
               horizontal: BorderSide(color: PostColors.divider, width: .5),
             ),
@@ -57,7 +57,7 @@ class const HomeListingPost({super.key, required final ListingSummary listing})
                       onTap: () => _open(context),
                       child: Text(
                         listing.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           height: 20 / 15,
                           color: PostColors.text,
@@ -66,7 +66,7 @@ class const HomeListingPost({super.key, required final ListingSummary listing})
                     ),
                     Text(
                       listing.tags.join(' '),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         height: 20 / 15,
                         color: HomeColors.accent,
@@ -159,7 +159,7 @@ class const _Author({required final ListingSummary listing})
                   listing.hostName ?? 'Annonceur SeBook',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     height: 20 / 15,
                     fontWeight: FontWeight.w600,
@@ -176,11 +176,7 @@ class const _Author({required final ListingSummary listing})
                           style: _subtitleStyle,
                         ),
                       if (place != null) ...[
-                        const Icon(
-                          HomeIcons.pin,
-                          size: 12,
-                          color: HomeColors.muted,
-                        ),
+                        Icon(HomeIcons.pin, size: 12, color: HomeColors.muted),
                         Expanded(
                           child: Text(
                             place,
@@ -201,11 +197,8 @@ class const _Author({required final ListingSummary listing})
     );
   }
 
-  static const _subtitleStyle = TextStyle(
-    fontSize: 11,
-    height: 14 / 11,
-    color: HomeColors.muted,
-  );
+  static TextStyle get _subtitleStyle =>
+      TextStyle(fontSize: 11, height: 14 / 11, color: HomeColors.muted);
 }
 
 class const _MoreButton({required final ListingSummary listing})
@@ -219,7 +212,7 @@ class const _MoreButton({required final ListingSummary listing})
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => showListingActionsSheet(context, listing),
-        child: const SizedBox.square(
+        child: SizedBox.square(
           dimension: HomeLayout.tapTarget,
           child: Icon(HomeIcons.more, size: 22, color: HomeColors.text2),
         ),
@@ -304,17 +297,17 @@ class const _Price({required final ListingSummary listing})
               listing.price.minor,
               currency: listing.price.currency,
             ),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               height: 22 / 16,
               fontWeight: FontWeight.w700,
               color: PostColors.text,
-              fontFeatures: [FontFeature.tabularFigures()],
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           TextSpan(
             text: ' ${listing.priceUnit.short}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 18 / 13,
               color: PostColors.muted,
@@ -377,7 +370,7 @@ class const _Fact({
             Icon(icon, size: 12, color: PostColors.muted),
             Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 height: 18 / 12,
                 color: PostColors.muted,

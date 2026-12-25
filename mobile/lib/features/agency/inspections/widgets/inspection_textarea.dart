@@ -38,7 +38,7 @@ class const InspectionTextarea({
         counterText: '',
         isDense: true,
         filled: true,
-        fillColor: PlancheColors.white,
+        fillColor: PlancheColors.card,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
           vertical: 10,

@@ -28,7 +28,7 @@ class const QrCodeView({super.key, required final String data})
         padding: const EdgeInsets.all(12),
         alignment: Alignment.center,
         decoration: frame,
-        child: const Text(
+        child: Text(
           tooLong,
           textAlign: TextAlign.center,
           style: PlancheText.t2,

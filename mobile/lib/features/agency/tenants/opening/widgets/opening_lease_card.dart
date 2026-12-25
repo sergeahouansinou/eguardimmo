@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../../core/theme/brightness.dart';
+import '../../../../../core/theme/tokens.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../kit/kit_style.dart';
 import '../../../models/portfolio.dart';
@@ -34,7 +36,7 @@ class const OpeningLeaseCard({super.key, required final OpeningLease lease})
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: KitColors.white,
+          color: KitColors.card,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: KitColors.border),
         ),
@@ -94,10 +96,19 @@ class const _Thumb() extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          gradient: const LinearGradient(
-            begin: Alignment(-.35, -1),
-            end: Alignment(.35, 1),
-            colors: [Color(0xFFEDF5F7), Color(0xFFDCE9ED)],
+          gradient: LinearGradient(
+            begin: const Alignment(-.35, -1),
+            end: const Alignment(.35, 1),
+            colors: [
+              EgBrightness.pick(
+                const Color(0xFFEDF5F7),
+                EgTokens.darkActionSubtle,
+              ),
+              EgBrightness.pick(
+                const Color(0xFFDCE9ED),
+                EgTokens.darkBorderDefault,
+              ),
+            ],
           ),
         ),
         child: Icon(

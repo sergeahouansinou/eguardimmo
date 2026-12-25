@@ -13,7 +13,7 @@ class const KitFieldGroup({super.key, required final List<Widget> children})
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: KitColors.white,
+        color: KitColors.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: KitColors.border),
       ),
@@ -21,8 +21,7 @@ class const KitFieldGroup({super.key, required final List<Widget> children})
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0)
-              const Divider(height: 1, thickness: 1, color: KitColors.line),
+            if (i > 0) Divider(height: 1, thickness: 1, color: KitColors.line),
             children[i],
           ],
         ],
@@ -135,11 +134,7 @@ class const KitFieldPair({
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(child: cell(leftLabel, left, leftRequired, leftError)),
-            const VerticalDivider(
-              width: 13,
-              thickness: 1,
-              color: KitColors.line,
-            ),
+            VerticalDivider(width: 13, thickness: 1, color: KitColors.line),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(left: 0),
@@ -168,7 +163,7 @@ class const KitLabel(
         style: style,
         children: [
           if (required)
-            const TextSpan(
+            TextSpan(
               text: '\u00a0*',
               style: TextStyle(color: KitColors.error),
             ),
@@ -291,7 +286,7 @@ class const KitInput({
         constraints: BoxConstraints(minHeight: maxLines > 1 ? 96 : 44),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: KitColors.white,
+          color: KitColors.card,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: invalid ? KitColors.error : KitColors.border,

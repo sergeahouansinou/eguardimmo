@@ -21,15 +21,11 @@ class const OpeningBanner({super.key, required final String text})
         child: Row(
           spacing: 8,
           children: [
-            const Icon(
-              OpeningIcons.info,
-              size: 18,
-              color: KitColors.accentDark,
-            ),
+            Icon(OpeningIcons.info, size: 18, color: KitColors.accentDark),
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 16 / 12,
                   fontWeight: FontWeight.w500,
@@ -54,7 +50,7 @@ class const OpeningRest({super.key, required final String text})
       label: 'Reste dû repris au bail : $text',
       excludeSemantics: true,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(top: BorderSide(color: KitColors.line)),
         ),
         child: Padding(
@@ -62,17 +58,17 @@ class const OpeningRest({super.key, required final String text})
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Flexible(
+              Flexible(
                 child: Text('Reste dû repris au bail', style: KitText.sub),
               ),
               Text(
                 text,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   height: 20 / 15,
                   fontWeight: FontWeight.w600,
                   color: KitColors.text,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],

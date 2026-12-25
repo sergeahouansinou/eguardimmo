@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/theme/brightness.dart';
 import 'auth_style.dart';
 
 class const AuthTopBar({
@@ -13,7 +14,10 @@ class const AuthTopBar({
   Widget build(BuildContext context) {
     final top = (MediaQuery.paddingOf(context).top - 10).clamp(52.0, 80.0);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: EgBrightness.pick(
+        SystemUiOverlayStyle.dark,
+        SystemUiOverlayStyle.light,
+      ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(16, top, 16, 4),
         child: Row(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/planche/planche.dart';
 import '../models/lease_signature.dart';
@@ -20,10 +22,19 @@ class const SignatureTitleCard({super.key, required final LeaseFacts facts})
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              gradient: const LinearGradient(
-                begin: Alignment(-.3, -1),
-                end: Alignment(.3, 1),
-                colors: [Color(0xFFEDF5F7), Color(0xFFDCE9ED)],
+              gradient: LinearGradient(
+                begin: const Alignment(-.3, -1),
+                end: const Alignment(.3, 1),
+                colors: [
+                  EgBrightness.pick(
+                    const Color(0xFFEDF5F7),
+                    EgTokens.darkActionSubtle,
+                  ),
+                  EgBrightness.pick(
+                    const Color(0xFFDCE9ED),
+                    EgTokens.darkBorderDefault,
+                  ),
+                ],
               ),
             ),
             child: ExcludeSemantics(

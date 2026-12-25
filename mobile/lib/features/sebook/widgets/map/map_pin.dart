@@ -25,7 +25,7 @@ class const MapPinView({
     fontSize: 12,
     height: 16 / 12,
     fontWeight: FontWeight.w700,
-    color: HomeColors.white,
+    color: HomeColors.onAccent,
   );
 
   static String priceLabel(ListingMapPin pin) {
@@ -75,14 +75,14 @@ class const MapPinView({
                   height: MapLayout.pinHeight,
                   padding: const EdgeInsets.only(left: _left, right: _right),
                   decoration: BoxDecoration(
-                    color: HomeColors.accent,
+                    color: HomeColors.accentFill,
                     borderRadius: BorderRadius.circular(
                       MapLayout.pinHeight / 2,
                     ),
                     boxShadow: [
                       if (selected)
                         const BoxShadow(
-                          color: HomeColors.white,
+                          color: HomeColors.onAccent,
                           spreadRadius: 2,
                         ),
                       BoxShadow(
@@ -129,11 +129,11 @@ class const _Thumb() extends StatelessWidget {
     width: MapPinView._thumb,
     height: MapPinView._thumb,
     clipBehavior: Clip.antiAlias,
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: HomeColors.white,
+      color: HomeColors.card,
       border: Border.fromBorderSide(
-        BorderSide(color: HomeColors.white, width: 1.5),
+        BorderSide(color: HomeColors.onAccent, width: 1.5),
       ),
     ),
     child: const ListingPlaceholder(plain: true),
@@ -148,7 +148,7 @@ class const _TipPainter() extends CustomPainter {
       ..lineTo(size.width, 0)
       ..lineTo(size.width / 2, size.height)
       ..close();
-    canvas.drawPath(tip, Paint()..color = HomeColors.accent);
+    canvas.drawPath(tip, Paint()..color = HomeColors.accentFill);
   }
 
   @override

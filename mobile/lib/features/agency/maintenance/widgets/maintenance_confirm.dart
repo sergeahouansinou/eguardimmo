@@ -21,7 +21,7 @@ Future<bool> confirmMaintenance(
         child: Container(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
           decoration: BoxDecoration(
-            color: PlancheColors.white,
+            color: PlancheColors.card,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -51,7 +51,7 @@ Future<bool> confirmMaintenance(
               ),
               Text(
                 message,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   height: 20 / 14,
                   color: PlancheColors.text2,

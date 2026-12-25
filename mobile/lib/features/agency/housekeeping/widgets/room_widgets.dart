@@ -31,9 +31,7 @@ class const ConditionPill(
               height: 32,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                color: selected
-                    ? PlancheColors.accentSoft
-                    : PlancheColors.white,
+                color: selected ? PlancheColors.accentSoft : PlancheColors.card,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: selected ? condition.color : PlancheColors.border,

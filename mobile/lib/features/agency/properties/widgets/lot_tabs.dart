@@ -14,7 +14,7 @@ class const LotTabs({
     container: true,
     label: 'Sections du bien',
     child: DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AgColors.hairline)),
       ),
       child: Padding(
@@ -54,7 +54,7 @@ class const LotTabs({
                             ),
                           ),
                           if (i == selected)
-                            const Positioned(
+                            Positioned(
                               left: 16,
                               right: 16,
                               bottom: 0,
@@ -63,7 +63,7 @@ class const LotTabs({
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
                                     color: AgColors.accent,
-                                    borderRadius: BorderRadius.all(
+                                    borderRadius: const BorderRadius.all(
                                       Radius.circular(2),
                                     ),
                                   ),

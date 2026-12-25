@@ -16,8 +16,11 @@ class const _Row({
   required final String label,
   required final String value,
   final VoidCallback? onTap,
-  final Color valueColor = AgColors.text,
+  Color? valueColor,
 }) extends StatelessWidget {
+  final Color? _valueColor = valueColor;
+  Color get valueColor => _valueColor ?? AgColors.text;
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: onTap != null,
@@ -41,7 +44,7 @@ class const _Row({
                 ),
               ),
               if (onTap != null)
-                const Icon(AgIcons.chevron, size: 14, color: AgColors.muted),
+                Icon(AgIcons.chevron, size: 14, color: AgColors.muted),
             ],
           ),
         ),

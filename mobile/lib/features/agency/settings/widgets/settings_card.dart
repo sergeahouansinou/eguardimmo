@@ -30,9 +30,7 @@ class const SettingsCard({
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            border: ruled
-                ? const Border(bottom: BorderSide(color: AgC.line))
-                : null,
+            border: ruled ? Border(bottom: BorderSide(color: AgC.line)) : null,
           ),
           child: content,
         ),

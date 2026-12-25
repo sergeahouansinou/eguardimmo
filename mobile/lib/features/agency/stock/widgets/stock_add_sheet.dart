@@ -13,39 +13,43 @@ final class const NewItem() extends StockAddChoice;
 
 final class const NewMovement(final MovementKind kind) extends StockAddChoice;
 
-Future<StockAddChoice?> showStockAddSheet(
-  BuildContext context,
-) => showAgSheet<StockAddChoice>(
-  context,
-  builder: (sheetContext) => Padding(
-    padding: const EdgeInsets.only(top: 8),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Row(
-          label: 'Nouvel article',
-          icon: const AgGlyph(AgGlyphs.box, size: 20, color: AgColors.accent),
-          onTap: () => Navigator.of(sheetContext).pop(const NewItem()),
+Future<StockAddChoice?> showStockAddSheet(BuildContext context) =>
+    showAgSheet<StockAddChoice>(
+      context,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Row(
+              label: 'Nouvel article',
+              icon: AgGlyph(AgGlyphs.box, size: 20, color: AgColors.accent),
+              onTap: () => Navigator.of(sheetContext).pop(const NewItem()),
+            ),
+            for (final choice in _movements)
+              _Row(
+                label: choice.$2,
+                icon: Icon(
+                  StockIcons.kind(choice.$1),
+                  size: 20,
+                  color: choice.$3,
+                ),
+                onTap: () =>
+                    Navigator.of(sheetContext).pop(NewMovement(choice.$1)),
+              ),
+            _Row(
+              label: 'Fermer',
+              muted: true,
+              icon: Icon(AgIcons.close, size: 20, color: AgColors.muted),
+              onTap: () => Navigator.of(sheetContext).pop(),
+            ),
+          ],
         ),
-        for (final choice in _movements)
-          _Row(
-            label: choice.$2,
-            icon: Icon(StockIcons.kind(choice.$1), size: 20, color: choice.$3),
-            onTap: () => Navigator.of(sheetContext).pop(NewMovement(choice.$1)),
-          ),
-        _Row(
-          label: 'Fermer',
-          muted: true,
-          icon: const Icon(AgIcons.close, size: 20, color: AgColors.muted),
-          onTap: () => Navigator.of(sheetContext).pop(),
-        ),
-      ],
-    ),
-  ),
-);
+      ),
+    );
 
-const _movements = [
+List<(MovementKind, String, Color)> get _movements => [
   (MovementKind.entry, 'Nouvelle entrée', AgColors.accent),
   (MovementKind.exit, 'Nouvelle sortie', AgColors.error),
   (MovementKind.adjust, 'Ajustement', AgColors.warning),

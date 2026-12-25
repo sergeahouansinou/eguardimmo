@@ -33,7 +33,7 @@ class const PlancheSectionHeader({
               ),
             ),
             if (rule)
-              const Expanded(
+              Expanded(
                 child: ExcludeSemantics(
                   child: SizedBox(
                     height: 1,

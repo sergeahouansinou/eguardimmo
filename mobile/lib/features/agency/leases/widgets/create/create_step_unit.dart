@@ -74,7 +74,7 @@ class const CreateStepUnit({
       );
     }
     if (viewModel.jurisdictionUnsupported) {
-      return const KitNote(
+      return KitNote(
         text: LeaseErrors.jurisdictionUnsupported,
         color: KitColors.error,
       );

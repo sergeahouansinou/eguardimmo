@@ -240,7 +240,7 @@ class const _DueCard({
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Reste à payer', style: SpText.tiny),
+                    Text('Reste à payer', style: SpText.tiny),
                     Text(
                       RentSummary.text(summary.outstanding),
                       style: SpText.amount.copyWith(

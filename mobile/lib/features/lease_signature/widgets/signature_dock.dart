@@ -39,7 +39,7 @@ class const _GlassDock({
             borderRadius: shape,
             color: PlancheColors.dockBase,
             border: Border.all(color: PlancheColors.dockBorder),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [PlancheColors.dockTop, PlancheColors.dockBottom],

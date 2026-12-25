@@ -67,7 +67,7 @@ class const _SupplierLink(final ContractSupplier supplier)
         child: Row(
           spacing: 8,
           children: [
-            const Icon(
+            Icon(
               PlancheIcons.building,
               size: 16,
               color: PlancheColors.accentDark,
@@ -83,11 +83,7 @@ class const _SupplierLink(final ContractSupplier supplier)
                 ),
               ),
             ),
-            const Icon(
-              PlancheIcons.chevron,
-              size: 15,
-              color: PlancheColors.chevron,
-            ),
+            Icon(PlancheIcons.chevron, size: 15, color: PlancheColors.chevron),
           ],
         ),
       ),
@@ -168,7 +164,7 @@ class const ContractDetails(final SupplierContract contract, {super.key})
                   child: Row(
                     spacing: 10,
                     children: [
-                      const Icon(
+                      Icon(
                         PlancheIcons.paperclip,
                         size: 20,
                         color: PlancheColors.accentDark,

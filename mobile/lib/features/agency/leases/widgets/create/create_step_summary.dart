@@ -80,7 +80,7 @@ class const _CheckRow({
                   children: [
                     Text(
                       check.label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         height: 18 / 13,
                         color: KitColors.text,

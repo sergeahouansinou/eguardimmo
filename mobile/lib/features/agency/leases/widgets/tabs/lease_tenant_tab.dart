@@ -31,7 +31,7 @@ List<Widget> leaseTenantTab(LeaseDetailContext c) {
         ),
       )
     else
-      const Text('Aucun locataire renseigné.', style: KitText.sub),
+      Text('Aucun locataire renseigné.', style: KitText.sub),
     if (others.isNotEmpty) ...[
       const LeaseSectionTitle('Co-titulaires et garant'),
       KitRegister(children: [for (final line in others) _PartyRow(line: line)]),
@@ -93,13 +93,13 @@ class const _MainTenant({
           width: 44,
           height: 44,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: KitColors.accentTint,
             shape: BoxShape.circle,
           ),
           child: Text(
             kitInitials(name),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
               color: KitColors.accentDark,
@@ -128,15 +128,15 @@ class const _MainTenant({
           child: Tooltip(
             message: 'Fiche de $name',
             child: Material(
-              color: KitColors.white,
+              color: KitColors.card,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
-                side: const BorderSide(color: KitColors.border),
+                side: BorderSide(color: KitColors.border),
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(10),
                 onTap: onOpen,
-                child: const SizedBox.square(
+                child: SizedBox.square(
                   dimension: 36,
                   child: Center(
                     child: Icon(

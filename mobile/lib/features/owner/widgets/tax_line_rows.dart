@@ -43,7 +43,7 @@ class const _LineRow({required final TaxLine line}) extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     line.code,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       height: 20 / 11,
                       fontWeight: FontWeight.w700,

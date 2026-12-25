@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../kit/kit_sections.dart';
 import '../../kit/kit_style.dart';
 import '../display/reservation_format.dart';
@@ -71,7 +73,7 @@ class const ReservationPendingCard({
       child: Row(
         spacing: 10,
         children: [
-          const SizedBox.square(
+          SizedBox.square(
             dimension: 24,
             child: Icon(
               ReservationIcons.pending,
@@ -123,7 +125,7 @@ class const ReservationCancelledCard({
           Row(
             spacing: 6,
             children: [
-              const Icon(
+              Icon(
                 ReservationIcons.cancelled,
                 size: 18,
                 color: KitColors.error,
@@ -178,13 +180,19 @@ class const ReservationTravelerCard({
               height: 32,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: KitColors.white,
+                color: KitColors.card,
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFBFD8DF), width: 1.5),
+                border: Border.all(
+                  color: EgBrightness.pick(
+                    const Color(0xFFBFD8DF),
+                    EgTokens.darkBorderToggle,
+                  ),
+                  width: 1.5,
+                ),
               ),
               child: Text(
                 name.isEmpty ? '?' : name.substring(0, 1).toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: KitColors.accentDark,
@@ -197,7 +205,7 @@ class const ReservationTravelerCard({
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(name, style: KitText.title.copyWith(fontSize: 13)),
-                const Text(
+                Text(
                   'Les coordonnées complètes sont gérées par la plateforme.',
                   style: KitText.tiny,
                 ),
@@ -384,12 +392,17 @@ class const ReservationHistory({
                   clipBehavior: Clip.none,
                   children: [
                     if (i > 0)
-                      const Positioned(
+                      Positioned(
                         left: 17,
                         top: -8,
                         height: 16,
                         width: 2,
-                        child: ColoredBox(color: Color(0xFFDDE4E5)),
+                        child: ColoredBox(
+                          color: EgBrightness.pick(
+                            const Color(0xFFDDE4E5),
+                            EgTokens.darkBorderDefault,
+                          ),
+                        ),
                       ),
                     Padding(
                       padding: const EdgeInsets.symmetric(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../org_ui/ag_fields.dart';
 import '../../org_ui/ag_icon_chip.dart';
 import '../../org_ui/ag_overlays.dart';
@@ -198,19 +200,25 @@ class const _SwitchLine({
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 18 / 13,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF14202A),
+                      color: EgBrightness.pick(
+                        const Color(0xFF14202A),
+                        EgTokens.darkTextDefault,
+                      ),
                     ),
                   ),
                   Text(
                     description,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 16 / 12,
-                      color: Color(0xFF5F7176),
+                      color: EgBrightness.pick(
+                        const Color(0xFF5F7176),
+                        EgTokens.darkTextSubtle,
+                      ),
                     ),
                   ),
                 ],

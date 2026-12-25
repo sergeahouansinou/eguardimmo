@@ -118,7 +118,7 @@ class const _MeDot() extends StatelessWidget {
     child: const DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: HomeColors.accent,
+        color: HomeColors.accentFill,
       ),
     ),
   );

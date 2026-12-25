@@ -90,8 +90,8 @@ class const AppPalette({
     onWarningSoft: EgTokens.darkWarningBorder,
     dangerSoft: EgTokens.darkDangerBg,
     onDangerSoft: EgTokens.darkTextDanger,
-    danger: EgTokens.darkDangerDefault,
-    onDanger: EgTokens.darkTextInverse,
+    danger: EgTokens.darkTextDanger,
+    onDanger: EgTokens.darkBgPage,
     overlay: Color(0xB3000000),
   );
 

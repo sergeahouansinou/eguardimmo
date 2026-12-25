@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'ag_style.dart';
 
 /// Bouton secondaire en pilule blanche de 50 px à liseré teal : l'action seule
@@ -20,9 +22,16 @@ class const AgPillButton({
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: AgC.white,
+        color: AgC.card,
         shape: StadiumBorder(
-          side: BorderSide(color: enabled ? const Color(0xFFBFD8DF) : AgC.box),
+          side: BorderSide(
+            color: enabled
+                ? EgBrightness.pick(
+                    const Color(0xFFBFD8DF),
+                    EgTokens.darkBorderToggle,
+                  )
+                : AgC.box,
+          ),
         ),
         child: InkWell(
           customBorder: const StadiumBorder(),

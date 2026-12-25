@@ -83,7 +83,7 @@ class const _CameraBadge() extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const DecoratedBox(
     decoration: BoxDecoration(
-      color: AgC.accent,
+      color: AgC.accentFill,
       borderRadius: BorderRadius.all(Radius.circular(12)),
       boxShadow: [
         BoxShadow(

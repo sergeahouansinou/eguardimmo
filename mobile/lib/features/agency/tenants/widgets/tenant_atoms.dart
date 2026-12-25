@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../kit/kit_sections.dart';
 import '../../kit/kit_style.dart';
 
@@ -19,11 +21,17 @@ class const TenantAvatar({
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: tinted ? KitColors.accentTint : KitColors.white,
+          color: tinted ? KitColors.accentTint : KitColors.card,
           shape: BoxShape.circle,
           border: tinted
               ? null
-              : Border.all(color: const Color(0xFFBFD8DF), width: 1.5),
+              : Border.all(
+                  color: EgBrightness.pick(
+                    const Color(0xFFBFD8DF),
+                    EgTokens.darkBorderToggle,
+                  ),
+                  width: 1.5,
+                ),
         ),
         child: initials.isEmpty
             ? Icon(
@@ -87,11 +95,11 @@ class const TenantPreviewCard({
 }
 
 /// Pastille de statut texte seul (.bd ok, wa, gr).
-class const TenantBadge({
-  super.key,
-  required final String label,
-  final Color color = KitColors.okDark,
-}) extends StatelessWidget {
+class const TenantBadge({super.key, required final String label, Color? color})
+    extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? KitColors.okDark;
+
   @override
   Widget build(BuildContext context) => Text(
     label,
@@ -140,7 +148,7 @@ class const TenantFileButton({
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             height: 18 / 13,
                             fontWeight: FontWeight.w600,
@@ -156,11 +164,7 @@ class const TenantFileButton({
                       ],
                     ),
                   ),
-                  const Icon(
-                    KitIcons.chevronRight,
-                    size: 16,
-                    color: KitColors.muted,
-                  ),
+                  Icon(KitIcons.chevronRight, size: 16, color: KitColors.muted),
                 ],
               ),
             ),
@@ -178,7 +182,7 @@ class const _FramePainter({required final bool dashed}) extends CustomPainter {
       Offset.zero & size,
       const Radius.circular(10),
     );
-    canvas.drawRRect(rect, Paint()..color = KitColors.white);
+    canvas.drawRRect(rect, Paint()..color = KitColors.card);
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
@@ -246,10 +250,22 @@ class const TenantStatePill({
   }
 }
 
-enum TenantPillTone(final Color color, final Color fill) {
-  ok(KitColors.okDark, KitColors.okTint),
-  danger(KitColors.error, KitColors.errorTint),
-  neutral(KitColors.text2, KitColors.surface),
+enum TenantPillTone() {
+  ok,
+  danger,
+  neutral;
+
+  Color get color => switch (this) {
+    ok => KitColors.okDark,
+    danger => KitColors.error,
+    neutral => KitColors.text2,
+  };
+
+  Color get fill => switch (this) {
+    ok => KitColors.okTint,
+    danger => KitColors.errorTint,
+    neutral => KitColors.surface,
+  };
 }
 
 /// Pastille de statut d'une ligne (.bd) : texte teinté sur fond clair.

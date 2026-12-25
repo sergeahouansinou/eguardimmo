@@ -27,7 +27,7 @@ Widget _gallery() {
           onSelected: (_) {},
         ),
       ),
-      const PlancheBadgeRow(
+      PlancheBadgeRow(
         badges: [
           PlancheBadge(label: 'Entrée', tone: PlancheTone.ok),
           PlancheBadge(
@@ -36,7 +36,7 @@ Widget _gallery() {
           ),
           PlancheBadge(label: 'Urgent', tone: PlancheTone.danger),
         ],
-        trailing: Text('3 pièces'),
+        trailing: const Text('3 pièces'),
       ),
       const PlancheSectionHeader(
         title: 'Élément concerné',

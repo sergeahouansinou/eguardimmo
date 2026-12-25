@@ -67,8 +67,11 @@ class const LeadSmallButton({
   required final IconData icon,
   required final String tooltip,
   required final VoidCallback onPressed,
-  final Color color = KitColors.accentDark,
+  Color? color,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? KitColors.accentDark;
+
   @override
   Widget build(BuildContext context) => Tooltip(
     message: tooltip,
@@ -84,7 +87,7 @@ class const LeadSmallButton({
           height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: KitColors.white,
+            color: KitColors.card,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: KitColors.border),
           ),
@@ -103,7 +106,7 @@ class const _ContactRow({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       border: Border(top: BorderSide(color: KitColors.line)),
     ),
     child: ConstrainedBox(
@@ -249,7 +252,7 @@ class const LeadListingCard({
         child: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: KitColors.white,
+            color: KitColors.card,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: KitColors.border),
           ),
@@ -278,7 +281,7 @@ class const LeadListingCard({
                   ],
                 ),
               ),
-              const Icon(LeadIcons.chevron, size: 16, color: KitColors.muted),
+              Icon(LeadIcons.chevron, size: 16, color: KitColors.muted),
             ],
           ),
         ),

@@ -3,12 +3,28 @@ import 'package:flutter/material.dart';
 import 'kit_buttons.dart';
 import 'kit_style.dart';
 
-enum KitTone(final Color text, final Color ring) {
-  ok(KitColors.okDark, KitColors.ok),
-  danger(KitColors.error, KitColors.error),
-  neutral(KitColors.muted, KitColors.frame),
-  info(KitColors.accentDark, KitColors.accent),
-  warning(KitColors.night, KitColors.night),
+enum KitTone() {
+  ok,
+  danger,
+  neutral,
+  info,
+  warning;
+
+  Color get text => switch (this) {
+    ok => KitColors.okDark,
+    danger => KitColors.error,
+    neutral => KitColors.muted,
+    info => KitColors.accentDark,
+    warning => KitColors.night,
+  };
+
+  Color get ring => switch (this) {
+    ok => KitColors.ok,
+    danger => KitColors.error,
+    neutral => KitColors.frame,
+    info => KitColors.accent,
+    warning => KitColors.night,
+  };
 }
 
 /// Pastille d'initiales cerclée de la couleur du statut (.av2).
@@ -34,7 +50,7 @@ class const KitAvatar({
             child: DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: KitColors.white,
+                color: KitColors.card,
                 border: Border.all(color: tone.ring, width: 1.5),
               ),
             ),
@@ -43,7 +59,7 @@ class const KitAvatar({
             width: size,
             height: size,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: KitColors.surface,
               shape: BoxShape.circle,
             ),
@@ -149,12 +165,14 @@ class const KitExpandRow({
                           if (trailing != null)
                             Text(
                               trailing!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 height: 18 / 13,
                                 fontWeight: FontWeight.w500,
                                 color: KitColors.text2,
-                                fontFeatures: [FontFeature.tabularFigures()],
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                         ],
@@ -186,8 +204,11 @@ class const KitRowAction({
   super.key,
   required final String label,
   required final VoidCallback? onPressed,
-  final Color color = KitColors.accentDark,
+  Color? color,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? KitColors.accentDark;
+
   @override
   Widget build(BuildContext context) => KitTextButton(
     label: label,

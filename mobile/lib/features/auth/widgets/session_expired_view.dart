@@ -58,7 +58,7 @@ class _SessionExpiredPageState() extends State<SessionExpiredPage> {
                 height: 44,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AuthColors.card,
                   shape: BoxShape.circle,
                   border: Border.all(color: AuthColors.warnBorder),
                 ),

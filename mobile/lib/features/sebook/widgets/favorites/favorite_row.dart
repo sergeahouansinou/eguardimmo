@@ -55,7 +55,7 @@ class const FavoriteRow({
                       listing.category.singular,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         height: 16 / 12,
                         fontWeight: FontWeight.w600,
@@ -72,7 +72,7 @@ class const FavoriteRow({
                       Row(
                         spacing: 3,
                         children: [
-                          const Icon(
+                          Icon(
                             PublicIcons.pin,
                             size: 13,
                             color: HomeColors.muted,
@@ -140,7 +140,7 @@ class const _KindBadge({required final String label}) extends StatelessWidget {
       child: Text(
         label,
         maxLines: 1,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 10,
           height: 14 / 10,
           fontWeight: FontWeight.w600,

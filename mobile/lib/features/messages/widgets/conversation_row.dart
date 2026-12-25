@@ -90,7 +90,7 @@ class const ConversationRow({
                                 ),
                               ),
                               if (thread.hasAttachments)
-                                const Icon(
+                                Icon(
                                   PlancheIcons.paperclip,
                                   size: 13,
                                   color: PlancheColors.muted,

@@ -146,7 +146,7 @@ class const _Contact({
                   ],
                 ),
               ),
-              const ExcludeSemantics(
+              ExcludeSemantics(
                 child: Icon(
                   PlancheIcons.chevronRight,
                   size: 16,

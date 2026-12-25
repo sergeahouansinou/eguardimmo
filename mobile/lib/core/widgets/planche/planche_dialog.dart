@@ -81,7 +81,7 @@ class const _PlancheDialog({
     final text = message;
     final body = content;
     return Dialog(
-      backgroundColor: PlancheColors.white,
+      backgroundColor: PlancheColors.card,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),

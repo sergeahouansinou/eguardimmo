@@ -301,7 +301,7 @@ class _FormBodyState() extends State<_FormBody> {
                 error: errors.of('property_id'),
                 child: StockSelectRow(
                   text: _propertyName ?? 'Aucune',
-                  leading: const Icon(
+                  leading: Icon(
                     StockIcons.building,
                     size: 18,
                     color: AgColors.accent,

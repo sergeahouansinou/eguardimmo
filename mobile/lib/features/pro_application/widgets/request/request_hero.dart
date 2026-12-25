@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/planche/planche.dart';
 import '../../models/pro_application.dart';
 import '../../models/pro_enums.dart';
@@ -121,7 +123,7 @@ class _RequestHeroState()
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: PlancheColors.white,
+                                    color: PlancheColors.onAccent,
                                     width: 1,
                                   ),
                                 ),
@@ -138,7 +140,11 @@ class _RequestHeroState()
                         color: ProColors.veil,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(icon, size: 36, color: PlancheColors.white),
+                      child: Icon(
+                        icon,
+                        size: 36,
+                        color: PlancheColors.onAccent,
+                      ),
                     ),
                   ],
                 ),
@@ -154,7 +160,7 @@ class _RequestHeroState()
                 fontSize: 22,
                 height: 28 / 22,
                 fontWeight: FontWeight.w600,
-                color: PlancheColors.white,
+                color: PlancheColors.onAccent,
               ),
             ),
           ),
@@ -195,9 +201,9 @@ class _RequestHeroState()
                   fontSize: 13,
                   height: 18 / 13,
                   fontWeight: FontWeight.w600,
-                  color: PlancheColors.white,
+                  color: PlancheColors.onAccent,
                   decoration: TextDecoration.underline,
-                  decorationColor: PlancheColors.white,
+                  decorationColor: PlancheColors.onAccent,
                 ),
               ),
             ),
@@ -226,7 +232,7 @@ class const _AverageTime() extends StatelessWidget {
             child: Icon(
               PlancheIcons.clock,
               size: 15,
-              color: PlancheColors.white,
+              color: PlancheColors.onAccent,
             ),
           ),
           Flexible(
@@ -236,7 +242,7 @@ class const _AverageTime() extends StatelessWidget {
                 fontSize: 12,
                 height: 16 / 12,
                 fontWeight: FontWeight.w600,
-                color: PlancheColors.white,
+                color: PlancheColors.onAccent,
               ),
             ),
           ),
@@ -268,7 +274,12 @@ class const _WhiteButton({
           constraints: const BoxConstraints(minHeight: 44),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: pressed ? const Color(0xFFEAF2F4) : PlancheColors.white,
+            color: pressed
+                ? EgBrightness.pick(
+                    const Color(0xFFEAF2F4),
+                    EgTokens.darkBgMuted,
+                  )
+                : PlancheColors.onAccent,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Row(
@@ -279,7 +290,7 @@ class const _WhiteButton({
               Flexible(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     height: 20 / 14,
                     fontWeight: FontWeight.w700,

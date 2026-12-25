@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/brightness.dart';
 import 'planche_icons.dart';
 import 'planche_style.dart';
 
@@ -25,7 +26,10 @@ void showPlancheToast(
         duration: duration,
         showCloseIcon: false,
         elevation: 8,
-        backgroundColor: warning ? PlancheColors.error : PlancheColors.toast,
+        closeIconColor: EgBrightness.pick(null, Colors.white),
+        backgroundColor: warning
+            ? PlancheColors.errorFill
+            : PlancheColors.toast,
         margin: const EdgeInsets.fromLTRB(
           PlancheLayout.edge,
           0,
@@ -40,7 +44,7 @@ void showPlancheToast(
             spacing: 8,
             children: [
               ExcludeSemantics(
-                child: Icon(glyph, size: 20, color: PlancheColors.white),
+                child: Icon(glyph, size: 20, color: PlancheColors.onAccent),
               ),
               Expanded(child: Text(message, style: PlancheText.toast)),
             ],

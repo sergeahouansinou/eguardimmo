@@ -24,7 +24,7 @@ class const TaxDocumentRow({
             child: Row(
               spacing: 10,
               children: [
-                const ExcludeSemantics(
+                ExcludeSemantics(
                   child: SizedBox.square(
                     dimension: 24,
                     child: Center(

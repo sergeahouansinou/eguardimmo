@@ -26,7 +26,7 @@ class const ReviewSummaryCard({
           listingTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             height: 20 / 14,
             color: HomeColors.text2,
@@ -48,7 +48,7 @@ class const ReviewSummaryCard({
                   children: [
                     Text(
                       average == null ? '—' : reviewAverage(average),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 34,
                         height: 40 / 34,
                         fontWeight: FontWeight.w700,
@@ -58,7 +58,7 @@ class const ReviewSummaryCard({
                     if (average != null) ReviewStars(rating: average),
                     Text(
                       reviewCount(summary.count),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         height: 16 / 12,
                         color: HomeColors.muted,
@@ -95,7 +95,7 @@ class const _DistributionRow({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    final style = TextStyle(
       fontSize: 11,
       height: 14 / 11,
       color: HomeColors.muted,

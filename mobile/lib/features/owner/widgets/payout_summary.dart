@@ -23,7 +23,7 @@ class const NextPayoutCard({super.key, required final NextPayout next})
         spacing: 12,
         children: [
           DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(right: BorderSide(color: SpColors.line)),
             ),
             child: SizedBox(
@@ -35,7 +35,7 @@ class const NextPayoutCard({super.key, required final NextPayout next})
                   children: [
                     Text(
                       '${date.day}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         height: 22 / 18,
                         fontWeight: FontWeight.w800,
@@ -44,7 +44,7 @@ class const NextPayoutCard({super.key, required final NextPayout next})
                     ),
                     Text(
                       FinanceFormat.dayMonth(date).split(' ').last,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         height: 14 / 11,
                         color: HomeColors.accentDark,
@@ -99,7 +99,7 @@ class const PayoutAccountCard({
       child: Row(
         spacing: 12,
         children: [
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: Icon(SpIcons.pay, size: 24, color: HomeColors.accentDark),
           ),
           Expanded(
@@ -110,7 +110,7 @@ class const PayoutAccountCard({
                   last4 == null
                       ? 'Compte de versement'
                       : 'Compte de versement •••• $last4',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     height: 20 / 13,
                     fontWeight: FontWeight.w600,
@@ -121,7 +121,7 @@ class const PayoutAccountCard({
               ],
             ),
           ),
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: Icon(SpIcons.chevron, size: 16, color: HomeColors.muted),
           ),
         ],
@@ -148,7 +148,7 @@ class const PayoutStatsCard({
             flex: 10,
             child: _Stat(label: 'Virements', value: '$count'),
           ),
-          const VerticalDivider(width: 1, thickness: 1, color: SpColors.line),
+          VerticalDivider(width: 1, thickness: 1, color: SpColors.line),
           Expanded(
             flex: 14,
             child: _Stat(label: 'Total versé', value: total?.text ?? '—'),
@@ -172,12 +172,12 @@ class const _Stat({required final String label, required final String value})
         child: Text(
           value,
           maxLines: 1,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             height: 26 / 20,
             fontWeight: FontWeight.w600,
             color: HomeColors.text,
-            fontFeatures: [FontFeature.tabularFigures()],
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ),

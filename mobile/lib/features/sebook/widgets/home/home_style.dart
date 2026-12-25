@@ -1,22 +1,46 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
+
 abstract final class HomeColors() {
-  static const background = Color(0xFFF6F8F8);
-  static const surface = Color(0xFFEEF2F2);
-  static const white = Color(0xFFFFFFFF);
-  static const line = Color(0xFFE8EEEF);
-  static const control = Color(0xFFD3DCDE);
-  static const text = Color(0xFF14202A);
-  static const text2 = Color(0xFF334349);
-  static const muted = Color(0xFF5F7176);
-  static const accent = Color(0xFF1A6F84);
-  static const accentDark = Color(0xFF145A6B);
-  static const accentTint = Color(0xFFE3F1F5);
-  static const chipSelected = Color(0xFFEDF5F7);
-  static const thumbTop = Color(0xFFEDF5F7);
-  static const thumbBottom = Color(0xFFDCE9ED);
+  static Color get background =>
+      EgBrightness.pick(const Color(0xFFF6F8F8), EgTokens.darkBgPage);
+  static Color get surface =>
+      EgBrightness.pick(const Color(0xFFEEF2F2), EgTokens.darkBgMuted);
+  static Color get card =>
+      EgBrightness.pick(const Color(0xFFFFFFFF), EgTokens.darkBgSurface);
+  static const onAccent = Color(0xFFFFFFFF);
+  static const accentFill = Color(0xFF1A6F84);
+  static const accentDarkFill = Color(0xFF145A6B);
+  static const errorFill = Color(0xFFB42318);
+  static Color get inkFill =>
+      EgBrightness.pick(const Color(0xFF14202A), const Color(0xFF334349));
+  static Color get line =>
+      EgBrightness.pick(const Color(0xFFE8EEEF), EgTokens.darkBorderDefault);
+  static Color get control =>
+      EgBrightness.pick(const Color(0xFFD3DCDE), EgTokens.darkBorderDefault);
+  static Color get text =>
+      EgBrightness.pick(const Color(0xFF14202A), EgTokens.darkTextDefault);
+  static Color get text2 =>
+      EgBrightness.pick(const Color(0xFF334349), EgTokens.darkTextMuted);
+  static Color get muted =>
+      EgBrightness.pick(const Color(0xFF5F7176), EgTokens.darkTextSubtle);
+  static Color get accent =>
+      EgBrightness.pick(const Color(0xFF1A6F84), EgTokens.darkActionOnSubtle);
+  static Color get accentDark =>
+      EgBrightness.pick(const Color(0xFF145A6B), EgTokens.darkActionOnSubtle);
+  static Color get accentTint =>
+      EgBrightness.pick(const Color(0xFFE3F1F5), EgTokens.darkActionSubtle);
+  static Color get chipSelected =>
+      EgBrightness.pick(const Color(0xFFEDF5F7), EgTokens.darkActionSubtle);
+  static Color get thumbTop =>
+      EgBrightness.pick(const Color(0xFFEDF5F7), EgTokens.darkActionSubtle);
+  static Color get thumbBottom =>
+      EgBrightness.pick(const Color(0xFFDCE9ED), EgTokens.darkBorderDefault);
   static const pin = Color(0xFF7FB8C7);
-  static const error = Color(0xFFB42318);
+  static Color get error =>
+      EgBrightness.pick(const Color(0xFFB42318), EgTokens.darkTextDanger);
   static const coverBase = Color(0xFF14202A);
 }
 
@@ -64,9 +88,13 @@ abstract final class HomeLayout() {
 
 /// Teintes neutres des publications du fil, dans l'esprit d'un réseau social.
 abstract final class PostColors() {
-  static const text = Color(0xFF050505);
-  static const muted = Color(0xFF65676B);
-  static const divider = Color(0xFFCED0D4);
-  static const band = Color(0xFFF0F2F5);
+  static Color get text =>
+      EgBrightness.pick(const Color(0xFF050505), EgTokens.darkTextDefault);
+  static Color get muted =>
+      EgBrightness.pick(const Color(0xFF65676B), EgTokens.darkTextSubtle);
+  static Color get divider =>
+      EgBrightness.pick(const Color(0xFFCED0D4), EgTokens.darkBorderDefault);
+  static Color get band =>
+      EgBrightness.pick(const Color(0xFFF0F2F5), EgTokens.darkBgMuted);
   static const gap = 8.0;
 }

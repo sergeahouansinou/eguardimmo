@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../ui/ag_icons.dart';
 import '../../ui/ag_style.dart';
 
@@ -28,7 +30,7 @@ class const StockFilterSelect({
     final picked = await showMenu<int>(
       context: context,
       position: position,
-      color: AgColors.white,
+      color: AgColors.card,
       elevation: 8,
       shadowColor: const Color(0x290B2E38),
       surfaceTintColor: Colors.transparent,
@@ -36,7 +38,7 @@ class const StockFilterSelect({
       constraints: const BoxConstraints(minWidth: 190, maxWidth: 280),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AgColors.control),
+        side: BorderSide(color: AgColors.control),
       ),
       items: [
         for (var i = 0; i < options.length; i++)
@@ -48,7 +50,7 @@ class const StockFilterSelect({
               decoration: BoxDecoration(
                 border: i == 0
                     ? null
-                    : const Border(top: BorderSide(color: AgColors.menuLine)),
+                    : Border(top: BorderSide(color: AgColors.menuLine)),
               ),
               child: SizedBox(
                 height: 40,
@@ -78,13 +80,16 @@ class const StockFilterSelect({
                         style: AgText.of(
                           13,
                           18,
-                          color: const Color(0xFF5B7076),
+                          color: EgBrightness.pick(
+                            const Color(0xFF5B7076),
+                            EgTokens.darkTextSubtle,
+                          ),
                         ),
                       ),
                     SizedBox(
                       width: 18,
                       child: i == selected
-                          ? const Icon(
+                          ? Icon(
                               AgIcons.check,
                               size: 16,
                               color: AgColors.accent,
@@ -119,7 +124,7 @@ class const StockFilterSelect({
               height: AgLayout.control,
               padding: const EdgeInsets.only(left: 12, right: 8),
               decoration: BoxDecoration(
-                color: AgColors.white,
+                color: AgColors.card,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: set ? AgColors.accent : AgColors.control,
@@ -145,7 +150,12 @@ class const StockFilterSelect({
                   Icon(
                     AgIcons.chevronDown,
                     size: 13,
-                    color: set ? AgColors.accent : const Color(0xFF5B7076),
+                    color: set
+                        ? AgColors.accent
+                        : EgBrightness.pick(
+                            const Color(0xFF5B7076),
+                            EgTokens.darkTextSubtle,
+                          ),
                   ),
                 ],
               ),

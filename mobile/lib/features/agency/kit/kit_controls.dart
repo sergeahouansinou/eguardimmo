@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'kit_style.dart';
 
 /// Commutateur segmenté (.seg) de 2 à 4 choix : fond neutre, choix en blanc.
@@ -40,7 +42,7 @@ class const KitSegments<T>({
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       decoration: BoxDecoration(
                         color: value == selected
-                            ? KitColors.white
+                            ? KitColors.card
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(8),
                         border: value == selected
@@ -102,14 +104,14 @@ class const KitSwitch({
               padding: const EdgeInsets.all(2),
               alignment: value ? Alignment.centerRight : Alignment.centerLeft,
               decoration: BoxDecoration(
-                color: value ? KitColors.accent : KitColors.toggleOff,
+                color: value ? KitColors.accentFill : KitColors.toggleOff,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Container(
                 width: 24,
                 height: 24,
                 decoration: const BoxDecoration(
-                  color: KitColors.white,
+                  color: KitColors.onAccent,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
@@ -186,7 +188,7 @@ class const KitCheckRow({
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: value ? KitColors.accent : Colors.transparent,
+                  color: value ? KitColors.accentFill : Colors.transparent,
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
                     color: value ? KitColors.accent : KitColors.control,
@@ -197,7 +199,7 @@ class const KitCheckRow({
                     ? const Icon(
                         KitIcons.check,
                         size: 14,
-                        color: KitColors.white,
+                        color: KitColors.onAccent,
                       )
                     : null,
               ),
@@ -229,14 +231,14 @@ class const KitSearchField({
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: KitColors.white,
+        color: KitColors.card,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: KitColors.border),
       ),
       child: Row(
         spacing: 8,
         children: [
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: Icon(KitIcons.search, size: 18, color: KitColors.muted),
           ),
           Expanded(
@@ -293,13 +295,13 @@ class const KitStatusSelect({
           tooltip: label,
           position: PopupMenuPosition.under,
           offset: const Offset(0, 6),
-          color: KitColors.white,
+          color: KitColors.card,
           surfaceTintColor: Colors.transparent,
           elevation: 8,
           constraints: const BoxConstraints(minWidth: 190, maxWidth: 280),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: KitColors.border),
+            side: BorderSide(color: KitColors.border),
           ),
           onSelected: onSelected,
           itemBuilder: (context) => [
@@ -327,9 +329,12 @@ class const KitStatusSelect({
                     if (options[i].count != null)
                       Text(
                         '${options[i].count}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF5B7076),
+                          color: EgBrightness.pick(
+                            const Color(0xFF5B7076),
+                            EgTokens.darkTextSubtle,
+                          ),
                         ),
                       ),
                     Icon(
@@ -347,7 +352,7 @@ class const KitStatusSelect({
             height: 40,
             padding: const EdgeInsets.only(left: 12, right: 8),
             decoration: BoxDecoration(
-              color: KitColors.white,
+              color: KitColors.card,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: active ? KitColors.accent : KitColors.border,
@@ -373,7 +378,12 @@ class const KitStatusSelect({
                 Icon(
                   KitIcons.chevronDown,
                   size: 13,
-                  color: active ? KitColors.accent : const Color(0xFF5B7076),
+                  color: active
+                      ? KitColors.accent
+                      : EgBrightness.pick(
+                          const Color(0xFF5B7076),
+                          EgTokens.darkTextSubtle,
+                        ),
                 ),
               ],
             ),
@@ -396,7 +406,7 @@ class const KitQuickFill({
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: KitColors.white,
+        color: KitColors.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: KitColors.border),
       ),
@@ -409,7 +419,7 @@ class const KitQuickFill({
               children: [
                 for (var i = 0; i < actions.length; i++) ...[
                   if (i > 0)
-                    const VerticalDivider(
+                    VerticalDivider(
                       width: 1,
                       thickness: 1,
                       color: KitColors.line,
@@ -441,7 +451,7 @@ class const KitQuickFill({
                                   actions[i].$2,
                                   maxLines: 2,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
                                     height: 14 / 12,
                                     fontWeight: FontWeight.w600,
@@ -461,7 +471,7 @@ class const KitQuickFill({
           ),
           if (message != null)
             DecoratedBox(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: KitColors.line)),
               ),
               child: Padding(
@@ -472,11 +482,7 @@ class const KitQuickFill({
                 child: Row(
                   spacing: 8,
                   children: [
-                    const Icon(
-                      KitIcons.undo,
-                      size: 16,
-                      color: KitColors.okDark,
-                    ),
+                    Icon(KitIcons.undo, size: 16, color: KitColors.okDark),
                     Expanded(
                       child: Text(
                         message!,
@@ -486,7 +492,7 @@ class const KitQuickFill({
                     if (onUndo != null)
                       InkWell(
                         onTap: onUndo,
-                        child: const SizedBox(
+                        child: SizedBox(
                           height: 32,
                           child: Center(
                             child: Text(

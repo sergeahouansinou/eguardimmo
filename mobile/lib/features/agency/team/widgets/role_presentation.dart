@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../org_ui/ag_badge.dart';
 import '../../org_ui/ag_style.dart';
 import '../models/role_matrix.dart';
@@ -15,7 +17,10 @@ extension RolePresentation on MemberRole {
 
   Color get pillBackground => switch (this) {
     MemberRole.owner => AgC.warnTint,
-    MemberRole.admin => const Color(0xFFF1F9FB),
+    MemberRole.admin => EgBrightness.pick(
+      const Color(0xFFF1F9FB),
+      EgTokens.darkActionSubtle,
+    ),
     MemberRole.manager => AgC.okTint,
     MemberRole.accountant => const Color(0x1F1A6F84),
   };

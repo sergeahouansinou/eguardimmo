@@ -62,7 +62,7 @@ class _LotPhotoViewerState() extends State<LotPhotoViewer> {
     final photo = widget.photos[_index];
     final action = widget.action;
     return Scaffold(
-      backgroundColor: AgColors.text,
+      backgroundColor: AgColors.inkFill,
       body: SafeArea(
         child: Semantics(
           container: true,
@@ -89,7 +89,7 @@ class _LotPhotoViewerState() extends State<LotPhotoViewer> {
                             14,
                             20,
                             weight: FontWeight.w600,
-                            color: AgColors.white,
+                            color: AgColors.onAccent,
                           ),
                         ),
                       ),
@@ -178,7 +178,7 @@ class const _ViewerButton({
         child: SizedBox(
           width: 40,
           height: height,
-          child: Icon(icon, size: 22, color: AgColors.white),
+          child: Icon(icon, size: 22, color: AgColors.onAccent),
         ),
       ),
     ),
@@ -199,7 +199,7 @@ class const _ViewerFooterButton({
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: AgColors.accent,
+        color: AgColors.accentFill,
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
@@ -216,7 +216,7 @@ class const _ViewerFooterButton({
                   15,
                   20,
                   weight: FontWeight.w600,
-                  color: AgColors.white,
+                  color: AgColors.onAccent,
                 ),
               ),
             ),

@@ -9,6 +9,7 @@ import '../services/file_rejected_exception.dart';
 import '../state/async_view_model.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
+import '../theme/tokens.dart';
 import '../widgets/app_icon_button.dart';
 import '../widgets/inline_message.dart';
 import '../widgets/skeleton.dart';
@@ -267,7 +268,8 @@ class const _PageImage({
               return Center(
                 child: Text(
                   PdfRenderer.unreadable,
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: EgTokens.lightTextMuted),
                 ),
               );
             }

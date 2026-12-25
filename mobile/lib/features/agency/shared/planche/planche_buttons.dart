@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import 'planche_style.dart';
 
 /// Bouton plein de la maquette (`.btn`) : capsule de 40 px, texte de 14 gras.
@@ -9,18 +11,21 @@ class const PlancheButton({
   required final String label,
   required final VoidCallback? onPressed,
   final IconData? icon,
-  final Color color = PlancheColors.accent,
+  Color? color,
   final bool loading = false,
   final bool expanded = true,
   final double height = 40,
   final double fontSize = 14,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? PlancheColors.accent;
+
   @override
   Widget build(BuildContext context) {
     final disabled = onPressed == null || loading;
     final background = onPressed == null && !loading
-        ? const Color(0xFFE3EAEC)
-        : color;
+        ? EgBrightness.pick(const Color(0xFFE3EAEC), EgTokens.darkBgDisabled)
+        : EgBrightness.fill(color);
     final foreground = onPressed == null && !loading
         ? PlancheColors.control
         : Colors.white;
@@ -140,10 +145,15 @@ class const PlancheOutlineButton({
   required final String label,
   required final VoidCallback? onPressed,
   final IconData? icon,
-  final Color color = PlancheColors.accentDark,
-  final Color borderColor = PlancheColors.border,
+  Color? color,
+  Color? borderColor,
   final bool expanded = true,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? PlancheColors.accentDark;
+
+  final Color? _borderColor = borderColor;
+  Color get borderColor => _borderColor ?? PlancheColors.border;
   @override
   Widget build(BuildContext context) {
     final button = Semantics(

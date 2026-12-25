@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/models/money.dart';
+import '../../../../../core/theme/brightness.dart';
+import '../../../../../core/theme/tokens.dart';
 import '../../../../../core/widgets/status_pill.dart';
 import '../../../kit/kit_rows.dart';
 import '../../../kit/kit_style.dart';
@@ -34,7 +36,7 @@ class const LeaseHero({
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: KitColors.white,
+        color: KitColors.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: KitColors.border),
       ),
@@ -75,7 +77,7 @@ class const LeaseHero({
                       ),
                       child: Text(
                         reference,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           height: 14 / 11,
                           fontWeight: FontWeight.w600,
@@ -106,17 +108,17 @@ class const _Price({required final Money rent, required final Lease lease})
         children: [
           TextSpan(
             text: rent.text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 28,
               height: 34 / 28,
               fontWeight: FontWeight.w700,
               color: KitColors.text,
-              fontFeatures: [FontFeature.tabularFigures()],
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           TextSpan(
             text: ' ${LeaseDetailTexts.perPeriod(lease.summary.periodicity)}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               height: 34 / 14,
               color: KitColors.muted,
@@ -132,11 +134,20 @@ class const _HeroVisual() extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment(-.35, -1),
-          end: Alignment(.35, 1),
-          colors: [Color(0xFFEDF5F7), Color(0xFFDCE9ED)],
+          begin: const Alignment(-.35, -1),
+          end: const Alignment(.35, 1),
+          colors: [
+            EgBrightness.pick(
+              const Color(0xFFEDF5F7),
+              EgTokens.darkActionSubtle,
+            ),
+            EgBrightness.pick(
+              const Color(0xFFDCE9ED),
+              EgTokens.darkBorderDefault,
+            ),
+          ],
         ),
       ),
       child: Center(
@@ -164,7 +175,10 @@ class const _HousePainter() extends CustomPainter {
       ..strokeWidth = 1.4 * unit
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..color = const Color(0xFF1A6F84).withValues(alpha: .75);
+      ..color = EgBrightness.pick(
+        const Color(0xFF1A6F84),
+        EgTokens.darkActionOnSubtle,
+      ).withValues(alpha: .75);
     final roof = Path()
       ..moveTo(p(3, 10.5).dx, p(3, 10.5).dy)
       ..lineTo(p(12, 3).dx, p(12, 3).dy)

@@ -42,7 +42,7 @@ class const PublicSegments({
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       decoration: BoxDecoration(
                         color: index == selected
-                            ? HomeColors.white
+                            ? HomeColors.card
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(8),
                         border: index == selected

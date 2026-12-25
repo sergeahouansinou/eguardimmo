@@ -34,7 +34,7 @@ class const PreferenceGroupRow({
                     group.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13.5,
                       height: 18 / 13.5,
                       fontWeight: FontWeight.w600,
@@ -91,7 +91,7 @@ class const _Cell({
             ),
           ),
           if (locked)
-            const Positioned(
+            Positioned(
               right: 2,
               top: 3,
               child: ExcludeSemantics(

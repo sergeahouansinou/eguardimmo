@@ -38,14 +38,14 @@ class const PlacePickedSheet({
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            const Center(
+            Center(
               child: SizedBox(
                 width: 40,
                 height: 4,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: AgColors.sheetHandle,
-                    borderRadius: BorderRadius.all(Radius.circular(2)),
+                    borderRadius: const BorderRadius.all(Radius.circular(2)),
                   ),
                 ),
               ),
@@ -63,11 +63,7 @@ class const PlacePickedSheet({
                   child: IconButton(
                     tooltip: 'Fermer',
                     onPressed: onClose,
-                    icon: const Icon(
-                      AgIcons.close,
-                      size: 20,
-                      color: AgColors.accent,
-                    ),
+                    icon: Icon(AgIcons.close, size: 20, color: AgColors.accent),
                   ),
                 ),
               ],

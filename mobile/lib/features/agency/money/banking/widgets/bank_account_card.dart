@@ -47,7 +47,7 @@ class const BankAccountCard({
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? AgC.accent : Colors.transparent,
+              color: selected ? AgC.accentFill : Colors.transparent,
               width: selected ? 2 : 1,
             ),
           ),
@@ -106,7 +106,7 @@ class const BankAccountCard({
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Solde bancaire', style: AgText.tiny),
+                        Text('Solde bancaire', style: AgText.tiny),
                         Text(
                           balance?.text ?? 'Indisponible',
                           style: TextStyle(

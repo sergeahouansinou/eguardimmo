@@ -108,7 +108,7 @@ class const TenantOccupiedCard({
       child: Ink(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: KitColors.white,
+          color: KitColors.card,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: KitColors.border),
         ),
@@ -122,7 +122,7 @@ class const TenantOccupiedCard({
                 color: KitColors.accentTint,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(
+              child: Icon(
                 TenantIcons.lease,
                 size: 26,
                 color: KitColors.accentDark,
@@ -136,7 +136,7 @@ class const TenantOccupiedCard({
                     title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       height: 18 / 13,
                       fontWeight: FontWeight.w600,
@@ -155,7 +155,7 @@ class const TenantOccupiedCard({
                 ],
               ),
             ),
-            const Icon(KitIcons.chevronRight, size: 16, color: KitColors.muted),
+            Icon(KitIcons.chevronRight, size: 16, color: KitColors.muted),
           ],
         ),
       ),

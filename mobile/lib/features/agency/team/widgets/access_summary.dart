@@ -51,9 +51,7 @@ class const AccessCard({
       children: [
         Row(
           children: [
-            const Expanded(
-              child: Text('Droits accordés', style: AgText.caption),
-            ),
+            Expanded(child: Text('Droits accordés', style: AgText.caption)),
             Text(
               '$count / $total',
               style: AgText.amount.copyWith(fontSize: 14),
@@ -72,7 +70,7 @@ class const AccessCard({
                   alignment: Alignment.centerLeft,
                   child: FractionallySizedBox(
                     widthFactor: total == 0 ? 0 : count / total,
-                    child: const ColoredBox(color: AgC.accent),
+                    child: ColoredBox(color: AgC.accent),
                   ),
                 ),
               ),

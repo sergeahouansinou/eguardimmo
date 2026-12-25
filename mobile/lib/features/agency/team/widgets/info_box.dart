@@ -17,11 +17,11 @@ class const InfoBox({super.key, required final String text})
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 8,
         children: [
-          const Icon(AgIcons.info, size: 16, color: AgC.accentDark),
+          Icon(AgIcons.info, size: 16, color: AgC.accentDark),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 height: 16 / 12,
                 color: AgC.accentDark,

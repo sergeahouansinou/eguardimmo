@@ -18,18 +18,18 @@ class const PropertyEmpty({super.key, required final String message})
             child: Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: SpColors.infoTint,
               ),
-              child: const Icon(
+              child: Icon(
                 OwnerIcons.properties,
                 size: 32,
                 color: HomeColors.accent,
               ),
             ),
           ),
-          const Text(
+          Text(
             'Aucun bien trouvé',
             textAlign: TextAlign.center,
             style: TextStyle(

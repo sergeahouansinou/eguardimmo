@@ -137,8 +137,8 @@ class const InspectionConfigScreen({super.key}) extends StatelessWidget {
                         subtitle: zone ? entry.floorText : 'Type d’élément',
                         icon: zone ? PlancheIcons.bed : PlancheIcons.cube,
                         trailing: entry.system
-                            ? const Padding(
-                                padding: EdgeInsets.only(right: 6),
+                            ? Padding(
+                                padding: const EdgeInsets.only(right: 6),
                                 child: Text(
                                   'Système',
                                   style: TextStyle(

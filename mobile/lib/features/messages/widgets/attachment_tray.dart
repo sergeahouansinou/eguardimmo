@@ -55,7 +55,7 @@ class const AttachmentTray({
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: PlancheColors.box),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         PlancheIcons.plus,
                         size: 22,
                         color: PlancheColors.accentDark,
@@ -102,7 +102,7 @@ class const _Tile({
                         file.bytes,
                         fit: BoxFit.cover,
                         gaplessPlayback: true,
-                        errorBuilder: (_, _, _) => const Icon(
+                        errorBuilder: (_, _, _) => Icon(
                           PlancheIcons.photo,
                           color: PlancheColors.accent,
                         ),

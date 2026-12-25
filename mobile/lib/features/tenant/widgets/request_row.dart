@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import '../../spaces/formatting/sp_dates.dart';
 import '../../spaces/widgets/reg_widgets.dart';
 import '../../spaces/widgets/space_style.dart';
@@ -79,11 +81,7 @@ class const RequestRow({
                     Row(
                       spacing: 4,
                       children: [
-                        const Icon(
-                          SpIcons.wrench,
-                          size: 12,
-                          color: HomeColors.text2,
-                        ),
+                        Icon(SpIcons.wrench, size: 12, color: HomeColors.text2),
                         Expanded(
                           child: Text(
                             place,
@@ -120,9 +118,16 @@ class const RequestRow({
                 ),
               ),
             ),
-            const SizedBox(
+            SizedBox(
               width: 34,
-              child: Icon(SpIcons.chevron, size: 15, color: Color(0xFF9AAAAE)),
+              child: Icon(
+                SpIcons.chevron,
+                size: 15,
+                color: EgBrightness.pick(
+                  const Color(0xFF9AAAAE),
+                  EgTokens.darkTextSubtle,
+                ),
+              ),
             ),
           ],
         ),
@@ -131,11 +136,11 @@ class const RequestRow({
   }
 }
 
-class const _Meta(
-  final IconData icon,
-  final String text, {
-  final Color color = HomeColors.muted,
-}) extends StatelessWidget {
+class const _Meta(final IconData icon, final String text, {Color? color})
+    extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? HomeColors.muted;
+
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,

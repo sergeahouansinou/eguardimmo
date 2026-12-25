@@ -22,7 +22,7 @@ class const WizardHeader({
             header: true,
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 height: 26 / 20,
                 fontWeight: FontWeight.w600,
@@ -34,7 +34,7 @@ class const WizardHeader({
             padding: const EdgeInsets.only(top: 2),
             child: Text(
               subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 18 / 13,
                 color: PlancheColors.muted,

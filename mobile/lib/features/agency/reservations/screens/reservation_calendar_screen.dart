@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/async_body.dart';
 import '../../../../core/widgets/skeleton.dart';
@@ -109,7 +111,7 @@ class const ReservationCalendarScreen({super.key}) extends StatelessWidget {
                   ReservationFormat.stays(stays.length),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 16 / 12,
                     fontWeight: FontWeight.w600,
@@ -199,7 +201,7 @@ class const _StayRow({
                     Row(
                       spacing: 4,
                       children: [
-                        const Icon(
+                        Icon(
                           ReservationIcons.unit,
                           size: 14,
                           color: KitColors.muted,
@@ -218,12 +220,15 @@ class const _StayRow({
                 ),
               ),
             ),
-            const SizedBox(
+            SizedBox(
               width: 34,
               child: Icon(
                 ReservationIcons.next,
                 size: 15,
-                color: Color(0xFF9AAAAE),
+                color: EgBrightness.pick(
+                  const Color(0xFF9AAAAE),
+                  EgTokens.darkTextSubtle,
+                ),
               ),
             ),
           ],

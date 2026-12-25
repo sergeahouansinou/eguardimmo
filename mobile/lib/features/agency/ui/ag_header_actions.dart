@@ -9,9 +9,12 @@ class const AgIconAction({
   required final IconData icon,
   required final String tooltip,
   required final VoidCallback? onPressed,
-  final Color color = AgColors.accent,
+  Color? color,
   final double size = 24,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? AgColors.accent;
+
   @override
   Widget build(BuildContext context) => Tooltip(
     message: tooltip,

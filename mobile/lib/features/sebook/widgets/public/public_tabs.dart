@@ -14,7 +14,7 @@ class const PublicTabs({
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: PublicColors.headerLine)),
       ),
       child: Padding(
@@ -52,7 +52,7 @@ class const PublicTabs({
                             ),
                           ),
                           if (index == selected)
-                            const Positioned(
+                            Positioned(
                               left: 16,
                               right: 16,
                               bottom: -1,
@@ -61,7 +61,7 @@ class const PublicTabs({
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
                                     color: HomeColors.accent,
-                                    borderRadius: BorderRadius.all(
+                                    borderRadius: const BorderRadius.all(
                                       Radius.circular(2),
                                     ),
                                   ),

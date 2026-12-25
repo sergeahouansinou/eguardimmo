@@ -62,7 +62,7 @@ class const PayoutAccountForm({
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 6,
                   children: [
-                    const Text(
+                    Text(
                       'Justificatif (RIB) *',
                       style: TextStyle(
                         fontSize: 13,
@@ -90,7 +90,7 @@ class const PayoutAccountForm({
             liveRegion: true,
             child: Text(
               error!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 height: 16 / 12,
                 color: HomeColors.error,
@@ -119,7 +119,7 @@ class const _Field({
           width: 122,
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 20 / 13,
               color: HomeColors.muted,
@@ -144,10 +144,10 @@ class const _Field({
               decoration: InputDecoration(
                 isDense: true,
                 hintText: hint,
-                hintStyle: const TextStyle(color: HomeColors.muted),
+                hintStyle: TextStyle(color: HomeColors.muted),
                 border: InputBorder.none,
                 enabledBorder: invalid
-                    ? const UnderlineInputBorder(
+                    ? UnderlineInputBorder(
                         borderSide: BorderSide(color: HomeColors.error),
                       )
                     : InputBorder.none,
@@ -171,7 +171,7 @@ class const _ProofButton({
     label: name == null ? 'Ajouter le RIB' : 'Remplacer le RIB : $name',
     excludeSemantics: true,
     child: Material(
-      color: HomeColors.white,
+      color: HomeColors.card,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(
@@ -190,17 +190,13 @@ class const _ProofButton({
             child: Row(
               spacing: 8,
               children: [
-                const Icon(
-                  SpIcons.upload,
-                  size: 20,
-                  color: HomeColors.accentDark,
-                ),
+                Icon(SpIcons.upload, size: 20, color: HomeColors.accentDark),
                 Expanded(
                   child: Text(
                     name ?? 'Ajouter le RIB',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       height: 20 / 14,
                       fontWeight: FontWeight.w600,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../kit/kit_style.dart';
 import '../display/reservation_format.dart';
 import '../models/reservation.dart';
@@ -73,7 +75,7 @@ class const ReservationRow({
                     Row(
                       spacing: 4,
                       children: [
-                        const Icon(
+                        Icon(
                           ReservationIcons.unit,
                           size: 14,
                           color: KitColors.muted,
@@ -92,7 +94,7 @@ class const ReservationRow({
                       builder: (context, box) => Row(
                         spacing: 8,
                         children: [
-                          const Icon(
+                          Icon(
                             ReservationIcons.calendar,
                             size: 14,
                             color: KitColors.muted,
@@ -131,12 +133,15 @@ class const ReservationRow({
                 ),
               ),
             ),
-            const SizedBox(
+            SizedBox(
               width: 34,
               child: Icon(
                 ReservationIcons.next,
                 size: 15,
-                color: Color(0xFF9AAAAE),
+                color: EgBrightness.pick(
+                  const Color(0xFF9AAAAE),
+                  EgTokens.darkTextSubtle,
+                ),
               ),
             ),
           ],

@@ -27,9 +27,7 @@ class const ReservationFacts({
     excludeSemantics: true,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        border: last
-            ? null
-            : const Border(bottom: BorderSide(color: KitColors.line)),
+        border: last ? null : Border(bottom: BorderSide(color: KitColors.line)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 9),

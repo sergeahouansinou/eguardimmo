@@ -177,7 +177,7 @@ class _AccountSheetState() extends State<_AccountSheet> {
               children: [
                 Semantics(
                   header: true,
-                  child: const Text(
+                  child: Text(
                     'Compte de versement',
                     style: TextStyle(
                       fontSize: 17,
@@ -273,7 +273,7 @@ class _AccountSheetState() extends State<_AccountSheet> {
     return [
       Text(
         'Un code à 6 chiffres a été envoyé à ${email ?? 'votre adresse e-mail'}. Il est valable 15 minutes, 3 essais maximum.',
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           height: 16 / 12,
           color: HomeColors.muted,
@@ -285,7 +285,7 @@ class _AccountSheetState() extends State<_AccountSheet> {
           height: 46,
           child: Row(
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 122,
                 child: Text(
                   'Code de confirmation',
@@ -310,10 +310,10 @@ class _AccountSheetState() extends State<_AccountSheet> {
                       isDense: true,
                       counterText: '',
                       hintText: '000000',
-                      hintStyle: const TextStyle(color: HomeColors.muted),
+                      hintStyle: TextStyle(color: HomeColors.muted),
                       border: InputBorder.none,
                       enabledBorder: _submitted && _error != null
-                          ? const UnderlineInputBorder(
+                          ? UnderlineInputBorder(
                               borderSide: BorderSide(color: HomeColors.error),
                             )
                           : InputBorder.none,
@@ -330,7 +330,7 @@ class _AccountSheetState() extends State<_AccountSheet> {
           liveRegion: true,
           child: Text(
             _error!,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 16 / 12,
               color: HomeColors.error,
@@ -352,9 +352,7 @@ class const _InfoRow(
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      border: last
-          ? null
-          : const Border(bottom: BorderSide(color: SpColors.line)),
+      border: last ? null : Border(bottom: BorderSide(color: SpColors.line)),
     ),
     child: FinanceKv(
       label: label,

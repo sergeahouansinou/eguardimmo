@@ -20,7 +20,7 @@ class const PairField({
         Expanded(
           flex: flex[1],
           child: DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(left: BorderSide(color: PlancheColors.line)),
             ),
             child: Padding(
@@ -48,7 +48,7 @@ class const PairCell({
   final Iterable<String>? autofillHints,
   final List<TextInputFormatter>? inputFormatters,
 }) extends StatelessWidget {
-  static const _label = TextStyle(
+  static TextStyle get _label => TextStyle(
     fontSize: 11,
     height: 14 / 11,
     fontWeight: FontWeight.w500,
@@ -68,7 +68,7 @@ class const PairCell({
               style: _label,
               children: [
                 if (isRequired)
-                  const TextSpan(
+                  TextSpan(
                     text: '\u00a0*',
                     style: TextStyle(color: PlancheColors.error),
                   ),
@@ -80,7 +80,7 @@ class const PairCell({
             constraints: const BoxConstraints(minHeight: 26),
             alignment: Alignment.centerLeft,
             foregroundDecoration: invalid
-                ? const BoxDecoration(
+                ? BoxDecoration(
                     border: Border(
                       bottom: BorderSide(color: PlancheColors.error, width: 2),
                     ),

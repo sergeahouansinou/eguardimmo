@@ -57,7 +57,7 @@ class const AboutScreen({super.key, final AppConfig config = AppConfig.current})
           padding: const EdgeInsets.only(top: 38),
           child: Column(
             children: [
-              const Text(
+              Text(
                 'eGuardImmo',
                 style: TextStyle(
                   fontSize: 20,
@@ -158,7 +158,7 @@ class const _Paragraph(final String text) extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           height: 21 / 14,
           color: PlancheColors.text2,

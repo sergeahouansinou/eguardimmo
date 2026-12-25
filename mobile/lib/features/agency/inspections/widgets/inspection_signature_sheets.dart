@@ -69,7 +69,7 @@ class _RefusalSheetState() extends State<_RefusalSheet> {
                   },
                 ),
                 if (bad)
-                  const Text(
+                  Text(
                     InspectionSignatureViewModel.reasonRequired,
                     style: PlancheText.error,
                   ),

@@ -37,7 +37,7 @@ class const LeadListingField({
                 if (chosen != null)
                   const LeadThumb()
                 else
-                  const SizedBox.square(
+                  SizedBox.square(
                     dimension: 24,
                     child: Icon(
                       LeadIcons.home,
@@ -66,7 +66,7 @@ class const LeadListingField({
                     ],
                   ),
                 ),
-                const Icon(LeadIcons.select, size: 16, color: KitColors.muted),
+                Icon(LeadIcons.select, size: 16, color: KitColors.muted),
               ],
             ),
           ),
@@ -179,7 +179,7 @@ class const LeadMoreLink({super.key, required final VoidCallback onTap})
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
-        child: const Row(
+        child: Row(
           spacing: 8,
           children: [
             Icon(LeadIcons.more, size: 18, color: KitColors.accentDark),

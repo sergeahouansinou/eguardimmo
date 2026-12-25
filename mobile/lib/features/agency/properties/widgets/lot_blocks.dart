@@ -107,7 +107,7 @@ class const LotTagChip(final String label, {super.key})
     height: 30,
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
-      color: AgColors.white,
+      color: AgColors.card,
       borderRadius: BorderRadius.circular(15),
       border: Border.all(color: AgColors.control),
     ),

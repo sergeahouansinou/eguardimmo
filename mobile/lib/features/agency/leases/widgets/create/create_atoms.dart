@@ -21,8 +21,11 @@ class const CreateLink({
   required final VoidCallback? onTap,
   final IconData? icon,
   final String? semanticLabel,
-  final TextStyle style = KitText.link,
+  TextStyle? style,
 }) extends StatelessWidget {
+  final TextStyle? _style = style;
+  TextStyle get style => _style ?? KitText.link;
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
@@ -182,11 +185,7 @@ class const CreatePickRow({
                       ],
                     ),
                   ),
-                  const Icon(
-                    KitIcons.chevronDown,
-                    size: 16,
-                    color: KitColors.muted,
-                  ),
+                  Icon(KitIcons.chevronDown, size: 16, color: KitColors.muted),
                 ],
               ),
             ),

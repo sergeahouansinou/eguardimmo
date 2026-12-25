@@ -46,7 +46,7 @@ class const ReservationGuestsStepper({
             child: Text(
               '$guests',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: KitColors.text,

@@ -25,7 +25,7 @@ class const InspectionZoneGroup({
         child: Row(
           spacing: 6,
           children: [
-            const ExcludeSemantics(
+            ExcludeSemantics(
               child: Icon(
                 PlancheIcons.bed,
                 size: 16,

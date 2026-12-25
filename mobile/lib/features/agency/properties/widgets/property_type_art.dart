@@ -12,8 +12,11 @@ import 'lot_icons.dart';
 class const PropertyTypeArt({
   super.key,
   required final PropertyArt art,
-  final Color glyphColor = AgColors.text2,
+  Color? glyphColor,
 }) extends StatelessWidget {
+  final Color? _glyphColor = glyphColor;
+  Color get glyphColor => _glyphColor ?? AgColors.text2;
+
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: 44,

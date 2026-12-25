@@ -36,7 +36,7 @@ class const AgLinkRow({
                     ],
                   ),
                 ),
-                const Icon(AgIcons.chevronRight, size: 18, color: AgC.chevron),
+                Icon(AgIcons.chevronRight, size: 18, color: AgC.chevron),
               ],
             ),
           ),

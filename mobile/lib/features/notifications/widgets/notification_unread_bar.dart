@@ -23,7 +23,7 @@ class const NotificationUnreadBar({
       child: Row(
         spacing: 8,
         children: [
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: SizedBox.square(
               dimension: 8,
               child: DecoratedBox(
@@ -37,7 +37,7 @@ class const NotificationUnreadBar({
           Expanded(
             child: Text(
               label(unread),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 20 / 13,
                 fontWeight: FontWeight.w600,

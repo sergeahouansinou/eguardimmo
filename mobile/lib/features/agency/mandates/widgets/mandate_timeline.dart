@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../kit/kit_style.dart';
 
 typedef MandateTimelineEntry = ({String title, String detail, bool grey});
@@ -13,7 +15,7 @@ class const MandateTimeline({
   Widget build(BuildContext context) => Container(
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      color: KitColors.white,
+      color: KitColors.card,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: KitColors.border),
     ),
@@ -24,12 +26,17 @@ class const MandateTimeline({
             clipBehavior: Clip.none,
             children: [
               if (i > 0)
-                const Positioned(
+                Positioned(
                   left: 17,
                   top: -8,
                   width: 2,
                   height: 16,
-                  child: ColoredBox(color: Color(0xFFDDE4E5)),
+                  child: ColoredBox(
+                    color: EgBrightness.pick(
+                      const Color(0xFFDDE4E5),
+                      EgTokens.darkBorderDefault,
+                    ),
+                  ),
                 ),
               Semantics(
                 container: true,

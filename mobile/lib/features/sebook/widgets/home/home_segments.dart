@@ -76,7 +76,7 @@ class const _Segment({
           ),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: on ? HomeColors.white : Colors.transparent,
+            color: on ? HomeColors.card : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
             border: on ? Border.all(color: HomeColors.control) : null,
           ),

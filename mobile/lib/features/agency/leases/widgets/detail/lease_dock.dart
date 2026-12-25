@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/brightness.dart';
 import '../../../kit/kit_style.dart';
 
 class const LeaseDockItem({
@@ -22,9 +23,17 @@ class const LeaseDock({super.key, required final List<LeaseDockItem> items})
         filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: const Color(0xB8FFFFFF),
+            color: EgBrightness.pick(
+              const Color(0xB8FFFFFF),
+              const Color(0xB81F1F1F),
+            ),
             borderRadius: BorderRadius.circular(29),
-            border: Border.all(color: const Color(0x1F14202A)),
+            border: Border.all(
+              color: EgBrightness.pick(
+                const Color(0x1F14202A),
+                const Color(0x1FFFFFFF),
+              ),
+            ),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 58),

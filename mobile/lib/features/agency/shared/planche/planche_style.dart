@@ -1,42 +1,66 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../sebook/widgets/home/home_style.dart';
 
 abstract final class PlancheColors() {
-  static const background = HomeColors.background;
-  static const surface = HomeColors.surface;
-  static const white = HomeColors.white;
-  static const line = Color(0xFFDFE6E7);
-  static const menuLine = Color(0xFFE6ECED);
-  static const border = HomeColors.control;
-  static const hairline = Color(0xFFD9E1E3);
-  static const text = HomeColors.text;
-  static const text2 = HomeColors.text2;
-  static const muted = HomeColors.muted;
-  static const subtle = Color(0xFF5B7076);
-  static const placeholder = Color(0xFF7F9195);
-  static const chevron = Color(0xFF9AAAAE);
-  static const accent = HomeColors.accent;
-  static const accentDark = HomeColors.accentDark;
-  static const accentTint = HomeColors.accentTint;
-  static const accentSoft = HomeColors.chipSelected;
-  static const infoTint = Color(0xFFF1F9FB);
-  static const ringBorder = Color(0xFFBFD8DF);
-  static const ok = Color(0xFF17B26A);
-  static const okDark = Color(0xFF067647);
-  static const okTint = Color(0xFFECFDF3);
-  static const warnDark = Color(0xFF0B2E38);
-  static const warnTint = Color(0xFFE9EEF0);
-  static const warnSoft = HomeColors.pin;
-  static const error = HomeColors.error;
-  static const errorTint = Color(0xFFFEF3F2);
-  static const errorBorder = Color(0xFFE4B8B3);
-  static const switchOff = Color(0xFFC4CFD1);
-  static const control = Color(0xFF7F9195);
-  static const night = HomeColors.text;
+  static Color get background => HomeColors.background;
+  static Color get surface => HomeColors.surface;
+  static Color get card => HomeColors.card;
+  static const onAccent = HomeColors.onAccent;
+  static const accentFill = HomeColors.accentFill;
+  static const accentDarkFill = HomeColors.accentDarkFill;
+  static const errorFill = HomeColors.errorFill;
+  static Color get inkFill => HomeColors.inkFill;
+  static Color get line =>
+      EgBrightness.pick(const Color(0xFFDFE6E7), EgTokens.darkBorderDefault);
+  static Color get menuLine =>
+      EgBrightness.pick(const Color(0xFFE6ECED), EgTokens.darkBorderDefault);
+  static Color get border => HomeColors.control;
+  static Color get hairline =>
+      EgBrightness.pick(const Color(0xFFD9E1E3), EgTokens.darkBorderDefault);
+  static Color get text => HomeColors.text;
+  static Color get text2 => HomeColors.text2;
+  static Color get muted => HomeColors.muted;
+  static Color get subtle =>
+      EgBrightness.pick(const Color(0xFF5B7076), EgTokens.darkTextSubtle);
+  static Color get placeholder =>
+      EgBrightness.pick(const Color(0xFF7F9195), EgTokens.darkTextSubtle);
+  static Color get chevron =>
+      EgBrightness.pick(const Color(0xFF9AAAAE), EgTokens.darkTextSubtle);
+  static Color get accent => HomeColors.accent;
+  static Color get accentDark => HomeColors.accentDark;
+  static Color get accentTint => HomeColors.accentTint;
+  static Color get accentSoft => HomeColors.chipSelected;
+  static Color get infoTint =>
+      EgBrightness.pick(const Color(0xFFF1F9FB), EgTokens.darkActionSubtle);
+  static Color get ringBorder =>
+      EgBrightness.pick(const Color(0xFFBFD8DF), EgTokens.darkBorderToggle);
+  static Color get ok =>
+      EgBrightness.pick(const Color(0xFF17B26A), EgTokens.darkSuccessBorder);
+  static Color get okDark =>
+      EgBrightness.pick(const Color(0xFF067647), EgTokens.darkSuccessBorder);
+  static Color get okTint =>
+      EgBrightness.pick(const Color(0xFFECFDF3), EgTokens.darkSuccessBg);
+  static Color get warnDark =>
+      EgBrightness.pick(const Color(0xFF0B2E38), EgTokens.darkTextMuted);
+  static Color get warnTint =>
+      EgBrightness.pick(const Color(0xFFE9EEF0), EgTokens.darkBgMuted);
+  static Color get warnSoft => HomeColors.pin;
+  static Color get error => HomeColors.error;
+  static Color get errorTint =>
+      EgBrightness.pick(const Color(0xFFFEF3F2), EgTokens.darkDangerBg);
+  static Color get errorBorder =>
+      EgBrightness.pick(const Color(0xFFE4B8B3), EgTokens.darkDangerBorder);
+  static Color get switchOff =>
+      EgBrightness.pick(const Color(0xFFC4CFD1), EgTokens.darkBorderToggle);
+  static Color get control =>
+      EgBrightness.pick(const Color(0xFF7F9195), EgTokens.darkTextSubtle);
+  static Color get night => HomeColors.text;
   static const scrim = Color(0x6614202A);
-  static const thumbTop = HomeColors.thumbTop;
-  static const thumbBottom = HomeColors.thumbBottom;
+  static Color get thumbTop => HomeColors.thumbTop;
+  static Color get thumbBottom => HomeColors.thumbBottom;
 }
 
 abstract final class PlancheLayout() {
@@ -56,104 +80,83 @@ abstract final class PlancheLayout() {
 }
 
 abstract final class PlancheText() {
-  static const t1 = TextStyle(
+  static TextStyle get t1 => TextStyle(
     fontSize: 14,
     height: 20 / 14,
     fontWeight: FontWeight.w600,
     color: PlancheColors.text,
     fontFeatures: [FontFeature.tabularFigures()],
   );
-  static const t2 = TextStyle(
-    fontSize: 12,
-    height: 16 / 12,
-    color: PlancheColors.muted,
-  );
-  static const t3 = TextStyle(
-    fontSize: 11,
-    height: 14 / 11,
-    color: PlancheColors.muted,
-  );
-  static const body = TextStyle(
-    fontSize: 14,
-    height: 20 / 14,
-    color: PlancheColors.text,
-  );
-  static const bodyInput = TextStyle(
-    fontSize: 15,
-    height: 20 / 15,
-    color: PlancheColors.text,
-  );
-  static const heading = TextStyle(
+  static TextStyle get t2 =>
+      TextStyle(fontSize: 12, height: 16 / 12, color: PlancheColors.muted);
+  static TextStyle get t3 =>
+      TextStyle(fontSize: 11, height: 14 / 11, color: PlancheColors.muted);
+  static TextStyle get body =>
+      TextStyle(fontSize: 14, height: 20 / 14, color: PlancheColors.text);
+  static TextStyle get bodyInput =>
+      TextStyle(fontSize: 15, height: 20 / 15, color: PlancheColors.text);
+  static TextStyle get heading => TextStyle(
     fontSize: 14,
     height: 20 / 14,
     fontWeight: FontWeight.w600,
     color: PlancheColors.text,
   );
-  static const section = TextStyle(
+  static TextStyle get section => TextStyle(
     fontSize: 13,
     height: 18 / 13,
     fontWeight: FontWeight.w600,
     color: PlancheColors.text,
   );
-  static const amount = TextStyle(
+  static TextStyle get amount => TextStyle(
     fontSize: 15,
     height: 20 / 15,
     fontWeight: FontWeight.w600,
     color: PlancheColors.text,
     fontFeatures: [FontFeature.tabularFigures()],
   );
-  static const label = TextStyle(
+  static TextStyle get label => TextStyle(
     fontSize: 12,
     height: 16 / 12,
     fontWeight: FontWeight.w500,
     color: PlancheColors.text2,
   );
-  static const error = TextStyle(
-    fontSize: 12,
-    height: 16 / 12,
-    color: PlancheColors.error,
-  );
-  static const kvr = TextStyle(
-    fontSize: 13,
-    height: 20 / 13,
-    color: PlancheColors.muted,
-  );
-  static const kvrValue = TextStyle(
+  static TextStyle get error =>
+      TextStyle(fontSize: 12, height: 16 / 12, color: PlancheColors.error);
+  static TextStyle get kvr =>
+      TextStyle(fontSize: 13, height: 20 / 13, color: PlancheColors.muted);
+  static TextStyle get kvrValue => TextStyle(
     fontSize: 13,
     height: 20 / 13,
     fontWeight: FontWeight.w600,
     color: PlancheColors.text,
   );
-  static const title = TextStyle(
+  static TextStyle get title => TextStyle(
     fontSize: 26,
     height: 32 / 26,
     fontWeight: FontWeight.w600,
     letterSpacing: -.52,
     color: PlancheColors.text,
   );
-  static const titleLg = TextStyle(
+  static TextStyle get titleLg => TextStyle(
     fontSize: 20,
     height: 28 / 20,
     fontWeight: FontWeight.w600,
     letterSpacing: -.4,
     color: PlancheColors.text,
   );
-  static const titleXl = TextStyle(
+  static TextStyle get titleXl => TextStyle(
     fontSize: 18,
     height: 26 / 18,
     fontWeight: FontWeight.w600,
     letterSpacing: -.36,
     color: PlancheColors.text,
   );
-  static const detailTitle = TextStyle(
+  static TextStyle get detailTitle => TextStyle(
     fontSize: 16,
     height: 24 / 16,
     fontWeight: FontWeight.w600,
     color: PlancheColors.text,
   );
-  static const button = TextStyle(
-    fontSize: 14,
-    height: 20 / 14,
-    fontWeight: FontWeight.w600,
-  );
+  static TextStyle get button =>
+      TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600);
 }

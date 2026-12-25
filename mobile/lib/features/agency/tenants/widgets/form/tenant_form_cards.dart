@@ -24,7 +24,7 @@ class const TenantDuplicateCard({
         framed: true,
         gap: 6,
         children: [
-          const Row(
+          Row(
             spacing: 8,
             children: [
               Icon(KitIcons.warning, size: 18, color: KitColors.night),
@@ -106,7 +106,7 @@ class const TenantAccessCard({
         Row(
           spacing: 10,
           children: [
-            const Icon(
+            Icon(
               TenantIcons.tenantAccess,
               size: 24,
               color: KitColors.accentDark,

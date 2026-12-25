@@ -124,7 +124,7 @@ class _MandatesScreenState() extends State<MandatesScreen> {
                       'Mandats',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 26,
                         height: 32 / 26,
                         fontWeight: FontWeight.w600,

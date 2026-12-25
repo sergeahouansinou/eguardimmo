@@ -8,8 +8,11 @@ import '../viewmodels/unread_count_viewmodel.dart';
 
 /// Cloche des notifications avec le nombre de non lues, pour l'en-tête des
 /// écrans principaux.
-class const NotificationBell({super.key, final Color color = HomeColors.text2})
+class const NotificationBell({super.key, Color? color})
     extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? HomeColors.text2;
+
   @override
   Widget build(BuildContext context) {
     final unread = context.watch<UnreadCountViewModel>().state.dataOrNull ?? 0;
@@ -51,7 +54,7 @@ class const _Badge({required final int count}) extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: HomeColors.error,
+        color: HomeColors.errorFill,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: HomeColors.background, width: 2),
       ),
@@ -61,7 +64,7 @@ class const _Badge({required final int count}) extends StatelessWidget {
           fontSize: 11,
           height: 1,
           fontWeight: FontWeight.w600,
-          color: HomeColors.white,
+          color: HomeColors.onAccent,
         ),
       ),
     );

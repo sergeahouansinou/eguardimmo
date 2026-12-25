@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../shared/lookup_service.dart';
 import '../../ui/ag_registry.dart';
@@ -174,10 +176,13 @@ class const _OwnerLine(final PropertyOwnerRow row) extends StatelessWidget {
                 height: 32,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AgColors.white,
+                  color: AgColors.card,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: const Color(0xFFBFD8DF),
+                    color: EgBrightness.pick(
+                      const Color(0xFFBFD8DF),
+                      EgTokens.darkBorderToggle,
+                    ),
                     width: 1.5,
                   ),
                 ),

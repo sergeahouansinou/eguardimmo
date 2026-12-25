@@ -20,10 +20,10 @@ class const HomePayoutCard({
       label: 'Prochain virement ${net.text}',
       excludeSemantics: true,
       child: Material(
-        color: HomeColors.white,
+        color: HomeColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: HomeColors.control),
+          side: BorderSide(color: HomeColors.control),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -53,7 +53,7 @@ class const HomePayoutCard({
                     ],
                   ),
                 ),
-                const Icon(SpIcons.chevron, size: 16, color: HomeColors.muted),
+                Icon(SpIcons.chevron, size: 16, color: HomeColors.muted),
               ],
             ),
           ),
@@ -75,12 +75,12 @@ class const _DateTile({final DateTime? date}) extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: day == null
-          ? const Icon(SpIcons.transfer, size: 22, color: HomeColors.accentDark)
+          ? Icon(SpIcons.transfer, size: 22, color: HomeColors.accentDark)
           : Column(
               children: [
                 Text(
                   '${day.day}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     height: 22 / 18,
                     fontWeight: FontWeight.w800,
@@ -89,7 +89,7 @@ class const _DateTile({final DateTime? date}) extends StatelessWidget {
                 ),
                 Text(
                   shortMonth(day).toLowerCase(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     height: 14 / 11,
                     color: HomeColors.accentDark,

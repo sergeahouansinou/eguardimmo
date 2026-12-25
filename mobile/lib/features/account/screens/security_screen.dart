@@ -128,8 +128,8 @@ class const _SecurityView() extends StatelessWidget {
               onRevoke: () => _revoke(context, viewModel, device),
             ),
           if (others.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
               child: Text(
                 'Aucun autre appareil connecté.',
                 style: PlancheText.t2,

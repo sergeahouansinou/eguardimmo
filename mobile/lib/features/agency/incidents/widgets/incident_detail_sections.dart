@@ -114,7 +114,7 @@ class const IncidentElementCard(final Incident incident, {super.key})
               runSpacing: 2,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                const Text('État :', style: PlancheText.t2),
+                Text('État :', style: PlancheText.t2),
                 incidentConditionBadge(condition),
               ],
             ),
@@ -145,8 +145,8 @@ class const IncidentTasks({
   @override
   Widget build(BuildContext context) {
     if (tasks.isEmpty) {
-      return const PlancheCard(
-        padding: EdgeInsets.all(24),
+      return PlancheCard(
+        padding: const EdgeInsets.all(24),
         child: Column(
           spacing: 8,
           children: [

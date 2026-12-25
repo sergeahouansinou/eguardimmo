@@ -119,7 +119,7 @@ class const VisitCard({super.key, required final VisitRequest visit})
                 child: Row(
                   spacing: 6,
                   children: [
-                    const ExcludeSemantics(
+                    ExcludeSemantics(
                       child: Icon(
                         PlancheIcons.calendar,
                         size: 14,

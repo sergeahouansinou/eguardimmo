@@ -10,7 +10,7 @@ class const SpFieldSet({super.key, required final List<Widget> children})
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: HomeColors.white,
+        color: HomeColors.card,
         border: Border.all(color: SpColors.rule),
         borderRadius: BorderRadius.circular(14),
       ),
@@ -19,10 +19,7 @@ class const SpFieldSet({super.key, required final List<Widget> children})
         children: [
           for (var i = 0; i < children.length; i++) ...[
             if (i > 0)
-              const SizedBox(
-                height: 1,
-                child: ColoredBox(color: SpColors.line),
-              ),
+              SizedBox(height: 1, child: ColoredBox(color: SpColors.line)),
             children[i],
           ],
         ],
@@ -54,13 +51,13 @@ class const SpField({
               text: label,
               children: [
                 if (required)
-                  const TextSpan(
+                  TextSpan(
                     text: ' *',
                     style: TextStyle(color: HomeColors.error),
                   ),
               ],
             ),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 17 / 13,
               fontWeight: FontWeight.w500,
@@ -78,7 +75,7 @@ class const SpField({
                           liveRegion: true,
                           child: Text(
                             error!,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               height: 16 / 12,
                               color: HomeColors.error,
@@ -123,11 +120,7 @@ class const SpInput({
         maxLines: maxLines,
         textInputAction: action,
         textCapitalization: TextCapitalization.sentences,
-        style: const TextStyle(
-          fontSize: 15,
-          height: 20 / 15,
-          color: HomeColors.text,
-        ),
+        style: TextStyle(fontSize: 15, height: 20 / 15, color: HomeColors.text),
         decoration: InputDecoration(
           hintText: hint,
           counterText: '',
@@ -138,7 +131,7 @@ class const SpInput({
           focusedBorder: InputBorder.none,
           errorBorder: InputBorder.none,
           contentPadding: EdgeInsets.zero,
-          hintStyle: const TextStyle(color: HomeColors.muted),
+          hintStyle: TextStyle(color: HomeColors.muted),
           errorText: invalid ? '' : null,
           errorStyle: const TextStyle(height: 0, fontSize: 0),
         ),
@@ -153,9 +146,12 @@ class const SpSelectField({
   required final String value,
   required final VoidCallback onTap,
   final IconData? icon,
-  final Color iconColor = HomeColors.muted,
+  Color? iconColor,
   final String? semanticLabel,
 }) extends StatelessWidget {
+  final Color? _iconColor = iconColor;
+  Color get iconColor => _iconColor ?? HomeColors.muted;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -172,18 +168,14 @@ class const SpSelectField({
               Expanded(
                 child: Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     height: 20 / 15,
                     color: HomeColors.text,
                   ),
                 ),
               ),
-              const Icon(
-                SpIcons.chevronDown,
-                size: 16,
-                color: HomeColors.muted,
-              ),
+              Icon(SpIcons.chevronDown, size: 16, color: HomeColors.muted),
             ],
           ),
         ),

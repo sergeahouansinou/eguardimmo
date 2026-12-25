@@ -3,6 +3,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'ag_style.dart';
 
 /// Pied d'action flottant en verre : capsule à 16 px des bords, posée au-dessus
@@ -22,13 +24,27 @@ class const AgDock({super.key, required final List<Widget> children})
           filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xB8FFFFFF), Color(0x80FFFFFF)],
+                colors: [
+                  EgBrightness.pick(
+                    const Color(0xB8FFFFFF),
+                    const Color(0xB81F1F1F),
+                  ),
+                  EgBrightness.pick(
+                    const Color(0x80FFFFFF),
+                    const Color(0x801F1F1F),
+                  ),
+                ],
               ),
               borderRadius: BorderRadius.circular(25),
-              border: Border.all(color: const Color(0x1F14202A)),
+              border: Border.all(
+                color: EgBrightness.pick(
+                  const Color(0x1F14202A),
+                  const Color(0x1FFFFFFF),
+                ),
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(4),
@@ -53,8 +69,8 @@ class const AgDockButton({
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !busy;
-    final fill = danger ? AgColors.white : AgColors.accent;
-    final ink = danger ? AgColors.error : AgColors.white;
+    final fill = danger ? AgColors.card : AgColors.accentFill;
+    final ink = danger ? AgColors.error : AgColors.onAccent;
     return Expanded(
       child: Semantics(
         button: true,
@@ -62,10 +78,20 @@ class const AgDockButton({
         label: label,
         excludeSemantics: true,
         child: Material(
-          color: enabled ? fill : const Color(0xFFE3EAEC),
+          color: enabled
+              ? fill
+              : EgBrightness.pick(
+                  const Color(0xFFE3EAEC),
+                  EgTokens.darkBgDisabled,
+                ),
           shape: StadiumBorder(
             side: danger
-                ? const BorderSide(color: Color(0xFFE4B8B3))
+                ? BorderSide(
+                    color: EgBrightness.pick(
+                      const Color(0xFFE4B8B3),
+                      EgTokens.darkDangerBorder,
+                    ),
+                  )
                 : BorderSide.none,
           ),
           child: InkWell(

@@ -105,7 +105,7 @@ class const PropertyRow({
                                           child: Text.rich(
                                             TextSpan(
                                               text: rent.text,
-                                              children: const [
+                                              children: [
                                                 TextSpan(
                                                   text: ' /mois',
                                                   style: TextStyle(
@@ -144,7 +144,7 @@ class const PropertyRow({
               excludeSemantics: true,
               child: InkWell(
                 onTap: onMenu,
-                child: const SizedBox(
+                child: SizedBox(
                   width: 40,
                   child: Center(
                     child: Icon(

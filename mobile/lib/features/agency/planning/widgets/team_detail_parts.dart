@@ -21,7 +21,7 @@ class const TeamBarTitle(final String text, {super.key})
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(
+    style: TextStyle(
       fontSize: 16,
       height: 22 / 16,
       fontWeight: FontWeight.w700,
@@ -65,7 +65,7 @@ class const TeamTextSection({
           boxed: true,
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 18 / 13,
               color: PlancheColors.text2,

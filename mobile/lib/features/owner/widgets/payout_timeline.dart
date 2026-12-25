@@ -84,7 +84,7 @@ class const _Step({required final TimelineStep step, required final bool last})
                   children: [
                     Text(
                       step.label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         height: 20 / 13,
                         fontWeight: FontWeight.w600,

@@ -45,7 +45,7 @@ class const UnitChoiceNotice({
           ),
           Text(
             message,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 16 / 12,
               color: KitColors.muted,

@@ -5,9 +5,8 @@ import '../home/home_category_chips.dart';
 import '../home/home_filter_parts.dart';
 import '../home/home_style.dart';
 
-const _fieldBorder = Border.fromBorderSide(
-  BorderSide(color: HomeColors.control),
-);
+Border get _fieldBorder =>
+    Border.fromBorderSide(BorderSide(color: HomeColors.control));
 
 /// Bloc blanc à filets de la feuille : filtres rangés en lignes séparées.
 class const MapFilterGroup({super.key, required final List<Widget> children})
@@ -16,7 +15,7 @@ class const MapFilterGroup({super.key, required final List<Widget> children})
   Widget build(BuildContext context) => Container(
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      color: HomeColors.white,
+      color: HomeColors.card,
       borderRadius: BorderRadius.circular(14),
       border: _fieldBorder,
     ),
@@ -141,8 +140,8 @@ class const MapPriceField({
                 ],
               ),
             ),
-          const Padding(
-            padding: EdgeInsets.only(bottom: 8),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               'Par mois en longue durée, par nuit en courte durée.',
               style: TextStyle(
@@ -153,8 +152,8 @@ class const MapPriceField({
             ),
           ),
           if (invalid)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 invalidMessage,
                 style: TextStyle(
@@ -195,11 +194,7 @@ class const _PriceInput({
         maxLength: 8,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        style: const TextStyle(
-          fontSize: 15,
-          height: 20 / 15,
-          color: HomeColors.text,
-        ),
+        style: TextStyle(fontSize: 15, height: 20 / 15, color: HomeColors.text),
         decoration: InputDecoration(
           hintText: hint,
           counterText: '',
@@ -210,7 +205,7 @@ class const _PriceInput({
           enabledBorder: invalid ? error : none,
           focusedBorder: error,
           contentPadding: const EdgeInsets.symmetric(vertical: 13),
-          hintStyle: const TextStyle(color: HomeColors.muted),
+          hintStyle: TextStyle(color: HomeColors.muted),
         ),
       ),
     );
@@ -229,7 +224,7 @@ class const MapGuestsRow({
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     spacing: 8,
     children: [
-      const Flexible(
+      Flexible(
         child: Text(
           'Voyageurs minimum',
           style: TextStyle(
@@ -254,7 +249,7 @@ class const MapGuestsRow({
             child: Text(
               '$guests',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 height: 20 / 14,
                 fontWeight: FontWeight.w700,
@@ -292,7 +287,7 @@ class const _Step({
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: HomeColors.white,
+            color: HomeColors.card,
             borderRadius: BorderRadius.circular(10),
             border: _fieldBorder,
           ),

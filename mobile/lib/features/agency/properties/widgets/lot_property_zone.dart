@@ -108,7 +108,7 @@ class _LotPropertyZoneState() extends State<LotPropertyZone> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 8,
                 children: [
-                  const Icon(LotIcons.alert, size: 16, color: AgColors.error),
+                  Icon(LotIcons.alert, size: 16, color: AgColors.error),
                   Expanded(
                     child: Text.rich(
                       TextSpan(

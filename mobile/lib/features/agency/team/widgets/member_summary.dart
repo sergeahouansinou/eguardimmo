@@ -69,7 +69,7 @@ class const TwoFactorAlert({super.key, required final TeamMember member})
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 8,
         children: [
-          const Icon(AgIcons.warning, size: 18, color: AgC.warn),
+          Icon(AgIcons.warning, size: 18, color: AgC.warn),
           Expanded(
             child: Text.rich(
               TextSpan(
@@ -81,11 +81,7 @@ class const TwoFactorAlert({super.key, required final TeamMember member})
                   TextSpan(text: '$subject (marquées 2FA) $object.'),
                 ],
               ),
-              style: const TextStyle(
-                fontSize: 12,
-                height: 16 / 12,
-                color: AgC.text2,
-              ),
+              style: TextStyle(fontSize: 12, height: 16 / 12, color: AgC.text2),
             ),
           ),
         ],

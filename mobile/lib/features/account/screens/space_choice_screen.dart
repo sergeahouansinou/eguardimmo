@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/router_manager.dart';
 import '../../../core/state/load_state.dart';
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/planche/planche.dart';
 import '../../profiles/models/app_profile.dart';
 import '../../profiles/viewmodels/profiles_viewmodel.dart';
@@ -51,7 +53,7 @@ class const SpaceChoiceScreen({super.key}) extends StatelessWidget {
                 maxHeight: MediaQuery.sizeOf(context).height * .92,
               ),
               decoration: BoxDecoration(
-                color: PlancheColors.white,
+                color: PlancheColors.card,
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: const [
                   BoxShadow(
@@ -115,16 +117,19 @@ class const SpaceChoiceScreen({super.key}) extends StatelessWidget {
 class const _Handle() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.only(top: 7),
+    return Padding(
+      padding: const EdgeInsets.only(top: 7),
       child: Center(
         child: SizedBox(
           width: 36,
           height: 5,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Color(0xFFC4CFD1),
-              borderRadius: BorderRadius.all(Radius.circular(3)),
+              color: EgBrightness.pick(
+                const Color(0xFFC4CFD1),
+                EgTokens.darkBorderToggle,
+              ),
+              borderRadius: const BorderRadius.all(Radius.circular(3)),
             ),
           ),
         ),
@@ -139,7 +144,7 @@ class const _SheetHeader() extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.only(top: 12, bottom: 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: PlancheColors.line)),
       ),
       child: Row(

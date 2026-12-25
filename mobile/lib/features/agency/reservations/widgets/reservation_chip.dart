@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../kit/kit_style.dart';
 
 /// Puce de filtre (.chip) : 30 px, blanche ; choisie, fond et filet d'accent.
@@ -16,7 +18,12 @@ class const ReservationChip({
     label: label,
     excludeSemantics: true,
     child: Material(
-      color: selected ? const Color(0xFFEDF5F7) : KitColors.white,
+      color: selected
+          ? EgBrightness.pick(
+              const Color(0xFFEDF5F7),
+              EgTokens.darkActionSubtle,
+            )
+          : KitColors.card,
       shape: StadiumBorder(
         side: BorderSide(color: selected ? KitColors.accent : KitColors.border),
       ),

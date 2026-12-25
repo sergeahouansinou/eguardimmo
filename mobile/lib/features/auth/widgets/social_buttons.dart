@@ -78,7 +78,7 @@ class const _SocialButton({
         color: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: AuthColors.control),
+          side: const BorderSide(color: Color(0xFFD3DCDE)),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -94,7 +94,10 @@ class const _SocialButton({
                   child: Text(
                     text ?? label,
                     textAlign: TextAlign.center,
-                    style: AuthText.social,
+                    // Bouton clair dans les deux thèmes (chartes Google et Apple).
+                    style: AuthText.social.copyWith(
+                      color: const Color(0xFF14202A),
+                    ),
                   ),
                 ),
               ],

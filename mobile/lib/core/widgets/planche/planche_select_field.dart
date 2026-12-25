@@ -64,8 +64,8 @@ class const PlancheSelectField<T>({
         error: error,
         helper: helper,
         onTap: enabled ? () => _open(context) : null,
-        trailing: const Padding(
-          padding: EdgeInsets.only(left: 8),
+        trailing: Padding(
+          padding: const EdgeInsets.only(left: 8),
           child: Icon(
             PlancheIcons.chevronDown,
             size: 16,

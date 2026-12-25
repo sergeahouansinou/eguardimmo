@@ -252,11 +252,11 @@ class const _SelectToggle({
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: on ? PlancheColors.accentTint : PlancheColors.white,
+            color: on ? PlancheColors.accentTint : PlancheColors.card,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: PlancheColors.border),
           ),
-          child: const Icon(
+          child: Icon(
             PlancheIcons.checkCircle,
             size: 22,
             color: PlancheColors.accent,

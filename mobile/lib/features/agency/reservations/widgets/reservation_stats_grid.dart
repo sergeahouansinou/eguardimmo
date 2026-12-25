@@ -34,7 +34,7 @@ class const ReservationStatsGrid({
                   label: '$label : $value',
                   excludeSemantics: true,
                   child: ColoredBox(
-                    color: KitColors.white,
+                    color: KitColors.card,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,

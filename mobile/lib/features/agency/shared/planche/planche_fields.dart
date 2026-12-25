@@ -12,7 +12,7 @@ class const PlancheFieldGroup({super.key, required final List<Widget> children})
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         borderRadius: BorderRadius.circular(PlancheLayout.radius),
         border: Border.all(color: PlancheColors.border),
       ),
@@ -23,9 +23,9 @@ class const PlancheFieldGroup({super.key, required final List<Widget> children})
           children: [
             for (var i = 0; i < children.length; i++) ...[
               if (i > 0)
-                const ColoredBox(
+                ColoredBox(
                   color: PlancheColors.line,
-                  child: SizedBox(height: 1),
+                  child: const SizedBox(height: 1),
                 ),
               children[i],
             ],
@@ -55,7 +55,7 @@ class const PlancheField({
         text: label,
         children: [
           if (required)
-            const TextSpan(
+            TextSpan(
               text: '\u00a0*',
               style: TextStyle(color: PlancheColors.error),
             ),
@@ -174,7 +174,7 @@ class const PlancheTextInput({
           suffixStyle: PlancheText.t2,
           isDense: true,
           filled: boxed,
-          fillColor: PlancheColors.white,
+          fillColor: PlancheColors.card,
           contentPadding: boxed
               ? EdgeInsets.symmetric(
                   horizontal: 12,
@@ -232,7 +232,7 @@ class const PlancheSelectField({
             ),
           ),
         ),
-        const ExcludeSemantics(
+        ExcludeSemantics(
           child: Icon(
             PlancheIcons.chevronDown,
             size: 15,
@@ -255,7 +255,7 @@ class const PlancheSelectField({
           alignment: Alignment.center,
           decoration: boxed
               ? BoxDecoration(
-                  color: PlancheColors.white,
+                  color: PlancheColors.card,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: invalid ? PlancheColors.error : PlancheColors.border,
@@ -284,14 +284,14 @@ class const PlancheSearchField({
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: PlancheColors.border),
       ),
       child: Row(
         spacing: 8,
         children: [
-          const ExcludeSemantics(
+          ExcludeSemantics(
             child: Icon(
               PlancheIcons.search,
               size: 18,

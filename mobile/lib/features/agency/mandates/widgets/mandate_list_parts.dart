@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../kit/kit_rows.dart';
 import '../../kit/kit_style.dart';
 import '../display/mandate_labels.dart';
@@ -16,7 +18,7 @@ class const MandateStats({super.key, required final List<MandateStat> stats})
   Widget build(BuildContext context) => Container(
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      color: KitColors.white,
+      color: KitColors.card,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: KitColors.border),
     ),
@@ -26,11 +28,7 @@ class const MandateStats({super.key, required final List<MandateStat> stats})
         children: [
           for (var i = 0; i < stats.length; i++) ...[
             if (i > 0)
-              const VerticalDivider(
-                width: 1,
-                thickness: 1,
-                color: KitColors.line,
-              ),
+              VerticalDivider(width: 1, thickness: 1, color: KitColors.line),
             Expanded(
               child: Semantics(
                 container: true,
@@ -46,17 +44,17 @@ class const MandateStats({super.key, required final List<MandateStat> stats})
                     children: [
                       Text(
                         stats[i].value,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           height: 24 / 18,
                           fontWeight: FontWeight.w600,
                           color: KitColors.text,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                       Text(
                         stats[i].label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           height: 13 / 11,
                           color: KitColors.muted,
@@ -165,8 +163,8 @@ class const MandateListRow({
                       spacing: 4,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.only(top: 1),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
                           child: Icon(
                             MandateIcons.calendar,
                             size: 14,
@@ -202,7 +200,7 @@ class const MandateListRow({
                       Row(
                         spacing: 6,
                         children: [
-                          const Icon(
+                          Icon(
                             MandateIcons.alert,
                             size: 13,
                             color: KitColors.accentDark,
@@ -210,7 +208,7 @@ class const MandateListRow({
                           Expanded(
                             child: Text(
                               alert,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 height: 14 / 11,
                                 fontWeight: FontWeight.w600,
@@ -224,13 +222,16 @@ class const MandateListRow({
                 ),
               ),
             ),
-            const SizedBox(
+            SizedBox(
               width: 34,
               child: Center(
                 child: Icon(
                   MandateIcons.chevron,
                   size: 15,
-                  color: Color(0xFF9AAAAE),
+                  color: EgBrightness.pick(
+                    const Color(0xFF9AAAAE),
+                    EgTokens.darkTextSubtle,
+                  ),
                 ),
               ),
             ),

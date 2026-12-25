@@ -36,7 +36,7 @@ Future<DocumentAction?> showDocumentActions(
                 document.file.name,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   height: 24 / 17,
                   fontWeight: FontWeight.w600,

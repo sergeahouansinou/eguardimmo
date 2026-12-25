@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../kit/kit_controls.dart';
 import '../../kit/kit_fields.dart';
 import '../../kit/kit_style.dart';
@@ -171,7 +173,12 @@ class const _Chip({
         height: 30,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFEDF5F7) : KitColors.white,
+          color: selected
+              ? EgBrightness.pick(
+                  const Color(0xFFEDF5F7),
+                  EgTokens.darkActionSubtle,
+                )
+              : KitColors.card,
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
             color: selected ? KitColors.accent : KitColors.border,

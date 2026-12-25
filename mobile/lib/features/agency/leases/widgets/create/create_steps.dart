@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/brightness.dart';
 import '../../../kit/kit_buttons.dart';
 import '../../../kit/kit_style.dart';
 import 'create_atoms.dart';
@@ -46,7 +47,7 @@ class const CreateSteps({
               TextSpan(text: ' sur ${names.length} · '),
               TextSpan(
                 text: names[step],
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: KitColors.text,
                 ),
@@ -71,9 +72,17 @@ class const CreateDock({
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: const Color(0xE6FFFFFF),
+      color: EgBrightness.pick(
+        const Color(0xE6FFFFFF),
+        const Color(0xE61F1F1F),
+      ),
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: const Color(0x1F14202A)),
+      border: Border.all(
+        color: EgBrightness.pick(
+          const Color(0x1F14202A),
+          const Color(0x1FFFFFFF),
+        ),
+      ),
     ),
     child: Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 2),

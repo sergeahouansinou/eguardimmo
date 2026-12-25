@@ -25,7 +25,7 @@ class const TaskSummaryCard(final CleaningTask task, {super.key})
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         borderRadius: BorderRadius.circular(PlancheLayout.radius),
         border: Border.all(color: PlancheColors.border),
       ),

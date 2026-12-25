@@ -19,10 +19,10 @@ class const AccountProfileCard({
       label: 'Mon profil, ${user.name}, ${user.email}',
       excludeSemantics: true,
       child: Material(
-        color: HomeColors.white,
+        color: HomeColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(PublicLayout.radius),
-          side: const BorderSide(color: PublicColors.border),
+          side: BorderSide(color: PublicColors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -41,7 +41,7 @@ class const AccountProfileCard({
                         user.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           height: 20 / 16,
                           fontWeight: FontWeight.w600,
@@ -57,11 +57,7 @@ class const AccountProfileCard({
                     ],
                   ),
                 ),
-                const Icon(
-                  AccountIcons.chevron,
-                  size: 16,
-                  color: HomeColors.muted,
-                ),
+                Icon(AccountIcons.chevron, size: 16, color: HomeColors.muted),
               ],
             ),
           ),

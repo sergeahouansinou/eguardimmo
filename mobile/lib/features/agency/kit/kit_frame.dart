@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/brightness.dart';
 import '../../auth/viewmodels/session_viewmodel.dart';
 import '../../notifications/widgets/notification_bell.dart';
 import '../../profiles/viewmodels/profiles_viewmodel.dart';
@@ -144,8 +145,16 @@ class const KitDetailHeader({
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0x2414202A), width: .5)),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: EgBrightness.pick(
+              const Color(0x2414202A),
+              const Color(0x24FFFFFF),
+            ),
+            width: .5,
+          ),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 0, 18, 4),
@@ -172,7 +181,7 @@ class const KitDetailHeader({
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       height: 24 / 16,
                       fontWeight: FontWeight.w600,
@@ -238,7 +247,7 @@ class const KitRootHeader({super.key, final List<Widget> actions = const []})
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       height: 20 / 15,
                       fontWeight: FontWeight.w600,
@@ -275,13 +284,13 @@ class const _Ring({required final String initials}) extends StatelessWidget {
             width: 34,
             height: 34,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: KitColors.accentTint,
               shape: BoxShape.circle,
             ),
             child: Text(
               initials,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: KitColors.accentDark,

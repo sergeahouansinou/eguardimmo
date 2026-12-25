@@ -276,10 +276,10 @@ class const _PickerRow({
             child: Container(
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(left: BorderSide(color: PlancheColors.line)),
               ),
-              child: const Icon(
+              child: Icon(
                 PlancheIcons.plus,
                 size: 20,
                 color: PlancheColors.accentDark,

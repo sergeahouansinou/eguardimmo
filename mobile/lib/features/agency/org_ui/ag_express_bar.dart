@@ -34,8 +34,7 @@ class const AgExpressBar({
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (var i = 0; i < actions.length; i++) ...[
-                      if (i > 0)
-                        const VerticalDivider(width: 1, color: AgC.line),
+                      if (i > 0) VerticalDivider(width: 1, color: AgC.line),
                       Expanded(child: _Action(action: actions[i])),
                     ],
                   ],
@@ -48,13 +47,13 @@ class const AgExpressBar({
                   child: Row(
                     spacing: 8,
                     children: [
-                      const Icon(AgIcons.undo, size: 16, color: AgC.ok),
+                      Icon(AgIcons.undo, size: 16, color: AgC.ok),
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 9),
                           child: Text(
                             message,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               height: 16 / 12,
                               color: AgC.text2,
@@ -64,7 +63,7 @@ class const AgExpressBar({
                       ),
                       TextButton(
                         onPressed: onUndo,
-                        child: const Text(
+                        child: Text(
                           'Annuler',
                           style: TextStyle(
                             fontSize: 12,
@@ -108,7 +107,7 @@ class const _Action({required final AgExpressAction action})
                   action.label,
                   textAlign: TextAlign.center,
                   maxLines: 2,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 14 / 12,
                     fontWeight: FontWeight.w600,

@@ -45,7 +45,7 @@ class const TransferSummary({
               ? const PlancheBadge(label: 'Titulaire')
               : const PlancheBadge(label: 'Vous', tone: PlancheTone.ok),
         ),
-        const Center(
+        Center(
           child: ExcludeSemantics(
             child: Icon(
               PlancheIcons.arrowDown,
@@ -54,8 +54,8 @@ class const TransferSummary({
             ),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.only(left: 2),
+        Padding(
+          padding: const EdgeInsets.only(left: 2),
           child: Text(
             'Nouveau propriétaire',
             semanticsLabel: 'Nouveau propriétaire',

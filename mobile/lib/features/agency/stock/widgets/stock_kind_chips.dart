@@ -59,7 +59,7 @@ class const _Chip({
       label: kind.label,
       excludeSemantics: true,
       child: Material(
-        color: selected ? tone.withValues(alpha: .15) : AgColors.white,
+        color: selected ? tone.withValues(alpha: .15) : AgColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
           side: BorderSide(

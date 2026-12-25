@@ -74,7 +74,7 @@ class const _Tile({
           bottom: 6,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: AgColors.accent,
+              color: AgColors.accentFill,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Padding(
@@ -85,7 +85,7 @@ class const _Tile({
                   11,
                   14,
                   weight: FontWeight.w600,
-                  color: AgColors.white,
+                  color: AgColors.onAccent,
                 ),
               ),
             ),
@@ -106,16 +106,20 @@ class const _Tile({
           excludeSemantics: true,
           child: InkWell(
             onTap: onRemove,
-            child: const SizedBox.square(
+            child: SizedBox.square(
               dimension: 44,
               child: Align(
                 alignment: Alignment.topRight,
                 child: Padding(
-                  padding: EdgeInsets.all(4),
+                  padding: const EdgeInsets.all(4),
                   child: CircleAvatar(
                     radius: 12,
-                    backgroundColor: AgColors.text,
-                    child: Icon(AgIcons.close, size: 14, color: AgColors.white),
+                    backgroundColor: AgColors.inkFill,
+                    child: Icon(
+                      AgIcons.close,
+                      size: 14,
+                      color: AgColors.onAccent,
+                    ),
                   ),
                 ),
               ),
@@ -139,11 +143,11 @@ class const _AddTile({required final VoidCallback onTap})
       borderRadius: BorderRadius.circular(AgLayout.radius),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AgColors.white,
+          color: AgColors.card,
           borderRadius: BorderRadius.circular(AgLayout.radius),
           border: Border.all(color: AgColors.accent),
         ),
-        child: const Center(
+        child: Center(
           child: Icon(AgIcons.add, size: 28, color: AgColors.accent),
         ),
       ),

@@ -25,7 +25,7 @@ class const PlancheFieldFrame({
       style: style,
       children: [
         if (isRequired)
-          const TextSpan(
+          TextSpan(
             text: '\u00a0*',
             style: TextStyle(color: PlancheColors.error),
           ),
@@ -122,7 +122,7 @@ class const PlancheFieldFrame({
       ),
       alignment: multiline ? Alignment.topLeft : Alignment.centerLeft,
       decoration: BoxDecoration(
-        color: PlancheColors.white,
+        color: PlancheColors.card,
         borderRadius: BorderRadius.circular(PlancheLayout.fieldRadius),
         border: Border.all(
           color: invalid

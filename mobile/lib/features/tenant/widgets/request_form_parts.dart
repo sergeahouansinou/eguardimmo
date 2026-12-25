@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/services/photo_picker.dart';
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import '../../spaces/widgets/space_sheet.dart';
 import '../../spaces/widgets/space_style.dart';
 import '../models/tenant_intervention.dart';
@@ -34,7 +36,7 @@ class const SpChipWrap({
                 decoration: BoxDecoration(
                   color: i == selected
                       ? HomeColors.accentTint
-                      : HomeColors.white,
+                      : HomeColors.card,
                   border: Border.all(
                     color: i == selected
                         ? HomeColors.accent
@@ -104,16 +106,12 @@ class const FastFill({
               child: Row(
                 spacing: 6,
                 children: [
-                  const Icon(
-                    SpIcons.hint,
-                    size: 14,
-                    color: HomeColors.accentDark,
-                  ),
+                  Icon(SpIcons.hint, size: 14, color: HomeColors.accentDark),
                   Expanded(child: Text(message!, style: SpText.support)),
                   GestureDetector(
                     onTap: onUndo,
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Text(
                         'Annuler',
                         style: TextStyle(
@@ -151,7 +149,7 @@ class const _Quick({
         child: Container(
           height: 40,
           decoration: BoxDecoration(
-            color: HomeColors.white,
+            color: HomeColors.card,
             border: Border.all(color: HomeColors.control),
             borderRadius: BorderRadius.circular(10),
           ),
@@ -165,7 +163,7 @@ class const _Quick({
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: HomeColors.text2,
@@ -209,7 +207,7 @@ class const PhotoGrid({
                   fit: BoxFit.cover,
                   cacheWidth: 300,
                   semanticLabel: 'Photo ${i + 1}',
-                  errorBuilder: (_, _, _) => const ColoredBox(
+                  errorBuilder: (_, _, _) => ColoredBox(
                     color: HomeColors.accentTint,
                     child: Icon(SpIcons.image, color: HomeColors.accentDark),
                   ),
@@ -252,7 +250,7 @@ class const PhotoGrid({
             onTap: full ? null : onAdd,
             child: Container(
               decoration: BoxDecoration(
-                color: HomeColors.white,
+                color: HomeColors.card,
                 border: Border.all(color: HomeColors.control),
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -313,11 +311,7 @@ Future<void> showUrgencySheet(
                     ),
                   ),
                   if (urgency == selected)
-                    const Icon(
-                      SpIcons.check,
-                      size: 18,
-                      color: HomeColors.accent,
-                    ),
+                    Icon(SpIcons.check, size: 18, color: HomeColors.accent),
                 ],
               ),
             ),
@@ -330,7 +324,10 @@ Future<void> showUrgencySheet(
 Color urgencyColor(Urgency urgency) => switch (urgency) {
   Urgency.urgent => HomeColors.error,
   Urgency.soon => const Color(0xFF7FB8C7),
-  Urgency.normal => const Color(0xFF7F9195),
+  Urgency.normal => EgBrightness.pick(
+    const Color(0xFF7F9195),
+    EgTokens.darkTextSubtle,
+  ),
 };
 
 Future<void> showPhotoSourceSheet(

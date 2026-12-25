@@ -35,7 +35,7 @@ class const ProBenefit({super.key, required final ProBenefitData data})
                   color: ProColors.veilStrong,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(data.icon, size: 22, color: PlancheColors.white),
+                child: Icon(data.icon, size: 22, color: PlancheColors.onAccent),
               ),
             ),
             Expanded(
@@ -48,7 +48,7 @@ class const ProBenefit({super.key, required final ProBenefitData data})
                       fontSize: 14,
                       height: 18 / 14,
                       fontWeight: FontWeight.w600,
-                      color: PlancheColors.white,
+                      color: PlancheColors.onAccent,
                     ),
                   ),
                   Text(

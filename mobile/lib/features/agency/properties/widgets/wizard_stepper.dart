@@ -61,20 +61,24 @@ class const _Dot({
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: filled ? AgColors.accent : AgColors.white,
+                  color: filled ? AgColors.accentFill : AgColors.card,
                   border: Border.all(
                     color: filled ? AgColors.accent : AgColors.control,
                   ),
                 ),
                 child: done
-                    ? const Icon(AgIcons.check, size: 16, color: AgColors.white)
+                    ? const Icon(
+                        AgIcons.check,
+                        size: 16,
+                        color: AgColors.onAccent,
+                      )
                     : Text(
                         '$number',
                         style: AgText.of(
                           13,
                           16,
                           weight: FontWeight.w600,
-                          color: active ? AgColors.white : AgColors.muted,
+                          color: active ? AgColors.onAccent : AgColors.muted,
                         ),
                       ),
               ),

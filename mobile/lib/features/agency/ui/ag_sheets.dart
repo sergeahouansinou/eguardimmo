@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
 import 'ag_icons.dart';
 import 'ag_style.dart';
 
@@ -53,7 +54,7 @@ class const AgSheetSurface({super.key, required final Widget child})
               padding: const EdgeInsets.only(top: 10, bottom: 16),
               child: child,
             ),
-            const Positioned(
+            Positioned(
               top: 7,
               left: 0,
               right: 0,
@@ -64,7 +65,7 @@ class const AgSheetSurface({super.key, required final Widget child})
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: AgColors.sheetHandle,
-                      borderRadius: BorderRadius.all(Radius.circular(3)),
+                      borderRadius: const BorderRadius.all(Radius.circular(3)),
                     ),
                   ),
                 ),
@@ -164,11 +165,11 @@ class const AgSheetRow({
                   ),
                 ),
                 if (selected)
-                  const Icon(AgIcons.check, size: 18, color: AgColors.accent)
+                  Icon(AgIcons.check, size: 18, color: AgColors.accent)
                 else
                   ?trailing,
                 if (!selected && trailing == null && onTap != null)
-                  const Icon(AgIcons.chevron, size: 14, color: AgColors.muted),
+                  Icon(AgIcons.chevron, size: 14, color: AgColors.muted),
               ],
             ),
           ),
@@ -186,7 +187,7 @@ class const AgSheetGroup({super.key, required final List<Widget> children})
     padding: const EdgeInsets.symmetric(horizontal: 12),
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: AgColors.white,
+        color: AgColors.card,
         borderRadius: BorderRadius.circular(AgLayout.radius),
         border: Border.all(color: AgColors.control),
       ),
@@ -196,7 +197,7 @@ class const AgSheetGroup({super.key, required final List<Widget> children})
           children: [
             for (var i = 0; i < children.length; i++) ...[
               if (i > 0)
-                const SizedBox(
+                SizedBox(
                   height: 1,
                   child: ColoredBox(color: AgColors.hairline),
                 ),
@@ -222,7 +223,7 @@ Future<bool> showAgConfirm(
     context: context,
     barrierColor: AgColors.veil,
     builder: (dialogContext) => Dialog(
-      backgroundColor: AgColors.white,
+      backgroundColor: AgColors.card,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
@@ -271,7 +272,8 @@ void showAgToast(BuildContext context, String message) {
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AgColors.text,
+        closeIconColor: EgBrightness.pick(null, Colors.white),
+        backgroundColor: AgColors.inkFill,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         content: Text(
@@ -280,7 +282,7 @@ void showAgToast(BuildContext context, String message) {
             13,
             18,
             weight: FontWeight.w500,
-            color: AgColors.white,
+            color: AgColors.onAccent,
           ),
         ),
       ),

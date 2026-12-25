@@ -2,11 +2,18 @@ import 'package:flutter/painting.dart';
 
 import '../../kit/kit_style.dart';
 
-enum ReservationStatus(final String key, final String label, final Color tone) {
-  pendingPayment('pending_payment', 'Paiement en attente', KitColors.night),
-  confirmed('confirmed', 'Confirmée', KitColors.okDark),
-  completed('completed', 'Terminée', KitColors.muted),
-  cancelled('cancelled', 'Annulée', KitColors.error);
+enum ReservationStatus(final String key, final String label) {
+  pendingPayment('pending_payment', 'Paiement en attente'),
+  confirmed('confirmed', 'Confirmée'),
+  completed('completed', 'Terminée'),
+  cancelled('cancelled', 'Annulée');
+
+  Color get tone => switch (this) {
+    pendingPayment => KitColors.night,
+    confirmed => KitColors.okDark,
+    completed => KitColors.muted,
+    cancelled => KitColors.error,
+  };
 
   static ReservationStatus parse(String value) {
     for (final status in values) {

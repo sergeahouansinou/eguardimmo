@@ -57,7 +57,7 @@ class _CodeCellsState() extends State<CodeCells> {
                       child: Container(
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AuthColors.card,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: widget.invalid

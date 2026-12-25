@@ -62,7 +62,7 @@ class const HomeChoiceChip({
           decoration: BoxDecoration(
             color: selected
                 ? (danger ? const Color(0x14B42318) : HomeColors.chipSelected)
-                : HomeColors.white,
+                : HomeColors.card,
             borderRadius: BorderRadius.circular(15),
             border: Border.all(color: selected ? tone : HomeColors.control),
           ),

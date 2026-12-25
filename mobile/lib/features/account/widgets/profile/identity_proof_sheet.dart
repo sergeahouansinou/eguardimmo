@@ -67,7 +67,7 @@ class _IdentityProofState() extends State<_IdentityProof> {
   Widget build(BuildContext context) {
     return PlancheSheetPanel(
       children: [
-        const Text(
+        Text(
           'Pour modifier votre téléphone ou votre e-mail, saisissez votre mot de passe.',
           style: PlancheText.t2,
         ),

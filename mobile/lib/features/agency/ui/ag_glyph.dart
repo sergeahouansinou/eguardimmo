@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'ag_svg_path.dart';
 
 /// Pictogrammes de la famille eGuardImmo sans équivalent dans la police
@@ -91,8 +93,13 @@ class const AgGlyph(
   final AgGlyphs glyph, {
   super.key,
   final double size = 20,
-  final Color color = const Color(0xFF1A6F84),
+  Color? color,
 }) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color =>
+      _color ??
+      EgBrightness.pick(const Color(0xFF1A6F84), EgTokens.darkActionOnSubtle);
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox.square(

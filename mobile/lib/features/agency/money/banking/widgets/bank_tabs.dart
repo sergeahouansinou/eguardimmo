@@ -12,7 +12,7 @@ class const BankTabs({
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AgC.box)),
       ),
       child: Row(
@@ -53,15 +53,15 @@ class const BankTabs({
                           ),
                         ),
                         if (i == selected)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: SizedBox(
                               height: 2,
                               width: double.infinity,
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   color: AgC.accent,
-                                  borderRadius: BorderRadius.all(
+                                  borderRadius: const BorderRadius.all(
                                     Radius.circular(2),
                                   ),
                                 ),

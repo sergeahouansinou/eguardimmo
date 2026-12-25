@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
 import '../../ui/ag_style.dart';
 import 'ag_extra_icons.dart';
 
@@ -10,7 +11,8 @@ void showAgNotice(BuildContext context, String message, {bool error = false}) {
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: error ? AgColors.error : AgColors.text,
+        closeIconColor: EgBrightness.pick(null, Colors.white),
+        backgroundColor: error ? AgColors.errorFill : AgColors.inkFill,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -23,7 +25,7 @@ void showAgNotice(BuildContext context, String message, {bool error = false}) {
               Icon(
                 error ? AgExtraIcons.alert : AgExtraIcons.checkCircle,
                 size: 16,
-                color: AgColors.white,
+                color: AgColors.onAccent,
               ),
               Expanded(
                 child: Text(
@@ -32,7 +34,7 @@ void showAgNotice(BuildContext context, String message, {bool error = false}) {
                     13,
                     18,
                     weight: FontWeight.w500,
-                    color: AgColors.white,
+                    color: AgColors.onAccent,
                   ),
                 ),
               ),

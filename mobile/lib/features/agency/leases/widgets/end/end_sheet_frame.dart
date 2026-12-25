@@ -38,7 +38,7 @@ class const EndSheetFrame({
                   header: true,
                   child: Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       height: 20 / 15,
                       fontWeight: FontWeight.w600,
@@ -128,7 +128,7 @@ class const EndOptionRow({
                 height: 22,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: selected ? KitColors.accent : Colors.transparent,
+                  color: selected ? KitColors.accentFill : Colors.transparent,
                   borderRadius: BorderRadius.circular(checkbox ? 3 : 11),
                   border: Border.all(
                     color: selected ? KitColors.accent : KitColors.control,
@@ -139,14 +139,14 @@ class const EndOptionRow({
                     ? const Icon(
                         EndIcons.tick,
                         size: 12,
-                        color: KitColors.white,
+                        color: KitColors.onAccent,
                       )
                     : null,
               ),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     height: 18 / 13,
                     color: KitColors.text,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
 import 'ag_icons.dart';
 import 'ag_style.dart';
 
@@ -51,7 +52,7 @@ class const AgMapCanvas({
                   Positioned(
                     left: point.dx * size.width - 21,
                     top: point.dy * size.height - 42,
-                    child: const IgnorePointer(
+                    child: IgnorePointer(
                       child: Icon(AgIcons.pin, size: 42, color: AgColors.error),
                     ),
                   ),
@@ -68,11 +69,16 @@ class const AgMapCanvas({
 class const AgMapLabel({required final String text, required final Offset at});
 
 class const _MapPainter() extends CustomPainter {
-  static const _ground = Color(0xFFE6EDEF);
-  static const _grid = Color(0xFFCFDBDE);
-  static const _park = Color(0xFFD4E3E6);
-  static const _water = Color(0xFFB9D8EE);
-  static const _roadEdge = Color(0xFFD0DCD4);
+  static Color get _ground =>
+      EgBrightness.pick(const Color(0xFFE6EDEF), const Color(0xFF1F1F1F));
+  static Color get _grid =>
+      EgBrightness.pick(const Color(0xFFCFDBDE), const Color(0xFF2A2A2A));
+  static Color get _park =>
+      EgBrightness.pick(const Color(0xFFD4E3E6), const Color(0xFF1E2A2C));
+  static Color get _water =>
+      EgBrightness.pick(const Color(0xFFB9D8EE), const Color(0xFF16303F));
+  static Color get _roadEdge =>
+      EgBrightness.pick(const Color(0xFFD0DCD4), const Color(0xFF3A3A3A));
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -102,7 +108,11 @@ class const _MapPainter() extends CustomPainter {
         park,
       );
     }
-    final road = Paint()..color = Colors.white;
+    final road = Paint()
+      ..color = EgBrightness.pick(
+        const Color(0xFFFFFFFF),
+        const Color(0xFF3A3A3A),
+      );
     final edge = Paint()
       ..color = _roadEdge
       ..style = PaintingStyle.stroke
@@ -131,7 +141,10 @@ class const AgMapPill({
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: const Color(0xF0FFFFFF),
+      color: EgBrightness.pick(
+        const Color(0xF0FFFFFF),
+        const Color(0xF01F1F1F),
+      ),
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: AgColors.control),
     ),

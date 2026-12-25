@@ -13,7 +13,7 @@ class const RequiredNote({super.key, required final int missing})
       children: [
         Text(
           '$missing',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             height: 18 / 15,
             fontWeight: FontWeight.w600,

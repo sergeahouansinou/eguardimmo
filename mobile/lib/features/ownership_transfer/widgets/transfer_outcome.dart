@@ -44,7 +44,7 @@ class const TransferOutcome({
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: positive ? PlancheColors.white : PlancheColors.errorTint,
+          color: positive ? PlancheColors.card : PlancheColors.errorTint,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: positive

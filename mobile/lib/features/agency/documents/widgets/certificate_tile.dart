@@ -84,7 +84,7 @@ class const CertificateTile({
               Row(
                 spacing: 4,
                 children: [
-                  const Icon(AgFileIcons.calendar, size: 14, color: AgC.muted),
+                  Icon(AgFileIcons.calendar, size: 14, color: AgC.muted),
                   Expanded(
                     child: Text(
                       certificateDates(certificate),

@@ -18,10 +18,10 @@ class const PlancheThumb({
         child: ClipRRect(
           borderRadius: BorderRadius.circular(radius),
           child: DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                begin: Alignment(-.34, -1),
-                end: Alignment(.34, 1),
+                begin: const Alignment(-.34, -1),
+                end: const Alignment(.34, 1),
                 colors: [PlancheColors.thumbTop, PlancheColors.thumbBottom],
               ),
             ),
@@ -107,7 +107,7 @@ class const PlancheAvatar({
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: PlancheColors.white,
+          color: PlancheColors.card,
           shape: BoxShape.circle,
           border: Border.all(color: PlancheColors.ringBorder, width: 1.5),
         ),

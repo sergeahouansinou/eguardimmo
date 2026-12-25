@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/media/org_logo.dart';
+import '../../../../../core/theme/brightness.dart';
+import '../../../../../core/theme/tokens.dart';
 import '../../../org_ui/ag_style.dart';
 
 /// Vignette d'une agence (`.thumb`) : son logo, sinon la maison de la planche
@@ -30,10 +32,19 @@ class const AgencyThumb({
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(radius),
-          gradient: const LinearGradient(
-            begin: Alignment(-.34, -.94),
-            end: Alignment(.34, .94),
-            colors: [Color(0xFFEDF5F7), Color(0xFFDCE9ED)],
+          gradient: LinearGradient(
+            begin: const Alignment(-.34, -.94),
+            end: const Alignment(.34, .94),
+            colors: [
+              EgBrightness.pick(
+                const Color(0xFFEDF5F7),
+                EgTokens.darkActionSubtle,
+              ),
+              EgBrightness.pick(
+                const Color(0xFFDCE9ED),
+                EgTokens.darkBorderDefault,
+              ),
+            ],
           ),
         ),
         child: CustomPaint(

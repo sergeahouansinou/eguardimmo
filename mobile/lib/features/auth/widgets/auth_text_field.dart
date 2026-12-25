@@ -58,7 +58,7 @@ class _AuthTextFieldState() extends State<AuthTextField> {
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AuthColors.card,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: invalid

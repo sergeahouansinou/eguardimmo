@@ -59,7 +59,7 @@ class const ImportFileDrop({
               )
             : DashedFrame(
                 color: KitColors.accent,
-                fill: KitColors.white,
+                fill: KitColors.card,
                 radius: 12,
                 dash: 4.5,
                 gap: 3,

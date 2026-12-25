@@ -149,7 +149,7 @@ class const _Identity({
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 4,
           children: [
-            const Icon(LotIcons.pinSmall, size: 15, color: AgColors.text2),
+            Icon(LotIcons.pinSmall, size: 15, color: AgColors.text2),
             Expanded(
               child: Text(
                 detail.address.oneLine,
@@ -254,11 +254,7 @@ class const _TenantCard({required final OccupancyLease lease})
             child: Row(
               spacing: 10,
               children: [
-                const Icon(
-                  LotIcons.tenant,
-                  size: 20,
-                  color: AgColors.accentDark,
-                ),
+                Icon(LotIcons.tenant, size: 20, color: AgColors.accentDark),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

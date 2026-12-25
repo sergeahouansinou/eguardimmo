@@ -146,7 +146,7 @@ class const _TitleRow({
 
   @override
   Widget build(BuildContext context) {
-    const base = TextStyle(
+    final base = TextStyle(
       fontSize: 14,
       height: 20 / 14,
       fontWeight: FontWeight.w600,
@@ -215,7 +215,7 @@ class const _Count({required final ListingPage? page}) extends StatelessWidget {
         child: Text(
           text,
           maxLines: 1,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             height: 16 / 12,
             color: HomeColors.muted,

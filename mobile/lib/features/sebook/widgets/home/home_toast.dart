@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
 import 'home_style.dart';
 
 /// Message bref de la maquette : bandeau nuit en bas d'écran, rouge pour un
@@ -19,7 +20,8 @@ void showHomeToast(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         duration: duration,
-        backgroundColor: warning ? HomeColors.error : HomeColors.text,
+        closeIconColor: EgBrightness.pick(null, Colors.white),
+        backgroundColor: warning ? HomeColors.errorFill : HomeColors.inkFill,
         elevation: 8,
         margin: const EdgeInsets.fromLTRB(26, 0, 26, 92),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -29,7 +31,7 @@ void showHomeToast(
             Icon(
               warning ? HomeIcons.report : HomeIcons.toastCheck,
               size: 20,
-              color: HomeColors.white,
+              color: HomeColors.onAccent,
             ),
             Expanded(
               child: Text(
@@ -38,7 +40,7 @@ void showHomeToast(
                   fontSize: 13,
                   height: 18 / 13,
                   fontWeight: FontWeight.w500,
-                  color: HomeColors.white,
+                  color: HomeColors.onAccent,
                 ),
               ),
             ),
@@ -66,9 +68,9 @@ void showHomeToast(
                           fontSize: 13,
                           height: 18 / 13,
                           fontWeight: FontWeight.w600,
-                          color: HomeColors.white,
+                          color: HomeColors.onAccent,
                           decoration: TextDecoration.underline,
-                          decorationColor: HomeColors.white,
+                          decorationColor: HomeColors.onAccent,
                         ),
                       ),
                     ),

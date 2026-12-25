@@ -14,11 +14,8 @@ import '../widgets/payout_timeline.dart';
 
 /// Écran 204 : fiche d'un virement.
 class const OwnerPayoutScreen({super.key}) extends StatelessWidget {
-  static const _t3 = TextStyle(
-    fontSize: 11,
-    height: 14 / 11,
-    color: HomeColors.muted,
-  );
+  static TextStyle get _t3 =>
+      TextStyle(fontSize: 11, height: 14 / 11, color: HomeColors.muted);
 
   static String _reversalOf(DateTime date) {
     final month = FinanceFormat.month(date);

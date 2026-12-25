@@ -27,8 +27,8 @@ Future<LeadListingOption?> showLeadListingSheet(
           Flexible(
             child: SingleChildScrollView(
               child: switch (viewModel.state) {
-                _ when options != null && options.isEmpty => const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
+                _ when options != null && options.isEmpty => Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   child: Text(
                     'Aucune annonce disponible. Créez une annonce pour y rattacher un lead.',
                     style: KitText.sub,
@@ -99,9 +99,7 @@ class const _OptionRow({
       onTap: onTap,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: first
-              ? null
-              : const Border(top: BorderSide(color: KitColors.line)),
+          border: first ? null : Border(top: BorderSide(color: KitColors.line)),
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 60),
@@ -127,7 +125,7 @@ class const _OptionRow({
                   ),
                 ),
                 if (selected)
-                  const Icon(LeadIcons.done, size: 18, color: KitColors.okDark),
+                  Icon(LeadIcons.done, size: 18, color: KitColors.okDark),
               ],
             ),
           ),

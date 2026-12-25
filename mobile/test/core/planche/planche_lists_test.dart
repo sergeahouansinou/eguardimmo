@@ -62,7 +62,7 @@ void main() {
             .first,
       );
       final decoration = frame.decoration as BoxDecoration;
-      expect(decoration.color, PlancheColors.white);
+      expect(decoration.color, PlancheColors.card);
       expect(decoration.borderRadius, BorderRadius.circular(14));
       expect((decoration.border! as Border).top.color, PlancheColors.box);
     });

@@ -58,7 +58,7 @@ class const SettingsTile({
                 ),
                 if (badge case final badge?)
                   AgBadge(label: badge, tone: AgTone.warn),
-                const Icon(AgIcons.chevronRight, size: 16, color: AgC.chevron),
+                Icon(AgIcons.chevronRight, size: 16, color: AgC.chevron),
               ],
             ),
           ),

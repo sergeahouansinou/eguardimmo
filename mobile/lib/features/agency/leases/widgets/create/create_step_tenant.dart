@@ -58,7 +58,7 @@ class const CreateStepTenant({
         ),
         const SizedBox(height: 8),
         if (form.coTenants.isEmpty)
-          const Text(
+          Text(
             'Aucun co-titulaire. Les quittances restent au nom du locataire principal.',
             style: KitText.sub,
           )
@@ -128,10 +128,7 @@ class const _CoTenantRow({
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(person.name, style: KitText.title),
-                const Text(
-                  'Solidairement responsable du loyer',
-                  style: KitText.tiny,
-                ),
+                Text('Solidairement responsable du loyer', style: KitText.tiny),
               ],
             ),
           ),
@@ -142,7 +139,7 @@ class const _CoTenantRow({
             child: InkWell(
               onTap: onRemove,
               borderRadius: BorderRadius.circular(20),
-              child: const SizedBox.square(
+              child: SizedBox.square(
                 dimension: 40,
                 child: Icon(KitIcons.close, size: 18, color: KitColors.muted),
               ),

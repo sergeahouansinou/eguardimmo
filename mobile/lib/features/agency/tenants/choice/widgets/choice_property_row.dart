@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/brightness.dart';
+import '../../../../../core/theme/tokens.dart';
 import '../../../kit/kit_style.dart';
 import '../models/choice_property.dart';
 import 'choice_icons.dart';
@@ -26,7 +28,12 @@ class const ChoicePropertyRow({
         child: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFF1F6F7) : null,
+            color: selected
+                ? EgBrightness.pick(
+                    const Color(0xFFF1F6F7),
+                    EgTokens.darkBgMuted,
+                  )
+                : null,
             borderRadius: BorderRadius.circular(12),
             border: selected
                 ? Border.all(color: KitColors.accent, width: 2)
@@ -52,11 +59,7 @@ class const ChoicePropertyRow({
                     Row(
                       spacing: 4,
                       children: [
-                        const Icon(
-                          ChoiceIcons.pin,
-                          size: 12,
-                          color: KitColors.muted,
-                        ),
+                        Icon(ChoiceIcons.pin, size: 12, color: KitColors.muted),
                         Expanded(
                           child: Text(
                             property.city,
@@ -97,7 +100,7 @@ class const ChoicePropertyRow({
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: selected ? KitColors.accent : null,
+                  color: selected ? KitColors.accentFill : null,
                   border: Border.all(
                     color: selected ? KitColors.accent : Colors.transparent,
                   ),
@@ -106,7 +109,7 @@ class const ChoicePropertyRow({
                     ? const Icon(
                         ChoiceIcons.check,
                         size: 13,
-                        color: KitColors.white,
+                        color: KitColors.onAccent,
                       )
                     : null,
               ),
@@ -128,10 +131,19 @@ class const _Thumb() extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          gradient: const LinearGradient(
-            begin: Alignment(-.35, -1),
-            end: Alignment(.35, 1),
-            colors: [Color(0xFFEDF5F7), Color(0xFFDCE9ED)],
+          gradient: LinearGradient(
+            begin: const Alignment(-.35, -1),
+            end: const Alignment(.35, 1),
+            colors: [
+              EgBrightness.pick(
+                const Color(0xFFEDF5F7),
+                EgTokens.darkActionSubtle,
+              ),
+              EgBrightness.pick(
+                const Color(0xFFDCE9ED),
+                EgTokens.darkBorderDefault,
+              ),
+            ],
           ),
         ),
         child: Icon(

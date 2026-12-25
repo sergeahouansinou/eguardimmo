@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
+import '../../../../core/theme/tokens.dart';
 import '../../ui/ag_style.dart';
 
 /// Bouton principal du pied dont l'icône suit le libellé (« Continuer : X ›»).
@@ -12,7 +14,7 @@ class const WizardDockButton({
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
-    final ink = enabled ? AgColors.white : AgColors.disabled;
+    final ink = enabled ? AgColors.onAccent : AgColors.disabled;
     return Expanded(
       child: Semantics(
         button: true,
@@ -20,7 +22,12 @@ class const WizardDockButton({
         label: label,
         excludeSemantics: true,
         child: Material(
-          color: enabled ? AgColors.accent : const Color(0xFFE3EAEC),
+          color: enabled
+              ? AgColors.accentFill
+              : EgBrightness.pick(
+                  const Color(0xFFE3EAEC),
+                  EgTokens.darkBgDisabled,
+                ),
           shape: const StadiumBorder(),
           child: InkWell(
             customBorder: const StadiumBorder(),

@@ -30,7 +30,7 @@ class const ProHero({super.key}) extends StatelessWidget {
               child: const Icon(
                 PlancheIcons.briefcaseFill,
                 size: 28,
-                color: PlancheColors.white,
+                color: PlancheColors.onAccent,
               ),
             ),
           ),
@@ -42,7 +42,7 @@ class const ProHero({super.key}) extends StatelessWidget {
                 fontSize: 24,
                 height: 30 / 24,
                 fontWeight: FontWeight.w600,
-                color: PlancheColors.white,
+                color: PlancheColors.onAccent,
               ),
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
+import '../../../../core/theme/brightness.dart';
 import '../../ui/ag_dock.dart';
 import '../../ui/ag_form.dart';
 import '../../ui/ag_icons.dart';
@@ -104,7 +105,7 @@ class const _TypeGrid({
                                   onTap: () =>
                                       onSelected(kinds[row * _columns + col]),
                                 )
-                              : const ColoredBox(color: AgColors.white),
+                              : ColoredBox(color: AgColors.card),
                         ),
                     ],
                   ),
@@ -129,7 +130,7 @@ class const _TypeTile({
     label: '${kind.label}, ${kind.sub}',
     excludeSemantics: true,
     child: Material(
-      color: selected ? AgColors.chipSelected : AgColors.white,
+      color: selected ? AgColors.chipSelected : AgColors.card,
       child: InkWell(
         onTap: onTap,
         child: Container(
@@ -161,7 +162,14 @@ class const _TypeTile({
                   Text(
                     kind.sub,
                     textAlign: TextAlign.center,
-                    style: AgText.tiny,
+                    style: selected
+                        ? AgText.tiny.copyWith(
+                            color: EgBrightness.pick(
+                              AgText.tiny.color!,
+                              AgColors.text,
+                            ),
+                          )
+                        : AgText.tiny,
                   ),
                 ],
               ),

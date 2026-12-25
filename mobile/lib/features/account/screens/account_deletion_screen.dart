@@ -160,10 +160,7 @@ class _AccountDeletionScreenState() extends State<AccountDeletionScreen> {
             label: 'Je comprends que mon compte ne pourra pas être récupéré.',
           ),
           if (_tried && !_understood)
-            const Text(
-              'Cochez la case pour continuer.',
-              style: PlancheText.error,
-            ),
+            Text('Cochez la case pour continuer.', style: PlancheText.error),
           PlancheButton(
             label: 'Supprimer définitivement',
             icon: PlancheIcons.trash,
@@ -222,7 +219,7 @@ class const _Consequences() extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: const Text(
+                  child: Text(
                     'Cette action est irréversible',
                     style: PlancheText.h,
                   ),

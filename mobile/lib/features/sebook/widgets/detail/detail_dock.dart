@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../models/listing.dart';
@@ -28,10 +29,19 @@ class const DetailDock({
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
             border: Border.all(color: DetailColors.dockLine),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xB8FFFFFF), Color(0x80FFFFFF)],
+              colors: [
+                EgBrightness.pick(
+                  const Color(0xB8FFFFFF),
+                  const Color(0xB81F1F1F),
+                ),
+                EgBrightness.pick(
+                  const Color(0x80FFFFFF),
+                  const Color(0x801F1F1F),
+                ),
+              ],
             ),
           ),
           child: Padding(
@@ -52,7 +62,7 @@ class const DetailDock({
                             listing.price.minor,
                             currency: listing.price.currency,
                           ),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             height: 22 / 18,
                             fontWeight: FontWeight.w600,
@@ -62,7 +72,7 @@ class const DetailDock({
                       ),
                       Text(
                         listing.priceUnit.label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           height: 14 / 11,
                           color: HomeColors.muted,

@@ -60,7 +60,7 @@ class const _Chip({
             padding: const EdgeInsets.symmetric(horizontal: 12),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: selected ? KitColors.accentPale : KitColors.white,
+              color: selected ? KitColors.accentPale : KitColors.card,
               borderRadius: BorderRadius.circular(15),
               border: Border.all(
                 color: selected ? KitColors.accent : KitColors.border,

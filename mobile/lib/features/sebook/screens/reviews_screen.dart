@@ -154,7 +154,7 @@ class const _Content({
           else
             DecoratedBox(
               decoration: BoxDecoration(
-                color: HomeColors.white,
+                color: HomeColors.card,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: DetailColors.border),
               ),
@@ -166,8 +166,7 @@ class const _Content({
                       ?pending,
                       ...page.items,
                     ].indexed) ...[
-                      if (index > 0)
-                        const Divider(height: 1, color: HomeColors.line),
+                      if (index > 0) Divider(height: 1, color: HomeColors.line),
                       ReviewTile(review: review),
                     ],
                   ],
@@ -222,7 +221,7 @@ class const _Empty({required final bool filtered, required final bool agency})
           const ExcludeSemantics(
             child: Icon(ReviewIcons.starEmpty, size: 32, color: HomeColors.pin),
           ),
-          const Text(
+          Text(
             'Aucun avis pour le moment',
             style: TextStyle(
               fontSize: 15,
@@ -238,7 +237,7 @@ class const _Empty({required final bool filtered, required final bool agency})
                 ? 'Les annonces de cette agence n’ont pas encore d’avis.'
                 : 'Soyez le premier à donner votre avis sur cette annonce.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               height: 20 / 14,
               color: HomeColors.text2,

@@ -57,7 +57,7 @@ class const TerminationChecks({super.key, required final List<EndCheck> checks})
               '${check.detail}',
           excludeSemantics: true,
           child: DecoratedBox(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(top: BorderSide(color: KitColors.line)),
             ),
             child: Padding(
@@ -132,7 +132,7 @@ class const EndDateCell({
                 ),
               ),
             ),
-            const Icon(EndIcons.calendar, size: 16, color: KitColors.text),
+            Icon(EndIcons.calendar, size: 16, color: KitColors.text),
           ],
         ),
       ),

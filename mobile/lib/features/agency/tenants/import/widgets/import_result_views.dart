@@ -49,13 +49,13 @@ class const _CreatedRow({required final ImportedPerson person})
             width: 32,
             height: 32,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: KitColors.accentTint,
               shape: BoxShape.circle,
             ),
             child: Text(
               person.initials,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: KitColors.accentDark,
@@ -82,7 +82,7 @@ class const _CreatedRow({required final ImportedPerson person})
               ],
             ),
           ),
-          const Text(
+          Text(
             'Créé',
             style: TextStyle(
               fontSize: 12,
@@ -116,7 +116,7 @@ class const ImportFailureView({super.key, required final ImportFailure result})
           Row(
             spacing: 8,
             children: [
-              const Icon(ImportIcons.error, size: 20, color: KitColors.error),
+              Icon(ImportIcons.error, size: 20, color: KitColors.error),
               Expanded(child: Text(title, style: KitText.title)),
             ],
           ),
@@ -141,7 +141,7 @@ class const _ProblemRow({required final ImportProblem problem})
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: KitColors.line)),
       ),
       child: Padding(
@@ -154,7 +154,7 @@ class const _ProblemRow({required final ImportProblem problem})
               width: 52,
               child: Text(
                 'Ligne ${problem.line}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 16 / 12,
                   fontWeight: FontWeight.w700,

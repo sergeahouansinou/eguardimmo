@@ -55,7 +55,7 @@ class const _PropertyRow({required final TaxProperty property})
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(TaxFormat.money(result), style: PaperText.amount),
-                const Text('Résultat', style: PaperText.lineSub),
+                Text('Résultat', style: PaperText.lineSub),
               ],
             ),
         ],

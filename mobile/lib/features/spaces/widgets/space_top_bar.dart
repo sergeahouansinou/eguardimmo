@@ -56,7 +56,7 @@ class const SpaceTopBar({
                               name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 height: 20 / 15,
                                 fontWeight: FontWeight.w600,
@@ -100,13 +100,13 @@ class const _Avatar({
             width: 34,
             height: 34,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: HomeColors.accentTint,
             ),
             child: Text(
               initials,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: HomeColors.accentDark,

@@ -261,7 +261,7 @@ class const _ItemRows({
             : canWrite
             ? 'Ajoutez votre premier article avec le bouton +.'
             : 'Aucun article n’est encore enregistré.',
-        icon: const AgGlyph(AgGlyphs.box, size: 32, color: AgColors.accent),
+        icon: AgGlyph(AgGlyphs.box, size: 32, color: AgColors.accent),
       );
     }
     return Column(
@@ -303,14 +303,14 @@ class const _LowAlert({
       child: Ink(
         padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
         decoration: BoxDecoration(
-          color: AgColors.white,
+          color: AgColors.card,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: AgColors.control),
         ),
         child: Row(
           spacing: 10,
           children: [
-            const Icon(StockIcons.alert, size: 20, color: AgColors.error),
+            Icon(StockIcons.alert, size: 20, color: AgColors.error),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,11 +375,11 @@ class const _MovementRows({
   @override
   Widget build(BuildContext context) {
     if (rows.items.isEmpty) {
-      return const StockEmpty(
+      return StockEmpty(
         title: 'Aucun mouvement trouvé',
         message: 'Choisissez un autre type de mouvement.',
         icon: Icon(
-          IconData(0xf50b, fontFamily: 'AuthIcons'),
+          const IconData(0xf50b, fontFamily: 'AuthIcons'),
           size: 32,
           color: AgColors.accent,
         ),

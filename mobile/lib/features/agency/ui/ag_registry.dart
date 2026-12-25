@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/brightness.dart';
+import '../../../core/theme/tokens.dart';
 import 'ag_style.dart';
 
 /// Cadre « Registre » : un seul cadre blanc, un filet fin entre les lignes.
@@ -11,7 +13,7 @@ class const AgRegistre({
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AgColors.white,
+      color: AgColors.card,
       borderRadius: BorderRadius.circular(AgLayout.radius),
       border: Border.all(color: AgColors.control),
     ),
@@ -33,8 +35,10 @@ class const AgRegistre({
   );
 }
 
-class const AgHairline({super.key, final Color color = AgColors.hairline})
-    extends StatelessWidget {
+class const AgHairline({super.key, Color? color}) extends StatelessWidget {
+  final Color? _color = color;
+  Color get color => _color ?? AgColors.hairline;
+
   @override
   Widget build(BuildContext context) =>
       SizedBox(height: 1, child: ColoredBox(color: color));
@@ -65,13 +69,22 @@ class const AgSectionTitle({
   );
 }
 
-enum AgTone(final Color color) {
-  neutral(AgColors.muted),
-  strong(AgColors.text),
-  ok(AgColors.successDark),
-  info(AgColors.accentDark),
-  warning(AgColors.warningDark),
-  error(AgColors.error),
+enum AgTone() {
+  neutral,
+  strong,
+  ok,
+  info,
+  warning,
+  error;
+
+  Color get color => switch (this) {
+    neutral => AgColors.muted,
+    strong => AgColors.text,
+    ok => AgColors.successDark,
+    info => AgColors.accentDark,
+    warning => AgColors.warningDark,
+    error => AgColors.error,
+  };
 }
 
 /// Statuts d'une ligne en texte coloré séparés par un point médian.
@@ -121,9 +134,16 @@ class const AgEmpty({
   required final String title,
   required final IconData icon,
   final String? message,
-  final Color tint = const Color(0xFFF1F9FB),
-  final Color ink = AgColors.accent,
+  Color? tint,
+  Color? ink,
 }) extends StatelessWidget {
+  final Color? _tint = tint;
+  Color get tint =>
+      _tint ??
+      EgBrightness.pick(const Color(0xFFF1F9FB), EgTokens.darkActionSubtle);
+
+  final Color? _ink = ink;
+  Color get ink => _ink ?? AgColors.accent;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),

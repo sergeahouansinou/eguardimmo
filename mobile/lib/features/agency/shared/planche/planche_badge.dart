@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brightness.dart';
 import 'planche_style.dart';
 
 /// Teintes de la maquette : `ok`, `wa`, `er`, `in`, `gr` (classes `.bd`,
@@ -77,7 +78,10 @@ class const PlancheBadge({
       padding: const EdgeInsets.symmetric(horizontal: 8),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: const Color(0xF2FFFFFF),
+        color: EgBrightness.pick(
+          const Color(0xF2FFFFFF),
+          const Color(0xF21F1F1F),
+        ),
         borderRadius: BorderRadius.circular(6),
       ),
       child: content,
@@ -117,7 +121,7 @@ class const PlancheBadgeRow({
 
 class const _Dot() extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => const ExcludeSemantics(
+  Widget build(BuildContext context) => ExcludeSemantics(
     child: Text(
       '·',
       style: TextStyle(

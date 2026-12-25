@@ -39,7 +39,7 @@ class const SettingsRadioRow({
                     children: [
                       Text(
                         label,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           height: 18 / 13,
                           fontWeight: FontWeight.w600,

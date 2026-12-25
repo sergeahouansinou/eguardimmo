@@ -94,7 +94,7 @@ class const _Chosen({required final UnitChoiceUnit? selected})
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Logement choisi',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -110,7 +110,7 @@ class const _Chosen({required final UnitChoiceUnit? selected})
               : '${selected!.unit.propertyName} · ${selected!.unit.reference}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             height: 14 / 12,
             fontWeight: FontWeight.w700,
@@ -159,7 +159,7 @@ class const _Content({
           ],
         ),
         if (data.truncated)
-          const Text(
+          Text(
             'Liste partielle : trop de biens pour tout afficher. '
             'Affinez la recherche.',
             style: KitText.sub,

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
+import '../../../../core/theme/brightness.dart';
 import '../../models/listing.dart';
 import '../../viewmodels/favorites_viewmodel.dart';
 import '../favorite_button.dart';
@@ -136,8 +137,11 @@ class const _FeaturedCard({required final ListingSummary listing})
                 child: Container(
                   width: HomeLayout.tapTarget,
                   height: HomeLayout.tapTarget,
-                  decoration: const BoxDecoration(
-                    color: Color(0xE0FFFFFF),
+                  decoration: BoxDecoration(
+                    color: EgBrightness.pick(
+                      const Color(0xE0FFFFFF),
+                      const Color(0xE01F1F1F),
+                    ),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -183,7 +187,7 @@ class const _Cover({required final String title, required final String? place})
                 fontSize: 13,
                 height: 18 / 13,
                 fontWeight: FontWeight.w600,
-                color: HomeColors.white,
+                color: HomeColors.onAccent,
               ),
             ),
             if (place != null)

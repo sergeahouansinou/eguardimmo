@@ -16,7 +16,7 @@ class const PendingEmailCard({
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 4,
         children: [
-          const Text('Changement d’adresse à confirmer', style: PlancheText.t1),
+          Text('Changement d’adresse à confirmer', style: PlancheText.t1),
           Text(
             'Un code a été envoyé à $email. L’adresse actuelle reste active jusqu’à la confirmation.',
             style: PlancheText.t2,

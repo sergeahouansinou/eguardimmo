@@ -51,7 +51,7 @@ Future<AppLocation?> showNotificationDetail(
       if (notification.detail case final detail? when detail.isNotEmpty)
         Text(
           detail,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             height: 20 / 14,
             color: PlancheColors.text2,

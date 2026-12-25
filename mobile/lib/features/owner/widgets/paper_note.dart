@@ -12,7 +12,7 @@ class const PaperNote({super.key, required final String text})
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 6,
       children: [
-        const ExcludeSemantics(
+        ExcludeSemantics(
           child: SizedBox(
             height: 14,
             child: Icon(PaperIcons.note, size: 14, color: HomeColors.muted),
