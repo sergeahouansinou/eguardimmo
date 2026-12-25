@@ -55,7 +55,8 @@ return new class extends Migration
             $table->foreign(['organization_id', 'incident_id'], 'incident_tasks_incident_fk')->references(['organization_id', 'id'])->on('incidents');
         });
 
-        Checks::add('incidents', 'condition', Checks::enum('condition', IncidentCondition::class, true));
+        // « condition » est un mot réservé MySQL, invisible sous SQLite.
+        Checks::add('incidents', 'condition', Checks::enum('`condition`', IncidentCondition::class, true));
         Checks::add('incidents', 'priority', Checks::enum('priority', IncidentPriority::class));
         Checks::add('incidents', 'status', Checks::enum('status', IncidentStatus::class));
         Checks::add('incidents', 'resolved_on', "(status = 'resolved') = (resolved_on IS NOT NULL)");

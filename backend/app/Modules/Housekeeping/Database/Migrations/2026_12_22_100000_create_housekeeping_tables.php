@@ -72,7 +72,8 @@ return new class extends Migration
         Checks::add('housekeeping_tasks', 'priority', Checks::enum('priority', Priority::class));
         Checks::add('housekeeping_tasks', 'status', Checks::enum('status', TaskStatus::class));
         Checks::add('housekeeping_tasks', 'inspected_at', "(status = 'inspected') = (inspected_at IS NOT NULL)");
-        Checks::add('housekeeping_room_states', 'condition', Checks::enum('condition', RoomCondition::class));
+        // « condition » est un mot réservé MySQL, invisible sous SQLite.
+        Checks::add('housekeeping_room_states', 'condition', Checks::enum('`condition`', RoomCondition::class));
     }
 
     public function down(): void
