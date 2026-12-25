@@ -59,6 +59,7 @@ import '../services/api_client.dart';
 import '../services/app_clock.dart';
 import '../services/attachment_picker.dart';
 import '../services/file_sharer.dart';
+import '../services/local_traces.dart';
 import '../services/payment_sheet.dart';
 import '../services/phone_launcher.dart';
 import '../services/photo_picker.dart';
@@ -125,6 +126,11 @@ final List<SingleChildWidget> dependentServices = [
       return session..bootstrap();
     },
     update: (_, _, session) => session!,
+  ),
+  ProxyProvider<SessionViewModel, LocalTraces>(
+    lazy: false,
+    create: (_) => LocalTraces(),
+    update: (_, session, traces) => traces!..bind(session.state),
   ),
   ChangeNotifierProvider<AuthPreferencesViewModel>(
     create: (context) => AuthPreferencesViewModel(

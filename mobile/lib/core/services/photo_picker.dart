@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
 
+import 'picker_copies.dart';
+
 enum PhotoSource() {
   camera,
   gallery,
@@ -19,17 +21,22 @@ class PhotoPicker({final ImagePicker? _picker}) {
     PhotoSource source, {
     double maxDimension = PhotoPicker.maxDimension,
   }) async {
-    final file = await (_picker ?? ImagePicker()).pickImage(
-      source: switch (source) {
-        PhotoSource.camera => ImageSource.camera,
-        PhotoSource.gallery => ImageSource.gallery,
-      },
-      maxWidth: maxDimension,
-      maxHeight: maxDimension,
-      imageQuality: quality,
-      requestFullMetadata: false,
-    );
-    if (file == null) return null;
-    return (bytes: await file.readAsBytes(), name: file.name);
+    XFile? file;
+    try {
+      file = await (_picker ?? ImagePicker()).pickImage(
+        source: switch (source) {
+          PhotoSource.camera => ImageSource.camera,
+          PhotoSource.gallery => ImageSource.gallery,
+        },
+        maxWidth: maxDimension,
+        maxHeight: maxDimension,
+        imageQuality: quality,
+        requestFullMetadata: false,
+      );
+      if (file == null) return null;
+      return (bytes: await file.readAsBytes(), name: file.name);
+    } finally {
+      await PickerCopies.instance.release([file?.path]);
+    }
   }
 }

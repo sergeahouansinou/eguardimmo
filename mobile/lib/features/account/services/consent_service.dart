@@ -7,13 +7,17 @@ import '../models/consents.dart';
 /// Consentement marketing : réglage serveur `account.marketing` sur le canal
 /// e-mail (audité côté API). Mesure d'audience et annonces personnalisées : le
 /// serveur n'a pas encore de réglage, le choix reste sur l'appareil (clés
-/// sans donnée personnelle).
-class const ConsentService(final NotificationsService _notifications) {
+/// par compte, l'identifiant interne seul).
+class const ConsentService(
+  final NotificationsService _notifications, {
+  required final String? Function() _accountId,
+}) {
   static const marketingType = 'account.marketing';
   static const _audienceKey = 'consent.audience';
   static const _personalizedKey = 'consent.personalized';
 
   Future<Consents> read() async {
+    final account = _accountId();
     final preferences = await _notifications.preferences();
     final store = await SharedPreferences.getInstance();
     bool? marketing;
@@ -24,8 +28,8 @@ class const ConsentService(final NotificationsService _notifications) {
     }
     return Consents(
       marketing: marketing,
-      audience: store.getBool(_audienceKey) ?? false,
-      personalized: store.getBool(_personalizedKey) ?? false,
+      audience: _stored(store, _audienceKey, account),
+      personalized: _stored(store, _personalizedKey, account),
     );
   }
 
@@ -40,15 +44,23 @@ class const ConsentService(final NotificationsService _notifications) {
           ),
         ]);
       case ConsentKind.audience:
-        await (await SharedPreferences.getInstance()).setBool(
-          _audienceKey,
-          value,
-        );
+        await _store(_audienceKey, value);
       case ConsentKind.personalized:
-        await (await SharedPreferences.getInstance()).setBool(
-          _personalizedKey,
-          value,
-        );
+        await _store(_personalizedKey, value);
     }
+  }
+
+  static bool _stored(SharedPreferences store, String key, String? account) =>
+      account != null && (store.getBool('$key.$account') ?? false);
+
+  Future<void> _store(String key, bool value) async {
+    final account = _accountId();
+    if (account == null) {
+      throw StateError('Consentement sans compte connecté');
+    }
+    await (await SharedPreferences.getInstance()).setBool(
+      '$key.$account',
+      value,
+    );
   }
 }

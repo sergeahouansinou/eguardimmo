@@ -49,7 +49,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Vos photos servent à illustrer le problème que vous signalez à votre agence.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Votre position sert à centrer la carte sur votre secteur quand vous le demandez ; elle n’est ni enregistrée ni envoyée.</string>
+	<string>Votre position centre la carte sur votre secteur. La zone affichée est transmise au fournisseur du fond de carte et à eGuardImmo pour chercher les biens.</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>

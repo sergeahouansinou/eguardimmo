@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../../../core/services/file_rejected_exception.dart';
+import '../../../../../core/services/picker_copies.dart';
 
 typedef PickedDocument = ({Uint8List bytes, String name});
 
@@ -21,11 +22,15 @@ class const DocumentPicker() {
       allowedExtensions: const ['pdf'],
     );
     if (file == null) return null;
-    final size = await file.length();
-    if (size != null && size > maxBytes) {
-      throw const FileRejectedException(tooLarge);
+    try {
+      final size = await file.length();
+      if (size != null && size > maxBytes) {
+        throw const FileRejectedException(tooLarge);
+      }
+      return check(await file.readAsBytes(), file.name);
+    } finally {
+      await PickerCopies.instance.release([file.path]);
     }
-    return check(await file.readAsBytes(), file.name);
   }
 
   static PickedDocument check(Uint8List bytes, String name) {

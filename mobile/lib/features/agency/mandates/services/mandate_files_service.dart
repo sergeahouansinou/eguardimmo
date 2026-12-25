@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 
 import '../../../../core/services/api_client.dart';
 import '../../../../core/services/file_rejected_exception.dart';
+import '../../../../core/services/picker_copies.dart';
 import '../../../../core/utils/cursor_pages.dart';
 import '../../../../core/utils/json_reader.dart';
 import '../../../../core/utils/path_ids.dart';
@@ -26,7 +27,11 @@ class const MandateFilePicker() {
       allowedExtensions: extensions,
     );
     if (file == null) return null;
-    return check(file.name, await file.length(), file.readAsBytes);
+    try {
+      return await check(file.name, await file.length(), file.readAsBytes);
+    } finally {
+      await PickerCopies.instance.release([file.path]);
+    }
   }
 
   static Future<PickedFile> check(

@@ -57,9 +57,15 @@ Widget? accountPage(String? name) => switch (name) {
         update: (_, session, viewModel) => viewModel!..bind(session.user?.id),
       ),
       ChangeNotifierProxyProvider<SessionViewModel, ConsentViewModel>(
-        create: (context) => ConsentViewModel(
-          ConsentService(context.read<NotificationsService>()),
-        ),
+        create: (context) {
+          final session = context.read<SessionViewModel>();
+          return ConsentViewModel(
+            ConsentService(
+              context.read<NotificationsService>(),
+              accountId: () => session.user?.id,
+            ),
+          );
+        },
         update: (_, session, viewModel) => viewModel!..bind(session.user?.id),
       ),
     ],

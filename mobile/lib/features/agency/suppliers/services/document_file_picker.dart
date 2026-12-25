@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 
 import '../../../../core/documents/pdf_renderer.dart';
+import '../../../../core/services/picker_copies.dart';
 import '../../../../core/utils/image_header.dart';
 
 typedef PickedDocument = ({Uint8List bytes, String name, String mimeType});
@@ -24,7 +25,11 @@ class const DocumentFilePicker() {
       allowedExtensions: extensions,
     );
     if (file == null) return null;
-    return classify(await file.readAsBytes(), file.name);
+    try {
+      return classify(await file.readAsBytes(), file.name);
+    } finally {
+      await PickerCopies.instance.release([file.path]);
+    }
   }
 
   static PickedDocument classify(Uint8List bytes, String name) {

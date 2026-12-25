@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 
+import '../../../../core/services/picker_copies.dart';
 import '../models/attachment.dart';
 
 /// Choix d'un fichier dans le stockage du téléphone. Les octets sont lus ici
@@ -23,6 +24,10 @@ class const SystemAttachmentPicker() implements AttachmentFilePicker {
       allowedExtensions: extensions,
     );
     if (file == null) return null;
-    return Attachment.inspect(await file.readAsBytes(), file.name);
+    try {
+      return Attachment.inspect(await file.readAsBytes(), file.name);
+    } finally {
+      await PickerCopies.instance.release([file.path]);
+    }
   }
 }
