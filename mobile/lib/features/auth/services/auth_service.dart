@@ -27,6 +27,7 @@ class const AuthService(
     required String challenge,
     String? code,
     String? recoveryCode,
+    String? emailCode,
   }) async => LoginResult.fromBody(
     await _api.post(
       '/auth/token/two-factor',
@@ -35,9 +36,19 @@ class const AuthService(
         'challenge': challenge,
         'code': ?code,
         'recovery_code': ?recoveryCode,
+        'email_code': ?emailCode,
       },
     ),
   );
+
+  Future<EmailCodeDelivery> requestEmailCode(String challenge) async =>
+      EmailCodeDelivery.fromBody(
+        await _api.post(
+          '/auth/token/two-factor/email',
+          authenticated: false,
+          body: {'challenge': challenge},
+        ),
+      );
 
   Future<void> register({
     required String name,

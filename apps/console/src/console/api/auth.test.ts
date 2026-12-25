@@ -40,6 +40,24 @@ describe('connexion API de la console', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  it('demande un code par e-mail avec les seuls identifiants', async () => {
+    const { api, fetchImpl } = auth(() => new Response(JSON.stringify({ data: { expires_in: 600, resend_after: 60 } }), { status: 202, headers: { 'Content-Type': 'application/json' } }));
+    await expect(api.requestEmailCode(INPUT)).resolves.toEqual({ status: 'sent', expiresInSeconds: 600, resendAfterSeconds: 60 });
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('http://localhost:3050/session/email-code');
+    expect(init.body).toBe(JSON.stringify({ email: 'ines@eguardimmo.fr', password: 'un-mot-de-passe-long' }));
+
+    const locked = auth(() => new Response('{}', { status: 429, headers: { 'Retry-After': '30' } }));
+    await expect(locked.api.requestEmailCode(INPUT)).resolves.toEqual({ status: 'locked', retryAfterSeconds: 30 });
+  });
+
+  it('ouvre la session avec le champ email_code', async () => {
+    const { api, fetchImpl } = auth(() => new Response(null, { status: 204 }));
+    await expect(api.loginWithEmailCode(INPUT)).resolves.toEqual({ status: 'ok' });
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.body).toBe(JSON.stringify({ email: 'ines@eguardimmo.fr', password: 'un-mot-de-passe-long', email_code: '123456' }));
+  });
+
   it('laisse remonter une panne technique', async () => {
     const { api } = auth(() => new Response('{}', { status: 502 }));
     await expect(api.login(INPUT)).rejects.toMatchObject({ status: 502 });

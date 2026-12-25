@@ -26,7 +26,9 @@ use App\Modules\Identity\Http\Controllers\ReauthenticateTokenController;
 use App\Modules\Identity\Http\Controllers\RegenerateRecoveryCodesController;
 use App\Modules\Identity\Http\Controllers\RegisterMobileController;
 use App\Modules\Identity\Http\Controllers\RemoveAvatarController;
+use App\Modules\Identity\Http\Controllers\RequestConsoleEmailCodeController;
 use App\Modules\Identity\Http\Controllers\RequestEmailChangeController;
+use App\Modules\Identity\Http\Controllers\RequestMobileEmailCodeController;
 use App\Modules\Identity\Http\Controllers\RequestMobilePasswordResetController;
 use App\Modules\Identity\Http\Controllers\ResendEmailVerificationController;
 use App\Modules\Identity\Http\Controllers\RevokeCurrentTokenController;
@@ -89,10 +91,12 @@ Route::middleware('throttle:auth')->group(function (): void {
         ->name('identity.mobile.password-reset.confirm');
     Route::post('/auth/token', IssueMobileTokenController::class)->name('identity.token.store');
     Route::post('/auth/token/two-factor', CompleteMobileTwoFactorController::class)->name('identity.token.two-factor');
+    Route::post('/auth/token/two-factor/email', RequestMobileEmailCodeController::class)->name('identity.token.two-factor.email');
     Route::post('/auth/social/{provider}/token', IssueSocialMobileTokenController::class)
         ->whereIn('provider', ['google', 'apple'])
         ->name('identity.social.token');
     Route::post('/console/auth/token', IssueConsoleTokenController::class)->name('identity.console.token.store');
+    Route::post('/console/auth/email-code', RequestConsoleEmailCodeController::class)->name('identity.console.email-code.store');
 });
 
 Route::middleware(['auth:sanctum', 'space:operator'])->prefix('console')->group(function (): void {

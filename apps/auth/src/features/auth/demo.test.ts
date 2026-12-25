@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_PASSWORD, DEMO_TOTP_CODE } from "./demoData";
+import { DEMO_EMAIL_CODE, DEMO_PASSWORD, DEMO_TOTP_CODE } from "./demoData";
 import { sessionSchema } from "./schemas";
 import { createTestEnvironment } from "../../../test/render";
 
@@ -50,6 +50,21 @@ describe("démo : connexion", () => {
     advance(61);
     expect(await source.verifyTwoFactor(DEMO_TOTP_CODE)).toEqual({ status: "authenticated" });
     expect(store.read()).toBe("koffi");
+  });
+
+  it("envoie un code par e-mail limité à un par minute, à usage unique et expirant", async () => {
+    const { source, store, advance } = createTestEnvironment();
+    expect(await source.requestEmailCode()).toEqual({ status: "challenge_expired" });
+    await source.signIn({ email: KOFFI, password: DEMO_PASSWORD });
+    expect(await source.verifyEmailCode(DEMO_EMAIL_CODE)).toEqual({ status: "invalid_code" });
+    expect(await source.requestEmailCode()).toEqual({ status: "sent", expiresInSeconds: 600, resendAfterSeconds: 60 });
+    expect(await source.requestEmailCode()).toEqual({ status: "locked", retryAfterSeconds: 60 });
+    advance(601);
+    expect(await source.verifyEmailCode(DEMO_EMAIL_CODE)).toEqual({ status: "invalid_code" });
+    await source.requestEmailCode();
+    expect(await source.verifyEmailCode(DEMO_EMAIL_CODE)).toEqual({ status: "authenticated" });
+    expect(store.read()).toBe("koffi");
+    expect(await source.verifyEmailCode(DEMO_EMAIL_CODE)).toEqual({ status: "challenge_expired" });
   });
 
   it("signale un défi 2FA expiré quand il n’y en a pas", async () => {

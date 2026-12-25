@@ -7,6 +7,7 @@ namespace App\Modules\Identity\Actions;
 use App\Modules\Identity\Data\MobileLoginResult;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Security\TwoFactorChallenges;
+use App\Modules\Identity\Support\PasswordFingerprint;
 use App\Shared\Audit\RecordAudit;
 use Illuminate\Support\Facades\DB;
 
@@ -26,7 +27,7 @@ final readonly class StartMobileSession
             if ($compte->hasConfirmedTwoFactor()) {
                 $this->audit->handle('auth.two_factor.challenged', $compte->id, ['channel' => 'mobile']);
 
-                return MobileLoginResult::challenge($this->defis->create($compte->id, $nomAppareil));
+                return MobileLoginResult::challenge($this->defis->create($compte->id, $nomAppareil, PasswordFingerprint::of($compte)));
             }
 
             return MobileLoginResult::token($this->jetons->handle($compte, $nomAppareil));

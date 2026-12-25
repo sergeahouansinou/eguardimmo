@@ -20,6 +20,7 @@ import '../widgets/auth_style.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/register_parts.dart';
 import '../widgets/social_buttons.dart';
+import 'two_factor_view.dart';
 
 class const RegisterScreen({super.key}) extends StatefulWidget {
   @override
@@ -91,6 +92,13 @@ class _RegisterScreenState() extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final viewModel = context.watch<RegisterViewModel>();
     final login = context.watch<LoginViewModel>();
+    if (login.stage == LoginStage.twoFactor) {
+      return TwoFactorView(
+        viewModel: login,
+        onSignedIn: () => leaveAuthFlow(context, signedIn: true),
+        onBack: login.restart,
+      );
+    }
     final inviteOnly = viewModel.profile.inviteOnly;
     const config = AppConfig.current;
     const opener = UrlOpener();

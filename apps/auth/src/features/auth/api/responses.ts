@@ -11,6 +11,10 @@ export const meResponseSchema = z.object({
 
 export const loginResponseSchema = z.object({ two_factor: z.boolean() });
 
+export const emailCodeResponseSchema = z.object({
+  data: z.object({ expires_in: z.number().int().positive(), resend_after: z.number().int().min(0) }),
+});
+
 export const secretKeyResponseSchema = z.object({ secretKey: z.string().min(1) });
 
 export const qrCodeResponseSchema = z.object({ url: z.string().min(1) });

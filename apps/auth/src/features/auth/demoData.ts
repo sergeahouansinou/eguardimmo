@@ -2,6 +2,7 @@ import type { Device, Profile, SocialProvider } from "./schemas";
 
 export const DEMO_PASSWORD = "MotDePasse-2026";
 export const DEMO_TOTP_CODE = "481305";
+export const DEMO_EMAIL_CODE = "730164";
 export const DEMO_TOTP_SECRET = "JBSWY3DPEHPK3PXP";
 export const DEMO_RESET_TOKEN = "valide";
 

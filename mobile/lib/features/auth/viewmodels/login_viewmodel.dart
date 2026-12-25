@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../core/services/api_exception.dart';
 import '../../../core/services/app_logger.dart';
+import '../../../core/utils/api_error_text.dart';
 import '../models/login_result.dart';
 import '../models/registration_profile.dart';
 import '../models/social_credential.dart';
@@ -29,11 +32,18 @@ class LoginViewModel(
   bool _signedIn = false;
   bool _disposed = false;
   String? _error;
+  Timer? _emailTimer;
+  int _emailWait = 0;
+  EmailCodeDelivery? _emailDelivery;
+  bool _challengeExpired = false;
 
   LoginStage get stage => _stage;
   bool get busy => _busy;
   bool get signedIn => _signedIn;
   String? get error => _error;
+  int get emailWait => _emailWait;
+  EmailCodeDelivery? get emailDelivery => _emailDelivery;
+  bool get challengeExpired => _challengeExpired;
 
   Future<void> submitCredentials(String email, String password) => _run(
     () async {
@@ -69,31 +79,74 @@ class LoginViewModel(
     );
   });
 
-  Future<void> submitCode(String value, {required bool recovery}) =>
-      _run(() async {
-        final challenge = _challenge;
-        if (challenge == null) {
-          restart();
-          return;
+  /// Renvoie true si la saisie du code reçu par e-mail peut être proposée.
+  /// Pendant l'attente, aucun nouvel envoi n'est demandé.
+  Future<bool> requestEmailCode() async {
+    if (_busy) return false;
+    if (_emailWait > 0) {
+      clearError();
+      return _emailDelivery != null;
+    }
+    var sent = false;
+    await _run(() async {
+      final challenge = _challenge;
+      if (challenge == null) {
+        restart();
+        return;
+      }
+      try {
+        final delivery = await _auth.requestEmailCode(challenge);
+        if (_disposed || challenge != _challenge) return;
+        _emailDelivery = delivery;
+        _wait(delivery.resendAfter);
+        sent = true;
+      } on ApiException catch (error) {
+        if (!_disposed && challenge == _challenge && error.isRateLimited) {
+          _wait(error.retryAfterSeconds ?? 0);
         }
-        final result = await _auth.completeTwoFactor(
-          challenge: challenge,
-          code: recovery ? null : value.trim(),
-          recoveryCode: recovery ? value.trim() : null,
-        );
-        await _handle(result);
-      });
+        rethrow;
+      }
+    });
+    return sent;
+  }
+
+  Future<void> submitCode(
+    String value, {
+    required bool recovery,
+    bool email = false,
+  }) => _run(() async {
+    final challenge = _challenge;
+    if (challenge == null) {
+      restart();
+      return;
+    }
+    final result = await _auth.completeTwoFactor(
+      challenge: challenge,
+      code: recovery || email ? null : value.trim(),
+      recoveryCode: recovery ? value.trim() : null,
+      emailCode: email ? value.trim() : null,
+    );
+    await _handle(result);
+  });
+
+  void clearError() {
+    if (_error == null) return;
+    _error = null;
+    _notify();
+  }
 
   void restart() {
     _stage = LoginStage.credentials;
     _challenge = null;
     _error = null;
+    _resetSecondFactor();
     _notify();
   }
 
   Future<void> _handle(LoginResult result) async {
     switch (result) {
       case TwoFactorRequired(:final challenge):
+        _resetSecondFactor();
         _challenge = challenge;
         _stage = LoginStage.twoFactor;
       case SignedInWithToken(:final token):
@@ -114,7 +167,10 @@ class LoginViewModel(
     try {
       await action();
     } on ApiException catch (error) {
-      _error = error.message;
+      _error = error.retryAfterSeconds == null
+          ? error.message
+          : ApiErrorText.of(error);
+      if (error.fieldErrors.containsKey('challenge')) _challengeExpired = true;
     } on Exception catch (error, stack) {
       _logger.error('Connexion impossible', error: error, stack: stack);
       _error = _genericFailure;
@@ -124,6 +180,24 @@ class LoginViewModel(
     }
   }
 
+  void _resetSecondFactor() {
+    _emailTimer?.cancel();
+    _emailWait = 0;
+    _emailDelivery = null;
+    _challengeExpired = false;
+  }
+
+  void _wait(int seconds) {
+    _emailTimer?.cancel();
+    _emailWait = seconds;
+    if (seconds <= 0) return;
+    _emailTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      _emailWait -= 1;
+      if (_emailWait <= 0) timer.cancel();
+      _notify();
+    });
+  }
+
   void _notify() {
     if (!_disposed) notifyListeners();
   }
@@ -131,6 +205,7 @@ class LoginViewModel(
   @override
   void dispose() {
     _disposed = true;
+    _emailTimer?.cancel();
     super.dispose();
   }
 }

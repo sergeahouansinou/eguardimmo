@@ -19,6 +19,13 @@ Future<void> _fill(WidgetTester tester, int index, String text) async {
   await tester.enterText(find.byType(TextField).at(index), text);
 }
 
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('Connexion', () {
     testWidgets('chemin nominal : jeton stocké, retour à l’écran appelant', (
@@ -103,6 +110,83 @@ void main() {
       expect((two.body! as Map)['challenge'], 'c' * 64);
       expect((two.body! as Map)['code'], '123456');
       expect(app.tokens.token, Fixtures.token);
+    });
+
+    testWidgets('code par e-mail : envoi, décompte, retour, connexion', (
+      tester,
+    ) async {
+      final app = await pumpApp(
+        tester,
+        signedIn: false,
+        location: RouteName.login,
+        handler: (call) => switch (call.path) {
+          '/auth/token' => Fixtures.loginChallenge(),
+          '/auth/token/two-factor/email' => Fixtures.emailCodeSent(),
+          '/auth/token/two-factor' => Fixtures.loginToken(),
+          _ => _market(call),
+        },
+      );
+      await _fill(tester, 0, 'jeanne@exemple.fr');
+      await _fill(tester, 1, 'motdepasse-solide');
+      await tester.tap(find.text('Se connecter').last);
+      await tester.pumpAndSettle();
+
+      await _tapVisible(tester, find.text('Recevoir un code par e-mail'));
+      expect(find.text('Renvoyer dans 1 min'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 15));
+      expect(find.text('Renvoyer dans 45 s'), findsOneWidget);
+
+      await _tapVisible(tester, find.text('Utiliser le code de l’application'));
+      expect(find.textContaining('application d’auth'), findsOneWidget);
+      await _tapVisible(tester, find.text('Recevoir un code par e-mail'));
+      await tester.pump(const Duration(seconds: 46));
+      expect(find.text('Renvoyer le code'), findsOneWidget);
+      expect(
+        app.api.calls.where((c) => c.path.endsWith('/email')),
+        hasLength(1),
+      );
+
+      app.api.handler = appHandler(
+        (call) => call.path == '/auth/token/two-factor'
+            ? Fixtures.loginToken()
+            : _market(call),
+      );
+      await tester.enterText(find.byType(TextField), '654321');
+      await tester.pumpAndSettle();
+      final sent = app.api.calls.singleWhere(
+        (c) => c.path == '/auth/token/two-factor',
+      );
+      expect(sent.body, {'challenge': 'c' * 64, 'email_code': '654321'});
+      expect(app.tokens.token, Fixtures.token);
+    });
+
+    testWidgets('après l’envoi, le défi suit expires_in', (tester) async {
+      await pumpApp(
+        tester,
+        signedIn: false,
+        location: RouteName.login,
+        handler: (call) => switch (call.path) {
+          '/auth/token' => Fixtures.loginChallenge(),
+          '/auth/token/two-factor/email' => Fixtures.emailCodeSent(),
+          _ => _market(call),
+        },
+      );
+      await _fill(tester, 0, 'jeanne@exemple.fr');
+      await _fill(tester, 1, 'motdepasse-solide');
+      await tester.tap(find.text('Se connecter').last);
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(minutes: 4));
+      await _tapVisible(tester, find.text('Recevoir un code par e-mail'));
+      expect(
+        find.textContaining(RegExp(r'expire dans (10:00|09:5\d)')),
+        findsOneWidget,
+      );
+
+      await tester.pump(const Duration(minutes: 6));
+      expect(find.text('Vérification expirée'), findsNothing);
+
+      await tester.pump(const Duration(minutes: 4, seconds: 1));
+      expect(find.text('Vérification expirée'), findsOneWidget);
     });
 
     testWidgets('défi expiré après 5 minutes : reprise de la connexion', (

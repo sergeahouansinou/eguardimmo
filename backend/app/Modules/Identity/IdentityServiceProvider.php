@@ -21,6 +21,7 @@ use App\Modules\Identity\Fortify\ResetUserPassword;
 use App\Modules\Identity\Fortify\UpdateUserPassword;
 use App\Modules\Identity\Http\Middleware\EnforceAbsoluteSession;
 use App\Modules\Identity\Http\Middleware\EnsureLoginNotLocked;
+use App\Modules\Identity\Http\Middleware\EnsurePendingLoginValid;
 use App\Modules\Identity\Http\Middleware\EnsureRecentReauthentication;
 use App\Modules\Identity\Http\Middleware\EnsureSpace;
 use App\Modules\Identity\Http\Middleware\RefuseOperatorToken;
@@ -194,7 +195,7 @@ final class IdentityServiceProvider extends ServiceProvider
                 }
 
                 if ($route->getName() === 'two-factor.login.store') {
-                    $route->middleware(EnsureLoginNotLocked::class);
+                    $route->middleware([EnsureLoginNotLocked::class, EnsurePendingLoginValid::class]);
                 }
             }
         });

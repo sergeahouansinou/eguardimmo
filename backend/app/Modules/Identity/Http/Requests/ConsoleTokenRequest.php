@@ -21,8 +21,9 @@ final class ConsoleTokenRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', 'max:255'],
-            'code' => ['nullable', 'required_without:recovery_code', 'string', 'max:10'],
-            'recovery_code' => ['nullable', 'required_without:code', 'string', 'max:64'],
+            'code' => ['nullable', 'required_without_all:recovery_code,email_code', 'string', 'max:10'],
+            'recovery_code' => ['nullable', 'required_without_all:code,email_code', 'string', 'max:64'],
+            'email_code' => ['nullable', 'prohibits:code,recovery_code', 'string', 'max:10'],
         ];
     }
 
@@ -34,5 +35,10 @@ final class ConsoleTokenRequest extends FormRequest
     public function recoveryCode(): ?string
     {
         return $this->filled('recovery_code') ? (string) $this->string('recovery_code') : null;
+    }
+
+    public function emailCode(): ?string
+    {
+        return $this->filled('email_code') ? (string) $this->string('email_code') : null;
     }
 }

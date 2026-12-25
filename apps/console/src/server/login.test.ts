@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { handleLogin, handleLogout } from './login';
+import { handleEmailCode, handleLogin, handleLogout } from './login';
 import { openSession, SESSION_COOKIE } from './session';
 import { API, KEY, RELAY_KEY, STREAMING, call, chunkedBody, endlessBody, json, sentHeaders, sentText, sessionCookieHeader, stubFetch, stubServerEnv } from './testing/helpers';
 
@@ -171,6 +171,62 @@ describe('POST /session', () => {
     expect(api).not.toHaveBeenCalled();
     expect(String(error.mock.calls[0]?.[0])).toContain('CONSOLE_SESSION_SECRET');
     error.mockRestore();
+  });
+});
+
+describe('POST /session/email-code', () => {
+  beforeEach(() => {
+    stubServerEnv();
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  const INPUT = { email: CREDENTIALS.email, password: CREDENTIALS.password };
+  const accepted = () => json(202, { data: { expires_in: 600, resend_after: 60 } });
+
+  it('relaie la demande avec la clé de relais et seulement les identifiants', async () => {
+    const api = stubFetch(accepted);
+    const response = await handleEmailCode(login({ ...INPUT, role: 'admin' }));
+
+    expect(response.status).toBe(202);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('set-cookie')).toBeNull();
+    expect(await response.json()).toEqual({ data: { expires_in: 600, resend_after: 60 } });
+    expect(api.mock.calls[0]?.[0]).toBe(`${API}/api/v1/console/auth/email-code`);
+    expect(JSON.parse(sentText(api))).toEqual(INPUT);
+    expect(sentHeaders(api).get('x-console-relay-key')).toBe(RELAY_KEY);
+  });
+
+  it('refuse une origine étrangère ou un corps incomplet sans appeler l’API', async () => {
+    const api = stubFetch(accepted);
+    expect((await handleEmailCode(login(INPUT, { origin: 'https://evil.example' }))).status).toBe(403);
+    expect((await handleEmailCode(login({ email: INPUT.email }))).status).toBe(422);
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  it('garde les erreurs génériques et relaie le 429', async () => {
+    stubFetch(() => json(422, { errors: { email: ['Compte sans double authentification.'] } }));
+    const invalid = await handleEmailCode(login(INPUT));
+    expect(invalid.status).toBe(422);
+    expect(await invalid.text()).not.toContain('double authentification');
+
+    stubFetch(() => json(429, {}, { 'Retry-After': '40' }));
+    const locked = await handleEmailCode(login(INPUT));
+    expect(locked.status).toBe(429);
+    expect(locked.headers.get('retry-after')).toBe('40');
+
+    stubFetch(() => json(202, { data: {} }));
+    expect((await handleEmailCode(login(INPUT))).status).toBe(502);
+  });
+
+  it('ouvre la session avec email_code et refuse un code mal formé', async () => {
+    const api = stubFetch(() => json(201, { data: { token: 't' } }));
+    expect((await handleLogin(login({ ...INPUT, email_code: '123456' }))).status).toBe(204);
+    expect(JSON.parse(sentText(api))).toEqual({ ...INPUT, email_code: '123456' });
+    expect((await handleLogin(login({ ...INPUT, email_code: 'abc' }))).status).toBe(422);
+    expect(api).toHaveBeenCalledTimes(1);
   });
 });
 

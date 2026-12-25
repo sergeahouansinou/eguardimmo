@@ -8,20 +8,30 @@ import type { ServerEnv } from './env';
 import { clearedSessionCookie, currentSession, sealSession, sessionCookie } from './session';
 
 const MAX_BODY_BYTES = 4096;
-const FIELDS = ['email', 'password', 'code', 'recovery_code'] as const;
+const FIELDS = ['email', 'password', 'code', 'recovery_code', 'email_code'] as const;
 const DEFAULT_RETRY_SECONDS = 900;
 const MAX_RETRY_SECONDS = 86_400;
 
-const credentialsSchema = z
-  .object({
-    email: z.string().min(1).max(255),
-    password: z.string().min(1).max(255),
+const passwordSchema = z.object({
+  email: z.string().min(1).max(255),
+  password: z.string().min(1).max(255),
+});
+
+const credentialsSchema = passwordSchema
+  .extend({
     code: z.string().min(1).max(10).optional(),
     recovery_code: z.string().min(1).max(64).optional(),
+    email_code: z.string().regex(/^\d{6}$/).optional(),
   })
-  .refine((value) => value.code !== undefined || value.recovery_code !== undefined, { path: ['code'], message: 'required' });
+  .refine((value) => [value.code, value.recovery_code, value.email_code].some((factor) => factor !== undefined), {
+    path: ['code'],
+    message: 'required',
+  });
 
 const tokenResponseSchema = z.object({ data: z.object({ token: z.string().min(1) }) });
+const emailCodeResponseSchema = z.object({
+  data: z.object({ expires_in: z.number().int().positive(), resend_after: z.number().int().min(0) }),
+});
 
 const INVALID_MESSAGE = 'Identifiants ou code invalides.';
 
@@ -31,7 +41,7 @@ function invalidCredentials(fields: readonly string[] = ['email']): Response {
   return problem({ status: 422, code: 'validation_failed', title: 'Données invalides', errors });
 }
 
-async function readCredentials(request: Request): Promise<z.infer<typeof credentialsSchema> | Response> {
+async function readCredentials(request: Request, schema: z.ZodType<object>): Promise<object | Response> {
   const body = await readBoundedBody(request, MAX_BODY_BYTES);
   if (body === null) return problems.tooLarge();
   let json: unknown;
@@ -40,7 +50,7 @@ async function readCredentials(request: Request): Promise<z.infer<typeof credent
   } catch {
     return problem({ status: 400, code: 'bad_request', title: 'Requête invalide' });
   }
-  const parsed = credentialsSchema.safeParse(json);
+  const parsed = schema.safeParse(json);
   if (parsed.success) return parsed.data;
   const fields = new Set(parsed.error.issues.map((issue) => String(issue.path[0] ?? 'email')));
   return invalidCredentials(FIELDS.filter((field) => fields.has(field)));
@@ -57,25 +67,27 @@ function grant(env: ServerEnv, token: string): Response {
   return new Response(null, { status: 204, headers: noStoreHeaders({ 'Set-Cookie': sessionCookie(sealed, maxAge) }) });
 }
 
-export async function handleLogin(request: Request): Promise<Response> {
+async function forwardCredentials(
+  request: Request,
+  schema: z.ZodType<object>,
+  path: string,
+): Promise<{ upstream: Response; env: ServerEnv } | Response> {
   const env = readServerEnv();
   if (!env) return problems.notConfigured();
   const foreign = rejectForeignOrigin(request, env.CONSOLE_PUBLIC_ORIGIN);
   if (foreign) return foreign;
-  const credentials = await readCredentials(request);
+  const credentials = await readCredentials(request, schema);
   if (credentials instanceof Response) return credentials;
 
-  const upstream = await callApi(env, '/api/v1/console/auth/token', {
+  const upstream = await callApi(env, path, {
     method: 'POST',
     headers: upstreamHeaders(env, request, { 'Content-Type': 'application/json' }),
     body: JSON.stringify(credentials),
   });
-  if (!upstream) return problems.unreachable();
+  return upstream ? { upstream, env } : problems.unreachable();
+}
 
-  if (upstream.status === 201) {
-    const payload = tokenResponseSchema.safeParse(await upstream.json().catch(() => null));
-    return payload.success ? grant(env, payload.data.data.token) : problems.badGateway();
-  }
+async function refusal(upstream: Response): Promise<Response> {
   await upstream.body?.cancel();
   if (upstream.status === 422) return invalidCredentials();
   if (upstream.status === 429) {
@@ -83,6 +95,25 @@ export async function handleLogin(request: Request): Promise<Response> {
     return problem({ status: 429, code: 'too_many_requests', title: 'Trop de tentatives', retryAfterSeconds: seconds });
   }
   return problems.badGateway();
+}
+
+export async function handleLogin(request: Request): Promise<Response> {
+  const forwarded = await forwardCredentials(request, credentialsSchema, '/api/v1/console/auth/token');
+  if (forwarded instanceof Response) return forwarded;
+  const { upstream, env } = forwarded;
+  if (upstream.status !== 201) return refusal(upstream);
+  const payload = tokenResponseSchema.safeParse(await upstream.json().catch(() => null));
+  return payload.success ? grant(env, payload.data.data.token) : problems.badGateway();
+}
+
+export async function handleEmailCode(request: Request): Promise<Response> {
+  const forwarded = await forwardCredentials(request, passwordSchema, '/api/v1/console/auth/email-code');
+  if (forwarded instanceof Response) return forwarded;
+  const { upstream } = forwarded;
+  if (upstream.status !== 202) return refusal(upstream);
+  const payload = emailCodeResponseSchema.safeParse(await upstream.json().catch(() => null));
+  if (!payload.success) return problems.badGateway();
+  return new Response(JSON.stringify(payload.data), { status: 202, headers: noStoreHeaders({ 'Content-Type': 'application/json' }) });
 }
 
 export async function handleLogout(request: Request): Promise<Response> {

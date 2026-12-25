@@ -15,6 +15,8 @@ const ROUTES_PUBLIQUES = [
     'api/v1/auth/email/verification-notification',
     'api/v1/auth/password-reset/status',
     'api/v1/auth/token/two-factor',
+    'api/v1/auth/token/two-factor/email',
+    'api/v1/console/auth/email-code',
     'api/v1/auth/social/{provider}/token',
     'api/v1/console/auth/token',
     'api/v1/recovery/downloads/{token}',
@@ -128,6 +130,8 @@ it('limite chaque route d\'authentification web par throttle:auth ou par le limi
 })->with([
     ['login.store', 'throttle:auth'],
     ['identity.register', 'throttle:auth'],
+    ['identity.two-factor-challenge.email', 'throttle:auth'],
+    ['identity.two-factor-challenge.email.verify', 'throttle:auth'],
     ['password.email', 'throttle:auth'],
     ['password.update', 'throttle:auth'],
     ['password.confirm.store', 'throttle:auth'],

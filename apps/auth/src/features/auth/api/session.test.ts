@@ -95,6 +95,42 @@ describe("source API : session", () => {
     });
   });
 
+  it("demande un code par e-mail et lit les délais", async () => {
+    const { source, call } = setup([json(202, { data: { expires_in: 600, resend_after: 60 } })]);
+
+    expect(await source.requestEmailCode()).toEqual({ status: "sent", expiresInSeconds: 600, resendAfterSeconds: 60 });
+    expect(call(0).url.pathname).toBe("/auth/two-factor-challenge/email");
+    expect(call(0).method).toBe("POST");
+  });
+
+  it("traduit les refus d’envoi et propage les autres erreurs", async () => {
+    expect(await setup([validation({ challenge: ["challenge_expired"] })]).source.requestEmailCode()).toEqual({ status: "challenge_expired" });
+    expect(await setup([problem(429, "too_many_requests", { retryAfter: 45 })]).source.requestEmailCode()).toEqual({
+      status: "locked",
+      retryAfterSeconds: 45,
+    });
+    await expect(setup([problem(500, "server_error")]).source.requestEmailCode()).rejects.toMatchObject({ status: 500 });
+    await expect(setup([json(202, { data: {} })]).source.requestEmailCode()).rejects.toThrow("Réponse inattendue");
+  });
+
+  it("valide le code reçu par e-mail", async () => {
+    const { source, call } = setup([noContent()]);
+
+    expect(await source.verifyEmailCode("123456")).toEqual({ status: "authenticated" });
+    expect(call(0).url.pathname).toBe("/auth/two-factor-challenge/email/verify");
+    expect(call(0).body).toEqual({ email_code: "123456" });
+  });
+
+  it("distingue code incorrect, défi expiré et verrou du code par e-mail", async () => {
+    expect(await setup([validation({ email_code: ["Code invalide."] })]).source.verifyEmailCode("000000")).toEqual({ status: "invalid_code" });
+    expect(await setup([validation({ challenge: ["challenge_expired"] })]).source.verifyEmailCode("000000")).toEqual({ status: "challenge_expired" });
+    expect(await setup([problem(429, "too_many_requests", { retryAfter: 30 })]).source.verifyEmailCode("000000")).toEqual({
+      status: "locked",
+      retryAfterSeconds: 30,
+    });
+    await expect(setup([validation({ autre: ["x"] })]).source.verifyEmailCode("000000")).rejects.toMatchObject({ status: 422 });
+  });
+
   it("ferme la session, y compris quand elle a déjà expiré (401)", async () => {
     const { source, call } = setup([noContent()]);
     await source.signOut();

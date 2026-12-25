@@ -18,6 +18,7 @@ final class IssueConsoleTokenController
             (string) $request->string('password'),
             $request->code(),
             $request->recoveryCode(),
+            $request->emailCode(),
         );
 
         if ($jeton === null) {

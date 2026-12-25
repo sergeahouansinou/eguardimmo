@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEMO_OPERATOR_CODE, DEMO_OPERATOR_EMAIL, DEMO_OPERATOR_PASSWORD } from '@/console/demo/credentials';
+import { DEMO_OPERATOR_CODE, DEMO_OPERATOR_EMAIL, DEMO_OPERATOR_EMAIL_CODE, DEMO_OPERATOR_PASSWORD } from '@/console/demo/credentials';
 import { LOGIN_FAILURE_MESSAGE } from '@/console/schemas';
 import { expectNoA11yViolations } from '../../../test/axe';
 import { router } from '../../../test/navigation';
@@ -61,6 +61,39 @@ describe('ConnexionScreen', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Se connecter' }));
     expect((await screen.findAllByText(/./, { selector: '[id$="-error"], [role="alert"]' })).length).toBeGreaterThan(0);
     expect(login).not.toHaveBeenCalled();
+  });
+
+  async function askByEmail(password: string) {
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('E-mail'), DEMO_OPERATOR_EMAIL);
+    await user.type(screen.getByLabelText('Mot de passe'), password);
+    await user.click(screen.getByRole('button', { name: 'Recevoir un code par e-mail' }));
+    return user;
+  }
+
+  it('connecte avec le code reçu par e-mail et bloque le renvoi', async () => {
+    const { container } = renderWithConsole(<ConnexionScreen />);
+    const user = await askByEmail(DEMO_OPERATOR_PASSWORD);
+    const field = await screen.findByLabelText('Code reçu par e-mail');
+    expect(screen.getByRole('button', { name: 'Renvoyer le code dans 60 s' })).toHaveProperty('disabled', true);
+    await expectNoA11yViolations(container);
+    await user.type(field, DEMO_OPERATOR_EMAIL_CODE);
+    await user.click(screen.getByRole('button', { name: 'Se connecter' }));
+    await waitFor(() => { expect(router.replace).toHaveBeenCalledWith('/'); });
+  });
+
+  it('refuse l’envoi avec un mauvais mot de passe sans changer d’étape', async () => {
+    renderWithConsole(<ConnexionScreen />);
+    await askByEmail('un-mot-de-passe-long');
+    expect((await screen.findByRole('alert')).textContent).toContain(LOGIN_FAILURE_MESSAGE);
+    expect(screen.queryByLabelText('Code reçu par e-mail')).toBeNull();
+  });
+
+  it('permet de revenir au code de l’application', async () => {
+    renderWithConsole(<ConnexionScreen />);
+    const user = await askByEmail(DEMO_OPERATOR_PASSWORD);
+    await user.click(await screen.findByRole('button', { name: 'Revenir au code de l’application' }));
+    expect(screen.getByLabelText('Code à 6 chiffres')).toBeTruthy();
   });
 
   it('annonce le blocage au cinquième échec', async () => {

@@ -63,6 +63,25 @@ void main() {
     });
   });
 
+  test('code par e-mail : demande puis validation du défi', () async {
+    final api = FakeApiClient(
+      (call) => call.path.endsWith('/email')
+          ? Fixtures.emailCodeSent()
+          : Fixtures.loginToken(),
+    );
+    final delivery = await service(api).requestEmailCode('c' * 64);
+    await service(api)
+        .completeTwoFactor(challenge: 'c' * 64, emailCode: '123456');
+
+    expect(delivery.expiresIn, 600);
+    expect(delivery.resendAfter, 60);
+    expect(api.calls[0].path, '/auth/token/two-factor/email');
+    expect(api.calls[0].body, {'challenge': 'c' * 64});
+    expect(api.calls[0].authenticated, isFalse);
+    expect(api.calls[1].path, '/auth/token/two-factor');
+    expect(api.calls[1].body, {'challenge': 'c' * 64, 'email_code': '123456'});
+  });
+
   test('une réponse de forme inattendue lève une FormatException', () async {
     final api = FakeApiClient((_) => {'token': 'x'});
     await expectLater(

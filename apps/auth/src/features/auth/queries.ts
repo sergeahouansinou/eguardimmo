@@ -128,6 +128,8 @@ function useAuthMutation<A, R>(run: (source: AuthSource, argument: A) => Promise
 export const useSignIn = () => useAuthMutation((s, input: SignInInput) => s.signIn(input));
 export const useVerifyTwoFactor = () => useAuthMutation((s, code: string) => s.verifyTwoFactor(code));
 export const useVerifyBackupCode = () => useAuthMutation((s, code: string) => s.verifyBackupCode(code));
+export const useRequestEmailCode = () => useAuthMutation((s) => s.requestEmailCode());
+export const useVerifyEmailCode = () => useAuthMutation((s, code: string) => s.verifyEmailCode(code));
 export const useSocialSignIn = () => useAuthMutation((s, input: SocialSignInInput) => s.socialSignIn(input));
 export const useSignOut = () => useAuthMutation((s) => s.signOut());
 export const useRegister = () => useAuthMutation((s, input: RegisterInput) => s.register(input));

@@ -16,6 +16,10 @@ abstract final class Fixtures() {
     'data': {'two_factor': true, 'challenge': 'c' * 64},
   };
 
+  static Map<String, Object?> emailCodeSent() => {
+    'data': {'expires_in': 600, 'resend_after': 60},
+  };
+
   static Map<String, Object?> me({
     String? verifiedAt = '2026-11-20T09:00:00+00:00',
   }) => {

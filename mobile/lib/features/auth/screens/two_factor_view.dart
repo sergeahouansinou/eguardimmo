@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/api_error_text.dart';
 import '../viewmodels/login_viewmodel.dart';
 import '../widgets/auth_blocks.dart';
 import '../widgets/auth_buttons.dart';
@@ -10,6 +11,12 @@ import '../widgets/auth_style.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/auth_top_bar.dart';
 import '../widgets/code_cells.dart';
+
+enum _Method() {
+  app,
+  recovery,
+  email,
+}
 
 class const TwoFactorView({
   super.key,
@@ -27,7 +34,7 @@ class _TwoFactorViewState() extends State<TwoFactorView> {
   final _backup = TextEditingController();
   Timer? _timer;
   late int _remaining = widget.lifetime.inSeconds;
-  bool _recovery = false;
+  _Method _method = _Method.app;
   String? _backupError;
 
   @override
@@ -56,8 +63,9 @@ class _TwoFactorViewState() extends State<TwoFactorView> {
   }
 
   Future<void> _submit() async {
-    final value = _recovery ? _backup.text : _code.text;
-    if (_recovery) {
+    final recovery = _method == _Method.recovery;
+    final value = recovery ? _backup.text : _code.text;
+    if (recovery) {
       if (value.trim().isEmpty) {
         setState(() => _backupError = 'Le code de secours est requis.');
         return;
@@ -65,7 +73,11 @@ class _TwoFactorViewState() extends State<TwoFactorView> {
     } else if (value.length != 6) {
       return;
     }
-    await widget.viewModel.submitCode(value, recovery: _recovery);
+    await widget.viewModel.submitCode(
+      value,
+      recovery: recovery,
+      email: _method == _Method.email,
+    );
     if (!mounted) return;
     if (widget.viewModel.signedIn) {
       widget.onSignedIn();
@@ -74,10 +86,48 @@ class _TwoFactorViewState() extends State<TwoFactorView> {
     }
   }
 
+  void _show(_Method method) {
+    widget.viewModel.clearError();
+    setState(() {
+      _method = method;
+      _backupError = null;
+      _code.clear();
+      _backup.clear();
+    });
+  }
+
+  Future<void> _requestEmailCode() async {
+    final previous = widget.viewModel.emailDelivery;
+    final sent = await widget.viewModel.requestEmailCode();
+    if (!mounted || !sent) return;
+    final delivery = widget.viewModel.emailDelivery;
+    if (delivery != null && !identical(delivery, previous)) {
+      _remaining = delivery.expiresIn;
+    }
+    _show(_Method.email);
+  }
+
+  String get _explanation {
+    switch (_method) {
+      case _Method.app:
+        return 'Saisissez le code affiché par votre application d’authentification.';
+      case _Method.recovery:
+        return 'Saisissez l’un des codes de secours remis à l’activation de la double authentification.';
+      case _Method.email:
+        final seconds = widget.viewModel.emailDelivery?.expiresIn ?? 0;
+        return 'Saisissez le code envoyé à l’adresse e-mail de votre compte. Il est valable ${ApiErrorText.waitLabel(seconds)}.';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
-    if (_remaining == 0) {
+    final recovery = _method == _Method.recovery;
+    final email = _method == _Method.email;
+    final wait = viewModel.emailWait;
+    final waitLabel = ApiErrorText.waitLabel(wait);
+    final blocked = wait > 0 && viewModel.emailDelivery == null;
+    if (_remaining == 0 || viewModel.challengeExpired) {
       return AuthScaffold(
         header: AuthTopBar(title: 'Vérification', onBack: widget.onBack),
         children: [
@@ -100,15 +150,9 @@ class _TwoFactorViewState() extends State<TwoFactorView> {
         AuthCenteredHeader(
           icon: AuthIcons.shield,
           title: 'Vérification en deux étapes',
-          lines: [
-            AuthSubText(
-              _recovery
-                  ? 'Saisissez l’un des codes de secours remis à l’activation de la double authentification.'
-                  : 'Saisissez le code affiché par votre application d’authentification.',
-            ),
-          ],
+          lines: [AuthSubText(_explanation)],
         ),
-        if (_recovery)
+        if (recovery)
           AuthTextField(
             label: 'Code de secours',
             placeholder: 'xxxxx-xxxxx',
@@ -144,20 +188,41 @@ class _TwoFactorViewState() extends State<TwoFactorView> {
           loading: viewModel.busy,
           onPressed: () => unawaited(_submit()),
         ),
-        Center(
-          child: AuthTextButton(
-            label: _recovery
-                ? 'Utiliser le code de l’application'
-                : 'Utiliser un code de secours',
-            onPressed: viewModel.busy
-                ? null
-                : () => setState(() {
-                    _recovery = !_recovery;
-                    _backupError = null;
-                    _code.clear();
-                    _backup.clear();
-                  }),
-          ),
+        Column(
+          children: [
+            if (email)
+              AuthTextButton(
+                label: wait > 0
+                    ? 'Renvoyer dans $waitLabel'
+                    : 'Renvoyer le code',
+                icon: AuthIcons.refresh,
+                onPressed: viewModel.busy || wait > 0
+                    ? null
+                    : () => unawaited(_requestEmailCode()),
+              ),
+            if (_method != _Method.app)
+              AuthTextButton(
+                label: 'Utiliser le code de l’application',
+                onPressed: viewModel.busy ? null : () => _show(_Method.app),
+              ),
+            if (!recovery)
+              AuthTextButton(
+                label: 'Utiliser un code de secours',
+                onPressed: viewModel.busy
+                    ? null
+                    : () => _show(_Method.recovery),
+              ),
+            if (!email)
+              AuthTextButton(
+                label: blocked
+                    ? 'Code par e-mail dans $waitLabel'
+                    : 'Recevoir un code par e-mail',
+                icon: AuthIcons.mail,
+                onPressed: viewModel.busy || blocked
+                    ? null
+                    : () => unawaited(_requestEmailCode()),
+              ),
+          ],
         ),
         AuthNote(
           centered: true,

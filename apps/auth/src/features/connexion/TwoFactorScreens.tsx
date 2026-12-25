@@ -12,60 +12,10 @@ import { AltLine, TextLink } from "@/components/TextLink";
 import { useVerifyBackupCode, useVerifyTwoFactor } from "@/features/auth/queries";
 import { backupCodeFormSchema, totpCodeSchema } from "@/features/auth/schemas";
 import type { BackupCodeValues } from "@/features/auth/schemas";
-import type { TwoFactorResult } from "@/features/auth/source";
 import { useReturnContext } from "@/features/auth/useReturnContext";
-import { formatDuration } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
-import { useCountdown } from "@/lib/useCountdown";
-
-type Problem = "invalid" | "locked" | "expired" | "technical" | "format" | null;
-
-function useChallengeState() {
-  const [problem, setProblem] = useState<Problem>(null);
-  const [lockSeconds, setLockSeconds] = useState(0);
-  const remaining = useCountdown(lockSeconds);
-  const apply = (result: TwoFactorResult) => {
-    if (result.status === "invalid_code") setProblem("invalid");
-    else if (result.status === "challenge_expired") setProblem("expired");
-    else if (result.status === "locked") {
-      setLockSeconds(result.retryAfterSeconds);
-      setProblem("locked");
-    }
-  };
-  return { problem, setProblem, remaining, locked: problem === "locked" && remaining > 0, apply };
-}
-
-function ChallengeAlerts({
-  problem,
-  locked,
-  remaining,
-  context,
-}: {
-  problem: Problem;
-  locked: boolean;
-  remaining: number;
-  context: ReturnType<typeof useReturnContext>;
-}) {
-  return (
-    <>
-      {problem === "locked" && locked ? (
-        <FormAlert tone="warning" title="Trop de tentatives.">
-          Réessayez dans {formatDuration(remaining)}.
-        </FormAlert>
-      ) : null}
-      {problem === "expired" ? (
-        <FormAlert tone="warning" title="Votre vérification a expiré." focusOnMount>
-          Reprenez la connexion depuis le début. <TextLink href={context.to(ROUTES.connexion)}>Retour à la connexion</TextLink>
-        </FormAlert>
-      ) : null}
-      {problem === "technical" ? (
-        <FormAlert tone="danger" title="Vérification impossible pour le moment." focusOnMount>
-          Une erreur est survenue. Réessayez dans un instant.
-        </FormAlert>
-      ) : null}
-    </>
-  );
-}
+import { ChallengeAlerts, useChallengeState } from "./challenge";
+import { EmailCodeStep, EmailSendAlerts, useEmailCode } from "./EmailCodeStep";
 
 export function TwoFactorScreen() {
   const context = useReturnContext();
@@ -73,6 +23,11 @@ export function TwoFactorScreen() {
   const state = useChallengeState();
   const [code, setCode] = useState("");
   const [focusSignal, setFocusSignal] = useState(0);
+  const [byEmail, setByEmail] = useState(false);
+  const email = useEmailCode(() => {
+    state.clear();
+    setByEmail(true);
+  });
 
   const submit = async () => {
     const parsed = totpCodeSchema.safeParse(code);
@@ -80,7 +35,7 @@ export function TwoFactorScreen() {
       state.setProblem("format");
       return;
     }
-    state.setProblem(null);
+    state.clear();
     try {
       const result = await verify.mutateAsync(parsed.data);
       if (result.status === "authenticated") {
@@ -94,6 +49,19 @@ export function TwoFactorScreen() {
       state.setProblem("technical");
     }
   };
+
+  if (byEmail) {
+    return (
+      <EmailCodeStep
+        context={context}
+        email={email}
+        onBack={() => {
+          email.clearFailure();
+          setByEmail(false);
+        }}
+      />
+    );
+  }
 
   return (
     <AuthCard label="Vérification en deux étapes">
@@ -112,6 +80,7 @@ export function TwoFactorScreen() {
         </FormAlert>
       ) : null}
       <ChallengeAlerts problem={state.problem} locked={state.locked} remaining={state.remaining} context={context} />
+      <EmailSendAlerts context={context} failure={email.failure} />
       <form
         noValidate
         onSubmit={(event) => {
@@ -137,6 +106,22 @@ export function TwoFactorScreen() {
         Plus accès à votre application ?{" "}
         <TextLink href={context.to(`${ROUTES.connexion}/code-de-secours`)}>Utiliser un code de secours</TextLink>
       </AltLine>
+      <AltLine>
+        Pas d’application sous la main ?{" "}
+        <Button
+          variant="link"
+          size="sm"
+          loading={email.sending}
+          onClick={() => {
+            if (email.sent) {
+              state.clear();
+              setByEmail(true);
+            } else void email.send();
+          }}
+        >
+          Recevoir un code par e-mail
+        </Button>
+      </AltLine>
       <DemoNotice>Code valide de démonstration : 481305.</DemoNotice>
     </AuthCard>
   );
@@ -156,7 +141,7 @@ export function BackupCodeScreen() {
   }, [setFocus]);
 
   const submit = form.handleSubmit(async (values) => {
-    state.setProblem(null);
+    state.clear();
     try {
       const result = await verify.mutateAsync(values.code);
       if (result.status === "authenticated") {

@@ -13,6 +13,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Social\OAuthState;
 use App\Modules\Identity\Social\ProviderGateway;
 use App\Modules\Identity\Support\Hub;
+use App\Modules\Identity\Support\PendingWebChallenge;
 use App\Shared\Http\ApiProblem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -61,6 +62,7 @@ final class HandleProviderCallbackController
         if ($user->hasConfirmedTwoFactor()) {
             $request->session()->regenerate();
             $request->session()->put(['login.id' => $user->id, 'login.remember' => false]);
+            PendingWebChallenge::open($request->session(), $user);
 
             return new RedirectResponse(Hub::url('/connexion/verification').'?'.http_build_query(['return_to' => $etat->returnTo]), 303);
         }

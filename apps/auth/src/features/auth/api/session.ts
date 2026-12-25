@@ -1,9 +1,9 @@
 import { ApiError } from "@eguardimmo/api";
 import type { RegisterProfile, Session } from "../schemas";
-import type { AuthSource, SignInResult, TwoFactorResult } from "../source";
+import type { AuthSource, EmailCodeRequestResult, SignInResult, TwoFactorResult } from "../source";
 import { toProfiles } from "./profiles";
-import { loginResponseSchema, meResponseSchema } from "./responses";
-import { handled, parseResponse, retryAfter, unavailable } from "./shared";
+import { emailCodeResponseSchema, loginResponseSchema, meResponseSchema } from "./responses";
+import { handled, hasFieldError, parseResponse, retryAfter, unavailable } from "./shared";
 import type { AuthContext } from "./shared";
 
 function toSession(payload: unknown): Session {
@@ -18,6 +18,8 @@ type SessionMethods = Pick<
   | "signIn"
   | "verifyTwoFactor"
   | "verifyBackupCode"
+  | "requestEmailCode"
+  | "verifyEmailCode"
   | "signOut"
   | "listProfiles"
   | "selectProfile"
@@ -69,6 +71,32 @@ export function sessionMethods(context: AuthContext): SessionMethods {
     },
     verifyTwoFactor: (code) => completeChallenge({ code }),
     verifyBackupCode: (code) => completeChallenge({ recovery_code: code }),
+    requestEmailCode: async () => {
+      try {
+        const { data } = parseResponse(emailCodeResponseSchema, await client.post("/auth/two-factor-challenge/email"));
+        return { status: "sent", expiresInSeconds: data.expires_in, resendAfterSeconds: data.resend_after };
+      } catch (error) {
+        return handled<EmailCodeRequestResult>(error, (failure) => {
+          if (failure.status === 422 && hasFieldError(failure, "challenge")) return { status: "challenge_expired" };
+          if (failure.status === 429) return { status: "locked", retryAfterSeconds: retryAfter(failure) };
+          return null;
+        });
+      }
+    },
+    verifyEmailCode: async (code) => {
+      try {
+        await client.post("/auth/two-factor-challenge/email/verify", { email_code: code });
+        knowledge.twoFactor = true;
+        return { status: "authenticated" };
+      } catch (error) {
+        return handled<TwoFactorResult>(error, (failure) => {
+          if (failure.status === 422 && hasFieldError(failure, "challenge")) return { status: "challenge_expired" };
+          if (failure.status === 422 && hasFieldError(failure, "email_code")) return { status: "invalid_code" };
+          if (failure.status === 429) return { status: "locked", retryAfterSeconds: retryAfter(failure) };
+          return null;
+        });
+      }
+    },
     signOut: async () => {
       knowledge.twoFactor = null;
       knowledge.passwordConfirmedAt = null;

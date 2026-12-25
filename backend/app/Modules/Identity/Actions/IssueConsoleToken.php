@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Actions;
 
+use App\Modules\Identity\Enums\ErrorCode;
 use App\Modules\Identity\Enums\LoginChannel;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Security\AccountLockout;
@@ -18,6 +19,7 @@ final readonly class IssueConsoleToken
     public function __construct(
         private AttemptPasswordLogin $connexion,
         private VerifyTwoFactorCode $verification,
+        private VerifySecondFactorEmailCode $verificationParEmail,
         private AccountLockout $lockout,
         private RecordAudit $audit,
         private RecordSuccessfulLogin $derniereConnexion,
@@ -28,6 +30,7 @@ final readonly class IssueConsoleToken
         #[SensitiveParameter] string $password,
         #[SensitiveParameter] ?string $code,
         #[SensitiveParameter] ?string $codeDeSecours,
+        #[SensitiveParameter] ?string $codeParEmail = null,
     ): ?string {
         $user = $this->connexion->handle($email, $password, LoginChannel::Console);
 
@@ -35,7 +38,7 @@ final readonly class IssueConsoleToken
             return null;
         }
 
-        return DB::transaction(function () use ($user, $code, $codeDeSecours): ?string {
+        return DB::transaction(function () use ($user, $code, $codeDeSecours, $codeParEmail): ?string {
             $compte = User::query()->lockForUpdate()->find($user->id);
 
             if ($compte === null || ! $compte->isActiveOperator()) {
@@ -45,7 +48,15 @@ final readonly class IssueConsoleToken
                 return null;
             }
 
-            if (! $this->verification->handle($compte, $code, $codeDeSecours)) {
+            if ($compte->isSuspended()) {
+                throw ErrorCode::AccountSuspended->problem();
+            }
+
+            $prouve = $codeParEmail !== null
+                ? $this->verificationParEmail->handle($compte, LoginChannel::Console, $compte->id, $codeParEmail)
+                : $this->verification->handle($compte, $code, $codeDeSecours);
+
+            if (! $prouve) {
                 $this->audit->handle('auth.console.denied', $compte->id);
 
                 return null;

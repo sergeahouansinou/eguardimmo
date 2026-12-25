@@ -16,3 +16,17 @@ final class const SignedInWithToken(final String token) extends LoginResult {}
 
 final class const TwoFactorRequired(final String challenge)
     extends LoginResult {}
+
+/// `data` de `POST /auth/token/two-factor/email` (202), durées en secondes.
+class const EmailCodeDelivery({
+  required final int expiresIn,
+  required final int resendAfter,
+}) {
+  factory EmailCodeDelivery.fromBody(Object? body) {
+    final data = Json.data(body, 'code par e-mail');
+    return EmailCodeDelivery(
+      expiresIn: Json.integer(data, 'expires_in'),
+      resendAfter: Json.integer(data, 'resend_after'),
+    );
+  }
+}

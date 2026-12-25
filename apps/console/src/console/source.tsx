@@ -20,6 +20,8 @@ import type {
   InviteInput,
   ListQuery,
   LoginInput,
+  EmailCodeRequestInput,
+  EmailCodeRequestResult,
   LoginResult,
   NotificationPrefs,
   OpenIncidentInput,
@@ -37,6 +39,8 @@ import type {
 
 export interface AuthApi {
   login: (input: LoginInput) => Promise<LoginResult>;
+  requestEmailCode: (input: EmailCodeRequestInput) => Promise<EmailCodeRequestResult>;
+  loginWithEmailCode: (input: LoginInput) => Promise<LoginResult>;
   signOut: () => Promise<void>;
 }
 

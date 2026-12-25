@@ -1,4 +1,5 @@
 import {
+  DEMO_EMAIL_CODE,
   DEMO_IDENTITIES,
   DEMO_INVITATIONS,
   DEMO_RESET_TOKEN,
@@ -20,6 +21,8 @@ const MAX_ATTEMPTS = 5;
 const CONFIRMATION_MINUTES = 5;
 const RESEND_SECONDS = 60;
 const REQUEST_LIMIT = 5;
+const EMAIL_CODE_SECONDS = 600;
+const EMAIL_SENDS_PER_HOUR = 5;
 
 export interface SessionStore {
   read: () => string | null;
@@ -81,6 +84,8 @@ export function createDemoAuthSource(options: DemoOptions = {}): AuthSource {
   const requestLog: number[] = [];
   const usedInvitations = new Set<string>();
   let challengeAccountId: string | null = null;
+  let emailCodeExpiresAt = 0;
+  const emailSends = new Map<string, number[]>();
   let verificationSentAt: number | null = null;
   let backupGeneration = 0;
   let resetAccountId: string | null = null;
@@ -120,6 +125,7 @@ export function createDemoAuthSource(options: DemoOptions = {}): AuthSource {
 
   const openSession = (account: DemoAccount) => {
     challengeAccountId = null;
+    emailCodeExpiresAt = 0;
     if (!account.devices.some((device) => device.current)) {
       account.devices.push({ id: `${account.id}-safari`, name: "Safari sur Mac", type: "navigateur", location: null, lastActivityAt: now().toISOString(), current: true });
     }
@@ -188,6 +194,7 @@ export function createDemoAuthSource(options: DemoOptions = {}): AuthSource {
   const loginResult = (account: DemoAccount): { status: "authenticated" } | { status: "two_factor_required" } => {
     if (account.twoFactor.enabled) {
       challengeAccountId = account.id;
+      emailCodeExpiresAt = 0;
       return { status: "two_factor_required" };
     }
     openSession(account);
@@ -236,6 +243,19 @@ export function createDemoAuthSource(options: DemoOptions = {}): AuthSource {
     }
     entry.failures = 0;
     return completeTwoFactor();
+  };
+
+  const sendEmailCode = (): ReturnType<AuthSource["requestEmailCode"]> => {
+    const account = getAccounts().find((candidate) => candidate.id === challengeAccountId);
+    if (!account) return Promise.resolve({ status: "challenge_expired" });
+    const time = now().getTime();
+    const sends = (emailSends.get(account.id) ?? []).filter((sentAt) => sentAt > time - 3_600_000);
+    const last = sends.at(-1) ?? 0;
+    const wait = sends.length >= EMAIL_SENDS_PER_HOUR ? (sends[0] ?? 0) + 3_600_000 - time : last + RESEND_SECONDS * 1000 - time;
+    if (wait > 0) return Promise.resolve({ status: "locked", retryAfterSeconds: Math.ceil(wait / 1000) });
+    emailSends.set(account.id, [...sends, time]);
+    emailCodeExpiresAt = time + EMAIL_CODE_SECONDS * 1000;
+    return Promise.resolve({ status: "sent", expiresInSeconds: EMAIL_CODE_SECONDS, resendAfterSeconds: RESEND_SECONDS });
   };
 
   const confirmWith = (accepts: (account: DemoAccount) => boolean, withCode: boolean) => {
@@ -302,12 +322,15 @@ export function createDemoAuthSource(options: DemoOptions = {}): AuthSource {
         account.twoFactor.backupCodes.splice(index, 1);
         return true;
       }),
+    requestEmailCode: sendEmailCode,
+    verifyEmailCode: (code) => verifyChallenge(() => emailCodeExpiresAt > now().getTime() && code === DEMO_EMAIL_CODE),
     socialIdentities: () =>
       DEMO_IDENTITIES.map((identity) => ({ id: identity.id, label: identity.email, description: identity.description })),
     socialSignIn: (input) => Promise.resolve(social(input)),
     signOut: () => {
       store.write(null);
       challengeAccountId = null;
+      emailCodeExpiresAt = 0;
       return Promise.resolve();
     },
     register: (input) => {

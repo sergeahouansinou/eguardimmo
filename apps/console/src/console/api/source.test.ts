@@ -18,7 +18,7 @@ function setup(...responses: Response[]) {
   });
   const client = createApiClient({ baseUrl: 'https://console.test', fetchImpl, readCookie: () => 'x' });
   const login = vi.fn();
-  const created = createApiConsoleSource(client, { login, signOut: vi.fn() });
+  const created = createApiConsoleSource(client, { login, requestEmailCode: vi.fn(), loginWithEmailCode: vi.fn(), signOut: vi.fn() });
   return { ...created, fetchImpl, login };
 }
 

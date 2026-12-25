@@ -1,3 +1,4 @@
+import 'package:eguardimmo/core/services/api_exception.dart';
 import 'package:eguardimmo/features/auth/services/auth_service.dart';
 import 'package:eguardimmo/features/auth/viewmodels/login_viewmodel.dart';
 import 'package:eguardimmo/features/auth/viewmodels/session_viewmodel.dart';
@@ -115,5 +116,71 @@ void main() {
     await viewModel.submitCredentials('a@b.fr', 'secret');
     expect(viewModel.signedIn, isFalse);
     expect(viewModel.error, contains('Connexion impossible'));
+  });
+
+  Future<LoginViewModel> challenged(FakeHandler handler) async {
+    final viewModel = build(
+      (call) => call.path == '/auth/token'
+          ? Fixtures.loginChallenge()
+          : handler(call),
+    );
+    await viewModel.submitCredentials('a@b.fr', 'secret');
+    return viewModel;
+  }
+
+  test('code par e-mail : envoi puis connexion', () async {
+    final viewModel = await challenged(
+      (call) => switch (call.path) {
+        '/auth/token/two-factor/email' => Fixtures.emailCodeSent(),
+        '/auth/token/two-factor' => Fixtures.loginToken(),
+        _ => Fixtures.me(),
+      },
+    );
+    addTearDown(viewModel.dispose);
+
+    expect(await viewModel.requestEmailCode(), isTrue);
+    expect(viewModel.emailWait, 60);
+    await viewModel.submitCode('123456', recovery: false, email: true);
+
+    expect(viewModel.signedIn, isTrue);
+    expect(storage.token, Fixtures.token);
+  });
+
+  test('429 à l’envoi : attente du Retry-After, aucun second appel', () async {
+    var sends = 0;
+    final viewModel = await challenged((_) {
+      sends += 1;
+      return const ApiException(
+        statusCode: 429,
+        code: 'too_many_requests',
+        message: 'Too Many Requests',
+        retryAfterSeconds: 120,
+      );
+    });
+    addTearDown(viewModel.dispose);
+
+    expect(await viewModel.requestEmailCode(), isFalse);
+    expect(viewModel.error, contains('Réessayez dans 2 min'));
+    expect(viewModel.emailWait, 120);
+    expect(await viewModel.requestEmailCode(), isFalse);
+    expect(sends, 1);
+  });
+
+  test('défi expiré (422 errors.challenge) : signalé puis effacé', () async {
+    final viewModel = await challenged(
+      (_) => problem(
+        422,
+        'validation_failed',
+        'Défi expiré.',
+        fieldErrors: {
+          'challenge': ['Défi expiré.'],
+        },
+      ),
+    );
+    await viewModel.submitCode('123456', recovery: false, email: true);
+    expect(viewModel.challengeExpired, isTrue);
+
+    viewModel.restart();
+    expect(viewModel.challengeExpired, isFalse);
   });
 }

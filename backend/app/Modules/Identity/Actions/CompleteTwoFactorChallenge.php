@@ -4,42 +4,48 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Actions;
 
-use App\Modules\Identity\Models\User;
+use App\Modules\Identity\Enums\LoginChannel;
 use App\Modules\Identity\Security\TwoFactorChallenges;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use SensitiveParameter;
 
 final readonly class CompleteTwoFactorChallenge
 {
     public function __construct(
         private TwoFactorChallenges $defis,
+        private ResolveMobileChallenge $resolution,
         private VerifyTwoFactorCode $verification,
+        private VerifySecondFactorEmailCode $verificationParEmail,
         private IssueMobileToken $jetons,
     ) {}
 
-    public function handle(#[SensitiveParameter] string $challenge, #[SensitiveParameter] ?string $code, #[SensitiveParameter] ?string $codeDeSecours): ?string
+    public function handle(#[SensitiveParameter] string $challenge, #[SensitiveParameter] ?string $code, #[SensitiveParameter] ?string $codeDeSecours, #[SensitiveParameter] ?string $codeParEmail = null): ?string
     {
-        $resultat = Cache::lock('identity:2fa-challenge-lock:'.hash('sha256', $challenge), 10)
-            ->block(5, function () use ($challenge, $code, $codeDeSecours): ?string {
-                $defi = $this->defis->find($challenge);
-                $user = $defi !== null ? User::query()->find($defi['user_id']) : null;
+        $resultat = $this->defis->locked($challenge, fn (): ?string => DB::transaction(function () use ($challenge, $code, $codeDeSecours, $codeParEmail): ?string {
+            $resolu = $this->resolution->handle($challenge);
 
-                if ($defi === null || $user === null) {
+            if ($resolu === null) {
+                return null;
+            }
+
+            [$user, $appareil] = $resolu;
+
+            if ($codeParEmail !== null) {
+                if (! $this->verificationParEmail->handle($user, LoginChannel::Mobile, $challenge, $codeParEmail)) {
                     return null;
                 }
+            } elseif (! $this->verification->handle($user, $code, $codeDeSecours)) {
+                $this->defis->recordFailure($challenge);
 
-                if (! $this->verification->handle($user, $code, $codeDeSecours)) {
-                    $this->defis->recordFailure($challenge);
+                return null;
+            }
 
-                    return null;
-                }
+            if (! $this->defis->consume($challenge)) {
+                return null;
+            }
 
-                if (! $this->defis->consume($challenge)) {
-                    return null;
-                }
-
-                return $this->jetons->handle($user, $defi['device_name']);
-            });
+            return $this->jetons->handle($user, $appareil);
+        }));
 
         return is_string($resultat) ? $resultat : null;
     }

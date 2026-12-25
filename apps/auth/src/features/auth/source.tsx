@@ -24,6 +24,11 @@ export type TwoFactorResult =
   | { status: "locked"; retryAfterSeconds: number }
   | { status: "challenge_expired" };
 
+export type EmailCodeRequestResult =
+  | { status: "sent"; expiresInSeconds: number; resendAfterSeconds: number }
+  | { status: "locked"; retryAfterSeconds: number }
+  | { status: "challenge_expired" };
+
 export interface SocialSignInInput {
   provider: SocialProvider;
   intent: SocialIntent;
@@ -124,6 +129,8 @@ export interface AuthSource {
   signIn: (input: SignInInput) => Promise<SignInResult>;
   verifyTwoFactor: (code: string) => Promise<TwoFactorResult>;
   verifyBackupCode: (code: string) => Promise<TwoFactorResult>;
+  requestEmailCode: () => Promise<EmailCodeRequestResult>;
+  verifyEmailCode: (code: string) => Promise<TwoFactorResult>;
   socialIdentities: (intent: SocialIntent) => SocialIdentity[];
   socialSignIn: (input: SocialSignInInput) => Promise<SocialResult>;
   socialRedirectUrl?: (input: SocialRedirectInput) => string | null;

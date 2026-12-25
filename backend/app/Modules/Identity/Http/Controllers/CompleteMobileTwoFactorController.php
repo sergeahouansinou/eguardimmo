@@ -6,18 +6,23 @@ namespace App\Modules\Identity\Http\Controllers;
 
 use App\Modules\Identity\Actions\CompleteTwoFactorChallenge;
 use App\Modules\Identity\Data\MobileLoginResult;
-use App\Modules\Identity\Http\Requests\TwoFactorCodeRequest;
+use App\Modules\Identity\Http\Requests\MobileTwoFactorRequest;
 use App\Modules\Identity\Http\Resources\MobileLoginResource;
+use App\Modules\Identity\Security\TwoFactorChallenges;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 
 final class CompleteMobileTwoFactorController
 {
-    public function __invoke(TwoFactorCodeRequest $request, CompleteTwoFactorChallenge $defi): JsonResponse
+    public function __invoke(MobileTwoFactorRequest $request, CompleteTwoFactorChallenge $defi, TwoFactorChallenges $defis): JsonResponse
     {
-        $request->validate(['challenge' => ['required']]);
+        $challenge = (string) $request->string('challenge');
 
-        $jeton = $defi->handle((string) $request->string('challenge'), $request->code(), $request->recoveryCode());
+        $jeton = $defi->handle($challenge, $request->code(), $request->recoveryCode(), $request->emailCode());
+
+        if ($jeton === null && $request->emailCode() !== null && $defis->find($challenge) === null) {
+            throw ValidationException::withMessages(['challenge' => ['Défi expiré. Reconnectez-vous.']]);
+        }
 
         if ($jeton === null) {
             throw ValidationException::withMessages(['code' => ['Code invalide ou défi expiré.']]);

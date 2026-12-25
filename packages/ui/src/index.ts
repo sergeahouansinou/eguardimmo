@@ -1,5 +1,6 @@
 export { cx } from './lib/cx';
 export type { ClassValue } from './lib/cx';
+export { useCountdown } from './lib/useCountdown';
 export { Alert } from './components/Alert/Alert';
 export type { AlertProps, AlertTone } from './components/Alert/Alert';
 export { Badge } from './components/Badge/Badge';

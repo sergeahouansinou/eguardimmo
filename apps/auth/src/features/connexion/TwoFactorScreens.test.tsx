@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestEnvironment, renderWithAuth } from "../../../test/render";
 import { expectNoA11yViolations } from "../../../test/axe";
 import { resetNavigation, router, setLocation } from "../../../test/navigation";
@@ -71,6 +71,69 @@ describe("TwoFactorScreen", () => {
     renderWithAuth(<TwoFactorScreen />, await challenged());
     const link = screen.getByRole("link", { name: "Utiliser un code de secours" });
     expect(link.getAttribute("href")).toBe("/connexion/code-de-secours");
+  });
+});
+
+describe("TwoFactorScreen : code par e-mail", () => {
+  beforeEach(() => {
+    resetNavigation();
+    setLocation("/connexion/verification");
+  });
+
+  async function askByEmail(environment: TestEnvironment) {
+    const user = userEvent.setup();
+    renderWithAuth(<TwoFactorScreen />, environment);
+    await user.click(screen.getByRole("button", { name: "Recevoir un code par e-mail" }));
+    return user;
+  }
+
+  it("envoie le code, bloque le renvoi puis ouvre la session", async () => {
+    const environment = await challenged();
+    await askByEmail(environment);
+    const resend = await screen.findByRole("button", { name: "Renvoyer le code dans 1 minute" });
+    expect(resend).toHaveProperty("disabled", true);
+    await enterCode("730164");
+    await waitFor(() => { expect(router.push).toHaveBeenCalledWith("/profils"); });
+    expect(environment.store.read()).toBe("koffi");
+  });
+
+  it("refuse un mauvais code reçu par e-mail", async () => {
+    await askByEmail(await challenged());
+    await screen.findByRole("heading", { name: "Code reçu par e-mail" });
+    await enterCode("000000");
+    expect(await screen.findByText("Code incorrect.")).toBeTruthy();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("revient au code de l’application et retrouve le code déjà envoyé", async () => {
+    const environment = await challenged();
+    const request = vi.spyOn(environment.source, "requestEmailCode");
+    const user = await askByEmail(environment);
+    await user.click(await screen.findByRole("button", { name: "Revenir au code de l’application" }));
+    await user.click(screen.getByRole("button", { name: "Recevoir un code par e-mail" }));
+    expect(screen.getByRole("heading", { name: "Code reçu par e-mail" })).toBeTruthy();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("signale la limite d’envoi sans bloquer le code de l’application", async () => {
+    const environment = await challenged();
+    await environment.source.requestEmailCode();
+    await askByEmail(environment);
+    expect(await screen.findByText("Trop de codes demandés.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Valider le code" })).toHaveProperty("disabled", false);
+  });
+
+  it("signale la vérification expirée", async () => {
+    await askByEmail(createTestEnvironment());
+    expect(await screen.findByText("Votre vérification a expiré.")).toBeTruthy();
+  });
+
+  it("n’a aucune violation d’accessibilité", async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithAuth(<TwoFactorScreen />, await challenged());
+    await user.click(screen.getByRole("button", { name: "Recevoir un code par e-mail" }));
+    await screen.findByRole("heading", { name: "Code reçu par e-mail" });
+    await expectNoA11yViolations(container);
   });
 });
 
