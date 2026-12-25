@@ -317,12 +317,14 @@ it('refuse une simple confirmation de mot de passe de session quand la 2FA est a
 
 it('verrouille aussi la confirmation de mot de passe de Fortify', function (): void {
     foreach (range(1, AccountLockout::ECHECS_MAX_PAR_HEURE) as $n) {
+        $this->travel(11)->seconds();
         $this->withServerVariables(['REMOTE_ADDR' => '10.0.2.'.$n])
             ->actingAs($this->user, 'web')
             ->postJson('/auth/user/confirm-password', ['password' => 'faux'])
             ->assertUnprocessable();
     }
 
+    $this->travel(61)->seconds();
     $this->withServerVariables(['REMOTE_ADDR' => '10.0.3.1'])
         ->actingAs($this->user, 'web')
         ->postJson('/auth/user/confirm-password', ['password' => MDP_COMPTE])

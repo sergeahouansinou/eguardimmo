@@ -106,9 +106,10 @@ function preuveConsole(string $jeton): array
         throw new RuntimeException('Jeton console inconnu.');
     }
 
-    $code = codeTotp((string) Fortify::currentEncrypter()->decrypt((string) $user->two_factor_secret));
+    $secret = (string) Fortify::currentEncrypter()->decrypt((string) $user->two_factor_secret);
+    $code = codeTotp($secret);
     Cache::forget('identity:totp-utilise:'.$user->id.':'.hash('sha256', $code));
-    Cache::forget('fortify.2fa_codes.'.md5($code));
+    Cache::forget('fortify.2fa_timestep.'.hash_hmac('sha256', $secret, (string) config('app.key')));
 
     return ['two_factor_code' => $code];
 }
