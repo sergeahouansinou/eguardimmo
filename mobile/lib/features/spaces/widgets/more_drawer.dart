@@ -67,6 +67,12 @@ const _sections = [
         activeIcon: IconData(0xf435, fontFamily: 'AuthIcons'),
         tab: AppTab.tenantDocuments,
       ),
+      _Entry(
+        label: 'Messages',
+        route: RouteName.messages,
+        icon: Icons.chat_bubble_outline_rounded,
+        activeIcon: Icons.chat_bubble_rounded,
+      ),
     ],
   ),
   _Section(

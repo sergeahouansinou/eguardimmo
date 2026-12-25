@@ -73,11 +73,35 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Espace locataire'), findsWidgets);
-      await tester.tap(find.text('Accueil'));
+      await tester.ensureVisible(find.text('Messages'));
+      await tester.tap(find.text('Messages'));
       await tester.pumpAndSettle();
-      expect(app.router.current, const AppLocation(RouteName.explore));
+      expect(app.router.current, const AppLocation(RouteName.messages));
     },
   );
+
+  testWidgets('menu « Plus » du locataire : retour à l’accueil public', (
+    tester,
+  ) async {
+    final app = await pumpApp(
+      tester,
+      handler: (call) => tenantApi(call) ?? _market(call),
+    );
+    await tester.tap(profileButton('Voyageur'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Locataire'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ShellTabBar),
+        matching: find.text('Plus'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Accueil'));
+    await tester.pumpAndSettle();
+    expect(app.router.current, const AppLocation(RouteName.explore));
+  });
 
   testWidgets('échec du chargement des profils : message et reprise', (
     tester,
