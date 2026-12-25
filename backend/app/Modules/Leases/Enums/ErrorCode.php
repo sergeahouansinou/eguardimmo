@@ -68,6 +68,7 @@ enum ErrorCode: string
     case SignatureDocumentAltered = 'lease_signature_document_altered';
     case SignatureDocumentMismatch = 'lease_signature_document_mismatch';
     case SignatureNotViewed = 'lease_signature_not_viewed';
+    case SignatureOutdated = 'lease_signature_outdated';
 
     public function problem(?string $detail = null): ApiProblem
     {
@@ -152,6 +153,7 @@ enum ErrorCode: string
             self::SignatureDocumentAltered => 'Document altéré',
             self::SignatureDocumentMismatch => 'Document différent de celui présenté',
             self::SignatureNotViewed => 'Document non consulté',
+            self::SignatureOutdated => 'Signature du locataire dépassée',
         };
     }
 
@@ -218,6 +220,7 @@ enum ErrorCode: string
             self::SignatureDocumentAltered => 'Le document conservé ne correspond plus à son empreinte : la signature est refusée par précaution.',
             self::SignatureDocumentMismatch => 'Le document que vous avez consulté n\'est plus celui de cette demande : rechargez-le avant de signer.',
             self::SignatureNotViewed => 'Ouvrez et lisez le document avant de le signer : aucune consultation n\'a été enregistrée pour cette demande.',
+            self::SignatureOutdated => 'Le bail a été modifié après la signature du locataire : envoyez-lui à nouveau le bail à signer, ou joignez le contrat signé hors application.',
         };
     }
 }

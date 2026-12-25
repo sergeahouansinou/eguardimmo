@@ -127,3 +127,4 @@ Succès :
 ## Amendement du 2026-12-22 (ADR 0060)
 
 - Codes ajoutés. Inspections : `inspection_not_in_progress` (409), `inspection_not_closable` (409), `inspection_elements_limit` (409), `inspection_report_unavailable` (409), `inspection_catalog_system` (409), `inspection_catalog_limit` (409), `inspection_catalog_not_found` (404). Réutilisés : `inspection_not_found`, `inspection_stale_version`, `inspection_not_publishable`, `idempotency_key_reused`.
+- Revue de sécurité : Inspections `inspection_closed` (409) ; Leases `lease_signature_outdated` (409). Listings `video_metadata_unremovable` (422).

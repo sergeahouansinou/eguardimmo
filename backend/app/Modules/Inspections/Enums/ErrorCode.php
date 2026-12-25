@@ -17,6 +17,7 @@ enum ErrorCode: string
     case InspectionRemarkAnswered = 'inspection_remark_answered';
     case IdempotencyKeyReused = 'idempotency_key_reused';
     case InspectionNotInProgress = 'inspection_not_in_progress';
+    case InspectionClosed = 'inspection_closed';
     case InspectionNotClosable = 'inspection_not_closable';
     case InspectionElementsLimit = 'inspection_elements_limit';
     case InspectionReportUnavailable = 'inspection_report_unavailable';
@@ -49,6 +50,7 @@ enum ErrorCode: string
             self::InspectionRemarkAnswered => 'Remarque déjà traitée',
             self::IdempotencyKeyReused => 'Clé d\'idempotence réutilisée',
             self::InspectionNotInProgress => 'État des lieux déjà clôturé',
+            self::InspectionClosed => 'État des lieux signé',
             self::InspectionNotClosable => 'État des lieux non clôturable',
             self::InspectionElementsLimit => 'Trop d\'éléments dans l\'état des lieux',
             self::InspectionReportUnavailable => 'Rapport indisponible',
@@ -70,6 +72,7 @@ enum ErrorCode: string
             self::InspectionRemarkAnswered => 'Cette remarque a déjà reçu une réponse.',
             self::IdempotencyKeyReused => 'Cette clé a déjà servi pour une demande différente.',
             self::InspectionNotInProgress => 'Cet état des lieux n\'est plus en cours de saisie.',
+            self::InspectionClosed => 'Cet état des lieux est clôturé et signé : la date, l\'auteur et les signataires ne se modifient plus.',
             self::InspectionNotClosable => 'Ajoutez au moins un élément avant de clôturer l\'état des lieux.',
             self::InspectionElementsLimit => 'Un état des lieux ne peut pas dépasser 300 éléments.',
             self::InspectionReportUnavailable => 'Cet état des lieux n\'a pas encore de rapport PDF.',

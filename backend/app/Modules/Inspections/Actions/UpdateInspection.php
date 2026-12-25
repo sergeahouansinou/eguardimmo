@@ -36,6 +36,10 @@ final readonly class UpdateInspection
                 throw ErrorCode::InspectionStaleVersion->problem();
             }
 
+            if ($verrouille->closed_at !== null && array_intersect_key($changes, array_flip(['signatories', 'performed_on', 'performed_by'])) !== []) {
+                throw ErrorCode::InspectionClosed->problem();
+            }
+
             if (($changes['exit_matches_entry'] ?? null) !== null && $verrouille->kind === InspectionKind::Entry) {
                 throw ValidationException::withMessages(['exit_matches_entry' => 'La conformité ne se renseigne que pour un état des lieux de sortie.']);
             }

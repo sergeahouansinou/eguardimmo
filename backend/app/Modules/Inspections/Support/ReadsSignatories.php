@@ -15,7 +15,7 @@ trait ReadsSignatories
             'signatories' => ['sometimes', 'array', 'max:10'],
             'signatories.*.name' => ['required', 'string', 'min:2', 'max:120'],
             'signatories.*.capacity' => ['required', 'string', 'min:2', 'max:60'],
-            'signatories.*.date' => ['required', 'date_format:Y-m-d'],
+            'signatories.*.date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
         ];
     }
 

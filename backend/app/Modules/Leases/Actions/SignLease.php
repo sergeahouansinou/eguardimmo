@@ -12,14 +12,17 @@ use App\Modules\Leases\Data\SignLeaseData;
 use App\Modules\Leases\Enums\ErrorCode;
 use App\Modules\Leases\Enums\LeasePartyRole;
 use App\Modules\Leases\Enums\LeaseStatus;
+use App\Modules\Leases\Enums\SignatureRequestStatus;
 use App\Modules\Leases\Events\LeaseSigned;
 use App\Modules\Leases\Jurisdictions\JurisdictionDataValidator;
 use App\Modules\Leases\Jurisdictions\LeaseRegimes;
 use App\Modules\Leases\Models\Lease;
 use App\Modules\Leases\Models\LeaseParty;
+use App\Modules\Leases\Models\LeaseSignatureRequest;
 use App\Modules\Leases\Models\LeaseTerm;
 use App\Modules\Leases\Models\LeaseUnit;
 use App\Modules\Leases\Queries\Leases;
+use App\Modules\Leases\Queries\SignatureRequests;
 use App\Modules\Leases\Queries\UnitOccupations;
 use App\Modules\Leases\Support\UnitOccupancyLock;
 use App\Modules\Parties\PublicApi\PartyDirectory;
@@ -41,6 +44,7 @@ final readonly class SignLease
         private DocumentStore $documents,
         private LeaseRegimes $regimes,
         private JurisdictionDataValidator $validateur,
+        private SignatureRequests $demandes,
         private RecordAudit $audit,
     ) {}
 
@@ -82,6 +86,11 @@ final readonly class SignLease
 
             $this->assertComplete($bail, $lignes, $parties);
             $this->assertAvailable($lignes, $parties);
+
+            if ($donnees->signedFileId === null) {
+                $this->assertSignaturesCurrent($bail, $parties);
+            }
+
             $this->validateur->validate($this->regimes->for($bail->jurisdiction, $bail->regime_key), $bail->jurisdiction_data);
 
             $bail->setAttribute('ends_on', $bail->tacit_renewal ? null : $bail->starts_on->addMonthsNoOverflow($bail->duration_months)->toDateString());
@@ -158,6 +167,22 @@ final readonly class SignLease
         foreach ($this->parties->findMany($ouvertes) as $partie) {
             if ($partie->isAnonymized) {
                 throw ErrorCode::LeasePartyNotAvailable->problem();
+            }
+        }
+    }
+
+    /**
+     * @param  list<LeaseParty>  $parties
+     */
+    private function assertSignaturesCurrent(Lease $bail, array $parties): void
+    {
+        $enCours = array_map(fn (LeaseParty $p): string => $p->party_id, array_filter($parties, fn (LeaseParty $p): bool => $p->role === LeasePartyRole::Tenant && $p->valid_to === null));
+        $signees = array_filter($this->demandes->ofLease($bail->id), fn (LeaseSignatureRequest $d): bool => $d->status === SignatureRequestStatus::Signed && in_array($d->party_id, $enCours, true));
+        $aJour = array_map(fn (LeaseSignatureRequest $d): string => $d->party_id, array_filter($signees, fn (LeaseSignatureRequest $d): bool => $d->lease_lock_version === $bail->lock_version));
+
+        foreach ($signees as $demande) {
+            if (! in_array($demande->party_id, $aJour, true)) {
+                throw ErrorCode::SignatureOutdated->problem();
             }
         }
     }

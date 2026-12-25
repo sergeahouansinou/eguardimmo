@@ -123,3 +123,35 @@ it('limite l\'envoi à dix par heure et par utilisateur', function (): void {
     I::envoyer($this, 'post', "/inspections/{$id}/send", ['email' => 'awa11@example.test'])->assertStatus(429);
     Mail::assertQueuedCount(10);
 });
+
+it('fige signataires, date et auteur d\'un état clôturé, pas ses notes', function (): void {
+    $id = I::pret($this);
+    I::cloturer($this, $id)->assertOk();
+    $avant = DB::table('inspections')->first();
+    $efface = [['name' => 'Locataire Test', 'capacity' => 'Locataire', 'date' => '2026-11-10']];
+
+    foreach ([['signatories' => $efface], ['signatories' => []], ['performed_on' => '2026-11-01'], ['performed_by' => 'agent']] as $changement) {
+        I::envoyer($this, 'patch', "/inspections/{$id}", ['lock_version' => 2, ...$changement])->assertConflict()->assertJsonPath('code', 'inspection_closed');
+    }
+
+    $apres = DB::table('inspections')->first();
+    expect($apres->lock_version)->toBe(2)
+        ->and($apres->performed_on)->toBe($avant->performed_on)
+        ->and(I::envoyer($this, 'get', "/inspections/{$id}")->assertOk()->json('data.signatories.1.outcome'))->toBe('refused');
+
+    I::envoyer($this, 'patch', "/inspections/{$id}", ['lock_version' => 2, 'notes' => 'Relecture'])->assertOk()->assertJsonPath('data.lock_version', 3);
+});
+
+it('laisse corriger les signataires d\'un PDF réalisé hors application, sans date future', function (): void {
+    $signe = ['name' => 'Agent Immo', 'capacity' => 'Mandataire', 'date' => '2026-11-10'];
+    $id = (string) I::brouillon($this, ['file' => W::pdf('edl.pdf'), 'signatories' => [$signe]])->assertCreated()->json('data.id');
+    $demain = now()->addDay()->toDateString();
+
+    I::envoyer($this, 'patch', "/inspections/{$id}", ['lock_version' => 1, 'signatories' => [[...$signe, 'date' => $demain]]])
+        ->assertUnprocessable()->assertJsonValidationErrors('signatories.0.date');
+    I::brouillon($this, ['file' => W::pdf('autre.pdf'), 'signatories' => [[...$signe, 'date' => $demain]]])
+        ->assertUnprocessable()->assertJsonValidationErrors('signatories.0.date');
+
+    I::envoyer($this, 'patch', "/inspections/{$id}", ['lock_version' => 1, 'signatories' => [[...$signe, 'name' => 'Awa Diallo']], 'performed_on' => '2026-11-09'])
+        ->assertOk()->assertJsonPath('data.signatories.0.name', 'Awa Diallo');
+});

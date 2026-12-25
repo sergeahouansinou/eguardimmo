@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Modules\Documents\Data\FileSource;
+use App\Modules\Documents\Enums\FileCategory;
+use App\Modules\Documents\PublicApi\DocumentStore;
 use App\Modules\Identity\Http\Middleware\EnsureRecentReauthentication;
 use App\Modules\Identity\Models\User;
 use App\Modules\Leases\Actions\ExpireSignatureRequests;
@@ -358,4 +361,58 @@ it('ne laisse pas refuser une demande échue ou remplacée : elle est close, jam
     DB::table('leases')->where('id', $this->bail->id)->increment('lock_version');
     ($this->ecrire)($remplacee, 'refusal', ['reason' => 'clauses'])->assertConflict()->assertJsonPath('code', 'lease_signature_closed');
     expect(DB::table('lease_signature_requests')->where('id', $remplacee)->value('status'))->toBe('superseded')->and(DB::table('lease_signature_events')->where('kind', 'refused')->count())->toBe(0);
+});
+
+it('refuse de valider un bail modifié après la signature du locataire, jusqu\'à une nouvelle signature', function (): void {
+    ($this->signer)(($this->ouvrir)())->assertOk();
+    $modifier = fn () => ($this->equipe)("/leases/{$this->bail->id}", 'patchJson', ['lock_version' => $this->bail->lock_version, 'note' => 'modifié'])->assertOk();
+    $valider = fn () => ($this->equipe)("/leases/{$this->bail->id}/sign", 'postJson', ['signed_on' => now()->toDateString(), 'lock_version' => $this->bail->lock_version + 1]);
+    $demandes = fn () => collect(($this->equipe)("/leases/{$this->bail->id}/signature-requests")->assertOk()->json('data'));
+    $modifier();
+
+    $valider()->assertConflict()->assertJsonPath('code', 'lease_signature_outdated');
+    expect(DB::table('leases')->where('id', $this->bail->id)->value('status'))->toBe('draft')
+        ->and($demandes()->pluck('lease_changed_since_sent')->all())->toBe([true]);
+
+    $nouvelle = ($this->ouvrir)();
+    $valider()->assertConflict()->assertJsonPath('code', 'lease_signature_outdated');
+    ($this->signer)($nouvelle)->assertOk();
+
+    expect($demandes()->firstWhere('id', $nouvelle)['lease_changed_since_sent'])->toBeFalse();
+    $valider()->assertOk()->assertJsonPath('data.status', 'signed');
+});
+
+it('valide un bail signé par le locataire et inchangé depuis', function (): void {
+    ($this->signer)(($this->ouvrir)())->assertOk();
+
+    ($this->equipe)("/leases/{$this->bail->id}/sign", 'postJson', ['signed_on' => now()->toDateString(), 'lock_version' => $this->bail->lock_version])
+        ->assertOk()->assertJsonPath('data.status', 'signed');
+});
+
+it('valide un bail modifié depuis la signature si le contrat signé hors application est joint', function (): void {
+    ($this->signer)(($this->ouvrir)())->assertOk();
+    DB::table('leases')->where('id', $this->bail->id)->increment('lock_version');
+    $fichier = L::dans($this->org, fn () => app(DocumentStore::class)->store(FileSource::contents(PDF_BAIL), 'Contrat signé.pdf', FileCategory::Supporting));
+
+    ($this->equipe)("/leases/{$this->bail->id}/sign", 'postJson', ['signed_on' => now()->toDateString(), 'lock_version' => $this->bail->lock_version + 1, 'signed_file_id' => $fichier->id])
+        ->assertOk()->assertJsonPath('data.status', 'signed');
+});
+
+it('exige la nouvelle signature de chaque locataire en cours, pas de celui qui a quitté le bail', function (): void {
+    ($this->signer)(($this->ouvrir)())->assertOk();
+    $autreCompte = User::factory()->create();
+    $autre = T::partie($this->org);
+    L::dans($this->org, fn () => Party::query()->whereKey($autre->id)->update(['user_id' => $autreCompte->id]));
+    R::lier($this->org, $this->bail, $autre, ['valid_from' => '2026-01-01']);
+    $seconde = ($this->envoyer)(null, $autre->id)->assertCreated()->json('data.id');
+    ($this->signer)($seconde, null, $autreCompte)->assertOk();
+    DB::table('leases')->where('id', $this->bail->id)->increment('lock_version');
+    $this->bail->lock_version++;
+    ($this->signer)(($this->ouvrir)())->assertOk();
+    $valider = fn () => ($this->equipe)("/leases/{$this->bail->id}/sign", 'postJson', ['signed_on' => now()->toDateString(), 'lock_version' => $this->bail->lock_version]);
+
+    $valider()->assertConflict()->assertJsonPath('code', 'lease_signature_outdated');
+
+    DB::table('lease_parties')->where('lease_id', $this->bail->id)->where('party_id', $autre->id)->update(['valid_to' => '2026-06-01']);
+    $valider()->assertOk();
 });
