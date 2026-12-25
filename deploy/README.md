@@ -226,6 +226,12 @@ cd /srv/eguardimmo/current/backend && sudo -u eg-api php8.4 artisan operations:r
 | Journal de la file | `journalctl -u eguardimmo-queue` |
 | Journaux de l'API | `/srv/eguardimmo/shared/storage/logs` |
 
+Une fois, après la mise à jour qui efface les métadonnées des vidéos (position GPS), renettoyer les vidéos déjà déposées (relançable sans effet ; les références en échec sont à retirer à la main) :
+
+```bash
+cd /srv/eguardimmo/current/backend && sudo -u eg-api php8.4 artisan listings:scrub-videos
+```
+
 Toujours lancer `artisan` avec `sudo -u eg-api` : lancé en root, il crée des fichiers que l'API ne peut plus écrire.
 
 Après modification d'un fichier de `/etc/eguardimmo`, relancer `release.sh` : la configuration de l'API est mise en cache et les variables `NEXT_PUBLIC_*` sont figées au build.

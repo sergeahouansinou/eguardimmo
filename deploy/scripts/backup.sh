@@ -46,7 +46,15 @@ dump_database() {
 
 # shellcheck disable=SC2329
 archive_documents() {
-  tar -C "$BASE/shared/storage/app" -czf - documents private listing-photos listing-videos
+  local dir dirs=()
+  for dir in documents private listing-photos listing-videos organization-applications; do
+    if [ -d "$BASE/shared/storage/app/$dir" ]; then
+      dirs+=("$dir")
+    else
+      echo "Attention : $BASE/shared/storage/app/$dir absent, rien à sauvegarder pour lui." >&2
+    fi
+  done
+  tar -C "$BASE/shared/storage/app" -czf - "${dirs[@]}"
 }
 
 status=0
