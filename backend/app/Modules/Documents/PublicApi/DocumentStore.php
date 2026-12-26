@@ -44,6 +44,15 @@ final readonly class DocumentStore
     }
 
     /**
+     * Copie d'un fichier repris de l'ancienne application : mêmes contrôles que `store()`, sans le plafond de stockage du plan,
+     * car l'organisation détenait déjà ce fichier. Jamais pour un fichier envoyé par un client.
+     */
+    public function copyImported(string $id, string $displayName, DocumentSubject $subject, CarbonInterface $retentionUntil): StoredFileData
+    {
+        return $this->stockage->handle(FileSource::contents($this->contents($id)), $displayName, FileCategory::Supporting, $subject, $retentionUntil, alreadyOwned: true);
+    }
+
+    /**
      * Réponse privée (`attachment`, `nosniff`, `no-store`) ; le téléchargement est journalisé (`documents.file.downloaded`).
      */
     public function stream(string $id): StreamedResponse

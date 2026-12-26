@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\Properties\Legacy;
 
 use App\Modules\Documents\Data\DocumentSubject;
-use App\Modules\Documents\Data\FileSource;
-use App\Modules\Documents\Enums\FileCategory;
 use App\Modules\Documents\PublicApi\DocumentStore;
 use App\Modules\Properties\Models\UnitPhoto;
 use App\Modules\Properties\Queries\Units;
@@ -69,10 +67,9 @@ final readonly class ImportUnitPhotos
                 return $import->reject('announce_images', $source, 'unit_photo', 'nombre maximal de photos atteint pour le lot');
             }
 
-            $fichier = $this->documents->store(
-                FileSource::contents($this->documents->contents((string) $photo->file_id)),
+            $fichier = $this->documents->copyImported(
+                (string) $photo->file_id,
                 (string) $photo->display_name,
-                FileCategory::Supporting,
                 new DocumentSubject('unit', $lot->id),
                 CarbonImmutable::today(),
             );

@@ -27,9 +27,10 @@ final readonly class StoreFile
         FileCategory $category,
         ?DocumentSubject $subject = null,
         ?CarbonInterface $retentionUntil = null,
+        bool $alreadyOwned = false,
     ): StoredFileData {
-        return DB::transaction(function () use ($source, $displayName, $category, $subject, $retentionUntil): StoredFileData {
-            if ($this->plafonne($category, $subject)) {
+        return DB::transaction(function () use ($source, $displayName, $category, $subject, $retentionUntil, $alreadyOwned): StoredFileData {
+            if (! $alreadyOwned && $this->plafonne($category, $subject)) {
                 $this->droits->assertWithin(
                     $this->organisation->id(),
                     Feature::Storage,

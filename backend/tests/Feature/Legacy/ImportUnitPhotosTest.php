@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Modules\Documents\Enums\FileCategory;
 use App\Modules\Documents\Models\LibraryDocument;
+use App\Modules\Documents\Models\StoredFile;
 use App\Modules\Properties\Actions\DeleteUnitPhoto;
 use App\Modules\Properties\Models\UnitPhoto;
+use App\Modules\Subscriptions\Support\PlanGrid;
 use App\Shared\Tenancy\CurrentOrganization;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -12,6 +15,7 @@ use Tests\Feature\Documents\DocumentsContext as D;
 use Tests\Feature\Legacy\LegacyDatabase as Ancienne;
 use Tests\Feature\Legacy\LegacyFilesDatabase as Fichiers;
 use Tests\Feature\Legacy\LegacyRentalDatabase as Location;
+use Tests\Feature\Subscriptions\QuotaContext as Quota;
 
 beforeEach(function (): void {
     Location::prepare();
@@ -92,4 +96,20 @@ it('garde la couverture déjà choisie et rejette les photos au-delà du plafond
     expect($photos)->toHaveCount(12)
         ->and(array_filter($photos, fn (UnitPhoto $photo): bool => $photo->is_cover))->toHaveCount(1)
         ->and(Location::lastReport()['rejections']['announce_images'])->toBe(['nombre maximal de photos atteint pour le lot' => ['13']]);
+});
+
+it('reprend les photos même quand le stockage du plan est épuisé', function (): void {
+    app(PlanGrid::class)->seed();
+    $agence = Location::agency('FR', 2);
+    Quota::gratuit($agence['org']);
+    app(CurrentOrganization::class)->run($agence['org']->id, fn (): StoredFile => StoredFile::query()->create([
+        'disk' => 'documents', 'path' => 'plein.pdf', 'display_name' => 'plein.pdf', 'mime_type' => 'application/pdf',
+        'size_bytes' => 100 * 1024 * 1024 * 1024, 'sha256' => str_repeat('0', 64), 'category' => FileCategory::Supporting,
+    ]));
+    Fichiers::file($this->racine, 'public-uploads/announces/salon.png', Fichiers::png(200));
+    Ancienne::insert('announce_images', ['id' => 9, 'announce_id' => 20, 'image' => 'salon.png']);
+
+    reprendrePhotosDeLots();
+
+    expect(photosReprises($agence['org']->id))->toHaveCount(1);
 });
