@@ -40,6 +40,16 @@ final class Places
         return $ville === null ? null : self::data($ville);
     }
 
+    public function named(string $codePays, string $nom): ?CityData
+    {
+        $ville = City::query()->with('country')
+            ->where('slug', str($nom)->slug()->toString())
+            ->whereHas('country', fn (Builder $q) => $q->where('code', $codePays))
+            ->first();
+
+        return $ville === null ? null : self::data($ville);
+    }
+
     /**
      * @param  list<string>  $ids
      * @return array<string, CityData> par identifiant
@@ -70,6 +80,6 @@ final class Places
 
     private static function data(City $ville): CityData
     {
-        return new CityData($ville->id, $ville->slug, $ville->name, $ville->postal_code, (string) $ville->country?->code, $ville->region, (float) $ville->latitude, (float) $ville->longitude);
+        return new CityData($ville->id, $ville->slug, $ville->name, $ville->postal_code === '' ? null : $ville->postal_code, (string) $ville->country?->code, $ville->region, (float) $ville->latitude, (float) $ville->longitude);
     }
 }

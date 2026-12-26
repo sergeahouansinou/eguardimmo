@@ -37,6 +37,14 @@ final readonly class CityDirectory
     }
 
     /**
+     * Commune d'un pays par son nom, sans égard à la casse, aux accents ni aux tirets.
+     */
+    public function findByName(string $countryCode, string $name): ?CityData
+    {
+        return $this->lieux->named($countryCode, $name);
+    }
+
+    /**
      * Communes dont le centre est dans le rectangle (degrés décimaux) ; l'appelant borne la surface.
      *
      * @return list<string> identifiants

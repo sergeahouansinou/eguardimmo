@@ -80,3 +80,18 @@ it('expose les communes aux autres modules par la PublicApi', function (): void 
         ->and($annuaire->findBySlug('inconnue'))->toBeNull()
         ->and(array_keys($annuaire->findMany([$lyon->id, 'inconnu'])))->toBe([$lyon->id]);
 });
+
+it('trouve une ville hors de France, sans code postal, dans son pays seulement', function (): void {
+    $this->getJson('/api/v1/marketplace/places?q=Cotonou')->assertOk()
+        ->assertJsonPath('data.0.country', 'BJ')
+        ->assertJsonPath('data.0.postal_code', null);
+
+    $annuaire = app(CityDirectory::class);
+
+    expect($annuaire->findByName('BJ', 'abomey calavi')?->slug)->toBe('abomey-calavi')
+        ->and($annuaire->findByName('FR', 'Cotonou'))->toBeNull();
+});
+
+it('n\'a pas deux communes sous le même slug, qui sert d\'adresse de recherche', function (): void {
+    expect(City::query()->select('slug')->groupBy('slug')->havingRaw('count(*) > 1')->pluck('slug')->all())->toBe([]);
+});

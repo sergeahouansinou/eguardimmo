@@ -10,7 +10,7 @@ final readonly class CityData
         public string $id,
         public string $slug,
         public string $name,
-        public string $postalCode,
+        public ?string $postalCode,
         public string $countryCode,
         public ?string $region = null,
         public ?float $latitude = null,

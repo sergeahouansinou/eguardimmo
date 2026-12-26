@@ -242,3 +242,14 @@ Maquettes mobiles 22 à 30 (espace public). Liens inter-modules : amendement du 
 - Intégrité en base : migration additive `2026_12_22_100100_add_unit_link_to_listings` (colonne virtuelle `live_unit_key` = `unit_id` si le statut n'est pas `archived`, unique ; index `(organization_id, unit_id)` pour le filtre). Une course entre deux requêtes est donc arrêtée par la base.
 - Lien inter-modules ajouté : Listings → Properties (`UnitDirectory`), lecture seule ; amendement du même jour dans l'ADR 0005, règle d'architecture de `tests/Feature/Listings/ArchitectureTest.php` ajustée (PublicApi seulement). Properties n'appelle pas Listings : pas de cycle.
 - Codes d'erreur ajoutés (à reporter dans l'ADR 0014) : `listing_unit_invalid` (422), `listing_unit_already_listed` (422).
+
+## Reprise des anciennes annonces (2026-12-26)
+
+`legacy:import listings` (optionnel, après `properties`) reprend les annonces publiées et non supprimées de l'ancienne application, avec leurs photos (12 au plus, ordre d'origine).
+
+- Rejetées : ventes, et types de bien sans catégorie (boutique, terrain, bureau…). Immeuble et hôtel deviennent `apartment`, signalés.
+- Durée : « nuitée » et « day » donnent `short_stay`, « mois » et « month » `long_term`. Devise de l'organisation. `published_at` = date de création d'origine.
+- Capacité absente de l'ancienne base : déduite, deux personnes par chambre (une en colocation), signalée pour vérification par l'agence. Sans chambre renseignée, l'annonce reste en brouillon.
+- Commune cherchée par nom dans Geography (`CityDirectory::findByName`), puis à l'échelon supérieur, la localité devenant alors le quartier. Introuvable : brouillon. Rue et nom d'emplacement ne sont jamais repris.
+- Référentiel étendu à des villes du Bénin, du Togo, du Cameroun, de Côte d'Ivoire et du Canada ; elles n'ont pas de code postal et l'API rend `postal_code: null`.
+- Un lot qui a déjà une annonce vivante garde la sienne.

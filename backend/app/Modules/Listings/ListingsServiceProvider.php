@@ -6,6 +6,7 @@ namespace App\Modules\Listings;
 
 use App\Modules\Listings\Console\ScrubVideosCommand;
 use App\Modules\Listings\Http\Middleware\EnsureTraveler;
+use App\Modules\Listings\Legacy\ImportListings;
 use App\Modules\Listings\Models\AgencyReport;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Models\ListingFavorite;
@@ -17,6 +18,8 @@ use App\Modules\Listings\Queries\ReminderTargets;
 use App\Modules\Listings\Support\VideoBootstrap;
 use App\Shared\Http\RateLimitIp;
 use App\Shared\Http\SebookRelay;
+use App\Shared\Legacy\LegacyImport;
+use App\Shared\Legacy\LegacyImportRegistry;
 use App\Shared\Reminders\ReminderRegistry;
 use App\Shared\Reminders\ReminderWindow;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -46,6 +49,8 @@ final class ListingsServiceProvider extends ServiceProvider
             'agency_report' => AgencyReport::class,
             'listing_photo' => ListingPhoto::class,
         ]);
+
+        $this->app->make(LegacyImportRegistry::class)->register('listings', 990, fn (LegacyImport $import) => $this->app->make(ImportListings::class)->handle($import), true);
 
         $rappels = $this->app->make(ReminderRegistry::class);
         $rappels->register('listing_missing', fn (ReminderWindow $fenetre): iterable => $this->app->make(ReminderTargets::class)->organizationsWithoutListing($fenetre));

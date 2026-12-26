@@ -14,7 +14,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 final class CityResource extends JsonResource
 {
     /**
-     * @return array<string, string>
+     * @return array<string, string|null>
      */
     public function toArray(Request $request): array
     {
