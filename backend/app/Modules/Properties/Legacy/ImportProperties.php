@@ -174,7 +174,9 @@ final readonly class ImportProperties
     {
         $import->source('announce_images')->orderBy('id')->each(function (object $ligne) use ($import): void {
             /** @var stdClass $ligne */
-            $import->anomaly('announce_images', (int) $ligne->id, 'photo non reprise : fichier absent de la reprise');
+            if ($import->find('announce_images', (int) $ligne->id, 'unit_photo') === null) {
+                $import->anomaly('announce_images', (int) $ligne->id, 'photo pas encore reprise : lancer « files » puis « unit-photos »');
+            }
         });
     }
 }

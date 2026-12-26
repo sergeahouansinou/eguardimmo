@@ -179,7 +179,6 @@ it('rejette un fichier absent ou d\'un type refusé et signale ceux qui n\'ont p
     Fichiers::file($this->racine, 'public-uploads/announces/notes.txt', 'texte brut');
     Ancienne::insert('announce_images', ['id' => 8, 'announce_id' => 10, 'image' => 'absente.png']);
     Ancienne::insert('announce_images', ['id' => 9, 'announce_id' => 10, 'image' => 'notes.txt']);
-    Ancienne::insert('users', ['id' => 40, 'picture' => 'profil.jpg']);
     Ancienne::insert('videos', ['id' => 1, 'video_path' => 'videos/v.mp4']);
 
     reprendreFichiers();
@@ -189,7 +188,6 @@ it('rejette un fichier absent ou d\'un type refusé et signale ceux qui n\'ont p
     expect(bibliotheque($this->agence['org']))->toBe([])
         ->and(Storage::disk('documents')->allFiles())->toBe([])
         ->and($rapport['rejections']['announce_images'])->toHaveKeys(['fichier absent de la reprise', 'fichier refusé : Type de fichier refusé'])
-        ->and($rapport['anomalies']['users'])->toBe(['photo de profil non reprise : la refonte n\'en a pas' => ['40']])
         ->and($rapport['anomalies']['videos'])->toBe(['fichier non repris : module non repris' => ['1']]);
 });
 

@@ -8,6 +8,7 @@ use App\Modules\Documents\Data\DocumentSubject;
 use App\Modules\Documents\Enums\LibraryKind;
 use App\Modules\Documents\Enums\SubjectType;
 use App\Modules\Documents\Models\StoredFile;
+use App\Shared\Legacy\LegacyFileIndex;
 use App\Shared\Legacy\LegacyImport;
 use App\Shared\Tenancy\CurrentOrganization;
 use stdClass;

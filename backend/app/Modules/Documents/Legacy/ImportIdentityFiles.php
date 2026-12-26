@@ -7,6 +7,7 @@ namespace App\Modules\Documents\Legacy;
 use App\Modules\Documents\Data\DocumentSubject;
 use App\Modules\Documents\Enums\LibraryKind;
 use App\Modules\Documents\Enums\SubjectType;
+use App\Shared\Legacy\LegacyFileIndex;
 use App\Shared\Legacy\LegacyImport;
 use stdClass;
 

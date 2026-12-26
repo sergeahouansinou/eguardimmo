@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Documents\Legacy;
+namespace App\Shared\Legacy;
 
 use FilesystemIterator;
 use RecursiveDirectoryIterator;

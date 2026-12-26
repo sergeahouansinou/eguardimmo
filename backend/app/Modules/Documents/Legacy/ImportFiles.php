@@ -7,6 +7,7 @@ namespace App\Modules\Documents\Legacy;
 use App\Modules\Documents\Data\DocumentSubject;
 use App\Modules\Documents\Enums\LibraryKind;
 use App\Modules\Documents\Enums\SubjectType;
+use App\Shared\Legacy\LegacyFileIndex;
 use App\Shared\Legacy\LegacyImport;
 use stdClass;
 
@@ -193,11 +194,6 @@ final readonly class ImportFiles
 
     private function signalerSansPlace(LegacyImport $import): void
     {
-        $import->source('users')->whereNotNull('picture')->where('picture', '<>', '')->orderBy('id')->each(function (object $ligne) use ($import): void {
-            /** @var stdClass $ligne */
-            $import->anomaly('users', (int) $ligne->id, 'photo de profil non reprise : la refonte n\'en a pas');
-        });
-
         foreach (self::SANS_PLACE as $table => $colonne) {
             $import->source($table)->whereNotNull($colonne)->where($colonne, '<>', '')->orderBy('id')->each(function (object $ligne) use ($import, $table): void {
                 /** @var stdClass $ligne */

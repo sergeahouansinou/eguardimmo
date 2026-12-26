@@ -12,6 +12,7 @@ use App\Modules\Documents\Support\StoredFileWriter;
 use App\Modules\Documents\Support\SubjectGuard;
 use App\Shared\Audit\RecordAudit;
 use App\Shared\Http\ApiProblem;
+use App\Shared\Legacy\LegacyFileIndex;
 use App\Shared\Legacy\LegacyImport;
 use App\Shared\Tenancy\CurrentOrganization;
 

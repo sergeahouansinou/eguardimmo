@@ -29,6 +29,7 @@ use App\Modules\Identity\Http\Middleware\RequireOperatorProof;
 use App\Modules\Identity\Http\Middleware\RequireOperatorRole;
 use App\Modules\Identity\Http\Middleware\RequireTwoFactorProofForFactorManagement;
 use App\Modules\Identity\Legacy\ImportAccounts;
+use App\Modules\Identity\Legacy\ImportAvatars;
 use App\Modules\Identity\Models\Operator;
 use App\Modules\Identity\Models\OperatorRoleAssignment;
 use App\Modules\Identity\Models\OwnerInvitation;
@@ -130,6 +131,7 @@ final class IdentityServiceProvider extends ServiceProvider
         $this->app->make(AccountApprovalHandlers::class)->register($this->app->make(ApprovalHandlers::class));
         $this->enregistrerDestinatairesPlateforme();
         $this->app->make(LegacyImportRegistry::class)->register('identity', 100, fn (LegacyImport $import) => $this->app->make(ImportAccounts::class)->handle($import));
+        $this->app->make(LegacyImportRegistry::class)->register('avatars', 980, fn (LegacyImport $import) => $this->app->make(ImportAvatars::class)->handle($import), true);
 
         Event::listen(SocialiteWasCalled::class, [AppleExtendSocialite::class, 'handle']);
 

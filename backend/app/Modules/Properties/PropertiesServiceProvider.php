@@ -6,6 +6,7 @@ namespace App\Modules\Properties;
 
 use App\Modules\Properties\Console\VerifyOwnershipsCommand;
 use App\Modules\Properties\Legacy\ImportProperties;
+use App\Modules\Properties\Legacy\ImportUnitPhotos;
 use App\Modules\Properties\Models\Property;
 use App\Modules\Properties\Models\PropertyContact;
 use App\Modules\Properties\Models\Unit;
@@ -37,6 +38,7 @@ final class PropertiesServiceProvider extends ServiceProvider
         );
 
         $this->app->make(LegacyImportRegistry::class)->register('properties', 400, fn (LegacyImport $import) => $this->app->make(ImportProperties::class)->handle($import));
+        $this->app->make(LegacyImportRegistry::class)->register('unit-photos', 970, fn (LegacyImport $import) => $this->app->make(ImportUnitPhotos::class)->handle($import), true);
 
         if ($this->app->runningInConsole()) {
             $this->commands([VerifyOwnershipsCommand::class]);

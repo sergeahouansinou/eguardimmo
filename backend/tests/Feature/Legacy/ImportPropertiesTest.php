@@ -7,6 +7,7 @@ use App\Modules\Identity\Models\User;
 use App\Modules\Properties\Models\Property;
 use App\Modules\Properties\Models\Unit;
 use App\Shared\Audit\AuditLog;
+use App\Shared\Legacy\LegacyMappings;
 use App\Shared\Tenancy\CurrentOrganization;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -174,6 +175,8 @@ it('reprend en immeuble une maison à plusieurs lots et signale les caractérist
     AncienBien::unit(31, 20);
     AncienBien::announce(21, 6, ['room_number' => 4, 'superficie' => 5_000_000]);
     Ancienne::insert('announce_images', ['id' => 90, 'announce_id' => 20, 'image' => 'photo.jpg']);
+    Ancienne::insert('announce_images', ['id' => 91, 'announce_id' => 20, 'image' => 'reprise.jpg']);
+    app(LegacyMappings::class)->remember('unit-photos', 'announce_images', 91, 'unit_photo', '0198c0de-0000-7000-8000-000000000091');
 
     reprendreBiens();
 
@@ -190,7 +193,7 @@ it('reprend en immeuble une maison à plusieurs lots et signale les caractérist
         ->and($rapport['anomalies']['announces']['propriétaire désigné non repris : à saisir comme détenteur du lot'])->toBe(['20'])
         ->and($rapport['anomalies']['announces']['pièces ou année non reprises : sans objet pour ce type de lot'])->toBe(['21'])
         ->and($rapport['anomalies']['announces']['surface hors limites : non reprise'])->toBe(['21'])
-        ->and($rapport['anomalies']['announce_images']['photo non reprise : fichier absent de la reprise'])->toBe(['90']);
+        ->and($rapport['anomalies']['announce_images']['photo pas encore reprise : lancer « files » puis « unit-photos »'])->toBe(['90']);
 });
 
 it('complète une adresse factice ou absente sans reprendre les coordonnées', function (): void {
