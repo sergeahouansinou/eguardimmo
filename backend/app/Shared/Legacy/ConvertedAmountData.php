@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Leases\Data;
+namespace App\Shared\Legacy;
 
 final readonly class ConvertedAmountData
 {

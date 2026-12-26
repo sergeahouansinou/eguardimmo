@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Rent\Legacy;
 
 use App\Modules\Accounting\PublicApi\LedgerReader;
-use App\Modules\Leases\PublicApi\LegacyAmounts;
+use App\Shared\Legacy\LegacyAmounts;
 use App\Shared\Legacy\LegacyImport;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Connection;

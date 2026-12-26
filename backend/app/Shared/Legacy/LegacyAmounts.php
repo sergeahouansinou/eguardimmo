@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Leases\PublicApi;
+namespace App\Shared\Legacy;
 
-use App\Modules\Leases\Data\ConvertedAmountData;
 use Money\Currencies\ISOCurrencies;
 use Money\Currency;
 
