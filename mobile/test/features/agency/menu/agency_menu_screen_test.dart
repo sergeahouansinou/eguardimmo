@@ -51,6 +51,19 @@ void main() {
     expect(find.text('Aucune entrée ne correspond.'), findsOneWidget);
   });
 
+  testWidgets('la recherche reste en place quand le menu défile', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(agencyMenuDomains));
+    final before = tester.getTopLeft(find.byType(TextField));
+    await tester.drag(find.byType(ListView), const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byType(TextField)), before);
+  });
+
   testWidgets('aucun renvoi « bientôt » ni vers le web dans le registre', (
     tester,
   ) async {

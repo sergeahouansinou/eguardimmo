@@ -17,6 +17,7 @@ import '../viewmodels/tasks_viewmodel.dart';
 import '../widgets/planning_body.dart';
 import '../widgets/planning_list_header.dart';
 import '../widgets/planning_support.dart';
+import '../widgets/planning_title.dart';
 import '../widgets/task_card.dart';
 import '../widgets/task_sheets.dart';
 
@@ -107,24 +108,15 @@ class _TasksScreenState() extends State<TasksScreen> {
     final picks = viewModel.selected;
     final bulk = viewModel.selecting && picks.isNotEmpty;
     return PlanchePage(
-      header: PlanningListHeader(
-        addTooltip: 'Nouvelle tâche',
-        onAdd: canWrite ? () => unawaited(_create(viewModel)) : null,
-      ),
+      header: const PlanningListHeader(),
       filters: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PlancheBigTitle(
+          PlanningTitle(
             title: 'Tâches',
-            trailing: PlancheStatusFilter<TaskFilter>(
-              options: [
-                for (final filter in TaskFilter.values)
-                  PlancheFilterOption(value: filter, label: filter.label),
-              ],
-              selected: viewModel.filter,
-              isSet: viewModel.filter != TaskFilter.all,
-              onSelected: (filter) => unawaited(viewModel.setFilter(filter)),
-            ),
+            addTooltip: 'Nouvelle tâche',
+            onAdd: canWrite ? () => unawaited(_create(viewModel)) : null,
+            trailing: _TaskFilterSelect(viewModel),
           ),
           PlancheFilterZone(
             children: [
@@ -146,17 +138,6 @@ class _TasksScreenState() extends State<TasksScreen> {
                       on: viewModel.selecting,
                       onTap: viewModel.toggleSelecting,
                     ),
-                ],
-              ),
-              PlancheChipRow(
-                chips: [
-                  PlancheChip(
-                    label: 'Mes tâches',
-                    selected: viewModel.mineOnly,
-                    onTap: () => unawaited(
-                      viewModel.setMineOnly(value: !viewModel.mineOnly),
-                    ),
-                  ),
                 ],
               ),
             ],
@@ -230,6 +211,36 @@ class _TasksScreenState() extends State<TasksScreen> {
               ],
             )
           : null,
+    );
+  }
+}
+
+class const _TaskFilterSelect(final TasksViewModel viewModel)
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final mine = viewModel.mineOnly;
+    return PlancheStatusFilter<TaskFilter?>(
+      options: [
+        for (final filter in TaskFilter.values)
+          PlancheFilterOption(
+            value: filter,
+            label: mine && filter == viewModel.filter
+                ? '${filter.label} · moi'
+                : filter.label,
+          ),
+        PlancheFilterOption(
+          value: null,
+          label: mine ? 'Toutes les personnes' : 'Mes tâches',
+        ),
+      ],
+      selected: viewModel.filter,
+      isSet: mine || viewModel.filter != TaskFilter.all,
+      onSelected: (filter) => unawaited(
+        filter == null
+            ? viewModel.setMineOnly(value: !mine)
+            : viewModel.setFilter(filter),
+      ),
     );
   }
 }

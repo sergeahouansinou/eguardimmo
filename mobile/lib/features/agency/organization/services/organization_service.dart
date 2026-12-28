@@ -12,6 +12,7 @@ import '../models/agency_kind.dart';
 import '../models/legal_identity.dart';
 import '../models/organization.dart';
 import '../models/organization_snapshot.dart';
+import '../models/public_listing.dart';
 
 class const OrganizationService(
   final ApiClient _api, {
@@ -133,6 +134,26 @@ class const OrganizationService(
       'identité légale',
     ),
   );
+
+  Future<PublicListing> publicListing(String organization) async =>
+      _listing(await _api.get('${_base(organization)}/public-profile'));
+
+  Future<PublicListing> savePublicListing(
+    String organization,
+    PublicListing listing,
+  ) async => _listing(
+    await _api.put(
+      '${_base(organization)}/public-profile',
+      body: {
+        'listed': listing.listed,
+        'show_phone': listing.showPhone,
+        'show_email': listing.showEmail,
+      },
+    ),
+  );
+
+  static PublicListing _listing(Object? body) =>
+      PublicListing.fromJson(Json.data(body, 'fiche publique'));
 
   Future<Object?> _legalIdentity(String base) async {
     try {

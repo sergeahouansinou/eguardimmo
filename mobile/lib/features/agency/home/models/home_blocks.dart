@@ -129,20 +129,6 @@ class const WeekEvent({
   };
 }
 
-class const LiveEntry({
-  required final String id,
-  required final String label,
-  required final DateTime occurredAt,
-  final String? actor,
-}) {
-  factory LiveEntry.fromJson(Map<String, Object?> json) => LiveEntry(
-    id: Json.string(json, 'id'),
-    label: Json.string(json, 'label'),
-    occurredAt: Json.date(json, 'occurred_at'),
-    actor: Json.stringOrNull(Json.childOrNull(json, 'actor') ?? {}, 'name'),
-  );
-}
-
 class const MessagingUnread({
   required final int internal,
   required final int tenant,

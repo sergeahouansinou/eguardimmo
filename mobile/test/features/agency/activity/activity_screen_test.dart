@@ -49,6 +49,13 @@ Future<BillingApp> _open(
   textScale: textScale,
 );
 
+Future<void> _filter(WidgetTester tester, String filter, String option) async {
+  await tester.tap(find.byTooltip(filter));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(option).last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('première page, puis « Afficher plus » ajoute la suite', (
     tester,
@@ -82,13 +89,11 @@ void main() {
   ) async {
     final backend = _Backend();
     await _open(tester, backend);
-    await tester.tap(find.text('Argent'));
-    await tester.pumpAndSettle();
+    await _filter(tester, 'Filtrer par domaine', 'Argent');
     expect(backend.lists.last.query!['group'], 'money');
     expect(find.text('Paiement de loyer enregistré'), findsOneWidget);
     expect(find.text('Mise à jour du logo'), findsNothing);
-    await tester.tap(find.text('Tout'));
-    await tester.pumpAndSettle();
+    await _filter(tester, 'Filtrer par domaine', 'Tout');
     expect(backend.lists.last.query!.containsKey('group'), isFalse);
     expect(find.text('Mise à jour du logo'), findsOneWidget);
   });
@@ -96,10 +101,7 @@ void main() {
   testWidgets('le filtre de période envoie from et to', (tester) async {
     final backend = _Backend();
     await _open(tester, backend);
-    await tester.ensureVisible(find.text('30 jours'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('30 jours'));
-    await tester.pumpAndSettle();
+    await _filter(tester, 'Filtrer par période', '30 jours');
     final query = backend.lists.last.query!;
     expect(query['from'], Formatters.isoDate(DateTime(2026, 11, 21)));
     expect(query['to'], Formatters.isoDate(DateTime(2026, 12, 22)));

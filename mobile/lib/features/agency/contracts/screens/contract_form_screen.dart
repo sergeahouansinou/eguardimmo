@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/state/idempotent_writes.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../planning/models/date_input.dart';
 import '../../planning/widgets/planning_body.dart';
 import '../../shared/planche/planche.dart';
 import '../../suppliers/services/document_file_picker.dart';
@@ -27,16 +26,6 @@ class _ContractFormScreenState() extends State<ContractFormScreen> {
   late final _description = TextEditingController(
     text: widget.editing?.description,
   );
-  late final _start = TextEditingController(
-    text: widget.editing == null
-        ? ''
-        : DateInput.format(widget.editing!.startsOn),
-  );
-  late final _end = TextEditingController(
-    text: widget.editing?.endsOn == null
-        ? ''
-        : DateInput.format(widget.editing!.endsOn!),
-  );
   late final _notice = TextEditingController(
     text: widget.editing?.renewalNoticeDays?.toString(),
   );
@@ -50,14 +39,7 @@ class _ContractFormScreenState() extends State<ContractFormScreen> {
 
   @override
   void dispose() {
-    for (final controller in [
-      _title,
-      _description,
-      _start,
-      _end,
-      _notice,
-      _contact,
-    ]) {
+    for (final controller in [_title, _description, _notice, _contact]) {
       controller.dispose();
     }
     _amount?.dispose();
@@ -71,8 +53,6 @@ class _ContractFormScreenState() extends State<ContractFormScreen> {
 
     put(_title, viewModel.title);
     if (_amount case final amount?) put(amount, viewModel.amount);
-    put(_start, viewModel.start);
-    put(_end, viewModel.end);
     put(_notice, viewModel.notice);
     put(_contact, viewModel.contact);
   }
@@ -222,7 +202,7 @@ class _ContractFormScreenState() extends State<ContractFormScreen> {
                   PlancheField(
                     label: 'Propriété',
                     stacked: true,
-                    child: ContractPropertyChips(
+                    child: ContractPropertyField(
                       properties: data.properties,
                       selectedId: viewModel.propertyId,
                       onSelected: viewModel.setProperty,
@@ -251,7 +231,7 @@ class _ContractFormScreenState() extends State<ContractFormScreen> {
                   PlancheField(
                     label: 'Fréquence',
                     stacked: true,
-                    child: ContractFrequencyChips(
+                    child: ContractFrequencyField(
                       selected: viewModel.frequency,
                       onSelected: viewModel.setFrequency,
                     ),
@@ -267,12 +247,9 @@ class _ContractFormScreenState() extends State<ContractFormScreen> {
                       required: true,
                       stacked: true,
                       error: viewModel.startError,
-                      child: PlancheTextInput(
-                        controller: _start,
-                        hint: 'JJ/MM/AAAA',
-                        semanticLabel: 'Date de début',
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [DateSlashFormatter()],
+                      child: ContractDateField(
+                        label: 'Date de début',
+                        value: viewModel.start,
                         invalid: viewModel.startError != null,
                         onChanged: viewModel.setStart,
                       ),
@@ -281,12 +258,10 @@ class _ContractFormScreenState() extends State<ContractFormScreen> {
                       label: 'Date de fin',
                       stacked: true,
                       error: viewModel.endError,
-                      child: PlancheTextInput(
-                        controller: _end,
-                        hint: 'JJ/MM/AAAA',
-                        semanticLabel: 'Date de fin',
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [DateSlashFormatter()],
+                      child: ContractDateField(
+                        label: 'Date de fin',
+                        value: viewModel.end,
+                        clearable: true,
                         invalid: viewModel.endError != null,
                         onChanged: viewModel.setEnd,
                       ),

@@ -11,7 +11,7 @@ import '../../models/listing_map_pin.dart';
 import '../../viewmodels/favorites_viewmodel.dart';
 import '../home/home_style.dart';
 import '../home/home_toast.dart';
-import '../home/listing_placeholder.dart';
+import '../home/listing_cover.dart';
 import 'map_style.dart';
 
 /// Aperçu du bien sélectionné : panneau bas détaché, au-dessus de la carte.
@@ -180,22 +180,9 @@ class const _Thumbnail({required final String? coverUrl})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    const placeholder = ListingPlaceholder(radius: 12);
     return SizedBox.square(
       dimension: 88,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: coverUrl == null
-            ? placeholder
-            : Image.network(
-                coverUrl!,
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                loadingBuilder: (context, child, progress) =>
-                    progress == null ? child : placeholder,
-                errorBuilder: (context, error, stack) => placeholder,
-              ),
-      ),
+      child: ListingCover(url: coverUrl, radius: 12),
     );
   }
 }
@@ -439,7 +426,7 @@ class const _DetailsButton({required final VoidCallback onTap})
       onTap: onTap,
       child: Container(
         constraints: const BoxConstraints(minHeight: 40),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: HomeColors.accentFill,

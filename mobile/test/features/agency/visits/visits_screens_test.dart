@@ -7,6 +7,11 @@ import '../../../helpers/fakes.dart';
 import 'support/visits_api.dart';
 import 'support/visits_harness.dart';
 
+Future<void> tapPlan(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Planifier une visite'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('accueil des visites', () {
     testWidgets('affiche les visites à venir groupées par jour', (
@@ -18,7 +23,7 @@ void main() {
       expect(find.text('M. Dossou'), findsOneWidget);
       expect(find.text('Mme Agbo'), findsOneWidget);
       expect(find.textContaining('Lundi 16 novembre'), findsOneWidget);
-      expect(find.text('Planifier une visite'), findsOneWidget);
+      expect(find.byTooltip('Planifier une visite'), findsOneWidget);
       expect(find.text('Demandes'), findsOneWidget);
       expect(server.writes, isEmpty);
     });
@@ -183,7 +188,7 @@ void main() {
       tester,
     ) async {
       final (_, server) = await openVisits(tester);
-      await tapText(tester, 'Planifier une visite');
+      await tapPlan(tester);
       expect(find.text('Planifier une visite'), findsWidgets);
       await tapText(tester, 'Planifier');
       expect(find.text('Indiquez le nom du prospect.'), findsOneWidget);
@@ -194,7 +199,7 @@ void main() {
       tester,
     ) async {
       final (_, server) = await openVisits(tester);
-      await tapText(tester, 'Planifier une visite');
+      await tapPlan(tester);
       await tester.enterText(fieldOf('Nom'), 'Mme Koffi');
       server.script['POST /planning/events'] = [
         VisitsApi.refusal('problem_validation_prospect', status: 422),
@@ -209,7 +214,7 @@ void main() {
       tester,
     ) async {
       final (_, server) = await openVisits(tester);
-      await tapText(tester, 'Planifier une visite');
+      await tapPlan(tester);
       await tester.enterText(fieldOf('Nom'), 'Mme Koffi');
       await tapText(tester, 'Planifier');
       final post = server.writesTo('POST', server.planning).single;
@@ -224,7 +229,7 @@ void main() {
       tester,
     ) async {
       final (_, server) = await openVisits(tester);
-      await tapText(tester, 'Planifier une visite');
+      await tapPlan(tester);
       expect(find.text('Heure'), findsOneWidget);
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();

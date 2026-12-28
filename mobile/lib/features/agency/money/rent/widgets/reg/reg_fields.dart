@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../../../core/theme/app_palette.dart';
 import '../../../../../../core/utils/formatters.dart';
+import '../../../../../../core/widgets/date_wheel.dart';
 import 'reg_parts.dart';
 import 'reg_style.dart';
 
@@ -237,7 +238,7 @@ class const RegDateInput({
       excludeSemantics: true,
       child: InkWell(
         onTap: () async {
-          final picked = await showDatePicker(
+          final picked = await showWheelDate(
             context: context,
             initialDate: value ?? lastDate,
             firstDate: firstDate ?? DateTime(2000),

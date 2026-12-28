@@ -221,6 +221,9 @@ void main() {
 
     await tester.tap(find.text('Refuser').first);
     await tester.pumpAndSettle();
+    expect(backend.writes, isEmpty);
+    await tester.tap(find.text('Oui, refuser'));
+    await tester.pumpAndSettle();
     expect(backend.writes.single.path, '/me/invitations/$teamId/refusal');
     expect(find.text('Invitation refusée.'), findsOneWidget);
     expect(find.text('Agence Mandat Sud'), findsNothing);

@@ -7,64 +7,6 @@ import '../../spaces/widgets/space_sheet.dart';
 import '../../spaces/widgets/space_style.dart';
 import '../models/tenant_intervention.dart';
 
-/// Puces à retour à la ligne : 30 px, sélection en accent.
-class const SpChipWrap({
-  super.key,
-  required final List<String> labels,
-  required final int selected,
-  required final ValueChanged<int> onSelected,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (var i = 0; i < labels.length; i++)
-          Semantics(
-            button: true,
-            selected: i == selected,
-            label: labels[i],
-            excludeSemantics: true,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(15),
-              onTap: () => onSelected(i),
-              child: Container(
-                height: 30,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: i == selected
-                      ? HomeColors.accentTint
-                      : HomeColors.card,
-                  border: Border.all(
-                    color: i == selected
-                        ? HomeColors.accent
-                        : HomeColors.control,
-                  ),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Text(
-                  labels[i],
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 18 / 13,
-                    fontWeight: i == selected
-                        ? FontWeight.w600
-                        : FontWeight.w500,
-                    color: i == selected
-                        ? HomeColors.accentDark
-                        : HomeColors.text2,
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class const FastFill({
   super.key,
   required final VoidCallback onPhoto,
@@ -109,9 +51,14 @@ class const FastFill({
                   Icon(SpIcons.hint, size: 14, color: HomeColors.accentDark),
                   Expanded(child: Text(message!, style: SpText.support)),
                   GestureDetector(
+                    behavior: HitTestBehavior.opaque,
                     onTap: onUndo,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Container(
+                      constraints: const BoxConstraints(
+                        minHeight: 44,
+                        minWidth: 44,
+                      ),
+                      alignment: Alignment.center,
                       child: Text(
                         'Annuler',
                         style: TextStyle(
@@ -214,25 +161,32 @@ class const PhotoGrid({
                 ),
               ),
               Positioned(
-                top: 4,
-                right: 4,
+                top: 0,
+                right: 0,
                 child: Semantics(
                   button: true,
                   label: 'Retirer la photo ${i + 1}',
                   excludeSemantics: true,
                   child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
                     onTap: () => onRemove(i),
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: const BoxDecoration(
-                        color: Color(0xB314202A),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        SpIcons.close,
-                        size: 12,
-                        color: Colors.white,
+                    child: const SizedBox.square(
+                      dimension: 44,
+                      child: Center(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Color(0xB314202A),
+                            shape: BoxShape.circle,
+                          ),
+                          child: SizedBox.square(
+                            dimension: 24,
+                            child: Icon(
+                              SpIcons.close,
+                              size: 12,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -292,7 +246,7 @@ Future<void> showUrgencySheet(
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Row(
                 spacing: 12,
                 children: [

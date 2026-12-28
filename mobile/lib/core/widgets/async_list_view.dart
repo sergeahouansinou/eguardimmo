@@ -29,11 +29,11 @@ class const AsyncListView<T>({
         skeleton: SkeletonKind.list,
         builder: (context, items) => ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.screenGutter,
             AppSpacing.md,
             AppSpacing.screenGutter,
-            AppSpacing.screenGutter,
+            AppSpacing.screenGutter + MediaQuery.paddingOf(context).bottom,
           ),
           itemCount: header.length + items.length + (footer == null ? 0 : 1),
           itemBuilder: (context, index) {

@@ -159,10 +159,19 @@ void main() {
       expect(app.sharer.shared.single.bytes, pdfBytes);
     });
 
-    testWidgets('« Écrire à l’agence » ouvre la messagerie', (tester) async {
+    testWidgets('« Écrire à l’agence » empile la messagerie avec retour', (
+      tester,
+    ) async {
       final app = await _open(tester);
+      final before = app.router.stack;
       await tapText(tester, 'Écrire à l’agence');
-      expect(app.router.current, const AppLocation(RouteName.messages));
+      expect(app.router.stack, [
+        ...before,
+        const AppLocation(RouteName.agencyMessages),
+      ]);
+      await tester.tap(find.bySemanticsLabel('Retour'));
+      await tester.pumpAndSettle();
+      expect(app.router.stack, before);
     });
 
     testWidgets('fin de mandat : demande envoyée puis annulée', (tester) async {

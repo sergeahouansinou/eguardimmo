@@ -67,7 +67,7 @@ class const InviteExpressBar({
           const AgSheetTitle(title: 'Copier les accès de'),
           if (sources.isEmpty)
             const Padding(
-              padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: EdgeInsets.fromLTRB(10, 8, 10, 24),
               child: Text('Aucun collaborateur dont copier les accès.'),
             )
           else

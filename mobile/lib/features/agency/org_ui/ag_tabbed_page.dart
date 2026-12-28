@@ -46,7 +46,7 @@ class const AgTabbedPage({
           children: [
             AgRootHeader(actions: actions),
             Padding(
-              padding: const EdgeInsets.fromLTRB(AgLayout.gutter, 2, 16, 8),
+              padding: const EdgeInsets.fromLTRB(AgLayout.gutter, 2, 10, 8),
               child: AgBigTitle(title: title, trailing: titleTrailing),
             ),
             AgTabs(

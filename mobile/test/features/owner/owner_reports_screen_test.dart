@@ -2,7 +2,6 @@ import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
 import 'package:eguardimmo/core/utils/formatters.dart';
-import 'package:eguardimmo/features/owner/viewmodels/report_filters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,7 +36,7 @@ FakeHandler _reports(void Function(List<Map<String, Object?>> data) change) =>
     };
 
 Finder _option(String label) => find.descendant(
-  of: find.byType(PopupMenuItem<ReportStatusFilter>),
+  of: find.byType(PopupMenuItem<int>),
   matching: find.text(label),
 );
 

@@ -97,6 +97,16 @@ void main() {
       expect(find.text('Vérification en deux étapes'), findsOneWidget);
       expect(app.tokens.token, isNull);
 
+      await tester.enterText(find.byType(TextField), '12');
+      await tester.ensureVisible(find.text('Valider'));
+      await tester.tap(find.text('Valider'));
+      await tester.pumpAndSettle();
+      expect(find.text('Saisissez les 6 chiffres du code.'), findsOneWidget);
+      expect(
+        app.api.calls.where((c) => c.path == '/auth/token/two-factor'),
+        isEmpty,
+      );
+
       app.api.handler = appHandler((call) {
         if (call.path == '/auth/token/two-factor') return Fixtures.loginToken();
         return _market(call);

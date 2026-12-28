@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/services/app_clock.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/confirm_sheet.dart';
 import '../../../core/widgets/planche/planche.dart';
 import '../models/thread.dart';
 import '../models/thread_message.dart';
@@ -30,9 +31,9 @@ class const ThreadMessageList({
       reverse: true,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
-        PlancheLayout.screenInset + 6,
+        PlancheLayout.screenInset,
         8,
-        PlancheLayout.screenInset + 6,
+        PlancheLayout.screenInset,
         8,
       ),
       itemCount: rows.length + 1,
@@ -105,6 +106,14 @@ class const ThreadMessageList({
         await Clipboard.setData(ClipboardData(text: message.body));
         if (context.mounted) showPlancheToast(context, 'Texte copié');
       case MessageAction.redact:
+        final confirmed = await confirmAction(
+          context,
+          title: 'Retirer le message ?',
+          message: 'Le texte ne sera plus lisible dans la conversation. Cette action est définitive.',
+          confirmLabel: 'Oui, retirer',
+          keepLabel: 'Conserver',
+        );
+        if (!confirmed || !context.mounted) return;
         await viewModel.redact(message);
         if (!context.mounted) return;
         final failure = viewModel.actionError;

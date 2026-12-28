@@ -18,15 +18,16 @@ Future<T?> showOptionSheet<T>(
   T? selected,
 }) => showAppSheet<T>(
   context,
-  builder: (sheetContext) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
+  pinnedHeader: true,
+  builder: (sheetContext) => PinnedSheetBody(
+    header: [
       Semantics(
         header: true,
         child: Text(title, style: Theme.of(sheetContext).textTheme.titleLarge),
       ),
       const SizedBox(height: AppSpacing.md),
+    ],
+    children: [
       for (final option in options)
         _Tile<T>(
           option: option,

@@ -9,6 +9,7 @@ import '../../../../core/services/photo_picker.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/date_wheel.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
@@ -118,7 +119,7 @@ class _DocumentUploadScreenState() extends State<DocumentUploadScreen> {
   Future<void> _pickRetention(DepositViewModel viewModel) async {
     final today = context.read<AppClock>().now();
     final tomorrow = DateTime(today.year, today.month, today.day + 1);
-    final picked = await showDatePicker(
+    final picked = await showWheelDate(
       context: context,
       initialDate:
           viewModel.retentionUntil ??

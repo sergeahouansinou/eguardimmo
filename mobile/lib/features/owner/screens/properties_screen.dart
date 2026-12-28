@@ -47,7 +47,7 @@ class _OwnerPropertiesScreenState() extends State<OwnerPropertiesScreen> {
       case PropertyAction.statements:
         RouterManager.go(navigator, RouteName.ownerStatement);
       case PropertyAction.write:
-        RouterManager.go(navigator, RouteName.messages);
+        await navigator.pushNamed<Object?>(RouteName.agencyMessages);
       case PropertyAction.close:
         break;
     }
@@ -82,7 +82,7 @@ class _OwnerPropertiesScreenState() extends State<OwnerPropertiesScreen> {
             ),
       pinned: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(26, 4, 26, 8),
+          padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
           child: SpSearch(
             controller: _search,
             hint: 'Rechercher un bien…',

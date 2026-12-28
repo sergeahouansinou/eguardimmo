@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/state/idempotent_writes.dart';
 import '../../../../../core/utils/formatters.dart';
+import '../../../../../core/widgets/date_wheel.dart';
 import '../../../kit/kit_controls.dart';
 import '../../../kit/kit_fields.dart';
 import '../../../kit/kit_sections.dart';
@@ -73,7 +74,7 @@ class _TerminationSheetState() extends State<TerminationSheet> {
     required DateTime last,
   }) {
     final initial = current ?? widget.today;
-    return showDatePicker(
+    return showWheelDate(
       context: context,
       initialDate: initial.isBefore(first)
           ? first

@@ -6,6 +6,7 @@ import 'package:eguardimmo/core/services/file_sharer.dart';
 import 'package:eguardimmo/core/theme/app_theme.dart';
 import 'package:eguardimmo/features/agency/money/accounting/accounting_route_names.dart';
 import 'package:eguardimmo/features/agency/money/accounting/accounting_routes.dart';
+import 'package:eguardimmo/features/agency/money/accounting/models/accounting_labels.dart';
 import 'package:eguardimmo/features/agency/money/money_route_names.dart';
 import 'package:eguardimmo/features/agency/services/agency_service.dart';
 import 'package:flutter/material.dart';
@@ -196,6 +197,33 @@ void main() {
       server: AccountingApi()..matchingLevel = 'read',
     );
     expect(find.text('Lettrer des lignes'), findsNothing);
+  });
+
+  testWidgets('lignes : journaux choisis dans un sélecteur', (tester) async {
+    final api = await _open(
+      tester,
+      AccountingRoutes.lines,
+      arguments: const LinesArgs(currency: 'EUR'),
+    );
+    await tester.tap(find.byTooltip('Filtres'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tous les journaux'), findsOneWidget);
+    await tester.tap(find.text('Journaux'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AccountingLabels.journals.values.first));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Appliquer'));
+    await tester.tap(find.text('Appliquer'));
+    await tester.pumpAndSettle();
+    expect(
+      api.calls
+          .where((c) => c.path == '$base/lines')
+          .last
+          .query?['journals[0]'],
+      AccountingLabels.journals.keys.first,
+    );
   });
 
   testWidgets('lignes : devise déduite des soldes sans argument', (

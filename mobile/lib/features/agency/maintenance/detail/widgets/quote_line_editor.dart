@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_text_field.dart';
-import '../../../../../core/widgets/form_sheet.dart';
+import '../../../forms/select_field.dart';
 import '../models/tax_rate.dart';
 import '../viewmodels/quote_line_input.dart';
 
@@ -49,19 +48,17 @@ class const QuoteLineEditor({
           controller: input.price,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
-        Text('TVA', style: theme.textTheme.labelLarge),
-        ChoiceWrap(
-          children: [
+        SelectField<String>(
+          label: 'TVA',
+          value: input.taxKey,
+          options: [
             for (final rate in rates)
-              AppChoiceChip(
-                label: rate.label,
-                selected: rate.key == input.taxKey,
-                onSelected: () {
-                  input.taxKey = rate.key;
-                  onChanged();
-                },
-              ),
+              SelectOption(value: rate.key, label: rate.label),
           ],
+          onChanged: (key) {
+            input.taxKey = key;
+            onChanged();
+          },
         ),
         if (input.problem case final problem?)
           Text(problem, style: TextStyle(color: theme.colorScheme.error)),

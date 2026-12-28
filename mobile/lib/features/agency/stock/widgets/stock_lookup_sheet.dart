@@ -109,13 +109,13 @@ class _LookupSheetState<T>() extends State<_LookupSheet<T>> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 8, right: 16),
+            padding: const EdgeInsets.only(top: 8, right: 10),
             child: Row(
               children: [
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
+                      horizontal: 10,
                       vertical: 12,
                     ),
                     child: Semantics(
@@ -146,7 +146,7 @@ class _LookupSheetState<T>() extends State<_LookupSheet<T>> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
             child: AgSearchField(
               hint: widget.searchHint,
               semanticLabel: widget.searchHint,
@@ -203,7 +203,7 @@ class const _Notice({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 18),
     child: Column(
       spacing: 4,
       children: [
@@ -245,7 +245,7 @@ class const _Row<T>({
             border: Border(top: BorderSide(color: AgColors.hairline)),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Row(
               spacing: 12,
               children: [

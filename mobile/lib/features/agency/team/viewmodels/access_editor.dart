@@ -70,14 +70,6 @@ class AccessEditorController(final RoleMatrix matrix, {final MemberRole? base})
   void toggleWrite(RoleDomain domain) =>
       _set(domain, levelOf(domain) > 1 ? 1 : 2);
 
-  void startFrom(MemberRole? role) {
-    for (final domain in matrix.domains) {
-      _levels[domain.key] = role == null ? 0 : _levelOf(domain, role);
-    }
-    _error = null;
-    notifyListeners();
-  }
-
   void pickScope(EditorScope scope) {
     _scope = scope;
     _error = null;

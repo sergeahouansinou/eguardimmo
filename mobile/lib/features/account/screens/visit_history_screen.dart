@@ -58,19 +58,19 @@ class _VisitHistoryViewState() extends State<_VisitHistoryView> {
         emptyBuilder: (_) => const _Empty(),
         builder: (context, all) => AccountScroll(
           onRefresh: viewModel.load,
+          pinned: HistoryToolbar<VisitStatus?>(
+            controller: _search,
+            placeholder: 'Rechercher une annonce, une agence…',
+            searchLabel: 'Rechercher une visite',
+            onQuery: (value) => setState(() => _query = value),
+            selected: _status,
+            onSelected: (value) => setState(() => _status = value),
+            options: [
+              for (final MapEntry(:key, :value) in _filters.entries)
+                PlancheStatusOption<VisitStatus?>(value: key, label: value),
+            ],
+          ),
           children: [
-            HistoryToolbar<VisitStatus?>(
-              controller: _search,
-              placeholder: 'Rechercher une annonce, une agence…',
-              searchLabel: 'Rechercher une visite',
-              onQuery: (value) => setState(() => _query = value),
-              selected: _status,
-              onSelected: (value) => setState(() => _status = value),
-              options: [
-                for (final MapEntry(:key, :value) in _filters.entries)
-                  PlancheStatusOption<VisitStatus?>(value: key, label: value),
-              ],
-            ),
             if (items.isEmpty)
               const _Empty()
             else

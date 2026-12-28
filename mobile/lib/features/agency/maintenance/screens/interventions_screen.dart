@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/routes/app_routes.dart';
+import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_choice_chip.dart';
+import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
 import '../../../../core/widgets/underline_tabs.dart';
+import '../../models/agency_intervention.dart';
+import '../../shared/planche/planche.dart';
 import '../models/intervention_list.dart';
 import '../viewmodels/interventions_list_viewmodel.dart';
 import '../widgets/interventions_list.dart';
@@ -31,17 +33,18 @@ class const AgencyInterventionsScreen({super.key}) extends StatelessWidget {
       action: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppButton(
-            label: 'Urgence',
-            style: AppButtonStyle.ghost,
+          AppIconButton(
+            icon: Icons.warning_amber_rounded,
+            tooltip: 'Urgence',
+            color: context.palette.onDangerSoft,
             onPressed: () => Navigator.pushNamed<Object?>(
               context,
               RouteName.agencyEmergency,
             ),
           ),
-          AppButton(
-            label: 'Nouvelle',
-            style: AppButtonStyle.ghost,
+          AppIconButton(
+            icon: Icons.add_rounded,
+            tooltip: 'Nouvelle intervention',
             onPressed: () => _openThenReload(
               context,
               RouteName.agencyInterventionNew,
@@ -66,22 +69,23 @@ class const AgencyInterventionsScreen({super.key}) extends StatelessWidget {
               horizontal: AppSpacing.screenGutter,
               vertical: AppSpacing.sm,
             ),
-            child: ChipRow(
-              children: [
-                AppChoiceChip(
-                  label: 'Tous les statuts',
-                  selected: model.status == null,
-                  onSelected: () => model.selectStatus(null),
-                ),
-                for (final status in AgencyInterventionsViewModel.statusesOf(
-                  model.tab,
-                ))
-                  AppChoiceChip(
-                    label: status.label,
-                    selected: model.status == status,
-                    onSelected: () => model.selectStatus(status),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: PlancheStatusFilter<InterventionStatus?>(
+                options: [
+                  const PlancheFilterOption(
+                    value: null,
+                    label: 'Tous les statuts',
                   ),
-              ],
+                  for (final status in AgencyInterventionsViewModel.statusesOf(
+                    model.tab,
+                  ))
+                    PlancheFilterOption(value: status, label: status.label),
+                ],
+                selected: model.status,
+                isSet: model.status != null,
+                onSelected: model.selectStatus,
+              ),
             ),
           ),
         ],

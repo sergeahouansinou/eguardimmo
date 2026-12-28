@@ -9,6 +9,7 @@ import '../../auth/widgets/require_sign_in.dart';
 import '../models/listing.dart';
 import '../models/listing_requests.dart';
 import '../viewmodels/listing_detail_viewmodel.dart';
+import '../viewmodels/map_viewmodel.dart';
 import '../widgets/detail/detail_dock.dart';
 import '../widgets/detail/detail_hero.dart';
 import '../widgets/detail/detail_sections.dart';
@@ -104,9 +105,9 @@ class const _Content({required final ListingDetail listing})
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(
-            16,
             10,
-            16,
+            10,
+            10,
             96 + MediaQuery.paddingOf(context).bottom,
           ),
           child: Column(
@@ -128,8 +129,15 @@ class const _Content({required final ListingDetail listing})
               ),
               DetailLocation(
                 address: summary.address,
-                onMap: () =>
-                    RouterManager.go(Navigator.of(context), RouteName.map),
+                onMap: () {
+                  if (summary.location case final spot?) {
+                    context.read<MapViewModel>().showPlace(
+                      spot.latitude,
+                      spot.longitude,
+                    );
+                  }
+                  RouterManager.go(Navigator.of(context), RouteName.map);
+                },
               ),
             ],
           ),

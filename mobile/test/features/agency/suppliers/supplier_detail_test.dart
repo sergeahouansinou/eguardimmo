@@ -46,13 +46,13 @@ void main() {
       'Contrats (2)',
       'Astreinte plomberie',
       'Remplacement des serrures',
-      'Nouveau contrat',
       'Statut du fournisseur',
       'Suspendre',
       'Archiver ce fournisseur',
     ]) {
       expect(find.text(text), findsWidgets, reason: text);
     }
+    expect(find.byTooltip('Nouveau contrat'), findsOneWidget);
     expect(find.text('Réactiver'), findsNothing);
   });
 
@@ -130,14 +130,14 @@ void main() {
     );
     expect(find.text('Suspendre'), findsNothing);
     expect(find.byTooltip('Modifier le fournisseur'), findsNothing);
-    expect(find.text('Nouveau contrat'), findsNothing);
+    expect(find.byTooltip('Nouveau contrat'), findsNothing);
   });
 
   testWidgets('Nouveau contrat : ouvre le formulaire du fournisseur', (
     tester,
   ) async {
     final (app, _) = await _open(tester);
-    await tapAt(tester, find.text('Nouveau contrat'));
+    await tapAt(tester, find.byTooltip('Nouveau contrat'));
     expect(app.router.current.name, ContractRoutes.form);
     expect(find.text('Plomberie Marne & Fils'), findsWidgets);
   });

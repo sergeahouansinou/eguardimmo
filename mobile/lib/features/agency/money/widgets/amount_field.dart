@@ -16,6 +16,7 @@ class const AmountField({
   final bool required = true,
   final int? maxMinor,
   final String? errorText,
+  final bool signed = false,
 }) extends StatelessWidget {
   static int? read(TextEditingController controller, String currency) =>
       AmountParser.parse(controller.text, currency: currency);
@@ -31,14 +32,23 @@ class const AmountField({
       label: '$label ($symbol)',
       placeholder: decimals == 0 ? 'Ex. 150000' : 'Ex. 850,00',
       controller: controller,
-      keyboardType: TextInputType.numberWithOptions(decimal: decimals > 0),
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d\s.,]'))],
+      keyboardType: TextInputType.numberWithOptions(
+        decimal: decimals > 0,
+        signed: signed,
+      ),
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(
+          RegExp(signed ? r'[\d\s.,-]' : r'[\d\s.,]'),
+        ),
+      ],
       validator: (value) {
         final text = value?.trim() ?? '';
         if (text.isEmpty) return required ? 'Montant obligatoire' : null;
-        final minor = AmountParser.parse(text, currency: currency);
+        final minor = signed
+            ? AmountParser.parseSigned(text, currency: currency)
+            : AmountParser.parse(text, currency: currency);
         if (minor == null) return 'Montant invalide';
-        if (minor <= 0) return 'Le montant doit être positif';
+        if (!signed && minor <= 0) return 'Le montant doit être positif';
         if (maxMinor != null && minor > maxMinor!) {
           return 'Au plus ${Formatters.money(maxMinor!, currency: currency)}';
         }

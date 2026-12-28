@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/async_body.dart';
+import '../../../../core/widgets/date_wheel.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
@@ -124,7 +125,7 @@ class _FormBodyState() extends State<_FormBody> {
   }) async {
     final now = context.read<AppClock>().now();
     final initial = current ?? now;
-    final picked = await showDatePicker(
+    final picked = await showWheelDate(
       context: context,
       initialDate: initial.isBefore(first) ? first : initial,
       firstDate: first,

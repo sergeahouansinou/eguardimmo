@@ -22,7 +22,7 @@ class const AttachmentTray({
       container: true,
       label: 'Pièces à envoyer',
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
         child: Align(
           alignment: Alignment.centerLeft,
           child: Wrap(

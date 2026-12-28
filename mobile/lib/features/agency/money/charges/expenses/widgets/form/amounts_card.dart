@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../../../../core/utils/formatters.dart';
+import '../../../../widgets/choice_select.dart';
 import '../../models/expense_draft.dart';
 import '../../viewmodels/expense_form_controller.dart';
 import 'choice_widgets.dart';
@@ -89,16 +90,14 @@ class const AmountsCard({
           FieldStack(
             label: 'Rubrique récupérable',
             required: true,
-            bleed: true,
             error: errors.rubric,
-            child: ChipScroller(
-              children: [
+            child: ChoiceSelect<String>(
+              label: 'Rubrique récupérable',
+              value: draft.rubric,
+              onChanged: (key) => form.edit((d) => d.rubric = key),
+              options: [
                 for (final rubric in form.choices.rubrics)
-                  ExpenseChip(
-                    label: rubric.label,
-                    selected: draft.rubric == rubric.key,
-                    onTap: () => form.edit((d) => d.rubric = rubric.key),
-                  ),
+                  (rubric.key, rubric.label),
               ],
             ),
           ),

@@ -126,64 +126,85 @@ class _ExpensesScreenState()
             ),
         ],
       ),
-      body: AsyncBody<List<Expense>>(
-        state: viewModel.state,
-        onRetry: viewModel.load,
-        skeleton: SkeletonKind.list,
-        builder: (context, expenses) {
-          final listing = ExpenseListing.build(
-            expenses,
-            choices,
-            search: _search.text,
-            sort: viewModel.filter.sort,
-          );
-          final narrowed = active > 0 || _search.text.trim().isNotEmpty;
-          return RefreshIndicator(
-            onRefresh: viewModel.load,
-            child: ListView.builder(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(AppSpacing.screenGutter),
-              itemCount: listing.items.length + 1,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return _Header(
-                    search: _search,
-                    summary: listing.summary,
-                    error: writeError,
-                    narrowed: narrowed,
-                    onChanged: () => setState(() {}),
-                    onReset: () => _reset(viewModel),
-                    empty: listing.items.isEmpty
-                        ? ExpenseEmpty(
-                            title: narrowed
-                                ? 'Aucune dépense trouvée'
-                                : 'Aucune dépense enregistrée',
-                            message: narrowed
-                                ? 'Modifiez votre recherche ou vos filtres.'
-                                : 'Les dépenses saisies apparaîtront ici.',
-                          )
-                        : null,
-                  );
-                }
-                final expense = listing.items[index - 1];
-                return RuledItem(
-                  position: RuledPosition.of(index - 1, listing.items.length),
-                  child: ExpenseListItem(
-                    expense: expense,
-                    choices: choices,
-                    onOpen: () => _open(ChargesRoutes.expense, expense.id),
-                    onEdit: permissions.write
-                        ? () => _open(ChargesRoutes.expense, expense.id)
-                        : null,
-                    onCancel: permissions.write
-                        ? () => _cancel(viewModel, expense)
-                        : null,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenGutter,
+              AppSpacing.sm,
+              AppSpacing.screenGutter,
+              0,
+            ),
+            child: ExpenseSearchField(
+              controller: _search,
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          Expanded(
+            child: AsyncBody<List<Expense>>(
+              state: viewModel.state,
+              onRetry: viewModel.load,
+              skeleton: SkeletonKind.list,
+              builder: (context, expenses) {
+                final listing = ExpenseListing.build(
+                  expenses,
+                  choices,
+                  search: _search.text,
+                  sort: viewModel.filter.sort,
+                );
+                final narrowed = active > 0 || _search.text.trim().isNotEmpty;
+                return RefreshIndicator(
+                  onRefresh: viewModel.load,
+                  child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(AppSpacing.screenGutter),
+                    itemCount: listing.items.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return _Header(
+                          summary: listing.summary,
+                          error: writeError,
+                          narrowed: narrowed,
+                          onReset: () => _reset(viewModel),
+                          empty: listing.items.isEmpty
+                              ? ExpenseEmpty(
+                                  title: narrowed
+                                      ? 'Aucune dépense trouvée'
+                                      : 'Aucune dépense enregistrée',
+                                  message: narrowed
+                                      ? 'Modifiez votre recherche ou vos filtres.'
+                                      : 'Les dépenses saisies apparaîtront ici.',
+                                )
+                              : null,
+                        );
+                      }
+                      final expense = listing.items[index - 1];
+                      return RuledItem(
+                        position: RuledPosition.of(
+                          index - 1,
+                          listing.items.length,
+                        ),
+                        child: ExpenseListItem(
+                          expense: expense,
+                          choices: choices,
+                          onOpen: () =>
+                              _open(ChargesRoutes.expense, expense.id),
+                          onEdit: permissions.write
+                              ? () => _open(ChargesRoutes.expense, expense.id)
+                              : null,
+                          onCancel: permissions.write
+                              ? () => _cancel(viewModel, expense)
+                              : null,
+                        ),
+                      );
+                    },
                   ),
                 );
               },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
@@ -239,11 +260,9 @@ class const _FilterButton({
 }
 
 class const _Header({
-  required final TextEditingController search,
   required final String summary,
   required final String? error,
   required final bool narrowed,
-  required final VoidCallback onChanged,
   required final VoidCallback onReset,
   required final Widget? empty,
 }) extends StatelessWidget {
@@ -257,7 +276,6 @@ class const _Header({
           InlineMessage(message: error!),
           const SizedBox(height: AppSpacing.md),
         ],
-        ExpenseSearchField(controller: search, onChanged: (_) => onChanged()),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           child: ActionRow(

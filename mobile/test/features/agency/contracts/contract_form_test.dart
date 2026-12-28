@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fakes.dart';
 import '../../../helpers/harness.dart';
+import '../../../helpers/wheel.dart';
 import '../suppliers/suppliers_harness.dart';
 
 Future<(Harness, SuppliersApi)> _open(
@@ -23,6 +24,16 @@ Future<(Harness, SuppliersApi)> _open(
   textScale: textScale,
 );
 
+Future<void> pickDay(WidgetTester tester, String label, DateTime day) async {
+  await tapAt(
+    tester,
+    find.byWidgetPredicate(
+      (widget) => widget is PlancheSelectField && widget.semanticLabel == label,
+    ),
+  );
+  await pickOnWheel(tester, day);
+}
+
 Future<Harness> _openFromSupplier(WidgetTester tester) async {
   final (app, _) = await openSuppliers(
     tester,
@@ -30,7 +41,7 @@ Future<Harness> _openFromSupplier(WidgetTester tester) async {
     arguments: args(supplierId),
     size: const Size(390, 3200),
   );
-  await tapAt(tester, find.text('Nouveau contrat'));
+  await tapAt(tester, find.byTooltip('Nouveau contrat'));
   return app;
 }
 
@@ -38,11 +49,11 @@ Future<void> _fillRequired(WidgetTester tester) async {
   await tapAt(tester, find.text('Plomberie Marne & Fils'));
   await fill(tester, 'Titre du contrat…', 'Contrôle électrique');
   await fill(tester, '0,00', '640');
-  await fillAt(tester, 'JJ/MM/AAAA', 0, '01/01/2027');
+  await pickDay(tester, 'Date de début', DateTime(2027));
 }
 
 void main() {
-  testWidgets('création : sections, fournisseurs, chips et compteur', (
+  testWidgets('création : sections, fournisseurs, sélecteurs et compteur', (
     tester,
   ) async {
     await _open(tester);
@@ -55,11 +66,9 @@ void main() {
       'Humidex Assèchement',
       'Contrat',
       'Aucune (contrat général)',
-      'Résidence Voisin',
       'Financier',
       'Fréquence',
       'Mensuel',
-      'Annuel',
       'Période',
       'Renouvellement',
       'Renouvellement automatique',
@@ -99,8 +108,10 @@ void main() {
     final app = await _openFromSupplier(tester);
     await fill(tester, 'Titre du contrat…', 'Contrôle électrique');
     await fill(tester, '0,00', '640');
-    await fillAt(tester, 'JJ/MM/AAAA', 0, '01/01/2027');
+    await pickDay(tester, 'Date de début', DateTime(2027));
+    await tapAt(tester, find.text('Mensuel'));
     await tapAt(tester, find.text('Annuel'));
+    await tapAt(tester, find.text('Aucune (contrat général)'));
     await tapAt(tester, find.text('Résidence Voisin'));
     await tapAt(tester, find.byType(PlancheSwitch));
     await fill(tester, '30', '30');
@@ -135,7 +146,7 @@ void main() {
   ) async {
     final (app, _) = await _open(tester);
     await _fillRequired(tester);
-    await fillAt(tester, 'JJ/MM/AAAA', 1, '01/12/2026');
+    await pickDay(tester, 'Date de fin', DateTime(2026, 12));
     expect(
       find.text('La date de fin doit être valide et postérieure au début.'),
       findsOneWidget,
@@ -255,6 +266,7 @@ void main() {
     expect(find.text('Chargement impossible'), findsOneWidget);
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
+    await tapAt(tester, find.text('Aucune (contrat général)'));
     expect(find.text('Résidence Voisin'), findsOneWidget);
   });
 

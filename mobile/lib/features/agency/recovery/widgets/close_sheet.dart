@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../forms/select_field.dart';
 import '../models/case_commands.dart';
 import '../models/recovery_enums.dart';
 import 'field_set.dart';
-import 'recovery_controls.dart';
 import 'recovery_icons.dart';
 
 /// Clôture définitive : dossier clôturé ou créance irrécouvrable, avec un
@@ -18,7 +18,7 @@ class const CloseSheet({super.key}) extends StatefulWidget {
 class _CloseSheetState() extends State<CloseSheet> {
   final _reason = TextEditingController();
   CaseStatus _outcome = CaseStatus.closed;
-  int _picked = -1;
+  String? _picked;
 
   @override
   void dispose() {
@@ -28,13 +28,13 @@ class _CloseSheetState() extends State<CloseSheet> {
 
   void _setOutcome(CaseStatus outcome) => setState(() {
     _outcome = outcome;
-    _picked = -1;
+    _picked = null;
     _reason.clear();
   });
 
-  void _pick(int index, String reason) => setState(() {
-    _picked = index;
-    _reason.text = reason;
+  void _pick(String? reason) => setState(() {
+    _picked = reason;
+    _reason.text = reason ?? '';
   });
 
   void _submit() {
@@ -73,28 +73,24 @@ class _CloseSheetState() extends State<CloseSheet> {
             index == 0 ? CaseStatus.closed : CaseStatus.uncollectible,
           ),
         ),
+        SelectField<String>(
+          label: 'Motif',
+          options: [
+            for (final reason in reasons)
+              SelectOption(value: reason, label: reason),
+          ],
+          value: _picked,
+          onChanged: _pick,
+        ),
         FieldSet(
           children: [
-            FieldBlock(
-              label: 'Motif',
-              child: PillScroller(
-                children: [
-                  for (var i = 0; i < reasons.length; i++)
-                    ChoicePill(
-                      label: reasons[i],
-                      selected: _picked == i,
-                      onSelected: () => _pick(i, reasons[i]),
-                    ),
-                ],
-              ),
-            ),
             FieldInline(
               label: 'Précision (facultatif)',
               child: FieldText(
                 controller: _reason,
                 placeholder: 'Motif libre',
                 maxLength: 255,
-                onChanged: (_) => setState(() => _picked = -1),
+                onChanged: (_) => setState(() => _picked = null),
               ),
             ),
           ],

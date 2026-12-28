@@ -36,6 +36,16 @@ class const _Board() extends StatelessWidget {
       onActiveChanged: tickets.setActive,
       child: PlancheScaffold(
         title: 'Service client',
+        actions: [
+          PlancheIconButton(
+            icon: PlancheIcons.plus,
+            label: 'Nouvelle demande',
+            onPressed: () => Navigator.pushNamed<Object?>(
+              context,
+              RouteName.newSupportTicket,
+            ),
+          ),
+        ],
         body: PlancheLoadBody<ListPage<TicketSummary>>(
           state: tickets.state,
           onRetry: tickets.load,
@@ -78,15 +88,6 @@ class const _Tickets({
               subtitle: 'WhatsApp, appel ou e-mail',
               icon: PlancheIcons.chatBubble2,
               onTap: () => showServiceClientSheet(context),
-            ),
-            PlancheRow(
-              title: 'Nouvelle demande',
-              subtitle: 'Écrire au support depuis l’application',
-              icon: PlancheIcons.plus,
-              onTap: () => Navigator.pushNamed<Object?>(
-                context,
-                RouteName.newSupportTicket,
-              ),
             ),
           ],
         ),

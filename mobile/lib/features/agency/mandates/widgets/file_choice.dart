@@ -43,12 +43,12 @@ Future<ChosenFile?> showFileChoice(
           ),
           if (files.uploadError case final message?)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
               child: Text(message, style: KitText.error),
             ),
           if (library.any((file) => file.readable)) ...[
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
               child: Text(
                 'Ou une pièce déjà déposée pour ce mandat',
                 style: KitText.sub,

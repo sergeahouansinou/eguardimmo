@@ -6,13 +6,12 @@ import '../../../../core/routes/route_args.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/amount_input.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/async_body.dart';
-import '../../../../core/widgets/form_sheet.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
+import '../../forms/select_field.dart';
 import '../models/emergency_draft.dart';
 import '../models/form_references.dart';
 import '../viewmodels/emergency_form_viewmodel.dart';
@@ -147,7 +146,6 @@ class _EmergencyScreenState() extends State<EmergencyScreen> {
     EmergencyFormViewModel form,
     EmergencyReferences references,
   ) {
-    final theme = Theme.of(context);
     return Form(
       key: _form,
       child: SingleChildScrollView(
@@ -177,31 +175,19 @@ class _EmergencyScreenState() extends State<EmergencyScreen> {
               title: const Text('Parties communes de l’immeuble'),
               onChanged: (value) => setState(() => _commonArea = value),
             ),
-            Text('Nature', style: theme.textTheme.labelLarge),
-            const SizedBox(height: AppSpacing.sm),
-            ChoiceWrap(
-              children: [
+            SelectField<NatureTerm>(
+              label: 'Nature',
+              value: _nature,
+              errorText: _natureError,
+              options: [
                 for (final nature in references.natures)
-                  AppChoiceChip(
-                    label: nature.label,
-                    selected: nature == _nature,
-                    onSelected: () => setState(() {
-                      _nature = nature;
-                      _natureError = null;
-                    }),
-                  ),
+                  SelectOption(value: nature, label: nature.label),
               ],
+              onChanged: (nature) => setState(() {
+                _nature = nature;
+                _natureError = null;
+              }),
             ),
-            if (_natureError case final message?)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: Text(
-                  message,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.error,
-                  ),
-                ),
-              ),
             const SizedBox(height: AppSpacing.md),
             AppTextField(
               label: 'Titre',
@@ -252,22 +238,16 @@ class _EmergencyScreenState() extends State<EmergencyScreen> {
               },
             ),
             const SizedBox(height: AppSpacing.md),
-            Text('Prestataire à mobiliser', style: theme.textTheme.labelLarge),
-            const SizedBox(height: AppSpacing.sm),
-            ChoiceWrap(
-              children: [
-                AppChoiceChip(
-                  label: 'Aucun pour l’instant',
-                  selected: _supplier == null,
-                  onSelected: () => setState(() => _supplier = null),
-                ),
+            SelectField<EmergencySupplier?>(
+              label: 'Prestataire à mobiliser',
+              value: _supplier,
+              searchFrom: 1,
+              options: [
+                const SelectOption(value: null, label: 'Aucun pour l’instant'),
                 for (final supplier in references.suppliers)
-                  AppChoiceChip(
-                    label: supplier.name,
-                    selected: _supplier == supplier,
-                    onSelected: () => setState(() => _supplier = supplier),
-                  ),
+                  SelectOption(value: supplier, label: supplier.name),
               ],
+              onChanged: (supplier) => setState(() => _supplier = supplier),
             ),
             const SizedBox(height: AppSpacing.lg),
             AppButton(

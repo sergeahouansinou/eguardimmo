@@ -26,7 +26,7 @@ Future<PropertyAction?> showPropertySheet(
         children: [
           Container(
             constraints: const BoxConstraints(minHeight: 48),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             alignment: Alignment.centerLeft,
             child: Semantics(
               header: true,
@@ -49,7 +49,7 @@ Future<PropertyAction?> showPropertySheet(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 52),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
                     spacing: 12,
                     children: [

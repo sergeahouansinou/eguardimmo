@@ -10,8 +10,8 @@ import '../../models/listing_report.dart';
 import '../../services/agencies_service.dart';
 import '../../services/marketplace_service.dart';
 import '../../viewmodels/report_form_viewmodel.dart';
-import '../home/home_category_chips.dart';
 import '../home/home_segments.dart';
+import '../home/home_select.dart';
 import '../home/home_style.dart';
 import '../home/home_toast.dart';
 
@@ -45,6 +45,7 @@ Future<bool> _showReport(
 }) async {
   final outcome = await showAppSheet<ReportOutcome>(
     context,
+    pinnedHeader: true,
     builder: (_) =>
         ChangeNotifierProvider(create: create, child: const ReportSheet()),
   );
@@ -87,11 +88,9 @@ class _ReportSheetState() extends State<ReportSheet> {
     final title = form.target == ReportTarget.listing
         ? 'Signaler cette annonce'
         : 'Signaler cette agence';
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return PinnedSheetBody(
       spacing: AppSpacing.md,
-      children: [
+      header: [
         Row(
           spacing: AppSpacing.sm,
           children: [
@@ -117,6 +116,30 @@ class _ReportSheetState() extends State<ReportSheet> {
             ),
           ],
         ),
+      ],
+      footer: [
+        Row(
+          spacing: AppSpacing.sm,
+          children: [
+            Expanded(
+              child: AppButton(
+                label: 'Annuler',
+                style: AppButtonStyle.outline,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            Expanded(
+              child: AppButton(
+                label: 'Envoyer',
+                style: AppButtonStyle.danger,
+                loading: form.busy,
+                onPressed: () => _submit(form),
+              ),
+            ),
+          ],
+        ),
+      ],
+      children: [
         if (!form.targetFixed)
           HomeSegments<ReportTarget>(
             label: 'Objet du signalement',
@@ -124,10 +147,7 @@ class _ReportSheetState() extends State<ReportSheet> {
               for (final target in ReportTarget.values) (target, target.label),
             ],
             selected: form.target,
-            allowClear: false,
-            onSelected: (target) {
-              if (target != null) form.chooseTarget(target);
-            },
+            onSelected: form.chooseTarget,
           ),
         Text(
           'Votre signalement sera examiné par notre équipe de modération.',
@@ -138,18 +158,15 @@ class _ReportSheetState() extends State<ReportSheet> {
           spacing: AppSpacing.xs,
           children: [
             Text('Motif du signalement *', style: theme.textTheme.labelLarge),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final reason in ReportReason.values)
-                  HomeChoiceChip(
-                    label: reason.label,
-                    selected: form.reason == reason,
-                    danger: true,
-                    onTap: () => form.chooseReason(reason),
-                  ),
-              ],
+            HomeSelect(
+              label: 'Motif du signalement',
+              placeholder: 'Choisir un motif',
+              options: [for (final reason in ReportReason.values) reason.label],
+              selected: form.reason == null
+                  ? -1
+                  : ReportReason.values.indexOf(form.reason!),
+              onSelected: (index) =>
+                  form.chooseReason(ReportReason.values[index]),
             ),
             if (form.missingReason)
               Text(
@@ -173,26 +190,6 @@ class _ReportSheetState() extends State<ReportSheet> {
           onChanged: form.describe,
         ),
         if (form.error != null) InlineMessage(message: form.error!),
-        Row(
-          spacing: AppSpacing.sm,
-          children: [
-            Expanded(
-              child: AppButton(
-                label: 'Annuler',
-                style: AppButtonStyle.outline,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-            Expanded(
-              child: AppButton(
-                label: 'Envoyer',
-                style: AppButtonStyle.danger,
-                loading: form.busy,
-                onPressed: () => _submit(form),
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }

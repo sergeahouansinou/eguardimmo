@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/api_fixtures.dart';
 import '../../../helpers/fakes.dart';
+import '../money/select_helper.dart';
 import 'reports_harness.dart';
 
 const _tall = Size(390, 2400);
@@ -142,13 +143,13 @@ void main() {
       tester,
     ) async {
       await pumpReports(tester, size: _tall);
-      await _tap(tester, find.text('Finances'));
+      await choose(tester, 'Catégorie', 'Finances');
       expect(find.text('William Gimenez'), findsNothing);
       expect(find.text('Impayés'), findsOneWidget);
-      await _tap(tester, find.text('Propriétaires'));
+      await choose(tester, 'Catégorie', 'Propriétaires');
       expect(find.text('Impayés'), findsNothing);
       expect(find.text('William Gimenez'), findsNWidgets(2));
-      await _tap(tester, find.text('Tous'));
+      await choose(tester, 'Catégorie', 'Tous');
       expect(find.text('Impayés'), findsOneWidget);
     });
 
@@ -306,14 +307,24 @@ void main() {
         expect(find.textContaining('Aucun compte rendu à exporter'), findsOne);
       });
 
-      testWidgets('balance âgée : indisponible côté serveur, annoncé', (
+      testWidgets('pas de balance âgée : le serveur n’a pas ce fichier', (
+        tester,
+      ) async {
+        await pumpReports(tester, size: _tall);
+        await _tap(tester, find.byTooltip('Exporter'));
+        expect(find.textContaining('Balance âgée des impayés'), findsNothing);
+      });
+
+      testWidgets('relevé du compte propriétaire : fichier du serveur', (
         tester,
       ) async {
         final app = await pumpReports(tester, size: _tall);
         await _tap(tester, find.byTooltip('Exporter'));
-        await _tap(tester, find.text('Balance âgée des impayés (CSV)'));
-        expect(app.sharer.shared, isEmpty);
-        expect(find.textContaining('pas d’export disponible'), findsOneWidget);
+        await _tap(tester, find.text('Relevé du compte propriétaire (CSV)'));
+        expect(app.sharer.shared.single.mimeType, 'text/csv');
+        final call = app.api.calls.lastWhere((c) => c.method == 'DOWNLOAD');
+        expect(call.path, contains('/statement?'));
+        expect(call.path, contains('format=csv'));
       });
 
       testWidgets('Fermer referme la feuille sans export', (tester) async {

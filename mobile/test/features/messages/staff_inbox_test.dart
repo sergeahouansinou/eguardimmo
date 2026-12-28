@@ -5,8 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/fakes.dart';
 import 'staff_api.dart';
 
+Future<void> _openTypes(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Type de conversation'));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _openTeamTab(WidgetTester tester) async {
-  await tester.ensureVisible(find.text('Équipe (2)'));
+  await _openTypes(tester);
   await tester.tap(find.text('Équipe (2)'));
   await tester.pumpAndSettle();
 }
@@ -18,8 +23,11 @@ void main() {
     ) async {
       final harness = await pumpAgency(tester, StaffBackend().handle);
       expect(find.text('Locataires (3)'), findsOneWidget);
+      await _openTypes(tester);
       expect(find.text('Mandants (1)'), findsOneWidget);
       expect(find.text('Équipe (2)'), findsOneWidget);
+      await tester.tapAt(const Offset(2, 2));
+      await tester.pumpAndSettle();
       expect(find.byTooltip('Nouvelle conversation'), findsOneWidget);
       expect(find.textContaining('Pas d’ouverture'), findsNothing);
       expect(find.textContaining('site'), findsNothing);
@@ -133,6 +141,7 @@ void main() {
       tester,
     ) async {
       final harness = await pumpAgency(tester, StaffBackend().handle);
+      await _openTypes(tester);
       await tester.tap(find.text('Mandants (1)'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Nouvelle conversation'));

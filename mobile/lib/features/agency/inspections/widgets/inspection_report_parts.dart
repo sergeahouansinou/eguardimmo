@@ -103,7 +103,7 @@ class const ReportPdfFrame(final InspectionReport report, {super.key})
         children: [
           Container(
             color: PlancheColors.card,
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             child: Row(
               spacing: 10,
               children: [

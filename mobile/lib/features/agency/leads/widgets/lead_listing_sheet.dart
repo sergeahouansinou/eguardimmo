@@ -28,7 +28,7 @@ Future<LeadListingOption?> showLeadListingSheet(
             child: SingleChildScrollView(
               child: switch (viewModel.state) {
                 _ when options != null && options.isEmpty => Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 16),
                   child: Text(
                     'Aucune annonce disponible. Créez une annonce pour y rattacher un lead.',
                     style: KitText.sub,
@@ -46,7 +46,7 @@ Future<LeadListingOption?> showLeadListingSheet(
                   ],
                 ),
                 Failed<List<LeadListingOption>>(:final message) => Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 4,
@@ -104,7 +104,7 @@ class const _OptionRow({
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 60),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Row(
               spacing: 10,
               children: [

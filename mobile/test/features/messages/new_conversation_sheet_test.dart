@@ -46,8 +46,12 @@ void main() {
       await _openSheet(tester);
       expect(find.text('Rechercher un utilisateur…'), findsOneWidget);
       expect(find.text('Locataire'), findsWidgets);
+      await tester.tap(find.byType(PlancheSelectField<ThreadKind>));
+      await tester.pumpAndSettle();
       expect(find.text('Mandant'), findsWidgets);
       expect(find.text('Équipe'), findsWidgets);
+      await tester.tap(find.text('Locataire').last);
+      await tester.pumpAndSettle();
       await _pick(tester, 'Awa Kpossou');
       await _fill(tester);
       await _start(tester);

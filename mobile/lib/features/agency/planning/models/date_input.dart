@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-/// Saisie JJ/MM/AAAA et HH:MM des formulaires du planning ; le serveur
+/// Saisie JJ/MM/AAAA des formulaires du planning ; le serveur
 /// revalide tout.
 abstract final class DateInput() {
   static final RegExp _pattern = RegExp(r'^(\d{2})/(\d{2})/(\d{4})$');
@@ -22,12 +22,6 @@ abstract final class DateInput() {
       '${date.month.toString().padLeft(2, '0')}/${date.year}';
 }
 
-abstract final class TimeInput() {
-  static final RegExp _pattern = RegExp(r'^([01]\d|2[0-3]):([0-5]\d)$');
-
-  static bool isValid(String text) => _pattern.hasMatch(text.trim());
-}
-
 /// Insère les « / » pendant la frappe d'une date JJ/MM/AAAA.
 class DateSlashFormatter() extends TextInputFormatter {
   @override
@@ -43,25 +37,6 @@ class DateSlashFormatter() extends TextInputFormatter {
       buffer.write(capped[i]);
     }
     final text = buffer.toString();
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
-  }
-}
-
-/// Insère le « : » pendant la frappe d'une heure HH:MM.
-class TimeColonFormatter() extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final digits = newValue.text.replaceAll(RegExp(r'\D'), '');
-    final capped = digits.length > 4 ? digits.substring(0, 4) : digits;
-    final text = capped.length > 2
-        ? '${capped.substring(0, 2)}:${capped.substring(2)}'
-        : capped;
     return TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),

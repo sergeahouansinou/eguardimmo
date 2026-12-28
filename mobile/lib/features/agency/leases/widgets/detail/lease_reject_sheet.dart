@@ -73,11 +73,11 @@ class _RejectSheetState() extends State<_RejectSheet> {
         ),
         if (_error != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            padding: const EdgeInsets.fromLTRB(10, 4, 10, 0),
             child: Text(_error!, style: KitText.error),
           ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
           child: Row(
             spacing: 8,
             children: [
@@ -121,7 +121,7 @@ class const _ReasonRow({
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Row(
             spacing: 12,
             children: [

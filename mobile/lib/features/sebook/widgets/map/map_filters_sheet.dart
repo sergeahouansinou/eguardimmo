@@ -7,6 +7,7 @@ import '../../models/amenity.dart';
 import '../../models/listing_enums.dart';
 import '../../models/listing_filters.dart';
 import '../home/home_filter_parts.dart';
+import '../home/home_select.dart';
 import '../home/home_style.dart';
 import 'map_filter_parts.dart';
 import 'map_sheet.dart';
@@ -128,11 +129,6 @@ class _MapFiltersSheetState() extends State<MapFiltersSheet> {
     _change(_draft.copyWith(guests: next <= 1 ? null : next));
   }
 
-  void _apply() {
-    if (_priceInvalid) return;
-    Navigator.of(context).pop(_draft);
-  }
-
   @override
   void dispose() {
     _timer?.cancel();
@@ -156,7 +152,7 @@ class _MapFiltersSheetState() extends State<MapFiltersSheet> {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
+                  horizontal: 10,
                   vertical: 12,
                 ),
                 child: Text(
@@ -179,7 +175,7 @@ class _MapFiltersSheetState() extends State<MapFiltersSheet> {
         ),
         Flexible(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
@@ -205,22 +201,34 @@ class _MapFiltersSheetState() extends State<MapFiltersSheet> {
                           ),
                       ],
                     ),
-                    MapChipsField(
-                      label: 'Type de bien',
-                      chips: [
-                        MapChoiceChip(
-                          label: 'Tous',
-                          selected: _draft.category == null,
-                          onTap: () => _change(_draft.copyWith(category: null)),
-                        ),
-                        for (final category in ListingCategory.values)
-                          MapChoiceChip(
-                            label: category.singular,
-                            selected: _draft.category == category,
-                            onTap: () =>
-                                _change(_draft.copyWith(category: category)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      child: FilterRow(
+                        label: 'Type de bien',
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: HomeSelect(
+                            label: 'Type de bien',
+                            options: [
+                              'Tous',
+                              for (final category in ListingCategory.values)
+                                category.singular,
+                            ],
+                            selected: switch (_draft.category) {
+                              null => 0,
+                              final value =>
+                                ListingCategory.values.indexOf(value) + 1,
+                            },
+                            onSelected: (index) => _change(
+                              _draft.copyWith(
+                                category: index == 0
+                                    ? null
+                                    : ListingCategory.values[index - 1],
+                              ),
+                            ),
                           ),
-                      ],
+                        ),
+                      ),
                     ),
                     MapPriceField(
                       min: _min,
@@ -253,8 +261,8 @@ class _MapFiltersSheetState() extends State<MapFiltersSheet> {
                 ),
                 FilterApplyButton(
                   label: _applyLabel,
-                  enabled: true,
-                  onTap: _apply,
+                  enabled: !_priceInvalid,
+                  onTap: () => Navigator.of(context).pop(_draft),
                 ),
               ],
             ),

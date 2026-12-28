@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/routes/app_routes.dart';
 import '../../org_ui/ag_badge.dart';
 import '../../org_ui/ag_buttons.dart';
 import '../../org_ui/ag_page.dart';
@@ -12,26 +11,12 @@ import '../widgets/access_sheet.dart';
 import '../widgets/rights_gate.dart';
 import '../widgets/role_presentation.dart';
 
-const _noCustomIcon = IconData(0xf48c, fontFamily: 'AuthIcons');
-
 /// Planche 170 : gestion des rôles. Le serveur n'a que quatre rôles système.
 class const RolesScreen({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final canManage = context.canManageTeam;
     return AgPage(
       title: 'Gestion des rôles',
-      actions: [
-        if (canManage)
-          AgIconButton(
-            icon: AgIcons.plus,
-            label: 'Nouveau rôle',
-            color: AgC.accent,
-            size: 24,
-            onPressed: () =>
-                Navigator.pushNamed<Object?>(context, RouteName.agencyRoleForm),
-          ),
-      ],
       children: [
         const AgSection(title: 'Rôles système'),
         RightsGate(
@@ -41,20 +26,6 @@ class const RolesScreen({super.key}) extends StatelessWidget {
                 _SystemRole(role: role, matrix: matrix),
             ],
           ),
-        ),
-        const AgSection(title: 'Rôles personnalisés'),
-        AgCard(
-          alignment: CrossAxisAlignment.center,
-          padding: const EdgeInsets.all(20),
-          children: [
-            Icon(_noCustomIcon, size: 32, color: AgC.muted),
-            Text('Aucun rôle personnalisé', style: AgText.title),
-            Text(
-              'Créez un rôle avec des accès sur mesure.',
-              textAlign: TextAlign.center,
-              style: AgText.caption,
-            ),
-          ],
         ),
       ],
     );

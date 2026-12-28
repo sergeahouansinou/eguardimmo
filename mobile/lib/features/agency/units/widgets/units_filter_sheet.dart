@@ -62,14 +62,14 @@ class const _FilterContent({
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+          padding: const EdgeInsets.fromLTRB(10, 20, 10, 12),
           child: Semantics(
             header: true,
             child: Text('Filtrer les unités', style: AgText.sheetTitle),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,

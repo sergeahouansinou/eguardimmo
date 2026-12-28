@@ -99,11 +99,28 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Support en ligne'), findsNothing);
-      expect(find.text('Nouvelle demande'), findsOneWidget);
+      expect(find.byTooltip('Nouvelle demande'), findsOneWidget);
       failing = false;
       await tester.tap(find.text('Réessayer'));
       await tester.pumpAndSettle();
       expect(find.text('Support en ligne'), findsOneWidget);
+    });
+
+    testWidgets('« + » ouvre la saisie d’une nouvelle demande', (tester) async {
+      final harness = await pumpAsProfile(
+        tester,
+        profile: TestProfile.tenant,
+        handler: _supportApi,
+        location: RouteName.support,
+      );
+      await tester.tap(find.byTooltip('Nouvelle demande'));
+      await tester.pumpAndSettle();
+      expect(harness.router.current.name, RouteName.newSupportTicket);
+      expect(find.byTooltip('Retour'), findsOneWidget);
+      expect(
+        find.text('Envoyer la demande', skipOffstage: false),
+        findsOneWidget,
+      );
     });
 
     testWidgets('aucune demande : invitation à en ouvrir une', (tester) async {

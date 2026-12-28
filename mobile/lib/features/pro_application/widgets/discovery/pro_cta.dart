@@ -16,9 +16,9 @@ class const ProCta({super.key, required final VoidCallback onPressed})
       color: ProColors.deep,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          16,
+          10,
           12,
-          16,
+          10,
           math.max(24, MediaQuery.paddingOf(context).bottom),
         ),
         child: Column(

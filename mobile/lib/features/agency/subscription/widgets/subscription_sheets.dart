@@ -35,7 +35,7 @@ Future<bool> showPlanConfirm(
       children: [
         AgSheetTitle(title: 'Choisir la formule ${plan.name} ?'),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
@@ -99,7 +99,7 @@ Future<PaymentMethodChoice?> showPaymentMethodSheet(
             : 'Ajouter un moyen de paiement',
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+        padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
         child: Text(
           'Vous serez redirigé vers notre prestataire de paiement sécurisé.',
           style: AgText.caption,

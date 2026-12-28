@@ -17,6 +17,7 @@ Future<PartySummary?> pickParty(BuildContext context) {
   final session = context.read<InvoicingSession>();
   return showAppSheet<PartySummary>(
     context,
+    pinnedHeader: true,
     builder: (_) => ChangeNotifierProvider(
       create: (_) =>
           PartySearchViewModel(session.lookup, session.organization)..load(),
@@ -61,9 +62,8 @@ class _PartyPickerState() extends State<_PartyPicker> {
   @override
   Widget build(BuildContext context) {
     final model = context.watch<PartySearchViewModel>();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return PinnedSheetBody(
+      header: [
         Text(
           'Destinataire de la facture',
           style: Theme.of(context).textTheme.titleLarge,
@@ -76,6 +76,8 @@ class _PartyPickerState() extends State<_PartyPicker> {
           textInputAction: TextInputAction.search,
         ),
         const SizedBox(height: AppSpacing.md),
+      ],
+      children: [
         LookupResults<PartySummary>(
           state: model.state,
           onRetry: model.load,

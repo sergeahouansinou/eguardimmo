@@ -125,7 +125,7 @@ class _VideoCommentsSheetState() extends State<VideoCommentsSheet> {
             ),
             if (comments.error != null && page != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
@@ -164,7 +164,7 @@ class const _Header({required final int total}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+      padding: const EdgeInsets.fromLTRB(10, 6, 8, 6),
       child: Row(
         children: [
           Expanded(
@@ -230,7 +230,7 @@ class const _Body({
     }
     return ListView.separated(
       controller: scroll,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       itemCount: page.items.length,
       separatorBuilder: (_, _) => const SizedBox(height: 14),
       itemBuilder: (context, index) {
@@ -255,7 +255,7 @@ class const _Message({
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 40),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -293,7 +293,7 @@ class const _Loading() extends StatelessWidget {
       child: ExcludeSemantics(
         child: VideoPulse(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Column(
               spacing: 14,
               children: [

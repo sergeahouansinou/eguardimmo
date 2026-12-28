@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/brightness.dart';
-import '../../../../core/theme/tokens.dart';
 import '../../kit/kit_controls.dart';
 import '../../kit/kit_fields.dart';
 import '../../kit/kit_style.dart';
 import '../display/mandate_labels.dart';
 import '../models/mandate_commands.dart';
+import 'reason_field.dart';
 import 'sheet_parts.dart';
 
 const _reasons = [
@@ -101,17 +100,10 @@ class _EndSheetState() extends State<EndSheet> {
           KitFieldColumn(
             label: 'Motif',
             required: true,
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (var i = 0; i < _reasons.length; i++)
-                  _Chip(
-                    label: _reasons[i],
-                    selected: i == _reason,
-                    onTap: () => setState(() => _reason = i),
-                  ),
-              ],
+            child: ReasonField(
+              reasons: _reasons,
+              selected: _reason,
+              onSelected: (index) => setState(() => _reason = index),
             ),
           ),
           ConstrainedBox(
@@ -152,50 +144,5 @@ class _EndSheetState() extends State<EndSheet> {
         ],
       ),
     ],
-  );
-}
-
-class const _Chip({
-  required final String label,
-  required final bool selected,
-  required final VoidCallback onTap,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: label,
-    excludeSemantics: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        height: 30,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: selected
-              ? EgBrightness.pick(
-                  const Color(0xFFEDF5F7),
-                  EgTokens.darkActionSubtle,
-                )
-              : KitColors.card,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(
-            color: selected ? KitColors.accent : KitColors.border,
-          ),
-        ),
-        child: Center(
-          widthFactor: 1,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected ? KitColors.accentDark : KitColors.text2,
-            ),
-          ),
-        ),
-      ),
-    ),
   );
 }

@@ -10,8 +10,8 @@ import '../../viewmodels/favorites_viewmodel.dart';
 import '../favorite_button.dart';
 import '../visit_sheet.dart';
 import 'home_style.dart';
+import 'listing_cover.dart';
 import 'listing_link.dart';
-import 'listing_placeholder.dart';
 import 'post_action.dart';
 
 /// Annonce en liste compacte (onglet Annonces) : vignette, prix, titre,
@@ -79,12 +79,7 @@ class const HomeListingRow({super.key, required final ListingSummary listing})
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              const ClipRRect(
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(8),
-                                ),
-                                child: ListingPlaceholder(),
-                              ),
+                              ListingCover(url: listing.coverUrl, radius: 8),
                               if (_isNew)
                                 const Positioned(
                                   left: 6,

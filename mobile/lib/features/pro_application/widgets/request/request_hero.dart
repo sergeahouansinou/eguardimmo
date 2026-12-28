@@ -94,7 +94,7 @@ class _RequestHeroState()
       ),
     };
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      padding: const EdgeInsets.fromLTRB(10, 24, 10, 20),
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(12),

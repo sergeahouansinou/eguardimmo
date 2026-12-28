@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/action_row.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/async_body.dart';
+import '../../../../core/widgets/confirm_sheet.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
 import '../../../../core/widgets/write_reporting.dart';
@@ -106,6 +107,20 @@ class _CaseDetailScreenState()
       fileName: '${bundle.number}.pdf',
       load: () => media.document(viewModel.bundlePath(bundle)),
     );
+  }
+
+  Future<void> _revoke(
+    CaseDetailViewModel viewModel,
+    Transmission transmission,
+  ) async {
+    final confirmed = await confirmAction(
+      context,
+      title: 'Révoquer le lien ?',
+      message: 'Le destinataire ne pourra plus ouvrir le dossier de pièces avec ce lien.',
+      confirmLabel: 'Révoquer le lien',
+    );
+    if (!confirmed || !mounted) return;
+    await report(() => viewModel.revoke(transmission), 'Lien révoqué');
   }
 
   Future<void> _transmit(CaseDetailViewModel viewModel, Bundle bundle) async {
@@ -247,8 +262,7 @@ class _CaseDetailScreenState()
                         canSend: editable,
                         onDownload: () => _download(viewModel, bundle),
                         onTransmit: () => _transmit(viewModel, bundle),
-                        onRevoke: (t) =>
-                            report(() => viewModel.revoke(t), 'Lien révoqué'),
+                        onRevoke: (t) => _revoke(viewModel, t),
                         onResend: (t) =>
                             report(() => viewModel.resend(t), 'Lien renvoyé'),
                       ),

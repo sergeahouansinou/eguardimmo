@@ -6,6 +6,7 @@ import '../../../../../core/state/idempotent_writes.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_sheet.dart';
 import '../../models/amount_parser.dart';
+import '../../widgets/choice_select.dart';
 import '../models/payment_commands.dart';
 import '../models/rent_enums.dart';
 import 'reg/reg_controls.dart';
@@ -142,8 +143,8 @@ class _RecordPaymentSheetState() extends State<_RecordPaymentSheet> {
                 hint: Formatters.decimalsFor(_currency) > 0 ? '0,00' : '0',
                 semanticLabel: 'Montant',
                 maxLines: 1,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: Formatters.decimalsFor(_currency) > 0,
                 ),
                 onChanged: (_) => setState(() => _error = null),
               ),
@@ -167,14 +168,13 @@ class _RecordPaymentSheetState() extends State<_RecordPaymentSheet> {
             RegStackedField(
               label: 'Moyen de paiement',
               required: true,
-              child: RegChips(
-                children: [
+              child: ChoiceSelect<PaymentMethod>(
+                label: 'Moyen de paiement',
+                value: _method,
+                onChanged: (method) => setState(() => _method = method),
+                options: [
                   for (final method in PaymentMethod.recordable)
-                    RegChip(
-                      label: method.label,
-                      selected: _method == method,
-                      onPressed: () => setState(() => _method = method),
-                    ),
+                    (method, method.label),
                 ],
               ),
             ),

@@ -3,7 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/agency_intervention.dart';
+import '../../planning/models/date_input.dart';
+import '../../planning/widgets/planche_pickers.dart';
 import '../../shared/planche/planche.dart';
+import '../models/maintenance_new.dart';
 import '../viewmodels/maintenance_new_viewmodel.dart';
 
 /// Champ texte du formulaire : le contrôleur appartient à l'écran du type
@@ -62,6 +65,25 @@ class _NewTextFieldState() extends State<NewTextField> {
             : null,
         onChanged: (value) => viewModel.setText(widget.field, value),
       ),
+    );
+  }
+}
+
+class const NewDayField({
+  super.key,
+  required final NewField field,
+  required final String label,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = context.watch<MaintenanceNewViewModel>();
+    return PlancheDateField(
+      label: label,
+      clearable: true,
+      value: DayInput.parse(viewModel.text(field)),
+      error: viewModel.fieldError(field),
+      onChanged: (day) =>
+          viewModel.setText(field, day == null ? '' : DateInput.format(day)),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_palette.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/formatters.dart';
+import '../../../../../core/widgets/date_wheel.dart';
 
 /// Champ de date : un toucher ouvre le sélecteur, l'erreur s'affiche dessous.
 class const DateField({
@@ -31,7 +32,7 @@ class const DateField({
               child: OutlinedButton(
                 onPressed: () async {
                   final initial = current ?? DateTime.now();
-                  final picked = await showDatePicker(
+                  final picked = await showWheelDate(
                     context: context,
                     initialDate: initial.isBefore(firstDate)
                         ? firstDate

@@ -24,7 +24,7 @@ class _InspectionPhotoThumbState() extends State<InspectionPhotoThumb> {
     context,
     builder: (sheet) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(10),
           child: Image.memory(

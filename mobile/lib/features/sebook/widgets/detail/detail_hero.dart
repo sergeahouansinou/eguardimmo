@@ -127,7 +127,7 @@ class const _Strip({
         height: 64,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           itemCount: photos.length,
           separatorBuilder: (context, index) => const SizedBox(width: 6),
           itemBuilder: (context, index) => Semantics(

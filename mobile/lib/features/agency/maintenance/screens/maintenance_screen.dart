@@ -8,6 +8,7 @@ import '../../../../core/services/app_clock.dart';
 import '../../../../core/state/idempotent_writes.dart';
 import '../../planning/widgets/planning_body.dart';
 import '../../planning/widgets/planning_support.dart';
+import '../../planning/widgets/planning_title.dart';
 import '../../shared/planche/planche.dart';
 import '../models/maintenance_board.dart';
 import '../viewmodels/maintenance_board_viewmodel.dart';
@@ -76,6 +77,14 @@ class const MaintenanceScreen({super.key}) extends StatelessWidget {
     final canManage = canManagePlanning(context);
     return PlanchePage(
       header: MaintenanceListHeader(
+        onGenerate: canManage
+            ? () => unawaited(_generate(context, viewModel))
+            : null,
+      ),
+      filters: PlanningTitle(
+        title: 'Maintenance',
+        trailing: _filter(viewModel),
+        addTooltip: 'Ajouter à la maintenance',
         onAdd: canManage
             ? () => unawaited(
                 Navigator.pushNamed<Object?>(
@@ -84,13 +93,6 @@ class const MaintenanceScreen({super.key}) extends StatelessWidget {
                 ).then((_) => viewModel.load()),
               )
             : null,
-        onGenerate: canManage
-            ? () => unawaited(_generate(context, viewModel))
-            : null,
-      ),
-      filters: PlancheBigTitle(
-        title: 'Maintenance',
-        trailing: _filter(viewModel),
       ),
       body: PlanningBody<MaintenanceBoard>(
         state: viewModel.state,
@@ -103,7 +105,7 @@ class const MaintenanceScreen({super.key}) extends StatelessWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(10, 4, 10, 12),
                   sliver: SliverToBoxAdapter(
                     child: MaintenanceStatsGrid(board.overview),
                   ),
@@ -118,7 +120,7 @@ class const MaintenanceScreen({super.key}) extends StatelessWidget {
                   ),
                 ),
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  padding: const EdgeInsets.fromLTRB(10, 4, 10, 16),
                   sliver: SliverToBoxAdapter(
                     child: MaintenanceBoardList(
                       viewModel: viewModel,

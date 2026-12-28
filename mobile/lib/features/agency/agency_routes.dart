@@ -108,11 +108,6 @@ Widget? agencyPage(String? name, Object? arguments) => switch (name) {
         )..load(),
       ),
       ChangeNotifierProvider(
-        create: (context) =>
-            LiveViewModel(context.read<AgencyHomeService>(), organization)
-              ..load(),
-      ),
-      ChangeNotifierProvider(
         create: (context) => MessagingUnreadViewModel(
           context.read<AgencyHomeService>(),
           organization,

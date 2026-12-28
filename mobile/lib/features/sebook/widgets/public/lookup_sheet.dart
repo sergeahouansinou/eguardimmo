@@ -127,7 +127,7 @@ class _LookupSheetState() extends State<_LookupSheet> {
                             Expanded(
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
+                                  horizontal: 10,
                                   vertical: 12,
                                 ),
                                 child: Semantics(
@@ -156,7 +156,7 @@ class _LookupSheetState() extends State<_LookupSheet> {
                         ),
                         if (searching)
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                            padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
                             child: _SearchField(
                               controller: _search,
                               hint: widget.searchHint!,
@@ -187,7 +187,7 @@ class _LookupSheetState() extends State<_LookupSheet> {
                               if (found.isEmpty)
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
+                                    horizontal: 10,
                                     vertical: 18,
                                   ),
                                   child: Text(
@@ -319,7 +319,7 @@ class const _OptionRow({
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Row(
               spacing: 12,
               children: [

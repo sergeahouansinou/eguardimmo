@@ -8,16 +8,15 @@ import '../../../../core/services/file_sharer.dart';
 import '../../../../core/state/idempotent_writes.dart';
 import '../../../../core/state/load_state.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../forms/select_field.dart';
 import '../../org_ui/ag_async.dart';
 import '../../org_ui/ag_buttons.dart';
-import '../../org_ui/ag_chips.dart';
 import '../../org_ui/ag_dock.dart';
 import '../../org_ui/ag_empty.dart';
 import '../../org_ui/ag_fields.dart';
 import '../../org_ui/ag_file_icons.dart';
 import '../../org_ui/ag_overlays.dart';
 import '../../org_ui/ag_page.dart';
-import '../../org_ui/ag_pill_button.dart';
 import '../../org_ui/ag_reg.dart';
 import '../../org_ui/ag_style.dart';
 import '../models/finance_models.dart';
@@ -134,11 +133,6 @@ class _ReportScreenState() extends State<ReportScreen> {
 
   List<ExportChoice> _choices(ReportDetail? detail) {
     final exports = _exports();
-    ExportChoice unavailable(String label, String message) => ExportChoice(
-      label: label,
-      icon: AgFileIcons.csv,
-      run: () async => ExportOutcome(failure: message),
-    );
     return switch (_kind) {
       ReportKind.revenue => [
         ExportChoice(
@@ -147,15 +141,7 @@ class _ReportScreenState() extends State<ReportScreen> {
           run: () => exports.revenueCsv(_period),
         ),
       ],
-      ReportKind.aging => [
-        unavailable('Balance âgée (CSV)', ReportExports.agingUnavailable),
-      ],
-      ReportKind.occupancy => [
-        unavailable(
-          'Taux d’occupation (CSV)',
-          ReportExports.occupancyUnavailable,
-        ),
-      ],
+      ReportKind.aging || ReportKind.occupancy => const [],
       ReportKind.managementReport => [
         ExportChoice(
           label: 'Compte rendu (PDF)',
@@ -185,9 +171,20 @@ class _ReportScreenState() extends State<ReportScreen> {
             );
           },
         ),
-        unavailable(
-          'Relevé du compte propriétaire (CSV)',
-          ReportExports.statementUnavailable,
+        ExportChoice(
+          label: 'Relevé du compte propriétaire (CSV)',
+          icon: AgFileIcons.csv,
+          run: () async {
+            final report = detail?.report;
+            if (report == null) {
+              return const ExportOutcome(failure: ReportExports.noReport);
+            }
+            return exports.mandantStatementCsv(
+              report.mandantId,
+              report.periodStart,
+              report.periodEnd,
+            );
+          },
         ),
       ],
     };
@@ -276,21 +273,16 @@ class _ReportScreenState() extends State<ReportScreen> {
     );
   }
 
-  Widget _dock(ReportDetail? detail, ReportsAccess access, ReportFlows? flows) {
-    final export = AgTextButton(
-      label: 'Exporter',
-      icon: AgFileIcons.download,
-      onPressed: () => _export(detail),
-    );
+  Widget? _dock(
+    ReportDetail? detail,
+    ReportsAccess access,
+    ReportFlows? flows,
+  ) {
     final report = detail?.report;
     if (_kind != ReportKind.managementReport ||
         report == null ||
         flows == null) {
-      return AgPillButton(
-        label: 'Exporter',
-        icon: AgFileIcons.download,
-        onPressed: () => _export(detail),
-      );
+      return null;
     }
     final busy = _report?.busy ?? false;
     final primary = switch (report.status) {
@@ -313,14 +305,7 @@ class _ReportScreenState() extends State<ReportScreen> {
       ),
       _ => null,
     };
-    if (primary == null) {
-      return AgPillButton(
-        label: 'Exporter',
-        icon: AgFileIcons.download,
-        onPressed: () => _export(detail),
-      );
-    }
-    return AgDock(primary: primary, leading: [export]);
+    return primary == null ? null : AgDock(primary: primary);
   }
 
   @override
@@ -347,22 +332,23 @@ class _ReportScreenState() extends State<ReportScreen> {
         return AgPage(
           title: 'Rapport',
           actions: [
-            AgIconButton(
-              icon: AgFileIcons.download,
-              label: 'Exporter',
-              onPressed: () => _export(detail),
-            ),
+            if (_kind == ReportKind.revenue ||
+                _kind == ReportKind.managementReport)
+              AgIconButton(
+                icon: AgFileIcons.download,
+                label: 'Exporter',
+                onPressed: () => _export(detail),
+              ),
           ],
           dock: _dock(detail, access, flows),
           children: [
-            AgChipRow(
-              chips: [
+            SelectField<ReportKind>(
+              label: 'Type de rapport',
+              value: _kind,
+              onChanged: (kind) => _pickKind(kind!),
+              options: [
                 for (final kind in ReportKind.values)
-                  AgChip(
-                    label: kind.label,
-                    selected: _kind == kind,
-                    onTap: () => _pickKind(kind),
-                  ),
+                  SelectOption(value: kind, label: kind.label),
               ],
             ),
             switch (_kind) {

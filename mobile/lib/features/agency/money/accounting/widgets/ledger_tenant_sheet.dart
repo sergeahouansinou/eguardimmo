@@ -28,6 +28,7 @@ Future<PartyChoice?> showLedgerTenantSheet(
   required bool tenants,
 }) => showAppSheet<PartyChoice>(
   context,
+  pinnedHeader: true,
   builder: (_) => _TenantPicker(
     service: service,
     organization: organization,
@@ -89,10 +90,8 @@ class _TenantPickerState() extends State<_TenantPicker> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _viewModel,
-    builder: (context, _) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    builder: (context, _) => PinnedSheetBody(
+      header: [
         Semantics(
           header: true,
           child: Text(
@@ -112,50 +111,50 @@ class _TenantPickerState() extends State<_TenantPicker> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        SizedBox(
-          height: 320,
-          child: AsyncBody<PartyBalancePage>(
-            state: _viewModel.state,
-            onRetry: _viewModel.load,
-            skeleton: SkeletonKind.compact,
-            isEmpty: (page) => page.items.isEmpty && !_showAll,
-            emptyMessage: widget.tenants
-                ? 'Aucun locataire trouvé'
-                : 'Aucun tiers trouvé',
-            builder: (context, page) => ListView(
-              children: [
-                RuledGroup(
-                  children: [
-                    if (_showAll)
-                      LedgerTenantRow(
-                        name: _all,
-                        detail: 'Toute l’agence',
-                        selected: widget.selected == null,
-                        onTap: () => Navigator.of(context).pop((party: null)),
-                      ),
-                    for (final item in page.items)
-                      LedgerTenantRow(
-                        name: item.party.displayName,
-                        detail:
-                            '${item.balance.text} · ${item.lines} ligne${item.lines > 1 ? 's' : ''}',
-                        selected: widget.selected?.id == item.party.id,
-                        onTap: () =>
-                            Navigator.of(context).pop((party: item.party)),
-                      ),
-                  ],
-                ),
-                if (page.hasMore) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  const InlineMessage(
-                    message: 'D’autres tiers existent : précisez le nom pour les afficher.',
-                    tone: PillTone.info,
-                  ),
+      ],
+      body: SizedBox(
+        height: 320,
+        child: AsyncBody<PartyBalancePage>(
+          state: _viewModel.state,
+          onRetry: _viewModel.load,
+          skeleton: SkeletonKind.compact,
+          isEmpty: (page) => page.items.isEmpty && !_showAll,
+          emptyMessage: widget.tenants
+              ? 'Aucun locataire trouvé'
+              : 'Aucun tiers trouvé',
+          builder: (context, page) => ListView(
+            children: [
+              RuledGroup(
+                children: [
+                  if (_showAll)
+                    LedgerTenantRow(
+                      name: _all,
+                      detail: 'Toute l’agence',
+                      selected: widget.selected == null,
+                      onTap: () => Navigator.of(context).pop((party: null)),
+                    ),
+                  for (final item in page.items)
+                    LedgerTenantRow(
+                      name: item.party.displayName,
+                      detail:
+                          '${item.balance.text} · ${item.lines} ligne${item.lines > 1 ? 's' : ''}',
+                      selected: widget.selected?.id == item.party.id,
+                      onTap: () =>
+                          Navigator.of(context).pop((party: item.party)),
+                    ),
                 ],
+              ),
+              if (page.hasMore) ...[
+                const SizedBox(height: AppSpacing.md),
+                const InlineMessage(
+                  message: 'D’autres tiers existent : précisez le nom pour les afficher.',
+                  tone: PillTone.info,
+                ),
               ],
-            ),
+            ],
           ),
         ),
-      ],
+      ),
     ),
   );
 }

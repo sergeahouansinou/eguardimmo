@@ -11,6 +11,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/inline_message.dart';
+import '../../../core/widgets/planche/planche.dart';
 import '../models/support_enums.dart';
 import '../support_copy.dart';
 import '../viewmodels/open_ticket_viewmodel.dart';
@@ -60,9 +61,10 @@ class _NewTicketScreenState() extends State<NewTicketScreen> {
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: context.palette.textMuted,
     );
-    return Scaffold(
-      appBar: AppBar(title: const Text('Nouvelle demande')),
+    return PlancheScaffold(
+      title: 'Nouvelle demande',
       body: SafeArea(
+        top: false,
         child: Form(
           key: _formKey,
           child: ListView(

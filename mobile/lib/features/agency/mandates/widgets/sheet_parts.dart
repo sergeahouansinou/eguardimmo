@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/widgets/date_wheel.dart';
 import '../../kit/kit_buttons.dart';
 import '../../kit/kit_fields.dart';
 import '../../kit/kit_overlays.dart';
@@ -28,7 +29,7 @@ class const MandateSheet({
       KitSheetTitle(title),
       Flexible(child: KitSheetBody(children: children)),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+        padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
         child: Row(
           spacing: 8,
           children: [
@@ -91,7 +92,7 @@ class const MandateDateField({
     semanticLabel: label,
     onTap: () async {
       final start = value ?? initial ?? DateTime.now();
-      final picked = await showDatePicker(
+      final picked = await showWheelDate(
         context: context,
         initialDate: start.isBefore(first)
             ? first

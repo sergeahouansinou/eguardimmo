@@ -11,6 +11,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_icon_button.dart';
 import '../../../core/widgets/app_sheet.dart';
+import '../../../core/widgets/date_wheel.dart';
 import '../../../core/widgets/inline_message.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../models/listing.dart';
@@ -31,6 +32,7 @@ Future<void> showReserveSheet(
   final stays = context.read<BookingsViewModel>();
   return showAppSheet<void>(
     context,
+    pinnedHeader: true,
     builder: (_) => ChangeNotifierProvider(
       create: (_) {
         final viewModel = ReserveViewModel(market, bookings, listing);
@@ -48,24 +50,51 @@ Future<void> showReserveSheet(
 }
 
 class const ReserveSheet({super.key, required final VoidCallback onSeeStays})
-    extends StatelessWidget {
+    extends StatefulWidget {
   static const unavailablePayment =
       'Le paiement en ligne n’est pas encore disponible dans l’application : '
       'la réservation sera créée avec le statut « Paiement à finaliser ».';
 
-  Future<void> _pickDates(
-    BuildContext context,
-    ReserveViewModel viewModel,
-  ) async {
-    final picked = await showDateRangePicker(
+  @override
+  State<ReserveSheet> createState() => _ReserveSheetState();
+}
+
+class _ReserveSheetState() extends State<ReserveSheet> {
+  DateTime? _arrival;
+
+  static DateTime _shift(DateTime day, int days) =>
+      DateTime(day.year, day.month, day.day + days);
+
+  Future<void> _pickArrival(ReserveViewModel viewModel) async {
+    final picked = await showWheelDate(
       context: context,
       firstDate: viewModel.firstDay,
-      lastDate: viewModel.lastDay,
-      initialDateRange: viewModel.range,
-      helpText: 'Choisir les dates du séjour',
-      saveText: 'Valider',
+      lastDate: _shift(viewModel.lastDay, -1),
+      initialDate: _arrival ?? viewModel.range?.start,
+      helpText: 'Date d’arrivée',
     );
-    if (picked != null) await viewModel.setRange(picked);
+    if (picked == null || !mounted) return;
+    setState(() => _arrival = picked);
+    final end = viewModel.range?.end;
+    if (end != null && end.isAfter(picked)) {
+      await viewModel.setRange(DateTimeRange(start: picked, end: end));
+    } else if (end != null) {
+      await _pickDeparture(viewModel);
+    }
+  }
+
+  Future<void> _pickDeparture(ReserveViewModel viewModel) async {
+    final start = _arrival ?? viewModel.range?.start;
+    if (start == null) return _pickArrival(viewModel);
+    final picked = await showWheelDate(
+      context: context,
+      firstDate: _shift(start, 1),
+      lastDate: viewModel.lastDay,
+      initialDate: viewModel.range?.end,
+      helpText: 'Date de départ',
+    );
+    if (picked == null || !mounted) return;
+    await viewModel.setRange(DateTimeRange(start: start, end: picked));
   }
 
   @override
@@ -99,17 +128,19 @@ class const ReserveSheet({super.key, required final VoidCallback onSeeStays})
             expanded: true,
             onPressed: () {
               Navigator.of(context).pop();
-              onSeeStays();
+              widget.onSeeStays();
             },
           ),
         ],
       );
     }
     final range = viewModel.range;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    final arrival = _arrival ?? range?.start;
+    final departure = range != null && range.start == arrival
+        ? range.end
+        : null;
+    return PinnedSheetBody(
+      header: [
         Semantics(
           header: true,
           child: Text('Réserver', style: theme.textTheme.titleLarge),
@@ -117,13 +148,41 @@ class const ReserveSheet({super.key, required final VoidCallback onSeeStays})
         const SizedBox(height: AppSpacing.xs),
         Text(listing.title, style: theme.textTheme.bodyMedium),
         const SizedBox(height: AppSpacing.lg),
+      ],
+      footer: [
+        const SizedBox(height: AppSpacing.lg),
         AppButton(
-          label: range == null
-              ? 'Choisir les dates'
-              : Formatters.dateRange(range.start, range.end),
-          style: AppButtonStyle.outline,
+          label: 'Réserver',
           expanded: true,
-          onPressed: () => _pickDates(context, viewModel),
+          loading: viewModel.booking,
+          onPressed: viewModel.canConfirm ? viewModel.confirm : null,
+        ),
+      ],
+      children: [
+        Row(
+          spacing: AppSpacing.sm,
+          children: [
+            Expanded(
+              child: AppButton(
+                label: arrival == null
+                    ? 'Arrivée'
+                    : Formatters.dateLong(arrival),
+                style: AppButtonStyle.outline,
+                expanded: true,
+                onPressed: () => _pickArrival(viewModel),
+              ),
+            ),
+            Expanded(
+              child: AppButton(
+                label: departure == null
+                    ? 'Départ'
+                    : Formatters.dateLong(departure),
+                style: AppButtonStyle.outline,
+                expanded: true,
+                onPressed: () => _pickDeparture(viewModel),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.md),
         if (viewModel.occupied.isNotEmpty) ...[
@@ -154,13 +213,9 @@ class const ReserveSheet({super.key, required final VoidCallback onSeeStays})
           InlineMessage(message: viewModel.error!),
         ],
         const SizedBox(height: AppSpacing.md),
-        const InlineMessage(message: unavailablePayment, tone: PillTone.info),
-        const SizedBox(height: AppSpacing.lg),
-        AppButton(
-          label: 'Réserver',
-          expanded: true,
-          loading: viewModel.booking,
-          onPressed: viewModel.canConfirm ? viewModel.confirm : null,
+        const InlineMessage(
+          message: ReserveSheet.unavailablePayment,
+          tone: PillTone.info,
         ),
       ],
     );

@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
-import '../../org_ui/ag_buttons.dart';
 import '../../org_ui/ag_empty.dart';
 import '../../org_ui/ag_reg.dart';
-import '../../org_ui/ag_style.dart';
 import '../models/team_invitation.dart';
 import '../viewmodels/team_viewmodel.dart';
 import 'invitation_card.dart';
@@ -70,14 +68,6 @@ class const InvitationsPanel({
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        if (canManage)
-          AgTextButton(
-            label: 'Inviter par e-mail',
-            icon: AgIcons.send,
-            expanded: true,
-            onPressed: () =>
-                openTeamRoute(context, viewModel, RouteName.agencyInvite),
-          ),
         if (open.isEmpty)
           const AgEmpty(title: 'Aucune invitation en attente')
         else

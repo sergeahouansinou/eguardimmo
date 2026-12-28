@@ -83,7 +83,7 @@ void main() {
       final server = PropertiesApi()..roles = 'agency/roles_accountant';
       await openUnit(tester, server: server);
       expect(find.text('Ajouter une photo'), findsNothing);
-      expect(find.text('Modifier'), findsNothing);
+      expect(find.byTooltip('Modifier'), findsNothing);
       expect(find.text('2 sur 12 photos'), findsOneWidget);
     });
 
@@ -94,7 +94,7 @@ void main() {
         arguments: const ResourceArgs(unitA1, tab: 3),
       );
       expect(find.text('P-1'), findsOneWidget);
-      expect(find.text('Ajouter une annexe'), findsOneWidget);
+      expect(find.byTooltip('Ajouter une annexe'), findsOneWidget);
     });
 
     testWidgets('archivage d’un lot loué : avertissement avant confirmation', (

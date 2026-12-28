@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/state/idempotent_writes.dart';
+import '../../forms/select_field.dart';
+import '../../planning/models/date_input.dart';
+import '../../planning/widgets/planche_pickers.dart';
 import '../../planning/widgets/planning_body.dart';
 import '../../shared/planche/planche.dart';
 import '../models/cleaning_lookups.dart';
@@ -16,19 +19,11 @@ class const CleaningFormScreen({super.key}) extends StatefulWidget {
 }
 
 class _CleaningFormScreenState() extends State<CleaningFormScreen> {
-  final _date = TextEditingController();
   final _notes = TextEditingController();
   final List<TextEditingController> _items = [];
 
   @override
-  void initState() {
-    super.initState();
-    _date.text = context.read<CleaningFormViewModel>().date;
-  }
-
-  @override
   void dispose() {
-    _date.dispose();
     _notes.dispose();
     for (final controller in _items) {
       controller.dispose();
@@ -53,7 +48,6 @@ class _CleaningFormScreenState() extends State<CleaningFormScreen> {
   Future<void> _repeat(CleaningFormViewModel viewModel) async {
     final message = await viewModel.repeatLast();
     if (!mounted) return;
-    _date.text = viewModel.date;
     if (message != null) showPlancheToast(context, message, error: true);
   }
 
@@ -103,10 +97,7 @@ class _CleaningFormScreenState() extends State<CleaningFormScreen> {
               message: viewModel.expressMessage,
               onUndo: viewModel.expressMessage == null
                   ? null
-                  : () {
-                      viewModel.undoExpress();
-                      _date.text = viewModel.date;
-                    },
+                  : viewModel.undoExpress,
             ),
             const PlancheSectionHeader(title: 'Propriété'),
             PlancheFieldGroup(
@@ -155,15 +146,17 @@ class _CleaningFormScreenState() extends State<CleaningFormScreen> {
               ],
             ),
             const PlancheSectionHeader(title: 'Type de tâche'),
-            PlancheChipRow(
-              wrap: true,
-              chips: [
-                for (final type in CleaningType.values)
-                  PlancheChip(
-                    label: type.shortLabel,
-                    selected: viewModel.type == type,
-                    onTap: () => viewModel.setType(type),
-                  ),
+            PlancheFieldGroup(
+              children: [
+                PlancheChoiceField<CleaningType>(
+                  label: 'Type',
+                  value: viewModel.type,
+                  onSelected: viewModel.setType,
+                  options: [
+                    for (final type in CleaningType.values)
+                      SelectOption(value: type, label: type.shortLabel),
+                  ],
+                ),
               ],
             ),
             PlancheFieldGroup(
@@ -186,18 +179,14 @@ class _CleaningFormScreenState() extends State<CleaningFormScreen> {
             const PlancheSectionHeader(title: 'Planification'),
             PlancheFieldGroup(
               children: [
-                PlancheField(
+                PlancheDateField(
                   label: 'Date planifiée',
                   required: true,
+                  value: DateInput.parse(viewModel.date),
                   error: viewModel.dateError,
-                  child: PlancheTextInput(
-                    controller: _date,
-                    hint: 'jj/mm/aaaa',
-                    semanticLabel: 'Date planifiée',
-                    keyboardType: TextInputType.number,
-                    invalid: viewModel.dateError != null,
-                    onChanged: viewModel.setDate,
-                  ),
+                  firstDate: viewModel.today,
+                  lastDate: viewModel.lastDay,
+                  onChanged: (day) => viewModel.setDate(DateInput.format(day!)),
                 ),
                 PlancheField(
                   label: 'Assigner à (optionnel)',
@@ -217,7 +206,15 @@ class _CleaningFormScreenState() extends State<CleaningFormScreen> {
                 ),
               ],
             ),
-            const PlancheSectionHeader(title: 'Checklist (optionnel)'),
+            PlancheSectionHeader(
+              title: 'Checklist (optionnel)',
+              trailing: PlancheHeaderAction(
+                icon: PlancheIcons.plus,
+                tooltip: 'Ajouter un élément',
+                accent: true,
+                onPressed: () => _addItem(viewModel),
+              ),
+            ),
             for (var i = 0; i < _items.length; i++)
               Row(
                 spacing: 8,
@@ -239,14 +236,6 @@ class _CleaningFormScreenState() extends State<CleaningFormScreen> {
                   ),
                 ],
               ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: PlancheTextButton(
-                label: 'Ajouter un élément',
-                icon: PlancheIcons.plus,
-                onPressed: () => _addItem(viewModel),
-              ),
-            ),
             const PlancheSectionHeader(title: 'Notes'),
             PlancheTextInput(
               controller: _notes,

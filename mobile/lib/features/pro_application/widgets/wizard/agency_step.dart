@@ -54,20 +54,20 @@ class const AgencyStep({
           onChanged: (value) =>
               viewModel.edit(() => draft.email = value, field: ProField.email),
         ),
-        FieldBlock(
+        PlancheSelectField<ProSector>(
           label: 'Secteur d’activité',
+          placeholder: 'Choisir un secteur',
           isRequired: true,
-          child: PlancheChipRow(
-            chips: [
-              for (final sector in ProSector.values)
-                PlancheChip(
-                  label: sector.label,
-                  icon: sector.icon,
-                  selected: draft.sector == sector,
-                  onTap: () => viewModel.setSector(sector),
-                ),
-            ],
-          ),
+          selected: draft.sector,
+          onSelected: viewModel.setSector,
+          options: [
+            for (final sector in ProSector.values)
+              PlancheOption(
+                value: sector,
+                label: sector.label,
+                icon: sector.icon,
+              ),
+          ],
         ),
         if (draft.sector == ProSector.other)
           PlancheField(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/status_pill.dart';
 import '../../../models/agency_intervention.dart';
@@ -37,18 +38,7 @@ class const VisitsTab({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (canPlan)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: AppButton(
-                label: 'Planifier une visite',
-                onPressed: () => flows.plan(context, detail),
-              ),
-            ),
-          )
-        else if (canAct && detail.visits.isEmpty)
+        if (!canPlan && canAct && detail.visits.isEmpty)
           const Padding(
             padding: EdgeInsets.only(bottom: AppSpacing.lg),
             child: InlineMessage(
@@ -58,6 +48,13 @@ class const VisitsTab({
           ),
         DetailSection(
           title: 'Visites',
+          trailing: canPlan
+              ? AppIconButton(
+                  icon: Icons.add_rounded,
+                  tooltip: 'Planifier une visite',
+                  onPressed: () => flows.plan(context, detail),
+                )
+              : null,
           emptyMessage: 'Aucune visite pour le moment.',
           rows: [
             for (final visit in visits)

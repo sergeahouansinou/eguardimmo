@@ -191,18 +191,24 @@ class const SupplierDetailScreen({super.key}) extends StatelessWidget {
               title:
                   'Contrats (${detail.contracts.data?.length ?? detail.profile.contractsCount})',
               rule: false,
+              trailing: canWrite && detail.profile.canEdit
+                  ? PlancheHeaderAction(
+                      icon: PlancheIcons.plus,
+                      tooltip: 'Nouveau contrat',
+                      accent: true,
+                      onPressed: () => unawaited(
+                        _open(
+                          context,
+                          viewModel,
+                          ContractRoutes.form,
+                          arguments: ItemArgs<SupplierProfile>(detail.profile),
+                        ),
+                      ),
+                    )
+                  : null,
             ),
             SupplierContractsSection(
               detail.contracts,
-              canWrite: canWrite && detail.profile.canEdit,
-              onNew: () => unawaited(
-                _open(
-                  context,
-                  viewModel,
-                  ContractRoutes.form,
-                  arguments: ItemArgs<SupplierProfile>(detail.profile),
-                ),
-              ),
               onOpen: (contract) => unawaited(
                 _open(
                   context,

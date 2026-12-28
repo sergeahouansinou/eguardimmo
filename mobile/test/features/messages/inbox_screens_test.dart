@@ -37,10 +37,7 @@ void main() {
             : null,
       );
       expect(find.text('Aucune conversation'), findsOneWidget);
-      expect(
-        find.text('Aucun message ne correspond à ce filtre.'),
-        findsOneWidget,
-      );
+      expect(find.text('Vos conversations apparaîtront ici.'), findsOneWidget);
       expect(find.text('Nouvelle conversation'), findsOneWidget);
     });
 
@@ -272,9 +269,10 @@ void main() {
             : null,
       );
       expect(find.text('Locataires'), findsOneWidget);
-      expect(find.text('Mandants'), findsOneWidget);
       expect(find.text('Awa Kpossou'), findsOneWidget);
       expect(find.byTooltip('Nouvelle conversation'), findsOneWidget);
+      await tester.tap(find.byTooltip('Type de conversation'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Mandants'));
       await tester.pumpAndSettle();
       final last = harness.api.calls.lastWhere(
@@ -291,6 +289,9 @@ void main() {
             ? apiFixture('messages/staff_threads')
             : null,
       );
+      await tester.tap(find.byTooltip('Type de conversation'));
+      await tester.pumpAndSettle();
+      expect(find.text('Équipe'), findsOneWidget);
       expect(find.text('Mandants'), findsNothing);
     });
   });

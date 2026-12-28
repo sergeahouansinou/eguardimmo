@@ -160,9 +160,10 @@ class const InspectionDetailScreen({super.key}) extends StatelessWidget {
                       onSelected: viewModel.selectFilter,
                     ),
                     if (inspection.isInProgress && canManage)
-                      PlancheTextButton(
-                        label: 'Ajouter',
+                      PlancheHeaderAction(
                         icon: PlancheIcons.plus,
+                        tooltip: 'Ajouter',
+                        accent: true,
                         onPressed: () => _open(
                           context,
                           viewModel,

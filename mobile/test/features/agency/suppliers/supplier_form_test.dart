@@ -47,8 +47,7 @@ void main() {
       '[TEST] Plomberie D',
       '[TEST] Plomberie Mobile',
       'Métiers',
-      'Plomberie',
-      'Électricité',
+      'Choisir les métiers',
       'Conditions',
       'Fournisseur préféré',
       'Proposé en premier pour les interventions',
@@ -58,6 +57,9 @@ void main() {
     ]) {
       expect(find.text(text), findsWidgets, reason: text);
     }
+    await tapAt(tester, find.text('Choisir les métiers'));
+    expect(find.text('Plomberie'), findsOneWidget);
+    expect(find.text('Électricité'), findsOneWidget);
   });
 
   testWidgets('sans contact : message et aucune écriture', (tester) async {
@@ -76,7 +78,9 @@ void main() {
       ),
       findsOneWidget,
     );
+    await tapAt(tester, find.text('Choisir les métiers'));
     await tapAt(tester, find.text('Plomberie'));
+    await tapAt(tester, find.text('Terminer'));
     await tapAt(tester, find.byType(PlancheSwitch));
     await tapAt(
       tester,

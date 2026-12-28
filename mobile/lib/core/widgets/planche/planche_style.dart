@@ -80,8 +80,8 @@ abstract final class PlancheColors() {
 /// Mesures communes des écrans « sh-top det ».
 abstract final class PlancheLayout() {
   static const screenInset = 10.0;
-  static const gutter = 16.0;
-  static const edge = screenInset + gutter;
+  static const gutter = 10.0;
+  static const edge = screenInset;
   static const gap = 12.0;
   static const tap = 44.0;
   static const rowMinHeight = 52.0;

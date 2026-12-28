@@ -75,7 +75,7 @@ class _PickerBodyState<T>() extends State<_PickerBody<T>> {
       children: [
         KitSheetTitle(widget.title),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
           child: KitSearchField(
             controller: _query,
             onChanged: _changed,
@@ -91,7 +91,10 @@ class _PickerBodyState<T>() extends State<_PickerBody<T>> {
               if (items == null) {
                 return switch (state) {
                   Failed<List<T>>(:final message) => Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 16,
+                    ),
                     child: Column(
                       spacing: 8,
                       children: [

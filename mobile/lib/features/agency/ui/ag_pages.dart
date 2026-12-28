@@ -24,9 +24,9 @@ class const AgRootPage({
       controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
-        16,
+        10,
         4,
-        16,
+        10,
         16 + (dock == null ? tabsReserve : AgDock.reserve),
       ),
       children: [
@@ -120,9 +120,9 @@ class const AgSubPage({
       controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
-        16,
+        10,
         top,
-        16,
+        10,
         16 + (withDock ? AgDock.reserve : 0),
       ),
       children: [

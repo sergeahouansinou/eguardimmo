@@ -4,7 +4,8 @@ import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/date_wheel.dart';
+import '../../forms/select_field.dart';
 
 /// Libellé au-dessus d'un bouton qui ouvre un sélecteur ; [onClear] ajoute
 /// une action « Effacer » pour un champ facultatif.
@@ -80,7 +81,7 @@ Future<DateTime?> pickDay(
   DateTime? first,
 }) {
   final start = first ?? DateTime(2000);
-  return showDatePicker(
+  return showWheelDate(
     context: context,
     initialDate: initial.isBefore(start) ? start : initial,
     firstDate: start,
@@ -90,15 +91,11 @@ Future<DateTime?> pickDay(
 
 Future<String?> pickTime(BuildContext context, {String? initial}) async {
   final parts = (initial ?? '09:00').split(':');
-  final picked = await showTimePicker(
+  final picked = await showWheelTime(
     context: context,
     initialTime: TimeOfDay(
       hour: int.parse(parts[0]),
       minute: int.parse(parts[1]),
-    ),
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-      child: child!,
     ),
   );
   if (picked == null) return null;
@@ -122,57 +119,17 @@ Future<Chosen<T>?> showChoiceSheet<T>(
   required String title,
   required List<ChoiceOption<T>> options,
   T? selected,
-}) => showAppSheet<Chosen<T>>(
-  context,
-  builder: (sheetContext) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Semantics(
-        header: true,
-        child: Text(title, style: Theme.of(sheetContext).textTheme.titleLarge),
-      ),
-      const SizedBox(height: AppSpacing.md),
+  int searchFrom = 8,
+}) async {
+  final picked = await showSelectSheet<T?>(
+    context,
+    title: title,
+    selected: selected,
+    searchFrom: searchFrom,
+    options: [
       for (final option in options)
-        _ChoiceRow(
-          label: option.label,
-          selected: option.value == selected,
-          onTap: () => Navigator.of(sheetContext).pop(Chosen<T>(option.value)),
-        ),
+        SelectOption<T?>(value: option.value, label: option.label),
     ],
-  ),
-);
-
-class const _ChoiceRow({
-  required final String label,
-  required final bool selected,
-  required final VoidCallback onTap,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSpacing.minTapTarget),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ),
-              if (selected) Icon(Icons.check_rounded, color: p.link),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  );
+  return picked == null ? null : Chosen<T>(picked.value);
 }

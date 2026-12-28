@@ -4,6 +4,7 @@ import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/app_sheet.dart';
+import '../../forms/select_field.dart';
 import '../models/analytics_period.dart';
 
 class const PeriodChips({
@@ -12,14 +13,13 @@ class const PeriodChips({
   required final ValueChanged<AnalyticsPeriod> onSelected,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => ChipRow(
-    children: [
+  Widget build(BuildContext context) => SelectField<AnalyticsPeriod>(
+    label: 'Période',
+    value: selected,
+    onChanged: (period) => onSelected(period!),
+    options: [
       for (final period in AnalyticsPeriod.values)
-        AppChoiceChip(
-          label: period.label,
-          selected: period == selected,
-          onSelected: () => onSelected(period),
-        ),
+        SelectOption(value: period, label: period.label),
     ],
   );
 }

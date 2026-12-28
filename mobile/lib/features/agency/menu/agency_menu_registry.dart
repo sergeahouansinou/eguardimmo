@@ -11,6 +11,18 @@ import 'menu_entry.dart';
 /// domaine (titre, sous-titre, icône, route), rien d'autre.
 const List<AgencyMenuDomain> agencyMenuDomains = [
   AgencyMenuDomain(
+    id: 'spaces',
+    title: 'Espaces',
+    entries: [
+      AgencyMenuEntry(
+        title: 'Changer d’espace',
+        subtitle: 'Locataire, propriétaire, voyageur ou autre agence',
+        icon: Icons.swap_horiz_rounded,
+        route: RouteName.spaceChoice,
+      ),
+    ],
+  ),
+  AgencyMenuDomain(
     id: 'tenants',
     title: 'Locataires et recouvrement',
     entries: [

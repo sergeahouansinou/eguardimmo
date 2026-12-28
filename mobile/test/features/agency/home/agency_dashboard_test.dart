@@ -60,9 +60,10 @@ void main() {
       final app = await _open(tester);
       expect(app.router.current, const AppLocation(RouteName.agencyHome));
       expect(find.text('Jeanne Martin'), findsOneWidget);
+      expect(find.text('Bonjour Jeanne,'), findsOneWidget);
       expect(
         find.textContaining(
-          'Bonjour Jeanne,\n1 locataire en retard, 4 baux à renouveler.',
+          '1 locataire en retard, 4 baux à renouveler.',
           findRichText: true,
         ),
         findsOneWidget,
@@ -101,11 +102,12 @@ void main() {
       expect(find.text('Résidence Roy · A-2 · loyer en retard'), findsOne);
     });
 
-    testWidgets('en direct, semaine, suivi et raccourcis', (tester) async {
+    testWidgets('semaine, suivi et raccourcis, sans « En direct »', (
+      tester,
+    ) async {
       await _open(tester);
-      expect(find.text('En direct'), findsOneWidget);
-      expect(find.text('Journal ›'), findsOneWidget);
-      expect(find.textContaining('Awa Traoré', findRichText: true), findsOne);
+      expect(find.text('En direct'), findsNothing);
+      expect(find.text('Journal ›'), findsNothing);
       expect(find.text('Cette semaine'), findsOneWidget);
       expect(find.text('Lun.'), findsOneWidget);
       expect(find.text('Dim.'), findsOneWidget);
@@ -139,20 +141,6 @@ void main() {
         app.api.calls.map((c) => c.path).where((p) => p.contains('/org/')),
         everyElement(startsWith('/org/$agencyOrgId/')),
       );
-    });
-
-    testWidgets('403 sur le journal : « En direct » disparaît sans bruit', (
-      tester,
-    ) async {
-      await _open(
-        tester,
-        handler: (call) => call.path.endsWith('/activity')
-            ? problem(403, 'role_forbidden', 'Réservé aux administrateurs.')
-            : _withRows(call),
-      );
-      expect(find.text('En direct'), findsNothing);
-      expect(find.text('Réservé aux administrateurs.'), findsNothing);
-      expect(find.text('Santé du parc'), findsOneWidget);
     });
 
     testWidgets('parc vide : message à la place des cellules', (tester) async {
@@ -213,6 +201,18 @@ void main() {
         final app = await _open(tester);
         await _tap(tester, find.text(label));
         expect(app.router.current, AppLocation(destination));
+      });
+    }
+
+    for (final label in ['Encaissé', 'Dépenses', 'Quittances']) {
+      testWidgets('retour depuis « $label » : le tableau de bord', (
+        tester,
+      ) async {
+        final app = await _open(tester);
+        await _tap(tester, find.text(label));
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(app.router.current, const AppLocation(RouteName.agencyHome));
       });
     }
 

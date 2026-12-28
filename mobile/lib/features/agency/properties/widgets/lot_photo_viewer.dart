@@ -140,7 +140,7 @@ class _LotPhotoViewerState() extends State<LotPhotoViewer> {
               ),
               if (action != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+                  padding: const EdgeInsets.fromLTRB(10, 12, 10, 28),
                   child: _ViewerFooterButton(
                     label: action.label(_index),
                     enabled: !_busy && !action.disabled(_index),

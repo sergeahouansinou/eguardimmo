@@ -20,7 +20,6 @@ import '../../org_ui/ag_overlays.dart';
 import '../../org_ui/ag_reg.dart';
 import '../../org_ui/ag_search.dart';
 import '../../org_ui/ag_style.dart';
-import '../../org_ui/ag_tabbed_page.dart';
 import '../models/document_kinds.dart';
 import '../models/document_presentation.dart';
 import '../models/documents_access.dart';
@@ -37,6 +36,7 @@ import '../widgets/document_actions_sheet.dart';
 import '../widgets/document_filter_sheet.dart';
 import '../widgets/document_tile.dart';
 import '../widgets/document_upload_sheet.dart';
+import '../widgets/documents_page.dart';
 
 class const DocumentsHomeScreen({super.key}) extends StatefulWidget {
   static const readOnly =
@@ -298,12 +298,32 @@ class _DocumentsHomeScreenState() extends State<DocumentsHomeScreen> {
     final categoryCounts = _categoryCounts(
       library.items.where((d) => _filters.withArchived || !d.archived).toList(),
     );
-    return AgTabbedPage(
-      title: 'Documents',
-      tabs: const ['Bibliothèque', 'Certificats'],
+    final filtered =
+        _filters.subject != SubjectFilter.all || _filters.withArchived;
+    return DocumentsPage(
       selectedTab: _tab,
       onTab: (index) => setState(() => _tab = index),
-      tabsLabel: 'Sections des documents',
+      pinned: !onLibrary
+          ? null
+          : Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: AgSearchField(
+                    controller: _search,
+                    placeholder: 'Rechercher un document…',
+                    semanticLabel: 'Rechercher un document',
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                AgIconButton(
+                  icon: AgIcons.filter,
+                  label: filtered ? 'Filtres actifs' : 'Filtres',
+                  color: filtered ? AgC.accent : null,
+                  onPressed: _applyFilters,
+                ),
+              ],
+            ),
       actions: [
         if (canWrite)
           AgIconButton(
@@ -349,24 +369,6 @@ class _DocumentsHomeScreenState() extends State<DocumentsHomeScreen> {
             onRetry: access.load,
           ),
         if (onLibrary) ...[
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: AgSearchField(
-                  controller: _search,
-                  placeholder: 'Rechercher un document…',
-                  semanticLabel: 'Rechercher un document',
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              AgIconButton(
-                icon: AgIcons.filter,
-                label: 'Filtres',
-                onPressed: _applyFilters,
-              ),
-            ],
-          ),
           if (overview.state case Failed<DocumentsOverview>(:final message))
             AgFailure(
               message: 'Noms des rattachements indisponibles : $message',

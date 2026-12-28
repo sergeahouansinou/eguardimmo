@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../helpers/api_fixtures.dart';
 import '../../../helpers/fakes.dart';
 import '../../../helpers/harness.dart';
+import '../money/select_helper.dart';
 import 'campaigns_backend.dart';
 import 'campaigns_harness.dart';
 
@@ -90,8 +91,7 @@ void main() {
     await _openNew(tester, CampaignsBackend());
     await _reveal(tester, find.text('{{ Échéance }}'));
     expect(find.text('{{ Bien }}'), findsOneWidget);
-    await tester.tap(find.text('Mandants'));
-    await tester.pumpAndSettle();
+    await choose(tester, 'Audience', 'Mandants');
     expect(find.text('{{ Mandat }}'), findsOneWidget);
     expect(find.text('{{ Échéance }}'), findsNothing);
     expect(find.text('Immeubles'), findsNothing);
@@ -105,6 +105,7 @@ void main() {
     );
     await _openNew(tester, backend);
     await _reveal(tester, find.text('Locataires'));
+    await openSelector(tester, 'Audience');
     expect(find.text('Mandants'), findsNothing);
   });
 

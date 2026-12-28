@@ -125,7 +125,7 @@ class _StockHomeScreenState() extends State<StockHomeScreen> {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+              padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Semantics(
@@ -139,15 +139,26 @@ class _StockHomeScreenState() extends State<StockHomeScreen> {
               selected: _tab,
               onSelected: (index) => setState(() => _tab = index),
             ),
+            if (_tab == 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
+                child: _SearchRow(
+                  items: items,
+                  stats: stats.state.dataOrNull,
+                  search: _search,
+                  onSearch: _onSearch,
+                  onSelect: (index) => _select(items, index),
+                ),
+              ),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: _reload,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(
+                    10,
                     16,
-                    16,
-                    16,
+                    10,
                     16 + AgRootPage.tabsReserve,
                   ),
                   children: [
@@ -155,8 +166,6 @@ class _StockHomeScreenState() extends State<StockHomeScreen> {
                       0 => _ItemsTab(
                         items: items,
                         stats: stats.state.dataOrNull,
-                        search: _search,
-                        onSearch: _onSearch,
                         onSelect: (index) => _select(items, index),
                         onOpen: _openItem,
                         canWrite: canWrite,
@@ -175,14 +184,12 @@ class _StockHomeScreenState() extends State<StockHomeScreen> {
   }
 }
 
-class const _ItemsTab({
+class const _SearchRow({
   required final StockItemsViewModel items,
   required final StockStats? stats,
   required final TextEditingController search,
   required final ValueChanged<String> onSearch,
   required final ValueChanged<int> onSelect,
-  required final ValueChanged<String> onOpen,
-  required final bool canWrite,
 }) extends StatelessWidget {
   List<FilterOption> _options() => [
     (label: 'Toutes', count: stats?.total),
@@ -198,6 +205,35 @@ class const _ItemsTab({
   };
 
   @override
+  Widget build(BuildContext context) => Row(
+    spacing: 8,
+    children: [
+      Expanded(
+        child: AgSearchField(
+          hint: 'Article, fournisseur…',
+          semanticLabel: 'Rechercher un article',
+          controller: search,
+          onChanged: onSearch,
+        ),
+      ),
+      StockFilterSelect(
+        label: 'Filtrer par catégorie',
+        options: _options(),
+        selected: _selected,
+        onSelected: onSelect,
+      ),
+    ],
+  );
+}
+
+class const _ItemsTab({
+  required final StockItemsViewModel items,
+  required final StockStats? stats,
+  required final ValueChanged<int> onSelect,
+  required final ValueChanged<String> onOpen,
+  required final bool canWrite,
+}) extends StatelessWidget {
+  @override
   Widget build(BuildContext context) {
     final lowCount = stats?.low ?? 0;
     final rows = items.state.dataOrNull;
@@ -205,25 +241,6 @@ class const _ItemsTab({
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: AgSearchField(
-                hint: 'Article, fournisseur…',
-                semanticLabel: 'Rechercher un article',
-                controller: search,
-                onChanged: onSearch,
-              ),
-            ),
-            StockFilterSelect(
-              label: 'Filtrer par catégorie',
-              options: _options(),
-              selected: _selected,
-              onSelected: onSelect,
-            ),
-          ],
-        ),
         if (lowCount > 0 && items.scope != ItemScope.low)
           _LowAlert(count: lowCount, onTap: () => onSelect(1)),
         switch (items.state) {
@@ -342,14 +359,19 @@ class const _MovementsTab({required final StockMovementsViewModel movements})
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        AgChipRow<MovementKind?>(
-          label: 'Type de mouvement',
-          options: [
-            (null, 'Tous'),
-            for (final kind in MovementKind.values) (kind, kind.plural),
-          ],
-          selected: movements.kind,
-          onSelected: movements.filterBy,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AgStatusSelect(
+            label: 'Type de mouvement',
+            options: [
+              'Tous',
+              for (final kind in MovementKind.values) kind.plural,
+            ],
+            selected: movements.kind == null ? 0 : movements.kind!.index + 1,
+            onSelected: (index) => movements.filterBy(
+              index == 0 ? null : MovementKind.values[index - 1],
+            ),
+          ),
         ),
         switch (movements.state) {
           _ when rows != null => _MovementRows(

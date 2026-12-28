@@ -41,7 +41,7 @@ class const _SheetBody({
               header: true,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
+                  horizontal: 10,
                   vertical: 12,
                 ),
                 child: Column(
@@ -93,7 +93,7 @@ class const PlancheSheetOption({
             minHeight: PlancheLayout.rowMinHeight,
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Row(
               spacing: 12,
               children: [
@@ -130,13 +130,13 @@ class const PlancheSheetOption({
   }
 }
 
-/// Corps de feuille `.sp` : marges 4/16/8, éléments espacés de 12 px.
+/// Corps de feuille `.sp` : marges 4/10/8, éléments espacés de 12 px.
 class const PlancheSheetPanel({super.key, required final List<Widget> children})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,

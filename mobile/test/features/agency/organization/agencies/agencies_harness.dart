@@ -36,11 +36,31 @@ class AgenciesBackend({
   var String roles = 'organization/roles_owner',
   var String? legal = 'organization/legal_identity',
   var String organization = 'organization/organization',
+  final Map<String, bool>? listed,
   var Object? Function(RecordedCall call)? onCall,
 }) {
+  late final Map<String, bool> _listed = {...?listed};
+
   Object? handle(RecordedCall call) {
     final custom = onCall?.call(call);
     if (custom != null) return custom;
+    final publicProfile = RegExp(r'^/org/([0-9a-f-]{36})/public-profile$')
+        .firstMatch(call.path);
+    if (publicProfile != null) {
+      final id = publicProfile.group(1)!;
+      if (call.method == 'PUT') {
+        _listed[id] = (call.body! as Map<String, Object?>)['listed']! as bool;
+      }
+      return {
+        'data': {
+          'ref': 'ref-$id',
+          'listed': _listed[id] ?? false,
+          'show_phone': true,
+          'show_email': false,
+          'verified': false,
+        },
+      };
+    }
     switch ((call.method, call.path)) {
       case ('GET', '/me'):
         return Fixtures.me();

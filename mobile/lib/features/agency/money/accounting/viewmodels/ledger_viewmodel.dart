@@ -42,6 +42,11 @@ class LedgerViewModel(
   PartyRef? get party => _party;
   bool get newestFirst => _newestFirst;
 
+  /// Les charges ne s'ajoutent qu'au relevé de tous les tiers, et pas à
+  /// celui du compte de charges lui-même.
+  bool get chargesAvailable =>
+      _party == null && state.dataOrNull?.account?.role != chargesRole;
+
   LedgerView? get view {
     final data = state.dataOrNull;
     final currency = data?.currency;

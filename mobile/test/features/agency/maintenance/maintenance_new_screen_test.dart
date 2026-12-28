@@ -7,6 +7,7 @@ import '../../../helpers/api_fixtures.dart';
 import '../../../helpers/fakes.dart';
 import '../../../helpers/harness.dart';
 import '../../../helpers/maintenance_api.dart' show natureId, unitId;
+import '../../../helpers/wheel.dart';
 import 'maintenance_board_api.dart';
 
 Future<(Harness, MaintenanceBoardApi)> _open(
@@ -49,6 +50,11 @@ Future<void> _type(WidgetTester tester, String field, String value) async {
   await tester.pump();
 }
 
+Future<void> _day(WidgetTester tester, String field, DateTime day) async {
+  await tapAt(tester, _select(field));
+  await pickOnWheel(tester, day);
+}
+
 Future<void> _submit(WidgetTester tester, String label) =>
     tapAt(tester, find.text(label));
 
@@ -77,7 +83,7 @@ void main() {
         reason: label,
       );
     }
-    expect(find.text('Choisir'), findsNWidgets(3));
+    expect(find.text('Choisir'), findsNWidgets(4));
   });
 
   testWidgets('formulaire vide : champs requis signalés, aucune écriture', (
@@ -102,7 +108,7 @@ void main() {
     await _type(tester, 'Description', 'Contrôle complet de la chaudière');
     await _pick(tester, 'Équipement concerné', 'Chaudière Saunier Duval');
     await _type(tester, 'Pièce concernée', 'Cellier');
-    await _type(tester, 'Échéance', '30/11/2026');
+    await _day(tester, 'Échéance', DateTime(2026, 11, 30));
     await tapAt(tester, find.text('Urgente'));
     await _submit(tester, 'Créer l’intervention');
     final post = writes(app).single;
@@ -125,20 +131,19 @@ void main() {
     expect(find.text('Durée moyenne'), findsOneWidget);
   });
 
-  testWidgets('échéance : format et date passée refusés côté client', (
-    tester,
-  ) async {
+  testWidgets('échéance : date passée refusée côté client', (tester) async {
     final (app, _) = await _open(tester);
     await _pick(tester, 'Lot', 'Résidence Le Roux');
     await _pick(tester, 'Nature', 'Plomberie');
     await _type(tester, 'Titre', 'Entretien annuel');
     await _type(tester, 'Description', 'Contrôle complet');
-    await _type(tester, 'Échéance', '2026-12-01');
+    await _day(tester, 'Échéance', DateTime(2026, 11));
     await _submit(tester, 'Créer l’intervention');
-    expect(find.text('Date au format JJ/MM/AAAA'), findsOneWidget);
-    await _type(tester, 'Échéance', '01/11/2026');
     expect(find.text('Aujourd’hui ou plus tard'), findsOneWidget);
+    expect(find.text('01/11/2026'), findsOneWidget);
     expect(writes(app), isEmpty);
+    await tapAt(tester, find.byTooltip('Effacer : Échéance'));
+    expect(find.text('Aujourd’hui ou plus tard'), findsNothing);
   });
 
   testWidgets('changer de type vide les champs saisis', (tester) async {
@@ -148,7 +153,7 @@ void main() {
     await tapAt(tester, find.text('Plan'));
     await tapAt(tester, find.text('Intervention').first);
     expect(find.text('Entretien annuel'), findsNothing);
-    expect(find.text('Choisir'), findsNWidgets(3));
+    expect(find.text('Choisir'), findsNWidgets(4));
   });
 
   testWidgets('équipement : propriété et nom requis puis POST', (tester) async {
@@ -168,8 +173,8 @@ void main() {
     await _type(tester, 'Modèle', 'ThemaPlus F30');
     await _type(tester, 'Numéro de série', 'SD-1');
     await _pick(tester, 'Catégorie', 'CVC');
-    await _type(tester, 'Date d’installation', '14/03/2019');
-    await _type(tester, 'Fin de garantie', '14/03/2029');
+    await _day(tester, 'Date d’installation', DateTime(2019, 3, 14));
+    await _day(tester, 'Fin de garantie', DateTime(2029, 3, 14));
     await _type(tester, 'Notes', 'Dans le cellier');
     await _submit(tester, 'Créer l’équipement');
     final post = writes(app).single;
@@ -198,8 +203,8 @@ void main() {
     await tapAt(tester, find.text('Équipement').first);
     await _pick(tester, 'Propriété', 'Résidence Roy');
     await _type(tester, 'Nom de l’équipement', 'Chaudière');
-    await _type(tester, 'Date d’installation', '14/03/2019');
-    await _type(tester, 'Fin de garantie', '14/03/2018');
+    await _day(tester, 'Date d’installation', DateTime(2019, 3, 14));
+    await _day(tester, 'Fin de garantie', DateTime(2018, 3, 14));
     await _submit(tester, 'Créer l’équipement');
     expect(find.text('Après la date d’installation'), findsOneWidget);
     expect(writes(app), isEmpty);
@@ -223,9 +228,9 @@ void main() {
     await _pick(tester, 'Assigner à', 'Esther Sossoukpé');
     await tapAt(tester, find.text('Basse'));
     await _type(tester, 'Nouvel élément de checklist', 'Nettoyer');
-    await tapAt(tester, find.text('Ajouter'));
+    await tapAt(tester, find.byTooltip('Ajouter à la checklist'));
     await _type(tester, 'Nouvel élément de checklist', 'Contrôler le débit');
-    await tapAt(tester, find.text('Ajouter'));
+    await tapAt(tester, find.byTooltip('Ajouter à la checklist'));
     expect(find.text('Nettoyer'), findsOneWidget);
     await tapAt(tester, find.byTooltip('Retirer Nettoyer'));
     expect(find.text('Nettoyer'), findsNothing);

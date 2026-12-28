@@ -36,6 +36,7 @@ class _TwoFactorViewState() extends State<TwoFactorView> {
   late int _remaining = widget.lifetime.inSeconds;
   _Method _method = _Method.app;
   String? _backupError;
+  String? _codeError;
 
   @override
   void initState() {
@@ -71,6 +72,7 @@ class _TwoFactorViewState() extends State<TwoFactorView> {
         return;
       }
     } else if (value.length != 6) {
+      setState(() => _codeError = 'Saisissez les 6 chiffres du code.');
       return;
     }
     await widget.viewModel.submitCode(
@@ -91,6 +93,7 @@ class _TwoFactorViewState() extends State<TwoFactorView> {
     setState(() {
       _method = method;
       _backupError = null;
+      _codeError = null;
       _code.clear();
       _backup.clear();
     });
@@ -177,10 +180,14 @@ class _TwoFactorViewState() extends State<TwoFactorView> {
               CodeCells(
                 controller: _code,
                 label: 'Code à 6 chiffres',
-                invalid: viewModel.error != null,
-                onCompleted: (_) => unawaited(_submit()),
+                invalid: (_codeError ?? viewModel.error) != null,
+                onCompleted: (_) {
+                  if (_codeError != null) setState(() => _codeError = null);
+                  unawaited(_submit());
+                },
               ),
-              if (viewModel.error != null) AuthFieldError(viewModel.error!),
+              if (_codeError ?? viewModel.error case final message?)
+                AuthFieldError(message),
             ],
           ),
         AuthButton(

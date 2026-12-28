@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../helpers/api_fixtures.dart';
 import '../../../helpers/fakes.dart';
 import '../../../helpers/harness.dart';
+import '../../../helpers/wheel.dart';
 import 'requests_harness.dart';
 
 Future<(Harness, RequestsApi)> _open(
@@ -32,6 +33,31 @@ Future<void> _tapField(WidgetTester tester, String hint, String text) async {
   await tester.ensureVisible(field.first);
   await tester.enterText(field.first, text);
   await tester.pumpAndSettle();
+}
+
+Future<void> _pickChoice(
+  WidgetTester tester,
+  String label,
+  String option,
+) async {
+  final field = find.byWidgetPredicate(
+    (w) => w is PlancheSelectField && w.semanticLabel == label,
+  );
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(option).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pickDay(WidgetTester tester, String label, DateTime day) async {
+  await tester.tap(
+    find.byWidgetPredicate(
+      (w) => w is PlancheSelectField && w.semanticLabel == label,
+    ),
+  );
+  await tester.pumpAndSettle();
+  await pickOnWheel(tester, day);
 }
 
 void main() {
@@ -156,12 +182,8 @@ void main() {
     expect(callsOf(app, 'POST'), isEmpty);
 
     await tester.tap(find.text('Urgente').last);
-    await tester.tap(find.text('Partagée'));
-    await tester.enterText(
-      find.widgetWithText(TextField, 'jj/mm/aaaa'),
-      '05012027',
-    );
-    await tester.pumpAndSettle();
+    await _pickChoice(tester, 'Responsabilité', 'Partagée');
+    await _pickDay(tester, 'Échéance', DateTime(2027, 1, 5));
     await tester.tap(find.text('Qualifier').last);
     await tester.pump();
     await tester.pumpAndSettle();
@@ -192,7 +214,7 @@ void main() {
     );
     expect(callsOf(app, 'POST'), isEmpty);
 
-    await tester.tap(find.text('Doublon'));
+    await _pickChoice(tester, 'Motif', 'Doublon');
     await _tapField(
       tester,
       'Expliquez la décision au locataire',

@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../helpers/fakes.dart';
 import '../../../../../helpers/harness.dart';
+import '../../../../../helpers/wheel.dart';
+import '../../select_helper.dart';
 import '../regularization/regularization_fixtures.dart';
 import '../regularization/regularization_harness.dart';
 import 'expenses_fixtures.dart';
@@ -47,14 +49,8 @@ Future<void> _pickDay(WidgetTester tester, String label, String day) async {
   await tester.ensureVisible(field);
   await tester.tap(field);
   await tester.pumpAndSettle();
-  await tester.tap(
-    find.descendant(
-      of: find.byType(CalendarDatePicker),
-      matching: find.text(day),
-    ),
-  );
-  await tester.tap(find.text('OK'));
-  await tester.pumpAndSettle();
+  final shown = wheelDate(tester);
+  await pickOnWheel(tester, DateTime(shown.year, shown.month, int.parse(day)));
 }
 
 Future<void> _type(WidgetTester tester, Finder field, String text) async {
@@ -64,8 +60,8 @@ Future<void> _type(WidgetTester tester, Finder field, String text) async {
 }
 
 Future<void> _fillCommon(WidgetTester tester) async {
-  await tapText(tester, 'Résidence Roy');
-  await tapText(tester, 'Eau');
+  await choose(tester, 'Bien', 'Résidence Roy');
+  await choose(tester, 'Type de dépense', 'Eau');
   await _type(tester, _hint('Ex. Plomberie Lecoq'), 'Plomberie Lecoq');
   await _pickDay(tester, 'Date de la pièce', '3');
   await _pickDay(tester, 'Service du', '1');
@@ -95,10 +91,17 @@ void main() {
       expect(find.text('Nature de la pièce'), findsOneWidget);
       expect(find.text('Dépense payée'), findsOneWidget);
       expect(find.text('Relevé du syndic'), findsOneWidget);
-      expect(find.text('Résidence Roy'), findsOneWidget);
-      expect(find.text('Villa des Pins'), findsOneWidget);
-      expect(find.text('Eau'), findsOneWidget);
-      expect(find.text('Charges de copropriété'), findsNothing);
+      await expectOptions(
+        tester,
+        'Bien',
+        present: ['Résidence Roy', 'Villa des Pins'],
+      );
+      await expectOptions(
+        tester,
+        'Type de dépense',
+        present: ['Eau'],
+        absent: ['Charges de copropriété'],
+      );
       expect(find.textContaining('Date de la pièce'), findsOneWidget);
       expect(find.text('Payée le'), findsOneWidget);
       expect(find.textContaining('Service du'), findsOneWidget);
@@ -133,11 +136,17 @@ void main() {
       'gestionnaire : seul le règlement « payée par le propriétaire »',
       (tester) async {
         await _open(tester);
-        expect(find.text('Payée par le propriétaire'), findsOneWidget);
-        expect(find.text('Fonds du mandant'), findsNothing);
-        expect(find.text('Avance sur fonds propres'), findsNothing);
-        expect(find.text('Banque'), findsNothing);
-        expect(find.text('Espèces'), findsNothing);
+        await expectOptions(
+          tester,
+          'Mode de règlement',
+          present: ['Payée par le propriétaire'],
+          absent: [
+            'Fonds du mandant',
+            'Avance sur fonds propres',
+            'Banque',
+            'Espèces',
+          ],
+        );
       },
     );
 
@@ -145,11 +154,17 @@ void main() {
       tester,
     ) async {
       await _open(tester, accountant: true);
-      expect(find.text('Fonds du mandant'), findsOneWidget);
-      expect(find.text('Avance sur fonds propres'), findsOneWidget);
-      expect(find.text('Payée par le propriétaire'), findsOneWidget);
+      await expectOptions(
+        tester,
+        'Mode de règlement',
+        present: [
+          'Fonds du mandant',
+          'Avance sur fonds propres',
+          'Payée par le propriétaire',
+        ],
+      );
       expect(find.textContaining('seconde validation'), findsOneWidget);
-      await tapText(tester, 'Avance sur fonds propres');
+      await choose(tester, 'Mode de règlement', 'Avance sur fonds propres');
       expect(find.textContaining('seconde validation'), findsNothing);
     });
 
@@ -201,7 +216,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Part récupérable (€)'), findsOneWidget);
       expect(find.textContaining('Rubrique récupérable'), findsOneWidget);
-      expect(find.text('Chauffage'), findsOneWidget);
+      await expectOptions(
+        tester,
+        'Rubrique récupérable',
+        present: ['Chauffage'],
+      );
       await _type(tester, _amount(0), '100');
       await _type(tester, _amount(2), '150');
       await _save(tester);
@@ -256,7 +275,7 @@ void main() {
       (tester) async {
         final (app, _) = await _open(tester, accountant: true);
         await _fillCommon(tester);
-        await tapText(tester, 'Avance sur fonds propres');
+        await choose(tester, 'Mode de règlement', 'Avance sur fonds propres');
         expect(
           find.text('Tous les champs requis sont remplis'),
           findsOneWidget,
@@ -292,7 +311,7 @@ void main() {
         );
       await _open(tester, server: server, accountant: true);
       await _fillCommon(tester);
-      await tapText(tester, 'Avance sur fonds propres');
+      await choose(tester, 'Mode de règlement', 'Avance sur fonds propres');
       await _save(tester);
       expect(
         find.text('Dépense enregistrée, en attente de validation'),
@@ -323,7 +342,7 @@ void main() {
       await tapText(tester, 'Ajouter des détails · 1 champ facultatif');
       await _type(tester, _hint('N° de facture'), 'F-2026-014');
       await _fillCommon(tester);
-      await tapText(tester, 'Avance sur fonds propres');
+      await choose(tester, 'Mode de règlement', 'Avance sur fonds propres');
       await _save(tester);
       final post = app.api.calls.singleWhere((c) => c.method == 'POST');
       expect((post.body! as Map<String, Object?>)['reference'], 'F-2026-014');
@@ -333,11 +352,11 @@ void main() {
       final photos = FakePhotoPicker((bytes: pngHeader(), name: 'IMG_1.png'));
       final (app, _) = await _open(tester, accountant: true, photos: photos);
       await _fillCommon(tester);
-      await tapText(tester, 'Avance sur fonds propres');
+      await choose(tester, 'Mode de règlement', 'Avance sur fonds propres');
       await tester.tap(find.byType(SwitchRow));
       await tester.pumpAndSettle();
       await _type(tester, _amount(2), '1200,00');
-      await tapText(tester, 'Chauffage');
+      await choose(tester, 'Rubrique récupérable', 'Chauffage');
       await tapText(tester, 'Joindre un justificatif');
       await tapText(tester, 'Choisir une image');
       await _save(tester);
@@ -365,8 +384,8 @@ void main() {
         expect(find.text('Eau'), findsNothing);
         expect(find.textContaining('Mode de règlement'), findsNothing);
         expect(find.textContaining('Lot'), findsOneWidget);
-        await tapText(tester, 'Résidence Roy');
-        await tapText(tester, 'Apt 3B');
+        await choose(tester, 'Bien', 'Résidence Roy');
+        await choose(tester, 'Lot', 'Apt 3B');
         await _type(tester, _hint('Ex. Plomberie Lecoq'), 'Syndic Martin');
         await _pickDay(tester, 'Date de la pièce', '3');
         await _pickDay(tester, 'Service du', '1');
@@ -410,7 +429,7 @@ void main() {
         ];
       await _open(tester, server: server, accountant: true);
       await _fillCommon(tester);
-      await tapText(tester, 'Avance sur fonds propres');
+      await choose(tester, 'Mode de règlement', 'Avance sur fonds propres');
       await _save(tester);
       expect(
         find.text('Cette catégorie n’est pas récupérable sur le locataire.'),
@@ -432,7 +451,7 @@ void main() {
         ];
       await _open(tester, server: server, accountant: true);
       await _fillCommon(tester);
-      await tapText(tester, 'Avance sur fonds propres');
+      await choose(tester, 'Mode de règlement', 'Avance sur fonds propres');
       await _save(tester);
       expect(find.textContaining('Cette dépense existe déjà.'), findsOneWidget);
       expect(find.text('Dépense enregistrée'), findsNothing);

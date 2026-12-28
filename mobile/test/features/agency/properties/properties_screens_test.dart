@@ -81,7 +81,7 @@ void main() {
       );
       await tapText(tester, 'Propriétaires');
       expect(find.text('Cabinet Syndic Lyon'), findsOneWidget);
-      expect(find.text('Ajouter un contact'), findsOneWidget);
+      expect(find.byTooltip('Ajouter un contact'), findsOneWidget);
     });
 
     testWidgets('lien profond sans identifiant valide : écran d’erreur', (

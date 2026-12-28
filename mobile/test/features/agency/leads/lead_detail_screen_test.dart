@@ -1,6 +1,7 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/features/agency/kit/kit_controls.dart';
 import 'package:eguardimmo/features/agency/leads/models/lead_enums.dart';
+import 'package:flutter/material.dart' show TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,6 +19,29 @@ Future<void> openReply(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('« Créer le locataire » préremplit les coordonnées', (
+    tester,
+  ) async {
+    final (app, _) = await openLead(
+      tester,
+      server: LeadsApi()..detail = leadsFixture('detail_manual'),
+      id: manualLeadId,
+    );
+    await tester.tap(find.text('Créer le locataire'));
+    await tester.pumpAndSettle();
+    expect(app.router.current.name, RouteName.agencyTenantNew);
+    for (final value in [
+      'Jean',
+      'Dupont',
+      'jean.dupont@example.com',
+      '+33 6 12 34 56 78',
+    ]) {
+      expect(find.widgetWithText(TextField, value), findsOneWidget);
+    }
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('la fiche d’un lead de l’application montre ses blocs', (
     tester,
   ) async {

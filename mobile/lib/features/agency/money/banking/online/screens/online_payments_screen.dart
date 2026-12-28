@@ -7,6 +7,7 @@ import '../../../../../../core/display/list_display_options.dart';
 import '../../../../../../core/routes/route_args.dart';
 import '../../../../../../core/theme/app_spacing.dart';
 import '../../../../../../core/widgets/app_button.dart';
+import '../../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../../core/widgets/app_text_field.dart';
 import '../../../../../../core/widgets/compact_row.dart';
 import '../../../../../../core/widgets/register_row.dart';
@@ -43,9 +44,9 @@ class _OnlinePaymentsScreenState() extends State<OnlinePaymentsScreen> {
     return SubPageScaffold(
       title: 'Paiements en ligne',
       fallbackRoute: MoneyRoutes.bankAccounts,
-      action: AppButton(
-        label: 'Compte',
-        style: AppButtonStyle.ghost,
+      action: AppIconButton(
+        icon: Icons.account_balance_outlined,
+        tooltip: 'Compte d’encaissement',
         onPressed: () =>
             Navigator.pushNamed<Object?>(context, MoneyRoutes.paymentAccount),
       ),
@@ -59,69 +60,85 @@ class _OnlinePaymentsScreenState() extends State<OnlinePaymentsScreen> {
         selectedIndex: OnlineTab.values.indexOf(viewModel.tab),
         onChanged: (index) => viewModel.selectTab(OnlineTab.values[index]),
       ),
-      body: DisplayListView<OnlinePayment>(
-        controller: display,
-        state: viewModel.state.map((data) => data.items),
-        onRefresh: viewModel.load,
-        emptyMessage: viewModel.query.isEmpty
-            ? 'Aucun règlement en ligne pour le moment.'
-            : 'Aucun règlement ne correspond à cette recherche.',
-        header: [
-          if (data != null) _Kpis(data: data),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: AppTextField(
-              label: 'Rechercher',
-              placeholder: 'Ex. Dupont ou BAIL-2026-014',
-              controller: _search,
-              textInputAction: TextInputAction.search,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.screenGutter,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: AppTextField(
+                    label: 'Rechercher',
+                    placeholder: 'Ex. Dupont ou BAIL-2026-014',
+                    controller: _search,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: viewModel.search,
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppButton(
+                    label: 'Rechercher',
+                    style: AppButtonStyle.ghost,
+                    onPressed: () => viewModel.search(_search.text),
+                  ),
+                ),
+              ],
             ),
           ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: AppButton(
-              label: 'Rechercher',
-              style: AppButtonStyle.ghost,
-              onPressed: () => viewModel.search(_search.text),
+          Expanded(
+            child: DisplayListView<OnlinePayment>(
+              controller: display,
+              state: viewModel.state.map((data) => data.items),
+              onRefresh: viewModel.load,
+              emptyMessage: viewModel.query.isEmpty
+                  ? 'Aucun règlement en ligne pour le moment.'
+                  : 'Aucun règlement ne correspond à cette recherche.',
+              header: [if (data != null) _Kpis(data: data)],
+              itemBuilder: (context, payment, mode) {
+                void open() => Navigator.pushNamed<Object?>(
+                  context,
+                  BankingRoutes.onlinePayment,
+                  arguments: ItemArgs<OnlinePayment>(payment),
+                );
+                final who = payment.tenantName ?? payment.leaseReference;
+                final detail = [
+                  dayText(payment.createdAt.toLocal()),
+                  payment.methodLabel,
+                ].join(' · ');
+                return switch (mode) {
+                  DisplayMode.compact => CompactRow(
+                    title: who,
+                    subtitle: detail,
+                    trailing: payment.amount.text,
+                    onTap: open,
+                  ),
+                  _ => RegisterRow(
+                    title: who,
+                    amount: payment.amount.text,
+                    subtitle: detail,
+                    status: StatusPill(
+                      label: payment.statusLabel,
+                      tone: switch (payment.state) {
+                        OnlineState.paid => PillTone.success,
+                        OnlineState.processing => PillTone.info,
+                        OnlineState.failed => PillTone.danger,
+                        OnlineState.cancelled => PillTone.neutral,
+                      },
+                    ),
+                    note: payment.place.isEmpty ? null : payment.place,
+                    onTap: open,
+                  ),
+                };
+              },
             ),
           ),
         ],
-        itemBuilder: (context, payment, mode) {
-          void open() => Navigator.pushNamed<Object?>(
-            context,
-            BankingRoutes.onlinePayment,
-            arguments: ItemArgs<OnlinePayment>(payment),
-          );
-          final who = payment.tenantName ?? payment.leaseReference;
-          final detail = [
-            dayText(payment.createdAt.toLocal()),
-            payment.methodLabel,
-          ].join(' · ');
-          return switch (mode) {
-            DisplayMode.compact => CompactRow(
-              title: who,
-              subtitle: detail,
-              trailing: payment.amount.text,
-              onTap: open,
-            ),
-            _ => RegisterRow(
-              title: who,
-              amount: payment.amount.text,
-              subtitle: detail,
-              status: StatusPill(
-                label: payment.statusLabel,
-                tone: switch (payment.state) {
-                  OnlineState.paid => PillTone.success,
-                  OnlineState.processing => PillTone.info,
-                  OnlineState.failed => PillTone.danger,
-                  OnlineState.cancelled => PillTone.neutral,
-                },
-              ),
-              note: payment.place.isEmpty ? null : payment.place,
-              onTap: open,
-            ),
-          };
-        },
       ),
     );
   }

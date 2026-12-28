@@ -107,10 +107,9 @@ class const TenantDocumentsTab({
         if (canWrite)
           TenantSectionHeader(
             title: 'Documents',
-            trailing: KitTextButton(
-              label: 'Ajouter',
+            trailing: KitIconButton(
               icon: KitIcons.plus,
-              small: true,
+              tooltip: 'Ajouter un document',
               onPressed: onAdd,
             ),
           )

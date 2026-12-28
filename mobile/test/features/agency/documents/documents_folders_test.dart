@@ -53,7 +53,8 @@ void main() {
     expect(api.libraryQueries.last['subject_type'], 'unit');
     expect(api.libraryQueries.last['subject_id'], unitId);
     expect(find.text('Diagnostic électricité.pdf'), findsOneWidget);
-    await tapText(tester, 'Déposer dans ce dossier');
+    await tester.tap(find.byTooltip('Déposer dans ce dossier'));
+    await tester.pumpAndSettle();
     expect(app.router.current.name, RouteName.agencyDocumentUpload);
     expect(
       find.textContaining('Lot · Résidence Roy · LOT-28755'),

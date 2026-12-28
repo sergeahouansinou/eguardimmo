@@ -70,6 +70,16 @@ Future<(dynamic, LeadsApi)> openForm(
   textScale: textScale,
 );
 
+Finder get sourceField => find.byWidgetPredicate(
+  (w) => w is KitPickField && w.semanticLabel == 'Source',
+);
+
+Future<void> openSources(WidgetTester tester) async {
+  await tester.ensureVisible(sourceField);
+  await tester.tap(sourceField);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('le formulaire reprend les blocs de la planche', (tester) async {
     await openForm(tester);
@@ -101,9 +111,11 @@ void main() {
       );
     }
     expect(find.text('3'), findsOneWidget);
+    expect(find.text('Téléphone'), findsOneWidget);
+    await openSources(tester);
+    expect(find.text('Téléphone'), findsNWidgets(2));
     for (final choice in [
       'Site web',
-      'Téléphone',
       'Visite directe',
       'Recommandation',
       'Autre',
@@ -111,7 +123,8 @@ void main() {
       expect(find.text(choice), findsOneWidget, reason: choice);
     }
     expect(find.text('Application'), findsNothing);
-    expect(find.text('Téléphone'), findsOneWidget);
+    await tester.tap(find.text('Téléphone').last);
+    await tester.pumpAndSettle();
     expect(find.text('Message'), findsNothing);
   });
 
@@ -227,7 +240,7 @@ void main() {
     await tester.pumpAndSettle();
     await type(tester, 'Téléphone', '06 12 34 56 78');
     await type(tester, 'Message', 'Appel reçu ce matin.');
-    await tester.ensureVisible(find.text('Visite directe'));
+    await openSources(tester);
     await tester.tap(find.text('Visite directe'));
     await tester.pumpAndSettle();
     await type(tester, 'Créneau de visite souhaité', 'Jeudi 14 h');
@@ -303,6 +316,7 @@ void main() {
     tester,
   ) async {
     await openForm(tester);
+    await openSources(tester);
     await tester.tap(find.text('Site web'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Appel reçu'));

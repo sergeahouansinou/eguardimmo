@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_text_field.dart';
 import '../../../../../core/widgets/form_sheet.dart';
+import '../../../forms/select_field.dart';
 import '../../../models/intervention_commands.dart';
 import '../../../models/intervention_parts.dart';
 
@@ -95,27 +95,30 @@ class _DecisionSheetState() extends State<DecisionSheet> {
           'Montant soumis : ${widget.approval.amount.text}',
           style: theme.textTheme.bodyLarge,
         ),
-        ChoiceWrap(
-          children: [
+        SelectField<ApprovalDecision>(
+          label: 'Décision',
+          value: _decision,
+          options: [
             for (final decision in ApprovalDecision.values)
-              AppChoiceChip(
-                label: decision.label,
-                selected: decision == _decision,
-                onSelected: () => setState(() => _decision = decision),
-              ),
+              SelectOption(value: decision, label: decision.label),
           ],
+          onChanged: (decision) =>
+              setState(() => _decision = decision ?? _decision),
         ),
-        Text('Pièce écrite du propriétaire', style: theme.textTheme.labelLarge),
-        if (_proofs.isNotEmpty)
-          ChoiceWrap(
-            children: [
+        if (_proofs.isEmpty)
+          Text(
+            'Pièce écrite du propriétaire',
+            style: theme.textTheme.labelLarge,
+          )
+        else
+          SelectField<InterventionFile>(
+            label: 'Pièce écrite du propriétaire',
+            value: _proof,
+            options: [
               for (final file in _proofs)
-                AppChoiceChip(
-                  label: _proofLabel(file),
-                  selected: file.id == _proof?.id,
-                  onSelected: () => setState(() => _proof = file),
-                ),
+                SelectOption(value: file, label: _proofLabel(file)),
             ],
+            onChanged: (file) => setState(() => _proof = file),
           ),
         AppButton(
           label: 'Déposer une pièce',

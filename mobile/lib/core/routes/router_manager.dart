@@ -78,7 +78,6 @@ abstract final class RouterManager() {
     RouteName.agencyInvitations: RouteName.agencyTeam,
     RouteName.agencyInvite: RouteName.agencyTeam,
     RouteName.agencyRoles: RouteName.agencyTeam,
-    RouteName.agencyRoleForm: RouteName.agencyRoles,
     RouteName.agencyMemberAccess: RouteName.agencyMember,
     RouteName.agencySettings: RouteName.agencyOrganization,
     RouteName.agencySettingsGeneral: RouteName.agencySettings,
@@ -228,6 +227,10 @@ abstract final class RouterManager() {
     RouteName.supportTicket: RouteName.messages,
   };
 
+  /// Écrans qui s'empilent sur un autre : chacun doit offrir un retour.
+  @visibleForTesting
+  static Iterable<String> get childRoutes => _parents.keys;
+
   static Route<Object?> generateRoute(RouteSettings settings) {
     final tab = AppTab.named(settings.name);
     if (tab != null) {
@@ -300,6 +303,13 @@ abstract final class RouterManager() {
     for (final step in stack.skip(1)) {
       navigator.pushNamed(step.name, arguments: step.arguments).ignore();
     }
+  }
+
+  /// Raccourci d'un tableau de bord ou d'un menu : le retour ramène ici, sans
+  /// les écrans parents que [go] reconstituerait.
+  static void open(NavigatorState navigator, String name) {
+    if (AppTab.named(name) != null) return go(navigator, name);
+    navigator.pushNamed(name).ignore();
   }
 
   /// Lien reçu application ouverte : la pile est repositionnée, pas empilée.

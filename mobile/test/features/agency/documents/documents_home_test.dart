@@ -167,7 +167,7 @@ void main() {
     await _applyFilters(tester, subject: 'Mandats');
     expect(find.text("Rapport d'expertise.pdf"), findsOneWidget);
     expect(find.text('Façade.jpg'), findsNothing);
-    await tester.tap(find.byTooltip('Filtres'));
+    await tester.tap(find.byTooltip('Filtres actifs'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Réinitialiser'));
     await tester.pumpAndSettle();

@@ -8,9 +8,9 @@ import '../../../../../core/routes/route_args.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/action_row.dart';
 import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
+import '../../../forms/select_field.dart';
 import '../accounting_route_names.dart';
 import '../models/accounting_labels.dart';
 import '../models/journal_entry.dart';
@@ -101,25 +101,27 @@ class const _Filters({required final EntriesViewModel viewModel})
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ChipRow(
-          children: [
-            AppChoiceChip(
-              label: 'Tous les journaux',
-              selected: viewModel.journal == null,
-              onSelected: () =>
-                  viewModel.filter(from: viewModel.from, to: viewModel.to),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenGutter,
+            AppSpacing.sm,
+            AppSpacing.screenGutter,
+            0,
+          ),
+          child: SelectField<String?>(
+            label: 'Journal',
+            value: viewModel.journal,
+            onChanged: (journal) => viewModel.filter(
+              journal: journal,
+              from: viewModel.from,
+              to: viewModel.to,
             ),
-            for (final entry in AccountingLabels.journals.entries)
-              AppChoiceChip(
-                label: entry.value,
-                selected: viewModel.journal == entry.key,
-                onSelected: () => viewModel.filter(
-                  journal: entry.key,
-                  from: viewModel.from,
-                  to: viewModel.to,
-                ),
-              ),
-          ],
+            options: [
+              const SelectOption(value: null, label: 'Tous les journaux'),
+              for (final entry in AccountingLabels.journals.entries)
+                SelectOption(value: entry.key, label: entry.value),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         FilterRow(

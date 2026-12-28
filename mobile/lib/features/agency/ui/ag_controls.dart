@@ -38,6 +38,10 @@ class const AgSearchField({
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                filled: false,
                 hintText: hint,
                 hintStyle: AgText.of(14, 20, color: AgColors.muted),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 2),
@@ -110,7 +114,7 @@ class const AgChipRow<T>({
           width: MediaQuery.sizeOf(context).width,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             itemCount: options.length,
             separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (context, i) => AgChip(

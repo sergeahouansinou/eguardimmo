@@ -22,6 +22,7 @@ Future<SelectOption<T>?> showRemotePicker<T>(
   Future<SelectOption<T>?> Function(BuildContext context)? onCreate,
 }) => showAppSheet<SelectOption<T>>(
   context,
+  pinnedHeader: true,
   builder: (_) => _RemotePickerSheet<T>(
     title: title,
     search: search,
@@ -98,13 +99,23 @@ class _RemotePickerSheetState<T>() extends State<_RemotePickerSheet<T>> {
     final theme = Theme.of(context);
     final p = context.palette;
     final results = _results;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(widget.title, style: theme.textTheme.titleLarge),
+    return PinnedSheetBody(
+      header: [
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(widget.title, style: theme.textTheme.titleLarge),
+              ),
+            ),
+            if (widget.onCreate != null)
+              IconButton(
+                tooltip: widget.createLabel ?? 'Nouveau',
+                icon: Icon(Icons.add_rounded, color: p.link),
+                onPressed: _create,
+              ),
+          ],
         ),
         const SizedBox(height: AppSpacing.md),
         TextField(
@@ -115,11 +126,8 @@ class _RemotePickerSheetState<T>() extends State<_RemotePickerSheet<T>> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (widget.onCreate != null)
-          TextButton(
-            onPressed: _create,
-            child: Text(widget.createLabel ?? 'Nouveau'),
-          ),
+      ],
+      children: [
         if (_failure case final message?)
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),

@@ -1,5 +1,6 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/utils/formatters.dart';
+import 'package:eguardimmo/core/widgets/planche/planche.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,6 +13,22 @@ String _eur(int minor) => Formatters.money(minor, currency: 'EUR');
 const _confirmedId = '0193a5e3-0000-7000-8000-0000000000a3';
 
 void main() {
+  testWidgets('la recherche reste fixe, hors du défilement', (tester) async {
+    await openHistory(
+      tester,
+      RouteName.accountBookingHistory,
+      HistoryBackend(),
+    );
+    expect(find.byType(PlancheSearchField), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byType(PlancheSearchField),
+        matching: find.byType(Scrollable),
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('liste toutes les réservations avec statut, lieu et total', (
     tester,
   ) async {

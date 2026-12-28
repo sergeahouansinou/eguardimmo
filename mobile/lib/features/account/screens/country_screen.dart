@@ -5,6 +5,7 @@ import '../../../core/widgets/planche/planche.dart';
 import '../../auth/models/auth_country.dart';
 import '../../auth/viewmodels/auth_preferences_viewmodel.dart';
 import '../utils/country_search.dart';
+import '../widgets/account_scroll.dart';
 import '../widgets/country_flag.dart';
 import '../widgets/country_row.dart';
 
@@ -47,58 +48,60 @@ class _CountryScreenState() extends State<CountryScreen> {
     );
     return PlancheScaffold(
       title: 'Pays',
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Row(
-            spacing: 10,
-            children: [
-              CountryFlag(code: current.code),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Pays actuel', style: PlancheText.t3),
-                    Text(
-                      '${current.name} · ${current.currency}',
-                      style: PlancheText.t1,
-                    ),
-                  ],
-                ),
-              ),
-              PlancheBadge(label: current.dialCode, tone: PlancheTone.ok),
-            ],
-          ),
-        ),
-        const PlancheNote(
-          text: 'Le pays détermine la devise affichée, l’indicatif téléphonique et le régime des baux proposés.',
-          icon: PlancheIcons.infoCircle,
-        ),
-        PlancheSearchField(
+      body: AccountScroll(
+        pinned: PlancheSearchField(
           controller: _query,
           placeholder: 'Rechercher un pays…',
           label: 'Rechercher un pays',
           onChanged: (_) => setState(() {}),
         ),
-        const PlancheSectionHeader(title: 'Veuillez choisir votre pays'),
-        if (matches.isEmpty)
-          const PlancheEmpty(
-            title: 'Aucun pays trouvé',
-            message: 'Modifiez votre recherche.',
-            icon: PlancheIcons.globe,
-          )
-        else
-          PlancheList(
-            children: [
-              for (final country in matches)
-                CountryRow(
-                  country: country,
-                  selected: country.code == current.code,
-                  onTap: () => _pick(country),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              spacing: 10,
+              children: [
+                CountryFlag(code: current.code),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Pays actuel', style: PlancheText.t3),
+                      Text(
+                        '${current.name} · ${current.currency}',
+                        style: PlancheText.t1,
+                      ),
+                    ],
+                  ),
                 ),
-            ],
+                PlancheBadge(label: current.dialCode, tone: PlancheTone.ok),
+              ],
+            ),
           ),
-      ],
+          const PlancheNote(
+            text: 'Le pays détermine la devise affichée, l’indicatif téléphonique et le régime des baux proposés.',
+            icon: PlancheIcons.infoCircle,
+          ),
+          const PlancheSectionHeader(title: 'Veuillez choisir votre pays'),
+          if (matches.isEmpty)
+            const PlancheEmpty(
+              title: 'Aucun pays trouvé',
+              message: 'Modifiez votre recherche.',
+              icon: PlancheIcons.globe,
+            )
+          else
+            PlancheList(
+              children: [
+                for (final country in matches)
+                  CountryRow(
+                    country: country,
+                    selected: country.code == current.code,
+                    onTap: () => _pick(country),
+                  ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

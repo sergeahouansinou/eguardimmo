@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../forms/select_field.dart';
 import '../../shared/planche/planche.dart';
-import '../models/date_input.dart';
 import '../models/planning_lookups.dart';
+import 'planche_pickers.dart';
 
 /// Sections du formulaire de tâche : informations, planification,
 /// responsable et rattachement, comme la planche 134.
 class const TaskFormSections({
   super.key,
   required final TextEditingController title,
-  required final TextEditingController due,
+  required final DateTime? due,
+  required final ValueChanged<DateTime?> onDue,
   required final TextEditingController remind,
   required final String? titleError,
   required final bool dueInvalid,
@@ -72,44 +74,24 @@ class const TaskFormSections({
         const PlancheSectionHeader(title: 'Planification'),
         PlancheFieldGroup(
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: PlancheField(
-                    label: 'Échéance',
-                    required: true,
-                    stacked: true,
-                    child: PlancheTextInput(
-                      controller: due,
-                      hint: 'JJ/MM/AAAA',
-                      invalid: dueInvalid,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [DateSlashFormatter()],
-                      semanticLabel: 'Échéance',
-                      onChanged: (_) => onChanged(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: PlancheField(
-                    label: 'Rappel (jours avant)',
-                    stacked: true,
-                    child: PlancheTextInput(
-                      controller: remind,
-                      hint: 'Ex. 2',
-                      invalid: remindInvalid,
-                      keyboardType: TextInputType.number,
-                      semanticLabel: 'Rappel en jours avant l’échéance',
-                      onChanged: (_) => onChanged(),
-                    ),
-                  ),
-                ),
-              ],
+            PlancheDateField(
+              label: 'Échéance',
+              required: true,
+              value: due,
+              onChanged: onDue,
             ),
-            if (dueInvalid)
-              const _FieldError('Saisissez une échéance valide (JJ/MM/AAAA).'),
+            PlancheField(
+              label: 'Rappel (jours avant)',
+              child: PlancheTextInput(
+                controller: remind,
+                hint: 'Ex. 2',
+                invalid: remindInvalid,
+                keyboardType: TextInputType.number,
+                semanticLabel: 'Rappel en jours avant l’échéance',
+                onChanged: (_) => onChanged(),
+              ),
+            ),
+            if (dueInvalid) const _FieldError('Choisissez une échéance.'),
             if (remindInvalid)
               const _FieldError(
                 'Le rappel est un nombre entier de jours entre 0 et 90.',
@@ -117,38 +99,34 @@ class const TaskFormSections({
             if (serverError != null) _FieldError(serverError!),
           ],
         ),
-        const PlancheSectionHeader(title: 'Responsable'),
-        PlancheChipRow(
-          wrap: true,
-          chips: [
-            PlancheChip(
-              label: 'Non assignée',
-              selected: assignee == null,
-              onTap: () => onAssignee(null),
+        const PlancheSectionHeader(title: 'Responsable et rattachement'),
+        PlancheFieldGroup(
+          children: [
+            PlancheChoiceField<String?>(
+              label: 'Responsable',
+              searchFrom: 1,
+              value: assignee,
+              onSelected: onAssignee,
+              options: [
+                const SelectOption(value: null, label: 'Non assignée'),
+                for (final member in lookups.assignable)
+                  SelectOption(
+                    value: member.userId,
+                    label: member.isSelf ? 'Moi (${member.name})' : member.name,
+                  ),
+              ],
             ),
-            for (final member in lookups.assignable)
-              PlancheChip(
-                label: member.isSelf ? 'Moi (${member.name})' : member.name,
-                selected: assignee == member.userId,
-                onTap: () => onAssignee(member.userId),
-              ),
-          ],
-        ),
-        const PlancheSectionHeader(title: 'Rattachement'),
-        PlancheChipRow(
-          wrap: true,
-          chips: [
-            PlancheChip(
-              label: 'Aucun bien',
-              selected: propertyId == null,
-              onTap: () => onProperty(null),
+            PlancheChoiceField<String?>(
+              label: 'Bien',
+              searchFrom: 1,
+              value: propertyId,
+              onSelected: onProperty,
+              options: [
+                const SelectOption(value: null, label: 'Aucun bien'),
+                for (final property in lookups.properties)
+                  SelectOption(value: property.id, label: property.name),
+              ],
             ),
-            for (final property in lookups.properties)
-              PlancheChip(
-                label: property.name,
-                selected: propertyId == property.id,
-                onTap: () => onProperty(property.id),
-              ),
           ],
         ),
         const PlancheNote(

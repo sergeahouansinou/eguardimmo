@@ -7,8 +7,8 @@ import '../../../../../core/routes/app_routes.dart';
 import '../../../../../core/routes/route_args.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/inline_message.dart';
+import '../../../org_ui/ag_search.dart';
 import '../../display/visits_display_specs.dart';
 import '../../models/visit_form_args.dart';
 import '../../widgets/paged_display_list.dart';
@@ -118,17 +118,15 @@ class _LeadsTabState() extends State<LeadsTab> {
             AppSpacing.screenGutter,
             0,
           ),
-          child: Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final filter in LeadFilter.values)
-                AppChoiceChip(
-                  label: filter.label,
-                  selected: filter == viewModel.filter,
-                  onSelected: () => unawaited(viewModel.select(filter)),
-                ),
-            ],
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: AgStatusSelect(
+              labels: [for (final filter in LeadFilter.values) filter.label],
+              selected: viewModel.filter.index,
+              semanticLabel: 'Filtrer les demandes',
+              onSelected: (index) =>
+                  unawaited(viewModel.select(LeadFilter.values[index])),
+            ),
           ),
         ),
         footer: _footer(viewModel),

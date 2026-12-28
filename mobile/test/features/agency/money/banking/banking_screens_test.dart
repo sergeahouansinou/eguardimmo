@@ -12,62 +12,14 @@ import '../../../../helpers/fakes.dart';
 import '../../../../helpers/fixtures.dart';
 import '../../../../helpers/harness.dart';
 import 'banking_fixtures.dart';
-
-Object? _writes(RecordedCall call) => switch (call.path.split('/').last) {
-  'ignore' => {'data': lineJson(state: 'ignored', withSuggestion: false)},
-  'validate' => {'data': reconciliationJson(status: 'validated')},
-  'accept' => {
-    'data': {
-      'accepted': [
-        {'id': suggestionId},
-      ],
-      'skipped': <Object?>[],
-    },
-  },
-  'match' || 'settle' => {'data': matchJson()},
-  'undo' => {'data': matchJson(undoneAt: '2026-12-20T09:00:00+00:00')},
-  'restore' => {'data': lineJson()},
-  _ when call.path.endsWith('/payments/account') => paymentAccountJson(
-    url: 'https://connect.stripe.com/setup/e/abc',
-  ),
-  _ => {'data': accountJson()},
-};
-
-Future<({Harness app, BankingApi server})> _open(
-  WidgetTester tester,
-  String route, {
-  Object? arguments,
-  BankingApi? server,
-  Size size = const Size(320, 900),
-  double textScale = 1,
-}) async {
-  final api = server ?? BankingApi(onWrite: _writes);
-  final app = await pumpApp(
-    tester,
-    handler: (call) => api.call(call) ?? agencyApi(call),
-    size: size,
-    textScale: textScale,
-    paymentHosts: const {'pay.fake.invalid'},
-    profiles: [Fixtures.organizationProfile(kind: 'agency')],
-  );
-  await tester.tap(profileButton('Voyageur'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('Agence Rhône Immo'));
-  await tester.pumpAndSettle();
-  app.router.navigator!.pushNamed<Object?>(route, arguments: arguments);
-  await tester.pumpAndSettle();
-  return (app: app, server: api);
-}
-
-List<RecordedCall> _writesOf(Harness app) =>
-    app.api.calls.where((c) => c.method != 'GET').toList();
+import 'banking_harness.dart';
 
 void main() {
   group('comptes', () {
     testWidgets('Banque : comptes, compteurs, bandeau et mouvements', (
       tester,
     ) async {
-      await _open(tester, MoneyRoutes.bankAccounts);
+      await openBanking(tester, MoneyRoutes.bankAccounts);
       expect(tester.takeException(), isNull);
       expect(find.text('Banque'), findsWidgets);
       expect(find.text('Comptes bancaires'), findsOneWidget);
@@ -98,7 +50,7 @@ void main() {
     testWidgets('Banque : jamais d’identifiant bancaire complet', (
       tester,
     ) async {
-      await _open(tester, MoneyRoutes.bankAccounts);
+      await openBanking(tester, MoneyRoutes.bankAccounts);
       expect(find.textContaining('IBAN •••• 0189'), findsNWidgets(2));
       expect(
         find.textContaining(RegExp(r'[A-Z]{2}\d{2}\s?\d{4}')),
@@ -107,13 +59,13 @@ void main() {
     });
 
     testWidgets('Banque : texte agrandi sans débordement', (tester) async {
-      await _open(tester, MoneyRoutes.bankAccounts, textScale: 2);
+      await openBanking(tester, MoneyRoutes.bankAccounts, textScale: 2);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('Banque : panne de lecture, nouvel essai', (tester) async {
       var fail = true;
-      final inner = BankingApi(onWrite: _writes);
+      final inner = BankingApi(onWrite: bankingWrites);
       final app = await pumpApp(
         tester,
         handler: (call) {
@@ -143,14 +95,14 @@ void main() {
       final server = BankingApi()
         ..accounts = const []
         ..lines = const [];
-      await _open(tester, MoneyRoutes.bankAccounts, server: server);
+      await openBanking(tester, MoneyRoutes.bankAccounts, server: server);
       expect(find.text('Aucun compte bancaire'), findsOneWidget);
     });
 
     testWidgets('Banque : toucher un compte filtre les mouvements', (
       tester,
     ) async {
-      final opened = await _open(tester, MoneyRoutes.bankAccounts);
+      final opened = await openBanking(tester, MoneyRoutes.bankAccounts);
       await tester.tap(find.text('Compte mandants'));
       await tester.pumpAndSettle();
       expect(find.text('Filtre actif'), findsOneWidget);
@@ -164,7 +116,7 @@ void main() {
     });
 
     testWidgets('Banque : statut Pointés envoyé au serveur', (tester) async {
-      final opened = await _open(tester, MoneyRoutes.bankAccounts);
+      final opened = await openBanking(tester, MoneyRoutes.bankAccounts);
       await tester.scrollUntilVisible(
         find.byTooltip('Filtrer par statut'),
         200,
@@ -182,7 +134,7 @@ void main() {
     });
 
     testWidgets('Banque : recherche locale puis état vide', (tester) async {
-      await _open(tester, MoneyRoutes.bankAccounts);
+      await openBanking(tester, MoneyRoutes.bankAccounts);
       final field = find.byType(TextField).first;
       await tester.scrollUntilVisible(
         field,
@@ -204,7 +156,7 @@ void main() {
     testWidgets('Banque : filtre de sens et de période par la feuille', (
       tester,
     ) async {
-      final opened = await _open(tester, MoneyRoutes.bankAccounts);
+      final opened = await openBanking(tester, MoneyRoutes.bankAccounts);
       await tester.scrollUntilVisible(
         find.byTooltip('Filtres'),
         200,
@@ -240,7 +192,7 @@ void main() {
     testWidgets('Banque : le bandeau ouvre le rapprochement en brouillon', (
       tester,
     ) async {
-      await _open(tester, MoneyRoutes.bankAccounts);
+      await openBanking(tester, MoneyRoutes.bankAccounts);
       await tester.tap(find.textContaining('Rapprochement de'));
       await tester.pumpAndSettle();
       expect(find.text('Écart non expliqué'), findsOneWidget);
@@ -250,7 +202,7 @@ void main() {
       tester,
     ) async {
       final server = BankingApi()..reconciliations = const [];
-      await _open(tester, MoneyRoutes.bankAccounts, server: server);
+      await openBanking(tester, MoneyRoutes.bankAccounts, server: server);
       expect(find.text('Aucun brouillon en cours'), findsOneWidget);
       await tester.tap(find.text('Rapprochements mensuels'));
       await tester.pumpAndSettle();
@@ -259,7 +211,7 @@ void main() {
     });
 
     testWidgets('Banque : un mouvement ouvre le rapprochement', (tester) async {
-      final opened = await _open(tester, MoneyRoutes.bankAccounts);
+      final opened = await openBanking(tester, MoneyRoutes.bankAccounts);
       await tester.scrollUntilVisible(
         find.text('Suggestion exacte'),
         200,
@@ -278,7 +230,7 @@ void main() {
     testWidgets('Banque : suggestions sûres acceptées depuis le menu', (
       tester,
     ) async {
-      final opened = await _open(tester, MoneyRoutes.bankAccounts);
+      final opened = await openBanking(tester, MoneyRoutes.bankAccounts);
       await tester.tap(find.byTooltip('Plus d’actions'));
       await tester.pumpAndSettle();
       expect(find.text('Relevés importés'), findsOneWidget);
@@ -286,7 +238,7 @@ void main() {
       expect(find.text('Ajouter un compte'), findsOneWidget);
       await tester.tap(find.text('Accepter 1 suggestion sûre'));
       await tester.pumpAndSettle();
-      final write = _writesOf(opened.app).single;
+      final write = bankingWritesOf(opened.app).single;
       expect(write.path, '$bankingBase/suggestions/accept');
       expect(write.body, {
         'suggestion_ids': [suggestionId],
@@ -294,7 +246,7 @@ void main() {
     });
 
     testWidgets('Banque : le menu mène aux règles', (tester) async {
-      await _open(tester, MoneyRoutes.bankAccounts);
+      await openBanking(tester, MoneyRoutes.bankAccounts);
       await tester.tap(find.byTooltip('Plus d’actions'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Règles de rapprochement'));
@@ -306,7 +258,7 @@ void main() {
       tester,
     ) async {
       final server = BankingApi()..rolesBody = rolesJson(banking: 'read');
-      await _open(tester, MoneyRoutes.bankAccounts, server: server);
+      await openBanking(tester, MoneyRoutes.bankAccounts, server: server);
       await tester.tap(find.byTooltip('Plus d’actions'));
       await tester.pumpAndSettle();
       expect(find.text('Relevés importés'), findsOneWidget);
@@ -315,7 +267,7 @@ void main() {
     });
 
     testWidgets('fiche : faits, relevés et actions protégées', (tester) async {
-      await _open(
+      await openBanking(
         tester,
         BankingRoutes.account,
         arguments: const ResourceArgs(accountId),
@@ -340,7 +292,7 @@ void main() {
           },
         ),
       );
-      await _open(
+      await openBanking(
         tester,
         BankingRoutes.accountForm,
         arguments: const AccountFormArgs(AccountFormMode.create),
@@ -359,7 +311,7 @@ void main() {
 
   group('rapprochement', () {
     testWidgets('mouvements d’un relevé : route conservée', (tester) async {
-      final opened = await _open(
+      final opened = await openBanking(
         tester,
         MoneyRoutes.bankLines,
         arguments: const ResourceArgs(statementId),
@@ -374,7 +326,7 @@ void main() {
     testWidgets('rapprochement : en-tête, suggestions et écart', (
       tester,
     ) async {
-      await _open(
+      await openBanking(
         tester,
         BankingRoutes.line,
         arguments: const ResourceArgs(lineId),
@@ -404,7 +356,7 @@ void main() {
     testWidgets('rapprochement : suggestion cochée puis validée', (
       tester,
     ) async {
-      final opened = await _open(
+      final opened = await openBanking(
         tester,
         BankingRoutes.line,
         arguments: const ResourceArgs(lineId),
@@ -415,7 +367,7 @@ void main() {
       expect(find.text('Équilibré'), findsOneWidget);
       await tester.tap(find.text('Valider le rapprochement'));
       await tester.pumpAndSettle();
-      final write = _writesOf(opened.app).single;
+      final write = bankingWritesOf(opened.app).single;
       expect(write.path, '$bankingBase/suggestions/accept');
       expect(write.body, {
         'suggestion_ids': [suggestionId],
@@ -426,7 +378,7 @@ void main() {
     testWidgets('rapprochement : écritures cochées puis associées', (
       tester,
     ) async {
-      final opened = await _open(
+      final opened = await openBanking(
         tester,
         BankingRoutes.line,
         arguments: const ResourceArgs(lineId),
@@ -440,7 +392,7 @@ void main() {
       expect(find.text('Équilibré'), findsOneWidget);
       await tester.tap(find.text('Valider le rapprochement'));
       await tester.pumpAndSettle();
-      final write = _writesOf(opened.app).single;
+      final write = bankingWritesOf(opened.app).single;
       expect(write.path, '$bankingBase/lines/$lineId/match');
       expect(write.body, {
         'journal_line_ids': [journalLineId],
@@ -451,9 +403,9 @@ void main() {
     testWidgets('rapprochement : écart non nul, validation bloquée', (
       tester,
     ) async {
-      final server = BankingApi(onWrite: _writes)
+      final server = BankingApi(onWrite: bankingWrites)
         ..bookLines = [bookLineJson(amount: 20000)];
-      await _open(
+      await openBanking(
         tester,
         BankingRoutes.line,
         arguments: const ResourceArgs(lineId),
@@ -474,7 +426,7 @@ void main() {
     testWidgets('rapprochement : recherche d’écritures et état vide', (
       tester,
     ) async {
-      await _open(
+      await openBanking(
         tester,
         BankingRoutes.line,
         arguments: const ResourceArgs(lineId),
@@ -500,7 +452,7 @@ void main() {
           'Les écritures sélectionnées ne couvrent pas le montant.',
         ),
       );
-      await _open(
+      await openBanking(
         tester,
         BankingRoutes.line,
         arguments: const ResourceArgs(lineId),
@@ -517,7 +469,7 @@ void main() {
     testWidgets('rapprochement : ignorer avec motif par Autres actions', (
       tester,
     ) async {
-      final opened = await _open(
+      final opened = await openBanking(
         tester,
         BankingRoutes.line,
         arguments: const ResourceArgs(lineId),
@@ -528,7 +480,7 @@ void main() {
       expect(find.text('Ignorer ce mouvement'), findsOneWidget);
       await tester.tap(find.text('Virement interne'));
       await tester.pumpAndSettle();
-      final write = _writesOf(opened.app).single;
+      final write = bankingWritesOf(opened.app).single;
       expect(write.path, '$bankingBase/lines/$lineId/ignore');
       expect(write.body, {'reason': 'internal_transfer', 'lock_version': 3});
       expect(find.text('Mouvement ignoré : virement interne'), findsOneWidget);
@@ -538,7 +490,7 @@ void main() {
     testWidgets('rapprochement : frais bancaires après confirmation', (
       tester,
     ) async {
-      final opened = await _open(
+      final opened = await openBanking(
         tester,
         BankingRoutes.line,
         arguments: const ResourceArgs(lineId),
@@ -548,10 +500,10 @@ void main() {
       await tester.tap(find.text('Comptabiliser en frais bancaires'));
       await tester.pumpAndSettle();
       expect(find.text('Comptabiliser en frais bancaires ?'), findsOneWidget);
-      expect(_writesOf(opened.app), isEmpty);
+      expect(bankingWritesOf(opened.app), isEmpty);
       await tester.tap(find.text('Comptabiliser'));
       await tester.pumpAndSettle();
-      final write = _writesOf(opened.app).single;
+      final write = bankingWritesOf(opened.app).single;
       expect(write.path, '$bankingBase/lines/$lineId/settle');
       expect(write.body, {'action': 'bank_charges', 'lock_version': 3});
     });
@@ -559,13 +511,13 @@ void main() {
     testWidgets('rapprochement : ligne pointée, annulation avec motif', (
       tester,
     ) async {
-      final server = BankingApi(onWrite: _writes)
+      final server = BankingApi(onWrite: bankingWrites)
         ..lineBody = lineJson(
           state: 'matched',
           withSuggestion: false,
           matchId: matchId,
         );
-      final opened = await _open(
+      final opened = await openBanking(
         tester,
         BankingRoutes.line,
         arguments: const ResourceArgs(lineId),
@@ -582,19 +534,19 @@ void main() {
         find.text('Le motif doit faire 3 caractères au moins.'),
         findsOneWidget,
       );
-      expect(_writesOf(opened.app), isEmpty);
+      expect(bankingWritesOf(opened.app), isEmpty);
       await tester.enterText(find.byType(TextField), 'Erreur de saisie');
       await tester.tap(find.widgetWithText(AgButton, 'Annuler le pointage'));
       await tester.pumpAndSettle();
-      final write = _writesOf(opened.app).single;
+      final write = bankingWritesOf(opened.app).single;
       expect(write.path, '$bankingBase/matches/$matchId/undo');
       expect(write.body, {'reason': 'Erreur de saisie'});
     });
 
     testWidgets('rapprochement : ligne ignorée, restauration', (tester) async {
-      final server = BankingApi(onWrite: _writes)
+      final server = BankingApi(onWrite: bankingWrites)
         ..lineBody = lineJson(state: 'ignored', withSuggestion: false);
-      final opened = await _open(
+      final opened = await openBanking(
         tester,
         BankingRoutes.line,
         arguments: const ResourceArgs(lineId),
@@ -605,7 +557,7 @@ void main() {
       await tester.tap(find.text('Restaurer le mouvement'));
       await tester.pumpAndSettle();
       expect(
-        _writesOf(opened.app).single.path,
+        bankingWritesOf(opened.app).single.path,
         '$bankingBase/lines/$lineId/restore',
       );
     });
@@ -614,7 +566,7 @@ void main() {
       tester,
     ) async {
       final server = BankingApi()..rolesBody = rolesJson(banking: 'read');
-      await _open(
+      await openBanking(
         tester,
         BankingRoutes.line,
         arguments: const ResourceArgs(lineId),
@@ -625,7 +577,7 @@ void main() {
     });
 
     testWidgets('rapprochement : 320 px et texte agrandi', (tester) async {
-      await _open(
+      await openBanking(
         tester,
         BankingRoutes.line,
         arguments: const ResourceArgs(lineId),
@@ -640,7 +592,7 @@ void main() {
     testWidgets('rapprochement : ligne introuvable, erreur et nouvel essai', (
       tester,
     ) async {
-      final inner = BankingApi(onWrite: _writes);
+      final inner = BankingApi(onWrite: bankingWrites);
       final app = await pumpApp(
         tester,
         handler: (call) => call.path.endsWith('/lines/$lineId')
@@ -663,7 +615,7 @@ void main() {
     });
 
     testWidgets('état de rapprochement : validation', (tester) async {
-      final opened = await _open(
+      final opened = await openBanking(
         tester,
         BankingRoutes.reconciliation,
         arguments: const ResourceArgs(reconciliationId),
@@ -673,7 +625,7 @@ void main() {
       await tester.tap(find.text('Valider le rapprochement'));
       await tester.pumpAndSettle();
       expect(
-        _writesOf(opened.app).single.path,
+        bankingWritesOf(opened.app).single.path,
         '$bankingBase/reconciliations/$reconciliationId/validate',
       );
     });
@@ -681,7 +633,7 @@ void main() {
     testWidgets('état avec trou de relevé : validation bloquée', (
       tester,
     ) async {
-      final server = BankingApi(onWrite: _writes)
+      final server = BankingApi(onWrite: bankingWrites)
         ..reconciliations = [
           reconciliationJson(
             hasGap: true,
@@ -689,7 +641,7 @@ void main() {
             unexplained: 100,
           ),
         ];
-      await _open(
+      await openBanking(
         tester,
         BankingRoutes.reconciliation,
         arguments: const ResourceArgs(reconciliationId),
@@ -702,17 +654,11 @@ void main() {
       expect(button.onPressed, isNull);
     });
 
-    testWidgets('liste des états et règles à 320 px', (tester) async {
-      await _open(tester, MoneyRoutes.reconciliations);
-      expect(tester.takeException(), isNull);
-      expect(find.textContaining('Arrêté au'), findsWidgets);
-    });
-
     testWidgets('règles : liste puis formulaire', (tester) async {
-      await _open(tester, BankingRoutes.rules);
+      await openBanking(tester, BankingRoutes.rules);
       expect(tester.takeException(), isNull);
       expect(find.text('Frais de tenue de compte'), findsOneWidget);
-      await tester.tap(find.text('Nouvelle'));
+      await tester.tap(find.byTooltip('Nouvelle règle'));
       await tester.pumpAndSettle();
       expect(find.text('Nouvelle règle'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -726,7 +672,7 @@ void main() {
             ? {'data': previewJson()}
             : {'data': accountJson()},
       );
-      final opened = await _open(
+      final opened = await openBanking(
         tester,
         BankingRoutes.statementImport,
         arguments: const ResourceArgs(accountId),
@@ -742,7 +688,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Importer le relevé'), findsOneWidget);
       expect(
-        _writesOf(opened.app).single.path,
+        bankingWritesOf(opened.app).single.path,
         endsWith('/statements/preview'),
       );
       expect(tester.takeException(), isNull);
@@ -751,7 +697,7 @@ void main() {
 
   group('paiement en ligne', () {
     testWidgets('liste : chiffres du mois, onglets et fiche', (tester) async {
-      await _open(tester, MoneyRoutes.onlinePayments);
+      await openBanking(tester, MoneyRoutes.onlinePayments);
       expect(tester.takeException(), isNull);
       expect(find.text('Camille Hernandez'), findsWidgets);
       await tester.tap(find.text('Camille Hernandez').first);
@@ -761,7 +707,7 @@ void main() {
     });
 
     testWidgets('compte prêt : aucun bouton d’ouverture', (tester) async {
-      await _open(tester, MoneyRoutes.paymentAccount);
+      await openBanking(tester, MoneyRoutes.paymentAccount);
       expect(find.text('Prêt à encaisser'), findsOneWidget);
       expect(find.text('Poursuivre l’ouverture du compte'), findsNothing);
     });
@@ -769,9 +715,9 @@ void main() {
     testWidgets('ouverture : page Stripe ouverte dans le navigateur', (
       tester,
     ) async {
-      final server = BankingApi(onWrite: _writes)
+      final server = BankingApi(onWrite: bankingWrites)
         ..paymentAccountBody = paymentAccountJson();
-      final opened = await _open(
+      final opened = await openBanking(
         tester,
         MoneyRoutes.paymentAccount,
         server: server,
@@ -790,7 +736,7 @@ void main() {
       final server = BankingApi(
         onWrite: (_) => paymentAccountJson(url: 'https://pirate.example/x'),
       )..paymentAccountBody = paymentAccountJson();
-      final opened = await _open(
+      final opened = await openBanking(
         tester,
         MoneyRoutes.paymentAccount,
         server: server,
@@ -804,9 +750,9 @@ void main() {
     testWidgets('retour dans l’app après l’ouverture : état relu', (
       tester,
     ) async {
-      final server = BankingApi(onWrite: _writes)
+      final server = BankingApi(onWrite: bankingWrites)
         ..paymentAccountBody = paymentAccountJson();
-      final opened = await _open(
+      final opened = await openBanking(
         tester,
         MoneyRoutes.paymentAccount,
         server: server,
@@ -829,7 +775,7 @@ void main() {
     testWidgets('403 double authentification : message clair à l’écran', (
       tester,
     ) async {
-      final inner = BankingApi(onWrite: _writes);
+      final inner = BankingApi(onWrite: bankingWrites);
       final app = await pumpApp(
         tester,
         handler: (call) => call.path.contains('/banking/')

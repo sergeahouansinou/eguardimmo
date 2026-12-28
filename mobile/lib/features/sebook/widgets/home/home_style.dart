@@ -80,9 +80,9 @@ abstract final class HomeIcons() {
 
 abstract final class HomeLayout() {
   static const screenInset = 10.0;
-  static const headerGutter = 26.0;
-  static const contentGutter = 20.0;
-  static const sectionGutter = 22.0;
+  static const headerGutter = 10.0;
+  static const contentGutter = 10.0;
+  static const sectionGutter = 10.0;
   static const tapTarget = 44.0;
 }
 

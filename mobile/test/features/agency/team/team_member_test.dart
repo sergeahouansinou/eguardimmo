@@ -137,6 +137,7 @@ void main() {
     expect(find.text('Invitation envoyée'), findsOneWidget);
     expect(find.text('Changer'), findsNothing);
     await tapText(tester, 'Renvoyer l’invitation');
+    await tapText(tester, 'Oui, renvoyer');
     expect(callsOf(api, 'POST').single.path, _path(invitedId, '/invitation'));
     expect(find.text('Invitation renvoyée'), findsOneWidget);
     await tapText(tester, 'Annuler l’invitation');
@@ -158,6 +159,7 @@ void main() {
     );
     await _open(tester, invitedId, backend: backend);
     await tapText(tester, 'Renvoyer l’invitation');
+    await tapText(tester, 'Oui, renvoyer');
     expect(
       find.text(
         'Cette invitation vient d’être envoyée. Patientez avant de la renvoyer.',

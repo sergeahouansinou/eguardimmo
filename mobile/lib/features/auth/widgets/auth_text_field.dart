@@ -18,6 +18,7 @@ class const AuthTextField({
   final ValueChanged<String>? onSubmitted,
   final String? hint,
   final bool autocorrect = true,
+  final TextCapitalization textCapitalization = TextCapitalization.none,
 }) extends StatefulWidget {
   @override
   State<AuthTextField> createState() => _AuthTextFieldState();
@@ -51,37 +52,35 @@ class _AuthTextFieldState() extends State<AuthTextField> {
       children: [
         AuthFieldLabel(widget.label),
         const SizedBox(height: 4),
-        SizedBox(
-          height: 44,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AuthColors.card,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: invalid
-                          ? AuthColors.error
-                          : (_focus.hasFocus
-                                ? AuthColors.accent
-                                : AuthColors.control),
-                    ),
-                  ),
-                ),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: _focus.requestFocus,
+          child: Container(
+            height: 44,
+            decoration: BoxDecoration(
+              color: AuthColors.card,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: invalid
+                    ? AuthColors.error
+                    : (_focus.hasFocus
+                          ? AuthColors.accent
+                          : AuthColors.control),
               ),
-              Positioned(
-                left: 11,
-                top: 11,
-                child: ExcludeSemantics(
+            ),
+            child: Row(
+              children: [
+                const SizedBox(width: 10),
+                ExcludeSemantics(
                   child: Icon(widget.icon, size: 18, color: AuthColors.muted),
                 ),
-              ),
-              Positioned.fill(
-                child: Center(
+                const SizedBox(width: 9),
+                Expanded(
                   child: TextField(
                     controller: widget.controller,
                     focusNode: _focus,
+                    textCapitalization: widget.textCapitalization,
                     obscureText: widget.password && !_visible,
                     keyboardType: widget.keyboardType,
                     autofillHints: widget.autofillHints,
@@ -92,30 +91,21 @@ class _AuthTextFieldState() extends State<AuthTextField> {
                     enableSuggestions: widget.autocorrect,
                     cursorColor: AuthColors.accent,
                     style: AuthText.input,
-                    textAlignVertical: TextAlignVertical.center,
                     decoration: InputDecoration(
                       isCollapsed: true,
                       filled: false,
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
                       hintText: widget.placeholder,
                       hintStyle: AuthText.placeholder,
-                      contentPadding: EdgeInsets.fromLTRB(
-                        38,
-                        0,
-                        widget.password ? 44 : 12,
-                        3.5,
-                      ),
+                      contentPadding: EdgeInsets.zero,
                     ),
                   ),
                 ),
-              ),
-              if (widget.password)
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  child: Semantics(
+                if (widget.password)
+                  Semantics(
                     button: true,
                     label: _visible
                         ? 'Masquer le mot de passe'
@@ -125,8 +115,8 @@ class _AuthTextFieldState() extends State<AuthTextField> {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => setState(() => _visible = !_visible),
                       child: SizedBox(
-                        width: 40,
-                        height: 40,
+                        width: 42,
+                        height: 42,
                         child: Center(
                           child: Icon(
                             _visible ? AuthIcons.eyeOff : AuthIcons.eye,
@@ -136,9 +126,11 @@ class _AuthTextFieldState() extends State<AuthTextField> {
                         ),
                       ),
                     ),
-                  ),
-                ),
-            ],
+                  )
+                else
+                  const SizedBox(width: 11),
+              ],
+            ),
           ),
         ),
         if (widget.errorText != null) AuthFieldError(widget.errorText!),

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/widgets/app_sheet.dart';
+import '../../forms/select_field.dart';
 import '../models/agenda_entry.dart';
 import '../models/planning_enums.dart';
 import '../viewmodels/agenda_viewmodel.dart';
@@ -56,56 +57,57 @@ class const PeriodBar({super.key, required final AgendaViewModel viewModel})
   }
 }
 
-/// Calques (tout, événements, visites, tâches), type d'événement et
-/// « Mes événements » : une seule ligne défilante.
-class const AgendaFilters({super.key, required final AgendaViewModel viewModel})
-    extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenGutter,
-        AppSpacing.sm,
-        AppSpacing.screenGutter,
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.sm,
-        children: [
-          ChipRow(
-            children: [
-              for (final layer in AgendaLayer.values)
-                AppChoiceChip(
-                  label: layer.label,
-                  selected: layer == viewModel.layer,
-                  onSelected: () => viewModel.setLayer(layer),
-                ),
-            ],
+bool agendaFiltered(AgendaViewModel viewModel) =>
+    viewModel.layer != AgendaLayer.all ||
+    viewModel.kind != null ||
+    viewModel.mineOnly;
+
+/// Feuille des filtres : calque, type d'événement et « Mes événements ».
+Future<void> showAgendaFilters(
+  BuildContext context,
+  AgendaViewModel viewModel,
+) => showAppSheet<void>(
+  context,
+  builder: (_) => ListenableBuilder(
+    listenable: viewModel,
+    builder: (context, _) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            'Filtrer l’agenda',
+            style: Theme.of(context).textTheme.titleLarge,
           ),
-          ChipRow(
-            children: [
-              AppChoiceChip(
-                label: 'Mes événements',
-                selected: viewModel.mineOnly,
-                onSelected: () =>
-                    viewModel.setMineOnly(value: !viewModel.mineOnly),
-              ),
-              AppChoiceChip(
-                label: 'Tous types',
-                selected: viewModel.kind == null,
-                onSelected: () => viewModel.setKind(null),
-              ),
-              for (final kind in EventKind.values)
-                AppChoiceChip(
-                  label: kind.label,
-                  selected: viewModel.kind == kind,
-                  onSelected: () => viewModel.setKind(kind),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
+        ),
+        SelectField<AgendaLayer>(
+          label: 'Afficher',
+          value: viewModel.layer,
+          options: [
+            for (final layer in AgendaLayer.values)
+              SelectOption(value: layer, label: layer.label),
+          ],
+          onChanged: (layer) => viewModel.setLayer(layer ?? viewModel.layer),
+        ),
+        SelectField<EventKind?>(
+          label: 'Type d’événement',
+          value: viewModel.kind,
+          options: [
+            const SelectOption(value: null, label: 'Tous types'),
+            for (final kind in EventKind.values)
+              SelectOption(value: kind, label: kind.label),
+          ],
+          onChanged: viewModel.setKind,
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: viewModel.mineOnly,
+          title: const Text('Mes événements'),
+          onChanged: (value) => viewModel.setMineOnly(value: value),
+        ),
+      ],
+    ),
+  ),
+);

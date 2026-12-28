@@ -11,9 +11,8 @@ import 'lease_detail_atoms.dart';
 
 typedef LeaseNoteSaver = Future<String?> Function(String? note);
 
-/// Feuille « Modifier garant et notes » : le garant s'affiche tel que le bail
-/// le porte (il ne se change qu'en mettant fin à sa ligne puis en ajoutant
-/// une partie) ; la note interne s'enregistre. Renvoie `true` si elle l'a été.
+/// Feuille « Note interne » : le garant n'est qu'affiché, le serveur ne
+/// modifie pas sa ligne. Renvoie `true` si la note a été enregistrée.
 Future<bool?> showLeaseEditSheet(
   BuildContext context, {
   required Lease lease,
@@ -32,9 +31,6 @@ class const _EditSheet({
 }
 
 class _EditSheetState() extends State<_EditSheet> {
-  late final TextEditingController _guarantor;
-  late final TextEditingController _limit;
-  late final TextEditingController _ends;
   late final TextEditingController _note;
   bool _busy = false;
   String? _error;
@@ -42,25 +38,11 @@ class _EditSheetState() extends State<_EditSheet> {
   @override
   void initState() {
     super.initState();
-    final line = widget.lease.parties
-        .where((l) => l.isOpen && l.role == PartyRole.guarantor)
-        .firstOrNull;
-    final guarantee = line?.guarantee;
-    _guarantor = TextEditingController(text: line?.party.label ?? '');
-    _limit = TextEditingController(text: guarantee?.limit.text ?? '');
-    _ends = TextEditingController(
-      text: guarantee?.endsOn == null
-          ? ''
-          : DateFormat('dd/MM/yyyy').format(guarantee!.endsOn!),
-    );
     _note = TextEditingController(text: widget.lease.note ?? '');
   }
 
   @override
   void dispose() {
-    _guarantor.dispose();
-    _limit.dispose();
-    _ends.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -94,36 +76,15 @@ class _EditSheetState() extends State<_EditSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const KitSheetTitle('Modifier garant et notes'),
+        const KitSheetTitle('Note interne'),
         Flexible(
           child: KitSheetBody(
             children: [
+              _Guarantors(lines: widget.lease.parties),
               KitFieldGroup(
                 children: [
                   KitFieldColumn(
-                    label: 'Garant',
-                    child: KitTextField(
-                      controller: _guarantor,
-                      hint: 'Nom du garant',
-                      readOnly: true,
-                    ),
-                  ),
-                  KitFieldPair(
-                    leftLabel: 'Plafond de garantie (€)',
-                    left: KitTextField(
-                      controller: _limit,
-                      hint: '4320',
-                      readOnly: true,
-                    ),
-                    rightLabel: 'Fin de garantie',
-                    right: KitTextField(
-                      controller: _ends,
-                      hint: 'JJ/MM/AAAA',
-                      readOnly: true,
-                    ),
-                  ),
-                  KitFieldColumn(
-                    label: 'Note interne',
+                    label: 'Note',
                     child: KitTextField(
                       controller: _note,
                       hint: 'Visible uniquement par l’agence',
@@ -158,6 +119,41 @@ class _EditSheetState() extends State<_EditSheet> {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+class const _Guarantors({required final List<LeasePartyLine> lines})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final open = lines
+        .where((l) => l.isOpen && l.role == PartyRole.guarantor)
+        .toList();
+    if (open.isEmpty) return Text('Aucun garant', style: KitText.sub);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        for (final line in open)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Garant', style: KitText.tiny),
+              Text(line.party.label, style: KitText.title),
+              Text(
+                'Plafond de garantie : '
+                '${line.guarantee?.limit.text ?? 'Sans plafond'}',
+                style: KitText.sub,
+              ),
+              if (line.guarantee?.endsOn case final end?)
+                Text(
+                  'Fin de garantie : ${DateFormat('dd/MM/yyyy').format(end)}',
+                  style: KitText.sub,
+                ),
+            ],
+          ),
       ],
     );
   }

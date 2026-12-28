@@ -17,7 +17,7 @@ import '../models/stock_item.dart';
 import '../services/stock_service.dart';
 import '../viewmodels/stock_movement_form_viewmodel.dart';
 import '../widgets/stock_icons.dart';
-import '../widgets/stock_kind_chips.dart';
+import '../widgets/stock_kind_select.dart';
 import '../widgets/stock_level_summary.dart';
 import '../widgets/stock_lookup_sheet.dart';
 import '../widgets/stock_section_title.dart';
@@ -251,8 +251,7 @@ class _FormBodyState() extends State<_FormBody> {
           ),
           if (_fillMessage case final message?)
             StockUndoNote(message: message, onUndo: _undoFill),
-          const StockSectionTitle(title: 'Type de mouvement', rule: false),
-          StockKindChips(
+          StockKindSelect(
             selected: _kind,
             onSelected: (kind) => setState(() => _kind = kind),
           ),

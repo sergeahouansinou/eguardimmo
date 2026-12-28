@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/services/app_clock.dart';
-import '../../org_ui/ag_chips.dart';
 import '../../org_ui/ag_fields.dart';
 import '../../org_ui/ag_overlays.dart';
 import '../../org_ui/ag_reg.dart';
@@ -12,6 +11,7 @@ import '../models/billing_settings.dart';
 import '../models/settings_data.dart';
 import '../viewmodels/settings_viewmodel.dart';
 import '../widgets/settings_card.dart';
+import '../widgets/settings_choice.dart';
 import '../widgets/settings_form_page.dart';
 import '../widgets/settings_icons.dart';
 import '../widgets/settings_loader.dart';
@@ -162,15 +162,14 @@ class _BillingFormState() extends State<_BillingForm> {
               'Appliqué aux loyers non réglés dans les délais.',
               style: AgText.caption,
             ),
-            AgChipWrap(
-              chips: [
+            SettingsChoiceField<int>(
+              label: 'Taux de retard',
+              options: [
                 for (final rate in BillingSettings.lateRates)
-                  AgChip(
-                    label: '${rate ~/ 100} %',
-                    selected: _rate == rate,
-                    onTap: () => setState(() => _rate = rate),
-                  ),
+                  (rate, '${rate ~/ 100} %'),
               ],
+              selected: _rate,
+              onSelected: (rate) => setState(() => _rate = rate),
             ),
           ],
         ),

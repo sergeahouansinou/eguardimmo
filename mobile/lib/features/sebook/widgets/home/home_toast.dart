@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/routes/page_routes.dart';
 import '../../../../core/theme/brightness.dart';
+import '../../../../core/widgets/tab_bar/shell_tab_bar.dart';
 import 'home_style.dart';
 
 /// Message bref de la maquette : bandeau nuit en bas d'écran, rouge pour un
@@ -23,7 +25,14 @@ void showHomeToast(
         closeIconColor: EgBrightness.pick(null, Colors.white),
         backgroundColor: warning ? HomeColors.errorFill : HomeColors.inkFill,
         elevation: 8,
-        margin: const EdgeInsets.fromLTRB(26, 0, 26, 92),
+        margin: EdgeInsets.fromLTRB(
+          26,
+          0,
+          26,
+          ModalRoute.of(context) is ShellRoute && ShellTabBar.isFlat(context)
+              ? 12
+              : 92,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         content: Row(
           spacing: 8,

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/brightness.dart';
+import '../../../core/widgets/header_back.dart';
 import '../../auth/viewmodels/session_viewmodel.dart';
 import '../../notifications/widgets/notification_bell.dart';
 import '../../profiles/viewmodels/profiles_viewmodel.dart';
+import '../../profiles/widgets/space_switch_button.dart';
 import 'kit_buttons.dart';
 import 'kit_style.dart';
 
@@ -207,6 +209,7 @@ class const KitDetailHeader({
 }
 
 /// En-tête racine : personne connectée et agence active, actions et cloche.
+/// Au-delà d'une action, la double flèche s'efface pour laisser lire le nom.
 class const KitRootHeader({super.key, final List<Widget> actions = const []})
     extends StatelessWidget {
   @override
@@ -219,6 +222,7 @@ class const KitRootHeader({super.key, final List<Widget> actions = const []})
         .take(2)
         .map((word) => word[0].toUpperCase())
         .join();
+    final pushed = isPushedPage(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         KitLayout.gutter,
@@ -231,40 +235,50 @@ class const KitRootHeader({super.key, final List<Widget> actions = const []})
         child: Row(
           spacing: 10,
           children: [
-            Semantics(
-              container: true,
-              label: 'Compte de $name',
-              excludeSemantics: true,
-              child: _Ring(initials: initials),
-            ),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15,
-                      height: 20 / 15,
-                      fontWeight: FontWeight.w600,
-                      color: KitColors.text,
-                    ),
-                  ),
-                  Text(
-                    agency,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: KitText.sub,
-                  ),
-                ],
+            if (pushed)
+              const Expanded(child: HeaderBack())
+            else ...[
+              Semantics(
+                container: true,
+                label: 'Compte de $name',
+                excludeSemantics: true,
+                child: _Ring(initials: initials),
               ),
-            ),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        height: 20 / 15,
+                        fontWeight: FontWeight.w600,
+                        color: KitColors.text,
+                      ),
+                    ),
+                    Text(
+                      agency,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: KitText.sub,
+                    ),
+                  ],
+                ),
+              ),
+            ],
             ...actions,
-            const NotificationBell(),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!pushed && actions.length < 2) const SpaceSwitchButton(),
+                const NotificationBell(),
+              ],
+            ),
           ],
         ),
       ),

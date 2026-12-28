@@ -8,6 +8,7 @@ import '../../../../core/services/app_clock.dart';
 import '../../planning/widgets/planning_body.dart';
 import '../../planning/widgets/planning_list_header.dart';
 import '../../planning/widgets/planning_support.dart';
+import '../../planning/widgets/planning_title.dart';
 import '../../shared/planche/planche.dart';
 import '../models/request_enums.dart';
 import '../models/service_request.dart';
@@ -59,18 +60,17 @@ class _ServiceRequestsScreenState() extends State<ServiceRequestsScreen> {
     final canManage = canManagePlanning(context);
     final onList = viewModel.tab == RequestsTab.requests;
     return PlanchePage(
-      header: PlanningListHeader(
-        addTooltip: 'Nouvelle demande',
-        onAdd: canManage && onList
-            ? () => unawaited(_open(viewModel, ServiceRequestRoutes.form))
-            : null,
-      ),
+      header: const PlanningListHeader(),
       filters: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PlancheBigTitle(
+          PlanningTitle(
             title: 'Demandes de service',
             size: PlancheTitleSize.large,
+            addTooltip: 'Nouvelle demande',
+            onAdd: canManage && onList
+                ? () => unawaited(_open(viewModel, ServiceRequestRoutes.form))
+                : null,
             trailing: PlancheStatusFilter<RequestFilter>(
               options: [
                 for (final filter in RequestFilter.values)

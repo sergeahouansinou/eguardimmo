@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/date_wheel.dart';
 
 /// Sélecteur de jour calendaire : ouvre le sélecteur du système et renvoie la
 /// date choisie par [onChanged] ; le serveur reste juge des bornes.
@@ -32,7 +33,7 @@ class const DateField({
           child: InkWell(
             onTap: () async {
               final now = DateTime.now();
-              final picked = await showDatePicker(
+              final picked = await showWheelDate(
                 context: context,
                 initialDate: value ?? now,
                 firstDate: firstDate ?? DateTime(now.year - 5),

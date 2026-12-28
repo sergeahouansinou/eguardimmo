@@ -13,6 +13,7 @@ import '../../../kit/kit_overlays.dart';
 import '../../../kit/kit_sections.dart';
 import '../../../kit/kit_style.dart';
 import '../../../money/rent/rent_route_names.dart';
+import '../../widgets/form/tenant_day_field.dart';
 import '../models/opening_form.dart';
 import '../models/opening_lease.dart';
 import '../viewmodels/opening_balance_viewmodel.dart';
@@ -140,14 +141,14 @@ class _OpeningBalanceScreenState() extends State<OpeningBalanceScreen> {
               label: 'Date de migration',
               required: true,
               error: errors[OpeningField.date],
-              child: KitTextField(
+              child: TenantDayField(
+                label: 'Date de migration',
                 controller: _date,
-                hint: 'jj/mm/aaaa',
-                semanticLabel: 'Date de migration',
-                readOnly: locked,
-                keyboardType: TextInputType.number,
                 invalid: errors.containsKey(OpeningField.date),
-                onChanged: (value) => model.edit(date: value),
+                enabled: !locked,
+                firstDate: DateTime(2000),
+                lastDate: form.today,
+                onChanged: () => model.edit(date: _date.text),
               ),
             ),
             if (model.expanded)

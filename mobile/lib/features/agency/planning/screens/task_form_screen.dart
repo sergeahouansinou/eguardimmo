@@ -7,7 +7,6 @@ import '../../../../core/services/app_clock.dart';
 import '../../../../core/state/idempotent_writes.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../shared/planche/planche.dart';
-import '../models/date_input.dart';
 import '../models/planning_drafts.dart';
 import '../models/planning_enums.dart';
 import '../models/planning_lookups.dart';
@@ -26,7 +25,7 @@ class const TaskFormScreen({super.key, final PlanningTask? initial})
 
 typedef _Snapshot = ({
   String title,
-  String due,
+  DateTime? due,
   String remind,
   String? assignee,
   bool assigneeSet,
@@ -34,7 +33,7 @@ typedef _Snapshot = ({
 
 class _TaskFormScreenState() extends State<TaskFormScreen> {
   final _title = TextEditingController();
-  final _due = TextEditingController();
+  DateTime? _due;
   final _remind = TextEditingController();
   String? _assignee;
   bool _assigneeSet = false;
@@ -56,7 +55,7 @@ class _TaskFormScreenState() extends State<TaskFormScreen> {
     final initial = widget.initial;
     if (initial != null) {
       _title.text = initial.title;
-      _due.text = DateInput.format(initial.dueOn);
+      _due = initial.dueOn;
       _remind.text = initial.remindDaysBefore?.toString() ?? '';
     }
   }
@@ -64,7 +63,6 @@ class _TaskFormScreenState() extends State<TaskFormScreen> {
   @override
   void dispose() {
     _title.dispose();
-    _due.dispose();
     _remind.dispose();
     super.dispose();
   }
@@ -87,7 +85,7 @@ class _TaskFormScreenState() extends State<TaskFormScreen> {
     return null;
   }
 
-  bool get _dueInvalid => DateInput.parse(_due.text) == null;
+  bool get _dueInvalid => _due == null;
 
   bool get _remindInvalid {
     final text = _remind.text.trim();
@@ -110,13 +108,13 @@ class _TaskFormScreenState() extends State<TaskFormScreen> {
     setState(() {
       _undo ??= (
         title: _title.text,
-        due: _due.text,
+        due: _due,
         remind: _remind.text,
         assignee: _assigneeOf(lookups),
         assigneeSet: _assigneeSet,
       );
       if (title != null) _title.text = title;
-      if (due != null) _due.text = DateInput.format(due);
+      if (due != null) _due = due;
       if (remind != null) _remind.text = '$remind';
       if (assignee != null) {
         _assignee = assignee;
@@ -131,7 +129,7 @@ class _TaskFormScreenState() extends State<TaskFormScreen> {
     if (snapshot == null) return;
     setState(() {
       _title.text = snapshot.title;
-      _due.text = snapshot.due;
+      _due = snapshot.due;
       _remind.text = snapshot.remind;
       _assignee = snapshot.assignee;
       _assigneeSet = snapshot.assigneeSet;
@@ -163,7 +161,7 @@ class _TaskFormScreenState() extends State<TaskFormScreen> {
     final samePlace = initial != null && initial.propertyId == propertyId;
     return TaskDraft(
       title: _title.text.trim(),
-      dueOn: DateInput.parse(_due.text)!,
+      dueOn: _due!,
       priority: initial?.priority ?? TaskPriority.normal,
       assigneeUserId: _assigneeOf(lookups),
       remindDaysBefore: int.tryParse(_remind.text.trim()),
@@ -253,6 +251,7 @@ class _TaskFormScreenState() extends State<TaskFormScreen> {
             TaskFormSections(
               title: _title,
               due: _due,
+              onDue: (value) => setState(() => _due = value),
               remind: _remind,
               titleError: _tried ? _titleError : null,
               dueInvalid: _tried && _dueInvalid,

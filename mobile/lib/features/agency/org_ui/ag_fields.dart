@@ -160,6 +160,7 @@ class const AgTextInput({
             minHeight: 44,
           ),
           contentPadding: EdgeInsets.symmetric(vertical: maxLines > 1 ? 4 : 13),
+          filled: false,
           border: invalid
               ? UnderlineInputBorder(
                   borderSide: BorderSide(color: line, width: 2),

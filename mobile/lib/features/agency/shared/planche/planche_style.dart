@@ -65,11 +65,11 @@ abstract final class PlancheColors() {
 
 abstract final class PlancheLayout() {
   static const screenInset = HomeLayout.screenInset;
-  static const gutter = 26.0;
+  static const gutter = 10.0;
   static const gap = 12.0;
   static const dockHeight = 50.0;
   static const dockBottom = 24.0;
-  static const dockInset = 26.0;
+  static const dockInset = 10.0;
   static const dockReserve = 88.0;
   static const control = 40.0;
   static const fieldHeight = 44.0;

@@ -4,12 +4,12 @@ import 'package:provider/provider.dart';
 import '../../../../../core/routes/app_routes.dart';
 import '../../../../../core/services/app_clock.dart';
 import '../../../../../core/utils/formatters.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/status_pill.dart';
 import '../../../forms/date_field.dart';
 import '../../../forms/form_page.dart';
 import '../../../forms/number_input.dart';
+import '../../../forms/select_field.dart';
 import '../../models/lease_action_args.dart';
 import '../../models/lease_detail.dart';
 import '../../models/lease_enums.dart';
@@ -117,19 +117,18 @@ class _LeaseRevisionFormState()
       error: error,
       onSubmit: _submit,
       children: [
-        ChipRow(
-          children: [
+        SelectField<TermReason>(
+          label: 'Motif du changement',
+          options: [
             for (final reason in const [
               TermReason.revision,
               TermReason.amendment,
               TermReason.correction,
             ])
-              AppChoiceChip(
-                label: reason.label,
-                selected: _reason == reason,
-                onSelected: () => setState(() => _reason = reason),
-              ),
+              SelectOption(value: reason, label: reason.label),
           ],
+          value: _reason,
+          onChanged: (reason) => setState(() => _reason = reason ?? _reason),
         ),
         DateField(
           label: 'Date d’effet',

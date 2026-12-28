@@ -4,8 +4,9 @@ import '../../../../core/services/app_clock.dart';
 import '../../../../core/services/app_logger.dart';
 import '../../../../core/services/file_rejected_exception.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/date_wheel.dart';
+import '../../forms/select_field.dart';
 import '../../org_ui/ag_buttons.dart';
-import '../../org_ui/ag_chips.dart';
 import '../../org_ui/ag_dashed_button.dart';
 import '../../org_ui/ag_fields.dart';
 import '../../org_ui/ag_file_icons.dart';
@@ -92,7 +93,7 @@ class _UploadSheetState() extends State<_UploadSheet> {
 
   Future<void> _pickRetention() async {
     final today = widget.clock.now();
-    final picked = await showDatePicker(
+    final picked = await showWheelDate(
       context: context,
       initialDate:
           _deposit.retentionUntil ??
@@ -146,19 +147,32 @@ class _UploadSheetState() extends State<_UploadSheet> {
     setState(() => _error = _deposit.formError);
   }
 
+  Future<void> _pickKind() async {
+    final picked = await showSelectSheet<LibraryKind>(
+      context,
+      title: 'Catégorie',
+      options: [
+        for (final kind in libraryCategories)
+          SelectOption(value: kind, label: categoryLabel(kind)),
+      ],
+      selected: _deposit.kind,
+    );
+    if (picked != null && mounted) _deposit.setKind(picked.value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final file = _deposit.file;
     final required = _deposit.requiredSubject;
     final until = _deposit.retentionUntil;
-    return SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const AgSheetTitle(title: 'Ajouter un document'),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const AgSheetTitle(title: 'Ajouter un document'),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
@@ -182,15 +196,13 @@ class _UploadSheetState() extends State<_UploadSheet> {
                       label: 'Catégorie',
                       required: true,
                       stacked: true,
-                      child: AgChipWrap(
-                        chips: [
-                          for (final kind in libraryCategories)
-                            AgChip(
-                              label: categoryLabel(kind),
-                              selected: _deposit.kind == kind,
-                              onTap: () => _deposit.setKind(kind),
-                            ),
-                        ],
+                      child: AgPickerField(
+                        semanticLabel: 'Catégorie',
+                        value: libraryCategories.contains(_deposit.kind)
+                            ? categoryLabel(_deposit.kind)
+                            : null,
+                        placeholder: 'Choisir une catégorie',
+                        onTap: _pickKind,
                       ),
                     ),
                     if (required != null)
@@ -262,8 +274,8 @@ class _UploadSheetState() extends State<_UploadSheet> {
               ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

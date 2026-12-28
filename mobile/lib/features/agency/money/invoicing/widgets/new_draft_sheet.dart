@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../../../core/models/money.dart';
 import '../../../../../core/state/idempotent_writes.dart';
 import '../../../../../core/theme/app_spacing.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_sheet.dart';
 import '../../../../../core/widgets/app_text_field.dart';
 import '../../../../../core/widgets/async_body.dart';
@@ -17,10 +16,10 @@ import '../models/invoice_detail.dart';
 import '../models/quantity.dart';
 import '../services/invoicing_session.dart';
 import '../viewmodels/invoice_form_viewmodel.dart';
-import '../viewmodels/lookup_viewmodels.dart';
 import 'choice_parts.dart';
 import 'list_parts.dart';
 import 'lookup_sheets.dart';
+import 'picker_field.dart';
 
 typedef CreatedDraft = ({InvoiceDetail draft, String recipient});
 
@@ -31,22 +30,16 @@ Future<CreatedDraft?> showNewDraftSheet(BuildContext context) {
   final session = context.read<InvoicingSession>();
   return showAppSheet<CreatedDraft>(
     context,
-    builder: (_) => MultiProvider(
-      providers: [
-        ChangeNotifierProvider(
-          create: (_) => InvoiceFormViewModel(
-            session.service,
-            session.lookup,
-            session.organization,
-          )..load(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) =>
-              PartySearchViewModel(session.lookup, session.organization)
-                ..load(),
-        ),
-      ],
-      child: const _NewDraftSheet(),
+    builder: (_) => ChangeNotifierProvider(
+      create: (_) => InvoiceFormViewModel(
+        session.service,
+        session.lookup,
+        session.organization,
+      )..load(),
+      child: Provider<InvoicingSession>.value(
+        value: session,
+        child: const _NewDraftSheet(),
+      ),
     ),
   );
 }
@@ -58,9 +51,29 @@ class const _NewDraftSheet() extends StatelessWidget {
     return AsyncBody<InvoiceFormContext>(
       state: model.state,
       onRetry: model.load,
-      builder: (context, data) => _DraftFields(form: data),
+      builder: (context, data) =>
+          data.itemTerms.isEmpty || data.taxRates.isEmpty
+          ? _EmptyCatalog(noTerm: data.itemTerms.isEmpty)
+          : _DraftFields(form: data),
     );
   }
+}
+
+class const _EmptyCatalog({required final bool noTerm})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => FormSheet(
+    title: 'Nouveau brouillon de facture',
+    submitLabel: 'Fermer',
+    onSubmit: () => Navigator.of(context).pop(),
+    children: [
+      InfoNote(
+        text: noTerm
+            ? 'Aucune nature de ligne n’est disponible : complétez le référentiel de l’agence pour créer une facture.'
+            : 'Aucun taux de TVA n’est disponible : complétez le référentiel de l’agence pour créer une facture.',
+      ),
+    ],
+  );
 }
 
 class const _DraftFields({required final InvoiceFormContext form})
@@ -180,7 +193,6 @@ class _DraftFieldsState() extends State<_DraftFields> {
     final theme = Theme.of(context);
     final data = widget.form;
     final busy = context.watch<InvoiceFormViewModel>().busy;
-    final parties = context.watch<PartySearchViewModel>().state.dataOrNull;
     final net = _net;
     final rate = _rate;
     final tax = net == null || rate == null
@@ -198,36 +210,11 @@ class _DraftFieldsState() extends State<_DraftFields> {
         if (!busy) _submit();
       },
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            label('Destinataire *'),
-            ChoiceWrap(
-              children: [
-                if (_recipient case final chosen?)
-                  AppChoiceChip(
-                    label: chosen.name,
-                    selected: true,
-                    onSelected: _pickRecipient,
-                  ),
-                for (final party in parties ?? const <PartySummary>[])
-                  if (party.id != _recipient?.id)
-                    AppChoiceChip(
-                      label: party.name,
-                      selected: false,
-                      onSelected: () => setState(() {
-                        _recipient = party;
-                        _error = null;
-                      }),
-                    ),
-                AppChoiceChip(
-                  label: 'Rechercher…',
-                  selected: false,
-                  onSelected: _pickRecipient,
-                ),
-              ],
-            ),
-          ],
+        PickerField(
+          label: 'Destinataire *',
+          placeholder: 'Choisir le destinataire',
+          value: _recipient?.name,
+          onTap: _pickRecipient,
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

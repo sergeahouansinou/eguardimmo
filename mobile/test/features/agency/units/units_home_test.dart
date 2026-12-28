@@ -44,11 +44,15 @@ void main() {
 
     testWidgets('recherche et catégorie réduisent la liste', (tester) async {
       await _open(tester);
-      await tester.tap(find.text('Parkings'));
+      await tester.tap(find.text('Toutes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Parkings').last);
       await tester.pumpAndSettle();
       expect(find.text('1 unité'), findsOneWidget);
       expect(find.text('P-1'), findsOneWidget);
-      await tester.tap(find.text('Toutes'));
+      await tester.tap(find.text('Parkings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Toutes').last);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'villa');
       await tester.pumpAndSettle();

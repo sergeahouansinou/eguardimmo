@@ -4,8 +4,8 @@ import '../../../core/routes/app_routes.dart';
 import '../../account/widgets/planche_session_gate.dart';
 import '../widgets/inbox_view.dart';
 
-/// La boîte de messages ouverte comme page (depuis le menu agence) plutôt
-/// que comme onglet.
+/// La boîte de messages empilée (menu agence, menu « Plus », biens du
+/// propriétaire) plutôt qu'ouverte comme onglet.
 class const MessagesPageScreen({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

@@ -5,7 +5,6 @@ import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_sheet.dart';
-import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../models/form_references.dart';
@@ -19,6 +18,7 @@ Future<UnitOption?> showUnitPicker(
   final catalog = context.read<MaintenanceCatalogService>();
   return showAppSheet<UnitOption>(
     context,
+    pinnedHeader: true,
     builder: (_) => ChangeNotifierProvider(
       create: (_) => UnitSearchViewModel(catalog, organization)..search(''),
       child: const _UnitPickerSheet(),
@@ -46,24 +46,26 @@ class _UnitPickerSheetState() extends State<_UnitPickerSheet> {
     final theme = Theme.of(context);
     final p = context.palette;
     final height = MediaQuery.sizeOf(context).height * .5;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return PinnedSheetBody(
+      header: [
         Semantics(
           header: true,
           child: Text('Choisir un lot', style: theme.textTheme.titleLarge),
         ),
         const SizedBox(height: AppSpacing.md),
-        AppTextField(
-          label: 'Rechercher',
-          placeholder: 'Ex. : Résidence Les Cocotiers, A12',
+        Text('Rechercher', style: theme.textTheme.labelLarge),
+        const SizedBox(height: AppSpacing.sm),
+        TextFormField(
           controller: _search,
           textInputAction: TextInputAction.search,
-          suffix: IconButton(
-            tooltip: 'Lancer la recherche',
-            icon: const Icon(Icons.search_rounded),
-            onPressed: () => model.search(_search.text),
+          onFieldSubmitted: model.search,
+          decoration: InputDecoration(
+            hintText: 'Ex. : Résidence Les Cocotiers, A12',
+            suffixIcon: IconButton(
+              tooltip: 'Lancer la recherche',
+              icon: const Icon(Icons.search_rounded),
+              onPressed: () => model.search(_search.text),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -72,11 +74,11 @@ class _UnitPickerSheetState() extends State<_UnitPickerSheet> {
             message: 'Saisissez au moins 2 caractères pour filtrer.',
             tone: PillTone.info,
           ),
-        SizedBox(
-          height: height,
-          child: _Results(model: model, color: p.textMuted),
-        ),
       ],
+      body: SizedBox(
+        height: height,
+        child: _Results(model: model, color: p.textMuted),
+      ),
     );
   }
 }

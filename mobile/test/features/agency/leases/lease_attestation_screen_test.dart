@@ -5,7 +5,8 @@ import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
 import 'package:eguardimmo/core/routes/router_manager.dart';
 import 'package:eguardimmo/core/widgets/skeleton.dart';
-import 'package:eguardimmo/features/agency/leases/widgets/attestation/attestation_chips.dart';
+import 'package:eguardimmo/features/agency/kit/kit_fields.dart';
+import 'package:eguardimmo/features/agency/leases/widgets/attestation/attestation_select.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -15,15 +16,16 @@ import 'support/end_api.dart';
 import 'support/leases_api.dart';
 import 'support/leases_harness.dart';
 
-Future<void> tapChip(WidgetTester tester, String label) async {
-  final row = find.descendant(
-    of: find.byType(AttestationChips),
-    matching: find.byType(Scrollable),
+Future<void> pickType(WidgetTester tester, String label) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(AttestationSelect),
+      matching: find.byType(KitPickField),
+    ),
   );
-  await tester.scrollUntilVisible(find.text(label), 80, scrollable: row.first);
-  await tester.ensureVisible(find.text(label));
   await tester.pumpAndSettle();
-  await tester.tap(find.text(label));
+  await tester.ensureVisible(find.text(label).last);
+  await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
 }
 
@@ -73,9 +75,12 @@ void main() {
         ..residenceList = 'agency/leases/attestation_list_residence';
       await openAttestation(tester, server);
       expect(find.text('Attestation'), findsOneWidget);
-      for (final label in ['Résidence', 'Loyer à jour', 'Situation locative']) {
+      expect(find.text('Résidence'), findsOneWidget);
+      await tapAndSettle(tester, find.text('Résidence'));
+      for (final label in ['Loyer à jour', 'Situation locative']) {
         expect(find.text(label), findsOneWidget);
       }
+      await tapAndSettle(tester, find.text('Résidence').last);
       expect(find.text('ATT-000001.pdf'), findsOneWidget);
       expect(
         find.textContaining('1 page · 14 o · émise le 15 nov. 2026'),
@@ -190,12 +195,12 @@ void main() {
         find.text('Disponible une fois le locataire sorti du logement.'),
         findsOneWidget,
       );
-      await tapChip(tester, 'Remise des clés');
+      await pickType(tester, 'Remise des clés');
       expect(
         find.text('Disponible après l’enregistrement de la remise des clés.'),
         findsOneWidget,
       );
-      await tapChip(tester, 'Dépôt');
+      await pickType(tester, 'Dépôt');
       expect(
         find.text('Disponible après la restitution du dépôt de garantie.'),
         findsOneWidget,

@@ -102,7 +102,9 @@ Widget? rentPageWith(String? name, Object? arguments, MoneyPageWrapper wrap) {
           )..load(),
         ),
       ],
-      child: const InstallmentsScreen(),
+      child: InstallmentsScreen(
+        title: name == MoneyRoutes.receipts ? 'Quittances' : 'Appels de loyer',
+      ),
     ),
     MoneyRoutes.payments => page(
       providers: (organization) => [

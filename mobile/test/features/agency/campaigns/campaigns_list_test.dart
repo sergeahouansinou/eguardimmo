@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fakes.dart';
+import '../money/select_helper.dart';
 import 'campaigns_backend.dart';
 import 'campaigns_harness.dart';
 
@@ -31,13 +32,14 @@ void main() {
     expect(find.text('Programmée'), findsOneWidget);
     expect(find.text('Envoyée'), findsOneWidget);
     expect(find.text('Toutes · 12'), findsOneWidget);
-    expect(find.text('Brouillons · 2'), findsOneWidget);
-    expect(find.text('Envoyées · 8'), findsOneWidget);
     expect(find.text('50 %'), findsOneWidget);
     expect(find.text('420'), findsOneWidget);
     expect(find.text('Nouvelle diffusion'), findsOneWidget);
     final list = harness.api.calls.firstWhere((c) => c.path == campaignsPath);
     expect(list.query, {'per_page': 25});
+    await openSelector(tester, 'Statut');
+    expect(find.text('Brouillons · 2'), findsOneWidget);
+    expect(find.text('Envoyées · 8'), findsOneWidget);
   });
 
   testWidgets('un filtre de statut relance la requête et change la liste', (
@@ -45,8 +47,7 @@ void main() {
   ) async {
     final backend = CampaignsBackend();
     final harness = await pumpCampaigns(tester, handler: backend.handle);
-    await tester.tap(find.text('Brouillons · 2'));
-    await tester.pumpAndSettle();
+    await choose(tester, 'Statut', 'Brouillons · 2');
     final filtered = harness.api.calls.lastWhere(
       (c) => c.path == campaignsPath,
     );

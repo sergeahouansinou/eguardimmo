@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../../../core/routes/route_args.dart';
 import '../../../../../../core/theme/app_spacing.dart';
 import '../../../../../../core/utils/formatters.dart';
+import '../../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../../core/widgets/async_body.dart';
 import '../../../../../../core/widgets/confirm_sheet.dart';
 import '../../../../../../core/widgets/inline_message.dart';
@@ -14,6 +15,8 @@ import '../../../../../../core/widgets/sub_page_scaffold.dart';
 import '../../../../../../core/widgets/write_reporting.dart';
 import '../../../money_route_names.dart';
 import '../../charges_route_names.dart';
+import '../../common/models/charges_choices.dart';
+import '../../common/viewmodels/charges_choices_viewmodel.dart';
 import '../../common/widgets/charges_org_page.dart';
 import '../models/charge_key.dart';
 import '../viewmodels/keys_viewmodel.dart';
@@ -90,9 +93,10 @@ class _KeysScreenState()
       title: 'Clés de répartition',
       fallbackRoute: MoneyRoutes.exercises,
       action: permissions.write && viewModel.state.dataOrNull != null
-          ? TextButton(
+          ? AppIconButton(
+              icon: Icons.add_rounded,
+              tooltip: 'Nouvelle clé',
               onPressed: viewModel.busy ? null : () => _create(viewModel),
-              child: const Text('Nouvelle clé'),
             )
           : null,
       body: AsyncBody<List<ChargeKey>>(
@@ -143,36 +147,40 @@ class _KeysScreenState()
 class const PropertyChooserScreen({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final choices = context.chargesChoices;
+    final choices = context.watch<ChargesChoicesViewModel>();
     return SubPageScaffold(
       title: 'Clés de répartition',
       fallbackRoute: MoneyRoutes.exercises,
-      body: choices == null
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(AppSpacing.screenGutter),
+      body: AsyncBody<ChargesChoices>(
+        state: choices.state,
+        onRetry: choices.load,
+        isEmpty: (data) => data.properties.isEmpty,
+        emptyMessage: 'Aucun bien à répartir pour le moment.',
+        builder: (context, data) => ListView(
+          padding: const EdgeInsets.all(AppSpacing.screenGutter),
+          children: [
+            Text(
+              'Choisissez le bien dont vous voulez voir les clés.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            RuledGroup(
               children: [
-                Text(
-                  'Choisissez le bien dont vous voulez voir les clés.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                RuledGroup(
-                  children: [
-                    for (final property in choices.properties)
-                      RegisterRow(
-                        title: property.name,
-                        onTap: () =>
-                            Navigator.pushReplacementNamed<Object?, Object?>(
-                              context,
-                              ChargesRoutes.keys,
-                              arguments: ResourceArgs(property.id),
-                            ),
-                      ),
-                  ],
-                ),
+                for (final property in data.properties)
+                  RegisterRow(
+                    title: property.name,
+                    onTap: () =>
+                        Navigator.pushReplacementNamed<Object?, Object?>(
+                          context,
+                          ChargesRoutes.keys,
+                          arguments: ResourceArgs(property.id),
+                        ),
+                  ),
               ],
             ),
+          ],
+        ),
+      ),
     );
   }
 }

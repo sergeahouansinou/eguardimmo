@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../org_ui/ag_chips.dart';
 import '../../org_ui/ag_fields.dart';
 import '../../org_ui/ag_overlays.dart';
 import '../../org_ui/ag_style.dart';
@@ -144,15 +143,13 @@ class _ChargesFormState() extends State<_ChargesForm> {
           gap: 8,
           dimmed: !_regularization,
           children: [
-            AgChipWrap(
-              chips: [
-                for (final key in AllocationKey.values)
-                  AgChip(
-                    label: key.label,
-                    selected: _key == key,
-                    onTap: () => setState(() => _key = key),
-                  ),
+            SettingsChoiceField<AllocationKey>(
+              label: 'Clé de répartition par défaut',
+              options: [
+                for (final key in AllocationKey.values) (key, key.label),
               ],
+              selected: _key,
+              onSelected: (key) => setState(() => _key = key),
             ),
           ],
         ),

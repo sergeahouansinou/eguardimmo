@@ -9,7 +9,7 @@ import '../../../../../core/media/media_repository.dart';
 import '../../../../../core/theme/app_radius.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/formatters.dart';
-import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/ruled.dart';
 import '../../../../../core/widgets/status_pill.dart';
@@ -43,66 +43,33 @@ class const FilesTab({
           file,
     ];
     final full = detail.files.length >= FileFlows.maxFiles;
+    Widget? add(String tooltip, UploadKind kind, String title) => canAct
+        ? AppIconButton(
+            icon: Icons.add_rounded,
+            tooltip: tooltip,
+            onPressed: full || busy
+                ? null
+                : () => flows.add(context, kind: kind, title: title),
+          )
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (canAct) ...[
-          if (full)
-            const Padding(
-              padding: EdgeInsets.only(bottom: AppSpacing.md),
-              child: InlineMessage(
-                message: 'Limite atteinte : 30 pièces par intervention.',
-                tone: PillTone.warning,
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-            child: Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                AppButton(
-                  label: 'Photo avant',
-                  style: AppButtonStyle.outline,
-                  loading: busy,
-                  onPressed: full
-                      ? null
-                      : () => flows.add(
-                          context,
-                          kind: UploadKind.photoBefore,
-                          title: 'Photo avant travaux',
-                        ),
-                ),
-                AppButton(
-                  label: 'Photo après',
-                  style: AppButtonStyle.outline,
-                  loading: busy,
-                  onPressed: full
-                      ? null
-                      : () => flows.add(
-                          context,
-                          kind: UploadKind.photoAfter,
-                          title: 'Photo après travaux',
-                        ),
-                ),
-                AppButton(
-                  label: 'Ajouter un rapport',
-                  style: AppButtonStyle.outline,
-                  loading: busy,
-                  onPressed: full
-                      ? null
-                      : () => flows.add(
-                          context,
-                          kind: UploadKind.report,
-                          title: 'Rapport ou document',
-                        ),
-                ),
-              ],
+        if (canAct && full)
+          const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.md),
+            child: InlineMessage(
+              message: 'Limite atteinte : 30 pièces par intervention.',
+              tone: PillTone.warning,
             ),
           ),
-        ],
         _Gallery(
           title: 'Photos avant',
+          action: add(
+            'Photo avant',
+            UploadKind.photoBefore,
+            'Photo avant travaux',
+          ),
           organization: organization,
           interventionId: detail.id,
           photos: before,
@@ -111,6 +78,11 @@ class const FilesTab({
         ),
         _Gallery(
           title: 'Photos après',
+          action: add(
+            'Photo après',
+            UploadKind.photoAfter,
+            'Photo après travaux',
+          ),
           organization: organization,
           interventionId: detail.id,
           photos: after,
@@ -119,6 +91,11 @@ class const FilesTab({
         ),
         DetailSection(
           title: 'Documents',
+          trailing: add(
+            'Ajouter un rapport',
+            UploadKind.report,
+            'Rapport ou document',
+          ),
           emptyMessage: 'Aucun document pour le moment.',
           rows: [
             for (final file in documents)
@@ -145,6 +122,7 @@ class const _Gallery({
   required final List<InterventionFile> photos,
   required final FileFlows flows,
   required final bool canAct,
+  final Widget? action,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -154,7 +132,7 @@ class const _Gallery({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionLabel(title: title),
+        SectionLabel(title: title, trailing: action),
         if (photos.isEmpty)
           const Padding(
             padding: EdgeInsets.only(bottom: AppSpacing.section),

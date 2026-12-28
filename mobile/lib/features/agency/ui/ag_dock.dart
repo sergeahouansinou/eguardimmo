@@ -17,7 +17,7 @@ class const AgDock({super.key, required final List<Widget> children})
   Widget build(BuildContext context) {
     final inset = MediaQuery.paddingOf(context).bottom;
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, math.max(inset - 10, 12)),
+      padding: EdgeInsets.fromLTRB(10, 0, 10, math.max(inset - 10, 12)),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(25),
         child: BackdropFilter(

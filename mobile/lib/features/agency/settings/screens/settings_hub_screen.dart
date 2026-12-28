@@ -6,9 +6,9 @@ import '../../../../core/services/app_clock.dart';
 import '../../../../core/state/load_state.dart';
 import '../../org_ui/ag_buttons.dart';
 import '../../org_ui/ag_overlays.dart';
-import '../../org_ui/ag_page.dart';
 import '../../org_ui/ag_reg.dart';
 import '../../org_ui/ag_style.dart';
+import '../../team/widgets/team_root_page.dart';
 import '../models/offer_summary.dart';
 import '../models/settings_data.dart';
 import '../viewmodels/settings_offer_viewmodel.dart';
@@ -62,9 +62,10 @@ class const _Hub({required final SettingsData data}) extends StatelessWidget {
     final busy = context.watch<SettingsViewModel>().busy;
     final summary = offer.state.dataOrNull;
     final now = context.read<AppClock>().now();
-    return AgPage(
-      root: true,
+    return TeamRootPage(
       title: 'Paramètres agence',
+      tabs: const SizedBox.shrink(),
+      onRefresh: context.read<SettingsViewModel>().load,
       children: [
         const AgSection(title: 'Paramètres métier'),
         AgReg(

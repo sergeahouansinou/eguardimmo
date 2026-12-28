@@ -1,3 +1,4 @@
+import '../../../../core/routes/route_args.dart';
 import '../money_route_names.dart';
 
 /// Écrans de détail de la facturation ; les entrées sont `MoneyRoutes`.
@@ -11,3 +12,6 @@ abstract final class InvoicingRoutes() {
   static const creditNote = '${MoneyRoutes.creditNotes}/detail';
   static const creditNoteForm = '${MoneyRoutes.creditNotes}/nouveau';
 }
+
+/// Fiche ouverte pour saisir un règlement : la feuille s'ouvre à l'arrivée.
+class const PayInvoiceArgs(super.id) extends ResourceArgs {}

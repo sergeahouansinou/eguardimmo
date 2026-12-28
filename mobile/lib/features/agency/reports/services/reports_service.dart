@@ -150,6 +150,24 @@ class const ReportsService(final ApiClient _api) {
         allowedContentTypes: const {'text/csv'},
       );
 
+  Future<DownloadedFile> statementCsv(
+    String organization,
+    String mandantId, {
+    required DateTime from,
+    required DateTime to,
+  }) => _api.fetchFile(
+    Uri(
+      path:
+          '${_org(organization)}/mandants/${PathIds.uuid(mandantId)}/statement',
+      queryParameters: {
+        'from': Formatters.isoDate(from),
+        'to': Formatters.isoDate(to),
+        'format': 'csv',
+      },
+    ).toString(),
+    allowedContentTypes: const {'text/csv'},
+  );
+
   OutcomeOfCreation _outcome(Map<String, Object?> json) {
     final report = Json.childOrNull(json, 'report');
     final error = Json.childOrNull(json, 'error');

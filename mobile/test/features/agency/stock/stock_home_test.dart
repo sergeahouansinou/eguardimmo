@@ -149,7 +149,9 @@ void main() {
     expect(find.text('+10'), findsOneWidget);
     expect(find.text('Koffi Adjovi'), findsNWidgets(2));
     expect(find.text('21 nov. 2026'), findsOneWidget);
-    await tester.tap(find.text('Entrées'));
+    await tester.tap(find.text('Tous'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Entrées').last);
     await tester.pumpAndSettle();
     final query = app.api.calls
         .lastWhere((call) => call.path.endsWith('/inventory/movements'))

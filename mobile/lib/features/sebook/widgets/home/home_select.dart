@@ -10,16 +10,17 @@ class const HomeSelect({
   required final List<String> options,
   required final int selected,
   required final ValueChanged<int> onSelected,
+  final String? placeholder,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
       label: label,
-      value: options[selected],
+      value: selected < 0 ? placeholder : options[selected],
       child: PopupMenuButton<int>(
         tooltip: label,
-        initialValue: selected,
+        initialValue: selected < 0 ? null : selected,
         onSelected: onSelected,
         position: PopupMenuPosition.under,
         color: HomeColors.card,
@@ -54,14 +55,17 @@ class const HomeSelect({
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               spacing: 6,
               children: [
-                Text(
-                  options[selected],
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 20 / 13,
-                    fontWeight: FontWeight.w500,
-                    color: HomeColors.text,
+                Flexible(
+                  child: Text(
+                    selected < 0 ? placeholder ?? '' : options[selected],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 20 / 13,
+                      fontWeight: FontWeight.w500,
+                      color: selected < 0 ? HomeColors.muted : HomeColors.text,
+                    ),
                   ),
                 ),
                 Icon(HomeIcons.chevronDown, size: 16, color: HomeColors.muted),

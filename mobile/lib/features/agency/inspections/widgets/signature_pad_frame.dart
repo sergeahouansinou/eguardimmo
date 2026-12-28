@@ -49,7 +49,7 @@ class const SignaturePadFrame({
                   ? const SizedBox.shrink()
                   : Center(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           spacing: 6,

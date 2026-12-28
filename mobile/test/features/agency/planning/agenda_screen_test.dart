@@ -1,5 +1,7 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
+import 'package:eguardimmo/features/agency/forms/select_field.dart';
+import 'package:eguardimmo/features/agency/planning/models/agenda_entry.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -52,7 +54,14 @@ void main() {
 
   testWidgets('calque Visites : seules les visites restent', (tester) async {
     await openPlanning(tester, RouteName.agencyPlanningHome);
-    await tapText(tester, 'Visites');
+    await tester.tap(find.byTooltip('Filtrer l’agenda'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(SelectField<AgendaLayer>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Visites').last);
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
     expect(find.text('[TEST] Rendez-vous mobile'), findsNothing);
     expect(find.text('[TEST] Tache mobile'), findsNothing);
     expect(find.textContaining('Robinet'), findsOneWidget);

@@ -4,13 +4,13 @@ import 'package:provider/provider.dart';
 import '../../../../../core/routes/app_routes.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/formatters.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/async_body.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/register_row.dart';
 import '../../../../../core/widgets/ruled.dart';
 import '../../../../../core/widgets/status_pill.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
+import '../../../forms/select_field.dart';
 import '../models/accounting_period.dart';
 import '../viewmodels/periods_viewmodel.dart';
 
@@ -59,14 +59,13 @@ class _PeriodsScreenState() extends State<PeriodsScreen> {
                   tone: PillTone.info,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                ChipRow(
-                  children: [
+                SelectField<int>(
+                  label: 'Année',
+                  value: _year,
+                  onChanged: (year) => setState(() => _year = year!),
+                  options: [
                     for (final year in years)
-                      AppChoiceChip(
-                        label: '$year',
-                        selected: year == _year,
-                        onSelected: () => setState(() => _year = year),
-                      ),
+                      SelectOption(value: year, label: '$year'),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),

@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/brightness.dart';
+import '../../../../core/widgets/header_back.dart';
 import 'planche_icons.dart';
+import 'planche_page.dart';
 import 'planche_style.dart';
 
 /// Bouton icône nu de l'en-tête (`.ib`) : 40 px, info-bulle et sémantique.
@@ -59,6 +61,7 @@ class const PlancheListHeader({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final pushed = isPushedPage(context);
     final identity = Row(
       spacing: 10,
       children: [
@@ -91,25 +94,33 @@ class const PlancheListHeader({
       ],
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(PlancheLayout.gutter, 4, 22, 4),
+      padding: EdgeInsets.fromLTRB(
+        PlanchePageScope.sideOf(context, PlancheLayout.gutter),
+        4,
+        PlanchePageScope.sideOf(context, 10),
+        4,
+      ),
       child: Row(
         spacing: 2,
         children: [
-          Expanded(
-            child: Semantics(
-              button: true,
-              label: 'Compte et menu de $name',
-              excludeSemantics: true,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: onOpenMenu,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: identity,
+          if (pushed)
+            const Expanded(child: HeaderBack())
+          else
+            Expanded(
+              child: Semantics(
+                button: true,
+                label: 'Compte et menu de $name',
+                excludeSemantics: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: onOpenMenu,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: identity,
+                  ),
                 ),
               ),
             ),
-          ),
           ...actions,
           ?bell,
         ],
@@ -280,10 +291,10 @@ class const PlancheBigTitle({
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        PlancheLayout.gutter,
+      padding: EdgeInsets.fromLTRB(
+        PlanchePageScope.sideOf(context, PlancheLayout.gutter),
         2,
-        PlancheLayout.gutter,
+        PlanchePageScope.sideOf(context, PlancheLayout.gutter),
         6,
       ),
       child: Row(

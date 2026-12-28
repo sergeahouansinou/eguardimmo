@@ -16,8 +16,8 @@ import '../../shared/lookup_models.dart';
 import '../../ui/ag_controls.dart';
 import '../../ui/ag_header_actions.dart';
 import '../../ui/ag_icons.dart';
-import '../../ui/ag_pages.dart';
 import '../../ui/ag_registry.dart';
+import '../../ui/ag_style.dart';
 import '../../viewmodels/agency_access_viewmodels.dart';
 import '../models/unit_row_display.dart';
 import '../models/units_filter.dart';
@@ -25,6 +25,7 @@ import '../viewmodels/units_home_viewmodel.dart';
 import '../widgets/ag_count_title.dart';
 import '../widgets/ag_extra_icons.dart';
 import '../widgets/ag_notice.dart';
+import '../widgets/ag_pinned_root_page.dart';
 import '../widgets/unit_menu_sheet.dart';
 import '../widgets/unit_row_tile.dart';
 import '../widgets/units_filter_sheet.dart';
@@ -122,8 +123,15 @@ class const UnitsHomeScreen({super.key}) extends StatelessWidget {
     final filter = model.filter;
     final rows = data?.rows ?? const <UnitRow>[];
     final shown = filter.apply(rows);
-    return AgRootPage(
+    return AgPinnedRootPage(
       title: 'Inventaires & Unités',
+      titleTrailing: AgStatusSelect(
+        label: 'Type d’unité',
+        options: [for (final category in UnitCategory.values) category.label],
+        selected: filter.category.index,
+        onSelected: (index) =>
+            model.update(filter.copyWith(category: UnitCategory.values[index])),
+      ),
       actions: [
         if (canWrite)
           AgIconAction(
@@ -131,39 +139,21 @@ class const UnitsHomeScreen({super.key}) extends StatelessWidget {
             tooltip: 'Nouvelle unité',
             onPressed: () => _create(context),
           ),
+        AgIconAction(
+          icon: AgIcons.filter,
+          tooltip: 'Filtres',
+          color: filter.isDefault ? AgColors.accent : AgColors.accentDark,
+          onPressed: () =>
+              showUnitsFilterSheet(context, properties: propertiesOf(rows)),
+        ),
       ],
       onRefresh: list.load,
+      pinned: AgSearchField(
+        hint: 'Référence, type, propriété…',
+        semanticLabel: 'Rechercher une unité',
+        onChanged: (value) => model.update(filter.copyWith(query: value)),
+      ),
       children: [
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: AgSearchField(
-                hint: 'Référence, type, propriété…',
-                semanticLabel: 'Rechercher une unité',
-                onChanged: (value) =>
-                    model.update(filter.copyWith(query: value)),
-              ),
-            ),
-            AgSquareButton(
-              icon: AgIcons.filter,
-              tooltip: 'Filtres',
-              active: !filter.isDefault,
-              onPressed: () =>
-                  showUnitsFilterSheet(context, properties: propertiesOf(rows)),
-            ),
-          ],
-        ),
-        AgChipRow<UnitCategory>(
-          label: 'Type d’unité',
-          options: [
-            for (final category in UnitCategory.values)
-              (category, category.label),
-          ],
-          selected: filter.category,
-          onSelected: (category) =>
-              model.update(filter.copyWith(category: category)),
-        ),
         if (data == null)
           switch (list.state) {
             Failed(:final message) => StateMessage(

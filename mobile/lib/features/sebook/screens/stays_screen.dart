@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/async_body.dart';
+import '../../../core/widgets/header_back.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../auth/widgets/session_gate.dart';
 import '../models/booking.dart';
@@ -53,6 +54,7 @@ class _StaysScreenState() extends State<StaysScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (isPushedPage(context)) HeaderBack(color: p.navText),
                     Semantics(
                       header: true,
                       child: Text(

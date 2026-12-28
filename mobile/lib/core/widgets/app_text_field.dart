@@ -18,6 +18,7 @@ class const AppTextField({
   final Widget? suffix,
   final String? errorText,
   final ValueChanged<String>? onChanged,
+  final ValueChanged<String>? onSubmitted,
   final bool enabled = true,
   final List<TextInputFormatter>? inputFormatters,
 }) extends StatelessWidget {
@@ -33,6 +34,7 @@ class const AppTextField({
           validator: validator,
           forceErrorText: errorText,
           onChanged: onChanged,
+          onFieldSubmitted: onSubmitted,
           enabled: enabled,
           keyboardType: keyboardType,
           obscureText: obscureText,

@@ -4,7 +4,7 @@ import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
 import '../../models/listing.dart';
 import '../home/home_style.dart';
-import '../home/listing_placeholder.dart';
+import '../home/listing_cover.dart';
 import '../public/public_controls.dart';
 import '../public/public_listing_format.dart';
 import '../public/public_style.dart';
@@ -37,7 +37,7 @@ class const FavoriteRow({
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    const ListingPlaceholder(radius: 12),
+                    ListingCover(url: listing.coverUrl, radius: 12),
                     Positioned(
                       left: 6,
                       bottom: 6,

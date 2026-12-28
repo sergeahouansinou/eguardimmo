@@ -84,6 +84,8 @@ void main() {
   testWidgets('renvoyer une invitation appelle le serveur', (tester) async {
     final api = await _pump(tester);
     await tapText(tester, 'Renvoyer');
+    expect(callsOf(api, 'POST'), isEmpty);
+    await tapText(tester, 'Oui, renvoyer');
     expect(callsOf(api, 'POST').single.path, _path(invitedId, '/invitation'));
     expect(find.text('Invitation renvoyée'), findsOneWidget);
   });

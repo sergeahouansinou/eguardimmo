@@ -19,7 +19,7 @@ class const NotificationUnreadBar({
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 2),
       child: Row(
         spacing: 8,
         children: [

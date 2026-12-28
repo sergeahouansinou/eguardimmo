@@ -40,7 +40,8 @@ void main() {
         route: RouteName.agencyUnit,
         arguments: const ResourceArgs(unitA1),
       );
-      await tapText(tester, 'Modifier');
+      await tester.tap(find.byTooltip('Modifier'));
+      await tester.pumpAndSettle();
       expect(find.byType(UnitFormScreen), findsOneWidget);
     });
   });

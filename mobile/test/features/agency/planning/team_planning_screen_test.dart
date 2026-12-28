@@ -118,9 +118,9 @@ void main() {
       await tester.tap(find.byTooltip('Nouvelle affectation'));
       await tester.pumpAndSettle();
       expect(find.text('Nouvelle affectation'), findsWidgets);
-      await tester.tap(find.text('Service du matin').last);
-      await tester.tap(find.text('Esther Sossoukpé').last);
-      await tester.enterText(find.byType(EditableText).first, '30122026');
+      await pickChoice(tester, 'Service', 'Service du matin');
+      await pickChoice(tester, 'Collaborateur', 'Esther Sossoukpé');
+      await pickDay(tester, 'Date', DateTime(2026, 12, 30));
       await tester.enterText(find.byType(EditableText).last, 'Clés au bureau');
       await tester.pumpAndSettle();
       app.api.calls.clear();
@@ -150,10 +150,9 @@ void main() {
       final (app, _) = await _open(tester, server: server);
       await tester.tap(find.byTooltip('Nouvelle affectation'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Service du matin').last);
-      await tester.tap(find.text('Esther Sossoukpé').last);
-      await tester.enterText(find.byType(EditableText).first, '22122026');
-      await tester.pumpAndSettle();
+      await pickChoice(tester, 'Service', 'Service du matin');
+      await pickChoice(tester, 'Collaborateur', 'Esther Sossoukpé');
+      await pickDay(tester, 'Date', DateTime(2026, 12, 22));
       await tester.tap(find.text('Créer'));
       await tester.pumpAndSettle();
       expect(find.text('Nouvelle affectation'), findsWidgets);
@@ -171,7 +170,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Service requis'), findsOneWidget);
       expect(find.text('Collaborateur requis'), findsOneWidget);
-      expect(find.text('Date requise (JJ/MM/AAAA)'), findsOneWidget);
+      expect(find.text('Date requise'), findsOneWidget);
       expect(callsOf(app, 'POST'), isEmpty);
     });
 
@@ -247,10 +246,9 @@ void main() {
         find.byType(EditableText).at(0),
         'Service du soir 2',
       );
-      await tester.tap(find.text('Soir').last);
-      await tester.enterText(find.byType(EditableText).at(1), '1700');
-      await tester.enterText(find.byType(EditableText).at(2), '2200');
-      await tester.pumpAndSettle();
+      await pickChoice(tester, 'Type', 'Soir');
+      await pickTime(tester, 'Heure de début', 17, 0);
+      await pickTime(tester, 'Heure de fin', 22, 0);
       await tester.tap(find.text('Créer'));
       await tester.pumpAndSettle();
       expect(_post(app, '$planning/services'), {
@@ -270,7 +268,7 @@ void main() {
       await tester.tap(find.text('Créer'));
       await tester.pumpAndSettle();
       expect(find.text('Nom requis'), findsOneWidget);
-      expect(find.text('Heure requise (HH:MM)'), findsNWidgets(2));
+      expect(find.text('Heure requise'), findsNWidgets(2));
       expect(callsOf(app, 'POST'), isEmpty);
     });
 
@@ -331,11 +329,11 @@ void main() {
       await _tab(tester, 'Indispo.');
       await tester.tap(find.byTooltip('Nouvelle indisponibilité'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Esther Sossoukpé').last);
-      await tester.tap(find.text('Maladie').last);
-      await tester.enterText(find.byType(EditableText).at(0), '28122026');
-      await tester.enterText(find.byType(EditableText).at(1), '29122026');
-      await tester.enterText(find.byType(EditableText).at(2), 'Grippe');
+      await pickChoice(tester, 'Collaborateur', 'Esther Sossoukpé');
+      await pickChoice(tester, 'Type', 'Maladie');
+      await pickDay(tester, 'Date de début', DateTime(2026, 12, 28));
+      await pickDay(tester, 'Date de fin', DateTime(2026, 12, 29));
+      await tester.enterText(find.byType(EditableText).last, 'Grippe');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Créer'));
       await tester.pumpAndSettle();
@@ -354,10 +352,9 @@ void main() {
       await _tab(tester, 'Indispo.');
       await tester.tap(find.byTooltip('Nouvelle indisponibilité'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Esther Sossoukpé').last);
-      await tester.enterText(find.byType(EditableText).at(0), '29122026');
-      await tester.enterText(find.byType(EditableText).at(1), '28122026');
-      await tester.pumpAndSettle();
+      await pickChoice(tester, 'Collaborateur', 'Esther Sossoukpé');
+      await pickDay(tester, 'Date de fin', DateTime(2026, 12, 28));
+      await pickDay(tester, 'Date de début', DateTime(2026, 12, 29));
       await tester.tap(find.text('Créer'));
       await tester.pumpAndSettle();
       expect(

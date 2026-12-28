@@ -77,7 +77,7 @@ class _NewPasswordScreenState() extends State<NewPasswordScreen> {
     final viewModel = context.watch<ResetPasswordViewModel>();
     return switch (viewModel.stage) {
       ResetStage.checking => AuthScaffold(
-        header: const AuthTopBar(),
+        header: AuthTopBar(onBack: _toLogin),
         centered: true,
         children: [
           Center(

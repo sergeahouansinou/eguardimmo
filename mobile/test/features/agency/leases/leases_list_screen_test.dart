@@ -1,5 +1,6 @@
 import 'package:eguardimmo/core/widgets/skeleton.dart';
 import 'package:eguardimmo/features/agency/kit/kit_controls.dart';
+import 'package:eguardimmo/features/agency/kit/kit_fields.dart';
 import 'package:eguardimmo/features/agency/leases/screens/leases_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,6 +108,12 @@ void main() {
       expect(find.text('Régime du bail'), findsOneWidget);
       expect(find.text('Afficher les contrats archivés'), findsOneWidget);
       expect(find.text('Baux terminés et classés'), findsOneWidget);
+      await tapAndSettle(
+        tester,
+        find.byWidgetPredicate(
+          (w) => w is KitPickField && w.semanticLabel == 'Régime du bail',
+        ),
+      );
       await tapAndSettle(tester, find.text('Bail mobilité'));
       expect(find.text('Samson Kadja'), findsOneWidget);
       expect(find.text('Awa Diallo, Koffi Mensah'), findsNothing);

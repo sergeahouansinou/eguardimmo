@@ -5,12 +5,11 @@ import 'package:provider/provider.dart';
 
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_text_field.dart';
 import '../../../../../core/widgets/async_body.dart';
 import '../../../../../core/widgets/confirm_sheet.dart';
-import '../../../../../core/widgets/form_sheet.dart';
 import '../../../../../core/widgets/inline_message.dart';
+import '../../../forms/select_field.dart';
 import '../../../models/intervention_detail.dart';
 import '../../../models/intervention_parts.dart';
 import '../../../viewmodels/agency_intervention_viewmodel.dart';
@@ -262,16 +261,14 @@ class _QuoteFormState()
           maxLength: 60,
         ),
         under('reference'),
-        Text('Type', style: theme.textTheme.labelLarge),
-        ChoiceWrap(
-          children: [
+        SelectField<QuoteKind>(
+          label: 'Type',
+          value: _kind,
+          options: [
             for (final kind in QuoteKind.values)
-              AppChoiceChip(
-                label: kind.label,
-                selected: kind == _kind,
-                onSelected: () => setState(() => _kind = kind),
-              ),
+              SelectOption(value: kind, label: kind.label),
           ],
+          onChanged: (kind) => setState(() => _kind = kind ?? _kind),
         ),
         under('kind'),
         DateField(

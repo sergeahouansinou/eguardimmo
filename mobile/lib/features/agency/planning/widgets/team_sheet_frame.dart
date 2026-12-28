@@ -19,74 +19,43 @@ class const TeamSheetFrame({
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PlancheSheetTitle(title),
-        PlancheSheetBody(
-          children: [
-            PlancheFieldGroup(children: fields),
-            if (failure != null)
-              PlancheNote(
-                text: failure!,
-                icon: PlancheIcons.warning,
-                color: PlancheColors.error,
-              ),
-            Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: PlancheOutlineButton(
-                    label: 'Annuler',
-                    onPressed: () => Navigator.of(context).pop(false),
-                  ),
-                ),
-                Expanded(
-                  child: PlancheButton(
-                    label: 'Créer',
-                    onPressed: onSubmit == null ? null : () => _run(context),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+        Flexible(child: SingleChildScrollView(child: _body(context))),
       ],
     );
   }
+
+  Widget _body(BuildContext context) => PlancheSheetBody(
+    children: [
+      PlancheFieldGroup(children: fields),
+      if (failure != null)
+        PlancheNote(
+          text: failure!,
+          icon: PlancheIcons.warning,
+          color: PlancheColors.error,
+        ),
+      Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: PlancheOutlineButton(
+              label: 'Annuler',
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
+          ),
+          Expanded(
+            child: PlancheButton(
+              label: 'Créer',
+              onPressed: onSubmit == null ? null : () => _run(context),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
 
   Future<void> _run(BuildContext context) async {
     final navigator = Navigator.of(context);
     final result = await onSubmit!();
     if (result is WriteDone) navigator.pop(true);
-  }
-}
-
-/// Champ à choix unique en puces (`.wrap` de `.chip`), avec son message
-/// d'erreur.
-class const TeamChipsField({
-  super.key,
-  required final String label,
-  required final List<String> options,
-  required final int? selected,
-  required final ValueChanged<int> onSelected,
-  final bool required = false,
-  final String? error,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return PlancheField(
-      label: label,
-      required: required,
-      stacked: true,
-      error: error,
-      child: PlancheChipRow(
-        wrap: true,
-        chips: [
-          for (var i = 0; i < options.length; i++)
-            PlancheChip(
-              label: options[i],
-              selected: selected == i,
-              onTap: () => onSelected(i),
-            ),
-        ],
-      ),
-    );
   }
 }

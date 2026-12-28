@@ -154,14 +154,20 @@ void main() {
       expect(find.byTooltip('Nouvelle tâche de ménage'), findsNothing);
     });
 
-    testWidgets('filtre par condition : la puce bascule', (tester) async {
+    testWidgets('filtre par état : sélection puis retour à Toutes', (
+      tester,
+    ) async {
       await openHousekeeping(tester, menageRoute);
       await _tab(tester, 'Chambres');
-      await tester.tap(find.textContaining('Propre').first);
+      await tester.tap(find.byTooltip('Filtrer par état de chambre'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Propre').last);
       await tester.pumpAndSettle();
       expect(find.text('Chambre 5'), findsWidgets);
       expect(find.text('Chambre 2'), findsNothing);
-      await tester.tap(find.textContaining('Propre').first);
+      await tester.tap(find.byTooltip('Filtrer par état de chambre'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Toutes').last);
       await tester.pumpAndSettle();
       expect(find.text('Chambre 2'), findsWidgets);
     });

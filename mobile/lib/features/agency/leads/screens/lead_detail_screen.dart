@@ -14,6 +14,7 @@ import '../../kit/kit_dock.dart';
 import '../../kit/kit_frame.dart';
 import '../../kit/kit_overlays.dart';
 import '../../kit/kit_sections.dart';
+import '../../tenants/models/tenant_form_values.dart';
 import '../../visits/models/visit_form_args.dart';
 import '../models/agency_lead.dart';
 import '../models/lead_enums.dart';
@@ -122,6 +123,11 @@ class _LeadDetailScreenState() extends State<LeadDetailScreen> {
                 onPressed: () => Navigator.pushNamed<Object?>(
                   context,
                   RouteName.agencyTenantNew,
+                  arguments: TenantFormValues.contact(
+                    name: lead.requesterName,
+                    email: lead.email,
+                    phone: lead.phone,
+                  ),
                 ),
               ),
             ),

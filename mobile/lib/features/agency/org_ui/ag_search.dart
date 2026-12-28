@@ -37,6 +37,10 @@ class const AgSearchField({
                 decoration: InputDecoration(
                   isDense: true,
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  filled: false,
                   hintText: placeholder,
                   hintStyle: TextStyle(fontSize: 15, color: AgC.muted),
                 ),

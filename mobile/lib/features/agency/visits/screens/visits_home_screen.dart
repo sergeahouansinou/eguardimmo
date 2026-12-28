@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/services/app_clock.dart';
 import '../../../../core/state/load_state.dart';
-import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/refresh_failure_banner.dart';
 import '../../../../core/widgets/status_pill.dart';
@@ -50,15 +50,25 @@ class _VisitsHomeScreenState() extends State<VisitsHomeScreen> {
       title: 'Visites',
       fallbackRoute: RouteName.agencyHome,
       action: canWrite
-          ? AppButton(
-              label: 'Annonces',
-              style: AppButtonStyle.ghost,
-              onPressed: () => unawaited(
-                Navigator.pushNamed<Object?>(
-                  context,
-                  RouteName.agencyListingsHome,
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppIconButton(
+                  icon: Icons.add_rounded,
+                  tooltip: 'Planifier une visite',
+                  onPressed: () => unawaited(_plan(agendas)),
                 ),
-              ),
+                AppIconButton(
+                  icon: Icons.campaign_outlined,
+                  tooltip: 'Annonces',
+                  onPressed: () => unawaited(
+                    Navigator.pushNamed<Object?>(
+                      context,
+                      RouteName.agencyListingsHome,
+                    ),
+                  ),
+                ),
+              ],
             )
           : null,
       bottom: UnderlineTabs(
@@ -66,13 +76,6 @@ class _VisitsHomeScreenState() extends State<VisitsHomeScreen> {
         selectedIndex: tab,
         onChanged: (index) => setState(() => _tab = index),
       ),
-      footer: canWrite
-          ? AppButton(
-              label: 'Planifier une visite',
-              expanded: true,
-              onPressed: () => unawaited(_plan(agendas)),
-            )
-          : null,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -109,7 +112,7 @@ class const _AccessNotice({required final AgencyAccessViewModel access})
     final AgencyAccess? data = state.dataOrNull;
     if (VisitAccess.isReadOnly(data)) {
       return const Padding(
-        padding: EdgeInsets.all(12),
+        padding: EdgeInsets.all(10),
         child: InlineMessage(
           message: 'Lecture seule : votre rôle ne permet pas de planifier ni de modifier les visites.',
           tone: PillTone.info,
@@ -120,7 +123,7 @@ class const _AccessNotice({required final AgencyAccessViewModel access})
       return RefreshFailureBanner(
         message: 'Droits indisponibles : ${state.message}',
         onRetry: access.load,
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(10),
       );
     }
     return const SizedBox.shrink();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/reauth/reauth_guard.dart';
@@ -169,7 +170,7 @@ class _AccountSheetState() extends State<_AccountSheet> {
         return SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 22, 16, 8),
+            padding: const EdgeInsets.fromLTRB(10, 22, 10, 8),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -304,14 +305,21 @@ class _AccountSheetState() extends State<_AccountSheet> {
                     controller: _codeField,
                     keyboardType: TextInputType.number,
                     maxLength: 6,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     autocorrect: false,
                     enableSuggestions: false,
                     decoration: InputDecoration(
                       isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
                       counterText: '',
                       hintText: '000000',
                       hintStyle: TextStyle(color: HomeColors.muted),
                       border: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      filled: false,
                       enabledBorder: _submitted && _error != null
                           ? UnderlineInputBorder(
                               borderSide: BorderSide(color: HomeColors.error),

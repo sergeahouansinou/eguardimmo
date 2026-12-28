@@ -5,6 +5,10 @@ import '../../../../../core/display/display_list_view.dart';
 import '../../../../../core/display/list_display_controller.dart';
 import '../../../../../core/models/money.dart';
 import '../../../../../core/routes/app_routes.dart';
+import '../../../../../core/services/api_exception.dart';
+import '../../../../../core/services/app_logger.dart';
+import '../../../../../core/state/async_view_model.dart';
+import '../../../../../core/utils/api_error_text.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/app_sheet.dart';
 import '../../../../../core/widgets/confirm_sheet.dart';
@@ -31,9 +35,23 @@ class _HoldsScreenState()
     final HoldChoices choices;
     try {
       choices = await model.mandantChoices();
-    } on Object catch (error) {
+    } on ApiException catch (error) {
       if (!mounted) return;
-      setState(() => writeError = 'Mandants indisponibles : $error');
+      setState(
+        () => writeError = 'Mandants indisponibles : ${ApiErrorText.of(error)}',
+      );
+      return;
+    } on Exception catch (error, stack) {
+      const AppLogger().error(
+        'Mandants indisponibles',
+        error: error,
+        stack: stack,
+      );
+      if (!mounted) return;
+      setState(
+        () => writeError =
+            'Mandants indisponibles : ${AsyncViewModel.genericFailure}',
+      );
       return;
     }
     if (!mounted) return;

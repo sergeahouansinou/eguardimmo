@@ -7,11 +7,11 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/async_body.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
+import '../../../forms/select_field.dart';
 import '../../money_route_names.dart';
 import '../models/new_installment_data.dart';
 import '../viewmodels/new_installment_viewmodel.dart';
 import '../widgets/reg/dock_bar.dart';
-import '../widgets/reg/reg_controls.dart';
 import '../widgets/reg/reg_fields.dart';
 import '../widgets/reg/reg_parts.dart';
 import '../widgets/reg/reg_sheets.dart';
@@ -99,48 +99,37 @@ class _NewInstallmentScreenState() extends State<NewInstallmentScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 24),
       children: [
-        const RegSection(title: 'Bail *'),
-        const SizedBox(height: 6),
+        const SizedBox(height: 10),
         if (data.truncated)
           const InlineMessage(
             message: 'Liste partielle : tous les baux ne sont pas affichés.',
           ),
-        RegList(
-          children: [
+        SelectField<String>(
+          label: 'Bail *',
+          placeholder: 'Choisir le bail',
+          value: viewModel.leaseId,
+          searchFrom: 0,
+          errorText: _leaseBad ? 'Choisissez le bail à facturer.' : null,
+          options: [
             for (final item in data.choices)
-              RegOptionRow(
-                key: ValueKey(item.lease.id),
-                selected: item.lease.id == viewModel.leaseId,
-                onPressed: () {
-                  setState(() {
-                    _leaseBad = false;
-                    _formError = null;
-                  });
-                  viewModel.pick(item.lease.id);
-                },
-                content: [
-                  Text(item.lease.tenantLabel, style: RegText.strong(context)),
-                  if (item.lease.unitLabel case final unit?)
-                    Text(
-                      unit,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: RegText.tertiary(context),
-                    ),
-                  Text(item.lease.reference, style: RegText.tertiary(context)),
-                ],
-                trailing: Text(
-                  item.latestTotal?.text ?? '—',
-                  style: RegText.secondary(context),
-                ),
+              SelectOption(
+                value: item.lease.id,
+                label: item.lease.tenantLabel,
+                hint: RentText.joined([
+                  item.lease.unitLabel,
+                  item.lease.reference,
+                  item.latestTotal?.text,
+                ]),
               ),
           ],
+          onChanged: (id) {
+            setState(() {
+              _leaseBad = false;
+              _formError = null;
+            });
+            viewModel.pick(id!);
+          },
         ),
-        if (_leaseBad)
-          const Padding(
-            padding: EdgeInsets.only(top: 6),
-            child: RegError(text: 'Choisissez le bail à facturer.'),
-          ),
         if (choice != null) ..._schedule(viewModel, choice),
         const RegSection(title: 'Options'),
         const SizedBox(height: 6),

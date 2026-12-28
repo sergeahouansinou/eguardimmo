@@ -25,7 +25,7 @@ class const ComposeBar({
         children: [
           if (canAttach)
             SizedBox(
-              width: 40,
+              width: 44,
               child: PlancheIconButton(
                 icon: PlancheIcons.plus,
                 label: 'Joindre une photo ou un fichier',

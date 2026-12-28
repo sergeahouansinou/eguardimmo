@@ -1,7 +1,7 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
 import 'package:eguardimmo/features/agency/planning/models/planning_task.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/api_fixtures.dart';
@@ -45,8 +45,7 @@ PlanningTask _task(String name) => PlanningTask.fromJson(
 );
 
 Finder get _titleField => find.byType(EditableText).at(0);
-Finder get _dueField => find.byType(EditableText).at(1);
-Finder get _remindField => find.byType(EditableText).at(2);
+Finder get _remindField => find.byType(EditableText).at(1);
 
 Map<String, Object?> _body(Harness app) =>
     callsOf(app, 'POST').single.body! as Map<String, Object?>;
@@ -59,10 +58,11 @@ void main() {
     for (final text in [
       'Informations',
       'Planification',
+      'Responsable et rattachement',
       'Responsable',
-      'Rattachement',
+      'Bien',
       'Ex. Relever les compteurs d’eau',
-      'JJ/MM/AAAA',
+      'Choisir',
       '0 / 120',
       'Créer la tâche',
       'champ requis',
@@ -70,8 +70,18 @@ void main() {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(find.text('Moi (Agence Test)'), findsOneWidget);
+    await openChoice(tester, 'Responsable');
+    expect(find.text('Esther Sossoukpé'), findsOneWidget);
     expect(find.text('Samson Kadja'), findsNothing);
+  });
+
+  testWidgets('bien : liste avec recherche', (tester) async {
+    await _openForm(tester);
+    await openChoice(tester, 'Bien');
     expect(find.text('Résidence Roy'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'zzz');
+    await tester.pumpAndSettle();
+    expect(find.text('Résidence Roy'), findsNothing);
   });
 
   testWidgets('échéance absente : refus local, aucune requête', (tester) async {
@@ -79,10 +89,7 @@ void main() {
     await tester.enterText(_titleField, 'Relever les compteurs');
     await tester.pumpAndSettle();
     await tapText(tester, 'Créer la tâche');
-    expect(
-      find.text('Saisissez une échéance valide (JJ/MM/AAAA).'),
-      findsOneWidget,
-    );
+    expect(find.text('Choisissez une échéance.'), findsOneWidget);
     expect(callsOf(app, 'POST'), isEmpty);
   });
 
@@ -91,7 +98,7 @@ void main() {
   ) async {
     final (app, _) = await _openForm(tester);
     await tester.enterText(_titleField, 'Titre <script>');
-    await tester.enterText(_dueField, '22122026');
+    await pickDay(tester, 'Échéance', DateTime(2026, 12, 22));
     await tester.enterText(_remindField, '95');
     await tester.pumpAndSettle();
     await tapText(tester, 'Créer la tâche');
@@ -103,10 +110,11 @@ void main() {
     expect(callsOf(app, 'POST'), isEmpty);
   });
 
-  testWidgets('date saisie : barres obliques insérées', (tester) async {
+  testWidgets('échéance choisie aux roulettes : affichée JJ/MM/AAAA', (
+    tester,
+  ) async {
     await _openForm(tester);
-    await tester.enterText(_dueField, '22122026');
-    await tester.pumpAndSettle();
+    await pickDay(tester, 'Échéance', DateTime(2026, 12, 22));
     expect(find.text('22/12/2026'), findsOneWidget);
   });
 
@@ -115,11 +123,11 @@ void main() {
   ) async {
     final (app, _) = await _openForm(tester);
     await tester.enterText(_titleField, 'Relever les compteurs');
-    await tester.enterText(_dueField, '24122026');
+    await pickDay(tester, 'Échéance', DateTime(2026, 12, 24));
     await tester.enterText(_remindField, '3');
     await tester.pumpAndSettle();
-    await tapText(tester, 'Esther Sossoukpé');
-    await tapText(tester, 'Résidence Roy');
+    await pickChoice(tester, 'Responsable', 'Esther Sossoukpé');
+    await pickChoice(tester, 'Bien', 'Résidence Roy');
     await tapText(tester, 'Créer la tâche');
     final body = _body(app);
     expect(callsOf(app, 'POST').single.path, '$planning/tasks');
@@ -137,9 +145,8 @@ void main() {
   testWidgets('« Non assignée » : aucun responsable envoyé', (tester) async {
     final (app, _) = await _openForm(tester);
     await tester.enterText(_titleField, 'Tâche libre');
-    await tester.enterText(_dueField, '24122026');
-    await tester.pumpAndSettle();
-    await tapText(tester, 'Non assignée');
+    await pickDay(tester, 'Échéance', DateTime(2026, 12, 24));
+    await pickChoice(tester, 'Responsable', 'Non assignée');
     await tapText(tester, 'Créer la tâche');
     expect(_body(app)['assignee_user_id'], isNull);
     expect(_body(app)['property_id'], isNull);

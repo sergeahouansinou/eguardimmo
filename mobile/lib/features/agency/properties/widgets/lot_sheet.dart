@@ -72,7 +72,7 @@ class const LotSheetTitle(final String title, {super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
     child: Semantics(
       header: true,
       child: Text(title, style: AgText.sheetTitle),
@@ -103,7 +103,7 @@ class const LotMenuRow({
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             child: Row(
               spacing: 12,
               children: [
@@ -144,7 +144,7 @@ class const LotSheetSection({
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
         child: Text(
           title,
           style: AgText.of(

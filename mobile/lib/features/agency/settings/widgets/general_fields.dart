@@ -14,6 +14,7 @@ class const GeneralField(
   final bool upper = false,
   final bool digits = false,
   final bool amount = false,
+  final bool numeric = false,
 }) {}
 
 class const GeneralGroup(final String title, final List<GeneralField> fields) {}
@@ -50,7 +51,7 @@ abstract final class GeneralFields() {
       GeneralField('cap', 'Capital social', 'Ex : 50000', amount: true),
       GeneralField('rcs', 'Ville du RCS', 'Ex : Créteil'),
       GeneralField('adr', 'Adresse', 'Numéro et voie', required: true),
-      GeneralField('cp', 'Code postal', '94450', required: true),
+      GeneralField('cp', 'Code postal', '94450', required: true, numeric: true),
       GeneralField('ville', 'Ville', 'Limeil-Brévannes', required: true),
     ]),
     GeneralGroup('Carte professionnelle et garantie', [

@@ -76,7 +76,10 @@ void main() {
       await tester.ensureVisible(find.text('Messages'));
       await tester.tap(find.text('Messages'));
       await tester.pumpAndSettle();
-      expect(app.router.current, const AppLocation(RouteName.messages));
+      expect(app.router.current, const AppLocation(RouteName.agencyMessages));
+      app.router.navigator!.pop();
+      await tester.pumpAndSettle();
+      expect(app.router.current, const AppLocation(RouteName.tenantHome));
     },
   );
 

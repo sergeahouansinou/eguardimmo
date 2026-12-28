@@ -5,11 +5,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/state/load_state.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/app_sheet.dart';
-import '../../../../core/widgets/form_sheet.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/state_message.dart';
+import '../../forms/select_field.dart';
 import '../models/certificate_subject.dart';
 import '../models/subject_option.dart';
 import '../services/subject_lookup_service.dart';
@@ -26,6 +25,7 @@ Future<SubjectOption?> showSubjectSheet(
   required List<SubjectKind> kinds,
 }) => showAppSheet<SubjectOption>(
   context,
+  pinnedHeader: true,
   builder: (_) => SubjectPickerSheet(
     title: title,
     service: service,
@@ -100,34 +100,26 @@ class _SubjectPickerSheetState() extends State<SubjectPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return PinnedSheetBody(
+      header: [
         Semantics(
           header: true,
           child: Text(widget.title, style: theme.textTheme.titleLarge),
         ),
         const SizedBox(height: AppSpacing.md),
         if (widget.kinds.length > 1)
-          ChoiceWrap(
-            children: [
+          SelectField<SubjectKind>(
+            label: 'Type d’objet',
+            options: [
               for (final kind in widget.kinds)
-                AppChoiceChip(
-                  label: kind.label,
-                  selected: kind == _kind,
-                  onSelected: () => _selectKind(kind),
-                ),
+                SelectOption(value: kind, label: kind.label),
             ],
+            value: _kind,
+            onChanged: (kind) {
+              if (kind != null) _selectKind(kind);
+            },
           ),
-        if (_kind == SubjectKind.organization)
-          _OptionTile(
-            option: SubjectOption.organization(widget.organization),
-            onTap: () =>
-                Navigator.of(context)
-                    .pop(SubjectOption.organization(widget.organization)),
-          )
-        else ...[
+        if (_kind != SubjectKind.organization) ...[
           const SizedBox(height: AppSpacing.md),
           TextField(
             controller: _query,
@@ -142,6 +134,17 @@ class _SubjectPickerSheetState() extends State<SubjectPickerSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
+        ],
+      ],
+      children: [
+        if (_kind == SubjectKind.organization)
+          _OptionTile(
+            option: SubjectOption.organization(widget.organization),
+            onTap: () =>
+                Navigator.of(context)
+                    .pop(SubjectOption.organization(widget.organization)),
+          )
+        else
           ListenableBuilder(
             listenable: _search,
             builder: (context, _) => _Results(
@@ -149,7 +152,6 @@ class _SubjectPickerSheetState() extends State<SubjectPickerSheet> {
               onRetry: () => _search.search(_query.text),
             ),
           ),
-        ],
       ],
     );
   }

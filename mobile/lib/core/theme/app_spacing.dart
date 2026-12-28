@@ -10,7 +10,7 @@ abstract final class AppSpacing() {
   static const double xxl = EgTokens.space32;
   static const double huge = EgTokens.space40;
 
-  static const double screenGutter = lg;
+  static const double screenGutter = 10;
   static const double section = xl;
   static const double minTapTarget = EgTokens.controlHeightLg;
   static const double control = EgTokens.controlHeightLg;

@@ -84,6 +84,9 @@ class CleaningFormViewModel(
     );
   }
 
+  DateTime get today => _today;
+  DateTime get lastDay => _today.add(const Duration(days: maxDays));
+
   String? get propertyError =>
       _tried && _property == null ? propertyRequired : null;
 

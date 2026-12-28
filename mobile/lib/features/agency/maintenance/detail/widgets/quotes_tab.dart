@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/status_pill.dart';
 import '../../../models/intervention_detail.dart';
@@ -35,38 +36,35 @@ class const QuotesTab({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (canAct) ...[
-          if (detail.supplierPartyId == null)
-            const Padding(
-              padding: EdgeInsets.only(bottom: AppSpacing.lg),
-              child: InlineMessage(
-                message: 'Assignez d’abord un prestataire : un devis est toujours rattaché à lui.',
-                tone: PillTone.info,
-              ),
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-              child: Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  AppButton(
-                    label: 'Nouveau devis',
-                    onPressed: () => quoteFlows.create(context),
-                  ),
-                  if (comparable > 1)
-                    AppButton(
-                      label: 'Comparer les devis',
-                      style: AppButtonStyle.outline,
-                      onPressed: () => quoteFlows.compare(context),
-                    ),
-                ],
+        if (canAct && detail.supplierPartyId == null)
+          const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.lg),
+            child: InlineMessage(
+              message: 'Assignez d’abord un prestataire : un devis est toujours rattaché à lui.',
+              tone: PillTone.info,
+            ),
+          )
+        else if (canAct && comparable > 1)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: AppButton(
+                label: 'Comparer les devis',
+                style: AppButtonStyle.outline,
+                onPressed: () => quoteFlows.compare(context),
               ),
             ),
-        ],
+          ),
         DetailSection(
           title: 'Devis reçus',
+          trailing: canAct && detail.supplierPartyId != null
+              ? AppIconButton(
+                  icon: Icons.add_rounded,
+                  tooltip: 'Nouveau devis',
+                  onPressed: () => quoteFlows.create(context),
+                )
+              : null,
           emptyMessage: 'Aucun devis pour le moment.',
           rows: [
             for (final quote in detail.quotes)

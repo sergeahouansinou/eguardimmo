@@ -28,7 +28,7 @@ class const EndSheetFrame({
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 4, 0),
+          padding: const EdgeInsets.fromLTRB(10, 12, 4, 0),
           child: Row(
             spacing: 8,
             children: [
@@ -58,7 +58,7 @@ class const EndSheetFrame({
         ),
         Flexible(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,

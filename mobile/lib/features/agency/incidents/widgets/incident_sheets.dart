@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../forms/select_field.dart';
 import '../../shared/planche/planche.dart';
 import '../models/incident.dart';
 import '../models/incident_enums.dart';
@@ -86,27 +87,34 @@ Future<InspectionElement?> showElementSheet(
   BuildContext context,
   List<InspectionElement> elements,
   InspectionElement? current,
-) => showPlancheSheet<InspectionElement>(
-  context,
-  maxHeightFactor: .7,
-  builder: (sheet) => _frame(sheet, 'Sélectionner un élément', [
-    if (elements.isEmpty)
-      const PlancheEmpty(
-        title: 'Aucun élément disponible',
-        message: 'Les éléments d’inspection apparaissent ici après un état des lieux.',
-        icon: PlancheIcons.box,
-      ),
-    for (final element in elements)
-      PlancheSheetOption(
-        label: element.label,
-        sub: _subtitle(element),
-        icon: PlancheIcons.box,
-        iconColor: PlancheColors.accent,
-        selected: element.id == current?.id,
-        onTap: () => Navigator.of(sheet).pop(element),
-      ),
-  ]),
-);
+) async {
+  if (elements.isEmpty) {
+    return showPlancheSheet<InspectionElement>(
+      context,
+      builder: (sheet) => _frame(sheet, 'Sélectionner un élément', [
+        const PlancheEmpty(
+          title: 'Aucun élément disponible',
+          message: 'Les éléments d’inspection apparaissent ici après un état des lieux.',
+          icon: PlancheIcons.box,
+        ),
+      ]),
+    );
+  }
+  final picked = await showSelectSheet<InspectionElement>(
+    context,
+    title: 'Sélectionner un élément',
+    selected: elements.where((e) => e.id == current?.id).firstOrNull,
+    options: [
+      for (final element in elements)
+        SelectOption(
+          value: element,
+          label: element.label,
+          hint: _subtitle(element),
+        ),
+    ],
+  );
+  return picked?.value;
+}
 
 Future<IncidentPriority?> showPrioritySheet(
   BuildContext context,

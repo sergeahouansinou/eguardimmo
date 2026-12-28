@@ -1,7 +1,8 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/features/agency/stock/models/movement_kind.dart';
 import 'package:eguardimmo/features/agency/stock/models/stock_args.dart';
-import 'package:eguardimmo/features/agency/stock/widgets/stock_kind_chips.dart';
+import 'package:eguardimmo/features/agency/stock/widgets/stock_kind_select.dart';
+import 'package:eguardimmo/features/agency/stock/widgets/stock_select_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -50,17 +51,13 @@ Future<void> _tap(WidgetTester tester, String text) async {
 }
 
 Future<void> _kind(WidgetTester tester, String label) async {
-  await tester.scrollUntilVisible(
-    find.text(label),
-    120,
-    scrollable: find.descendant(
-      of: find.byType(StockKindChips),
-      matching: find.byType(Scrollable),
-    ),
+  final select = find.byType(StockKindSelect);
+  await tester.ensureVisible(select);
+  await tester.tap(
+    find.descendant(of: select, matching: find.byType(StockSelectRow)),
   );
-  await tester.ensureVisible(find.text(label));
   await tester.pumpAndSettle();
-  await tester.tap(find.text(label));
+  await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
 }
 

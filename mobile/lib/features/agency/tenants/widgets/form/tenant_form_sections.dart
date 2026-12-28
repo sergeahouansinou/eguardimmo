@@ -7,7 +7,7 @@ import '../../../kit/kit_sections.dart';
 import '../../../kit/kit_style.dart';
 import '../../models/tenant_form_values.dart';
 import '../../models/tenant_party.dart';
-import 'birth_formatter.dart';
+import 'tenant_day_field.dart';
 import 'tenant_form_model.dart';
 
 class const _GroupError({required final String text}) extends StatelessWidget {
@@ -81,13 +81,15 @@ class const TenantIdentitySection({
               KitFieldRow(
                 label: 'Date de naissance',
                 error: errors[TenantField.birth],
-                child: KitTextField(
+                child: TenantDayField(
+                  label: 'Date de naissance',
                   controller: model.birth,
-                  hint: 'jj/mm/aaaa',
-                  semanticLabel: 'Date de naissance',
                   invalid: errors.containsKey(TenantField.birth),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [BirthDateFormatter()],
+                  firstDate: DateTime(1900),
+                  lastDate: DateUtils.addDaysToDate(DateTime.now(), -1),
+                  initialDate: DateTime(1990),
+                  clearable: true,
+                  onChanged: () => model.change(() {}),
                 ),
               ),
               if (editing)

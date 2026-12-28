@@ -152,7 +152,7 @@ class _GeneralFormState() extends State<_GeneralForm> {
         placeholder: field.placeholder,
         semanticLabel: label,
         invalid: error != null,
-        keyboardType: field.digits
+        keyboardType: field.digits || field.numeric
             ? TextInputType.number
             : field.amount
             ? const TextInputType.numberWithOptions(decimal: true)

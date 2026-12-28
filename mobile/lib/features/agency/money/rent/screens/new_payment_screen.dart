@@ -8,8 +8,10 @@ import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/async_body.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
+import '../../../forms/select_field.dart';
 import '../../models/amount_parser.dart';
 import '../../money_route_names.dart';
+import '../../widgets/choice_select.dart';
 import '../models/new_payment_data.dart';
 import '../models/payment_commands.dart';
 import '../models/payment_plan.dart';
@@ -23,6 +25,7 @@ import '../widgets/reg/reg_fields.dart';
 import '../widgets/reg/reg_parts.dart';
 import '../widgets/reg/reg_sheets.dart';
 import '../widgets/reg/reg_style.dart';
+import '../widgets/rent_text.dart';
 
 class const NewPaymentScreen({super.key, final PaymentTarget? target})
     extends StatefulWidget {
@@ -271,26 +274,35 @@ class _NewPaymentScreenState() extends State<NewPaymentScreen> {
           message: _fillMessage,
           onUndo: _undoFill,
         ),
-        const RegSection(title: 'Bail *'),
-        const SizedBox(height: 6),
+        const SizedBox(height: 10),
         if (data.truncated)
           const InlineMessage(
             message: 'Liste partielle : tous les baux ne sont pas affichés.',
           ),
-        LeaseOptions(
-          choices: data.choices,
-          selectedId: _leaseId,
-          onPick: (c) => setState(() {
-            _leaseId = c.lease.id;
+        SelectField<String>(
+          label: 'Bail *',
+          placeholder: 'Choisir le bail',
+          value: _leaseId,
+          searchFrom: 0,
+          errorText: _leaseBad ? 'Choisissez le bail concerné.' : null,
+          options: [
+            for (final c in data.choices)
+              SelectOption(
+                value: c.lease.id,
+                label: c.lease.tenantLabel,
+                hint: RentText.joined([
+                  c.lease.unitLabel,
+                  c.lease.reference,
+                  c.hasRest ? 'Reste ${c.rest.text}' : 'À jour',
+                ]),
+              ),
+          ],
+          onChanged: (id) => setState(() {
+            _leaseId = id;
             _leaseBad = false;
             _formError = null;
           }),
         ),
-        if (_leaseBad)
-          const Padding(
-            padding: EdgeInsets.only(top: 6),
-            child: RegError(text: 'Choisissez le bail concerné.'),
-          ),
         const RegSection(title: 'Détails du paiement'),
         const SizedBox(height: 6),
         RegFieldGroup(
@@ -305,8 +317,9 @@ class _NewPaymentScreenState() extends State<NewPaymentScreen> {
                     : '0',
                 semanticLabel: 'Montant',
                 maxLines: 1,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal:
+                      currency == null || Formatters.decimalsFor(currency) > 0,
                 ),
                 invalid: _amountBad || _error('amount') != null,
                 onChanged: (_) => setState(() {
@@ -355,14 +368,13 @@ class _NewPaymentScreenState() extends State<NewPaymentScreen> {
               label: 'Moyen de paiement',
               required: true,
               error: _error('method'),
-              child: RegChips(
-                children: [
+              child: ChoiceSelect<PaymentMethod>(
+                label: 'Moyen de paiement',
+                value: _method,
+                onChanged: (method) => setState(() => _method = method),
+                options: [
                   for (final method in PaymentMethod.recordable)
-                    RegChip(
-                      label: method.label,
-                      selected: _method == method,
-                      onPressed: () => setState(() => _method = method),
-                    ),
+                    (method, method.label),
                 ],
               ),
             ),

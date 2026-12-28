@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/utils/amount_input.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_text_field.dart';
 import '../../../../../core/widgets/form_sheet.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/status_pill.dart';
+import '../../../forms/select_field.dart';
 import '../models/detail_commands.dart';
 import '../models/invoice.dart';
 import 'date_field.dart';
@@ -77,15 +77,14 @@ class _AllocationSheetState() extends State<AllocationSheet> {
       onSubmit: _submit,
       children: [
         Text('Reste à imputer : ${widget.invoice.toAllocate.text}'),
-        ChoiceWrap(
-          children: [
+        SelectField<AllocationTarget>(
+          label: 'Imputer à',
+          value: _target,
+          options: [
             for (final target in AllocationTarget.values)
-              AppChoiceChip(
-                label: target.label,
-                selected: target == _target,
-                onSelected: () => setState(() => _target = target),
-              ),
+              SelectOption(value: target, label: target.label),
           ],
+          onChanged: (target) => setState(() => _target = target ?? _target),
         ),
         AppTextField(
           label: 'Part TTC imputée ($currency)',
@@ -185,15 +184,14 @@ class _PaymentSheetState() extends State<PaymentSheet> {
           controller: _amount,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
-        ChoiceWrap(
-          children: [
+        SelectField<PaymentMethod>(
+          label: 'Mode de règlement',
+          value: _method,
+          options: [
             for (final method in PaymentMethod.values)
-              AppChoiceChip(
-                label: method.label,
-                selected: method == _method,
-                onSelected: () => setState(() => _method = method),
-              ),
+              SelectOption(value: method, label: method.label),
           ],
+          onChanged: (method) => setState(() => _method = method ?? _method),
         ),
         DateField(
           label: 'Date du règlement',

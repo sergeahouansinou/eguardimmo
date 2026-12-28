@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/header_back.dart';
 import '../../auth/viewmodels/session_viewmodel.dart';
 import '../../notifications/widgets/notification_bell.dart';
+import '../../profiles/widgets/space_switch_button.dart';
 import 'more_drawer.dart';
 import 'space_style.dart';
 
@@ -33,6 +35,7 @@ class const SpaceTopBar({
       ),
       child: Row(
         children: [
+          if (isPushedPage(context)) const HeaderBack(),
           Expanded(
             child: Semantics(
               button: true,
@@ -78,6 +81,7 @@ class const SpaceTopBar({
               ),
             ),
           ),
+          const SpaceSwitchButton(),
           const NotificationBell(),
         ],
       ),

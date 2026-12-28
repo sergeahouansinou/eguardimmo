@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_spacing.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_text_field.dart';
-import '../../../../../core/widgets/form_sheet.dart';
+import '../../widgets/choice_select.dart';
 import '../models/csv_profile.dart';
 
 /// Saisie du profil de lecture CSV : état des champs, lecture et contrôles
@@ -236,14 +235,12 @@ class const _Choice({
     spacing: AppSpacing.sm,
     children: [
       Text(label, style: Theme.of(context).textTheme.labelLarge),
-      ChoiceWrap(
-        children: [
-          for (final entry in options.entries)
-            AppChoiceChip(
-              label: entry.value,
-              selected: entry.key == value,
-              onSelected: () => onChanged(entry.key),
-            ),
+      ChoiceSelect(
+        label: label,
+        value: value,
+        onChanged: onChanged,
+        options: [
+          for (final entry in options.entries) (entry.key, entry.value),
         ],
       ),
     ],

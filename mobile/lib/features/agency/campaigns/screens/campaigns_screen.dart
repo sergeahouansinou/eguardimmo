@@ -5,13 +5,13 @@ import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/async_body.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/register_row.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/state_message.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
+import '../../forms/select_field.dart';
 import '../models/campaign.dart';
 import '../models/campaign_codes.dart';
 import '../models/campaign_list.dart';
@@ -74,16 +74,19 @@ class const _Content({required final CampaignsViewModel viewModel})
             horizontal: AppSpacing.screenGutter,
             vertical: AppSpacing.sm,
           ),
-          child: ChipRow(
-            children: [
-              _chip('Toutes', null, counts),
-              _chip('Brouillons', CampaignStatus.draft, counts),
-              _chip('Programmées', CampaignStatus.scheduled, counts),
+          child: SelectField<CampaignStatus?>(
+            label: 'Statut',
+            value: viewModel.status,
+            onChanged: viewModel.showStatus,
+            options: [
+              _option('Toutes', null, counts),
+              _option('Brouillons', CampaignStatus.draft, counts),
+              _option('Programmées', CampaignStatus.scheduled, counts),
               if ((counts?.sending ?? 0) > 0 ||
                   viewModel.status == CampaignStatus.sending)
-                _chip('En cours', CampaignStatus.sending, counts),
-              _chip('Envoyées', CampaignStatus.sent, counts),
-              _chip('Annulées', CampaignStatus.cancelled, counts),
+                _option('En cours', CampaignStatus.sending, counts),
+              _option('Envoyées', CampaignStatus.sent, counts),
+              _option('Annulées', CampaignStatus.cancelled, counts),
             ],
           ),
         ),
@@ -108,12 +111,14 @@ class const _Content({required final CampaignsViewModel viewModel})
     );
   }
 
-  Widget _chip(String label, CampaignStatus? status, CampaignCounts? counts) =>
-      AppChoiceChip(
-        label: counts == null ? label : '$label · ${counts.of(status)}',
-        selected: viewModel.status == status,
-        onSelected: () => viewModel.showStatus(status),
-      );
+  SelectOption<CampaignStatus?> _option(
+    String label,
+    CampaignStatus? status,
+    CampaignCounts? counts,
+  ) => SelectOption(
+    value: status,
+    label: counts == null ? label : '$label · ${counts.of(status)}',
+  );
 }
 
 class const _List({

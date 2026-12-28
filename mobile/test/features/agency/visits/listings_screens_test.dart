@@ -20,6 +20,23 @@ void main() {
       expect(find.text('Charger plus'), findsOneWidget);
     });
 
+    testWidgets('le sélecteur de statut filtre les demandes au serveur', (
+      tester,
+    ) async {
+      final (app, _) = await openVisits(tester);
+      await tapText(tester, 'Demandes');
+      await tester.tap(find.byTooltip('Filtrer les demandes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Répondues').last);
+      await tester.pumpAndSettle();
+      expect(
+        app.api.calls
+            .lastWhere((call) => call.path.endsWith('/listings/leads'))
+            .query?['status'],
+        'answered',
+      );
+    });
+
     testWidgets('« Charger plus » suit le curseur', (tester) async {
       final (_, server) = await openVisits(tester);
       await tapText(tester, 'Demandes');
@@ -102,7 +119,7 @@ void main() {
       expect(find.text('Annonce sans titre'), findsOneWidget);
       expect(find.text('Publiées'), findsWidgets);
       expect(find.text('Brouillons'), findsWidgets);
-      expect(find.text('Nouvelle annonce'), findsOneWidget);
+      expect(find.byTooltip('Nouvelle annonce'), findsOneWidget);
       expect(find.text('Charger plus'), findsOneWidget);
     });
 
@@ -229,11 +246,20 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Cotonou').last);
         await tester.pumpAndSettle();
+        await tapText(tester, 'Aucun');
+        await tester.enterText(find.byType(TextField).last, 'pisc');
+        await tester.pumpAndSettle();
+        expect(find.text('Cuisine'), findsNothing);
+        await tester.tap(find.text('Piscine'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Valider'));
+        await tester.pumpAndSettle();
         server.script['POST /listings'] = [
           VisitsApi.refusal('problem_listing_city', status: 422),
         ];
         await tapText(tester, 'Enregistrer');
         final post = server.writesTo('POST', server.listings).single;
+        expect(bodyOf(post.body)['amenities'], ['pool']);
         expect(bodyOf(post.body)['price_minor'], 25000);
         expect(bodyOf(post.body)['title'], 'Studio lumineux');
         expect(

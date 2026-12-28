@@ -26,19 +26,21 @@ class const PlanchePage({
       resizeToAvoidBottomInset: resizeForKeyboard,
       body: Stack(
         children: [
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: PlancheLayout.screenInset,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  header,
-                  ?filters,
-                  Expanded(child: body),
-                ],
+          PlanchePageScope(
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: PlancheLayout.screenInset,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    header,
+                    ?filters,
+                    Expanded(child: body),
+                  ],
+                ),
               ),
             ),
           ),
@@ -84,6 +86,20 @@ class const PlanchePage({
   }
 }
 
+/// Signale que la page porte déjà la marge latérale : les blocs de la planche
+/// n'ajoutent alors pas la leur.
+class const PlanchePageScope({super.key, required super.child})
+    extends InheritedWidget {
+  static bool contains(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PlanchePageScope>() != null;
+
+  static double sideOf(BuildContext context, double side) =>
+      contains(context) ? 0 : side;
+
+  @override
+  bool updateShouldNotify(PlanchePageScope oldWidget) => false;
+}
+
 /// Corps défilant d'un écran de planche (`.sh-main`) : 16 px de marge latérale
 /// (26 px depuis le bord avec la gouttière de la page), 12 px entre blocs,
 /// réserve basse pour le pied flottant.
@@ -94,13 +110,18 @@ class const PlancheScroll({
   final double gap = PlancheLayout.gap,
   final ScrollController? controller,
   final Future<void> Function()? onRefresh,
-  final EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(16, 4, 16, 16),
+  final EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(10, 4, 10, 16),
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final inner = PlanchePageScope.contains(context)
+        ? padding
+              .resolve(Directionality.of(context))
+              .copyWith(left: 0, right: 0)
+        : padding;
     final list = ListView(
       controller: controller,
-      padding: padding.add(
+      padding: inner.add(
         EdgeInsets.only(bottom: hasDock ? PlancheLayout.dockReserve : 0),
       ),
       children: [

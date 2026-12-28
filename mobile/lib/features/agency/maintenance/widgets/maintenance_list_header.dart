@@ -9,12 +9,9 @@ import '../../shared/planche/planche.dart';
 import '../../shared/planche/planche_bell.dart';
 
 /// En-tête de la maintenance : la personne connectée, l'agence active, puis
-/// ajout, génération des interventions planifiées (écriture seulement) et cloche.
-class const MaintenanceListHeader({
-  super.key,
-  final VoidCallback? onAdd,
-  final VoidCallback? onGenerate,
-}) extends StatelessWidget {
+/// génération des interventions planifiées (écriture seulement) et cloche.
+class const MaintenanceListHeader({super.key, final VoidCallback? onGenerate})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final name = context.watch<SessionViewModel>().user?.name ?? '';
@@ -26,13 +23,6 @@ class const MaintenanceListHeader({
       onOpenMenu: () => openProfileMenu(context),
       bell: const PlancheBell(),
       actions: [
-        if (onAdd != null)
-          PlancheHeaderAction(
-            icon: PlancheIcons.plus,
-            tooltip: 'Ajouter à la maintenance',
-            accent: true,
-            onPressed: onAdd,
-          ),
         if (onGenerate != null)
           PlancheHeaderAction(
             icon: PlancheIcons.wand,

@@ -16,8 +16,8 @@ void main() {
       await openVisits(tester, server: accountant());
       expect(find.text('Mme Koffi'), findsOneWidget);
       expect(find.text('Demandes'), findsNothing);
-      expect(find.text('Annonces'), findsNothing);
-      expect(find.text('Planifier une visite'), findsNothing);
+      expect(find.byTooltip('Annonces'), findsNothing);
+      expect(find.byTooltip('Planifier une visite'), findsNothing);
       expect(find.textContaining('Lecture seule'), findsOneWidget);
     });
 
@@ -79,7 +79,8 @@ void main() {
 
     testWidgets('formulaire de visite', (tester) async {
       await openVisits(tester, size: narrow, textScale: 1.3);
-      await tapText(tester, 'Planifier une visite');
+      await tester.tap(find.byTooltip('Planifier une visite'));
+      await tester.pumpAndSettle();
       expect(find.text('Nom'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

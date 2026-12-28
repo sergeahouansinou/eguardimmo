@@ -180,7 +180,7 @@ class _UnitImagesScreenState() extends State<UnitImagesScreen> {
           skeleton: SkeletonKind.photo,
           builder: (context, list) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            padding: const EdgeInsets.fromLTRB(10, 14, 10, 16),
             children: [
               for (final attempt in viewModel.failedUploads)
                 _FailedUpload(attempt: attempt, viewModel: viewModel),

@@ -16,6 +16,7 @@ import '../../spaces/widgets/space_controls.dart';
 import '../../spaces/widgets/space_dock.dart';
 import '../../spaces/widgets/space_fields.dart';
 import '../../spaces/widgets/space_layout.dart';
+import '../../spaces/widgets/space_sheet.dart';
 import '../../spaces/widgets/space_style.dart';
 import '../models/report_option.dart';
 import '../models/tenant_intervention.dart';
@@ -210,12 +211,23 @@ class _NewRequestScreenState() extends State<NewRequestScreen> {
           children: [
             if (options.length > 1) ...[
               const SectionHead(title: 'Logement concerné'),
-              SpChips<ReportOption>(
-                label: 'Logement concerné',
-                selected: option ?? options.first,
-                onSelected: viewModel.selectLease,
-                options: [
-                  for (final o in options) ChipOption(value: o, label: o.label),
+              SpFieldSet(
+                children: [
+                  SpField(
+                    label: 'Logement',
+                    child: SpSelectField(
+                      value: (option ?? options.first).label,
+                      icon: SpIcons.building,
+                      semanticLabel: 'Logement concerné',
+                      onTap: () => pickSpOption<ReportOption>(
+                        context,
+                        title: 'Logement concerné',
+                        selected: option ?? options.first,
+                        onSelected: viewModel.selectLease,
+                        options: [for (final o in options) (o, o.label)],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -265,10 +277,18 @@ class _NewRequestScreenState() extends State<NewRequestScreen> {
             error: _validated && viewModel.nature == null
                 ? 'Choisissez un type de problème.'
                 : remote,
-            child: SpChipWrap(
-              labels: [for (final n in natures) n.label],
-              selected: natureIndex,
-              onSelected: (i) => viewModel.selectNature(natures[i]),
+            child: SpSelectField(
+              value: natureIndex < 0
+                  ? 'Choisir un type'
+                  : natures[natureIndex].label,
+              semanticLabel: 'Type de problème',
+              onTap: () => pickSpOption<int>(
+                context,
+                title: 'Type de problème',
+                selected: natureIndex,
+                onSelected: (i) => viewModel.selectNature(natures[i]),
+                options: [for (final (i, n) in natures.indexed) (i, n.label)],
+              ),
             ),
           ),
           if (places.length > 1)

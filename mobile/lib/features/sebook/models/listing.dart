@@ -34,6 +34,8 @@ class const ListingSummary({
   required final String? hostName,
   final DateTime? publishedAt,
   final int? favoritesCount,
+  final String? coverUrl,
+  final ({double latitude, double longitude})? location,
 }) {
   factory ListingSummary.fromJson(Map<String, Object?> json) {
     final city = Json.childOrNull(json, 'city');
@@ -54,8 +56,20 @@ class const ListingSummary({
       hostName: Json.stringOrNull(Json.child(json, 'host'), 'name'),
       publishedAt: Json.dateOrNull(json, 'published_at'),
       favoritesCount: Json.integerOrNull(json, 'favorites_count'),
+      coverUrl: Json.stringOrNull(json, 'cover_url'),
+      location: _location(Json.childOrNull(json, 'location')),
     );
   }
+
+  static ({double latitude, double longitude})? _location(
+    Map<String, Object?>? json,
+  ) => switch ((json?['lat'], json?['lng'])) {
+    (final num latitude, final num longitude) => (
+      latitude: latitude.toDouble(),
+      longitude: longitude.toDouble(),
+    ),
+    _ => null,
+  };
 
   /// Mots-clics de la carte d'accueil : durée, catégorie, ville.
   List<String> get tags => [

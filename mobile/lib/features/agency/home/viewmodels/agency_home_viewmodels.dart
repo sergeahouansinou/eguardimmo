@@ -41,15 +41,6 @@ class WeekViewModel(
   Future<List<WeekEvent>?> fetch() => _service.week(organization, clock());
 }
 
-class LiveViewModel(
-  final AgencyHomeService _service,
-  final String organization, {
-  super.logger,
-}) extends AsyncViewModel<List<LiveEntry>?> {
-  @override
-  Future<List<LiveEntry>?> fetch() => _service.live(organization);
-}
-
 class MessagingUnreadViewModel(
   final AgencyHomeService _service,
   final String organization, {

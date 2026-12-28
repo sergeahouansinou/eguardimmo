@@ -93,7 +93,7 @@ class _LeasesScreenState() extends State<LeasesScreen> {
             ),
       pinned: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(26, 4, 26, 8),
+          padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
           child: SpSearch(
             controller: _search,
             hint: 'Rechercher un bien…',

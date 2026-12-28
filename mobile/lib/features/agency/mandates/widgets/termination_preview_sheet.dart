@@ -29,7 +29,7 @@ Future<bool> showTerminationPreview(
             const KitSheetTitle('Clôture du mandat'),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
                 child: preview != null
                     ? _Content(preview: preview)
                     : switch (viewModel.state) {
@@ -54,7 +54,7 @@ Future<bool> showTerminationPreview(
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
               child: Row(
                 spacing: 8,
                 children: [

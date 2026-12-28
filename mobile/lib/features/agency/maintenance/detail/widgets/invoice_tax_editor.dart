@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_text_field.dart';
-import '../../../../../core/widgets/form_sheet.dart';
+import '../../../forms/select_field.dart';
 import '../models/tax_rate.dart';
 import '../viewmodels/invoice_tax_input.dart';
 
@@ -25,18 +24,17 @@ class const InvoiceTaxEditor({
       spacing: AppSpacing.sm,
       children: [
         Text('Taux $position', style: theme.textTheme.titleSmall),
-        ChoiceWrap(
-          children: [
+        SelectField<String>(
+          label: 'Taux de TVA',
+          value: input.taxKey,
+          options: [
             for (final rate in rates)
-              AppChoiceChip(
-                label: rate.label,
-                selected: rate.key == input.taxKey,
-                onSelected: () {
-                  input.taxKey = rate.key;
-                  onChanged();
-                },
-              ),
+              SelectOption(value: rate.key, label: rate.label),
           ],
+          onChanged: (key) {
+            input.taxKey = key;
+            onChanged();
+          },
         ),
         AppTextField(
           label: 'Base HT ($currency)',

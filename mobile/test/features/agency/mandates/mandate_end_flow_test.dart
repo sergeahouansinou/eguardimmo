@@ -1,8 +1,8 @@
 import 'package:eguardimmo/features/agency/kit/kit_controls.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fakes.dart';
+import '../../../helpers/wheel.dart';
 import 'support/mandate_dates.dart';
 import 'support/mandates_api.dart';
 import 'support/mandates_harness.dart';
@@ -11,14 +11,7 @@ Future<void> pickEarlierEnd(WidgetTester tester) async {
   await tester.ensureVisible(pickField('Prend fin le'));
   await tester.tap(pickField('Prend fin le'));
   await tester.pumpAndSettle();
-  for (var i = 0; i < 3; i++) {
-    await tester.tap(find.byIcon(Icons.chevron_left).first);
-    await tester.pumpAndSettle();
-  }
-  await tester.tap(find.text('${todayAtMidnight().day}').last);
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('OK'));
-  await tester.pumpAndSettle();
+  await pickOnWheel(tester, todayAtMidnight());
 }
 
 void main() {
@@ -31,14 +24,18 @@ void main() {
         expect(fieldLabel('Préavis donné le'), findsOneWidget);
         expect(fieldLabel('Prend fin le'), findsOneWidget);
         expect(fieldLabel('Motif'), findsOneWidget);
+        await tapText(tester, 'Vente du bien');
+        expect(find.text('Vente du bien'), findsNWidgets(2));
         for (final reason in [
           'Vente du bien',
           'Reprise par le propriétaire',
           'Changement d’agence',
           'Manquement',
         ]) {
-          expect(find.text(reason), findsOneWidget, reason: reason);
+          expect(find.text(reason), findsWidgets, reason: reason);
         }
+        await tester.tap(find.text('Vente du bien').last);
+        await tester.pumpAndSettle();
         expect(find.text('Fin amiable'), findsOneWidget);
         expect(
           find.text('Sans respecter le préavis de 3 mois'),
@@ -137,6 +134,7 @@ void main() {
       final server = MandatesApi();
       await openMandate(tester, server: server);
       await tapText(tester, 'Mettre fin au mandat');
+      await tapText(tester, 'Vente du bien');
       await tapText(tester, 'Changement d’agence');
       await tapLast(tester, 'Mettre fin');
       await tapText(tester, 'Confirmer la fin');

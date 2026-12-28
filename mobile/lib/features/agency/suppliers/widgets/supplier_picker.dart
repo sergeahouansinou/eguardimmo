@@ -33,6 +33,7 @@ Future<PickedSupplier?> showSupplierPicker(
   String? selectedPartyId,
 }) => showAppSheet<PickedSupplier>(
   context,
+  pinnedHeader: true,
   builder: (_) => ChangeNotifierProvider(
     create: (c) => SupplierPickerViewModel(
       SuppliersService(c.read<ApiClient>()),
@@ -81,18 +82,17 @@ class _SupplierPickerSheetState() extends State<SupplierPickerSheet> {
       Loaded<List<SupplierProfile>>() => _loaded(context, viewModel),
       _ => [const Skeleton(kind: SkeletonKind.compact)],
     };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return PinnedSheetBody(
       spacing: AppSpacing.md,
-      children: [
+      header: [
         Text('Choisir un prestataire', style: theme.textTheme.titleLarge),
         AppTextField(
           label: 'Rechercher',
           placeholder: 'Nom du prestataire',
           controller: _query,
         ),
-        ...children,
       ],
+      children: [...children],
     );
   }
 

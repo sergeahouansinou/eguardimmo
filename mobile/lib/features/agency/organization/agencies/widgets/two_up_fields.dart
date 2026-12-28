@@ -84,6 +84,7 @@ class const _UpCell({required final UpField field}) extends StatelessWidget {
                 hintText: field.placeholder,
                 hintStyle: TextStyle(fontSize: 15, color: AgC.muted),
                 contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                filled: false,
                 border: invalid
                     ? UnderlineInputBorder(
                         borderSide: BorderSide(color: line, width: 2),

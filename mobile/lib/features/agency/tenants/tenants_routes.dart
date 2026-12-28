@@ -10,6 +10,7 @@ import '../recovery/services/recovery_service.dart';
 import '../services/agency_access_service.dart';
 import '../viewmodels/agency_access_viewmodels.dart';
 import '../widgets/scoped_agency_page.dart';
+import 'models/tenant_form_values.dart';
 import 'screens/tenant_detail_screen.dart';
 import 'screens/tenant_form_screen.dart';
 import 'screens/tenant_receipts_screen.dart';
@@ -85,6 +86,7 @@ Widget? agencyTenantsPage(String? name, Object? arguments) => switch (name) {
           ),
           organization,
           null,
+          prefill: arguments is TenantFormValues ? arguments : null,
         )..load(),
       ),
     ],

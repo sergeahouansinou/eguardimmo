@@ -65,6 +65,19 @@ Future<void> _openAllReviews(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _openRatings(WidgetTester tester) async {
+  await tester.ensureVisible(find.byTooltip('Filtrer les avis'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byTooltip('Filtrer les avis'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pickRating(WidgetTester tester, String label) async {
+  await _openRatings(tester);
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   const location = '/annonces/$_ref';
 
@@ -145,9 +158,12 @@ void main() {
       expect(find.text('Avis clients'), findsOneWidget);
       expect(find.text('8 avis'), findsOneWidget);
       expect(find.text('Tous (8)'), findsOneWidget);
+      await _openRatings(tester);
       expect(find.text('5 étoiles (4)'), findsOneWidget);
       expect(find.text('4 étoiles (3)'), findsOneWidget);
       expect(find.text('3 et moins (1)'), findsOneWidget);
+      await tester.tap(find.text('Tous (8)').last);
+      await tester.pumpAndSettle();
       expect(find.text('Plus récents'), findsOneWidget);
       expect(find.text('Mieux notés'), findsOneWidget);
       expect(find.text('Karim B.'), findsOneWidget);
@@ -156,13 +172,11 @@ void main() {
 
     testWidgets('filtre et tri interrogent le serveur', (tester) async {
       final app = await open(tester);
-      await tester.ensureVisible(find.text('5 étoiles (4)'));
-      await tester.tap(find.text('5 étoiles (4)'));
+      await _pickRating(tester, '5 étoiles (4)');
       await tester.pumpAndSettle();
       expect(app.api.calls.last.query!['rating'], 5);
 
-      await tester.ensureVisible(find.text('3 et moins (1)'));
-      await tester.tap(find.text('3 et moins (1)'));
+      await _pickRating(tester, '3 et moins (1)');
       await tester.pumpAndSettle();
       expect(app.api.calls.last.query!['rating'], 3);
 
@@ -171,8 +185,7 @@ void main() {
       expect(app.api.calls.last.query!['sort'], 'top');
       expect(app.api.calls.last.query!['rating'], 3);
 
-      await tester.ensureVisible(find.text('Tous (8)'));
-      await tester.tap(find.text('Tous (8)'));
+      await _pickRating(tester, 'Tous (8)');
       await tester.pumpAndSettle();
       expect(app.api.calls.last.query!.containsKey('rating'), isFalse);
     });
@@ -186,8 +199,7 @@ void main() {
               : ReviewFixtures.page([]),
         ),
       );
-      await tester.ensureVisible(find.text('5 étoiles (4)'));
-      await tester.tap(find.text('5 étoiles (4)'));
+      await _pickRating(tester, '5 étoiles (4)');
       await tester.pumpAndSettle();
       expect(find.text('Aucun avis pour le moment'), findsOneWidget);
       expect(

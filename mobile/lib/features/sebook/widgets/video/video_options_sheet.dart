@@ -86,7 +86,7 @@ class _VideoOptionsSheetState() extends State<VideoOptionsSheet> {
             _View.confirm => [
               const _Heading('Supprimer la vidéo ?'),
               const Padding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: EdgeInsets.fromLTRB(10, 0, 10, 8),
                 child: Text(
                   'Cette action est irréversible.',
                   style: TextStyle(
@@ -98,7 +98,7 @@ class _VideoOptionsSheetState() extends State<VideoOptionsSheet> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
+                  horizontal: 10,
                   vertical: 8,
                 ),
                 child: Row(
@@ -131,7 +131,7 @@ class const _Heading(final String text) extends StatelessWidget {
     return Semantics(
       header: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         child: Text(
           text,
           style: const TextStyle(
@@ -160,7 +160,7 @@ class const _OptionRow({
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
             spacing: 12,
             children: [

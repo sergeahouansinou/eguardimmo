@@ -14,6 +14,7 @@ import '../../services/marketplace_service.dart';
 import '../../viewmodels/place_search_viewmodel.dart';
 import 'home_category_chips.dart';
 import 'home_filter_parts.dart';
+import 'home_select.dart';
 import 'home_sheet.dart';
 import 'home_style.dart';
 
@@ -177,7 +178,7 @@ class _HomeFiltersSheetState() extends State<HomeFiltersSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 22, 6, 4),
+          padding: const EdgeInsets.fromLTRB(10, 22, 6, 4),
           child: Row(
             children: [
               Expanded(
@@ -223,7 +224,7 @@ class _HomeFiltersSheetState() extends State<HomeFiltersSheet> {
         ),
         Flexible(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: HomeColors.card,
@@ -320,26 +321,31 @@ class _HomeFiltersSheetState() extends State<HomeFiltersSheet> {
                       ],
                     ),
                     const FilterHairline(),
-                    FilterChipsRow(
+                    FilterRow(
                       label: 'Catégorie',
-                      chips: [
-                        HomeChoiceChip(
-                          label: 'Tous',
-                          selected: _draft.category == null,
-                          onTap: () => setState(
-                            () => _draft = _draft.copyWith(category: null),
-                          ),
-                        ),
-                        for (final category in ListingCategory.values)
-                          HomeChoiceChip(
-                            label: category.singular,
-                            selected: _draft.category == category,
-                            onTap: () => setState(
-                              () =>
-                                  _draft = _draft.copyWith(category: category),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: HomeSelect(
+                          label: 'Catégorie',
+                          options: [
+                            'Toutes',
+                            for (final category in ListingCategory.values)
+                              category.singular,
+                          ],
+                          selected: switch (_draft.category) {
+                            null => 0,
+                            final value =>
+                              ListingCategory.values.indexOf(value) + 1,
+                          },
+                          onSelected: (index) => setState(
+                            () => _draft = _draft.copyWith(
+                              category: index == 0
+                                  ? null
+                                  : ListingCategory.values[index - 1],
                             ),
                           ),
-                      ],
+                        ),
+                      ),
                     ),
                     const FilterHairline(),
                     FilterGuestsRow(
@@ -372,18 +378,23 @@ class _HomeFiltersSheetState() extends State<HomeFiltersSheet> {
                       ],
                     ),
                     const FilterHairline(),
-                    FilterChipsRow(
+                    FilterRow(
                       label: 'Trier par',
-                      chips: [
-                        for (final sort in ListingSort.values)
-                          HomeChoiceChip(
-                            label: sort.label,
-                            selected: _draft.sort == sort,
-                            onTap: () => setState(
-                              () => _draft = _draft.copyWith(sort: sort),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: HomeSelect(
+                          label: 'Trier par',
+                          options: [
+                            for (final sort in ListingSort.values) sort.label,
+                          ],
+                          selected: ListingSort.values.indexOf(_draft.sort),
+                          onSelected: (index) => setState(
+                            () => _draft = _draft.copyWith(
+                              sort: ListingSort.values[index],
                             ),
                           ),
-                      ],
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -392,7 +403,7 @@ class _HomeFiltersSheetState() extends State<HomeFiltersSheet> {
           ),
         ),
         Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: HomeColors.line)),
           ),

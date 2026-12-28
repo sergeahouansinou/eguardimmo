@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/state/idempotent_writes.dart';
+import '../../../../../core/widgets/date_wheel.dart';
 import '../../../kit/kit_fields.dart';
 import '../../../kit/kit_sections.dart';
 import '../../../kit/kit_style.dart';
@@ -37,7 +38,7 @@ class _AttestationIssueSheetState() extends State<AttestationIssueSheet> {
     final first = start ? widget.leaseStart : _start;
     final last = start ? _end : widget.today;
     final current = start ? _start : _end;
-    final picked = await showDatePicker(
+    final picked = await showWheelDate(
       context: context,
       initialDate: current.isBefore(first)
           ? first

@@ -75,7 +75,7 @@ void main() {
       find.text('Envoyée le 19 déc. 2026, valable jusqu’au 26 déc. 2026'),
       findsOneWidget,
     );
-    expect(find.text('Inviter par e-mail'), findsOneWidget);
+    expect(find.byTooltip('Inviter par e-mail'), findsOneWidget);
     expect(find.text('Renvoyer'), findsOneWidget);
     expect(find.text('Annuler'), findsOneWidget);
     expect(find.text('Toutes les invitations'), findsOneWidget);
@@ -206,7 +206,7 @@ void main() {
     await tapText(tester, 'Administrateur');
     expect(find.text('Sélectionner un rôle'), findsNothing);
     await tapText(tester, 'Invitations');
-    expect(find.text('Inviter par e-mail'), findsNothing);
+    expect(find.byTooltip('Inviter par e-mail'), findsNothing);
     expect(find.text('Renvoyer'), findsNothing);
     expect(find.text('Annuler'), findsNothing);
   });

@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/models/money.dart';
+import 'package:eguardimmo/core/widgets/app_choice_chip.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/invoicing_route_names.dart';
 import 'package:eguardimmo/features/agency/money/invoicing/models/invoice_query.dart';
 import 'package:eguardimmo/features/agency/money/money_route_names.dart';
@@ -274,16 +275,22 @@ void main() {
       );
     });
 
-    testWidgets('« Enregistrer un règlement » ouvre la fiche', (tester) async {
+    testWidgets('« Enregistrer un règlement » ouvre la feuille de règlement', (
+      tester,
+    ) async {
       await openInvoicing(tester, MoneyRoutes.invoices);
       await openRowMenu(tester, 'F-2026-0001');
       await tester.tap(find.text('Enregistrer un règlement'));
       await tester.pumpAndSettle();
-      expect(find.text('Enregistrer un règlement'), findsOneWidget);
-      expect(find.text('Lignes'), findsOneWidget);
+      expect(
+        find.textContaining('Reste dû : ', findRichText: true),
+        findsWidgets,
+      );
+      expect(find.byType(TextField), findsWidgets);
+      expect(find.text('Moyen de paiement *'), findsOneWidget);
     });
 
-    testWidgets('envoi immédiat : POST sans corps puis toast', (tester) async {
+    testWidgets('envoi confirmé : POST sans corps puis toast', (tester) async {
       final opened = await openInvoicing(
         tester,
         MoneyRoutes.invoices,
@@ -291,6 +298,15 @@ void main() {
       );
       await openRowMenu(tester, 'F-2026-0001');
       await tester.tap(find.text('Envoyer par e-mail'));
+      await tester.pumpAndSettle();
+      expect(writesOf(opened.app), isEmpty);
+      await tester.tap(find.text('Retour'));
+      await tester.pumpAndSettle();
+      expect(writesOf(opened.app), isEmpty);
+      await openRowMenu(tester, 'F-2026-0001');
+      await tester.tap(find.text('Envoyer par e-mail'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Envoyer'));
       await tester.pumpAndSettle();
       final post = writesOf(opened.app).single;
       expect(post.path, '$base/invoices/$invoiceId/send');
@@ -354,7 +370,7 @@ void main() {
       expect(find.textContaining('dépasse le reste dû'), findsOneWidget);
     });
 
-    testWidgets('brouillon : émission immédiate avec échéance annoncée', (
+    testWidgets('brouillon : émission confirmée avec échéance annoncée', (
       tester,
     ) async {
       final opened = await openInvoicing(
@@ -374,6 +390,9 @@ void main() {
       await openRowMenu(tester, 'Brouillon');
       expect(find.text('Télécharger le PDF'), findsNothing);
       await tester.tap(find.text('Émettre la facture'));
+      await tester.pumpAndSettle();
+      expect(writesOf(opened.app), isEmpty);
+      await tester.tap(find.text('Émettre'));
       await tester.pumpAndSettle();
       expect(writesOf(opened.app).single.path, '$base/invoices/$draftId/issue');
       expect(
@@ -423,6 +442,45 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> pickRecipient(WidgetTester tester) async {
+      await tapText(tester, 'Choisir le destinataire');
+      await tester.tap(find.text('Camille Hernandez').last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('destinataire : un sélecteur avec recherche, sans puces', (
+      tester,
+    ) async {
+      await openInvoicing(tester, MoneyRoutes.invoices);
+      await openSheet(tester);
+      expect(find.byType(AppChoiceChip), findsNothing);
+      await tapText(tester, 'Choisir le destinataire');
+      expect(find.text('Destinataire de la facture'), findsOneWidget);
+    });
+
+    for (final (label, server, message) in [
+      (
+        'natures de ligne',
+        InvoicingApi()..itemTerms = {'data': <Object?>[]},
+        'Aucune nature de ligne n’est disponible',
+      ),
+      (
+        'taux de TVA',
+        InvoicingApi()..taxRates = {'data': <Object?>[]},
+        'Aucun taux de TVA n’est disponible',
+      ),
+    ]) {
+      testWidgets('catalogue sans $label : état vide explicite', (
+        tester,
+      ) async {
+        await openInvoicing(tester, MoneyRoutes.invoices, server: server);
+        await openSheet(tester);
+        expect(tester.takeException(), isNull);
+        expect(find.textContaining(message), findsOneWidget);
+        expect(find.text('Créer le brouillon'), findsNothing);
+      });
+    }
+
     testWidgets('champs obligatoires signalés, aucune écriture', (
       tester,
     ) async {
@@ -431,7 +489,7 @@ void main() {
       expect(find.text('Nouveau brouillon de facture'), findsOneWidget);
       await tapText(tester, 'Créer le brouillon');
       expect(find.text('Choisissez le destinataire.'), findsOneWidget);
-      await tapText(tester, 'Camille Hernandez', index: 1);
+      await pickRecipient(tester);
       await tapText(tester, 'Créer le brouillon');
       expect(find.text('La désignation est obligatoire.'), findsOneWidget);
       await tester.enterText(inputByHint(sheetDescription), 'Honoraires');
@@ -453,7 +511,7 @@ void main() {
         ),
       );
       await openSheet(tester);
-      await tapText(tester, 'Camille Hernandez', index: 1);
+      await pickRecipient(tester);
       await tester.enterText(inputByHint(sheetDescription), 'Honoraires');
       await tester.enterText(inputByHint(sheetQuantity), '2');
       await tester.enterText(inputByHint(fieldPrice), '150,00');
@@ -488,7 +546,7 @@ void main() {
         ),
       );
       await openSheet(tester);
-      await tapText(tester, 'Camille Hernandez', index: 1);
+      await pickRecipient(tester);
       await tester.enterText(inputByHint(sheetDescription), 'Honoraires');
       await tester.enterText(inputByHint(fieldPrice), '150,00');
       await tapText(tester, 'Créer le brouillon');

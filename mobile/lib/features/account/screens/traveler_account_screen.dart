@@ -108,188 +108,201 @@ class _BodyState() extends State<_Body> {
         (profile) => profile.kind == ProfileKind.agency,
       ),
     );
-    return RefreshIndicator(
-      onRefresh: _refresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          PublicLayout.gutter,
-          0,
-          PublicLayout.gutter,
-          14 + MediaQuery.paddingOf(context).bottom,
-        ),
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Semantics(
-              header: true,
-              child: Text(
-                'Compte',
-                style: TextStyle(
-                  fontSize: 26,
-                  height: 32 / 26,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -.52,
-                  color: HomeColors.text,
-                ),
-              ),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            PublicLayout.gutter,
+            0,
+            PublicLayout.gutter,
+            10,
           ),
-          const SizedBox(height: 4),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              if (!widget.user.emailVerified)
-                const InlineMessage(
-                  tone: PillTone.warning,
-                  message: 'Confirmez votre adresse e-mail pour utiliser les favoris, demander une visite ou réserver.',
-                ),
-              AccountProfileCard(
-                user: widget.user,
-                onTap: () => _open(RouteName.accountProfile),
-              ),
-              AccountGroup(
-                title: 'Mon espace',
-                rows: [
-                  AccountRow(
-                    icon: AccountIcons.profile,
-                    label: 'Mon profil',
-                    onTap: () => _open(RouteName.accountProfile),
-                  ),
-                  AccountRow(
-                    icon: AccountIcons.messages,
-                    label: 'Messages',
-                    onTap: () => _go(RouteName.messages),
-                  ),
-                  AccountRow(
-                    icon: AccountIcons.favorites,
-                    label: 'Mes favoris',
-                    onTap: () => _open(RouteName.favorites),
-                  ),
-                  AccountRow(
-                    icon: AccountIcons.invitations,
-                    label: 'Mes invitations',
-                    onTap: () => _open(RouteName.invitations),
-                  ),
-                ],
-              ),
-              AccountGroup(
-                title: 'Mes activités',
-                rows: [
-                  AccountRow(
-                    icon: AccountIcons.bookingHistory,
-                    label: 'Historique des réservations',
-                    onTap: () => _open(RouteName.accountBookingHistory),
-                  ),
-                  AccountRow(
-                    icon: AccountIcons.toPay,
-                    label: 'Réservations à payer',
-                    semanticLabel: toPay > 0
-                        ? 'Réservations à payer, $toPay à payer'
-                        : null,
-                    onTap: () => _open(RouteName.accountBookingsToPay),
-                    trailing: toPay > 0
-                        ? AccountTag(text: '$toPay à payer')
-                        : null,
-                  ),
-                  AccountRow(
-                    icon: AccountIcons.visits,
-                    label: 'Historique des visites',
-                    onTap: () => _open(RouteName.accountVisitHistory),
-                  ),
-                  AccountRow(
-                    icon: AccountIcons.payments,
-                    label: 'Paiements',
-                    onTap: () => _open(RouteName.accountPayments),
-                  ),
-                ],
-              ),
-              AccountGroup(
-                title: 'Notifications',
-                rows: [
-                  AccountRow(
-                    icon: AccountIcons.notifications,
-                    label: 'Mes notifications',
-                    semanticLabel: unread > 0
-                        ? 'Mes notifications, $unread non lues'
-                        : null,
-                    onTap: () => _open(RouteName.notifications),
-                    trailing: unread > 0
-                        ? AccountCountBadge(count: unread)
-                        : null,
-                  ),
-                  AccountRow(
-                    icon: AccountIcons.preferences,
-                    label: 'Préférences',
-                    onTap: () => _open(RouteName.accountNotificationPrefs),
-                  ),
-                ],
-              ),
-              AccountGroup(
-                title: 'Espace professionnel',
-                rows: [
-                  if (hasAgency)
-                    AccountRow(
-                      icon: AccountIcons.agency,
-                      label: 'Accéder à mon agence',
-                      onTap: _openAgency,
-                    ),
-                  AccountRow(
-                    icon: AccountIcons.switchSpace,
-                    label: 'Changer d’espace',
-                    onTap: () => openProfileMenu(context),
-                  ),
-                  AccountRow(
-                    icon: AccountIcons.becomePro,
-                    label: 'Devenir Pro',
-                    onTap: () => _open(RouteName.proDiscovery),
-                    trailing: const AccountProBadge(),
-                  ),
-                ],
-              ),
-              AccountGroup(
-                title: 'Support et sécurité',
-                rows: [
-                  AccountRow(
-                    icon: AccountIcons.support,
-                    label: 'Service client',
-                    onTap: () => _open(RouteName.support),
-                  ),
-                  AccountRow(
-                    icon: AccountIcons.password,
-                    label: 'Changer mon mot de passe',
-                    onTap: () => _open(RouteName.accountPassword),
-                  ),
-                  AccountRow(
-                    icon: AccountIcons.settings,
-                    label: 'Paramètres',
-                    onTap: () => _open(RouteName.accountSettings),
-                  ),
-                  AccountRow(
-                    icon: AccountIcons.about,
-                    label: 'À propos de nous',
-                    onTap: () => _open(RouteName.accountAbout),
-                  ),
-                ],
-              ),
-              AccountDangerGroup(
-                signingOut: _signingOut,
-                onSignOut: _signOut,
-                onDelete: () => _open(RouteName.accountDeletion),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(0, 18, 0, 0),
+          child: Semantics(
+            header: true,
             child: Text(
-              'v${widget.version}',
-              textAlign: TextAlign.center,
-              style: PublicText.tiny,
+              'Compte',
+              style: TextStyle(
+                fontSize: 26,
+                height: 32 / 26,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -.52,
+                color: HomeColors.text,
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: _refresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(
+                PublicLayout.gutter,
+                0,
+                PublicLayout.gutter,
+                14 + MediaQuery.paddingOf(context).bottom,
+              ),
+              children: [
+                const SizedBox(height: 4),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [
+                    if (!widget.user.emailVerified)
+                      const InlineMessage(
+                        tone: PillTone.warning,
+                        message: 'Confirmez votre adresse e-mail pour utiliser les favoris, demander une visite ou réserver.',
+                      ),
+                    AccountProfileCard(
+                      user: widget.user,
+                      onTap: () => _open(RouteName.accountProfile),
+                    ),
+                    AccountGroup(
+                      title: 'Mon espace',
+                      rows: [
+                        AccountRow(
+                          icon: AccountIcons.profile,
+                          label: 'Mon profil',
+                          onTap: () => _open(RouteName.accountProfile),
+                        ),
+                        AccountRow(
+                          icon: AccountIcons.messages,
+                          label: 'Messages',
+                          onTap: () => _go(RouteName.messages),
+                        ),
+                        AccountRow(
+                          icon: AccountIcons.favorites,
+                          label: 'Mes favoris',
+                          onTap: () => _open(RouteName.favorites),
+                        ),
+                        AccountRow(
+                          icon: AccountIcons.invitations,
+                          label: 'Mes invitations',
+                          onTap: () => _open(RouteName.invitations),
+                        ),
+                      ],
+                    ),
+                    AccountGroup(
+                      title: 'Mes activités',
+                      rows: [
+                        AccountRow(
+                          icon: AccountIcons.bookingHistory,
+                          label: 'Historique des réservations',
+                          onTap: () => _open(RouteName.accountBookingHistory),
+                        ),
+                        AccountRow(
+                          icon: AccountIcons.toPay,
+                          label: 'Réservations à payer',
+                          semanticLabel: toPay > 0
+                              ? 'Réservations à payer, $toPay à payer'
+                              : null,
+                          onTap: () => _open(RouteName.accountBookingsToPay),
+                          trailing: toPay > 0
+                              ? AccountTag(text: '$toPay à payer')
+                              : null,
+                        ),
+                        AccountRow(
+                          icon: AccountIcons.visits,
+                          label: 'Historique des visites',
+                          onTap: () => _open(RouteName.accountVisitHistory),
+                        ),
+                        AccountRow(
+                          icon: AccountIcons.payments,
+                          label: 'Paiements',
+                          onTap: () => _open(RouteName.accountPayments),
+                        ),
+                      ],
+                    ),
+                    AccountGroup(
+                      title: 'Notifications',
+                      rows: [
+                        AccountRow(
+                          icon: AccountIcons.notifications,
+                          label: 'Mes notifications',
+                          semanticLabel: unread > 0
+                              ? 'Mes notifications, $unread non lues'
+                              : null,
+                          onTap: () => _open(RouteName.notifications),
+                          trailing: unread > 0
+                              ? AccountCountBadge(count: unread)
+                              : null,
+                        ),
+                        AccountRow(
+                          icon: AccountIcons.preferences,
+                          label: 'Préférences',
+                          onTap: () =>
+                              _open(RouteName.accountNotificationPrefs),
+                        ),
+                      ],
+                    ),
+                    AccountGroup(
+                      title: 'Espace professionnel',
+                      rows: [
+                        if (hasAgency)
+                          AccountRow(
+                            icon: AccountIcons.agency,
+                            label: 'Accéder à mon agence',
+                            onTap: _openAgency,
+                          ),
+                        AccountRow(
+                          icon: AccountIcons.switchSpace,
+                          label: 'Changer d’espace',
+                          onTap: () => openProfileMenu(context),
+                        ),
+                        AccountRow(
+                          icon: AccountIcons.becomePro,
+                          label: 'Devenir Pro',
+                          onTap: () => _open(RouteName.proDiscovery),
+                          trailing: const AccountProBadge(),
+                        ),
+                      ],
+                    ),
+                    AccountGroup(
+                      title: 'Support et sécurité',
+                      rows: [
+                        AccountRow(
+                          icon: AccountIcons.support,
+                          label: 'Service client',
+                          onTap: () => _open(RouteName.support),
+                        ),
+                        AccountRow(
+                          icon: AccountIcons.password,
+                          label: 'Changer mon mot de passe',
+                          onTap: () => _open(RouteName.accountPassword),
+                        ),
+                        AccountRow(
+                          icon: AccountIcons.settings,
+                          label: 'Paramètres',
+                          onTap: () => _open(RouteName.accountSettings),
+                        ),
+                        AccountRow(
+                          icon: AccountIcons.about,
+                          label: 'À propos de nous',
+                          onTap: () => _open(RouteName.accountAbout),
+                        ),
+                      ],
+                    ),
+                    AccountDangerGroup(
+                      signingOut: _signingOut,
+                      onSignOut: _signOut,
+                      onDelete: () => _open(RouteName.accountDeletion),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 18, 0, 0),
+                  child: Text(
+                    'v${widget.version}',
+                    textAlign: TextAlign.center,
+                    style: PublicText.tiny,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 

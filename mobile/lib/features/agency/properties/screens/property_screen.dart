@@ -207,6 +207,11 @@ class _PropertyScreenState() extends State<PropertyScreen> {
                       child: PropertyOwnersTab(
                         propertyId: page.detail.id,
                         canWrite: canWrite,
+                        canAddOwner: canWrite && !page.detail.isArchived,
+                        units: [
+                          for (final row in rows)
+                            (id: row.unit.id, reference: row.unit.reference),
+                        ],
                       ),
                     ),
                     _ => PropertyOverviewTab(

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../helpers/api_fixtures.dart';
 import '../../../../helpers/fakes.dart';
+import '../../money/select_helper.dart';
 import 'analytics_harness.dart';
 
 String _eur(int minor) => Formatters.money(minor, currency: 'EUR');
@@ -55,7 +56,7 @@ void main() {
     tester,
   ) async {
     final app = await pumpAnalytics(tester);
-    await _tap(tester, find.text('6 derniers mois'));
+    await choose(tester, 'Période', '6 derniers mois');
     final call = callsTo(app, '/agency-analytics').last;
     expect(call.query, {'from': '2026-06-01', 'to': '2026-11-30'});
   });
@@ -176,7 +177,7 @@ void main() {
   ) async {
     final app = await pumpAnalytics(tester);
     await _tap(tester, _tab('Recettes et dépenses'));
-    await _tap(tester, find.text('Année en cours'));
+    await choose(tester, 'Période', 'Année en cours');
     expect(
       callsTo(app, '/finance/revenue-expenses').last.query?['from'],
       '2026-01-01',

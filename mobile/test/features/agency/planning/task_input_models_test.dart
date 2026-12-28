@@ -46,14 +46,6 @@ void main() {
       expect(DateInput.format(DateTime(2026, 1, 5)), '05/01/2026');
     });
 
-    test('heure HH:MM', () {
-      expect(TimeInput.isValid('07:00'), isTrue);
-      expect(TimeInput.isValid(' 23:59 '), isTrue);
-      expect(TimeInput.isValid('24:00'), isFalse);
-      expect(TimeInput.isValid('7:00'), isFalse);
-      expect(TimeInput.isValid('12:60'), isFalse);
-    });
-
     test('la frappe insère les « / » et plafonne à huit chiffres', () {
       final formatter = DateSlashFormatter();
       TextEditingValue type(String text) => formatter.formatEditUpdate(
@@ -66,17 +58,6 @@ void main() {
       expect(type('221220269999').text, '22/12/2026');
       expect(type('22/12/2026').text, '22/12/2026');
       expect(type('ab22').text, '22');
-    });
-
-    test('la frappe insère le « : » d’une heure', () {
-      final formatter = TimeColonFormatter();
-      TextEditingValue type(String text) => formatter.formatEditUpdate(
-        TextEditingValue.empty,
-        TextEditingValue(text: text),
-      );
-      expect(type('07').text, '07');
-      expect(type('0730').text, '07:30');
-      expect(type('073099').text, '07:30');
     });
   });
 

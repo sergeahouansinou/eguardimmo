@@ -81,45 +81,43 @@ class _AgenciesScreenState() extends State<AgenciesScreen> {
               title: 'Nos agences',
               onBack: () => Navigator.of(context).maybePop(),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                PublicLayout.gutter,
+                14,
+                PublicLayout.gutter,
+                0,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PublicSearchField(
+                    controller: _search,
+                    hint: 'Rechercher par nom…',
+                    label: 'Rechercher une agence par nom',
+                    maxLength: AgenciesService.maxQueryLength,
+                    onChanged: viewModel.search,
+                  ),
+                  const SizedBox(height: 22),
+                  PublicSectionTitle(
+                    title: _count(viewModel.state.dataOrNull),
+                    rule: false,
+                    minHeight: 26,
+                    trailing: AgencyZoneSelect(
+                      label: viewModel.zone?.name ?? 'Toute zone',
+                      active: viewModel.zone != null,
+                      onTap: () => _pickZone(viewModel),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                ],
+              ),
+            ),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: viewModel.load,
                 child: CustomScrollView(
                   slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        PublicLayout.gutter,
-                        14,
-                        PublicLayout.gutter,
-                        0,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            PublicSearchField(
-                              controller: _search,
-                              hint: 'Rechercher par nom…',
-                              label: 'Rechercher une agence par nom',
-                              maxLength: AgenciesService.maxQueryLength,
-                              onChanged: viewModel.search,
-                            ),
-                            const SizedBox(height: 22),
-                            PublicSectionTitle(
-                              title: _count(viewModel.state.dataOrNull),
-                              rule: false,
-                              minHeight: 26,
-                              trailing: AgencyZoneSelect(
-                                label: viewModel.zone?.name ?? 'Toute zone',
-                                active: viewModel.zone != null,
-                                onTap: () => _pickZone(viewModel),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                          ],
-                        ),
-                      ),
-                    ),
                     AsyncSliverBody<AgencyPage>(
                       skeleton: SkeletonKind.list,
                       state: viewModel.state,

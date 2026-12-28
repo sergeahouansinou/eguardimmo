@@ -65,7 +65,7 @@ void main() {
       );
       final a = tester.getRect(find.text('A'));
       final b = tester.getRect(find.text('B'));
-      expect(a.left, 32);
+      expect(a.left, 26);
       expect(b.top - a.bottom, 12);
     });
   });
@@ -415,7 +415,7 @@ void main() {
   });
 
   group('écran', () {
-    testWidgets('en-tête, corps défilant à 26 px, pied et retour', (
+    testWidgets('en-tête, corps défilant à 10 px, pied et retour', (
       tester,
     ) async {
       var backs = 0;
@@ -436,8 +436,8 @@ void main() {
         ),
       );
       expect(find.text('Éditer mon profil'), findsOneWidget);
-      expect(tester.getRect(find.byType(PlancheList)).left, 26);
-      expect(tester.getRect(find.byType(PlancheDock)).left, 26);
+      expect(tester.getRect(find.byType(PlancheList)).left, 10);
+      expect(tester.getRect(find.byType(PlancheDock)).left, 10);
       expect(
         tester.getRect(find.byType(PlancheDock)).bottom,
         lessThanOrEqualTo(800 - 12),

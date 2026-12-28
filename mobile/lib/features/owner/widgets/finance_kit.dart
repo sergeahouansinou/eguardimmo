@@ -4,7 +4,7 @@ import '../../spaces/widgets/space_controls.dart';
 import '../../spaces/widgets/space_layout.dart';
 import '../../spaces/widgets/space_style.dart';
 
-/// Racine d'un écran financier : [SpaceRoot] et, à gauche de la cloche, un
+/// Racine d'un écran financier : [SpaceRoot] et, à gauche de la double flèche et de la cloche, un
 /// bouton d'action d'en-tête (le kit n'offre pas d'emplacement pour lui).
 class const FinanceRoot({
   super.key,
@@ -17,7 +17,6 @@ class const FinanceRoot({
   final Widget? titleAction,
 }) extends StatelessWidget {
   static const _bellWidth = 44.0;
-  static const _bellGutter = 16.0;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +30,7 @@ class const FinanceRoot({
         ),
         Positioned(
           top: 2,
-          right: _bellGutter + _bellWidth,
+          right: _bellWidth * 2,
           child: SpIconButton(
             icon: actionIcon,
             label: actionLabel,

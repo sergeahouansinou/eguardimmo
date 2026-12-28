@@ -126,6 +126,7 @@ class _RegisterScreenState() extends State<RegisterScreen> {
             icon: AuthIcons.person,
             errorText: _nameError ?? viewModel.fieldError('name'),
             keyboardType: TextInputType.name,
+            textCapitalization: TextCapitalization.words,
             autofillHints: const [AutofillHints.name],
             textInputAction: TextInputAction.next,
             onChanged: (_) {

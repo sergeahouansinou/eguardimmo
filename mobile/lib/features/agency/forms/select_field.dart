@@ -22,6 +22,7 @@ Future<SelectOption<T>?> showSelectSheet<T>(
   int searchFrom = 8,
 }) => showAppSheet<SelectOption<T>>(
   context,
+  pinnedHeader: true,
   builder: (sheetContext) => _SelectSheet<T>(
     title: title,
     options: options,
@@ -55,10 +56,8 @@ class _SelectSheetState<T>() extends State<_SelectSheet<T>> {
                 .contains(terms))
           option,
     ];
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return PinnedSheetBody(
+      header: [
         Semantics(
           header: true,
           child: Text(widget.title, style: theme.textTheme.titleLarge),
@@ -74,6 +73,8 @@ class _SelectSheetState<T>() extends State<_SelectSheet<T>> {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
+      ],
+      children: [
         if (shown.isEmpty)
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),

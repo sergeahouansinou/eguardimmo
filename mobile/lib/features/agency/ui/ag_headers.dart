@@ -7,9 +7,11 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/router_manager.dart';
 import '../../../core/theme/brightness.dart';
 import '../../../core/utils/initials.dart';
+import '../../../core/widgets/header_back.dart';
 import '../../auth/viewmodels/session_viewmodel.dart';
 import '../../notifications/widgets/notification_bell.dart';
 import '../../profiles/viewmodels/profiles_viewmodel.dart';
+import '../../profiles/widgets/space_switch_button.dart';
 import 'ag_icons.dart';
 import 'ag_style.dart';
 
@@ -25,65 +27,70 @@ class const AgRootHeader({
     final name = context.watch<SessionViewModel>().user?.name ?? '';
     final agency = context.watch<ProfilesViewModel>().active.label;
     final navigator = Navigator.of(context);
+    final pushed = isPushedPage(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
       child: Row(
         spacing: 8,
         children: [
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Semantics(
-                button: true,
-                label: 'Compte et menu de $name',
-                excludeSemantics: true,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () =>
-                      RouterManager.go(navigator, RouteName.agencyMenu),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 10,
-                      children: [
-                        AgAvatarRing(initials: initialsOf(name), ratio: ring),
-                        Flexible(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AgText.of(
-                                  15,
-                                  20,
-                                  weight: FontWeight.w600,
+          if (pushed)
+            const Expanded(child: HeaderBack())
+          else
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Semantics(
+                  button: true,
+                  label: 'Compte et menu de $name',
+                  excludeSemantics: true,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () =>
+                        RouterManager.go(navigator, RouteName.agencyMenu),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 10,
+                        children: [
+                          AgAvatarRing(initials: initialsOf(name), ratio: ring),
+                          Flexible(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AgText.of(
+                                    15,
+                                    20,
+                                    weight: FontWeight.w600,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                agency,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AgText.small,
-                              ),
-                            ],
+                                Text(
+                                  agency,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AgText.small,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
           Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 2,
             children: [
               ...actions,
+              if (!pushed) SpaceSwitchButton(color: AgColors.text2),
               NotificationBell(color: AgColors.text2),
             ],
           ),

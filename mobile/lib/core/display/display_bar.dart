@@ -12,6 +12,7 @@ class const DisplayBar<T>({
   required final ListDisplayController<T> controller,
   final int? shown,
   final int? total,
+  final Widget? trailing,
 }) extends StatefulWidget {
   @override
   State<DisplayBar<T>> createState() => _DisplayBarState<T>();
@@ -91,17 +92,18 @@ class _DisplayBarState<T>() extends State<DisplayBar<T>> {
                   else
                     const Spacer(),
                   const SizedBox(width: AppSpacing.sm),
-                  TextButton.icon(
-                    onPressed: () => showDisplaySheet(context, controller),
-                    icon: Icon(
-                      Icons.tune_rounded,
-                      size: AppSpacing.icon,
-                      color: p.link,
-                    ),
-                    label: Text(
-                      active == 0 ? 'Affichage' : 'Affichage · $active',
-                    ),
-                  ),
+                  widget.trailing ??
+                      TextButton.icon(
+                        onPressed: () => showDisplaySheet(context, controller),
+                        icon: Icon(
+                          Icons.tune_rounded,
+                          size: AppSpacing.icon,
+                          color: p.link,
+                        ),
+                        label: Text(
+                          active == 0 ? 'Affichage' : 'Affichage · $active',
+                        ),
+                      ),
                 ],
               ),
               if (summary.isNotEmpty ||

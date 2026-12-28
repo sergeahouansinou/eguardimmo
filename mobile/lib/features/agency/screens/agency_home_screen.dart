@@ -12,7 +12,6 @@ import '../home/widgets/dash_headline.dart';
 import '../home/widgets/dash_parts.dart';
 import '../home/widgets/dash_tiles.dart';
 import '../home/widgets/follow_up.dart';
-import '../home/widgets/live_feed.dart';
 import '../home/widgets/optional_section.dart';
 import '../home/widgets/park_ribbon.dart';
 import '../home/widgets/week_bars.dart';
@@ -51,10 +50,9 @@ class const AgencyHomeScreen({super.key}) extends StatelessWidget {
     final counters = context.watch<LandlordCountersViewModel>();
     final spend = context.watch<MonthSpendViewModel>();
     final week = context.watch<WeekViewModel>();
-    final live = context.watch<LiveViewModel>();
     final unread = context.watch<MessagingUnreadViewModel>();
     final navigator = Navigator.of(context);
-    void go(String route) => RouterManager.go(navigator, route);
+    void go(String route) => RouterManager.open(navigator, route);
     final name = context.watch<SessionViewModel>().user?.name.trim() ?? '';
     final first = name.isEmpty ? null : name.split(RegExp(r'\s+')).first;
     final unpaidItems = unpaid.state.dataOrNull;
@@ -73,7 +71,6 @@ class const AgencyHomeScreen({super.key}) extends StatelessWidget {
         counters.load(),
         spend.load(),
         week.load(),
-        live.load(),
         unread.load(),
       ]);
     }
@@ -133,7 +130,9 @@ class const AgencyHomeScreen({super.key}) extends StatelessWidget {
       if (!isWithheld(park.state)) ...[
         DashTitle(
           'Santé du parc',
-          link: parkData == null ? null : '${parkData.units} biens',
+          link: parkData == null
+              ? null
+              : '${parkData.units} ${parkData.units > 1 ? 'biens' : 'bien'}',
           onLink: () => go(RouteName.agencyPortfolio),
         ),
         DashAsync<ParkHealth?>(
@@ -146,20 +145,6 @@ class const AgencyHomeScreen({super.key}) extends StatelessWidget {
       ],
       const SizedBox(height: 4),
       DashTiles(tiles: tiles),
-      if (!isWithheld(live.state)) ...[
-        DashTitle(
-          'En direct',
-          link: 'Journal ›',
-          onLink: () => go(RouteName.agencyActivity),
-        ),
-        DashAsync<List<LiveEntry>?>(
-          state: live.state,
-          onRetry: live.load,
-          builder: (entries) => entries == null || entries.isEmpty
-              ? Text('Aucune activité récente.', style: AgText.small)
-              : LiveFeed(entries: entries, now: now),
-        ),
-      ],
       if (!isWithheld(week.state)) ...[
         DashTitle(
           'Cette semaine',
@@ -212,9 +197,9 @@ class const AgencyHomeScreen({super.key}) extends StatelessWidget {
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(
-                    16,
+                    10,
                     4,
-                    16,
+                    10,
                     16 + AgRootPage.tabsReserve,
                   ),
                   children: sections,

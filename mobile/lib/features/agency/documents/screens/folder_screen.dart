@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/display/list_display_controller.dart';
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
 import '../../../../core/widgets/underline_tabs.dart';
 import '../models/deposit_models.dart';
@@ -44,10 +44,10 @@ class const FolderScreen({super.key, required final FolderArgs args})
     return SubPageScaffold(
       title: args.label ?? args.subject.typeLabel,
       fallbackRoute: RouteName.agencyFolders,
-      footer: canDeposit
-          ? AppButton(
-              label: 'Déposer dans ce dossier',
-              expanded: true,
+      action: canDeposit
+          ? AppIconButton(
+              icon: Icons.upload_file_rounded,
+              tooltip: 'Déposer dans ce dossier',
               onPressed: () => _deposit(context, library),
             )
           : null,

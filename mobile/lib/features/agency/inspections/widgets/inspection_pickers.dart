@@ -13,6 +13,7 @@ Future<T?> _sheet<T>(
 }) => showPlancheSheet<T>(
   context,
   maxHeightFactor: .75,
+  pinnedHeader: true,
   builder: (sheet) => SafeArea(
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -92,7 +93,7 @@ Future<InspectionLease?> pickInspectionLease(
           child: Container(
             constraints: const BoxConstraints(minHeight: 56),
             color: lease.id == current?.id ? PlancheColors.accentTint : null,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Row(
               spacing: 12,
               children: [

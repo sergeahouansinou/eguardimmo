@@ -19,6 +19,13 @@ abstract final class AmountParser() {
     return whole * factor + (decimals == 0 ? 0 : int.parse(padded));
   }
 
+  static int? parseSigned(String text, {required String currency}) {
+    final trimmed = text.trim();
+    if (!trimmed.startsWith('-')) return parse(trimmed, currency: currency);
+    final minor = parse(trimmed.substring(1), currency: currency);
+    return minor == null ? null : -minor;
+  }
+
   /// Texte réaffichable dans le champ : « 1250,5 » pour 125050 centimes.
   static String format(int minor, {required String currency}) {
     final decimals = Formatters.decimalsFor(currency);

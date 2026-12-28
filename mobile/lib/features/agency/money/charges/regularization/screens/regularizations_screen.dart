@@ -95,6 +95,23 @@ class _RegularizationsScreenState() extends State<RegularizationsScreen> {
             ),
         ],
       ),
+      bottom: viewModel.last == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenGutter,
+                AppSpacing.sm,
+                AppSpacing.screenGutter,
+                0,
+              ),
+              child: RegularizationSearchRow(
+                controller: _search,
+                onChanged: (text) => _typed(viewModel, text),
+                onSubmitted: (text) => _submitted(viewModel, text),
+                onOpenFilters: () =>
+                    showRegularizationFilters(context, viewModel),
+              ),
+            ),
       body: viewModel.last == null
           ? AsyncBody<StatementsOverview>(
               state: viewModel.state,
@@ -119,14 +136,6 @@ class _RegularizationsScreenState() extends State<RegularizationsScreen> {
                   RegularizationKpis(
                     toClaim: viewModel.last!.kpis.toClaim.amount,
                     toRefund: viewModel.last!.kpis.toRefund.amount,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  RegularizationSearchRow(
-                    controller: _search,
-                    onChanged: (text) => _typed(viewModel, text),
-                    onSubmitted: (text) => _submitted(viewModel, text),
-                    onOpenFilters: () =>
-                        showRegularizationFilters(context, viewModel),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   ..._content(viewModel),

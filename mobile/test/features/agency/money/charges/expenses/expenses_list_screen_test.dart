@@ -3,6 +3,8 @@ import 'package:eguardimmo/features/agency/money/money_route_names.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../helpers/wheel.dart';
+import '../../select_helper.dart';
 import '../regularization/regularization_fixtures.dart';
 import '../regularization/regularization_harness.dart';
 import 'expenses_fixtures.dart';
@@ -22,14 +24,8 @@ Future<void> _openFilters(WidgetTester tester) async {
 Future<void> _pickDay(WidgetTester tester, String label, String day) async {
   await tester.tap(find.bySemanticsLabel(RegExp('^$label :')).last);
   await tester.pumpAndSettle();
-  await tester.tap(
-    find.descendant(
-      of: find.byType(CalendarDatePicker),
-      matching: find.text(day),
-    ),
-  );
-  await tester.tap(find.text('OK'));
-  await tester.pumpAndSettle();
+  final shown = wheelDate(tester);
+  await pickOnWheel(tester, DateTime(shown.year, shown.month, int.parse(day)));
 }
 
 void main() {
@@ -144,8 +140,8 @@ void main() {
       final (app, _) = await openExpenses(tester, MoneyRoutes.expenses);
       await _openFilters(tester);
       await tapText(tester, 'Annulées');
-      await tapText(tester, 'Avance sur fonds propres');
-      await tapText(tester, 'Résidence Roy');
+      await choose(tester, 'Règlement', 'Avance sur fonds propres');
+      await choose(tester, 'Bien', 'Résidence Roy');
       await tapText(tester, 'Appliquer les filtres');
       final query = app.api.calls.last.query!;
       expect(query['status'], 'cancelled');

@@ -29,6 +29,7 @@ Future<PartyChoice?> showPartyPicker(
   required String currency,
 }) => showAppSheet<PartyChoice>(
   context,
+  pinnedHeader: true,
   builder: (_) => PartyPicker(
     service: service,
     organization: organization,
@@ -84,10 +85,8 @@ class _PartyPickerState() extends State<PartyPicker> {
   );
 
   Widget _content(BuildContext context, PartyPickerViewModel viewModel) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return PinnedSheetBody(
+      header: [
         Semantics(
           header: true,
           child: Text('Tiers', style: Theme.of(context).textTheme.titleLarge),
@@ -101,40 +100,42 @@ class _PartyPickerState() extends State<PartyPicker> {
           suffix: const Icon(Icons.search_rounded),
         ),
         const SizedBox(height: AppSpacing.md),
-        SizedBox(
-          height: 320,
-          child: AsyncBody<PartyBalancePage>(
-            state: viewModel.state,
-            onRetry: viewModel.load,
-            skeleton: SkeletonKind.compact,
-            isEmpty: (page) => page.items.isEmpty,
-            emptyMessage: 'Aucun tiers ne correspond sur ce compte.',
-            builder: (context, page) => ListView(
-              children: [
-                RuledGroup(
-                  children: [
-                    for (final item in page.items)
-                      RegisterRow(
-                        title: item.party.displayName,
-                        amount: item.balance.text,
-                        subtitle:
-                            '${item.lines} ligne${item.lines > 1 ? 's' : ''}',
-                        onTap: () =>
-                            Navigator.of(context).pop((party: item.party)),
-                      ),
-                  ],
-                ),
-                if (page.hasMore) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  const InlineMessage(
-                    message: 'D’autres tiers existent : précisez le nom pour les afficher.',
-                    tone: PillTone.info,
-                  ),
+      ],
+      body: SizedBox(
+        height: 320,
+        child: AsyncBody<PartyBalancePage>(
+          state: viewModel.state,
+          onRetry: viewModel.load,
+          skeleton: SkeletonKind.compact,
+          isEmpty: (page) => page.items.isEmpty,
+          emptyMessage: 'Aucun tiers ne correspond sur ce compte.',
+          builder: (context, page) => ListView(
+            children: [
+              RuledGroup(
+                children: [
+                  for (final item in page.items)
+                    RegisterRow(
+                      title: item.party.displayName,
+                      amount: item.balance.text,
+                      subtitle:
+                          '${item.lines} ligne${item.lines > 1 ? 's' : ''}',
+                      onTap: () =>
+                          Navigator.of(context).pop((party: item.party)),
+                    ),
                 ],
+              ),
+              if (page.hasMore) ...[
+                const SizedBox(height: AppSpacing.md),
+                const InlineMessage(
+                  message: 'D’autres tiers existent : précisez le nom pour les afficher.',
+                  tone: PillTone.info,
+                ),
               ],
-            ),
+            ],
           ),
         ),
+      ),
+      footer: [
         const SizedBox(height: AppSpacing.sm),
         AppButton(
           label: 'Tous les tiers',

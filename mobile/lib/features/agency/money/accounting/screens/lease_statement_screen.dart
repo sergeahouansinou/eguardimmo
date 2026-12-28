@@ -6,11 +6,11 @@ import '../../../../../core/display/list_display_controller.dart';
 import '../../../../../core/routes/route_args.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/formatters.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../core/widgets/info_card.dart';
 import '../../../../../core/widgets/key_value_row.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
+import '../../../forms/select_field.dart';
 import '../../money_route_names.dart';
 import '../accounting_route_names.dart';
 import '../models/journal_line.dart';
@@ -180,30 +180,36 @@ class const _Controls({required final LeaseStatementViewModel viewModel})
         },
       ),
       const SizedBox(height: AppSpacing.sm),
-      ChipRow(
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.sm,
         children: [
-          AppChoiceChip(
-            label: 'Débit et crédit',
-            selected: viewModel.side == null,
-            onSelected: () => _apply(viewModel, clearSide: true),
+          Expanded(
+            child: SelectField<SideFilter?>(
+              label: 'Sens',
+              value: viewModel.side,
+              onChanged: (side) => side == null
+                  ? _apply(viewModel, clearSide: true)
+                  : _apply(viewModel, side: side),
+              options: [
+                const SelectOption(value: null, label: 'Débit et crédit'),
+                for (final side in SideFilter.values)
+                  SelectOption(value: side, label: side.label),
+              ],
+            ),
           ),
-          for (final side in SideFilter.values)
-            AppChoiceChip(
-              label: side.label,
-              selected: viewModel.side == side,
-              onSelected: () => _apply(viewModel, side: side),
+          Expanded(
+            child: SelectField<Lettering>(
+              label: 'Lettrage',
+              value: viewModel.lettering,
+              onChanged: (lettering) =>
+                  _apply(viewModel, lettering: lettering!),
+              options: [
+                for (final lettering in Lettering.values)
+                  SelectOption(value: lettering, label: lettering.label),
+              ],
             ),
-        ],
-      ),
-      const SizedBox(height: AppSpacing.sm),
-      ChipRow(
-        children: [
-          for (final lettering in Lettering.values)
-            AppChoiceChip(
-              label: lettering.label,
-              selected: viewModel.lettering == lettering,
-              onSelected: () => _apply(viewModel, lettering: lettering),
-            ),
+          ),
         ],
       ),
     ],

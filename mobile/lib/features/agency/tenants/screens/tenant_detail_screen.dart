@@ -10,8 +10,10 @@ import '../../kit/kit_dock.dart';
 import '../../kit/kit_frame.dart';
 import '../../kit/kit_sections.dart';
 import '../../kit/kit_style.dart';
+import '../../leases/models/lease_action_args.dart';
 import '../../money/rent/models/payment_commands.dart';
 import '../../money/rent/rent_route_names.dart';
+import '../../shared/lookup_models.dart';
 import '../../viewmodels/agency_access_viewmodels.dart';
 import '../models/opening_balance_args.dart';
 import '../models/tenant_detail.dart';
@@ -253,7 +255,18 @@ class _TenantDetailScreenState() extends State<TenantDetailScreen> {
                 onCollect: detail.currentLease == null
                     ? null
                     : () => _collect(detail),
-                onNewLease: () => _open(RouteName.agencyLeaseForm),
+                onNewLease: () => _open(
+                  RouteName.agencyLeaseForm,
+                  arguments: LeaseFormArgs(
+                    tenant: PartyOption(
+                      id: detail.profile.id,
+                      name: detail.profile.displayName,
+                      kind: detail.profile.kind.key,
+                      email: email,
+                      phone: phone,
+                    ),
+                  ),
+                ),
               ),
               TenantTabBar(
                 labels: TenantTabs.labels,

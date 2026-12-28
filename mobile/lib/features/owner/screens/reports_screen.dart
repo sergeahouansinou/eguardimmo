@@ -64,26 +64,51 @@ class _ReportsScreenState() extends State<ReportsScreen> {
   Widget build(BuildContext context) {
     final viewModel = context.watch<ReportsViewModel>();
     final pdf = context.watch<ReportPdfViewModel>();
-    return FinanceRoot(
+    final hasReports = viewModel.state.dataOrNull?.isNotEmpty ?? false;
+    return SpaceRoot(
       subtitle: 'Espace propriétaire',
       title: 'Relevés',
-      actionIcon: HomeIcons.filter,
-      actionLabel: 'Filtres',
-      onAction: () => showReportFilters(context, viewModel),
-      titleAction: StatusSelect<ReportStatusFilter>(
-        label: 'Filtrer par statut',
-        selected: viewModel.status,
-        neutral: ReportStatusFilter.all,
-        onSelected: viewModel.setStatus,
-        options: [
-          for (final filter in ReportStatusFilter.values)
-            StatusOption(
-              value: filter,
-              label: filter.label,
-              count: viewModel.countOf(filter),
+      titleAction: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StatusSelect<ReportStatusFilter>(
+            label: 'Filtrer par statut',
+            selected: viewModel.status,
+            neutral: ReportStatusFilter.all,
+            onSelected: viewModel.setStatus,
+            options: [
+              for (final filter in ReportStatusFilter.values)
+                StatusOption(
+                  value: filter,
+                  label: filter.label,
+                  count: viewModel.countOf(filter),
+                ),
+            ],
+          ),
+          Badge(
+            isLabelVisible: viewModel.hasActiveFilter,
+            smallSize: 8,
+            backgroundColor: HomeColors.accent,
+            child: SpIconButton(
+              icon: HomeIcons.filter,
+              label: 'Filtres',
+              onPressed: () => showReportFilters(context, viewModel),
             ),
+          ),
         ],
       ),
+      pinned: [
+        if (hasReports)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+            child: SpSearch(
+              controller: _search,
+              hint: 'Rechercher un mois ou un numéro…',
+              label: 'Rechercher un relevé',
+              onChanged: viewModel.setQuery,
+            ),
+          ),
+      ],
       body: AsyncBody<List<ReportSummary>>(
         skeleton: SkeletonKind.list,
         state: viewModel.state,
@@ -113,12 +138,6 @@ class _ReportsScreenState() extends State<ReportsScreen> {
                     ),
                   ],
                 ),
-              SpSearch(
-                controller: _search,
-                hint: 'Rechercher un mois ou un numéro…',
-                label: 'Rechercher un relevé',
-                onChanged: viewModel.setQuery,
-              ),
               if (visible.isEmpty)
                 const SpEmpty(
                   icon: FinanceIcons.emptyReports,

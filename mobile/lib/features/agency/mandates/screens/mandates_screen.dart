@@ -149,6 +149,21 @@ class _MandatesScreenState() extends State<MandatesScreen> {
               ],
             ),
           ),
+          if (all != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                KitLayout.gutter,
+                0,
+                KitLayout.gutter,
+                6,
+              ),
+              child: KitSearchField(
+                controller: _search,
+                onChanged: (value) => setState(() => _query = value),
+                hint: 'Propriétaire, référence, logement…',
+                semanticLabel: 'Rechercher un mandat',
+              ),
+            ),
           Expanded(
             child: AsyncBody<List<Mandate>>(
               state: viewModel.state,
@@ -192,12 +207,6 @@ class _MandatesScreenState() extends State<MandatesScreen> {
                           label: 'Échéances à 90 j',
                         ),
                       ],
-                    ),
-                    KitSearchField(
-                      controller: _search,
-                      onChanged: (value) => setState(() => _query = value),
-                      hint: 'Propriétaire, référence, logement…',
-                      semanticLabel: 'Rechercher un mandat',
                     ),
                     if (shown.isEmpty)
                       mandates.isEmpty && canWrite

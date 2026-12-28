@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_sheet.dart';
-import '../../../../../core/widgets/form_sheet.dart';
+import '../../../forms/select_field.dart';
 import '../models/bank_enums.dart';
 
 Future<IgnoreReason?> askIgnoreReason(BuildContext context) =>
@@ -32,14 +31,13 @@ class _IgnoreFormState() extends State<_IgnoreForm> {
         'Un mouvement ignoré n’est plus proposé au pointage ; vous pourrez le restaurer.',
         style: Theme.of(context).textTheme.bodyMedium,
       ),
-      ChoiceWrap(
-        children: [
+      SelectField<IgnoreReason>(
+        label: 'Motif',
+        value: _reason,
+        onChanged: (reason) => setState(() => _reason = reason),
+        options: [
           for (final reason in IgnoreReason.values)
-            AppChoiceChip(
-              label: reason.label,
-              selected: _reason == reason,
-              onSelected: () => setState(() => _reason = reason),
-            ),
+            SelectOption(value: reason, label: reason.label),
         ],
       ),
       AppButton(

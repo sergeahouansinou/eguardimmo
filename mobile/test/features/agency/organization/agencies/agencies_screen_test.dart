@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/core/services/api_exception.dart';
 import 'package:eguardimmo/core/widgets/skeleton.dart';
 import 'package:eguardimmo/features/agency/organization/agencies/screens/agencies_screen.dart';
 import 'package:eguardimmo/features/agency/organization/agencies/viewmodels/agencies_viewmodel.dart';
@@ -75,7 +76,7 @@ void main() {
       await _pump(tester);
       expect(find.textContaining('ientôt'), findsNothing);
       expect(find.text('Suspendue'), findsNothing);
-      expect(find.text('Désactivée'), findsNothing);
+      expect(find.text('Masquée'), findsNothing);
     });
 
     testWidgets('chargement : squelette puis liste', (tester) async {
@@ -153,6 +154,18 @@ void main() {
   });
 
   group('Recherche et filtre', () {
+    testWidgets('titre et recherche restent hors du défilement', (
+      tester,
+    ) async {
+      await _pump(tester);
+      for (final fixed in [find.text('Mes agences'), find.byType(TextField)]) {
+        expect(
+          find.ancestor(of: fixed, matching: find.byType(ListView)),
+          findsNothing,
+        );
+      }
+    });
+
     testWidgets('la recherche réduit la liste puis affiche le vide', (
       tester,
     ) async {
@@ -166,19 +179,42 @@ void main() {
       expect(find.text('Aucune agence trouvée'), findsOneWidget);
     });
 
-    testWidgets('le filtre « Désactivées » est vide : le serveur n’en connaît '
-        'aucune', (tester) async {
-      await _pump(tester);
+    testWidgets('les filtres suivent la visibilité publique du serveur', (
+      tester,
+    ) async {
+      await _pump(tester, backend: AgenciesBackend(listed: {portId: true}));
       await tester.tap(find.text('Toutes'));
       await tester.pumpAndSettle();
-      expect(find.text('Visibles'), findsOneWidget);
-      await _confirm(tester, 'Désactivées');
-      expect(find.text('Aucune agence trouvée'), findsOneWidget);
-      await tester.tap(find.text('Désactivées'));
+      await _confirm(tester, 'Masquées');
+      expect(find.text('Boissy Immobilier'), findsOneWidget);
+      expect(_tile('Agence du Port'), findsNothing);
+      expect(find.text('SCI Les Acacias'), findsNothing);
+      await tester.tap(find.text('Masquées'));
       await tester.pumpAndSettle();
       await _confirm(tester, 'Visibles');
       expect(_tile('Agence du Port'), findsOneWidget);
-      expect(find.text('Carrières Gestion'), findsOneWidget);
+      expect(find.text('Boissy Immobilier'), findsNothing);
+    });
+
+    testWidgets('visibilité illisible : erreur et nouvel essai, pas de liste '
+        'trompeuse', (tester) async {
+      var offline = true;
+      await _pump(
+        tester,
+        backend: AgenciesBackend(
+          onCall: (call) => offline && call.path.endsWith('/public-profile')
+              ? networkFailure()
+              : null,
+        ),
+      );
+      await tester.tap(find.text('Toutes'));
+      await tester.pumpAndSettle();
+      await _confirm(tester, 'Masquées');
+      expect(find.text('Réessayer'), findsOneWidget);
+      expect(find.text('Aucune agence trouvée'), findsNothing);
+      offline = false;
+      await _confirm(tester, 'Réessayer');
+      expect(find.text('Boissy Immobilier'), findsOneWidget);
     });
   });
 
@@ -295,25 +331,50 @@ void main() {
       );
     });
 
-    testWidgets(
-      'le serveur ne la gère pas : message honnête, aucune écriture',
-      (tester) async {
-        final app = await _pump(tester);
+    for (final (listed, confirm, sent) in [
+      (true, 'Masquer', false),
+      (false, 'Rendre visible', true),
+    ]) {
+      testWidgets('« $confirm » : écrit la visibilité sur le serveur', (
+        tester,
+      ) async {
+        final app = await _pump(
+          tester,
+          backend: AgenciesBackend(listed: {portId: listed}),
+        );
         await tester.tap(
           find.byTooltip('Visibilité publique de Agence du Port'),
         );
         await tester.pumpAndSettle();
-        expect(
-          find.text(
-            'Voulez-vous désactiver cette agence ? Elle ne sera plus visible publiquement.',
-          ),
-          findsOneWidget,
-        );
-        await _confirm(tester, 'Désactiver');
-        expect(find.text(AgenciesScreen.visibilityLimit), findsOneWidget);
-        expect(find.text('Désactivée'), findsNothing);
         expect(app.writes(), isEmpty);
-      },
-    );
+        await _confirm(tester, confirm);
+        final put = app.writes().single;
+        expect(put.method, 'PUT');
+        expect(put.path, '/org/$portId/public-profile');
+        expect(put.body, {
+          'listed': sent,
+          'show_phone': true,
+          'show_email': false,
+        });
+      });
+    }
+
+    testWidgets('refus du serveur : message affiché', (tester) async {
+      await _pump(
+        tester,
+        backend: AgenciesBackend(
+          onCall: (call) => call.method == 'PUT'
+              ? const ApiException(
+                  message: 'Complétez l’identité légale.',
+                  statusCode: 422,
+                )
+              : null,
+        ),
+      );
+      await tester.tap(find.byTooltip('Visibilité publique de Agence du Port'));
+      await tester.pumpAndSettle();
+      await _confirm(tester, 'Rendre visible');
+      expect(find.text('Complétez l’identité légale.'), findsOneWidget);
+    });
   });
 }

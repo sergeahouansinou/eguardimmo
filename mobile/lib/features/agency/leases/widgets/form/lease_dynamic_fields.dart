@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/formatters.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
-import '../../../../../core/widgets/form_sheet.dart';
 import '../../../forms/date_field.dart';
 import '../../../forms/number_input.dart';
 import '../../../forms/select_field.dart';
 import '../../../forms/toggle_field.dart';
+import '../../../properties/widgets/multi_select_field.dart';
 import '../../models/lease_regime.dart';
 import 'lease_text_field.dart';
 
@@ -201,33 +200,21 @@ class const _Multi({
   required final ValueChanged<List<String>> onChanged,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: AppSpacing.sm,
-    children: [
-      Text(label, style: Theme.of(context).textTheme.labelLarge),
-      ChoiceWrap(
-        children: [
-          for (final option in field.options)
-            AppChoiceChip(
-              label: option.label,
-              selected: selected.contains(option.key),
-              onSelected: () => onChanged([
-                for (final candidate in field.options)
-                  if (candidate.key == option.key
-                      ? !selected.contains(candidate.key)
-                      : selected.contains(candidate.key))
-                    candidate.key,
-              ]),
-            ),
-        ],
-      ),
-      if (errorText case final message?)
-        Text(
-          message,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: Theme.of(context).colorScheme.error),
-        ),
+  Widget build(BuildContext context) => MultiSelectField<String>(
+    label: label,
+    errorText: errorText,
+    options: [
+      for (final option in field.options)
+        SelectOption(value: option.key, label: option.label),
     ],
+    selected: selected,
+    onToggle: (key) {
+      final next = {...selected};
+      if (!next.remove(key)) next.add(key);
+      onChanged([
+        for (final option in field.options)
+          if (next.contains(option.key)) option.key,
+      ]);
+    },
   );
 }

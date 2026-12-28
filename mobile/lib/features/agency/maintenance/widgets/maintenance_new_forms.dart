@@ -98,13 +98,7 @@ List<Widget> interventionFields(
     hint: 'Ex. Cellier',
     maxLength: 80,
   ),
-  const NewTextField(
-    field: NewField.due,
-    label: 'Échéance',
-    hint: 'JJ/MM/AAAA',
-    maxLength: 10,
-    keyboardType: TextInputType.datetime,
-  ),
+  const NewDayField(field: NewField.due, label: 'Échéance'),
   NewPrioritySegments(
     selected: model.priority,
     onSelected: model.selectPriority,
@@ -177,20 +171,8 @@ List<Widget> equipmentFields(
       if (picked != null) model.selectCategory(picked);
     },
   ),
-  const NewTextField(
-    field: NewField.installed,
-    label: 'Date d’installation',
-    hint: 'JJ/MM/AAAA',
-    maxLength: 10,
-    keyboardType: TextInputType.datetime,
-  ),
-  const NewTextField(
-    field: NewField.warranty,
-    label: 'Fin de garantie',
-    hint: 'JJ/MM/AAAA',
-    maxLength: 10,
-    keyboardType: TextInputType.datetime,
-  ),
+  const NewDayField(field: NewField.installed, label: 'Date d’installation'),
+  const NewDayField(field: NewField.warranty, label: 'Fin de garantie'),
   const NewTextField(
     field: NewField.notes,
     label: 'Notes',

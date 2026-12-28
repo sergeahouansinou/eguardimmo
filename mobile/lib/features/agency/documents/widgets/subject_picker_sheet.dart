@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/async_body.dart';
 import '../../../../core/widgets/compact_row.dart';
-import '../../../../core/widgets/form_sheet.dart';
 import '../../../../core/widgets/ruled.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../forms/select_field.dart';
 import '../models/document_kinds.dart';
 import '../models/subject_option.dart';
 import '../services/subject_search_service.dart';
@@ -24,6 +23,7 @@ Future<SubjectOption?> showSubjectPicker(
   required List<SubjectType> types,
 }) => showAppSheet<SubjectOption>(
   context,
+  pinnedHeader: true,
   builder: (_) => SubjectPickerSheet(
     service: service,
     organization: organization,
@@ -59,10 +59,8 @@ class _SubjectPickerSheetState() extends State<SubjectPickerSheet> {
     final theme = Theme.of(context);
     return ListenableBuilder(
       listenable: _viewModel,
-      builder: (context, _) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      builder: (context, _) => PinnedSheetBody(
+        header: [
           Semantics(
             header: true,
             child: Text(
@@ -72,15 +70,16 @@ class _SubjectPickerSheetState() extends State<SubjectPickerSheet> {
           ),
           const SizedBox(height: AppSpacing.md),
           if (widget.types.length > 1) ...[
-            ChoiceWrap(
-              children: [
+            SelectField<SubjectType>(
+              label: 'Type de rattachement',
+              options: [
                 for (final type in widget.types)
-                  AppChoiceChip(
-                    label: type.label,
-                    selected: type == _viewModel.type,
-                    onSelected: () => _viewModel.setType(type),
-                  ),
+                  SelectOption(value: type, label: type.label),
               ],
+              value: _viewModel.type,
+              onChanged: (type) {
+                if (type != null) _viewModel.setType(type);
+              },
             ),
             const SizedBox(height: AppSpacing.md),
           ],
@@ -96,41 +95,41 @@ class _SubjectPickerSheetState() extends State<SubjectPickerSheet> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            height: 300,
-            child: AsyncBody<SubjectResults>(
-              state: _viewModel.state,
-              onRetry: _viewModel.load,
-              skeleton: SkeletonKind.list,
-              isEmpty: (results) => results.options.isEmpty,
-              emptyMessage: 'Aucun résultat pour cette recherche.',
-              builder: (context, results) => ListView(
-                children: [
-                  for (var i = 0; i < results.options.length; i++)
-                    RuledItem(
-                      position: RuledPosition.of(i, results.options.length),
-                      child: CompactRow(
-                        title: results.options[i].label,
-                        subtitle: results.options[i].detail,
-                        onTap: () =>
-                            Navigator.of(context).pop(results.options[i]),
+        ],
+        body: SizedBox(
+          height: 300,
+          child: AsyncBody<SubjectResults>(
+            state: _viewModel.state,
+            onRetry: _viewModel.load,
+            skeleton: SkeletonKind.list,
+            isEmpty: (results) => results.options.isEmpty,
+            emptyMessage: 'Aucun résultat pour cette recherche.',
+            builder: (context, results) => ListView(
+              children: [
+                for (var i = 0; i < results.options.length; i++)
+                  RuledItem(
+                    position: RuledPosition.of(i, results.options.length),
+                    child: CompactRow(
+                      title: results.options[i].label,
+                      subtitle: results.options[i].detail,
+                      onTap: () =>
+                          Navigator.of(context).pop(results.options[i]),
+                    ),
+                  ),
+                if (results.hasMore)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: Text(
+                      'Seuls les ${SubjectSearchService.pageSize} premiers résultats s’affichent : précisez la recherche.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: context.palette.textMuted,
                       ),
                     ),
-                  if (results.hasMore)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm),
-                      child: Text(
-                        'Seuls les ${SubjectSearchService.pageSize} premiers résultats s’affichent : précisez la recherche.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: context.palette.textMuted,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

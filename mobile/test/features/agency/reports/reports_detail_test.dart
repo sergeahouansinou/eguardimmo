@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/api_fixtures.dart';
 import '../../../helpers/fakes.dart';
+import '../money/select_helper.dart';
 import 'reports_harness.dart';
 
 const _tall = Size(390, 2400);
@@ -54,7 +55,7 @@ void main() {
       expect(find.text('Oct. 2026'), findsOneWidget);
       expect(find.text(_money('3 625,00')), findsOneWidget);
       expect(find.text('Total'), findsOneWidget);
-      expect(find.text('Exporter'), findsOneWidget);
+      expect(find.byTooltip('Exporter'), findsOneWidget);
       expect(find.text('Publier'), findsNothing);
     });
 
@@ -166,12 +167,12 @@ void main() {
         size: _tall,
       );
       expect(callsTo(app, 'GET', '/finance/aging'), isEmpty);
-      await _tapText(tester, 'Impayés');
+      await choose(tester, 'Type de rapport', 'Impayés');
       expect(find.text('Impayés par ancienneté'), findsOneWidget);
       expect(callsTo(app, 'GET', '/finance/aging'), hasLength(1));
-      await _tapText(tester, 'Occupation');
+      await choose(tester, 'Type de rapport', 'Occupation');
       expect(find.text('Occupation des lots'), findsOneWidget);
-      await _tapText(tester, 'Compte rendu');
+      await choose(tester, 'Type de rapport', 'Compte rendu');
       expect(find.text('William Gimenez'), findsOneWidget);
     });
 
@@ -185,7 +186,7 @@ void main() {
         id: null,
         size: _tall,
       );
-      await _tapText(tester, 'Compte rendu');
+      await choose(tester, 'Type de rapport', 'Compte rendu');
       expect(find.text('Aucun compte rendu'), findsOneWidget);
       expect(find.text('Générer'), findsNothing);
     });
@@ -207,29 +208,27 @@ void main() {
       expect(app.sharer.shared.single.bytes, csvBytes);
     });
 
-    for (final (kind, label, message) in [
-      (ReportKind.aging, 'Balance âgée (CSV)', ReportExports.agingUnavailable),
-      (
-        ReportKind.occupancy,
-        'Taux d’occupation (CSV)',
-        ReportExports.occupancyUnavailable,
-      ),
-    ]) {
-      testWidgets('export ${kind.label} : indisponible, annoncé sans faux '
-          'succès', (tester) async {
-        final app = await pumpReports(
-          tester,
-          screen: Screen.report,
-          kind: kind,
-          size: _tall,
-        );
-        await _openExport(tester);
-        await _tapText(tester, label);
-        expect(app.sharer.shared, isEmpty);
-        expect(find.text(message), findsOneWidget);
-        expect(find.textContaining('Export prêt'), findsNothing);
-      });
-    }
+    testWidgets('occupation : aucun export proposé', (tester) async {
+      await pumpReports(
+        tester,
+        screen: Screen.report,
+        kind: ReportKind.occupancy,
+        size: _tall,
+      );
+      expect(find.byTooltip('Exporter'), findsNothing);
+      expect(find.text('Exporter'), findsNothing);
+    });
+
+    testWidgets('balance âgée : aucun export proposé', (tester) async {
+      await pumpReports(
+        tester,
+        screen: Screen.report,
+        kind: ReportKind.aging,
+        size: _tall,
+      );
+      expect(find.byTooltip('Exporter'), findsNothing);
+      expect(find.text('Exporter'), findsNothing);
+    });
 
     for (final kind in [
       ReportKind.revenue,
@@ -567,14 +566,20 @@ void main() {
       expect(find.text(ReportExports.twoFactor), findsOneWidget);
     });
 
-    testWidgets('relevé du compte propriétaire : indisponible, annoncé', (
+    testWidgets('relevé du compte propriétaire : fichier du serveur', (
       tester,
     ) async {
       final app = await pumpReports(tester, screen: Screen.report, size: _tall);
       await _openExport(tester);
       await _tapText(tester, 'Relevé du compte propriétaire (CSV)');
-      expect(app.sharer.shared, isEmpty);
-      expect(find.text(ReportExports.statementUnavailable), findsOneWidget);
+      expect(app.sharer.shared.single.mimeType, 'text/csv');
+      expect(app.sharer.shared.single.bytes, csvBytes);
+      final call = app.api.calls.lastWhere((c) => c.method == 'DOWNLOAD');
+      final uri = Uri.parse(call.path);
+      expect(uri.path, endsWith('/reporting/mandants/$mandantId/statement'));
+      expect(uri.queryParameters['format'], 'csv');
+      expect(uri.queryParameters['from'], matches(r'^\d{4}-\d{2}-\d{2}$'));
+      expect(uri.queryParameters['to'], matches(r'^\d{4}-\d{2}-\d{2}$'));
     });
 
     testWidgets('fiche introuvable : erreur et nouvel essai', (tester) async {

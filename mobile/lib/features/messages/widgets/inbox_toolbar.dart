@@ -58,19 +58,24 @@ class _InboxToolbarState() extends State<InboxToolbar> {
         spacing: 8,
         children: [
           if (kinds.length > 1)
-            PlancheSegments<ThreadKind>(
-              label: 'Type de conversation',
-              selected: viewModel.kind ?? kinds.first,
-              onSelected: viewModel.selectKind,
-              options: [
-                for (final kind in kinds)
-                  (
-                    kind,
-                    (viewModel.unread?.of(kind.wire) ?? 0) > 0
-                        ? '${kind.label} (${viewModel.unread?.of(kind.wire)})'
-                        : kind.label,
-                  ),
-              ],
+            Align(
+              alignment: Alignment.centerLeft,
+              child: PlancheStatusFilter<ThreadKind>(
+                label: 'Type de conversation',
+                height: 44,
+                maxWidth: 220,
+                selected: viewModel.kind ?? kinds.first,
+                onSelected: viewModel.selectKind,
+                options: [
+                  for (final kind in kinds)
+                    PlancheStatusOption(
+                      value: kind,
+                      label: (viewModel.unread?.of(kind.wire) ?? 0) > 0
+                          ? '${kind.label} (${viewModel.unread?.of(kind.wire)})'
+                          : kind.label,
+                    ),
+                ],
+              ),
             ),
           Row(
             spacing: 8,

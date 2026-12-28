@@ -7,7 +7,6 @@ import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
 import 'package:eguardimmo/core/services/attachment_picker.dart';
 import 'package:eguardimmo/core/utils/formatters.dart';
-import 'package:eguardimmo/features/owner/viewmodels/payouts_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,7 +46,7 @@ FakeHandler _withAccount(String fixture) =>
     : ownerFinanceApi(call);
 
 Finder _option(String label) => find.descendant(
-  of: find.byType(PopupMenuItem<PayoutFilter>),
+  of: find.byType(PopupMenuItem<int>),
   matching: find.text(label),
 );
 

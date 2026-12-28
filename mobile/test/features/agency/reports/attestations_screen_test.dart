@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/api_fixtures.dart';
+import '../money/select_helper.dart';
 import 'reports_harness.dart';
 
 const _tall = Size(390, 2400);
@@ -106,7 +107,7 @@ void main() {
         lease: leaseId,
         size: _tall,
       );
-      await _tapText(tester, 'Attestation de domicile');
+      await choose(tester, 'Type d’attestation', 'Attestation de domicile');
       expect(find.text('Situation à la date du jour'), findsOneWidget);
       expect(find.text('Mois dernier'), findsNothing);
     });

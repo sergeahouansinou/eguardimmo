@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../../../core/utils/formatters.dart';
+import '../../../../widgets/choice_select.dart';
 import '../../../common/models/charges_enums.dart';
 import '../../models/expense_draft.dart';
 import '../../viewmodels/expense_form_controller.dart';
 import '../expense_icons.dart';
 import '../expense_text.dart';
 import '../proof_tiles.dart';
-import 'choice_widgets.dart';
 import 'fieldset.dart';
 
 /// Règlement et justificatif. Le justificatif s'affiche dès qu'il est exigé,
@@ -36,14 +36,13 @@ class const SettlementCard({
             required: true,
             bleed: true,
             error: errors.settlement,
-            child: ChipScroller(
-              children: [
+            child: ChoiceSelect<ExpenseSettlement>(
+              label: 'Mode de règlement',
+              value: draft.settlement,
+              onChanged: (value) => form.edit((d) => d.settlement = value),
+              options: [
                 for (final settlement in form.settlements)
-                  ExpenseChip(
-                    label: ExpenseText.settlement(settlement),
-                    selected: draft.settlement == settlement,
-                    onTap: () => form.edit((d) => d.settlement = settlement),
-                  ),
+                  (settlement, ExpenseText.settlement(settlement)),
               ],
             ),
           ),

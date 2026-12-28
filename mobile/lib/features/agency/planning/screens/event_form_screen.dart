@@ -6,13 +6,12 @@ import '../../../../core/services/app_clock.dart';
 import '../../../../core/state/idempotent_writes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/async_body.dart';
-import '../../../../core/widgets/form_sheet.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/status_pill.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
+import '../../forms/select_field.dart';
 import '../models/planning_drafts.dart';
 import '../models/planning_enums.dart';
 import '../models/planning_event.dart';
@@ -160,7 +159,6 @@ class _EventFormState() extends State<_EventForm> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<EventFormViewModel>();
-    final theme = Theme.of(context);
     final recurring =
         widget.initial != null &&
         (widget.initial!.isRecurring || _recurrence != Recurrence.none);
@@ -181,17 +179,14 @@ class _EventFormState() extends State<_EventForm> {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                   ],
-                  Text('Type', style: theme.textTheme.labelLarge),
-                  const SizedBox(height: AppSpacing.sm),
-                  ChoiceWrap(
-                    children: [
+                  SelectField<EventKind>(
+                    label: 'Type',
+                    value: _kind,
+                    options: [
                       for (final kind in EventKind.values)
-                        AppChoiceChip(
-                          label: kind.label,
-                          selected: kind == _kind,
-                          onSelected: () => setState(() => _kind = kind),
-                        ),
+                        SelectOption(value: kind, label: kind.label),
                     ],
+                    onChanged: (kind) => setState(() => _kind = kind ?? _kind),
                   ),
                   ServerFieldError(errors: _server, field: 'kind'),
                   const SizedBox(height: AppSpacing.lg),
@@ -214,45 +209,37 @@ class _EventFormState() extends State<_EventForm> {
                   ),
                   ServerFieldError(errors: _server, field: 'starts_on'),
                   const SizedBox(height: AppSpacing.lg),
-                  Text('Horaire', style: theme.textTheme.labelLarge),
-                  const SizedBox(height: AppSpacing.sm),
-                  ChoiceWrap(
-                    children: [
-                      AppChoiceChip(
-                        label: 'Toute la journée',
-                        selected: _allDay,
-                        onSelected: () => setState(() => _allDay = !_allDay),
-                      ),
-                      if (!_allDay)
-                        AppButton(
-                          label: _time == null ? 'Choisir l’heure' : 'À $_time',
-                          style: AppButtonStyle.outline,
-                          onPressed: () async {
-                            final picked = await pickTime(
-                              context,
-                              initial: _time,
-                            );
-                            if (picked != null) setState(() => _time = picked);
-                          },
-                        ),
-                    ],
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _allDay,
+                    title: const Text('Toute la journée'),
+                    onChanged: (value) => setState(() => _allDay = value),
                   ),
+                  if (!_allDay)
+                    PickerField(
+                      label: 'Heure',
+                      value: _time == null ? 'Choisir l’heure' : 'À $_time',
+                      onPressed: () async {
+                        final picked = await pickTime(context, initial: _time);
+                        if (picked != null) setState(() => _time = picked);
+                      },
+                    ),
                   ServerFieldError(errors: _server, field: 'start_time'),
                   const SizedBox(height: AppSpacing.lg),
-                  Text('Récurrence', style: theme.textTheme.labelLarge),
-                  const SizedBox(height: AppSpacing.sm),
-                  ChoiceWrap(
-                    children: [
+                  SelectField<Recurrence>(
+                    label: 'Récurrence',
+                    value: _recurrence,
+                    options: [
                       for (final recurrence in Recurrence.values)
-                        AppChoiceChip(
+                        SelectOption(
+                          value: recurrence,
                           label: recurrence.label,
-                          selected: recurrence == _recurrence,
-                          onSelected: () => setState(() {
-                            _recurrence = recurrence;
-                            if (recurrence == Recurrence.none) _until = null;
-                          }),
                         ),
                     ],
+                    onChanged: (recurrence) => setState(() {
+                      _recurrence = recurrence ?? _recurrence;
+                      if (_recurrence == Recurrence.none) _until = null;
+                    }),
                   ),
                   ServerFieldError(errors: _server, field: 'recurrence'),
                   if (_recurrence != Recurrence.none) ...[
@@ -275,17 +262,17 @@ class _EventFormState() extends State<_EventForm> {
                   ],
                   ServerFieldError(errors: _server, field: 'recurrence_until'),
                   const SizedBox(height: AppSpacing.lg),
-                  Text('Rappel', style: theme.textTheme.labelLarge),
-                  const SizedBox(height: AppSpacing.sm),
-                  ChoiceWrap(
-                    children: [
+                  SelectField<int?>(
+                    label: 'Rappel',
+                    value: _reminder,
+                    options: [
                       for (final minutes in const [null, 60, 1440])
-                        AppChoiceChip(
+                        SelectOption(
+                          value: minutes,
                           label: reminderLabel(minutes),
-                          selected: minutes == _reminder,
-                          onSelected: () => setState(() => _reminder = minutes),
                         ),
                     ],
+                    onChanged: (minutes) => setState(() => _reminder = minutes),
                   ),
                   ServerFieldError(
                     errors: _server,

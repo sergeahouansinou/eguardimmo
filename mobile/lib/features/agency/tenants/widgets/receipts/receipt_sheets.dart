@@ -81,7 +81,7 @@ Future<ReminderChoice?> showReceiptReminders(
 }) => showKitSheet<ReminderChoice>(
   context,
   builder: (sheet) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+    padding: const EdgeInsets.fromLTRB(10, 12, 10, 14),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../planning/widgets/planning_body.dart';
 import '../../planning/widgets/planning_support.dart';
+import '../../planning/widgets/planning_title.dart';
 import '../../shared/planche/planche.dart';
 import '../models/housekeeping_enums.dart';
 import '../viewmodels/housekeeping_overview_viewmodel.dart';
@@ -34,10 +35,6 @@ class _EntretiensScreenState() extends State<EntretiensScreen> {
     final onTasks = viewModel.tab == HousekeepingTab.tasks;
     return PlanchePage(
       header: HousekeepingListHeader(
-        addTooltip: 'Nouvelle tâche d’entretien',
-        onAdd: canManage && onTasks
-            ? () => openCleaningForm(context, viewModel)
-            : null,
         onAutoAssign: canManage
             ? () => runAutoAssign(context, viewModel)
             : null,
@@ -45,8 +42,12 @@ class _EntretiensScreenState() extends State<EntretiensScreen> {
       filters: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PlancheBigTitle(
+          PlanningTitle(
             title: 'Entretiens',
+            addTooltip: 'Nouvelle tâche d’entretien',
+            onAdd: canManage && onTasks
+                ? () => openCleaningForm(context, viewModel)
+                : null,
             trailing: onTasks
                 ? PlancheStatusFilter<CleaningStatus?>(
                     options: statusOptions(),
@@ -64,7 +65,7 @@ class _EntretiensScreenState() extends State<EntretiensScreen> {
           ),
           if (onTasks)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
               child: PlancheSearchField(
                 controller: _search,
                 hint: 'Logement, assigné, référence…',

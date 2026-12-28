@@ -4,11 +4,11 @@ import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_choice_chip.dart';
-import '../../../../core/widgets/form_sheet.dart';
+import '../../../../core/widgets/date_wheel.dart';
 import '../../../../core/widgets/key_value_row.dart';
 import '../../../../core/widgets/section_card.dart';
 import '../../compliance/widgets/form_fields.dart' show SelectField;
+import '../../forms/select_field.dart' as forms;
 import '../models/attestation.dart';
 import '../viewmodels/attestations_viewmodel.dart';
 
@@ -25,7 +25,7 @@ class const AttestationForm({
     required DateTime initial,
     required DateTime first,
     required DateTime last,
-  }) => showDatePicker(
+  }) => showWheelDate(
     context: context,
     initialDate: initial.isBefore(first)
         ? first
@@ -72,15 +72,13 @@ class const AttestationForm({
               ),
             ],
           ),
-        Text('Type d’attestation', style: theme.textTheme.labelLarge),
-        ChoiceWrap(
-          children: [
+        forms.SelectField<AttestationType>(
+          label: 'Type d’attestation',
+          value: viewModel.type,
+          onChanged: (type) => viewModel.selectType(type!),
+          options: [
             for (final type in AttestationType.values)
-              AppChoiceChip(
-                label: type.label,
-                selected: type == viewModel.type,
-                onSelected: () => viewModel.selectType(type),
-              ),
+              forms.SelectOption(value: type, label: type.label),
           ],
         ),
         Text(

@@ -12,6 +12,8 @@ import '../../kit/kit_frame.dart';
 import '../../kit/kit_overlays.dart';
 import '../../kit/kit_sections.dart';
 import '../../kit/kit_style.dart';
+import '../../leases/models/lease_action_args.dart';
+import '../../shared/lookup_models.dart';
 import '../../viewmodels/agency_access_viewmodels.dart';
 import '../models/tenant_summary.dart';
 import '../viewmodels/tenants_list_viewmodel.dart';
@@ -82,78 +84,116 @@ class _TenantsScreenState() extends State<TenantsScreen> {
         state: viewModel.state,
         onRetry: viewModel.load,
         skeleton: SkeletonKind.list,
-        builder: (context, _) => KitList(
-          gap: 10,
-          onRefresh: viewModel.load,
-          children: [
-            _Headline(
-              total: viewModel.all.length,
-              overdue: viewModel.lateCount,
-            ),
-            Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: KitSearchField(
-                    controller: _query,
-                    hint: 'Rechercher un locataire…',
-                    semanticLabel: 'Rechercher un locataire',
-                    onChanged: viewModel.search,
-                  ),
+        builder: (context, _) {
+          // Texte très agrandi : la phrase figée ne laisserait rien à la liste.
+          final pinHeadline = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+          final headline = _Headline(
+            total: viewModel.all.length,
+            overdue: viewModel.lateCount,
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  KitLayout.gutter,
+                  4,
+                  KitLayout.gutter,
+                  10,
                 ),
-                KitStatusSelect(
-                  label: 'Filtrer par statut',
-                  selected: viewModel.filter.index,
-                  options: [
-                    for (final filter in TenantFilter.values)
-                      KitSelectOption(
-                        label: filter.label,
-                        count: viewModel.count(filter),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 10,
+                  children: [
+                    if (pinHeadline) headline,
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: KitSearchField(
+                            controller: _query,
+                            hint: 'Rechercher un locataire…',
+                            semanticLabel: 'Rechercher un locataire',
+                            onChanged: viewModel.search,
+                          ),
+                        ),
+                        KitStatusSelect(
+                          label: 'Filtrer par statut',
+                          selected: viewModel.filter.index,
+                          options: [
+                            for (final filter in TenantFilter.values)
+                              KitSelectOption(
+                                label: filter.label,
+                                count: viewModel.count(filter),
+                              ),
+                          ],
+                          onSelected: (index) =>
+                              viewModel.setFilter(TenantFilter.values[index]),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: KitList(
+                  gap: 10,
+                  onRefresh: viewModel.load,
+                  children: [
+                    if (!pinHeadline) headline,
+                    if (viewModel.visible.isEmpty)
+                      const KitEmpty(
+                        title: 'Aucun locataire trouvé',
+                        message: 'Modifiez votre recherche ou le filtre.',
+                      )
+                    else
+                      KitRegister(
+                        radius: 12,
+                        children: [
+                          for (final tenant in viewModel.visible)
+                            TenantListRow(
+                              key: ValueKey(tenant.id),
+                              tenant: tenant,
+                              currency: viewModel.currency,
+                              expanded: viewModel.expandedId == tenant.id,
+                              reminded: viewModel.reminded(tenant.id),
+                              busy: viewModel.busy,
+                              onToggle: () => viewModel.toggle(tenant.id),
+                              onOpen: () => _push(
+                                RouteName.agencyTenant,
+                                arguments: ResourceArgs(tenant.id),
+                                reload: true,
+                              ),
+                              onReceipts: () => _push(
+                                RouteName.agencyTenantReceipts,
+                                arguments: ResourceArgs(tenant.id),
+                              ),
+                              onRemind: canRemind
+                                  ? () => _remind(viewModel, tenant)
+                                  : null,
+                              onCreateLease: canWrite
+                                  ? () => _push(
+                                      RouteName.agencyLeaseForm,
+                                      arguments: LeaseFormArgs(
+                                        tenant: PartyOption(
+                                          id: tenant.id,
+                                          name: tenant.name,
+                                          kind: tenant.party.kind.key,
+                                          email: tenant.party.email,
+                                          phone: tenant.party.phone,
+                                        ),
+                                      ),
+                                    )
+                                  : null,
+                            ),
+                        ],
                       ),
                   ],
-                  onSelected: (index) =>
-                      viewModel.setFilter(TenantFilter.values[index]),
                 ),
-              ],
-            ),
-            if (viewModel.visible.isEmpty)
-              const KitEmpty(
-                title: 'Aucun locataire trouvé',
-                message: 'Modifiez votre recherche ou le filtre.',
-              )
-            else
-              KitRegister(
-                radius: 12,
-                children: [
-                  for (final tenant in viewModel.visible)
-                    TenantListRow(
-                      key: ValueKey(tenant.id),
-                      tenant: tenant,
-                      currency: viewModel.currency,
-                      expanded: viewModel.expandedId == tenant.id,
-                      reminded: viewModel.reminded(tenant.id),
-                      busy: viewModel.busy,
-                      onToggle: () => viewModel.toggle(tenant.id),
-                      onOpen: () => _push(
-                        RouteName.agencyTenant,
-                        arguments: ResourceArgs(tenant.id),
-                        reload: true,
-                      ),
-                      onReceipts: () => _push(
-                        RouteName.agencyTenantReceipts,
-                        arguments: ResourceArgs(tenant.id),
-                      ),
-                      onRemind: canRemind
-                          ? () => _remind(viewModel, tenant)
-                          : null,
-                      onCreateLease: canWrite
-                          ? () => _push(RouteName.agencyLeaseForm)
-                          : null,
-                    ),
-                ],
               ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../forms/date_field.dart';
 import '../../forms/field_errors.dart';
@@ -8,6 +7,7 @@ import '../../forms/select_field.dart';
 import '../../forms/toggle_field.dart';
 import '../models/catalog_models.dart';
 import 'custom_fields_controller.dart';
+import 'multi_select_field.dart';
 
 class const CustomFieldsEditor({
   super.key,
@@ -121,33 +121,14 @@ class const _Choices({
   required final ValueChanged<String> onToggle,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
-      children: [
-        Text(label, style: theme.textTheme.labelLarge),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final option in options)
-              AppChoiceChip(
-                label: option.label,
-                selected: selected.contains(option.key),
-                onSelected: () => onToggle(option.key),
-              ),
-          ],
-        ),
-        if (error case final message?)
-          Text(
-            message,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.error,
-            ),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => MultiSelectField<String>(
+    label: label,
+    errorText: error,
+    options: [
+      for (final option in options)
+        SelectOption(value: option.key, label: option.label),
+    ],
+    selected: selected.whereType<String>().toSet(),
+    onToggle: onToggle,
+  );
 }

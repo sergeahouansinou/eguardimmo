@@ -8,6 +8,7 @@ import '../../../../../core/routes/app_routes.dart';
 import '../../../../../core/routes/route_args.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
 import '../../../../../core/widgets/underline_tabs.dart';
@@ -93,6 +94,11 @@ class _ListingsHomeScreenState() extends State<ListingsHomeScreen> {
     return SubPageScaffold(
       title: 'Annonces',
       fallbackRoute: RouteName.agencyVisitsHome,
+      action: AppIconButton(
+        icon: Icons.add_rounded,
+        tooltip: 'Nouvelle annonce',
+        onPressed: () => unawaited(_create()),
+      ),
       bottom: UnderlineTabs(
         labels: [
           for (final entry in ListingView.values)
@@ -103,11 +109,6 @@ class _ListingsHomeScreenState() extends State<ListingsHomeScreen> {
         selectedIndex: ListingView.values.indexOf(view),
         onChanged: (index) =>
             unawaited(viewModel.setView(ListingView.values[index])),
-      ),
-      footer: AppButton(
-        label: 'Nouvelle annonce',
-        expanded: true,
-        onPressed: () => unawaited(_create()),
       ),
       body: PagedDisplayList<ListingRow>(
         controller: _display,

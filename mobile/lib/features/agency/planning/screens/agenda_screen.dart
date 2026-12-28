@@ -25,6 +25,13 @@ class const AgendaScreen({super.key}) extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           AppIconButton(
+            icon: agendaFiltered(viewModel)
+                ? Icons.filter_alt_rounded
+                : Icons.filter_alt_outlined,
+            tooltip: 'Filtrer l’agenda',
+            onPressed: () => showAgendaFilters(context, viewModel),
+          ),
+          AppIconButton(
             icon: Icons.checklist_rounded,
             tooltip: 'Tâches',
             onPressed: () =>
@@ -53,7 +60,6 @@ class const AgendaScreen({super.key}) extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PeriodBar(viewModel: viewModel),
-          AgendaFilters(viewModel: viewModel),
           Expanded(
             child: RefreshIndicator(
               onRefresh: viewModel.load,

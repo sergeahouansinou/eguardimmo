@@ -68,7 +68,6 @@ abstract final class RouteName() {
   static const agencyInvitations = '$agencyTeam/invitations';
   static const agencyInvite = '$agencyTeam/inviter';
   static const agencyRoles = '$agencyTeam/roles';
-  static const agencyRoleForm = '$agencyRoles/formulaire';
   static const agencyMemberAccess = '$agencyMember/acces';
   static const agencySettings = '$agencyOrganization/parametres';
   static const agencySettingsGeneral = '$agencySettings/general';

@@ -81,6 +81,13 @@ void _mockClipboard(WidgetTester tester, void Function(String) onCopy) {
   );
 }
 
+Future<void> _pickReason(WidgetTester tester, String label) async {
+  await tester.tap(find.byTooltip('Motif du signalement'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('fiche : identité, badges, chiffres et informations légales', (
     tester,
@@ -136,7 +143,25 @@ void main() {
     expect(find.textContaining('Membre depuis'), findsNothing);
   });
 
-  testWidgets('« Appeler » copie le numéro et l’annonce', (tester) async {
+  testWidgets('« Appeler » compose le numéro', (tester) async {
+    final phones = FakePhoneLauncher();
+    await pumpApp(
+      tester,
+      handler: _handler(),
+      location: _location,
+      size: _tall,
+      phones: phones,
+    );
+
+    await tester.tap(find.text('Appeler'));
+    await tester.pumpAndSettle();
+    expect(phones.called, ['+33 4 78 00 00 00']);
+    expect(find.textContaining('Numéro copié'), findsNothing);
+  });
+
+  testWidgets('« Appeler » sans téléphonie : copie le numéro et l’annonce', (
+    tester,
+  ) async {
     final copied = <String>[];
     _mockClipboard(tester, copied.add);
     await pumpApp(
@@ -144,6 +169,7 @@ void main() {
       handler: _handler(),
       location: _location,
       size: _tall,
+      phones: FakePhoneLauncher(opens: false),
     );
     await tester.tap(find.text('Appeler'));
     await tester.pumpAndSettle();
@@ -256,7 +282,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Signaler cette agence').first);
     await tester.pumpAndSettle();
     expect(find.text('Cette agence'), findsNothing);
-    await tester.tap(find.text('Arnaque ou escroquerie'));
+    await _pickReason(tester, 'Arnaque ou escroquerie');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Envoyer'));
     await tester.pumpAndSettle();

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/header_back.dart';
 import '../../auth/viewmodels/session_viewmodel.dart';
 import '../../notifications/widgets/notification_bell.dart';
 import '../../profiles/viewmodels/profiles_viewmodel.dart';
+import '../../profiles/widgets/space_switch_button.dart';
 import 'ag_style.dart';
 
 /// En-tête d'un écran racine : anneau d'initiales, nom du compte et de
@@ -22,47 +24,52 @@ class const AgRootHeader({
   Widget build(BuildContext context) {
     final name = context.watch<SessionViewModel>().user?.name ?? '';
     final agency = context.watch<ProfilesViewModel>().active.label;
+    final pushed = isPushedPage(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(AgLayout.gutter, 6, 8, 4),
       child: Row(
         children: [
-          Expanded(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Row(
-                spacing: 10,
-                children: [
-                  _Ring(initials: initials(name)),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 15,
-                            height: 20 / 15,
-                            fontWeight: FontWeight.w600,
-                            color: AgC.text,
+          if (pushed)
+            const Expanded(child: HeaderBack())
+          else
+            Expanded(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    _Ring(initials: initials(name)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              height: 20 / 15,
+                              fontWeight: FontWeight.w600,
+                              color: AgC.text,
+                            ),
                           ),
-                        ),
-                        Text(
-                          agency,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AgText.caption,
-                        ),
-                      ],
+                          Text(
+                            agency,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AgText.caption,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
           ...actions,
+          if (!pushed) const SpaceSwitchButton(),
           if (bell) const NotificationBell(),
         ],
       ),

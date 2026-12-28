@@ -17,9 +17,9 @@ import '../models/lease_attestation.dart';
 import '../models/lease_attestation_tabs.dart';
 import '../models/lease_end_dates.dart';
 import '../viewmodels/lease_attestation_viewmodel.dart';
-import '../widgets/attestation/attestation_chips.dart';
 import '../widgets/attestation/attestation_issue_sheet.dart';
 import '../widgets/attestation/attestation_pdf_card.dart';
+import '../widgets/attestation/attestation_select.dart';
 import '../widgets/attestation/attestation_states.dart';
 
 /// Attestations d'un bail : un onglet par type, l'aperçu du PDF émis, ou
@@ -127,7 +127,7 @@ class const LeaseAttestationScreen({super.key}) extends StatelessWidget {
         skeleton: SkeletonKind.detail,
         builder: (context, base) => Column(
           children: [
-            AttestationChips(
+            AttestationSelect(
               selected: viewModel.tab,
               available: (tab) =>
                   tab.unavailable(base.lease, base.balance?.balance) == null,

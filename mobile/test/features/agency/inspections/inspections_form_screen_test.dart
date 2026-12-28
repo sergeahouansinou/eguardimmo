@@ -1,10 +1,11 @@
 import 'package:eguardimmo/features/agency/shared/planche/planche.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/api_fixtures.dart';
 import '../../../helpers/fakes.dart';
 import '../../../helpers/harness.dart';
+import '../../../helpers/wheel.dart';
 import 'inspections_harness.dart';
 
 Future<(Harness, InspectionsApi)> _open(
@@ -26,7 +27,12 @@ Future<void> _pickLease(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Finder get _dateField => find.byType(EditableText).first;
+Finder get _dateField => find.byWidgetPredicate(
+  (w) => w is PlancheSelectField && w.semanticLabel == 'Date de réalisation',
+);
+
+String? _shownDate(WidgetTester tester) =>
+    tester.widget<PlancheSelectField>(_dateField).value;
 
 void main() {
   setUpInspections();
@@ -51,10 +57,7 @@ void main() {
     ]) {
       expect(find.text(text), findsWidgets, reason: text);
     }
-    expect(
-      tester.widget<EditableText>(_dateField).controller.text,
-      '21/12/2026',
-    );
+    expect(_shownDate(tester), '21/12/2026');
     expect(find.text('Sortie conforme à l’entrée'), findsNothing);
   });
 
@@ -65,24 +68,26 @@ void main() {
     expect(callsOf(app, 'POST'), isEmpty);
   });
 
-  testWidgets('date future : erreur affichée, aucun envoi', (tester) async {
+  testWidgets('date : roulette bornée au jour, la date choisie est envoyée', (
+    tester,
+  ) async {
     final (app, _) = await _open(tester);
     await _pickLease(tester);
-    await tester.enterText(_dateField, '25/12/2026');
+    await tester.tap(_dateField);
     await tester.pumpAndSettle();
     expect(
-      find.text('La date ne peut pas être dans le futur.'),
-      findsOneWidget,
+      tester
+          .widget<CupertinoDatePicker>(find.byType(CupertinoDatePicker))
+          .maximumDate,
+      DateTime(2026, 12, 21),
     );
+    await pickOnWheel(tester, DateTime(2026, 12, 18));
+    expect(_shownDate(tester), '18/12/2026');
     await tapText(tester, 'Créer l’état des lieux');
-    expect(callsOf(app, 'POST'), isEmpty);
-  });
-
-  testWidgets('date illisible : message de format', (tester) async {
-    await _open(tester);
-    await tester.enterText(_dateField, '31/02/2026');
-    await tester.pumpAndSettle();
-    expect(find.text('Date invalide, format jj/mm/aaaa.'), findsOneWidget);
+    expect(
+      (callsOf(app, 'POST').single.body! as Map)['performed_on'],
+      '2026-12-18',
+    );
   });
 
   testWidgets('type sortie : le champ de conformité apparaît', (tester) async {

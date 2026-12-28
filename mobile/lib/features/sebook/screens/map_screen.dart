@@ -71,7 +71,13 @@ class _MapScreenState()
     super.dispose();
   }
 
-  (LatLng, double) get _initialCamera {
+  late final (LatLng, double) _initialCamera = _startCamera();
+
+  (LatLng, double) _startCamera() {
+    final asked = _model.takeRequested();
+    if (asked != null) {
+      return (LatLng(asked.latitude, asked.longitude), asked.zoom);
+    }
     final place = context.read<ExploreViewModel>().filters.place;
     if (place != null && place.hasCoordinates) {
       return (
@@ -88,6 +94,7 @@ class _MapScreenState()
     final focus = _model.focus;
     if (!_ready || focus == null || focus.serial == _handledFocus) return;
     _handledFocus = focus.serial;
+    _model.takeRequested();
     unawaited(_flyTo(focus));
   }
 

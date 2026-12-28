@@ -196,7 +196,8 @@ void main() {
       await tester.tap(find.text('Vos avis comptent'));
       await tester.pumpAndSettle();
       expect(app.opener.opened, hasLength(2));
-      expect(find.text('Merci pour votre avis'), findsOneWidget);
+      expect(find.text('Page de l’application ouverte'), findsOneWidget);
+      expect(find.text('Merci pour votre avis'), findsNothing);
     },
   );
 

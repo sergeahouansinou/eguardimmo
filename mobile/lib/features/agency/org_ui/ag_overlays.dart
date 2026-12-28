@@ -25,7 +25,7 @@ class const AgSheetTitle({super.key, required final String title})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 24, 16, 6),
+    padding: const EdgeInsets.fromLTRB(10, 24, 10, 6),
     child: Semantics(
       header: true,
       child: Text(
@@ -49,7 +49,7 @@ class const AgSheetHeader({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 20, 4, 4),
+    padding: const EdgeInsets.fromLTRB(10, 20, 4, 4),
     child: Row(
       children: [
         Expanded(
@@ -106,7 +106,7 @@ class const AgSheetOption({
         child: Container(
           constraints: const BoxConstraints(minHeight: 52),
           color: selected ? const Color(0x0F1A6F84) : null,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Row(
             spacing: 12,
             children: [
@@ -163,7 +163,7 @@ Future<bool> showAgConfirm(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+        padding: const EdgeInsets.fromLTRB(10, 24, 10, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

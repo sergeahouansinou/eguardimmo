@@ -3,12 +3,14 @@ import 'package:provider/provider.dart';
 
 import '../../planning/widgets/planning_body.dart';
 import '../../planning/widgets/planning_support.dart';
+import '../../planning/widgets/planning_title.dart';
 import '../../shared/planche/planche.dart';
 import '../models/housekeeping_enums.dart';
 import '../viewmodels/housekeeping_overview_viewmodel.dart';
 import '../widgets/cleaning_task_cards.dart';
 import '../widgets/housekeeping_list_header.dart';
 import '../widgets/overview_actions.dart';
+import '../widgets/room_filter.dart';
 import '../widgets/room_widgets.dart';
 import '../widgets/stats_views.dart';
 
@@ -19,11 +21,9 @@ class const MenageScreen({super.key}) extends StatelessWidget {
     final viewModel = context.watch<HousekeepingOverviewViewModel>();
     final canManage = canManagePlanning(context);
     final onTasks = viewModel.tab == HousekeepingTab.tasks;
+    final overview = viewModel.state.dataOrNull;
     return PlanchePage(
       header: HousekeepingListHeader(
-        onAdd: canManage && onTasks
-            ? () => openCleaningForm(context, viewModel)
-            : null,
         onAutoAssign: canManage
             ? () => runAutoAssign(context, viewModel)
             : null,
@@ -31,16 +31,25 @@ class const MenageScreen({super.key}) extends StatelessWidget {
       filters: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PlancheBigTitle(
+          PlanningTitle(
             title: 'Ménage',
-            trailing: onTasks
-                ? PlancheStatusFilter<CleaningStatus?>(
-                    options: statusOptions(),
-                    selected: viewModel.status,
-                    isSet: viewModel.status != null,
-                    onSelected: viewModel.selectStatus,
-                  )
+            addTooltip: 'Nouvelle tâche de ménage',
+            onAdd: canManage && onTasks
+                ? () => openCleaningForm(context, viewModel)
                 : null,
+            trailing: switch (viewModel.tab) {
+              HousekeepingTab.tasks => PlancheStatusFilter<CleaningStatus?>(
+                options: statusOptions(),
+                selected: viewModel.status,
+                isSet: viewModel.status != null,
+                onSelected: viewModel.selectStatus,
+              ),
+              HousekeepingTab.rooms when overview != null => RoomFilter(
+                viewModel: viewModel,
+                overview: overview,
+              ),
+              _ => null,
+            },
           ),
           PlancheTabs(
             labels: [for (final tab in HousekeepingTab.values) tab.label],
@@ -104,17 +113,6 @@ class const _Rooms(
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PlancheChipRow(
-          chips: [
-            for (final condition in RoomCondition.values)
-              ConditionPill(
-                condition,
-                overview.roomCount(condition),
-                selected: viewModel.roomFilter == condition,
-                onTap: () => viewModel.toggleRoomFilter(condition),
-              ),
-          ],
-        ),
         if (rooms.isEmpty)
           const PlancheEmpty(
             title: 'Aucune chambre',

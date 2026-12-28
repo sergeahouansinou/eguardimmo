@@ -84,7 +84,9 @@ void main() {
 
   testWidgets('« Mes tâches » : relit avec assignee=me', (tester) async {
     final (app, _) = await openPlanning(tester, RouteName.agencyTasks);
-    await tester.tap(find.text('Mes tâches'));
+    await tester.tap(find.byWidgetPredicate((w) => w is PlancheStatusFilter));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mes tâches').last);
     await tester.pumpAndSettle();
     expect(app.api.calls.last.query!['assignee'], 'me');
     expect(find.text(_overdueTitle), findsNothing);
@@ -170,13 +172,9 @@ void main() {
     expect(find.text('Reporter 1 tâche(s)'), findsOneWidget);
     await tester.tap(find.text('Reporter').last);
     await tester.pumpAndSettle();
-    expect(
-      find.text('Saisissez une date valide (JJ/MM/AAAA).'),
-      findsOneWidget,
-    );
+    expect(find.text('Date requise'), findsOneWidget);
     expect(callsOf(app, 'POST'), isEmpty);
-    await tester.enterText(find.byType(EditableText).last, '05012027');
-    await tester.pumpAndSettle();
+    await pickDay(tester, 'Nouvelle échéance', DateTime(2027, 1, 5));
     await tester.tap(find.text('Reporter').last);
     await tester.pumpAndSettle();
     final post = callsOf(app, 'POST').single;

@@ -7,6 +7,7 @@ import '../../../../core/widgets/form_sheet.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/ruled.dart';
 import '../../../../core/widgets/status_pill.dart';
+import '../../forms/select_field.dart';
 import '../models/campaign.dart';
 import '../models/campaign_audience.dart';
 import '../viewmodels/campaign_editor_viewmodel.dart';
@@ -26,13 +27,15 @@ class const AudiencePicker({
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SectionLabel(title: 'Destinataires'),
-        ChoiceWrap(
-          children: [
+        SelectField(
+          label: 'Audience',
+          value: viewModel.audience,
+          onChanged: (audience) => viewModel.selectAudience(audience!),
+          options: [
             for (final option in options)
-              AppChoiceChip(
+              SelectOption(
+                value: option.audience,
                 label: option.audience.label,
-                selected: option.audience == viewModel.audience,
-                onSelected: () => viewModel.selectAudience(option.audience),
               ),
           ],
         ),

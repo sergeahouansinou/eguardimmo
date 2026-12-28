@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../widgets/choice_select.dart';
 import '../../../common/models/charges_enums.dart';
 import '../../models/expense_draft.dart';
 import '../../viewmodels/expense_form_controller.dart';
@@ -44,16 +45,14 @@ class const IdentityCard({
         FieldStack(
           label: 'Bien',
           required: true,
-          bleed: true,
           error: errors.property,
-          child: ChipScroller(
-            children: [
+          child: ChoiceSelect<String>(
+            label: 'Bien',
+            value: draft.propertyId,
+            onChanged: form.chooseProperty,
+            options: [
               for (final property in form.choices.properties)
-                ExpenseChip(
-                  label: property.name,
-                  selected: draft.propertyId == property.id,
-                  onTap: () => form.chooseProperty(property.id),
-                ),
+                (property.id, property.name),
             ],
           ),
         ),
@@ -61,39 +60,33 @@ class const IdentityCard({
           FieldStack(
             label: 'Lot',
             required: true,
-            bleed: true,
             error: errors.unit ?? form.unitsError,
             hint: draft.propertyId == null
                 ? 'Choisissez d’abord le bien.'
                 : form.units.isEmpty && form.unitsError == null
                 ? 'Aucun lot enregistré pour ce bien.'
                 : null,
-            child: ChipScroller(
-              children: [
-                for (final unit in form.units)
-                  ExpenseChip(
-                    label: unit.reference,
-                    selected: draft.unitId == unit.id,
-                    onTap: () => form.edit((d) => d.unitId = unit.id),
-                  ),
+            child: ChoiceSelect<String>(
+              label: 'Lot',
+              value: draft.unitId,
+              onChanged: (String id) => form.edit((d) => d.unitId = id),
+              options: [
+                for (final unit in form.units) (unit.id, unit.reference),
               ],
             ),
           ),
         FieldStack(
           label: 'Type de dépense',
           required: true,
-          bleed: true,
           error: errors.category,
-          child: ChipScroller(
-            children: [
-              for (final category in categories)
-                ExpenseChip(
-                  label: category.label,
-                  selected: draft.categoryId == category.id,
-                  onTap: draft.isStatement
-                      ? null
-                      : () => form.edit((d) => d.categoryId = category.id),
-                ),
+          child: ChoiceSelect<String>(
+            label: 'Type de dépense',
+            value: draft.categoryId,
+            onChanged: draft.isStatement
+                ? null
+                : (id) => form.edit((d) => d.categoryId = id),
+            options: [
+              for (final category in categories) (category.id, category.label),
             ],
           ),
         ),

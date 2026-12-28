@@ -138,7 +138,7 @@ class const SettingsScreen({
             PlancheRow(
               title: 'Vos avis comptent',
               icon: PlancheIcons.heart,
-              onTap: () => _openStore(context, 'Merci pour votre avis'),
+              onTap: () => _openStore(context, 'Page de l’application ouverte'),
             ),
           ],
         ),

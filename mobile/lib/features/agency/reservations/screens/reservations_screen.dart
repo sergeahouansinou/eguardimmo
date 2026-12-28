@@ -108,6 +108,33 @@ class _ReservationsScreenState() extends State<ReservationsScreen> {
               ],
             ),
           ),
+          if (viewModel.state.dataOrNull != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                KitLayout.gutter,
+                0,
+                KitLayout.gutter,
+                6,
+              ),
+              child: Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: KitSearchField(
+                      controller: _query,
+                      hint: 'Voyageur, référence, hébergement…',
+                      semanticLabel: 'Rechercher une réservation',
+                      onChanged: viewModel.search,
+                    ),
+                  ),
+                  _FilterButton(
+                    active: viewModel.filter.unitRef != null,
+                    onPressed: () =>
+                        showReservationFilterSheet(context, viewModel),
+                  ),
+                ],
+              ),
+            ),
           Expanded(
             child: AsyncBody<List<Reservation>>(
               state: viewModel.state,
@@ -144,23 +171,6 @@ class _ReservationsScreenState() extends State<ReservationsScreen> {
                           ],
                         ),
                       ),
-                    Row(
-                      spacing: 8,
-                      children: [
-                        Expanded(
-                          child: KitSearchField(
-                            controller: _query,
-                            hint: 'Voyageur, référence, hébergement…',
-                            semanticLabel: 'Rechercher une réservation',
-                            onChanged: viewModel.search,
-                          ),
-                        ),
-                        _FilterButton(
-                          onPressed: () =>
-                              showReservationFilterSheet(context, viewModel),
-                        ),
-                      ],
-                    ),
                     if (shown.isEmpty)
                       KitEmpty(
                         title: all.isEmpty
@@ -196,20 +206,23 @@ class _ReservationsScreenState() extends State<ReservationsScreen> {
   }
 }
 
-class const _FilterButton({required final VoidCallback onPressed})
-    extends StatelessWidget {
+class const _FilterButton({
+  required final bool active,
+  required final VoidCallback onPressed,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Tooltip(
     message: 'Filtres',
     child: Semantics(
       button: true,
+      selected: active,
       label: 'Filtres',
       excludeSemantics: true,
       child: Material(
-        color: KitColors.card,
+        color: active ? KitColors.accentFill : KitColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
-          side: BorderSide(color: KitColors.border),
+          side: BorderSide(color: active ? KitColors.accent : KitColors.border),
         ),
         child: InkWell(
           customBorder: RoundedRectangleBorder(
@@ -221,7 +234,7 @@ class const _FilterButton({required final VoidCallback onPressed})
             child: Icon(
               ReservationIcons.filter,
               size: 22,
-              color: KitColors.accent,
+              color: active ? KitColors.onAccent : KitColors.accent,
             ),
           ),
         ),

@@ -15,6 +15,7 @@ class const HomeHeader({
   super.key,
   final String subtitle = defaultSubtitle,
   final bool onDark = false,
+  final Widget? action,
 }) extends StatelessWidget {
   static const defaultSubtitle = 'Annonces à proximité';
 
@@ -72,6 +73,7 @@ class const HomeHeader({
               ),
             ),
           ),
+          ?action,
           if (session.state is SignedOut)
             _SignInButton(onDark: onDark)
           else if (user != null)

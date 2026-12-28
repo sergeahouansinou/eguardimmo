@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/widgets/async_body.dart';
 import '../../../../core/widgets/confirm_sheet.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
@@ -94,26 +95,42 @@ class _UnitScreenState() extends State<UnitScreen> {
 
   Widget? _footer(UnitPage? page, bool canWrite, bool busy) {
     if (page == null || !canWrite) return null;
-    return switch (_tab) {
-      0 => AppButton(
-        label: page.unit.isArchived ? 'Restaurer ce lot' : 'Archiver ce lot',
-        style: AppButtonStyle.outline,
-        expanded: true,
-        loading: busy,
-        onPressed: () => _archive(page),
-      ),
-      2 => AppButton(
-        label: 'Ajouter un propriétaire',
-        expanded: true,
-        onPressed: () => addOwnership(context),
-      ),
-      3 when !page.unit.isArchived && !page.unit.isAnnex => AppButton(
-        label: 'Ajouter une annexe',
-        expanded: true,
-        onPressed: () => _addAnnex(page),
+    if (_tab != 0) return null;
+    return AppButton(
+      label: page.unit.isArchived ? 'Restaurer ce lot' : 'Archiver ce lot',
+      style: AppButtonStyle.outline,
+      expanded: true,
+      loading: busy,
+      onPressed: () => _archive(page),
+    );
+  }
+
+  Widget? _actions(UnitPage? page, bool canWrite) {
+    if (page == null || !canWrite) return null;
+    final (String, VoidCallback)? add = switch (_tab) {
+      2 => ('Ajouter un propriétaire', () => addOwnership(context)),
+      3 when !page.unit.isArchived && !page.unit.isAnnex => (
+        'Ajouter une annexe',
+        () => _addAnnex(page),
       ),
       _ => null,
     };
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (add case (final label, final onPressed))
+          AppIconButton(
+            icon: Icons.add_rounded,
+            tooltip: label,
+            onPressed: onPressed,
+          ),
+        AppIconButton(
+          icon: Icons.edit_outlined,
+          tooltip: 'Modifier',
+          onPressed: () => _edit(page),
+        ),
+      ],
+    );
   }
 
   @override
@@ -125,12 +142,7 @@ class _UnitScreenState() extends State<UnitScreen> {
     return SubPageScaffold(
       title: page?.unit.reference ?? 'Lot',
       fallbackRoute: RouteName.agencyPropertiesHome,
-      action: page != null && canWrite
-          ? TextButton(
-              onPressed: () => _edit(page),
-              child: const Text('Modifier'),
-            )
-          : null,
+      action: _actions(page, canWrite),
       bottom: page == null
           ? null
           : UnderlineTabs(

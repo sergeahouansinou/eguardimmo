@@ -61,6 +61,8 @@ class InspectionFormViewModel(
   String? get expressMessage => _expressMessage;
   Inspection? get created => _created;
 
+  DateTime get today => _today;
+
   DateTime get _today {
     final now = _clock.now();
     return DateTime(now.year, now.month, now.day);

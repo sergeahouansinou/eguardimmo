@@ -12,6 +12,7 @@ class const HomeFilterButton({
   @override
   Widget build(BuildContext context) {
     return Semantics(
+      container: true,
       button: true,
       label: count == 0
           ? 'Filtrer les annonces'

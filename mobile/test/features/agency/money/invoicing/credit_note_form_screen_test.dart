@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../helpers/fakes.dart';
+import '../select_helper.dart';
 import 'invoicing_fixtures.dart';
 import 'invoicing_screens_harness.dart';
 
@@ -12,10 +13,8 @@ InvoicingApi _unpaid({Object? Function(RecordedCall call)? onWrite}) =>
     InvoicingApi(onWrite: onWrite)
       ..invoice = invoiceJson(payments: [], outstanding: 24000);
 
-Future<void> _pickInvoice(WidgetTester tester) async {
-  await tester.tap(find.text('F-2026-0001'));
-  await tester.pumpAndSettle();
-}
+Future<void> _pickInvoice(WidgetTester tester) =>
+    choose(tester, 'Facture à créditer *', 'F-2026-0001');
 
 Future<void> _submit(WidgetTester tester) async {
   await tester.tap(find.text('Émettre l’avoir'));
@@ -44,9 +43,15 @@ void main() {
       expect(tester.takeException()?.toString(), isNull);
       expect(find.text('Nouvel avoir'), findsOneWidget);
       expect(find.text('Facture à créditer *'), findsOneWidget);
+      await openSelector(tester, 'Facture à créditer *');
       expect(find.text('F-2026-0001'), findsOneWidget);
       expect(find.textContaining('Camille Hernandez ·'), findsOneWidget);
-      expect(find.text(const Money(24000, 'EUR').text), findsOneWidget);
+      expect(
+        find.textContaining(const Money(24000, 'EUR').text),
+        findsOneWidget,
+      );
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
       expect(find.text('Type d’avoir'), findsNothing);
       expect(find.text('Émettre l’avoir'), findsOneWidget);
     });
@@ -111,6 +116,7 @@ void main() {
       server.before = null;
       await tester.tap(find.text('Réessayer'));
       await tester.pumpAndSettle();
+      await openSelector(tester, 'Facture à créditer *');
       expect(find.text('F-2026-0001'), findsOneWidget);
     });
 

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
+import 'package:eguardimmo/features/agency/kit/kit_fields.dart';
 import 'package:eguardimmo/features/agency/tenants/models/opening_balance_args.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ import '../../../../helpers/agency_people_api.dart';
 import '../../../../helpers/agency_tenant_tools_harness.dart';
 import '../../../../helpers/api_fixtures.dart';
 import '../../../../helpers/harness.dart';
+import '../../../../helpers/wheel.dart';
 
 const _leaseProperty = '01a24d16-88e2-70c7-8822-c3660b07f14c';
 
@@ -104,6 +106,23 @@ void main() {
     await tester.enterText(_field('Ex. 2 000,00'), '2000');
     await tester.pumpAndSettle();
     expect(find.textContaining('2\u202f500,00'), findsOneWidget);
+  });
+
+  testWidgets('date de migration choisie aux roulettes puis envoyée', (
+    tester,
+  ) async {
+    final (app, _) = await _open(tester);
+    await tester.enterText(_field('Ex. 4 500,00'), '4500');
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is KitPickField && w.semanticLabel == 'Date de migration',
+      ),
+    );
+    await tester.pumpAndSettle();
+    await pickOnWheel(tester, DateTime(2025, 3, 5));
+    await tapLabel(tester, 'Enregistrer le solde');
+    final body = writesOf(app).single.body! as Map<String, Object?>;
+    expect(body['migrated_on'], '2025-03-05');
   });
 
   testWidgets('enregistrement : corps envoyé, encart et retour à la fiche', (

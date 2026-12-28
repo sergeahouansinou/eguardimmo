@@ -5,12 +5,11 @@ import '../../../../../core/routes/route_args.dart';
 import '../../../../../core/services/photo_picker.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/async_body.dart';
-import '../../../../../core/widgets/form_sheet.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
 import '../../../../../core/widgets/upload_zone.dart';
+import '../../../forms/select_field.dart';
 import '../../models/amount_parser.dart';
 import '../../money_route_names.dart';
 import '../../widgets/amount_field.dart';
@@ -63,7 +62,7 @@ class _ReconciliationBuildScreenState()
     final currency = accounts.firstWhere((a) => a.id == accountId).currency;
     final balance = _balance.text.trim().isEmpty
         ? null
-        : AmountParser.parse(_balance.text, currency: currency);
+        : AmountParser.parseSigned(_balance.text, currency: currency);
     setState(() {
       _error = null;
       _fieldErrors = const {};
@@ -123,17 +122,13 @@ class _ReconciliationBuildScreenState()
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.md,
                 children: [
-                  Text('Compte', style: Theme.of(context).textTheme.labelLarge),
-                  ChoiceWrap(
-                    children: [
+                  SelectField<String>(
+                    label: 'Compte',
+                    value: _accountId ?? accounts.first.id,
+                    onChanged: (id) => setState(() => _accountId = id),
+                    options: [
                       for (final account in accounts)
-                        AppChoiceChip(
-                          label: account.label,
-                          selected:
-                              (_accountId ?? accounts.first.id) == account.id,
-                          onSelected: () =>
-                              setState(() => _accountId = account.id),
-                        ),
+                        SelectOption(value: account.id, label: account.label),
                     ],
                   ),
                   DateField(
@@ -151,6 +146,7 @@ class _ReconciliationBuildScreenState()
                         .currency,
                     label: 'Solde bancaire de fin de mois',
                     required: false,
+                    signed: true,
                     errorText: _field('bank_balance'),
                   ),
                   Text(

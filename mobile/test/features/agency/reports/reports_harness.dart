@@ -82,6 +82,7 @@ class ReportsApi() {
     return switch (key) {
       'GET /roles' => apiFixture(roles),
       'GET /reporting/management-reports' => list,
+      _ when key.startsWith('DOWNLOAD /reporting/mandants/') => csvBytes,
       'GET /reporting/management-reports/overview' => apiFixture(
         'agency/reports/reports_board',
       ),

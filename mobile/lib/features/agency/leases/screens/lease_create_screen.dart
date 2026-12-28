@@ -6,6 +6,7 @@ import '../../../../core/routes/route_args.dart';
 import '../../../../core/state/idempotent_writes.dart';
 import '../../../../core/utils/initials.dart';
 import '../../../../core/widgets/async_body.dart';
+import '../../../../core/widgets/date_wheel.dart';
 import '../../kit/kit_controls.dart';
 import '../../kit/kit_dock.dart';
 import '../../kit/kit_frame.dart';
@@ -213,7 +214,7 @@ class const _Body({required final LeaseCreateViewModel viewModel})
 
   Future<void> _pickDate(BuildContext context) async {
     final current = viewModel.form.startsOn ?? DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showWheelDate(
       context: context,
       initialDate: current,
       firstDate: DateTime(2000),

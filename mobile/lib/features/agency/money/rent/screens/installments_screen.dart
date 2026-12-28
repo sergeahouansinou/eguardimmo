@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../../core/routes/app_routes.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../core/widgets/async_body.dart';
 import '../../../../../core/widgets/confirm_sheet.dart';
 import '../../../../../core/widgets/inline_message.dart';
@@ -13,6 +14,7 @@ import '../models/installment.dart';
 import '../models/installment_query.dart';
 import '../models/rent_access.dart';
 import '../models/rent_rows.dart';
+import '../rent_route_names.dart';
 import '../viewmodels/installments_viewmodel.dart';
 import '../widgets/batch_message.dart';
 import '../widgets/installment_card.dart';
@@ -26,7 +28,8 @@ import '../widgets/rent_navigation.dart';
 import '../widgets/series_card.dart';
 import '../widgets/totals_row.dart';
 
-class const InstallmentsScreen({super.key}) extends StatefulWidget {
+class const InstallmentsScreen({super.key, required final String title})
+    extends StatefulWidget {
   @override
   State<InstallmentsScreen> createState() => _InstallmentsScreenState();
 }
@@ -94,6 +97,11 @@ class _InstallmentsScreenState()
     }
   }
 
+  Future<void> _create(InstallmentsViewModel viewModel) async {
+    await Navigator.pushNamed<Object?>(context, RentRoutes.newInstallment);
+    if (mounted) await viewModel.load();
+  }
+
   void _menu(
     InstallmentsViewModel viewModel,
     InstallmentRow row,
@@ -129,27 +137,65 @@ class _InstallmentsScreenState()
     );
     final ordinary = viewModel.tab == InstallmentsTab.ordinary;
     return SubPageScaffold(
-      title: 'Quittances',
+      title: widget.title,
       fallbackRoute: RouteName.agencyMoneyHome,
-      action: ordinary
-          ? StatusSelect<QuickStatus>(
-              options: [
-                for (final s in QuickStatus.values) (label: s.label, value: s),
-              ],
-              selected: viewModel.status,
-              onChanged: viewModel.selectStatus,
-            )
-          : StatusSelect<SeriesFilter>(
-              options: [
-                for (final s in SeriesFilter.values) (label: s.label, value: s),
-              ],
-              selected: viewModel.seriesFilter,
-              onChanged: viewModel.selectSeries,
+      action: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ordinary
+              ? StatusSelect<QuickStatus>(
+                  options: [
+                    for (final s in QuickStatus.values)
+                      (label: s.label, value: s),
+                  ],
+                  selected: viewModel.status,
+                  onChanged: viewModel.selectStatus,
+                )
+              : StatusSelect<SeriesFilter>(
+                  options: [
+                    for (final s in SeriesFilter.values)
+                      (label: s.label, value: s),
+                  ],
+                  selected: viewModel.seriesFilter,
+                  onChanged: viewModel.selectSeries,
+                ),
+          if (access.canOperate)
+            AppIconButton(
+              icon: Icons.add_rounded,
+              tooltip: 'Nouvelle échéance',
+              onPressed: () => _create(viewModel),
             ),
-      bottom: EqualTabs(
-        labels: [for (final tab in InstallmentsTab.values) tab.label],
-        selected: viewModel.tab.index,
-        onChanged: (i) => viewModel.selectTab(InstallmentsTab.values[i]),
+        ],
+      ),
+      bottom: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          EqualTabs(
+            labels: [for (final tab in InstallmentsTab.values) tab.label],
+            selected: viewModel.tab.index,
+            onChanged: (i) => viewModel.selectTab(InstallmentsTab.values[i]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
+            child: Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: RegSearchField(
+                    controller: _search,
+                    hint: 'Locataire, bien ou référence…',
+                    label: 'Rechercher une quittance',
+                    onChanged: viewModel.setQuery,
+                  ),
+                ),
+                FilterButton(
+                  active: viewModel.activeFilters,
+                  onPressed: () => _filters(viewModel),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
       body: AsyncBody<InstallmentsData>(
         state: viewModel.state,
@@ -160,9 +206,7 @@ class _InstallmentsScreenState()
             viewModel: viewModel,
             data: data,
             access: access,
-            search: _search,
             writeError: writeError,
-            onFilters: () => _filters(viewModel),
             onMenu: (row) => _menu(viewModel, row, access),
             onGenerate: (leaseId) => _generate(viewModel, leaseId),
           ),
@@ -176,9 +220,7 @@ class const _Content({
   required final InstallmentsViewModel viewModel,
   required final InstallmentsData data,
   required final RentAccess access,
-  required final TextEditingController search,
   required final String? writeError,
-  required final VoidCallback onFilters,
   required final ValueChanged<InstallmentRow> onMenu,
   required final ValueChanged<String> onGenerate,
 }) extends StatelessWidget {
@@ -193,20 +235,6 @@ class const _Content({
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(10, 12, 10, 24),
       children: [
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: RegSearchField(
-                controller: search,
-                hint: 'Locataire, bien ou référence…',
-                label: 'Rechercher une quittance',
-                onChanged: viewModel.setQuery,
-              ),
-            ),
-            FilterButton(active: viewModel.activeFilters, onPressed: onFilters),
-          ],
-        ),
         if (writeError case final message?) ...[
           const SizedBox(height: AppSpacing.sm),
           InlineMessage(message: message),

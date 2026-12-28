@@ -86,12 +86,22 @@ class _InvoiceListScreenState() extends State<InvoiceListScreen> {
     }
   }
 
-  Future<void> _issue(InvoiceRow row) => _run(() => _model.issue(row.id), () {
-    final invoice = _model.issued;
-    final due = invoice?.dueOn;
-    return 'Facture ${invoice?.title ?? ''} émise'
-        '${due == null ? '' : ' · échéance ${Formatters.dateLong(due)}'}';
-  });
+  Future<void> _issue(InvoiceRow row) async {
+    final confirmed = await showDecisionDialog(
+      context,
+      icon: InvoicingIcons.invoice,
+      title: 'Émettre la facture',
+      message: 'Un numéro est attribué à l’émission, le PDF est figé et la facture ne peut plus être modifiée ni supprimée.',
+      confirmLabel: 'Émettre',
+    );
+    if (confirmed == null || !mounted) return;
+    await _run(() => _model.issue(row.id), () {
+      final invoice = _model.issued;
+      final due = invoice?.dueOn;
+      return 'Facture ${invoice?.title ?? ''} émise'
+          '${due == null ? '' : ' · échéance ${Formatters.dateLong(due)}'}';
+    });
+  }
 
   Future<void> _discard(InvoiceRow row) async {
     final confirmed = await showDecisionDialog(
@@ -106,10 +116,20 @@ class _InvoiceListScreenState() extends State<InvoiceListScreen> {
     await _run(() => _model.discard(row.id), () => 'Brouillon abandonné');
   }
 
-  Future<void> _send(InvoiceRow row) => _run(
-    () => _model.send(row.id),
-    () => 'Facture envoyée à ${row.recipientLabel}',
-  );
+  Future<void> _send(InvoiceRow row) async {
+    final confirmed = await showDecisionDialog(
+      context,
+      icon: InvoicingIcons.send,
+      title: 'Envoyer par e-mail',
+      message: '${row.title} sera envoyée par e-mail à ${row.recipientLabel}.',
+      confirmLabel: 'Envoyer',
+    );
+    if (confirmed == null || !mounted) return;
+    await _run(
+      () => _model.send(row.id),
+      () => 'Facture envoyée à ${row.recipientLabel}',
+    );
+  }
 
   Future<void> _cancel(InvoiceRow row) async {
     final reason = await showDecisionDialog(
@@ -156,7 +176,10 @@ class _InvoiceListScreenState() extends State<InvoiceListScreen> {
           MenuAction(
             icon: InvoicingIcons.payment,
             label: 'Enregistrer un règlement',
-            onSelected: () => _open(row),
+            onSelected: () => _push(
+              InvoicingRoutes.invoice,
+              arguments: PayInvoiceArgs(row.id),
+            ),
           ),
         if (canCredit && open)
           MenuAction(

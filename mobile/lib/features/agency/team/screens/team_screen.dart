@@ -52,6 +52,15 @@ class _TeamScreenState() extends State<TeamScreen> {
             onPressed: () =>
                 openTeamRoute(context, viewModel, RouteName.agencyMemberNew),
           ),
+        if (_tab == 1 && canManage)
+          AgIconButton(
+            icon: AgIcons.plus,
+            label: 'Inviter par e-mail',
+            color: AgC.accent,
+            size: 24,
+            onPressed: () =>
+                openTeamRoute(context, viewModel, RouteName.agencyInvite),
+          ),
       ],
       titleTrailing: onMembers && roster != null
           ? AgStatusSelect(

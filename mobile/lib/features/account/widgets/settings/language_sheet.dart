@@ -63,7 +63,7 @@ class const _LanguagePanel({required final AuthLanguage current})
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+        padding: const EdgeInsets.fromLTRB(10, 24, 10, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

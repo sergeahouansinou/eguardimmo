@@ -9,6 +9,7 @@ import 'package:eguardimmo/features/agency/documents/services/document_file_pick
 import 'package:eguardimmo/features/agency/documents/services/subject_search_service.dart';
 import 'package:eguardimmo/features/agency/documents/viewmodels/deposit_viewmodel.dart';
 import 'package:eguardimmo/features/agency/documents/widgets/document_upload_sheet.dart';
+import 'package:eguardimmo/features/agency/org_ui/ag_fields.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,6 +81,17 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _category(WidgetTester tester, String label) async {
+  final field = find.byWidgetPredicate(
+    (w) => w is AgPickerField && w.semanticLabel == 'Catégorie',
+  );
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('feuille : champs, catégories et placeholders concrets', (
     tester,
@@ -89,15 +101,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ajouter un document'), findsOneWidget);
     expect(find.text('Choisir un fichier'), findsOneWidget);
-    for (final label in [
-      'Mandats',
-      'Baux',
-      'Diagnostics',
-      'Photos',
-      'Autres',
-    ]) {
+    await tester.tap(find.text('Autres'));
+    await tester.pumpAndSettle();
+    expect(find.text('Autres'), findsNWidgets(2));
+    for (final label in ['Mandats', 'Baux', 'Diagnostics', 'Photos']) {
       expect(find.text(label), findsOneWidget);
     }
+    await tester.tap(find.text('Autres').last);
+    await tester.pumpAndSettle();
     expect(find.text('Ex. Mandat de gestion Les Tilleuls'), findsOneWidget);
     expect(find.text('Ex. 31 déc. 2036'), findsOneWidget);
   });
@@ -122,7 +133,7 @@ void main() {
     await tester.pumpAndSettle();
     await _tap(tester, 'Choisir un fichier');
     expect(find.textContaining('Diagnostic gaz.pdf'), findsOneWidget);
-    await _tap(tester, 'Diagnostics');
+    await _category(tester, 'Diagnostics');
     await _tap(tester, 'Ajouter');
     final created = await result;
     expect(created?.file.name, 'Diagnostic gaz.pdf');
@@ -140,7 +151,7 @@ void main() {
     unawaited(rig.open());
     await tester.pumpAndSettle();
     await _tap(tester, 'Choisir un fichier');
-    await _tap(tester, 'Baux');
+    await _category(tester, 'Baux');
     expect(find.text('Choisir un bail'), findsOneWidget);
     await _tap(tester, 'Ajouter');
     expect(find.text('Ajouter un document'), findsOneWidget);
@@ -172,7 +183,7 @@ void main() {
     unawaited(rig.open());
     await tester.pumpAndSettle();
     await _tap(tester, 'Choisir un fichier');
-    await _tap(tester, 'Diagnostics');
+    await _category(tester, 'Diagnostics');
     await _tap(tester, 'Ajouter');
     expect(find.text('Votre rôle ne permet pas cette action.'), findsOneWidget);
     expect(find.text('Ajouter un document'), findsOneWidget);

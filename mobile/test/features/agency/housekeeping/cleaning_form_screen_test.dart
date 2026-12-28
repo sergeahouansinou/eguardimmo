@@ -1,10 +1,11 @@
 import 'package:eguardimmo/features/agency/shared/planche/planche.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/api_fixtures.dart';
 import '../../../helpers/fakes.dart';
 import '../../../helpers/harness.dart';
+import '../../../helpers/wheel.dart';
 import 'housekeeping_harness.dart';
 
 Future<(Harness, HousekeepingApi)> _open(
@@ -31,7 +32,30 @@ Future<void> _pickProperty(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Finder get _dateField => find.byType(EditableText).first;
+Future<void> _pickChoice(
+  WidgetTester tester,
+  String label,
+  String option,
+) async {
+  final field = find.byWidgetPredicate(
+    (w) => w is PlancheSelectField && w.semanticLabel == label,
+  );
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(option).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pickDay(WidgetTester tester, String label, DateTime day) async {
+  await tester.tap(
+    find.byWidgetPredicate(
+      (w) => w is PlancheSelectField && w.semanticLabel == label,
+    ),
+  );
+  await tester.pumpAndSettle();
+  await pickOnWheel(tester, day);
+}
 
 Map<String, Object?> _body(Harness app) =>
     callsOf(app, 'POST').single.body! as Map<String, Object?>;
@@ -48,23 +72,19 @@ void main() {
       'Sélectionner une propriété',
       'Type de tâche',
       'Départ',
-      'Séjour',
       'Priorité',
       'Normale',
       'Planification',
       'Non assigné',
       'Checklist (optionnel)',
-      'Ajouter un élément',
       'Notes',
       'Créer la tâche',
       'champ requis',
     ]) {
       expect(find.text(text), findsWidgets, reason: text);
     }
-    expect(
-      tester.widget<EditableText>(_dateField).controller.text,
-      '22/12/2026',
-    );
+    expect(find.text('22/12/2026'), findsOneWidget);
+    expect(find.byTooltip('Ajouter un élément'), findsOneWidget);
     expect(find.text('Instructions supplémentaires…'), findsOneWidget);
   });
 
@@ -77,21 +97,21 @@ void main() {
     expect(callsOf(app, 'POST'), isEmpty);
   });
 
-  testWidgets('date passée : erreur affichée, aucun envoi', (tester) async {
-    final (app, _) = await _open(tester);
-    await _pickProperty(tester);
-    await tester.enterText(_dateField, '20/12/2026');
-    await tester.pumpAndSettle();
-    expect(find.text('La date ne peut pas être passée.'), findsOneWidget);
-    await tapText(tester, 'Créer la tâche');
-    expect(callsOf(app, 'POST'), isEmpty);
-  });
-
-  testWidgets('date illisible : message de format', (tester) async {
+  testWidgets('date : roulettes bornées d’aujourd’hui à un an', (tester) async {
     await _open(tester);
-    await tester.enterText(_dateField, '31/02/2027');
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is PlancheSelectField && w.semanticLabel == 'Date planifiée',
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text('Date invalide, format jj/mm/aaaa.'), findsOneWidget);
+    final wheel = tester.widget<CupertinoDatePicker>(
+      find.byType(CupertinoDatePicker),
+    );
+    expect(wheel.minimumDate, DateTime(2026, 12, 21));
+    expect(wheel.maximumDate, DateTime(2027, 12, 21));
+    await pickOnWheel(tester, DateTime(2027, 1, 4));
+    expect(find.text('04/01/2027'), findsOneWidget);
   });
 
   testWidgets('bien choisi : le champ Unité apparaît avec les lots', (
@@ -125,14 +145,15 @@ void main() {
     await tapText(tester, 'Aucune unité spécifique');
     await tester.tap(find.text('LOT-49335'));
     await tester.pumpAndSettle();
-    await tapText(tester, 'Profond');
+    await _pickChoice(tester, 'Type', 'Profond');
     await tapText(tester, 'Urgente');
-    await tester.enterText(_dateField, '24/12/2026');
+    await _pickDay(tester, 'Date planifiée', DateTime(2026, 12, 24));
     await tapText(tester, 'Non assigné');
     await tester.tap(find.text('Esther Sossoukpé'));
     await tester.pumpAndSettle();
-    await tapText(tester, 'Ajouter un élément');
-    await tester.enterText(find.byType(EditableText).at(1), 'Aérer la pièce');
+    await tester.tap(find.byTooltip('Ajouter un élément'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText).first, 'Aérer la pièce');
     await tester.enterText(find.byType(EditableText).last, 'Clés à la loge');
     await tester.pumpAndSettle();
     app.api.calls.clear();
@@ -156,8 +177,9 @@ void main() {
   testWidgets('élément de checklist retiré : absent du corps', (tester) async {
     final (app, _) = await _open(tester);
     await _pickProperty(tester);
-    await tapText(tester, 'Ajouter un élément');
-    await tester.enterText(find.byType(EditableText).at(1), 'À retirer');
+    await tester.tap(find.byTooltip('Ajouter un élément'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText).first, 'À retirer');
     await tester.tap(find.byTooltip('Retirer l’élément 1'));
     await tester.pumpAndSettle();
     expect(find.text('Élément 1'), findsNothing);
@@ -263,7 +285,8 @@ void main() {
     ) async {
       await _open(tester, size: Size(width, 3200), textScale: scale);
       await _pickProperty(tester);
-      await tapText(tester, 'Ajouter un élément');
+      await tester.tap(find.byTooltip('Ajouter un élément'));
+      await tester.pumpAndSettle();
       await tapText(tester, 'Refaire');
       expect(find.text('Créer la tâche'), findsOneWidget);
       expect(tester.takeException(), isNull);

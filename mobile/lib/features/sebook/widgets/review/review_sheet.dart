@@ -22,6 +22,7 @@ Future<ListingReview?> showReviewSheet(
   final service = context.read<MarketplaceService>();
   return showAppSheet<ListingReview>(
     context,
+    pinnedHeader: true,
     builder: (_) => ChangeNotifierProvider(
       create: (_) => ReviewFormViewModel(service, listingRef),
       child: ReviewSheet(listingTitle: listingTitle),
@@ -54,10 +55,8 @@ class _ReviewSheetState() extends State<ReviewSheet> {
   Widget build(BuildContext context) {
     final form = context.watch<ReviewFormViewModel>();
     final theme = Theme.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return PinnedSheetBody(
+      header: [
         Semantics(
           header: true,
           child: Text('Laisser un avis', style: theme.textTheme.titleLarge),
@@ -70,6 +69,30 @@ class _ReviewSheetState() extends State<ReviewSheet> {
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: AppSpacing.lg),
+      ],
+      footer: [
+        const SizedBox(height: AppSpacing.lg),
+        Row(
+          spacing: AppSpacing.sm,
+          children: [
+            Expanded(
+              child: AppButton(
+                label: 'Annuler',
+                style: AppButtonStyle.outline,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            Expanded(
+              child: AppButton(
+                label: 'Envoyer',
+                loading: form.busy,
+                onPressed: () => _submit(form),
+              ),
+            ),
+          ],
+        ),
+      ],
+      children: [
         Text('Votre note *', style: theme.textTheme.labelLarge),
         const SizedBox(height: AppSpacing.xs),
         Row(
@@ -111,26 +134,6 @@ class _ReviewSheetState() extends State<ReviewSheet> {
           const SizedBox(height: AppSpacing.md),
           InlineMessage(message: form.error!),
         ],
-        const SizedBox(height: AppSpacing.lg),
-        Row(
-          spacing: AppSpacing.sm,
-          children: [
-            Expanded(
-              child: AppButton(
-                label: 'Annuler',
-                style: AppButtonStyle.outline,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-            Expanded(
-              child: AppButton(
-                label: 'Envoyer',
-                loading: form.busy,
-                onPressed: () => _submit(form),
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }

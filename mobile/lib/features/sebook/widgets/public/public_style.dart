@@ -55,7 +55,7 @@ abstract final class PublicIcons() {
 }
 
 abstract final class PublicLayout() {
-  static const gutter = 16.0;
+  static const gutter = 10.0;
   static const tapTarget = 44.0;
   static const controlHeight = 40.0;
   static const radius = 14.0;

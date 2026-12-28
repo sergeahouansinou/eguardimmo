@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../forms/select_field.dart';
 import '../../../kit/kit_buttons.dart';
 import '../../../kit/kit_controls.dart';
 import '../../../kit/kit_fields.dart';
 import '../../../kit/kit_overlays.dart';
 import '../../viewmodels/leases_list_viewmodel.dart';
-import 'lease_choice_chip.dart';
+import 'lease_select.dart';
 
 /// Feuille « Filtrer les contrats » : le choix s'applique à la liste au fil
 /// de la saisie, comme sur la planche.
@@ -28,21 +29,16 @@ Future<void> showLeaseFilterSheet(
                 children: [
                   KitFieldColumn(
                     label: 'Régime du bail',
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        spacing: 6,
-                        children: [
-                          for (final regime in LeaseRegimeFilter.values)
-                            LeaseChoiceChip(
-                              label: regime.label,
-                              selected: regime == viewModel.regime,
-                              onTap: () => viewModel.applyFilters(
-                                regime: regime,
-                                archived: viewModel.archived,
-                              ),
-                            ),
-                        ],
+                    child: LeaseSelect<LeaseRegimeFilter>(
+                      label: 'Régime du bail',
+                      options: [
+                        for (final regime in LeaseRegimeFilter.values)
+                          SelectOption(value: regime, label: regime.label),
+                      ],
+                      selected: viewModel.regime,
+                      onSelected: (regime) => viewModel.applyFilters(
+                        regime: regime,
+                        archived: viewModel.archived,
                       ),
                     ),
                   ),

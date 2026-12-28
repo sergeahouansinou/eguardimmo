@@ -43,34 +43,33 @@ class _DocumentsScreenState() extends State<DocumentsScreen> {
     return SpaceRoot(
       subtitle: 'Espace locataire',
       title: 'Mes documents',
+      titleAction: all.isEmpty
+          ? null
+          : StatusSelect<DocumentCategory?>(
+              label: 'Catégories de documents',
+              selected: _category,
+              onSelected: (value) => setState(() {
+                _category = value;
+                _open = null;
+              }),
+              options: [
+                StatusOption(value: null, label: 'Tous', count: all.length),
+                for (final c in DocumentCategory.values)
+                  StatusOption(
+                    value: c,
+                    label: c.label,
+                    count: all.where((e) => e.category == c).length,
+                  ),
+              ],
+            ),
       pinned: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(26, 4, 26, 8),
+          padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
           child: SpSearch(
             controller: _search,
             hint: 'Rechercher un document…',
             label: 'Rechercher un document',
             onChanged: (_) => setState(() => _open = null),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: SpChips<DocumentCategory?>(
-            label: 'Catégories de documents',
-            selected: _category,
-            onSelected: (value) => setState(() {
-              _category = value;
-              _open = null;
-            }),
-            options: [
-              ChipOption(value: null, label: 'Tous', count: all.length),
-              for (final c in DocumentCategory.values)
-                ChipOption(
-                  value: c,
-                  label: c.label,
-                  count: all.where((e) => e.category == c).length,
-                ),
-            ],
           ),
         ),
       ],
@@ -107,16 +106,19 @@ class _DocumentsScreenState() extends State<DocumentsScreen> {
                 SpEmpty(
                   icon: SpIcons.emptyDocuments,
                   title: 'Aucun document',
-                  message: 'Aucun document ne correspond à cette catégorie ou à votre recherche.',
+                  message: all.isEmpty
+                      ? 'Aucun document n’a encore été partagé avec vous.'
+                      : 'Aucun document ne correspond à cette catégorie ou à votre recherche.',
                   actions: [
-                    SpButton(
-                      label: 'Voir tous les documents',
-                      outline: true,
-                      onPressed: () => setState(() {
-                        _category = null;
-                        _search.clear();
-                      }),
-                    ),
+                    if (all.isNotEmpty)
+                      SpButton(
+                        label: 'Voir tous les documents',
+                        outline: true,
+                        onPressed: () => setState(() {
+                          _category = null;
+                          _search.clear();
+                        }),
+                      ),
                   ],
                 )
               else

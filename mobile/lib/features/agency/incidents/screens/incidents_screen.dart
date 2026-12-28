@@ -8,6 +8,7 @@ import '../../../../core/services/app_clock.dart';
 import '../../planning/widgets/planning_body.dart';
 import '../../planning/widgets/planning_list_header.dart';
 import '../../planning/widgets/planning_support.dart';
+import '../../planning/widgets/planning_title.dart';
 import '../../shared/planche/planche.dart';
 import '../incidents_route_names.dart';
 import '../models/incident.dart';
@@ -44,18 +45,17 @@ class _IncidentsScreenState() extends State<IncidentsScreen> {
     final viewModel = context.watch<IncidentsListViewModel>();
     final canManage = canManagePlanning(context);
     return PlanchePage(
-      header: PlanningListHeader(
-        addTooltip: 'Signaler un incident',
-        onAdd: canManage
-            ? () => unawaited(_open(viewModel, IncidentRoutes.form))
-            : null,
-      ),
+      header: const PlanningListHeader(),
       filters: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PlancheBigTitle(
+          PlanningTitle(
             title: 'Maintenance & Incidents',
-            size: PlancheTitleSize.extraLarge,
+            size: PlancheTitleSize.large,
+            addTooltip: 'Signaler un incident',
+            onAdd: canManage
+                ? () => unawaited(_open(viewModel, IncidentRoutes.form))
+                : null,
             trailing: PlancheStatusFilter<IncidentStatus?>(
               options: [
                 const PlancheFilterOption(value: null, label: 'Tous'),

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
+import '../../../core/services/phone_launcher.dart';
 import '../../../core/services/url_opener.dart';
 import '../../../core/widgets/async_body.dart';
 import '../../../core/widgets/skeleton.dart';
@@ -35,6 +36,8 @@ class const AgencyScreen({super.key}) extends StatelessWidget {
   }
 
   Future<void> _call(BuildContext context, String phone) async {
+    final dialed = await context.read<PhoneLauncher>().call(phone);
+    if (dialed) return;
     await Clipboard.setData(ClipboardData(text: phone));
     if (!context.mounted) return;
     showHomeToast(context, 'Numéro copié : $phone');

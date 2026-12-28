@@ -121,6 +121,8 @@ void main() {
       expect(find.text('Filtrer les réservations'), findsOneWidget);
       expect(find.text('Hébergement'), findsOneWidget);
       expect(find.text('Tous'), findsOneWidget);
+      await tester.tap(find.text('Tous'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Villa avec jardin').last);
       await tester.tap(find.text('Villa avec jardin').last);
       await tester.pumpAndSettle();
@@ -129,6 +131,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Thomas · 5 voyageurs'), findsOneWidget);
       expect(find.text('Aïcha · 2 voyageurs'), findsNothing);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Filtres')),
+        isSemantics(isSelected: true),
+      );
       await tester.tap(find.byTooltip('Filtres'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Réinitialiser'));

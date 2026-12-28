@@ -88,14 +88,15 @@ void main() {
         tester,
         server: ComplianceApi()..roles = 'agency/roles_accountant',
       );
-      expect(find.text('Ajouter'), findsNothing);
+      expect(find.byTooltip('Ajouter'), findsNothing);
     });
 
     testWidgets('droit d’écriture : le bouton Ajouter ouvre le formulaire', (
       tester,
     ) async {
       final rig = await pumpCompliance(tester);
-      await tapText(tester, 'Ajouter');
+      await tester.tap(find.byTooltip('Ajouter'));
+      await tester.pumpAndSettle();
       expect(rig.currentRoute, RouteName.agencyCertificateNew);
       expect(find.text('Nouvelle pièce'), findsOneWidget);
     });

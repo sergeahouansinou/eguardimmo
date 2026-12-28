@@ -56,7 +56,7 @@ void main() {
       ]) {
         expect(find.text(text), findsWidgets, reason: text);
       }
-      expect(find.text('Ajouter'), findsNothing);
+      expect(find.byTooltip('Ajouter'), findsNothing);
     });
 
     testWidgets('filtre par état : ne garde que les éléments concernés', (
@@ -163,7 +163,7 @@ void main() {
     ) async {
       final (app, _) = await _open(tester, server: inProgress());
       expect(find.text('En cours'), findsWidgets);
-      await tester.tap(find.text('Ajouter'));
+      await tester.tap(find.byTooltip('Ajouter'));
       await tester.pumpAndSettle();
       expect(app.router.current.name, elementRoute);
       app.router.pop();
@@ -181,7 +181,7 @@ void main() {
     testWidgets('comptable : ni Ajouter ni clôture', (tester) async {
       final server = inProgress()..roles = 'agency/roles_accountant';
       await _open(tester, server: server);
-      expect(find.text('Ajouter'), findsNothing);
+      expect(find.byTooltip('Ajouter'), findsNothing);
       expect(find.text('Clôturer et signer'), findsNothing);
     });
   });

@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../helpers/fakes.dart';
+import '../select_helper.dart';
 import 'owner_funds_fixtures.dart';
 import 'owner_funds_harness.dart';
 
@@ -42,8 +43,7 @@ void main() {
       );
       await tester.tap(find.text('Poser une retenue'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Claire Martin').last);
-      await tester.pumpAndSettle();
+      await choose(tester, 'Mandant', 'Claire Martin');
       await tester.tap(find.widgetWithText(AppChoiceChip, 'Réserve'));
       await tester.pumpAndSettle();
       await tester.enterText(_sheetField(), '500');
@@ -60,11 +60,23 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('mandants indisponibles : aucune exception brute', (
+      tester,
+    ) async {
+      final server = OwnerFundsApi();
+      await openScreen(tester, MoneyRoutes.holds, server: server);
+      server.failing.add('/reporting/funds/payouts');
+      await tester.tap(find.text('Poser une retenue'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Mandants indisponibles'), findsOneWidget);
+      expect(find.textContaining('Exception'), findsNothing);
+    });
+
     testWidgets('réserve sans montant : refusée avant l’envoi', (tester) async {
       final opened = await openScreen(tester, MoneyRoutes.holds);
       await tester.tap(find.text('Poser une retenue'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Claire Martin').last);
+      await choose(tester, 'Mandant', 'Claire Martin');
       await tester.tap(find.widgetWithText(AppChoiceChip, 'Réserve'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continuer').last);
@@ -118,8 +130,7 @@ void main() {
       final opened = await openScreen(tester, MoneyRoutes.fees);
       expect(find.text('Claire Martin'), findsWidgets);
       expect(find.text('Simuler un barème'), findsOneWidget);
-      await tester.tap(find.text('novembre 2026').first);
-      await tester.pumpAndSettle();
+      await choose(tester, 'Mois', 'novembre 2026');
       final query = opened.api.calls
           .where((c) => c.path.endsWith('/owner-funds/fees'))
           .last
@@ -149,6 +160,7 @@ void main() {
         server: server,
       );
       expect(find.textContaining('Simulation seule'), findsOneWidget);
+      await openSelector(tester, 'Mandat');
       await tester.tap(find.textContaining('MD-2026-004'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Simuler'));
@@ -164,6 +176,7 @@ void main() {
       tester,
     ) async {
       final opened = await openScreen(tester, OwnerFundsRoutes.simulation);
+      await openSelector(tester, 'Mandat');
       await tester.tap(find.textContaining('MD-2026-004'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, '150');

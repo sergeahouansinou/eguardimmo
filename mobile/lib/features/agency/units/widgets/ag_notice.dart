@@ -13,7 +13,7 @@ void showAgNotice(BuildContext context, String message, {bool error = false}) {
         behavior: SnackBarBehavior.floating,
         closeIconColor: EgBrightness.pick(null, Colors.white),
         backgroundColor: error ? AgColors.errorFill : AgColors.inkFill,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 92),
+        margin: const EdgeInsets.fromLTRB(10, 0, 10, 92),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(milliseconds: 2400),

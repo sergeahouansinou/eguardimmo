@@ -23,7 +23,7 @@ Future<PropertyMenuAction?> showPropertyMenu(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+        padding: const EdgeInsets.fromLTRB(10, 20, 10, 12),
         child: Semantics(
           header: true,
           child: Text(
@@ -35,7 +35,7 @@ Future<PropertyMenuAction?> showPropertyMenu(
         ),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
         child: AgSheetGroup(
           children: [
             AgSheetRow(

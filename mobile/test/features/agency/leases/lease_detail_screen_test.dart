@@ -1,10 +1,14 @@
+import 'dart:convert';
+
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
+import 'package:eguardimmo/core/utils/formatters.dart';
 import 'package:eguardimmo/features/agency/kit/kit_frame.dart';
 import 'package:eguardimmo/features/agency/leases/widgets/detail/lease_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/api_fixtures.dart';
 import 'support/leases_api.dart';
 import 'support/leases_harness.dart';
 
@@ -99,6 +103,31 @@ void main() {
       expect(find.text('Courrier'), findsNothing);
     });
 
+    testWidgets('note interne : garant en texte, plafond en devise du bail', (
+      tester,
+    ) async {
+      final server = LeasesApi();
+      final xof = jsonDecode(
+        jsonEncode(apiFixture('agency/leases/lease_signed'))
+            .replaceAll('"EUR"', '"XOF"'),
+      ) as Object;
+      server.script['GET /leases/$leaseId'] = [xof];
+      await openLease(tester, server);
+      await tapAndSettle(tester, find.byTooltip('Modifier la note interne'));
+      expect(find.text('Note interne'), findsOneWidget);
+      expect(find.text('Mamadou Diallo'), findsOneWidget);
+      final limit = Formatters.money(500000, currency: 'XOF');
+      expect(find.text('Plafond de garantie : $limit'), findsOneWidget);
+      expect(find.textContaining('€'), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Clés remises');
+      await tapAndSettle(tester, find.text('Enregistrer'));
+      expect(
+        server.writesTo('PATCH', server.leasePath).single.body,
+        containsPair('note', 'Clés remises'),
+      );
+    });
+
     testWidgets('les attestations ouvrent l’écran d’attestation du type', (
       tester,
     ) async {
@@ -134,7 +163,7 @@ void main() {
         expect(find.text('Gestion du bail'), findsNothing);
         expect(find.text('Renouveler le bail'), findsNothing);
         expect(find.text('Résilier'), findsNothing);
-        expect(find.byTooltip('Modifier le garant et les notes'), findsNothing);
+        expect(find.byTooltip('Modifier la note interne'), findsNothing);
         expect(
           server.reads.where((c) => c.path.endsWith('/insurance')),
           isEmpty,

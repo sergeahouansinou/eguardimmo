@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/routes/route_args.dart';
+import 'package:eguardimmo/core/utils/formatters.dart';
 import 'package:eguardimmo/features/agency/money/money_route_names.dart';
 import 'package:eguardimmo/features/agency/money/rent/models/payment_commands.dart';
 import 'package:eguardimmo/features/agency/money/rent/rent_route_names.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../helpers/fakes.dart';
+import '../select_helper.dart';
 import 'rent_fixtures.dart';
 import 'rent_harness.dart';
 
@@ -14,8 +16,19 @@ List<RecordedCall> posts(FakeApiClient api) =>
 
 const tall = Size(320, 2400);
 
+String _rest(int minor) => Formatters.money(minor, currency: 'EUR');
+
 void main() {
   group('139 · Quittances', () {
+    testWidgets('le titre suit l’entrée du menu', (tester) async {
+      await openRent(tester, MoneyRoutes.installments);
+      expect(find.text('Appels de loyer'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await openRent(tester, MoneyRoutes.receipts);
+      expect(find.text('Quittances'), findsOneWidget);
+      expect(find.text('Appels de loyer'), findsNothing);
+    });
+
     testWidgets('liste : locataire, statut, totaux et ouverture de la fiche', (
       tester,
     ) async {
@@ -60,6 +73,25 @@ void main() {
       );
       expect(find.text('Réessayer'), findsOneWidget);
       expect(find.text('Aucune quittance trouvée'), findsNothing);
+    });
+  });
+
+  group('139 · Nouvelle échéance', () {
+    testWidgets('« + » ouvre l’appel de loyer', (tester) async {
+      await openRent(tester, MoneyRoutes.installments);
+      await tester.tap(find.byTooltip('Nouvelle échéance'));
+      await tester.pumpAndSettle();
+      expect(find.text('Appel de loyer'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('sans droit d’opération : pas de « + »', (tester) async {
+      await openRent(
+        tester,
+        MoneyRoutes.installments,
+        server: RentApi()..rolesBody = rolesJson(operations: 'read'),
+      );
+      expect(find.byTooltip('Nouvelle échéance'), findsNothing);
     });
   });
 
@@ -145,8 +177,7 @@ void main() {
         server: server,
       );
       expect(find.text('Générer l’appel de loyer'), findsWidgets);
-      await tester.tap(find.textContaining('Camille').first);
-      await tester.pumpAndSettle();
+      await choose(tester, 'Bail *', 'Camille Hernandez');
       expect(find.text('Échéancier du bail'), findsOneWidget);
       await tester.tap(find.text('Générer l’appel de loyer'));
       await tester.pumpAndSettle();
@@ -203,6 +234,25 @@ void main() {
   });
 
   group('143 · Nouveau paiement', () {
+    testWidgets('bail choisi dans un sélecteur avec recherche', (tester) async {
+      await openRent(tester, RentRoutes.newPayment, size: tall);
+      await openSelector(tester, 'Bail *');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Rechercher'),
+        'introuvable',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Aucun résultat.'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Rechercher'),
+        'camille',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Camille Hernandez').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Solder · ${_rest(35000)}'), findsOneWidget);
+    });
+
     testWidgets('validation : champs requis signalés, aucun envoi', (
       tester,
     ) async {

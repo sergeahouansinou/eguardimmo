@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/date_wheel.dart';
 import '../../sebook/widgets/home/home_sheet.dart';
 import '../../spaces/widgets/space_controls.dart';
 import '../../spaces/widgets/space_fields.dart';
@@ -37,9 +38,8 @@ class _SheetState() extends State<_Sheet> {
 
   Future<void> _pick() async {
     final today = DateUtils.dateOnly(DateTime.now());
-    final picked = await showDatePicker(
+    final picked = await showWheelDate(
       context: context,
-      locale: const Locale('fr', 'FR'),
       initialDate: _day ?? today.add(const Duration(days: 1)),
       firstDate: today.add(const Duration(days: 1)),
       lastDate: today.add(const Duration(days: 180)),
@@ -59,64 +59,79 @@ class _SheetState() extends State<_Sheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 22, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Semantics(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 22, 10, 12),
+          child: Semantics(
             header: true,
             child: Text(
               'Demander un autre créneau',
               style: SpText.strong.copyWith(fontSize: 15, height: 20 / 15),
             ),
           ),
-          Text(
-            'Rendez-vous actuel : ${visitDay(widget.visit.scheduledOn)}.',
-            style: SpText.support,
-          ),
-          SpFieldSet(
-            children: [
-              SpField(
-                label: 'Date souhaitée',
-                required: true,
-                error: _shown && _day == null ? 'Indiquez une date.' : null,
-                child: SpSelectField(
-                  value: _day == null ? 'Choisir une date' : visitDay(_day!),
-                  icon: SpIcons.calendar,
-                  semanticLabel: 'Date souhaitée',
-                  onTap: _pick,
+        ),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                Text(
+                  'Rendez-vous actuel : ${visitDay(widget.visit.scheduledOn)}.',
+                  style: SpText.support,
                 ),
-              ),
-              SpField(
-                label: 'Créneau',
-                child: SpSegments<String>(
-                  label: 'Créneau',
-                  selected: _slot,
-                  onSelected: (v) => setState(() => _slot = v),
-                  options: _slots,
+                SpFieldSet(
+                  children: [
+                    SpField(
+                      label: 'Date souhaitée',
+                      required: true,
+                      error: _shown && _day == null
+                          ? 'Indiquez une date.'
+                          : null,
+                      child: SpSelectField(
+                        value: _day == null
+                            ? 'Choisir une date'
+                            : visitDay(_day!),
+                        icon: SpIcons.calendar,
+                        semanticLabel: 'Date souhaitée',
+                        onTap: _pick,
+                      ),
+                    ),
+                    SpField(
+                      label: 'Créneau',
+                      child: SpSegments<String>(
+                        label: 'Créneau',
+                        selected: _slot,
+                        onSelected: (v) => setState(() => _slot = v),
+                        options: _slots,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: SpButton(
-                  label: 'Annuler',
-                  outline: true,
-                  onPressed: () => Navigator.of(context).pop(),
+                Row(
+                  spacing: 8,
+                  children: [
+                    Expanded(
+                      child: SpButton(
+                        label: 'Annuler',
+                        outline: true,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    Expanded(
+                      child: SpButton(label: 'Envoyer', onPressed: _send),
+                    ),
+                  ],
                 ),
-              ),
-              Expanded(
-                child: SpButton(label: 'Envoyer', onPressed: _send),
-              ),
-            ],
+              ],
+            ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

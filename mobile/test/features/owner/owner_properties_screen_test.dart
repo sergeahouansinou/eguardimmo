@@ -2,7 +2,7 @@ import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
 import 'package:eguardimmo/core/utils/formatters.dart';
-import 'package:eguardimmo/features/owner/models/property_entry.dart';
+import 'package:eguardimmo/core/widgets/tab_bar/shell_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,7 +29,7 @@ Future<Harness> _open(
 );
 
 Finder _option(String label) => find.descendant(
-  of: find.byType(PopupMenuItem<PropertyFilter>),
+  of: find.byType(PopupMenuItem<int>),
   matching: find.text(label),
 );
 
@@ -180,7 +180,14 @@ void main() {
       await tapTooltip(tester, 'Actions pour $_titleA1');
       await tester.tap(find.text('Écrire à l’agence'));
       await tester.pumpAndSettle();
-      expect(app.router.current, const AppLocation(RouteName.messages));
+      expect(app.router.stack, const [
+        AppLocation(RouteName.ownerProperties),
+        AppLocation(RouteName.agencyMessages),
+      ]);
+      await tester.tap(find.bySemanticsLabel('Retour'));
+      await tester.pumpAndSettle();
+      expect(app.router.stack, const [AppLocation(RouteName.ownerProperties)]);
+      expect(find.byType(ShellTabBar), findsOneWidget);
     });
 
     testWidgets('feuille d’actions : « Fermer » ne navigue pas', (

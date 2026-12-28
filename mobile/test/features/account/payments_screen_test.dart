@@ -89,6 +89,9 @@ void main() {
     expect(find.text('Annuler ce paiement'), findsNothing);
     await tapText(tester, 'Voir la quittance');
     expect(app.router.current.name, RouteName.tenantDocuments);
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(app.router.current.name, RouteName.accountPayments);
   });
 
   testWidgets('annuler un paiement en attente appelle le serveur', (

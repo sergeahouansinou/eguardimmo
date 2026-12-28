@@ -118,12 +118,7 @@ class _AttestationPdfCardState() extends State<AttestationPdfCard> {
                 border: Border(bottom: BorderSide(color: KitColors.border)),
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  KitLayout.gutter,
-                  8,
-                  KitLayout.gutter - 16,
-                  8,
-                ),
+                padding: const EdgeInsets.fromLTRB(KitLayout.gutter, 8, 0, 8),
                 child: Row(
                   spacing: 10,
                   children: [

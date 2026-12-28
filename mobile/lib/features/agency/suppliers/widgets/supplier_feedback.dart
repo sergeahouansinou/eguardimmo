@@ -27,7 +27,7 @@ void showSupplierToast(BuildContext context, String message, {Color? color}) {
         closeIconColor: EgBrightness.pick(null, Colors.white),
         backgroundColor: EgBrightness.fill(color),
         elevation: 8,
-        margin: const EdgeInsets.fromLTRB(26, 0, 26, 92),
+        margin: const EdgeInsets.fromLTRB(10, 0, 10, 92),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         content: Row(
           spacing: 8,
@@ -92,7 +92,7 @@ Future<bool> confirmSupplierAction(
         scopesRoute: true,
         explicitChildNodes: true,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+          padding: const EdgeInsets.fromLTRB(10, 24, 10, 16),
           decoration: BoxDecoration(
             color: PlancheColors.card,
             borderRadius: BorderRadius.circular(16),

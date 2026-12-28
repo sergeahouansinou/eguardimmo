@@ -39,8 +39,13 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _fillForm(WidgetTester tester) async {
+Future<void> _pickNature(WidgetTester tester) async {
+  await _tap(tester, 'Choisir un type');
   await _tap(tester, 'Plomberie');
+}
+
+Future<void> _fillForm(WidgetTester tester) async {
+  await _pickNature(tester);
   await tester.enterText(find.byType(TextField).at(0), 'Fuite sous l’évier');
   await tester.enterText(
     find.byType(TextField).at(1),
@@ -60,6 +65,16 @@ void main() {
       expect(find.text('Annulée'), findsOneWidget);
       expect(find.text('Terminée'), findsOneWidget);
       expect(find.text('1 rendez-vous'), findsOneWidget);
+    });
+
+    testWidgets('« + » signale un incident même quand la liste est remplie', (
+      tester,
+    ) async {
+      final app = await _open(tester);
+      expect(find.text('Prise électrique HS'), findsOneWidget);
+      await tester.tap(find.byTooltip('Signaler un incident'));
+      await tester.pumpAndSettle();
+      expect(app.router.current, const AppLocation(RouteName.tenantNewRequest));
     });
 
     testWidgets('recherche : aucun résultat puis retour à tous', (
@@ -147,7 +162,7 @@ void main() {
       );
       expect(app.api.calls.where((c) => c.method == 'POST'), isEmpty);
 
-      await _tap(tester, 'Plomberie');
+      await _pickNature(tester);
       expect(find.text('Choisissez un type de problème.'), findsNothing);
       expect(find.text('2 champs à remplir'), findsOneWidget);
     });

@@ -44,13 +44,19 @@ void main() {
       expect(find.byTooltip('Nouvel emplacement'), findsOneWidget);
     });
 
-    testWidgets('chip de type et recherche réduisent la liste', (tester) async {
+    testWidgets('sélecteur de type et recherche réduisent la liste', (
+      tester,
+    ) async {
       await _open(tester);
-      await tester.tap(find.text('Maisons'));
+      await tester.tap(find.text('Tous'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Maisons').last);
       await tester.pumpAndSettle();
       expect(find.text('1 emplacement'), findsOneWidget);
       expect(find.text('Villa des Pins'), findsOneWidget);
-      await tester.tap(find.text('Tous'));
+      await tester.tap(find.text('Maisons'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tous').last);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, '69003');
       await tester.pumpAndSettle();

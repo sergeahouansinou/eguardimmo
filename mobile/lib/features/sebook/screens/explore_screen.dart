@@ -8,11 +8,11 @@ import '../../../core/widgets/async_sliver_body.dart';
 import '../../../core/widgets/inline_message.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../models/listing.dart';
+import '../models/listing_enums.dart';
 import '../models/place.dart';
 import '../viewmodels/explore_viewmodel.dart';
 import '../viewmodels/place_search_viewmodel.dart';
 import '../widgets/home/active_filters_bar.dart';
-import '../widgets/home/home_category_chips.dart';
 import '../widgets/home/home_featured_carousel.dart';
 import '../widgets/home/home_filter_button.dart';
 import '../widgets/home/home_filters_sheet.dart';
@@ -20,6 +20,7 @@ import '../widgets/home/home_header.dart';
 import '../widgets/home/home_listing_post.dart';
 import '../widgets/home/home_search_field.dart';
 import '../widgets/home/home_section_title.dart';
+import '../widgets/home/home_select.dart';
 import '../widgets/home/home_style.dart';
 import '../widgets/place_suggestions.dart';
 
@@ -33,9 +34,27 @@ class _ExploreScreenState() extends State<ExploreScreen> {
 
   final _destination = TextEditingController();
   bool _searching = false;
+  late final ExploreViewModel _explore = context.read<ExploreViewModel>();
+  Place? _place;
+
+  @override
+  void initState() {
+    super.initState();
+    _place = _explore.filters.place;
+    _destination.text = _place?.name ?? '';
+    _explore.addListener(_syncDestination);
+  }
+
+  void _syncDestination() {
+    final place = _explore.filters.place;
+    if (place == _place) return;
+    _place = place;
+    if (!_searching) _destination.text = place?.name ?? '';
+  }
 
   @override
   void dispose() {
+    _explore.removeListener(_syncDestination);
     _destination.dispose();
     super.dispose();
   }
@@ -105,38 +124,52 @@ class _ExploreScreenState() extends State<ExploreScreen> {
         bottom: false,
         child: Column(
           children: [
-            const HomeHeader(),
+            HomeHeader(
+              action: HomeFilterButton(
+                count: filters.activeCount,
+                onTap: () => _openFilters(explore),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                HomeLayout.headerGutter,
+                6,
+                HomeLayout.headerGutter,
+                10,
+              ),
+              child: Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: HomeSearchField(
+                      controller: _destination,
+                      onChanged: _onChanged,
+                      onSubmitted: _submit,
+                    ),
+                  ),
+                  HomeSelect(
+                    label: 'Catégorie',
+                    options: [
+                      'Tous',
+                      for (final category in ListingCategory.values)
+                        category.singular,
+                    ],
+                    selected: switch (filters.category) {
+                      null => 0,
+                      final value => ListingCategory.values.indexOf(value) + 1,
+                    },
+                    onSelected: (index) => explore.selectCategory(
+                      index == 0 ? null : ListingCategory.values[index - 1],
+                    ),
+                  ),
+                ],
+              ),
+            ),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: explore.load,
                 child: CustomScrollView(
                   slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        HomeLayout.headerGutter,
-                        6,
-                        HomeLayout.headerGutter,
-                        10,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: Row(
-                          spacing: 8,
-                          children: [
-                            Expanded(
-                              child: HomeSearchField(
-                                controller: _destination,
-                                onChanged: _onChanged,
-                                onSubmitted: _submit,
-                              ),
-                            ),
-                            HomeFilterButton(
-                              count: filters.activeCount,
-                              onTap: () => _openFilters(explore),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                     if (_searching)
                       SliverToBoxAdapter(
                         child: PlaceSuggestions(
@@ -148,20 +181,6 @@ class _ExploreScreenState() extends State<ExploreScreen> {
                         ),
                       )
                     else ...[
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(
-                          HomeLayout.screenInset,
-                          0,
-                          HomeLayout.screenInset,
-                          18,
-                        ),
-                        sliver: SliverToBoxAdapter(
-                          child: HomeCategoryChips(
-                            selected: filters.category,
-                            onSelected: explore.selectCategory,
-                          ),
-                        ),
-                      ),
                       if (filters.activeCount > 0)
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(

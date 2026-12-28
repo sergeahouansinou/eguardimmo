@@ -41,7 +41,7 @@ class const TenantFormBody({super.key, required final TenantFormData data})
 class _TenantFormBodyState() extends State<TenantFormBody> {
   late final TenantFormModel _model = TenantFormModel(
     widget.data.profile == null
-        ? const TenantFormValues()
+        ? widget.data.prefill ?? const TenantFormValues()
         : TenantFormValues.from(widget.data.profile!),
     note: widget.data.profile?.note ?? '',
   );
@@ -63,6 +63,7 @@ class _TenantFormBodyState() extends State<TenantFormBody> {
     if (!_editing) {
       _model.firstName.addListener(_scheduleLookup);
       _model.lastName.addListener(_scheduleLookup);
+      if (widget.data.prefill != null) _scheduleLookup();
     }
   }
 

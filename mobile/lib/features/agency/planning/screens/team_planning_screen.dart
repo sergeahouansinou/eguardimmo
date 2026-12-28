@@ -18,6 +18,7 @@ import '../viewmodels/team_week_viewmodel.dart';
 import '../widgets/planning_body.dart';
 import '../widgets/planning_list_header.dart';
 import '../widgets/planning_support.dart';
+import '../widgets/planning_title.dart';
 import '../widgets/team_cards.dart';
 import '../widgets/team_create_sheets.dart';
 import '../widgets/team_stats_view.dart';
@@ -111,17 +112,16 @@ class _TeamPlanningScreenState() extends State<TeamPlanningScreen> {
     final unavailabilities = context.watch<TeamUnavailabilitiesViewModel>();
     final stats = context.watch<TeamStatsViewModel>();
     return PlanchePage(
-      header: PlanningListHeader(
-        addTooltip: _tab.addTooltip,
-        onAdd: canWrite && _tab != _Tab.stats
-            ? () => unawaited(_create())
-            : null,
-      ),
+      header: const PlanningListHeader(),
       filters: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PlancheBigTitle(
+          PlanningTitle(
             title: 'Planning équipe',
+            addTooltip: _tab.addTooltip,
+            onAdd: canWrite && _tab != _Tab.stats
+                ? () => unawaited(_create())
+                : null,
             trailing: switch (_tab) {
               _Tab.planning => PlancheStatusFilter<WeekLayer>(
                 options: [

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/display/list_display_options.dart';
 import '../../shared/planche/planche.dart';
-import '../models/date_input.dart';
 import '../models/planning_member.dart';
+import 'planche_pickers.dart';
 
 /// Feuille « Reporter N tâche(s) » : renvoie la nouvelle échéance saisie.
 Future<DateTime?> showPostponeSheet(BuildContext context, int count) =>
@@ -17,27 +18,19 @@ class const _PostponeSheet({required final int count}) extends StatefulWidget {
 }
 
 class _PostponeSheetState() extends State<_PostponeSheet> {
-  final _date = TextEditingController();
+  DateTime? _date;
   bool _tried = false;
 
-  @override
-  void dispose() {
-    _date.dispose();
-    super.dispose();
-  }
-
   void _submit() {
-    final parsed = DateInput.parse(_date.text);
-    if (parsed == null) {
+    if (_date == null) {
       setState(() => _tried = true);
       return;
     }
-    Navigator.of(context).pop(parsed);
+    Navigator.of(context).pop(_date);
   }
 
   @override
   Widget build(BuildContext context) {
-    final invalid = _tried && DateInput.parse(_date.text) == null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -47,21 +40,12 @@ class _PostponeSheetState() extends State<_PostponeSheet> {
           children: [
             PlancheFieldGroup(
               children: [
-                PlancheField(
+                PlancheDateField(
                   label: 'Nouvelle échéance',
                   required: true,
-                  error: invalid
-                      ? 'Saisissez une date valide (JJ/MM/AAAA).'
-                      : null,
-                  child: PlancheTextInput(
-                    controller: _date,
-                    hint: 'JJ/MM/AAAA',
-                    invalid: invalid,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [DateSlashFormatter()],
-                    semanticLabel: 'Nouvelle échéance',
-                    onChanged: (_) => setState(() {}),
-                  ),
+                  value: _date,
+                  error: _tried && _date == null ? 'Date requise' : null,
+                  onChanged: (date) => setState(() => _date = date),
                 ),
               ],
             ),
@@ -93,6 +77,7 @@ Future<String?> showAssignSheet(
   List<PlanningMember> members,
 ) => showPlancheSheet<String>(
   context,
+  pinnedHeader: true,
   builder: (_) => _AssignSheet(count: count, members: members),
 );
 
@@ -105,22 +90,51 @@ class const _AssignSheet({
 }
 
 class _AssignSheetState() extends State<_AssignSheet> {
+  final _search = TextEditingController();
   String? _picked;
 
   @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final terms = ListDisplaySpec.fold(_search.text.trim());
+    final shown = [
+      for (final member in widget.members)
+        if (ListDisplaySpec.fold(member.name).contains(terms)) member,
+    ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PlancheSheetTitle('Assigner ${widget.count} tâche(s) à'),
-        for (var i = 0; i < widget.members.length; i++)
-          PlancheRadioRow(
-            title: widget.members[i].name,
-            selected: _picked == widget.members[i].userId,
-            divider: i > 0,
-            onTap: () => setState(() => _picked = widget.members[i].userId),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+          child: PlancheSearchField(
+            controller: _search,
+            hint: 'Rechercher un membre…',
+            semanticLabel: 'Rechercher un membre',
+            onChanged: (_) => setState(() {}),
           ),
+        ),
+        Flexible(
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                for (var i = 0; i < shown.length; i++)
+                  PlancheRadioRow(
+                    title: shown[i].name,
+                    selected: _picked == shown[i].userId,
+                    divider: i > 0,
+                    onTap: () => setState(() => _picked = shown[i].userId),
+                  ),
+              ],
+            ),
+          ),
+        ),
         PlancheSheetBody(
           children: [
             Row(

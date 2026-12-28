@@ -168,6 +168,10 @@ class _AgInlineInputState() extends State<AgInlineInput> {
           decoration: InputDecoration(
             isDense: true,
             border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            disabledBorder: InputBorder.none,
+            filled: false,
             hintText: widget.hint,
             hintStyle: AgText.of(15, 20, color: AgColors.muted),
             contentPadding: const EdgeInsets.symmetric(vertical: 2),

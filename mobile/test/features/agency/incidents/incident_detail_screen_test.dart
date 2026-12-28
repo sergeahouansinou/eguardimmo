@@ -1,11 +1,13 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
+import 'package:eguardimmo/features/agency/shared/planche/planche.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/api_fixtures.dart';
 import '../../../helpers/fakes.dart';
 import '../../../helpers/harness.dart';
+import '../../../helpers/wheel.dart';
 import 'incidents_harness.dart';
 
 Future<(Harness, IncidentsApi)> _open(
@@ -136,8 +138,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Créer une tâche corrective'), findsWidgets);
     await tester.enterText(find.byType(EditableText).first, 'Changer le joint');
-    await tester.enterText(find.byType(EditableText).at(1), '05/01/2027');
     await tester.pumpAndSettle();
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is PlancheSelectField && w.semanticLabel == 'Échéance',
+      ),
+    );
+    await tester.pumpAndSettle();
+    await pickOnWheel(tester, DateTime(2027, 1, 5));
     app.api.calls.clear();
     await tester.tap(find.text('Créer'));
     await tester.pumpAndSettle();

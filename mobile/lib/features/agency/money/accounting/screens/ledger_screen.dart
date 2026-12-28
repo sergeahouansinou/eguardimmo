@@ -132,6 +132,7 @@ class const _LedgerBody({
       context,
       options: viewModel.options,
       defaults: viewModel.defaults,
+      chargesAvailable: viewModel.chargesAvailable,
     );
     if (next != null) await viewModel.apply(next);
   }

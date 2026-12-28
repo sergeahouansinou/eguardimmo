@@ -6,6 +6,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/async_body.dart';
+import '../../../core/widgets/date_wheel.dart';
 import '../../../core/widgets/form_sheet.dart';
 import '../models/agency_intervention.dart';
 import '../models/intervention_commands.dart';
@@ -55,7 +56,7 @@ class _QualifySheetState() extends State<QualifySheet> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showWheelDate(
       context: context,
       initialDate: _due ?? now,
       firstDate: DateTime(2000),

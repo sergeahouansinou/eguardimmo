@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../forms/select_field.dart';
 import '../../../kit/kit_controls.dart';
 import '../../../kit/kit_fields.dart';
 import '../../models/lease_create_form.dart';
 import '../../models/lease_enums.dart';
 import '../../models/lease_regime_text.dart';
 import '../../viewmodels/lease_create_viewmodel.dart';
-import '../list/lease_choice_chip.dart';
+import '../list/lease_select.dart';
 import 'create_atoms.dart';
 
 class const CreateStepTerms({
@@ -128,38 +129,28 @@ class const CreateStepTerms({
             ),
             KitFieldColumn(
               label: 'Périodicité',
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
+              child: LeaseSelect<Periodicity>(
+                label: 'Périodicité',
+                options: [
                   for (final option in Periodicity.values)
-                    IntrinsicWidth(
-                      child: LeaseChoiceChip(
-                        label: option.label,
-                        selected: form.periodicity == option,
-                        onTap: () =>
-                            viewModel.edit((f) => f.periodicity = option),
-                      ),
-                    ),
+                    SelectOption(value: option, label: option.label),
                 ],
+                selected: form.periodicity,
+                onSelected: (option) =>
+                    viewModel.edit((f) => f.periodicity = option),
               ),
             ),
             KitFieldColumn(
               label: 'Mode de paiement',
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
+              child: LeaseSelect(
+                label: 'Mode de paiement',
+                options: [
                   for (final option in CreateStepTerms.methods)
-                    IntrinsicWidth(
-                      child: LeaseChoiceChip(
-                        label: option.$2,
-                        selected: form.payment == option.$1,
-                        onTap: () =>
-                            viewModel.edit((f) => f.payment = option.$1),
-                      ),
-                    ),
+                    SelectOption(value: option.$1, label: option.$2),
                 ],
+                selected: form.payment,
+                onSelected: (option) =>
+                    viewModel.edit((f) => f.payment = option),
               ),
             ),
             Padding(

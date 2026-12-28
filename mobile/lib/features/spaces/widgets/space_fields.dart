@@ -130,6 +130,8 @@ class const SpInput({
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
           errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
           contentPadding: EdgeInsets.zero,
           hintStyle: TextStyle(color: HomeColors.muted),
           errorText: invalid ? '' : null,

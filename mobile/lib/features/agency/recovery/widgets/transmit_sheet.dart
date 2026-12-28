@@ -5,10 +5,9 @@ import '../../../../core/theme/app_palette.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/compact_row.dart';
 import '../../../../core/widgets/form_sheet.dart';
 import '../../../../core/widgets/inline_message.dart';
-import '../../../../core/widgets/status_pill.dart';
+import '../../forms/select_field.dart';
 import '../../tenants/models/tenant_summary.dart';
 
 typedef BailiffLoader = Future<List<PartySummary>> Function();
@@ -38,6 +37,7 @@ class _TransmitSheetState() extends State<TransmitSheet> {
   final _email = TextEditingController();
   late Future<List<PartySummary>> _bailiffs = widget.loadBailiffs();
   PartySummary? _chosen;
+  PartySummary? _created;
   bool _adding = false;
   bool _saving = false;
   String? _error;
@@ -67,6 +67,7 @@ class _TransmitSheetState() extends State<TransmitSheet> {
       if (!mounted) return;
       setState(() {
         _chosen = created;
+        _created = created;
         _adding = false;
       });
     } on ApiException catch (error) {
@@ -111,15 +112,23 @@ class _TransmitSheetState() extends State<TransmitSheet> {
       ];
     }
     return [
-      for (final bailiff in bailiffs)
-        CompactRow(
-          title: bailiff.name,
-          subtitle: bailiff.email,
-          onTap: () => setState(() {
-            _chosen = bailiff;
-            _error = null;
-          }),
-        ),
+      SelectField<String>(
+        label: 'Destinataire',
+        placeholder: 'Choisir un commissaire',
+        options: [
+          for (final bailiff in bailiffs)
+            SelectOption(
+              value: bailiff.id,
+              label: bailiff.name,
+              hint: bailiff.email,
+            ),
+        ],
+        value: _chosen?.id,
+        onChanged: (id) => setState(() {
+          _chosen = bailiffs.where((bailiff) => bailiff.id == id).firstOrNull;
+          _error = null;
+        }),
+      ),
       AppButton(
         label: 'Ajouter un commissaire de justice',
         style: AppButtonStyle.ghost,
@@ -146,50 +155,41 @@ class _TransmitSheetState() extends State<TransmitSheet> {
             .pop(TransmitCommand(recipient: chosen, validDays: _validDays));
       },
       children: [
-        if (chosen != null) ...[
-          InlineMessage(
-            message: '${chosen.name} · ${chosen.email}',
-            tone: PillTone.info,
-          ),
-          AppButton(
-            label: 'Changer de destinataire',
-            style: AppButtonStyle.ghost,
-            onPressed: () => setState(() {
-              _chosen = null;
-              _bailiffs = widget.loadBailiffs();
-            }),
-          ),
-        ] else
-          FutureBuilder<List<PartySummary>>(
-            future: _bailiffs,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const InlineMessage(
-                      message:
-                          'Impossible de charger vos commissaires de justice.',
-                    ),
-                    AppButton(
-                      label: 'Réessayer',
-                      style: AppButtonStyle.ghost,
-                      onPressed: () =>
-                          setState(() => _bailiffs = widget.loadBailiffs()),
-                    ),
-                  ],
-                );
-              }
-              final bailiffs = snapshot.data;
-              if (bailiffs == null) {
-                return const LinearProgressIndicator(minHeight: 2);
-              }
+        FutureBuilder<List<PartySummary>>(
+          future: _bailiffs,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: _picker(bailiffs, muted),
+                children: [
+                  const InlineMessage(
+                    message:
+                        'Impossible de charger vos commissaires de justice.',
+                  ),
+                  AppButton(
+                    label: 'Réessayer',
+                    style: AppButtonStyle.ghost,
+                    onPressed: () =>
+                        setState(() => _bailiffs = widget.loadBailiffs()),
+                  ),
+                ],
               );
-            },
-          ),
+            }
+            final loaded = snapshot.data;
+            if (loaded == null) {
+              return const LinearProgressIndicator(minHeight: 2);
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: _picker([
+                ...loaded,
+                if (_created case final created?
+                    when loaded.every((bailiff) => bailiff.id != created.id))
+                  created,
+              ], muted),
+            );
+          },
+        ),
         Text('Validité du lien', style: Theme.of(context).textTheme.labelLarge),
         ChoiceWrap(
           children: [

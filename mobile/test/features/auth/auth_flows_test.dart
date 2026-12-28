@@ -5,9 +5,12 @@ import 'package:eguardimmo/core/services/api_exception.dart';
 import 'package:eguardimmo/features/auth/models/social_credential.dart';
 import 'package:eguardimmo/features/auth/screens/login_screen.dart';
 import 'package:eguardimmo/features/auth/screens/new_password_screen.dart';
+import 'package:eguardimmo/features/auth/services/auth_service.dart';
+import 'package:eguardimmo/features/auth/viewmodels/reset_password_viewmodel.dart';
 import 'package:eguardimmo/features/auth/widgets/register_parts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/fixtures.dart';
@@ -83,6 +86,16 @@ void main() {
       });
       expect(find.text('Confirmez votre adresse e-mail'), findsOneWidget);
       expect(find.text('koffi.adjovi@exemple.fr'), findsOneWidget);
+    });
+
+    testWidgets('le nom prend les majuscules', (tester) async {
+      await _open(tester, RouteName.register, _market);
+      expect(
+        tester
+            .widget<TextField>(find.byType(TextField).first)
+            .textCapitalization,
+        TextCapitalization.words,
+      );
     });
 
     testWidgets('conditions non acceptées : aucun appel, message affiché', (
@@ -396,6 +409,30 @@ void main() {
         'password_confirmation': _password,
       });
       expect(find.text('Mot de passe modifié'), findsOneWidget);
+    });
+
+    testWidgets('pendant la vérification du lien, un retour est proposé', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ChangeNotifierProvider(
+            create: (_) => ResetPasswordViewModel(
+              AuthService(
+                FakeApiClient((_) => null),
+                MemoryTokenStorage(),
+                deviceName: 'test',
+              ),
+              email: 'koffi@exemple.fr',
+              token: _token,
+            ),
+            child: const NewPasswordScreen(),
+          ),
+        ),
+      );
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.bySemanticsLabel('Retour'), findsOneWidget);
     });
 
     testWidgets('lien expiré : proposition d’un nouveau lien', (tester) async {

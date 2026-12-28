@@ -61,34 +61,51 @@ class _DashHeadlineState()
     final name = widget.firstName;
     return AnimatedBuilder(
       animation: _curve,
-      builder: (context, _) => Semantics(
-        header: true,
-        label: [
-          name == null ? 'Bonjour' : 'Bonjour $name',
-          if (late != null) '$late ${_late(late)}',
-          if (renew != null) '$renew ${_renew(renew)}',
-        ].join(', '),
-        excludeSemantics: true,
-        child: Text.rich(
+      builder: (context, _) {
+        final greeting = name == null ? 'Bonjour' : 'Bonjour $name,';
+        final figures = Text.rich(
           TextSpan(
             style: base,
             children: [
-              TextSpan(text: name == null ? 'Bonjour' : 'Bonjour $name,'),
               if (late != null) ...[
-                const TextSpan(text: '\n'),
                 _number(late, AgColors.error, const Color(0x1FB42318)),
                 TextSpan(text: ' ${_late(late)}'),
               ],
               if (renew != null) ...[
-                TextSpan(text: late == null ? '\n' : ', '),
+                if (late != null) const TextSpan(text: ', '),
                 _number(renew, AgColors.warningDark, const Color(0x331A6F84)),
                 TextSpan(text: ' ${_renew(renew)}'),
               ],
-              if (late != null || renew != null) const TextSpan(text: '.'),
+              const TextSpan(text: '.'),
             ],
           ),
-        ),
-      ),
+        );
+        // Au-delà de ce grossissement, la phrase reprend la ligne au lieu de rétrécir.
+        final fits = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+        return Semantics(
+          header: true,
+          label: [
+            name == null ? 'Bonjour' : 'Bonjour $name',
+            if (late != null) '$late ${_late(late)}',
+            if (renew != null) '$renew ${_renew(renew)}',
+          ].join(', '),
+          excludeSemantics: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(greeting, style: base),
+              if (late != null || renew != null)
+                fits
+                    ? FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: figures,
+                      )
+                    : figures,
+            ],
+          ),
+        );
+      },
     );
   }
 }

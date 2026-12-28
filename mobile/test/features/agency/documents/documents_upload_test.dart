@@ -5,6 +5,7 @@ import 'package:eguardimmo/core/services/file_rejected_exception.dart';
 import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/features/agency/documents/models/document_kinds.dart';
 import 'package:eguardimmo/features/agency/documents/models/subject_option.dart';
+import 'package:eguardimmo/features/agency/forms/select_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -52,6 +53,15 @@ class _ThrowingPicker() implements PhotoPicker {
       throw Exception('permission refusée');
 }
 
+Future<void> _choose<T>(WidgetTester tester, String label) async {
+  final field = find.byType(SelectField<T>);
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('dépôt nominal : multipart complet et retour au parent', (
     tester,
@@ -62,7 +72,7 @@ void main() {
       tester.widget<TextFormField>(_nameField).controller!.text,
       'Diagnostic',
     );
-    await tapText(tester, 'Diagnostic');
+    await _choose<LibraryKind>(tester, 'Diagnostic');
     await tester.enterText(_nameField, 'Diagnostic gaz');
     await tester.enterText(_descriptionField, 'Contrôle annuel');
     await _send(tester);
@@ -177,7 +187,7 @@ void main() {
     tester,
   ) async {
     final rig = await _withPdf(tester);
-    await tapText(tester, 'Bail');
+    await _choose<LibraryKind>(tester, 'Bail');
     expect(find.text('Rattachement (obligatoire)'), findsOneWidget);
     await _send(tester);
     expect(
@@ -214,7 +224,7 @@ void main() {
       ),
     );
     expect(find.text('Lot · Résidence Roy · LOT-28755'), findsOneWidget);
-    await tapText(tester, 'Mandat');
+    await _choose<LibraryKind>(tester, 'Mandat');
     expect(find.text('Lot · Résidence Roy · LOT-28755'), findsNothing);
     expect(find.text('Choisir le mandat'), findsOneWidget);
   });
@@ -243,7 +253,7 @@ void main() {
 
   testWidgets('« Toute l’agence » rattache à l’organisation', (tester) async {
     final rig = await _withPdf(tester);
-    await tapText(tester, 'Toute l’agence');
+    await _choose<SubjectType>(tester, 'Toute l’agence');
     await _send(tester);
     final fields = _fields(rig.server);
     expect(fields['subject_type'], 'organization');

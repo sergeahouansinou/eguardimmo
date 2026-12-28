@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/form_sheet.dart';
+import '../../../forms/select_field.dart';
 import '../models/owner_funds_enums.dart';
 import '../models/support.dart';
 
@@ -41,20 +42,14 @@ class const MonthChips({
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.md),
-    child: ChoiceWrap(
-      children: [
-        if (allowAll)
-          AppChoiceChip(
-            label: 'Tous les mois',
-            selected: selected == null,
-            onSelected: () => onChanged(null),
-          ),
+    child: SelectField<String?>(
+      label: 'Mois',
+      value: selected,
+      onChanged: onChanged,
+      options: [
+        if (allowAll) const SelectOption(value: null, label: 'Tous les mois'),
         for (final month in months)
-          AppChoiceChip(
-            label: monthLabel(month),
-            selected: month == selected,
-            onSelected: () => onChanged(month),
-          ),
+          SelectOption(value: month, label: monthLabel(month)),
       ],
     ),
   );
@@ -68,19 +63,18 @@ class const RequestStatusChips({
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.md),
-    child: ChoiceWrap(
-      children: [
+    child: SelectField<RequestStatus>(
+      label: 'Statut',
+      value: selected,
+      onChanged: (status) => onChanged(status!),
+      options: [
         for (final status in const [
           RequestStatus.pending,
           RequestStatus.approved,
           RequestStatus.rejected,
           RequestStatus.expired,
         ])
-          AppChoiceChip(
-            label: status.label,
-            selected: status == selected,
-            onSelected: () => onChanged(status),
-          ),
+          SelectOption(value: status, label: status.label),
       ],
     ),
   );

@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
-import 'package:eguardimmo/core/widgets/app_sheet.dart';
+import 'package:eguardimmo/features/agency/forms/select_field.dart';
 import 'package:eguardimmo/features/agency/maintenance/detail/services/document_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -169,11 +169,13 @@ void main() {
       );
       final (app, _) = await _open(tester, server);
       await tapText(tester, 'Engager les travaux');
-      final basis = find.descendant(
-        of: find.byType(AppSheet),
-        matching: find.text('Urgence'),
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is SelectField && w.label == 'Fondement',
+        ),
       );
-      await tester.tap(basis);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Urgence').last);
       await tester.pumpAndSettle();
       await tapText(tester, 'Continuer');
       expect(find.text('Indiquez le motif de l’urgence.'), findsOneWidget);
@@ -254,11 +256,16 @@ void main() {
         server,
         arguments: const ResourceArgs(interventionId, tab: 2),
       );
-      await tapText(tester, 'Planifier une visite');
+      await tester.tap(find.byTooltip('Planifier une visite'));
+      await tester.pumpAndSettle();
       await tapText(tester, 'Continuer');
       expect(find.text('Choisissez la date de la visite.'), findsOneWidget);
       await tapText(tester, 'Choisir une date');
       await tapText(tester, 'OK');
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is SelectField && w.label == 'Créneau'),
+      );
+      await tester.pumpAndSettle();
       await tapText(tester, 'Après-midi');
       await tapText(tester, 'Continuer');
       expect(find.text('Planifier cette visite ?'), findsOneWidget);
@@ -280,7 +287,7 @@ void main() {
       );
       expect(find.text('T-1'), findsOneWidget);
       expect(find.textContaining('Joint'), findsOneWidget);
-      expect(find.text('Nouveau devis'), findsOneWidget);
+      expect(find.byTooltip('Nouveau devis'), findsOneWidget);
     });
 
     testWidgets('formulaire invalide : PDF absent, aucune requête', (

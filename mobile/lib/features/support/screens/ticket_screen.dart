@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/widgets/active_polling.dart';
 import '../../../core/widgets/async_body.dart';
+import '../../../core/widgets/planche/planche.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../models/ticket.dart';
 import '../viewmodels/ticket_viewmodel.dart';
@@ -16,28 +17,25 @@ class const TicketScreen({super.key}) extends StatelessWidget {
     final detail = viewModel.state.dataOrNull;
     return ActivePolling(
       onActiveChanged: viewModel.setActive,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('Demande')),
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              Expanded(
-                child: AsyncBody<TicketDetail>(
-                  skeleton: SkeletonKind.thread,
-                  state: viewModel.state,
-                  onRetry: viewModel.load,
-                  builder: (context, detail) =>
-                      TicketMessages(viewModel: viewModel, detail: detail),
-                ),
+      child: PlancheScaffold(
+        title: 'Demande',
+        body: Column(
+          children: [
+            Expanded(
+              child: AsyncBody<TicketDetail>(
+                skeleton: SkeletonKind.thread,
+                state: viewModel.state,
+                onRetry: viewModel.load,
+                builder: (context, detail) =>
+                    TicketMessages(viewModel: viewModel, detail: detail),
               ),
-              if (detail != null)
-                TicketComposerArea(
-                  viewModel: viewModel,
-                  resolved: detail.summary.isResolved,
-                ),
-            ],
-          ),
+            ),
+            if (detail != null)
+              TicketComposerArea(
+                viewModel: viewModel,
+                resolved: detail.summary.isResolved,
+              ),
+          ],
         ),
       ),
     );

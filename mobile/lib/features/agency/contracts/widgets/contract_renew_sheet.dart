@@ -11,6 +11,7 @@ Future<SupplierContract?> showContractRenewSheet(
 ) => showPlancheSheet<SupplierContract>(
   context,
   maxHeightFactor: .7,
+  pinnedHeader: true,
   builder: (sheet) => SafeArea(
     child: Column(
       mainAxisSize: MainAxisSize.min,

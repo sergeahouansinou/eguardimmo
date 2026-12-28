@@ -30,6 +30,7 @@ class const DisplayListView<T>({
   required final DisplayItemBuilder<T> itemBuilder,
   final String noMatchMessage = 'Aucun élément ne correspond à ces critères.',
   final List<Widget> header = const [],
+  final Widget? barTrailing,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -42,11 +43,12 @@ class const DisplayListView<T>({
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (all != null && all.isNotEmpty)
+            if (barTrailing != null || (all != null && all.isNotEmpty))
               DisplayBar<T>(
                 controller: controller,
-                shown: shown!.length,
-                total: all.length,
+                shown: shown?.length,
+                total: all?.length,
+                trailing: barTrailing,
               ),
             Expanded(
               child: RefreshIndicator(
@@ -89,11 +91,11 @@ class const _Items<T>({
     final cards = mode == DisplayMode.cards;
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.screenGutter,
         AppSpacing.md,
         AppSpacing.screenGutter,
-        AppSpacing.screenGutter,
+        AppSpacing.screenGutter + MediaQuery.paddingOf(context).bottom,
       ),
       itemCount: header.length + items.length,
       itemBuilder: (context, index) {

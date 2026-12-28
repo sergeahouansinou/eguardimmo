@@ -21,7 +21,7 @@ class const AccessLegend({super.key}) extends StatelessWidget {
       color: AgC.muted,
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 10, 0),
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
       child: Row(
         children: [
           Expanded(child: Text('Droits par module', style: style)),

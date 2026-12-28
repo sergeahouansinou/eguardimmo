@@ -128,7 +128,7 @@ class _SelectionSheetState<T>() extends State<_SelectionSheet<T>> {
           ],
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
           child: KitInput(
             controller: _query,
             hint: widget.searchHint,
@@ -151,7 +151,10 @@ class _SelectionSheetState<T>() extends State<_SelectionSheet<T>> {
                 )
               else if (_failed)
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 16,
+                  ),
                   child: Column(
                     spacing: 8,
                     children: [
@@ -214,7 +217,7 @@ class const _Row<T>({
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Row(
             spacing: 12,
             children: [

@@ -71,7 +71,7 @@ class _AccessSheetState() extends State<_AccessSheet> {
               subtitle: 'Rôle : ${widget.role.label}',
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
@@ -108,7 +108,7 @@ class _AccessSheetState() extends State<_AccessSheet> {
             const AccessLegend(),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: AccessEditorList(controller: _editor),
               ),
             ),
@@ -124,7 +124,7 @@ class _AccessSheetState() extends State<_AccessSheet> {
                 ),
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 6,
@@ -176,7 +176,7 @@ class const _RoleAccessSheet({
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
               children: [
                 for (final group in groups) ...[
                   Padding(

@@ -18,6 +18,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../helpers/agency_api.dart';
 import '../../../../helpers/fakes.dart';
+import '../../../../helpers/wheel.dart';
 import 'accounting_fixtures.dart';
 
 String _eur(int minor) => Formatters.money(minor, currency: 'EUR');
@@ -234,6 +235,21 @@ void main() {
     },
   );
 
+  testWidgets(
+    'filtres : les charges ne sont pas proposées pour un seul tiers',
+    (tester) async {
+      await _open(tester);
+      await tester.tap(find.byType(LedgerFilterButton).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Julien Martin').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Filtres de période'));
+      await tester.pumpAndSettle();
+      expect(find.text('Inclure les frais de recouvrement'), findsOneWidget);
+      expect(find.text('Inclure les charges (dépenses)'), findsNothing);
+    },
+  );
+
   testWidgets('filtres : les charges ajoutent le relevé des dépenses', (
     tester,
   ) async {
@@ -273,9 +289,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(DateField).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('28'));
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    final shown = wheelDate(tester);
+    await pickOnWheel(tester, DateTime(shown.year, shown.month, 28));
     await tester.tap(find.text('Générer le grand livre'));
     await tester.pumpAndSettle();
     expect(
@@ -298,14 +313,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(DateField).first);
     await tester.pumpAndSettle();
-    for (var i = 0; i < 11; i++) {
-      await tester.tap(find.byTooltip('Mois suivant'));
-      await tester.pumpAndSettle();
-    }
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('28'));
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    final shown = wheelDate(tester);
+    await pickOnWheel(tester, DateTime(shown.year, shown.month + 11, 28));
     expect(
       find.text('La date de début doit précéder la date de fin.'),
       findsOneWidget,

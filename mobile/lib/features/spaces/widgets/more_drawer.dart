@@ -144,22 +144,47 @@ const _sections = [
 /// par espace dont le profil est disponible.
 Future<void> showMoreDrawer(BuildContext context, {AppTab? current}) {
   final navigator = Navigator.of(context);
+  final profiles = context.read<ProfilesViewModel>();
   return showHomeSheet<void>(
     context,
     maxHeightFactor: .88,
     builder: (sheetContext) => _Drawer(
       current: current,
-      onGo: (route) {
+      onGo: (route, kind) {
         Navigator.of(sheetContext).pop();
-        RouterManager.go(navigator, route);
+        final switching = kind != null && profiles.active.kind != kind;
+        if (!_activate(profiles, kind)) {
+          navigator.pushNamed<Object?>(RouteName.spaceChoice).ignore();
+        } else if (route == RouteName.messages) {
+          if (switching) RouterManager.go(navigator, RouteName.tenantHome);
+          navigator.pushNamed<Object?>(RouteName.agencyMessages).ignore();
+        } else {
+          RouterManager.go(navigator, route);
+        }
+      },
+      onChangeSpace: () {
+        Navigator.of(sheetContext).pop();
+        navigator.pushNamed<Object?>(RouteName.spaceChoice).ignore();
       },
     ),
   );
 }
 
+/// Active le profil de l'espace visé. Faux quand l'utilisateur doit choisir
+/// lui-même : plusieurs profils possibles, ou agence suspendue.
+bool _activate(ProfilesViewModel profiles, ProfileKind? kind) {
+  if (kind == null || profiles.active.kind == kind) return true;
+  final matching = profiles.profiles.where((p) => p.kind == kind).toList();
+  if (matching.isEmpty) return true;
+  if (matching.length > 1 || matching.single.suspended) return false;
+  profiles.select(matching.single);
+  return true;
+}
+
 class const _Drawer({
   required final AppTab? current,
-  required final ValueChanged<String> onGo,
+  required final void Function(String route, ProfileKind? kind) onGo,
+  required final VoidCallback onChangeSpace,
 }) extends StatefulWidget {
   @override
   State<_Drawer> createState() => _DrawerState();
@@ -199,7 +224,7 @@ class _DrawerState() extends State<_Drawer> {
               padding: EdgeInsets.zero,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                  padding: const EdgeInsets.fromLTRB(10, 14, 10, 4),
                   child: Text(
                     'Navigation',
                     style: TextStyle(
@@ -215,7 +240,14 @@ class _DrawerState() extends State<_Drawer> {
                   icon: SpIcons.home,
                   activeIcon: SpIcons.homeFill,
                   active: false,
-                  onTap: () => widget.onGo(RouteName.explore),
+                  onTap: () => widget.onGo(RouteName.explore, null),
+                ),
+                _Item(
+                  label: 'Changer d’espace',
+                  icon: Icons.swap_horiz_rounded,
+                  activeIcon: Icons.swap_horiz_rounded,
+                  active: false,
+                  onTap: widget.onChangeSpace,
                 ),
                 for (final section in sections) ...[
                   _SectionHead(
@@ -233,7 +265,7 @@ class _DrawerState() extends State<_Drawer> {
                         activeIcon: entry.activeIcon,
                         active:
                             entry.tab != null && entry.tab == widget.current,
-                        onTap: () => widget.onGo(entry.route),
+                        onTap: () => widget.onGo(entry.route, section.kind),
                       ),
                 ],
               ],
@@ -262,7 +294,7 @@ class const _Header({required final String name, required final String email})
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+        padding: const EdgeInsets.fromLTRB(10, 10, 10, 14),
         child: Row(
           spacing: 12,
           children: [
@@ -326,7 +358,7 @@ class const _SectionHead({
         child: SizedBox(
           height: 44,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
               children: [
                 Expanded(
@@ -374,6 +406,7 @@ class const _Item({
           height: 44,
           color: active ? HomeColors.surface : null,
           child: Stack(
+            alignment: Alignment.centerLeft,
             children: [
               if (active)
                 Positioned(
@@ -389,7 +422,7 @@ class const _Item({
                   ),
                 ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Row(
                   spacing: 14,
                   children: [
@@ -442,7 +475,7 @@ class const _Footer() extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 30),
+        padding: const EdgeInsets.fromLTRB(10, 12, 10, 30),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

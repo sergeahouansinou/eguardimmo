@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../helpers/fakes.dart';
+import '../select_helper.dart';
 import 'invoicing_fixtures.dart';
 import 'invoicing_screens_harness.dart';
 
@@ -215,7 +216,7 @@ void main() {
       await openPayment(tester);
       await tester.tap(find.text('Solder · ${const Money(14000, 'EUR').text}'));
       await tester.pump();
-      await tester.tap(find.text('Chèque'));
+      await choose(tester, 'Moyen de paiement *', 'Chèque');
       await tester.enterText(
         inputByHint('N° de virement, de chèque…'),
         'CHQ-12',
@@ -394,6 +395,8 @@ void main() {
       await scrollToFinder(tester, find.text('Envoyer'));
       await tester.tap(find.text('Envoyer'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Envoyer').last);
+      await tester.pumpAndSettle();
       final post = writesOf(opened.app).single;
       expect(post.path, '$base/invoices/$invoiceId/send');
       expect(post.body, isNull);
@@ -416,6 +419,8 @@ void main() {
       );
       await scrollToFinder(tester, find.text('Envoyer'));
       await tester.tap(find.text('Envoyer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Envoyer').last);
       await tester.pumpAndSettle();
       await scrollToFinder(tester, find.textContaining('Réessayez dans 30 s'));
       expect(find.textContaining('Réessayez dans 30 s'), findsOneWidget);

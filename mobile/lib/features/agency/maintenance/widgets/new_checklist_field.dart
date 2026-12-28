@@ -84,7 +84,12 @@ class _NewChecklistFieldState() extends State<NewChecklistField> {
                 onSubmitted: (_) => _add(),
               ),
             ),
-            PlancheTextButton(label: 'Ajouter', onPressed: _add),
+            PlancheHeaderAction(
+              icon: PlancheIcons.plus,
+              tooltip: 'Ajouter à la checklist',
+              accent: true,
+              onPressed: _add,
+            ),
           ],
         ),
       ],

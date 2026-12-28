@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../../../../../core/services/app_clock.dart';
 import '../../../../../../../core/theme/app_palette.dart';
 import '../../../../../../../core/utils/formatters.dart';
+import '../../../../../../../core/widgets/date_wheel.dart';
 import 'fieldset.dart';
 
 /// Saisie de texte sans cadre, soulignée au focus ou en erreur.
@@ -89,7 +90,7 @@ class const FieldDateInput({
           final now = context.read<AppClock>().now();
           final last = lastDate ?? DateTime(now.year + 2);
           final start = value ?? now;
-          final picked = await showDatePicker(
+          final picked = await showWheelDate(
             context: context,
             initialDate: start.isAfter(last) ? last : start,
             firstDate: firstDate ?? DateTime(2000),

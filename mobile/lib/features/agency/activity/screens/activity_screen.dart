@@ -5,12 +5,12 @@ import '../../../../core/routes/app_routes.dart';
 import '../../../../core/services/app_clock.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/async_body.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/state_message.dart';
 import '../../../../core/widgets/sub_page_scaffold.dart';
+import '../../shared/planche/planche.dart';
 import '../models/activity_entry.dart';
 import '../viewmodels/activity_viewmodel.dart';
 import '../widgets/activity_detail_sheet.dart';
@@ -48,29 +48,29 @@ class const _Content({required final ActivityViewModel viewModel})
             AppSpacing.screenGutter,
             0,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Wrap(
             spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: [
-              ChipRow(
-                children: [
+              PlancheStatusFilter<ActivityGroup>(
+                semanticLabel: 'Filtrer par domaine',
+                options: [
                   for (final group in ActivityGroup.values)
-                    AppChoiceChip(
-                      label: group.label,
-                      selected: group == viewModel.group,
-                      onSelected: () => viewModel.selectGroup(group),
-                    ),
+                    PlancheFilterOption(value: group, label: group.label),
                 ],
+                selected: viewModel.group,
+                isSet: viewModel.group != ActivityGroup.all,
+                onSelected: viewModel.selectGroup,
               ),
-              ChipRow(
-                children: [
+              PlancheStatusFilter<ActivityPeriod>(
+                semanticLabel: 'Filtrer par période',
+                options: [
                   for (final period in ActivityPeriod.values)
-                    AppChoiceChip(
-                      label: period.label,
-                      selected: period == viewModel.period,
-                      onSelected: () => viewModel.selectPeriod(period),
-                    ),
+                    PlancheFilterOption(value: period, label: period.label),
                 ],
+                selected: viewModel.period,
+                isSet: viewModel.period != ActivityPeriod.all,
+                onSelected: viewModel.selectPeriod,
               ),
             ],
           ),

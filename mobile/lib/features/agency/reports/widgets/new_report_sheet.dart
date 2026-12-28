@@ -13,6 +13,7 @@ import '../../../../core/widgets/confirm_sheet.dart';
 import '../../../../core/widgets/form_sheet.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../../../../core/widgets/status_pill.dart';
+import '../../forms/select_field.dart';
 import '../models/report_commands.dart';
 import '../models/report_enums.dart';
 import '../models/report_periods.dart';
@@ -149,15 +150,13 @@ class const _Body({
             style: theme.textTheme.titleLarge,
           ),
         ),
-        Text('Période', style: theme.textTheme.labelLarge),
-        ChoiceWrap(
-          children: [
+        SelectField(
+          label: 'Période',
+          value: viewModel.period,
+          onChanged: (period) => viewModel.selectPeriod(period!),
+          options: [
             for (final period in periods)
-              AppChoiceChip(
-                label: period.label,
-                selected: period == viewModel.period,
-                onSelected: () => viewModel.selectPeriod(period),
-              ),
+              SelectOption(value: period, label: period.label),
           ],
         ),
         if (viewModel.periodError case final message?)

@@ -15,7 +15,6 @@ void main() {
       RouteName.agencyInvitations,
       RouteName.agencyInvite,
       RouteName.agencyRoles,
-      RouteName.agencyRoleForm,
     ]) {
       expect(agencyTeamPage(name, null), isNotNull, reason: name);
     }

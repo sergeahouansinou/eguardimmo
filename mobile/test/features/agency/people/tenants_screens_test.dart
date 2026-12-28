@@ -1,5 +1,8 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
+import 'package:eguardimmo/features/agency/leases/models/lease_action_args.dart';
+import 'package:eguardimmo/features/agency/tenants/models/tenant_summary.dart';
+import 'package:eguardimmo/features/agency/tenants/widgets/list/tenant_list_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +13,7 @@ import '../../../helpers/agency_people_harness.dart';
 import '../../../helpers/agency_tenants_api.dart';
 import '../../../helpers/api_fixtures.dart';
 import '../../../helpers/harness.dart';
+import '../../../helpers/wheel.dart';
 
 Future<(Harness, PeopleApi)> _detail(
   WidgetTester tester, {
@@ -31,6 +35,36 @@ Finder _field(String hint) => find.byWidgetPredicate(
 );
 
 void main() {
+  testWidgets('« Nouveau bail » depuis la fiche reprend le locataire', (
+    tester,
+  ) async {
+    final (app, _) = await _detail(tester);
+    await tapLabel(tester, 'Nouveau bail');
+    expect(app.router.current.name, RouteName.agencyLeaseForm);
+    final args = app.router.current.arguments! as LeaseFormArgs;
+    expect(args.tenant?.id, tenantId);
+    expect(args.tenant?.name, isNotEmpty);
+  });
+
+  testWidgets('« Créer un bail » depuis la liste reprend le locataire', (
+    tester,
+  ) async {
+    final (app, _) = await openPeople(
+      tester,
+      path: tenantsPath,
+      server: TenantsApi(),
+    );
+    final row = find.byWidgetPredicate(
+      (w) => w is TenantListRow && w.tenant.standing == TenantStanding.noLease,
+    );
+    final tenant = tester.widget<TenantListRow>(row.first).tenant;
+    await tapLabel(tester, tenant.name);
+    await tapLabel(tester, 'Créer un bail');
+    expect(app.router.current.name, RouteName.agencyLeaseForm);
+    final args = app.router.current.arguments! as LeaseFormArgs;
+    expect(args.tenant?.id, tenant.id);
+  });
+
   group('liste des locataires', () {
     testWidgets('titre, compteurs, statuts et montant dû', (tester) async {
       await openPeople(tester, path: RouteName.agencyTenantsHome);
@@ -337,6 +371,31 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('date de naissance choisie aux roulettes puis envoyée', (
+      tester,
+    ) async {
+      final (app, _) = await openPeople(
+        tester,
+        path: RouteName.agencyTenantNew,
+        server: TenantsApi(),
+      );
+      await tester.enterText(_field('Prénom du locataire'), 'Camille');
+      await tester.enterText(_field('Nom du locataire'), 'Hernandez');
+      await tester.enterText(
+        _field('email@exemple.fr'),
+        'camille@example.test',
+      );
+      await tester.pumpAndSettle();
+      await tapLabel(tester, 'jj/mm/aaaa');
+      await pickOnWheel(tester, DateTime(1988, 3, 5));
+      expect(find.text('05/03/1988'), findsOneWidget);
+      await tapLabel(tester, 'Créer quand même');
+      await tapLabel(tester, 'Ajouter le locataire');
+      final post = writesOf(app)
+          .firstWhere((call) => call.path == '/org/$agencyOrgId/parties');
+      expect((post.body! as Map<String, Object?>)['birth_date'], '1988-03-05');
     });
 
     testWidgets('création : contenu envoyé, puis lien vers la fiche', (

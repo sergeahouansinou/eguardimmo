@@ -4,6 +4,7 @@ import '../../../../core/widgets/dashed_frame.dart';
 import 'planche_badge.dart';
 import 'planche_controls.dart';
 import 'planche_icons.dart';
+import 'planche_page.dart';
 import 'planche_style.dart';
 
 /// Zone de filtres fixe sous l'en-tête (`.fz`) : recherche et puces, 16 px de
@@ -12,7 +13,12 @@ class const PlancheFilterZone({super.key, required final List<Widget> children})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+    padding: EdgeInsets.fromLTRB(
+      PlanchePageScope.sideOf(context, 10),
+      4,
+      PlanchePageScope.sideOf(context, 10),
+      0,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,

@@ -29,6 +29,17 @@ Future<void> _search(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets('la recherche reste fixe, hors du défilement', (tester) async {
+    await _open(tester);
+    expect(
+      find.ancestor(
+        of: find.byType(PlancheSearchField),
+        matching: find.byType(Scrollable),
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('affiche le pays actuel, la note et la liste des pays', (
     tester,
   ) async {

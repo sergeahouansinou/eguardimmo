@@ -63,6 +63,7 @@ class _PlaceFieldsState() extends State<PlaceFields> {
     final chosen = await showChoiceSheet<String>(
       context,
       title: 'Bien',
+      searchFrom: 1,
       selected: widget.propertyId,
       options: [
         const ChoiceOption(value: null, label: 'Aucun bien'),

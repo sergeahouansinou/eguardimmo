@@ -21,6 +21,7 @@ Future<LeaseInfo?> pickLease(
   LeaseSearchViewModel viewModel,
 ) => showAppSheet<LeaseInfo>(
   context,
+  pinnedHeader: true,
   builder: (_) => _LeaseSearchSheet(viewModel: viewModel),
 );
 
@@ -69,10 +70,8 @@ class _LeaseSearchSheetState() extends State<_LeaseSearchSheet> {
   Widget build(BuildContext context) {
     final state = widget.viewModel.state;
     final leases = state.dataOrNull;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return PinnedSheetBody(
+      header: [
         Semantics(
           header: true,
           child: Text(
@@ -90,6 +89,8 @@ class _LeaseSearchSheetState() extends State<_LeaseSearchSheet> {
           maxLength: 100,
         ),
         const SizedBox(height: AppSpacing.md),
+      ],
+      children: [
         if (state is Failed<List<LeaseInfo>> && leases == null)
           InlineMessage(message: state.message)
         else if (leases == null)

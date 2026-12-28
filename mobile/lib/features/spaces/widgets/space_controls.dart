@@ -81,7 +81,7 @@ class const SpTextButton({
   required final VoidCallback? onPressed,
   final IconData? icon,
   final bool danger = false,
-  final double height = 40,
+  final double height = 44,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -250,7 +250,7 @@ class const SpChips<T>({
         height: MediaQuery.textScalerOf(context).scale(20).clamp(30, 64) + 2,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 26),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           itemCount: options.length,
           separatorBuilder: (_, _) => const SizedBox(width: 6),
           itemBuilder: (context, i) {
@@ -370,7 +370,7 @@ class const SpSegments<T>({
 class const StatusOption<T>({
   required final T value,
   required final String label,
-  required final int count,
+  final int? count,
 }) {}
 
 /// Sélecteur de statut à droite du titre : bouton de 36 px, menu de lignes de
@@ -395,10 +395,11 @@ class const StatusSelect<T>({
       container: true,
       label: label,
       value: current.label,
-      child: PopupMenuButton<T>(
+      // Par rang : un menu ignore le choix d'une valeur nulle.
+      child: PopupMenuButton<int>(
         tooltip: label,
-        initialValue: selected,
-        onSelected: onSelected,
+        initialValue: options.indexOf(current),
+        onSelected: (index) => onSelected(options[index].value),
         position: PopupMenuPosition.under,
         offset: const Offset(0, 6),
         color: HomeColors.card,
@@ -413,8 +414,8 @@ class const StatusSelect<T>({
         ),
         itemBuilder: (context) => [
           for (var i = 0; i < options.length; i++)
-            PopupMenuItem<T>(
-              value: options[i].value,
+            PopupMenuItem<int>(
+              value: i,
               height: 44,
               padding: EdgeInsets.zero,
               child: _MenuLine(
@@ -502,7 +503,7 @@ class const _MenuLine<T>({
                 ),
               ),
               Text(
-                '${option.count}',
+                option.count?.toString() ?? '',
                 style: TextStyle(
                   fontSize: 13,
                   color: EgBrightness.pick(

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../../../core/routes/app_routes.dart';
 import '../../../../../core/services/app_clock.dart';
 import '../../../../../core/utils/formatters.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/status_pill.dart';
 import '../../../forms/date_field.dart';
@@ -91,15 +90,14 @@ class _AddLeasePartyFormState()
       error: error,
       onSubmit: _submit,
       children: [
-        ChipRow(
-          children: [
+        SelectField<PartyRole>(
+          label: 'Rôle',
+          options: [
             for (final role in PartyRole.values)
-              AppChoiceChip(
-                label: role.label,
-                selected: _role == role,
-                onSelected: () => setState(() => _role = role),
-              ),
+              SelectOption(value: role, label: role.label),
           ],
+          value: _role,
+          onChanged: (role) => setState(() => _role = role ?? _role),
         ),
         RemotePickerField<PartyOption>(
           label: 'Contact',

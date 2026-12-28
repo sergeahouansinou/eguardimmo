@@ -4,8 +4,13 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/routes/app_routes.dart';
+import '../../../../core/services/api_exception.dart';
+import '../../../../core/state/async_view_model.dart';
+import '../../../../core/utils/api_error_text.dart';
 import '../../../../core/widgets/async_body.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../leases/models/lease_action_args.dart';
+import '../../shared/lookup_models.dart';
 import '../../ui/ag_icons.dart';
 import '../../visits/listings/models/listing.dart';
 import '../../visits/listings/models/listing_enums.dart';
@@ -16,6 +21,7 @@ import '../models/drafts.dart';
 import '../models/lot_args.dart';
 import '../models/property_wizard_args.dart';
 import '../models/unit.dart';
+import '../services/units_service.dart';
 import '../viewmodels/listing_actions_viewmodel.dart';
 import '../viewmodels/listing_target_viewmodel.dart';
 import 'lot_controls.dart';
@@ -29,6 +35,47 @@ const _missingLabels = {
   'city_id': 'ville',
   'capacity': 'capacité d’accueil',
 };
+
+Future<void> _assignTenant(
+  BuildContext context, {
+  required String organization,
+  required String? unitId,
+}) async {
+  LeaseFormArgs? args;
+  if (unitId != null) {
+    try {
+      final unit = await context.read<UnitsService>().unit(
+        organization,
+        unitId,
+      );
+      args = LeaseFormArgs(
+        unit: UnitOption(
+          id: unit.id,
+          reference: unit.summary.reference,
+          propertyId: unit.summary.propertyId,
+          propertyName: unit.summary.propertyName,
+          typeLabel: unit.summary.type.label,
+        ),
+      );
+    } on ApiException catch (error) {
+      if (context.mounted) {
+        showLotToast(context, ApiErrorText.of(error), error: true);
+      }
+      return;
+    } on FormatException {
+      if (context.mounted) {
+        showLotToast(context, AsyncViewModel.genericFailure, error: true);
+      }
+      return;
+    }
+  }
+  if (!context.mounted) return;
+  await Navigator.pushNamed<Object?>(
+    context,
+    RouteName.agencyLeaseForm,
+    arguments: args,
+  );
+}
 
 LotBadgeTone listingTone(ListingStatus status) => switch (status) {
   ListingStatus.draft => LotBadgeTone.warning,
@@ -194,9 +241,10 @@ class const _Loaded({required final Listing listing}) extends StatelessWidget {
               label: 'Assigner un locataire',
               hint: 'Créer un bail pour ce bien',
               chevron: true,
-              onTap: () => Navigator.pushNamed<Object?>(
+              onTap: () => _assignTenant(
                 context,
-                RouteName.agencyLeaseForm,
+                organization: context.read<ListingViewModel>().organization,
+                unitId: listing.unitId,
               ),
             ),
             LotGroupRow(
@@ -280,9 +328,10 @@ class const LotNoListingBlock({
             label: 'Assigner un locataire',
             hint: 'Créer un bail pour ce bien',
             chevron: true,
-            onTap: () => Navigator.pushNamed<Object?>(
+            onTap: () => _assignTenant(
               context,
-              RouteName.agencyLeaseForm,
+              organization: context.read<ListingTargetViewModel>().organization,
+              unitId: unitId,
             ),
           ),
         ],

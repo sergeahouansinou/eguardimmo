@@ -4,11 +4,11 @@ import 'package:provider/provider.dart';
 import '../../../../../core/routes/app_routes.dart';
 import '../../../../../core/services/app_clock.dart';
 import '../../../../../core/utils/formatters.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/status_pill.dart';
 import '../../../forms/date_field.dart';
 import '../../../forms/form_page.dart';
+import '../../../forms/select_field.dart';
 import '../../../forms/toggle_field.dart';
 import '../../models/lease_action_args.dart';
 import '../../models/lease_detail.dart';
@@ -82,17 +82,15 @@ class _LeaseNoticeFormState()
               'Un préavis reçu le ${Formatters.dateLong(notice.receivedOn)} existe déjà. L’enregistrer à nouveau le remplace.',
           tone: PillTone.warning,
         ),
-      ChipRow(
-        children: [
+      SelectField<NoticeGivenBy>(
+        label: 'Congé donné par',
+        options: [
           for (final who in NoticeGivenBy.values)
-            AppChoiceChip(
-              label: who.label,
-              selected: _givenBy == who,
-              onSelected: widget.noticeRequestId != null
-                  ? () {}
-                  : () => setState(() => _givenBy = who),
-            ),
+            if (widget.noticeRequestId == null || who == _givenBy)
+              SelectOption(value: who, label: who.label),
         ],
+        value: _givenBy,
+        onChanged: (who) => setState(() => _givenBy = who ?? _givenBy),
       ),
       DateField(
         label: 'Congé reçu le',

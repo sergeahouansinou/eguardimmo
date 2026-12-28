@@ -10,6 +10,7 @@ import '../../viewmodels/favorites_viewmodel.dart';
 import '../favorite_button.dart';
 import 'home_style.dart';
 import 'listing_actions_sheet.dart';
+import 'listing_cover.dart';
 import 'listing_link.dart';
 import 'listing_placeholder.dart';
 import 'post_action.dart';
@@ -77,6 +78,7 @@ class const HomeListingPost({super.key, required final ListingSummary listing})
               ),
               _Mosaic(
                 label: 'Voir ${listing.title}',
+                coverUrl: listing.coverUrl,
                 onTap: () => _open(context),
               ),
               _PriceLine(listing: listing, onTap: () => _open(context)),
@@ -223,6 +225,7 @@ class const _MoreButton({required final ListingSummary listing})
 
 class const _Mosaic({
   required final String label,
+  required final String? coverUrl,
   required final VoidCallback onTap,
 }) extends StatelessWidget {
   @override
@@ -234,23 +237,25 @@ class const _Mosaic({
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: const SizedBox(
+        child: SizedBox(
           height: 150,
-          child: Row(
-            spacing: 2,
-            children: [
-              Expanded(flex: 2, child: ListingPlaceholder()),
-              Expanded(
-                child: Column(
+          child: coverUrl != null
+              ? ListingCover(url: coverUrl)
+              : const Row(
                   spacing: 2,
                   children: [
-                    Expanded(child: ListingPlaceholder()),
-                    Expanded(child: ListingPlaceholder()),
+                    Expanded(flex: 2, child: ListingPlaceholder()),
+                    Expanded(
+                      child: Column(
+                        spacing: 2,
+                        children: [
+                          Expanded(child: ListingPlaceholder()),
+                          Expanded(child: ListingPlaceholder()),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-              ),
-            ],
-          ),
         ),
       ),
     );
@@ -331,8 +336,7 @@ class const _Facts({required final ListingSummary listing})
           _Fact(
             icon: HomeIcons.rooms,
             text: '${listing.rooms}',
-            semantics:
-                '${listing.rooms} chambre${listing.rooms! > 1 ? 's' : ''}',
+            semantics: '${listing.rooms} pièce${listing.rooms! > 1 ? 's' : ''}',
           ),
         _Fact(
           icon: HomeIcons.capacity,

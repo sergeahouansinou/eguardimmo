@@ -67,19 +67,6 @@ class const AgencyHomeService(final ApiClient _api) {
     ],
   );
 
-  Future<List<LiveEntry>?> live(String organization) => _guard(
-    () async => [
-      for (final entry in Json.dataList(
-        await _api.get(
-          '${_base(organization)}/activity',
-          query: {'per_page': 5},
-        ),
-        'activité',
-      ))
-        LiveEntry.fromJson(Json.object(entry, 'activité')),
-    ],
-  );
-
   Future<MessagingUnread?> unreadMessages(String organization) => _guard(
     () async => MessagingUnread.fromJson(
       Json.data(

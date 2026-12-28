@@ -1,12 +1,16 @@
 import 'package:eguardimmo/core/routes/app_location.dart';
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/core/utils/formatters.dart';
 import 'package:eguardimmo/features/sebook/widgets/home/home_style.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/fixtures.dart';
 import '../../helpers/harness.dart';
+import '../../helpers/wheel.dart';
 
 FakeHandler _handler({
   String kind = 'short_stay',
@@ -145,9 +149,66 @@ void main() {
       );
       expect(availability.query!.keys, containsAll(['from', 'to']));
       expect(find.textContaining('Déjà réservé : 10 au'), findsOneWidget);
-      expect(find.text('Choisir les dates'), findsOneWidget);
+      expect(find.text('Arrivée'), findsOneWidget);
+      expect(find.text('Départ'), findsOneWidget);
     },
   );
+
+  testWidgets('réservation : deux roulettes puis le prix du séjour', (
+    tester,
+  ) async {
+    final app = await pumpApp(tester, handler: _handler(), location: location);
+    final today = DateUtils.dateOnly(DateTime.now());
+    final arrival = DateTime(today.year, today.month, today.day + 40);
+    final departure = DateTime(today.year, today.month, today.day + 42);
+    await tester.tap(find.text('Réserver'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Arrivée'));
+    await tester.pumpAndSettle();
+    await pickOnWheel(tester, arrival);
+    expect(app.api.calls.where((c) => c.path.endsWith('/quote')), isEmpty);
+    await tester.tap(find.text('Départ'));
+    await tester.pumpAndSettle();
+    await pickOnWheel(tester, departure);
+
+    final quote = app.api.calls.singleWhere((c) => c.path.endsWith('/quote'));
+    final sent = '${quote.query ?? quote.body}';
+    expect(sent, contains(Formatters.isoDate(arrival)));
+    expect(sent, contains(Formatters.isoDate(departure)));
+    expect(find.text('Total'), findsOneWidget);
+  });
+
+  testWidgets('« Voir sur la carte » centre la carte sur le bien', (
+    tester,
+  ) async {
+    final app = await pumpApp(
+      tester,
+      location: location,
+      handler: (call) {
+        if (call.path == '/marketplace/listings/k3m7q9x2v8nb') {
+          return {
+            'data': {
+              ...Fixtures.listingDetail(),
+              'location': {'lat': 45.764, 'lng': 4.8357},
+            },
+          };
+        }
+        return _handler()(call);
+      },
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Voir sur la carte'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Voir sur la carte'));
+    await tester.pumpAndSettle();
+
+    expect(app.router.current, const AppLocation(RouteName.map));
+    final camera = MapCamera.of(tester.element(find.byType(TileLayer)));
+    expect(camera.center.latitude, closeTo(45.764, .001));
+    expect(camera.center.longitude, closeTo(4.8357, .001));
+  });
 
   testWidgets('annonce de location longue : pas de bouton Réserver', (
     tester,
@@ -172,13 +233,17 @@ void main() {
     expect(find.text('Indiquez un créneau'), findsOneWidget);
     expect(app.api.calls.where((c) => c.method == 'POST'), isEmpty);
 
-    await tester.enterText(find.byType(TextFormField).first, 'samedi 10 h');
+    final day = DateUtils.dateOnly(DateTime.now()).add(const Duration(days: 3));
+    await tester.tap(find.text('Choisir le jour'));
+    await tester.pumpAndSettle();
+    await pickOnWheel(tester, day);
+    final slot = DateFormat('EEEE d MMMM y', Formatters.locale).format(day);
     await tester.tap(find.text('Envoyer la demande'));
     await tester.pumpAndSettle();
 
     final post = app.api.calls.singleWhere((c) => c.method == 'POST');
     expect(post.path, '/marketplace/listings/k3m7q9x2v8nb/visit-requests');
-    expect((post.body! as Map)['requested_slot'], 'samedi 10 h');
+    expect((post.body! as Map)['requested_slot'], slot);
     expect(find.text('Demande envoyée'), findsOneWidget);
   });
 

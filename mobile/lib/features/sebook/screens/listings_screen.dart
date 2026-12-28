@@ -5,13 +5,16 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/async_sliver_body.dart';
 import '../../../core/widgets/inline_message.dart';
 import '../../../core/widgets/skeleton.dart';
+import '../../../core/widgets/state_message.dart';
+import '../../spaces/widgets/space_controls.dart';
 import '../models/listing.dart';
 import '../models/listing_enums.dart';
 import '../viewmodels/explore_viewmodel.dart';
+import '../widgets/home/home_filter_button.dart';
+import '../widgets/home/home_filters_sheet.dart';
 import '../widgets/home/home_header.dart';
 import '../widgets/home/home_listing_post.dart';
 import '../widgets/home/home_listing_row.dart';
-import '../widgets/home/home_segments.dart';
 import '../widgets/home/home_select.dart';
 import '../widgets/home/home_style.dart';
 
@@ -24,7 +27,25 @@ class const ListingsScreen({super.key}) extends StatefulWidget {
 }
 
 class _ListingsScreenState() extends State<ListingsScreen> {
+  static const _kinds = [
+    (ListingKind.longTerm, 'Longue durée'),
+    (ListingKind.shortStay, 'Nuitée'),
+  ];
+  static final _categories = [
+    'Tous',
+    for (final category in ListingCategory.values) category.singular,
+  ];
+
   bool _asList = true;
+
+  Future<void> _openFilters(ExploreViewModel explore) async {
+    final chosen = await showHomeFiltersSheet(
+      context,
+      initial: explore.filters,
+    );
+    if (chosen == null || !mounted) return;
+    await explore.applyFilters(chosen);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,80 +59,66 @@ class _ListingsScreenState() extends State<ListingsScreen> {
         child: Column(
           children: [
             const HomeHeader(subtitle: 'Toutes les annonces'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                HomeLayout.contentGutter,
+                0,
+                HomeLayout.contentGutter,
+                8,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  _TitleRow(
+                    page: page,
+                    asList: _asList,
+                    onView: () => setState(() => _asList = !_asList),
+                    activeFilters: filters.activeCount,
+                    onFilters: () => _openFilters(explore),
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      HomeSelect(
+                        label: 'Type de bien',
+                        options: _categories,
+                        selected: switch (filters.category) {
+                          null => 0,
+                          final value =>
+                            ListingCategory.values.indexOf(value) + 1,
+                        },
+                        onSelected: (index) => explore.selectCategory(
+                          index == 0 ? null : ListingCategory.values[index - 1],
+                        ),
+                      ),
+                      HomeSelect(
+                        label: 'Durée',
+                        options: [
+                          'Toute durée',
+                          for (final kind in _kinds) kind.$2,
+                        ],
+                        selected:
+                            _kinds.indexWhere((k) => k.$1 == filters.kind) + 1,
+                        onSelected: (index) => explore.applyFilters(
+                          filters.copyWith(
+                            kind: index == 0 ? null : _kinds[index - 1].$1,
+                          ),
+                        ),
+                      ),
+                      _Count(page: page),
+                    ],
+                  ),
+                ],
+              ),
+            ),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: explore.load,
                 child: CustomScrollView(
                   slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        HomeLayout.contentGutter,
-                        0,
-                        HomeLayout.contentGutter,
-                        8,
-                      ),
-                      sliver: SliverList.list(
-                        children: [
-                          _TitleRow(
-                            page: page,
-                            category: filters.category,
-                            onCategory: explore.selectCategory,
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            spacing: 8,
-                            children: [
-                              Expanded(
-                                child: Row(
-                                  spacing: 8,
-                                  children: [
-                                    Flexible(
-                                      flex: 3,
-                                      child: HomeSegments<ListingKind>(
-                                        label: 'Durée',
-                                        compact: true,
-                                        options: const [
-                                          (
-                                            ListingKind.longTerm,
-                                            'Longue durée',
-                                          ),
-                                          (ListingKind.shortStay, 'Nuitée'),
-                                        ],
-                                        selected: filters.kind,
-                                        onSelected: (kind) =>
-                                            explore.applyFilters(
-                                              filters.copyWith(kind: kind),
-                                            ),
-                                      ),
-                                    ),
-                                    Flexible(
-                                      flex: 2,
-                                      child: _Count(page: page),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              HomeSegments<bool>(
-                                label: 'Affichage',
-                                compact: true,
-                                options: const [
-                                  (true, 'Liste'),
-                                  (false, 'Cartes'),
-                                ],
-                                icons: const {
-                                  true: HomeIcons.list,
-                                  false: HomeIcons.cards,
-                                },
-                                selected: _asList,
-                                allowClear: false,
-                                onSelected: (value) =>
-                                    setState(() => _asList = value ?? true),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
                     const SliverToBoxAdapter(child: SizedBox(height: 4)),
                     AsyncSliverBody<ListingPage>(
                       skeleton: SkeletonKind.list,
@@ -119,9 +126,23 @@ class _ListingsScreenState() extends State<ListingsScreen> {
                       onRetry: explore.load,
                       emptyTitle: 'Aucune annonce',
                       emptyMessage: 'Essayez un autre type de bien.',
-                      isEmpty: (page) => page.items.isEmpty,
-                      builder: (context, page) =>
-                          _Feed(page: page, asList: _asList, explore: explore),
+                      isEmpty: (page) =>
+                          page.items.isEmpty && filters.activeCount == 0,
+                      builder: (context, page) => page.items.isEmpty
+                          ? SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: StateMessage(
+                                title: 'Aucune annonce',
+                                message: 'Aucune annonce ne correspond à ces filtres.',
+                                actionLabel: 'Réinitialiser les filtres',
+                                onAction: explore.clearFilters,
+                              ),
+                            )
+                          : _Feed(
+                              page: page,
+                              asList: _asList,
+                              explore: explore,
+                            ),
                     ),
                   ],
                 ),
@@ -136,14 +157,11 @@ class _ListingsScreenState() extends State<ListingsScreen> {
 
 class const _TitleRow({
   required final ListingPage? page,
-  required final ListingCategory? category,
-  required final ValueChanged<ListingCategory?> onCategory,
+  required final bool asList,
+  required final VoidCallback onView,
+  required final int activeFilters,
+  required final VoidCallback onFilters,
 }) extends StatelessWidget {
-  static final _labels = [
-    'Tous',
-    for (final category in ListingCategory.values) category.singular,
-  ];
-
   @override
   Widget build(BuildContext context) {
     final base = TextStyle(
@@ -184,17 +202,12 @@ class const _TitleRow({
             ),
           ),
         ),
-        HomeSelect(
-          label: 'Type de bien',
-          options: _labels,
-          selected: switch (category) {
-            null => 0,
-            final ListingCategory value =>
-              ListingCategory.values.indexOf(value) + 1,
-          },
-          onSelected: (index) =>
-              onCategory(index == 0 ? null : ListingCategory.values[index - 1]),
+        SpIconButton(
+          icon: asList ? HomeIcons.cards : HomeIcons.list,
+          label: asList ? 'Afficher en cartes' : 'Afficher en liste',
+          onPressed: onView,
         ),
+        HomeFilterButton(count: activeFilters, onTap: onFilters),
       ],
     );
   }

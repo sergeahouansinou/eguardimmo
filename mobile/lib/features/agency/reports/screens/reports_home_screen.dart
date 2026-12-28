@@ -9,9 +9,9 @@ import '../../../../core/services/app_clock.dart';
 import '../../../../core/services/file_sharer.dart';
 import '../../../../core/state/idempotent_writes.dart';
 import '../../../../core/state/load_state.dart';
+import '../../forms/select_field.dart';
 import '../../org_ui/ag_badge.dart';
 import '../../org_ui/ag_buttons.dart';
-import '../../org_ui/ag_chips.dart';
 import '../../org_ui/ag_empty.dart';
 import '../../org_ui/ag_file_icons.dart';
 import '../../org_ui/ag_link_row.dart';
@@ -156,12 +156,6 @@ class _ReportsHomeScreenState() extends State<ReportsHomeScreen> {
           run: () => exports.revenueCsv(_period),
         ),
         ExportChoice(
-          label: 'Balance âgée des impayés (CSV)',
-          icon: AgFileIcons.csv,
-          run: () async =>
-              const ExportOutcome(failure: ReportExports.agingUnavailable),
-        ),
-        ExportChoice(
           label: 'Compte rendu de gestion (PDF)',
           icon: AgFileIcons.pdf,
           run: () async => latest == null
@@ -174,8 +168,16 @@ class _ReportsHomeScreenState() extends State<ReportsHomeScreen> {
         ExportChoice(
           label: 'Relevé du compte propriétaire (CSV)',
           icon: AgFileIcons.csv,
-          run: () async =>
-              const ExportOutcome(failure: ReportExports.statementUnavailable),
+          run: () async {
+            if (latest == null) {
+              return const ExportOutcome(failure: ReportExports.noReport);
+            }
+            return exports.mandantStatementCsv(
+              latest.mandantId,
+              latest.periodStart,
+              latest.periodEnd,
+            );
+          },
         ),
       ],
     );
@@ -349,14 +351,13 @@ class _ReportsHomeScreenState() extends State<ReportsHomeScreen> {
           label: _period.describe(_today),
           onSelected: _select,
         ),
-        AgChipRow(
-          chips: [
+        SelectField<int>(
+          label: 'Catégorie',
+          value: _category,
+          onChanged: (i) => setState(() => _category = i!),
+          options: [
             for (var i = 0; i < _categories.length; i++)
-              AgChip(
-                label: _categories[i],
-                selected: _category == i,
-                onTap: () => setState(() => _category = i),
-              ),
+              SelectOption(value: i, label: _categories[i]),
           ],
         ),
         AgReg(

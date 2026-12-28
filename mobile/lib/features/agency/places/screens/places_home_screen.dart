@@ -15,10 +15,11 @@ import '../../properties/viewmodels/properties_list_viewmodel.dart';
 import '../../ui/ag_controls.dart';
 import '../../ui/ag_header_actions.dart';
 import '../../ui/ag_icons.dart';
-import '../../ui/ag_pages.dart';
 import '../../ui/ag_registry.dart';
+import '../../ui/ag_style.dart';
 import '../../units/widgets/ag_count_title.dart';
 import '../../units/widgets/ag_notice.dart';
+import '../../units/widgets/ag_pinned_root_page.dart';
 import '../../viewmodels/agency_access_viewmodels.dart';
 import '../models/place_draft.dart';
 import '../models/place_map_link.dart';
@@ -89,8 +90,27 @@ class const PlacesHomeScreen({super.key}) extends StatelessWidget {
     final filter = model.filter;
     final places = data?.items ?? const <PropertySummary>[];
     final shown = filter.apply(places);
-    return AgRootPage(
+    const types = <(PropertyType?, String)>[
+      (null, 'Tous'),
+      (PropertyType.building, 'Immeubles'),
+      (PropertyType.house, 'Maisons'),
+      (PropertyType.complex, 'Ensembles'),
+    ];
+    return AgPinnedRootPage(
       title: 'Emplacements',
+      titleTrailing: AgStatusSelect(
+        label: 'Type de site',
+        options: [for (final (_, label) in types) label],
+        selected: types.indexWhere((entry) => entry.$1 == filter.type),
+        onSelected: (index) {
+          final type = types[index].$1;
+          model.update(
+            type == null
+                ? filter.copyWith(clearType: true)
+                : filter.copyWith(type: type),
+          );
+        },
+      ),
       actions: [
         if (canWrite)
           AgIconAction(
@@ -98,44 +118,21 @@ class const PlacesHomeScreen({super.key}) extends StatelessWidget {
             tooltip: 'Nouvel emplacement',
             onPressed: () => _create(context),
           ),
+        AgIconAction(
+          icon: AgIcons.filter,
+          tooltip: 'Filtres',
+          color: filter.isDefault ? AgColors.accent : AgColors.accentDark,
+          onPressed: () =>
+              showPlacesFilterSheet(context, cities: citiesOf(places)),
+        ),
       ],
       onRefresh: list.load,
+      pinned: AgSearchField(
+        hint: 'Nom, rue, ville, code postal…',
+        semanticLabel: 'Rechercher un emplacement',
+        onChanged: (value) => model.update(filter.copyWith(query: value)),
+      ),
       children: [
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: AgSearchField(
-                hint: 'Nom, rue, ville, code postal…',
-                semanticLabel: 'Rechercher un emplacement',
-                onChanged: (value) =>
-                    model.update(filter.copyWith(query: value)),
-              ),
-            ),
-            AgSquareButton(
-              icon: AgIcons.filter,
-              tooltip: 'Filtres',
-              active: !filter.isDefault,
-              onPressed: () =>
-                  showPlacesFilterSheet(context, cities: citiesOf(places)),
-            ),
-          ],
-        ),
-        AgChipRow<PropertyType?>(
-          label: 'Type de site',
-          options: [
-            (null, 'Tous'),
-            (PropertyType.building, 'Immeubles'),
-            (PropertyType.house, 'Maisons'),
-            (PropertyType.complex, 'Ensembles'),
-          ],
-          selected: filter.type,
-          onSelected: (type) => model.update(
-            type == null
-                ? filter.copyWith(clearType: true)
-                : filter.copyWith(type: type),
-          ),
-        ),
         if (data == null)
           switch (list.state) {
             Failed(:final message) => StateMessage(

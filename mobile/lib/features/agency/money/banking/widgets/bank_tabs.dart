@@ -54,7 +54,7 @@ class const BankTabs({
                         ),
                         if (i == selected)
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
                             child: SizedBox(
                               height: 2,
                               width: double.infinity,

@@ -13,6 +13,7 @@ Future<T?> _sheet<T>(
 }) => showPlancheSheet<T>(
   context,
   maxHeightFactor: .62,
+  pinnedHeader: true,
   builder: (sheet) => SafeArea(
     child: Column(
       mainAxisSize: MainAxisSize.min,

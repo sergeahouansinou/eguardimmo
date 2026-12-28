@@ -4,6 +4,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/date_wheel.dart';
 import '../../../../core/widgets/inline_message.dart';
 import '../models/campaign_rules.dart';
 
@@ -24,7 +25,7 @@ class _ScheduleSheetState() extends State<_ScheduleSheet> {
 
   Future<void> _pickDate() async {
     final today = DateTime(widget.now.year, widget.now.month, widget.now.day);
-    final picked = await showDatePicker(
+    final picked = await showWheelDate(
       context: context,
       initialDate: _when.isBefore(today) ? today : _when,
       firstDate: today,
@@ -44,7 +45,7 @@ class _ScheduleSheetState() extends State<_ScheduleSheet> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(
+    final picked = await showWheelTime(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_when),
     );

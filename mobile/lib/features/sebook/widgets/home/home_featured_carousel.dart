@@ -8,7 +8,7 @@ import '../../models/listing.dart';
 import '../../viewmodels/favorites_viewmodel.dart';
 import '../favorite_button.dart';
 import 'home_style.dart';
-import 'listing_placeholder.dart';
+import 'listing_cover.dart';
 
 /// Les annonces à la une : une carte à la fois, balayage ou points.
 class const HomeFeaturedCarousel({
@@ -108,7 +108,7 @@ class const _FeaturedCard({required final ListingSummary listing})
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const ListingPlaceholder(),
+                ListingCover(url: listing.coverUrl),
                 Align(
                   alignment: Alignment.bottomCenter,
                   child: _Cover(title: listing.title, place: place),

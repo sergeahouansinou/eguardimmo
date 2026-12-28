@@ -10,6 +10,7 @@ import '../../../core/widgets/active_polling.dart';
 import '../../../core/widgets/planche/planche.dart';
 import '../models/messaging_scope.dart';
 import '../models/thread.dart';
+import '../services/threads_service.dart';
 import '../viewmodels/thread_list_viewmodel.dart';
 import 'conversation_actions_sheet.dart';
 import 'conversation_row.dart';
@@ -164,6 +165,8 @@ class const _Empty({
           title: 'Aucune conversation',
           message: viewModel.searching
               ? 'Aucune conversation ne correspond à « ${viewModel.search} ».'
+              : viewModel.filter == ThreadFilter.all
+              ? 'Vos conversations apparaîtront ici.'
               : 'Aucun message ne correspond à ce filtre.',
         ),
         if (scope.canCompose)

@@ -48,7 +48,7 @@ void main() {
           findsOneWidget,
         );
       }
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(NavigationBar), findsOneWidget);
     },
   );
 
@@ -175,7 +175,9 @@ void main() {
       final app = await pumpApp(tester, handler: handler);
       expect(find.textContaining('filtre'), findsNothing);
 
-      await tester.tap(find.text('Studio'));
+      await tester.tap(find.byTooltip('Catégorie'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Studio').last);
       await tester.pumpAndSettle();
       expect(app.api.calls.last.query, containsPair('category', 'studio'));
       expect(find.text('1 filtre actif'), findsOneWidget);
@@ -269,7 +271,10 @@ void main() {
 
       await tester.tap(find.text('Longue durée'));
       await tester.tap(find.text('Wi-Fi'));
-      await tester.tap(find.text('Prix croissant'));
+      await tester.tap(find.byTooltip('Trier par'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Prix croissant').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Plus de personnes'));
       await tester.pump();
       await tester.tap(find.text('Afficher les annonces'));

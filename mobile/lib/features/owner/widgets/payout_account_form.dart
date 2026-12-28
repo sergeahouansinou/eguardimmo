@@ -143,9 +143,15 @@ class const _Field({
               ),
               decoration: InputDecoration(
                 isDense: true,
+                contentPadding: EdgeInsets.zero,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
                 hintText: hint,
                 hintStyle: TextStyle(color: HomeColors.muted),
                 border: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                filled: false,
                 enabledBorder: invalid
                     ? UnderlineInputBorder(
                         borderSide: BorderSide(color: HomeColors.error),

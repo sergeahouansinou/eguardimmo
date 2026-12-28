@@ -24,7 +24,7 @@ class const SpaceRoot({
         children: [
           SpaceTopBar(subtitle: subtitle, progress: progress),
           Padding(
-            padding: const EdgeInsets.fromLTRB(26, 2, 26, 8),
+            padding: const EdgeInsets.fromLTRB(10, 2, 10, 8),
             child: Row(
               spacing: 12,
               children: [
@@ -77,7 +77,7 @@ class const SpaceDetail({
               children: [
                 Positioned.fill(child: body),
                 if (dock != null)
-                  Positioned(left: 26, right: 26, bottom: 24, child: dock!),
+                  Positioned(left: 10, right: 10, bottom: 24, child: dock!),
               ],
             ),
           ),
@@ -87,7 +87,7 @@ class const SpaceDetail({
   }
 }
 
-/// Liste défilante des écrans : gouttière de 26 px, espacement vertical de 10,
+/// Liste défilante des écrans : gouttière de 10 px, espacement vertical de 10,
 /// rafraîchissement par tirage et pied réservé à la barre flottante.
 class const SpScroll({
   super.key,
@@ -103,9 +103,9 @@ class const SpScroll({
       physics: const AlwaysScrollableScrollPhysics(),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(
-        26,
+        10,
         top,
-        26,
+        10,
         bottom + MediaQuery.paddingOf(context).bottom,
       ),
       itemCount: children.length,

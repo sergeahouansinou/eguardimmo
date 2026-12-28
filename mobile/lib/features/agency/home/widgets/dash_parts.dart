@@ -14,7 +14,7 @@ class const DashTitle(
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 14, bottom: 10),
+    padding: EdgeInsets.only(top: 6, bottom: link == null ? 8 : 0),
     child: Row(
       spacing: 12,
       children: [
@@ -32,7 +32,7 @@ class const DashTitle(
             child: InkWell(
               onTap: onLink,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
+                constraints: const BoxConstraints(minHeight: 32),
                 child: Center(
                   widthFactor: 1,
                   child: Text(link!, style: AgText.linkSmall),

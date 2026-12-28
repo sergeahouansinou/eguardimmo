@@ -61,6 +61,20 @@ class const RecoveryHomeScreen({super.key}) extends StatelessWidget {
           ),
         ],
       ),
+      bottom: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenGutter,
+          AppSpacing.sm,
+          AppSpacing.screenGutter,
+          AppSpacing.sm,
+        ),
+        child: SearchBox(
+          placeholder: 'Rechercher un dossier…',
+          semanticLabel: 'Rechercher un dossier',
+          initial: cases.query,
+          onChanged: cases.search,
+        ),
+      ),
       body: AsyncBody<List<CaseSummary>>(
         state: cases.state,
         onRetry: cases.load,
@@ -85,12 +99,6 @@ class const RecoveryHomeScreen({super.key}) extends StatelessWidget {
                 CaseStatsBox(overview: overview),
                 const SizedBox(height: AppSpacing.md),
               ],
-              SearchBox(
-                placeholder: 'Rechercher un dossier…',
-                semanticLabel: 'Rechercher un dossier',
-                initial: cases.query,
-                onChanged: cases.search,
-              ),
               if (!cases.filter.isDefault) ...[
                 const SizedBox(height: AppSpacing.md),
                 Align(

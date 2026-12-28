@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../core/services/api_exception.dart';
 import '../../../core/services/app_clock.dart';
 import '../../../core/utils/api_error_text.dart';
+import '../../../core/widgets/confirm_sheet.dart';
 import '../../../core/widgets/planche/planche.dart';
 import '../../account/widgets/account_scroll.dart';
 import '../../account/widgets/planche_session_gate.dart';
@@ -77,6 +78,30 @@ class const _InvitationsView() extends StatelessWidget {
     }
   }
 
+  Future<void> _refuse(
+    BuildContext context,
+    InvitationsViewModel viewModel,
+    ReceivedInvitation invitation,
+  ) async {
+    final confirmed = await confirmAction(
+      context,
+      title: 'Refuser l’invitation ?',
+      message:
+          'L’invitation de ${invitation.organizationName} sera refusée. '
+          'Il faudra qu’elle vous en envoie une nouvelle pour rejoindre cet '
+          'espace.',
+      confirmLabel: 'Oui, refuser',
+      keepLabel: 'Conserver',
+    );
+    if (!confirmed || !context.mounted) return;
+    await _remove(
+      context,
+      viewModel,
+      () => viewModel.refuse(invitation),
+      'Invitation refusée.',
+    );
+  }
+
   Future<void> _remove(
     BuildContext context,
     InvitationsViewModel viewModel,
@@ -116,12 +141,7 @@ class const _InvitationsView() extends StatelessWidget {
                     now: now,
                     busy: viewModel.isBusy(invitation.id),
                     onAccept: () => _accept(context, viewModel, invitation),
-                    onRefuse: () => _remove(
-                      context,
-                      viewModel,
-                      () => viewModel.refuse(invitation),
-                      'Invitation refusée.',
-                    ),
+                    onRefuse: () => _refuse(context, viewModel, invitation),
                     onDismiss: () => _remove(
                       context,
                       viewModel,

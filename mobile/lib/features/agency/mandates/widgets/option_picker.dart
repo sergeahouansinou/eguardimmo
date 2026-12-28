@@ -25,6 +25,7 @@ Future<T?> showOptionPicker<T>(
   unawaited(viewModel.search(''));
   return showAppSheet<T>(
     context,
+    pinnedHeader: true,
     builder: (_) => OptionPickerSheet<T>(
       title: title,
       hint: hint,
@@ -80,10 +81,8 @@ class _OptionPickerSheetState<T>() extends State<OptionPickerSheet<T>> {
   @override
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return PinnedSheetBody(
+      header: [
         Semantics(
           header: true,
           child: Text(
@@ -99,29 +98,29 @@ class _OptionPickerSheetState<T>() extends State<OptionPickerSheet<T>> {
           textInputAction: TextInputAction.search,
         ),
         const SizedBox(height: AppSpacing.md),
-        SizedBox(
-          height: 280,
-          child: ListenableBuilder(
-            listenable: viewModel,
-            builder: (context, _) => AsyncBody<List<T>>(
-              state: viewModel.state,
-              onRetry: viewModel.load,
-              isEmpty: (items) => items.isEmpty,
-              emptyMessage: 'Aucun résultat. Modifiez la recherche.',
-              builder: (context, items) => ListView(
-                children: [
-                  for (final item in items)
-                    RegisterRow(
-                      title: widget.titleOf(item),
-                      subtitle: widget.subtitleOf?.call(item),
-                      onTap: () => Navigator.of(context).pop(item),
-                    ),
-                ],
-              ),
+      ],
+      body: SizedBox(
+        height: 280,
+        child: ListenableBuilder(
+          listenable: viewModel,
+          builder: (context, _) => AsyncBody<List<T>>(
+            state: viewModel.state,
+            onRetry: viewModel.load,
+            isEmpty: (items) => items.isEmpty,
+            emptyMessage: 'Aucun résultat. Modifiez la recherche.',
+            builder: (context, items) => ListView(
+              children: [
+                for (final item in items)
+                  RegisterRow(
+                    title: widget.titleOf(item),
+                    subtitle: widget.subtitleOf?.call(item),
+                    onTap: () => Navigator.of(context).pop(item),
+                  ),
+              ],
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

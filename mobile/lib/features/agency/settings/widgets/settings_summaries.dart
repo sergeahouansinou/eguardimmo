@@ -70,7 +70,7 @@ abstract final class SettingsSummaries() {
   static String _plan(BillingSubscription subscription, DateTime now) {
     final end = subscription.trialEndsAt;
     if (subscription.status != SubscriptionStatus.trialing || end == null) {
-      return '${subscription.planName} · ${subscription.status.label}';
+      return {subscription.planName, subscription.status.label}.join(' · ');
     }
     final days = (end.toLocal().difference(now).inHours / 24).ceil().clamp(
       0,

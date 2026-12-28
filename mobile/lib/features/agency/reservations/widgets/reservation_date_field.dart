@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/date_wheel.dart';
 import '../../kit/kit_fields.dart';
 import '../display/reservation_format.dart';
 import 'reservation_icons.dart';
@@ -24,7 +25,7 @@ class const ReservationDateField({
     semanticLabel: label,
     onTap: () async {
       final start = value ?? initial ?? first;
-      final picked = await showDatePicker(
+      final picked = await showWheelDate(
         context: context,
         initialDate: start.isBefore(first)
             ? first

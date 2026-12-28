@@ -77,7 +77,7 @@ void main() {
       expect(pill('Clôturer'), findsOneWidget);
       expect(find.text('Notes'), findsOneWidget);
       expect(find.text('Aucune note'), findsOneWidget);
-      expect(find.text('Ajouter'), findsOneWidget);
+      expect(find.byTooltip('Ajouter'), findsOneWidget);
       expect(find.text('Dossier de pièces'), findsOneWidget);
       expect(find.text('Aucun dossier de pièces généré.'), findsOneWidget);
     });
@@ -120,8 +120,8 @@ void main() {
       expect(find.text('Payé intégralement'), findsOneWidget);
       expect(pill('Escalader'), findsNothing);
       expect(pill('Clôturer'), findsNothing);
-      expect(find.text('Ajouter'), findsNothing);
-      expect(find.text('Générer'), findsNothing);
+      expect(find.byTooltip('Ajouter'), findsNothing);
+      expect(find.byTooltip('Générer'), findsNothing);
     });
 
     testWidgets('comptable : lecture seule', (tester) async {
@@ -132,8 +132,8 @@ void main() {
       expect(find.text('RC-2026-0001'), findsNWidgets(2));
       expect(pill('Escalader'), findsNothing);
       expect(pill('Action'), findsNothing);
-      expect(find.text('Ajouter'), findsNothing);
-      expect(find.text('Générer'), findsNothing);
+      expect(find.byTooltip('Ajouter'), findsNothing);
+      expect(find.byTooltip('Générer'), findsNothing);
     });
 
     testWidgets('erreur de chargement : message et reprise', (tester) async {
@@ -313,7 +313,7 @@ void main() {
   group('notes', () {
     testWidgets('note vide refusée sans requête', (tester) async {
       final (app, _) = await _case(tester);
-      await tester.tap(find.text('Ajouter'));
+      await tester.tap(find.byTooltip('Ajouter'));
       await tester.pumpAndSettle();
       expect(find.text('Ajouter une note'), findsOneWidget);
       await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
@@ -324,7 +324,7 @@ void main() {
 
     testWidgets('note enregistrée comme acte de type note', (tester) async {
       final (app, _) = await _case(tester);
-      await tester.tap(find.text('Ajouter'));
+      await tester.tap(find.byTooltip('Ajouter'));
       await tester.pumpAndSettle();
       await tester.enterText(
         _field('Observations, contexte du dossier…'),
@@ -377,6 +377,7 @@ void main() {
       await tester.tap(pill('Clôturer'));
       await tester.pumpAndSettle();
       expect(find.text('Clôturer le dossier'), findsWidgets);
+      await tapText(tester, 'Choisir');
       expect(find.text('Payé intégralement'), findsOneWidget);
       expect(find.text('Locataire insolvable'), findsNothing);
       expect(
@@ -406,8 +407,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Irrécouvrable'));
       await tester.pumpAndSettle();
+      await tapText(tester, 'Choisir');
       expect(find.text('Locataire insolvable'), findsOneWidget);
       expect(find.text('Payé intégralement'), findsNothing);
+      await tapText(tester, 'Locataire insolvable');
+      expect(find.text('Locataire insolvable'), findsNWidgets(2));
       await tester.enterText(_field('Motif libre'), 'Faillite personnelle');
       await tester.tap(
         find.widgetWithText(FilledButton, 'Clôturer le dossier'),
@@ -437,7 +441,7 @@ void main() {
   group('dossier de pièces', () {
     testWidgets('générer', (tester) async {
       final (app, _) = await _case(tester);
-      await tester.tap(find.text('Générer'));
+      await tester.tap(find.byTooltip('Générer'));
       await tester.pumpAndSettle();
       final post = writesOf(app).single;
       expect(
@@ -451,6 +455,7 @@ void main() {
       final (app, _) = await _case(tester, server: _withBundle());
       await tester.tap(pill('Transmettre'));
       await tester.pumpAndSettle();
+      await tapText(tester, 'Choisir un commissaire');
       await tapText(tester, '[TEST] Étude Martin mobile');
       await tapText(tester, '15 jours');
       await tapText(tester, 'Envoyer le lien');
@@ -462,6 +467,34 @@ void main() {
       expect(post.body, {'recipient_party_id': bailiffId, 'valid_days': 15});
       expect(find.textContaining('Lien sécurisé envoyé à'), findsOneWidget);
       expect(find.textContaining('valable 15 jours'), findsOneWidget);
+    });
+
+    testWidgets('commissaire créé : sélectionné puis destinataire du lien', (
+      tester,
+    ) async {
+      final (app, _) = await _case(tester, server: _withBundle());
+      await tester.tap(pill('Transmettre'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Ajouter un commissaire de justice');
+      await tester.enterText(
+        _field('Ex. : SCP Martin & associés'),
+        'Étude Durand',
+      );
+      await tester.enterText(
+        _field('Ex. : etude@martin-huissiers.fr'),
+        'etude@durand.test',
+      );
+      await tapText(tester, 'Enregistrer le contact');
+      await tapText(tester, 'Envoyer le lien');
+      final writes = writesOf(app);
+      final created =
+          apiObject('agency/people/bailiff_created')['data']!
+              as Map<String, Object?>;
+      expect(writes.first.path, '/org/$agencyOrgId/parties');
+      expect(
+        (writes.last.body! as Map<String, Object?>)['recipient_party_id'],
+        created['id'],
+      );
     });
 
     testWidgets('sans destinataire : refus local', (tester) async {
@@ -476,6 +509,12 @@ void main() {
     testWidgets('révoquer et renvoyer un lien actif', (tester) async {
       final (app, _) = await _case(tester, server: _withBundle());
       await tapText(tester, 'Révoquer');
+      expect(find.text('Révoquer le lien ?'), findsOneWidget);
+      expect(writesOf(app), isEmpty);
+      await tapText(tester, 'Conserver');
+      expect(writesOf(app), isEmpty);
+      await tapText(tester, 'Révoquer');
+      await tapText(tester, 'Révoquer le lien');
       expect(
         writesOf(app).single.path,
         startsWith('/org/$agencyOrgId/recovery/transmissions/'),

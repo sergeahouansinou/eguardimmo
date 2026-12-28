@@ -8,6 +8,7 @@ import '../../../../core/utils/idempotency_key.dart';
 import '../../documents/models/document_file_rules.dart';
 import '../../documents/models/library_document.dart';
 import '../models/tenant_form_data.dart';
+import '../models/tenant_form_values.dart';
 import '../models/tenant_input.dart';
 import '../models/tenant_party.dart';
 import '../models/tenant_summary.dart';
@@ -28,6 +29,7 @@ class TenantFormViewModel(
   final TenantDocumentsService _documents,
   final String organization,
   final String? partyId, {
+  final TenantFormValues? prefill,
   super.logger,
 }) extends AsyncViewModel<TenantFormData>
     with IdempotentWrites<TenantFormData> {
@@ -36,7 +38,7 @@ class TenantFormViewModel(
   @override
   Future<TenantFormData> fetch() async {
     final id = partyId;
-    if (id == null) return const TenantFormData();
+    if (id == null) return TenantFormData(prefill: prefill);
     final profile = await _service.profile(organization, id);
     final access = await _service.access(organization, id);
     final lines = await _service.tenancies(organization, id);

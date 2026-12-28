@@ -20,6 +20,7 @@ Future<T?> showPlancheSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   double maxHeightFactor = .9,
+  bool pinnedHeader = false,
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
@@ -30,11 +31,14 @@ Future<T?> showPlancheSheet<T>(
   constraints: BoxConstraints(
     maxHeight: MediaQuery.sizeOf(context).height * maxHeightFactor,
   ),
-  builder: (sheetContext) => _DetachedSheet(child: builder(sheetContext)),
+  builder: (sheetContext) =>
+      _DetachedSheet(pinnedHeader: pinnedHeader, child: builder(sheetContext)),
 );
 
-class const _DetachedSheet({required final Widget child})
-    extends StatelessWidget {
+class const _DetachedSheet({
+  required final Widget child,
+  required final bool pinnedHeader,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
@@ -56,10 +60,16 @@ class const _DetachedSheet({required final Widget child})
             color: Colors.transparent,
             child: Stack(
               children: [
-                SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(0, 18, 0, 28),
-                  child: child,
-                ),
+                if (pinnedHeader)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 18, 0, 12),
+                    child: child,
+                  )
+                else
+                  SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(0, 18, 0, 28),
+                    child: child,
+                  ),
                 Positioned(
                   top: 7,
                   left: 0,
@@ -93,7 +103,7 @@ class const PlancheSheetTitle(final String title, {super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
     child: Semantics(
       header: true,
       child: Text(
@@ -139,7 +149,7 @@ class const PlancheSheetOption({
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           color: selected ? const Color(0x141A6F84) : null,
           child: Row(
             spacing: 12,
@@ -186,12 +196,12 @@ class const PlancheSheetOption({
   }
 }
 
-/// Corps d'une feuille de saisie (`.sp`) : 16 px de marge, 12 px entre blocs.
+/// Corps d'une feuille de saisie (`.sp`) : 10 px de marge, 12 px entre blocs.
 class const PlancheSheetBody({super.key, required final List<Widget> children})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+    padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -226,7 +236,7 @@ class const PlancheDialog({
         scopesRoute: true,
         explicitChildNodes: true,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+          padding: const EdgeInsets.fromLTRB(10, 24, 10, 16),
           decoration: BoxDecoration(
             color: PlancheColors.card,
             borderRadius: BorderRadius.circular(16),

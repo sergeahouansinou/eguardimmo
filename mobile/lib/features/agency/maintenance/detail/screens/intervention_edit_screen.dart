@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/utils/amount_input.dart';
 import '../../../../../core/widgets/app_button.dart';
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_text_field.dart';
 import '../../../../../core/widgets/confirm_sheet.dart';
-import '../../../../../core/widgets/form_sheet.dart';
 import '../../../../../core/widgets/inline_message.dart';
+import '../../../forms/select_field.dart';
 import '../../../models/agency_intervention.dart';
 import '../../../models/intervention_detail.dart';
 import '../../../viewmodels/agency_intervention_viewmodel.dart';
@@ -177,33 +176,30 @@ class _EditFormState() extends State<_EditForm> with FormSubmission<_EditForm> {
             maxLength: 300,
           ),
         ),
-        if (detail.priority != InterventionPriority.urgent) ...[
-          Text('Priorité', style: theme.textTheme.labelLarge),
-          ChoiceWrap(
-            children: [
+        if (detail.priority != InterventionPriority.urgent)
+          SelectField<InterventionPriority>(
+            label: 'Priorité',
+            value: _priority,
+            options: [
               for (final priority in const [
                 InterventionPriority.normal,
                 InterventionPriority.low,
               ])
-                AppChoiceChip(
-                  label: priority.label,
-                  selected: priority == _priority,
-                  onSelected: () => setState(() => _priority = priority),
-                ),
+                SelectOption(value: priority, label: priority.label),
             ],
+            onChanged: (priority) =>
+                setState(() => _priority = priority ?? _priority),
           ),
-        ],
-        Text('Responsabilité', style: theme.textTheme.labelLarge),
-        ChoiceWrap(
-          children: [
+        SelectField<Responsibility>(
+          label: 'Responsabilité',
+          value: _responsibility,
+          options: [
             for (final responsibility in Responsibility.values)
-              AppChoiceChip(
-                label: responsibility.label,
-                selected: responsibility == _responsibility,
-                onSelected: () =>
-                    setState(() => _responsibility = responsibility),
-              ),
+              SelectOption(value: responsibility, label: responsibility.label),
           ],
+          onChanged: (responsibility) => setState(
+            () => _responsibility = responsibility ?? _responsibility,
+          ),
         ),
         field(
           'due_on',

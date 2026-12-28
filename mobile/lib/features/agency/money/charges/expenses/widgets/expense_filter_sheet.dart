@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../../core/theme/app_spacing.dart';
 import '../../../../../../core/widgets/action_row.dart';
 import '../../../../../../core/widgets/app_sheet.dart';
+import '../../../widgets/choice_select.dart';
 import '../../common/models/charges_choices.dart';
 import '../../common/models/charges_enums.dart';
 import '../models/expense_filter.dart';
@@ -49,13 +50,6 @@ class _FilterFormState() extends State<_FilterForm> {
     sort: _sort,
   );
 
-  Widget _chip<T>(T? value, T? current, String label, ValueChanged<T?> set) =>
-      ExpenseChip(
-        label: label,
-        selected: current == value,
-        onTap: () => setState(() => set(value)),
-      );
-
   @override
   Widget build(BuildContext context) {
     final inverted = _filter.datesInverted;
@@ -85,22 +79,14 @@ class _FilterFormState() extends State<_FilterForm> {
           children: [
             FieldStack(
               label: 'Bien',
-              bleed: true,
-              child: ChipScroller(
-                children: [
-                  _chip<String>(
-                    null,
-                    _propertyId,
-                    'Tous les biens',
-                    (v) => _propertyId = v,
-                  ),
+              child: ChoiceSelect<String?>(
+                label: 'Bien',
+                value: _propertyId,
+                onChanged: (id) => setState(() => _propertyId = id),
+                options: [
+                  (null, 'Tous les biens'),
                   for (final property in widget.properties)
-                    _chip<String>(
-                      property.id,
-                      _propertyId,
-                      property.name,
-                      (v) => _propertyId = v,
-                    ),
+                    (property.id, property.name),
                 ],
               ),
             ),
@@ -114,22 +100,14 @@ class _FilterFormState() extends State<_FilterForm> {
             ),
             FieldStack(
               label: 'Règlement',
-              bleed: true,
-              child: ChipScroller(
-                children: [
-                  _chip<ExpenseSettlement>(
-                    null,
-                    _settlement,
-                    'Tous',
-                    (v) => _settlement = v,
-                  ),
+              child: ChoiceSelect<ExpenseSettlement?>(
+                label: 'Règlement',
+                value: _settlement,
+                onChanged: (value) => setState(() => _settlement = value),
+                options: [
+                  (null, 'Tous'),
                   for (final settlement in ExpenseText.filterSettlements)
-                    _chip<ExpenseSettlement>(
-                      settlement,
-                      _settlement,
-                      ExpenseText.settlement(settlement),
-                      (v) => _settlement = v,
-                    ),
+                    (settlement, ExpenseText.settlement(settlement)),
                 ],
               ),
             ),

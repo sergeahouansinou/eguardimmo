@@ -26,7 +26,7 @@ Future<UnitMenuAction?> showUnitMenu(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+        padding: const EdgeInsets.fromLTRB(10, 20, 10, 12),
         child: Semantics(
           header: true,
           child: Text(title, style: AgText.sheetTitle),
@@ -83,7 +83,7 @@ class const MenuRow({
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 52),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
             spacing: 12,
             children: [

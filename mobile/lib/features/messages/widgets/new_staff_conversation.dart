@@ -66,13 +66,15 @@ class const _Form({
       children: [
         if (viewModel.kinds.length > 1)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-            child: PlancheSegments<ThreadKind>(
+            padding: const EdgeInsets.fromLTRB(10, 4, 10, 0),
+            child: PlancheSelectField<ThreadKind>(
               label: 'Type de destinataire',
+              placeholder: 'Choisir un type',
               selected: viewModel.kind,
               onSelected: viewModel.selectKind,
               options: [
-                for (final kind in viewModel.kinds) (kind, _role(kind)),
+                for (final kind in viewModel.kinds)
+                  PlancheOption(value: kind, label: _role(kind)),
               ],
             ),
           ),
@@ -179,6 +181,7 @@ class const _Picker({required final NewStaffThreadViewModel viewModel})
 
 class _PickerState() extends State<_Picker> {
   static const _minChars = 2;
+  static const _resultsHeight = 240.0;
   static const _delay = Duration(milliseconds: 400);
 
   final _controller = TextEditingController();
@@ -233,23 +236,28 @@ class _PickerState() extends State<_Picker> {
         else if (internal ? team.isEmpty : viewModel.results.isEmpty)
           const PlancheEmpty(title: 'Aucun utilisateur trouvé')
         else
-          PlancheList(
-            children: [
-              if (internal)
-                for (final colleague in team)
-                  _Choice(
-                    name: colleague.name,
-                    role: colleague.roleLabel,
-                    onTap: () => viewModel.chooseColleague(colleague),
-                  )
-              else
-                for (final result in viewModel.results)
-                  _Choice(
-                    name: result.name,
-                    role: _role(viewModel.kind),
-                    onTap: () => unawaited(viewModel.choose(result)),
-                  ),
-            ],
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: _resultsHeight),
+            child: SingleChildScrollView(
+              child: PlancheList(
+                children: [
+                  if (internal)
+                    for (final colleague in team)
+                      _Choice(
+                        name: colleague.name,
+                        role: colleague.roleLabel,
+                        onTap: () => viewModel.chooseColleague(colleague),
+                      )
+                  else
+                    for (final result in viewModel.results)
+                      _Choice(
+                        name: result.name,
+                        role: _role(viewModel.kind),
+                        onTap: () => unawaited(viewModel.choose(result)),
+                      ),
+                ],
+              ),
+            ),
           ),
         if (!internal && viewModel.hasMore && !short)
           PlancheTextButton(

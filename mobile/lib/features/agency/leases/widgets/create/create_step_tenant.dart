@@ -90,7 +90,7 @@ class const CreateStepTenant({
                 onTap: onPickGuarantor,
               ),
               KitFieldRow(
-                label: 'Plafond de garantie (€)',
+                label: 'Plafond de garantie (${form.currency})',
                 child: CreateTextField(
                   value: form.guaranteeLimit,
                   hint: 'Ex. 7 200',

@@ -237,6 +237,7 @@ void main() {
 
       await _fill(tester, 0, 'Agence Mandat Sud');
       await _fill(tester, 1, 'contact@mandat-sud.test');
+      await _tap(tester, 'Immobilier');
       await _tap(tester, 'Autre');
       await _continue(tester);
       expect(find.text(ProValidation.sectorMissing), findsOneWidget);
@@ -426,6 +427,7 @@ void main() {
       await _step1(tester, wizard);
       await _fill(tester, 0, 'Agence Mandat Sud');
       await _fill(tester, 1, 'contact@mandat-sud.test');
+      await _tap(tester, 'Immobilier');
       await _tap(tester, 'Autre');
       await _fill(tester, 2, 'Syndic de copropriété');
       await _continue(tester);

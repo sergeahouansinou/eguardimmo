@@ -6,7 +6,7 @@ import '../../../../../../core/display/list_display_controller.dart';
 import '../../../../../../core/routes/route_args.dart';
 import '../../../../../../core/theme/app_spacing.dart';
 import '../../../../../../core/widgets/app_button.dart';
-import '../../../../../../core/widgets/app_choice_chip.dart';
+import '../../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../../core/widgets/sub_page_scaffold.dart';
 import '../../../money_route_names.dart';
 import '../../charges_route_names.dart';
@@ -29,7 +29,9 @@ class const ExercisesScreen({super.key}) extends StatelessWidget {
       title: 'Exercices de régularisation',
       fallbackRoute: MoneyRoutes.exercises,
       action: permissions.write
-          ? TextButton(
+          ? AppIconButton(
+              icon: Icons.add_rounded,
+              tooltip: 'Ajouter un exercice',
               onPressed: () async {
                 await Navigator.pushNamed<Object?>(
                   context,
@@ -37,7 +39,6 @@ class const ExercisesScreen({super.key}) extends StatelessWidget {
                 );
                 if (context.mounted) await viewModel.load();
               },
-              child: const Text('Ajouter'),
             )
           : null,
       body: Column(
@@ -116,22 +117,14 @@ class const _Filters({
             options: [for (final p in choices.properties) (p.id, p.name)],
             onChanged: viewModel.selectProperty,
           ),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            AppChoiceChip(
-              label: 'Tous',
-              selected: viewModel.status == null,
-              onSelected: () => viewModel.selectStatus(null),
-            ),
-            for (final status in ExerciseStatus.values)
-              AppChoiceChip(
-                label: status.label,
-                selected: viewModel.status == status,
-                onSelected: () => viewModel.selectStatus(status),
-              ),
+        SelectField<ExerciseStatus>(
+          label: 'Statut',
+          value: viewModel.status,
+          emptyLabel: 'Tous',
+          options: [
+            for (final status in ExerciseStatus.values) (status, status.label),
           ],
+          onChanged: viewModel.selectStatus,
         ),
       ],
     ),

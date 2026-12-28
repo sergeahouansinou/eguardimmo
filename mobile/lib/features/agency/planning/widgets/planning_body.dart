@@ -24,7 +24,7 @@ class const PlanningBody<T>({
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 0),
               child: PlancheNote(
                 text: message,
                 icon: PlancheIcons.warning,
@@ -48,12 +48,14 @@ class const PlanningBody<T>({
       };
     }
     return switch (state) {
-      Failed<T>(:final message) => PlancheEmpty(
-        title: 'Chargement impossible',
-        message: message,
-        icon: PlancheIcons.warning,
-        tone: PlancheTone.danger,
-        action: PlancheTextButton(label: 'Réessayer', onPressed: onRetry),
+      Failed<T>(:final message) => SingleChildScrollView(
+        child: PlancheEmpty(
+          title: 'Chargement impossible',
+          message: message,
+          icon: PlancheIcons.warning,
+          tone: PlancheTone.danger,
+          action: PlancheTextButton(label: 'Réessayer', onPressed: onRetry),
+        ),
       ),
       _ => Skeleton(kind: skeleton),
     };

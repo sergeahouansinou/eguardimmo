@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/app_icon_button.dart';
 import 'recovery_icons.dart';
 import 'recovery_style.dart';
 
@@ -17,6 +18,14 @@ class const TextAction({
   Widget build(BuildContext context) {
     final p = context.palette;
     final color = p.onPrimarySoft;
+    if (icon case final icon?) {
+      return AppIconButton(
+        icon: icon,
+        tooltip: label,
+        color: color,
+        onPressed: onPressed,
+      );
+    }
     return Semantics(
       button: true,
       enabled: onPressed != null,
@@ -35,10 +44,6 @@ class const TextAction({
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 14, color: color),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
                 Flexible(
                   child: Text(
                     label,

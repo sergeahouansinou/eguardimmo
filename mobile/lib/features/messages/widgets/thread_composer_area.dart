@@ -158,7 +158,7 @@ class _ThreadComposerAreaState() extends State<ThreadComposerArea> {
       return SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(10),
           child: PlancheNote(icon: PlancheIcons.infoCircle, text: reason),
         ),
       );
@@ -171,12 +171,12 @@ class _ThreadComposerAreaState() extends State<ThreadComposerArea> {
       children: [
         if (!scope.isStaff)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
             child: Text(notANoticeText, style: PlancheText.t3),
           ),
         if (viewModel.sendError case final error?)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
             child: PlancheNote(
               icon: PlancheIcons.exclamationmarkCircle,
               tone: PlancheTone.danger,

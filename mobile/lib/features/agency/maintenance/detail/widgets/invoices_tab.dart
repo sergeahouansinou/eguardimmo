@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/status_pill.dart';
 import '../../../models/intervention_detail.dart';
@@ -22,18 +23,7 @@ class const InvoicesTab({
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (canCreate)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: AppButton(
-                label: 'Enregistrer une facture',
-                onPressed: () => flows.create(context),
-              ),
-            ),
-          )
-        else if (canAct && detail.invoices.isEmpty)
+        if (!canCreate && canAct && detail.invoices.isEmpty)
           const Padding(
             padding: EdgeInsets.only(bottom: AppSpacing.lg),
             child: InlineMessage(
@@ -43,6 +33,13 @@ class const InvoicesTab({
           ),
         DetailSection(
           title: 'Factures du prestataire',
+          trailing: canCreate
+              ? AppIconButton(
+                  icon: Icons.add_rounded,
+                  tooltip: 'Enregistrer une facture',
+                  onPressed: () => flows.create(context),
+                )
+              : null,
           emptyMessage: 'Aucune facture pour le moment.',
           rows: [
             for (final invoice in detail.invoices)

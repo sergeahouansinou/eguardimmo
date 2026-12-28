@@ -65,9 +65,9 @@ abstract final class AgC() {
 /// Disposition commune : gouttière de 16 px, 12 px entre blocs, pied flottant
 /// à 26 px des bords.
 abstract final class AgLayout() {
-  static const gutter = 16.0;
+  static const gutter = 10.0;
   static const gap = 12.0;
-  static const dockInset = 26.0;
+  static const dockInset = 10.0;
   static const dockReserve = 96.0;
   static const radius = 14.0;
   static const rowPadding = EdgeInsets.symmetric(horizontal: 14, vertical: 12);

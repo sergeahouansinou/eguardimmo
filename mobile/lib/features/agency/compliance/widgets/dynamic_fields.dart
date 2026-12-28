@@ -4,7 +4,9 @@ import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_choice_chip.dart';
+import '../../../../core/widgets/date_wheel.dart';
 import '../../../../core/widgets/form_sheet.dart';
+import '../../forms/select_field.dart' as forms;
 import '../models/certificate_type.dart';
 import '../viewmodels/certificate_form_viewmodel.dart';
 import 'form_fields.dart';
@@ -43,7 +45,7 @@ class _DynamicFieldsState() extends State<DynamicFields> {
 
   Future<void> _pickDate(CertificateField field) async {
     final current = DateTime.tryParse(widget.form.valueOf(field.key) ?? '');
-    final picked = await showDatePicker(
+    final picked = await showWheelDate(
       context: context,
       initialDate: current ?? DateTime.now(),
       firstDate: DateTime(2000),
@@ -126,29 +128,42 @@ class const _ChoiceField({
   final String? error,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      FieldLabel(label, optional: optional),
-      ChoiceWrap(
-        children: [
-          for (final entry in choices.entries)
-            AppChoiceChip(
-              label: entry.value,
-              selected: entry.key == selected,
-              onSelected: () => onChanged(entry.key),
+  Widget build(BuildContext context) => choices.length > 3
+      ? forms.SelectField<String>(
+          label: optional ? '$label (facultatif)' : label,
+          options: [
+            for (final entry in choices.entries)
+              forms.SelectOption(value: entry.key, label: entry.value),
+          ],
+          value: selected,
+          errorText: error,
+          onChanged: (value) {
+            if (value != null) onChanged(value);
+          },
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FieldLabel(label, optional: optional),
+            ChoiceWrap(
+              children: [
+                for (final entry in choices.entries)
+                  AppChoiceChip(
+                    label: entry.value,
+                    selected: entry.key == selected,
+                    onSelected: () => onChanged(entry.key),
+                  ),
+              ],
             ),
-        ],
-      ),
-      if (error != null)
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xs),
-          child: Text(
-            error!,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: context.palette.danger),
-          ),
-        ),
-    ],
-  );
+            if (error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(
+                  error!,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.palette.danger),
+                ),
+              ),
+          ],
+        );
 }

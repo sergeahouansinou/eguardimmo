@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../../core/theme/app_spacing.dart';
 import '../../../../../../core/utils/formatters.dart';
-import '../../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../../core/widgets/app_sheet.dart';
 import '../../../../../../core/widgets/app_text_field.dart';
 import '../../../../../../core/widgets/form_sheet.dart';
+import '../../../../forms/select_field.dart';
 import '../../../widgets/date_field.dart';
 import '../../common/models/charges_choices.dart';
 import '../../common/models/charges_enums.dart';
@@ -119,16 +118,13 @@ class _KeyFormSheetState() extends State<_KeyFormSheet> {
                   ? 'Libellé de 2 caractères au moins'
                   : null,
             ),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
+            SelectField<KeyKind>(
+              label: 'Type de clé',
+              value: _kind,
+              onChanged: (kind) => setState(() => _kind = kind!),
+              options: [
                 for (final kind in KeyKind.values)
-                  AppChoiceChip(
-                    label: kind.label,
-                    selected: _kind == kind,
-                    onSelected: () => setState(() => _kind = kind),
-                  ),
+                  SelectOption(value: kind, label: kind.label),
               ],
             ),
           ],

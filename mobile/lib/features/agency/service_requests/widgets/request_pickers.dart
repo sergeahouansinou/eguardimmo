@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../forms/select_field.dart';
 import '../../maintenance/models/form_references.dart';
 import '../../maintenance/services/maintenance_catalog_service.dart';
 import '../../maintenance/viewmodels/unit_search_viewmodel.dart';
@@ -11,34 +12,18 @@ Future<NatureTerm?> pickNature(
   BuildContext context,
   List<NatureTerm> natures,
   NatureTerm? current,
-) => showPlancheSheet<NatureTerm>(
-  context,
-  maxHeightFactor: .7,
-  builder: (sheet) => SafeArea(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const PlancheSheetTitle('Nature de la demande'),
-        Flexible(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                for (final nature in natures)
-                  PlancheSheetOption(
-                    label: nature.label,
-                    icon: PlancheIcons.tag,
-                    selected: nature.id == current?.id,
-                    onTap: () => Navigator.of(sheet).pop(nature),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    ),
-  ),
-);
+) async {
+  final picked = await showSelectSheet<NatureTerm>(
+    context,
+    title: 'Nature de la demande',
+    selected: natures.where((n) => n.id == current?.id).firstOrNull,
+    options: [
+      for (final nature in natures)
+        SelectOption(value: nature, label: nature.label),
+    ],
+  );
+  return picked?.value;
+}
 
 Future<UnitOption?> pickUnit(
   BuildContext context,
@@ -48,6 +33,7 @@ Future<UnitOption?> pickUnit(
 ) => showPlancheSheet<UnitOption>(
   context,
   maxHeightFactor: .8,
+  pinnedHeader: true,
   builder: (sheet) => _UnitSheet(catalog, organization, current),
 );
 
@@ -101,7 +87,7 @@ class _UnitSheetState() extends State<_UnitSheet> {
         children: [
           const PlancheSheetTitle('Sélectionner un lot'),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
             child: PlancheSearchField(
               controller: _query,
               hint: 'Référence du lot ou du bien…',
@@ -123,7 +109,7 @@ class _UnitSheetState() extends State<_UnitSheet> {
                     ),
                   if (_units.failure != null)
                     Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(10),
                       child: Column(
                         spacing: 6,
                         children: [
@@ -141,7 +127,7 @@ class _UnitSheetState() extends State<_UnitSheet> {
                     )
                   else if (_units.loading)
                     const Padding(
-                      padding: EdgeInsets.all(16),
+                      padding: EdgeInsets.all(10),
                       child: SizedBox.square(
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),

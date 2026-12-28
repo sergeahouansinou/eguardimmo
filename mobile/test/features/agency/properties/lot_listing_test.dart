@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/features/agency/leases/models/lease_action_args.dart';
 import 'package:eguardimmo/features/agency/properties/models/lot_args.dart';
 import 'package:eguardimmo/features/agency/properties/widgets/lot_controls.dart';
 import 'package:flutter/services.dart';
@@ -241,6 +242,39 @@ void main() {
       expect(find.text('Voir les annonces'), findsOneWidget);
       expect(find.text('Assigner un locataire'), findsOneWidget);
       expect(find.text('Brouillon'), findsNothing);
+    });
+
+    for (final (label, unit) in [
+      ('sans annonce', unitA2),
+      ('avec annonce', unitA1),
+    ]) {
+      testWidgets('« Assigner un locataire » reprend le lot $label', (
+        tester,
+      ) async {
+        final (app, _) = await _open(tester, listing: '', unit: unit);
+        await tapText(tester, 'Assigner un locataire');
+        expect(app.router.current.name, RouteName.agencyLeaseForm);
+        final args = app.router.current.arguments! as LeaseFormArgs;
+        expect(args.unit?.id, unit);
+        expect(args.unit?.reference, isNotEmpty);
+        expect(args.unit?.propertyName, isNotEmpty);
+      });
+    }
+
+    testWidgets('lot illisible : message et pas de bail sans lot', (
+      tester,
+    ) async {
+      final api = PropertiesApi()
+        ..script['GET /units/$unitA2'] = [networkFailure()];
+      final (app, _) = await _open(
+        tester,
+        listing: '',
+        unit: unitA2,
+        server: api,
+      );
+      await tapText(tester, 'Assigner un locataire');
+      expect(app.router.current.name, RouteName.agencyListingActions);
+      expect(find.text('Aucune annonce liée à ce lot'), findsOneWidget);
     });
 
     testWidgets('« Créer une annonce » ouvre l’assistant sur le lot', (

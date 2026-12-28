@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_spacing.dart';
 import 'app_button.dart';
+import 'app_sheet.dart';
 import 'inline_message.dart';
 
 /// Contenu type d'une feuille de saisie : titre, champs, message d'erreur de
-/// validation et bouton « Continuer » qui mène à la confirmation.
+/// validation et bouton « Continuer » qui mène à la confirmation. Titre,
+/// message et bouton restent en place, seuls les champs défilent.
 class const FormSheet({
   super.key,
   required final String title,
@@ -14,27 +16,39 @@ class const FormSheet({
   final String submitLabel = 'Continuer',
   final String? error,
 }) extends StatelessWidget {
+  static const double _minPinnedHeight = 220;
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        for (final child in children) ...[
-          child,
+    final viewport = SheetViewport.maybeHeightOf(context);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: viewport != null && viewport >= _minPinnedHeight
+            ? viewport
+            : double.infinity,
+      ),
+      child: PinnedSheetBody(
+        header: [
+          Semantics(
+            header: true,
+            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+          ),
           const SizedBox(height: AppSpacing.md),
         ],
-        if (error case final message?) ...[
-          InlineMessage(message: message),
-          const SizedBox(height: AppSpacing.md),
+        footer: [
+          if (error case final message?) ...[
+            InlineMessage(message: message),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          AppButton(label: submitLabel, expanded: true, onPressed: onSubmit),
         ],
-        AppButton(label: submitLabel, expanded: true, onPressed: onSubmit),
-      ],
+        children: [
+          for (final child in children) ...[
+            child,
+            const SizedBox(height: AppSpacing.md),
+          ],
+        ],
+      ),
     );
   }
 }

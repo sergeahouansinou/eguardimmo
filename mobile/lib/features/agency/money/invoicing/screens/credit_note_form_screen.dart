@@ -15,6 +15,7 @@ import '../../../../../core/widgets/ruled.dart';
 import '../../../../../core/widgets/skeleton.dart';
 import '../../../../../core/widgets/state_message.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
+import '../../../forms/select_field.dart';
 import '../../money_route_names.dart';
 import '../models/invoice_enums.dart';
 import '../models/invoice_row.dart';
@@ -155,6 +156,14 @@ class const _Body({
   required final String? error,
   required final VoidCallback onChanged,
 }) extends StatelessWidget {
+  static String _summary(InvoiceRow row) => [
+    row.recipientLabel,
+    row.state == InvoiceState.overdue
+        ? 'En retard'
+        : InvoiceLabels.badge(row.status),
+    if (row.outstanding case final due?) 'Reste ${due.text}',
+  ].join(' · ');
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -166,7 +175,6 @@ class const _Body({
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenGutter),
       children: [
-        const SectionLabel(title: 'Facture à créditer *'),
         if (rows.isEmpty)
           const EmptyNotice(
             icon: InvoicingIcons.creditNote,
@@ -174,29 +182,33 @@ class const _Body({
             message: 'Seules les factures émises ou partiellement payées, avec un reste dû, sont créditables.',
           )
         else
-          Column(
-            spacing: AppSpacing.sm,
-            children: [
+          SelectField<String>(
+            label: 'Facture à créditer *',
+            placeholder: 'Choisir la facture',
+            value: model.selectedId,
+            searchFrom: 0,
+            errorText: invoiceMissing
+                ? 'Choisissez la facture à créditer.'
+                : null,
+            options: [
               for (final row in rows)
-                OptionRow(
-                  title: row.title,
-                  subtitle:
-                      '${row.recipientLabel} · ${row.state == InvoiceState.overdue ? 'En retard' : InvoiceLabels.badge(row.status)}',
-                  trailing: row.outstanding?.text ?? '',
-                  trailingColor: p.onDangerSoft,
-                  selected: model.selectedId == row.id,
-                  onTap: () {
-                    onChanged();
-                    unawaited(model.selectInvoice(row.id));
-                  },
+                SelectOption(
+                  value: row.id,
+                  label: row.title,
+                  hint: _summary(row),
                 ),
             ],
+            onChanged: (id) {
+              onChanged();
+              unawaited(model.selectInvoice(id!));
+            },
           ),
-        if (invoiceMissing)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: Text('Choisissez la facture à créditer.', style: danger),
-          ),
+        for (final row in rows)
+          if (row.id == model.selectedId)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Text(_summary(row), style: theme.textTheme.bodySmall),
+            ),
         Padding(
           padding: const EdgeInsets.only(top: AppSpacing.sm),
           child: Text(

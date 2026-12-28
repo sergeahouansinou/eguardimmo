@@ -74,6 +74,10 @@ class const ThreadScreen({super.key}) extends StatelessWidget {
         await _toggleMute(context, detail.summary.mutedUntil);
       case _Action.close:
         await viewModel.setClosed(closed: !closed);
+        if (!context.mounted) return;
+        if (viewModel.actionError case final failure?) {
+          showPlancheToast(context, failure, warning: true);
+        }
     }
   }
 

@@ -4,6 +4,7 @@ import '../../../../../core/services/api_exception.dart';
 import '../../../../../core/state/async_view_model.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/utils/api_error_text.dart';
+import '../../../../../core/utils/validators.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/app_sheet.dart';
 import '../../../../../core/widgets/app_text_field.dart';
@@ -18,6 +19,7 @@ Future<SelectOption<PartyOption>?> showNewContactSheet(
   required String organization,
 }) => showAppSheet<SelectOption<PartyOption>>(
   context,
+  pinnedHeader: true,
   builder: (_) => _NewContact(lookup: lookup, organization: organization),
 );
 
@@ -37,6 +39,7 @@ class _NewContactState() extends State<_NewContact> {
   Map<String, List<String>> _fieldErrors = const {};
   String? _error;
   String? _missing;
+  String? _emailError;
   bool _busy = false;
 
   @override
@@ -56,6 +59,11 @@ class _NewContactState() extends State<_NewContact> {
       setState(() => _missing = 'Indiquez le prénom et le nom du contact.');
       return;
     }
+    final email = _email.text.trim();
+    setState(() {
+      _emailError = email.isEmpty ? null : Validators.email(email);
+    });
+    if (_emailError != null) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -67,7 +75,7 @@ class _NewContactState() extends State<_NewContact> {
         widget.organization,
         firstName: _first.text.trim(),
         lastName: _last.text.trim(),
-        email: _email.text.trim(),
+        email: email,
         phone: _phone.text.trim(),
       );
       if (!mounted) return;
@@ -97,11 +105,9 @@ class _NewContactState() extends State<_NewContact> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => PinnedSheetBody(
     spacing: AppSpacing.md,
-    children: [
+    header: [
       Semantics(
         header: true,
         child: Text(
@@ -109,6 +115,8 @@ class _NewContactState() extends State<_NewContact> {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
+    ],
+    children: [
       AppTextField(
         label: 'Prénom',
         placeholder: 'Awa',
@@ -126,7 +134,7 @@ class _NewContactState() extends State<_NewContact> {
         placeholder: 'awa.diallo@exemple.fr',
         controller: _email,
         keyboardType: TextInputType.emailAddress,
-        errorText: _of('contact_points.0.value'),
+        errorText: _emailError ?? _of('contact_points.0.value'),
       ),
       AppTextField(
         label: 'Téléphone (facultatif)',

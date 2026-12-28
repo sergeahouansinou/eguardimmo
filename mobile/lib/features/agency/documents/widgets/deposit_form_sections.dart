@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/app_choice_chip.dart';
-import '../../../../core/widgets/form_sheet.dart';
 import '../../../../core/widgets/inline_message.dart';
+import '../../forms/select_field.dart';
 import '../models/document_kinds.dart';
 import '../models/subject_option.dart';
 
@@ -52,23 +51,17 @@ class const KindSection({
   final String? error,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: AppSpacing.sm,
-    children: [
-      const FieldLabel(text: 'Nature du document'),
-      ChoiceWrap(
-        children: [
-          for (final kind in LibraryKind.values)
-            AppChoiceChip(
-              label: kind.label,
-              selected: kind == selected,
-              onSelected: () => onSelected(kind),
-            ),
-        ],
-      ),
-      FieldError(message: error),
+  Widget build(BuildContext context) => SelectField<LibraryKind>(
+    label: 'Nature du document',
+    options: [
+      for (final kind in LibraryKind.values)
+        SelectOption(value: kind, label: kind.label),
     ],
+    value: selected,
+    errorText: error,
+    onChanged: (kind) {
+      if (kind != null) onSelected(kind);
+    },
   );
 }
 
@@ -107,17 +100,19 @@ class const SubjectSection({
               : 'Cette nature se rattache à ${required == SubjectType.lease ? 'un bail' : 'un mandat'}.',
         ),
         if (required == null)
-          ChoiceWrap(
-            children: [
+          SelectField<SubjectType>(
+            label: 'Type de rattachement',
+            options: [
               for (final type in types)
-                AppChoiceChip(
+                SelectOption(
+                  value: type,
                   label: type == SubjectType.organization
                       ? 'Toute l’agence'
                       : type.label,
-                  selected: current?.type == type,
-                  onSelected: () => onPickType(type),
                 ),
             ],
+            value: current?.type,
+            onChanged: onPickType,
           )
         else
           Align(

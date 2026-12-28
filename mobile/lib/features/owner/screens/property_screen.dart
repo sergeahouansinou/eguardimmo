@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../../core/reauth/guarded_write.dart';
 import '../../../core/routes/app_routes.dart';
-import '../../../core/routes/router_manager.dart';
 import '../../../core/services/file_sharer.dart';
 import '../../../core/widgets/async_body.dart';
 import '../../../core/widgets/skeleton.dart';
@@ -23,6 +22,7 @@ import '../viewmodels/property_documents_viewmodel.dart';
 import '../viewmodels/property_rents_viewmodel.dart';
 import '../widgets/end_mandate_dialog.dart';
 import '../widgets/owner_icons.dart';
+import '../widgets/paper_empty.dart';
 import '../widgets/paper_section_head.dart';
 import '../widgets/property_documents.dart';
 import '../widgets/property_header.dart';
@@ -132,7 +132,13 @@ class _OwnerPropertyScreenState() extends State<OwnerPropertyScreen> {
         state: viewModel.state,
         onRetry: viewModel.load,
         builder: (context, detail) {
-          if (access == null) return const SizedBox.shrink();
+          if (access == null) {
+            return const PaperEmpty(
+              title: 'Aucun accès propriétaire',
+              message:
+                  'Aucun accès propriétaire n’est rattaché à votre compte.',
+            );
+          }
           return SpScroll(
             top: 0,
             gap: 12,
@@ -192,7 +198,7 @@ class _OwnerPropertyScreenState() extends State<OwnerPropertyScreen> {
                 access.role != 'co_owner',
             busy: viewModel.busy,
             onWrite: () =>
-                RouterManager.go(Navigator.of(context), RouteName.messages),
+                Navigator.pushNamed<Object?>(context, RouteName.agencyMessages),
             onRequestEnd: () => _requestEnd(viewModel, detail),
             onCancelEnd: () =>
                 _write(viewModel.cancelEnd, done: 'Demande annulée'),

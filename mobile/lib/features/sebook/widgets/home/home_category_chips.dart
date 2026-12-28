@@ -1,43 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../models/listing_enums.dart';
 import 'home_style.dart';
-
-/// Pastilles de catégorie en défilement horizontal : « Tout » puis une par
-/// catégorie d'annonce.
-class const HomeCategoryChips({
-  super.key,
-  required final ListingCategory? selected,
-  required final ValueChanged<ListingCategory?> onSelected,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final entries = <(String, ListingCategory?)>[
-      ('Tous', null),
-      for (final category in ListingCategory.values)
-        (category.singular, category),
-    ];
-    return SizedBox(
-      height: 30,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: HomeLayout.contentGutter,
-        ),
-        itemCount: entries.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final (label, category) = entries[index];
-          return HomeChoiceChip(
-            label: label,
-            selected: selected == category,
-            onTap: () => onSelected(category),
-          );
-        },
-      ),
-    );
-  }
-}
 
 class const HomeChoiceChip({
   super.key,

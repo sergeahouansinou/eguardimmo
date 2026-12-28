@@ -62,56 +62,72 @@ class _PropertyChoiceScreenState() extends State<PropertyChoiceScreen> {
 
   Widget _list(PropertyChoiceViewModel model, ChoiceData data) {
     final items = model.visible(data);
-    return KitList(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: KitSearchField(
-                controller: _query,
-                hint: 'Rechercher un bien ou une ville…',
-                semanticLabel: 'Rechercher un bien',
-                onChanged: model.search,
-              ),
-            ),
-            KitStatusSelect(
-              label: 'Filtrer par statut',
-              selected: model.filter.index,
-              onSelected: (index) =>
-                  model.setFilter(ChoiceFilter.values[index]),
-              options: [
-                for (final filter in ChoiceFilter.values)
-                  KitSelectOption(
-                    label: filter.label,
-                    count: model.count(data, filter),
-                  ),
-              ],
-            ),
-          ],
-        ),
-        if (items.isEmpty)
-          const KitEmpty(
-            icon: ChoiceIcons.house,
-            title: 'Aucun bien trouvé',
-            message: 'Modifiez votre recherche ou le filtre de disponibilité.',
-          )
-        else
-          KitRegister(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            KitLayout.gutter,
+            4,
+            KitLayout.gutter,
+            10,
+          ),
+          child: Row(
+            spacing: 8,
             children: [
-              for (final property in items)
-                ChoicePropertyRow(
-                  key: ValueKey(property.id),
-                  property: property,
-                  selected: model.isSelected(property),
-                  onTap: () => model.toggle(property),
+              Expanded(
+                child: KitSearchField(
+                  controller: _query,
+                  hint: 'Rechercher un bien ou une ville…',
+                  semanticLabel: 'Rechercher un bien',
+                  onChanged: model.search,
+                ),
+              ),
+              KitStatusSelect(
+                label: 'Filtrer par statut',
+                selected: model.filter.index,
+                onSelected: (index) =>
+                    model.setFilter(ChoiceFilter.values[index]),
+                options: [
+                  for (final filter in ChoiceFilter.values)
+                    KitSelectOption(
+                      label: filter.label,
+                      count: model.count(data, filter),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: KitList(
+            children: [
+              if (items.isEmpty)
+                const KitEmpty(
+                  icon: ChoiceIcons.house,
+                  title: 'Aucun bien trouvé',
+                  message:
+                      'Modifiez votre recherche ou le filtre de disponibilité.',
+                )
+              else
+                KitRegister(
+                  children: [
+                    for (final property in items)
+                      ChoicePropertyRow(
+                        key: ValueKey(property.id),
+                        property: property,
+                        selected: model.isSelected(property),
+                        onTap: () => model.toggle(property),
+                      ),
+                  ],
+                ),
+              if (data.truncated)
+                const KitNote(
+                  text: 'Liste partielle : seuls les premiers biens de l’agence sont affichés. Affinez la recherche.',
                 ),
             ],
           ),
-        if (data.truncated)
-          const KitNote(
-            text: 'Liste partielle : seuls les premiers biens de l’agence sont affichés. Affinez la recherche.',
-          ),
+        ),
       ],
     );
   }

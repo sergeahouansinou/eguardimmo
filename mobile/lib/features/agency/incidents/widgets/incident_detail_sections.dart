@@ -146,7 +146,7 @@ class const IncidentTasks({
   Widget build(BuildContext context) {
     if (tasks.isEmpty) {
       return PlancheCard(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 24),
         child: Column(
           spacing: 8,
           children: [

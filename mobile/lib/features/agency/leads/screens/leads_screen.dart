@@ -95,6 +95,21 @@ class _LeadsScreenState() extends State<LeadsScreen> {
               ],
             ),
           ),
+          if (viewModel.state.dataOrNull != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                KitLayout.gutter,
+                0,
+                KitLayout.gutter,
+                6,
+              ),
+              child: KitSearchField(
+                controller: _query,
+                hint: 'Rechercher un prospect ou un bien…',
+                semanticLabel: 'Rechercher un lead',
+                onChanged: viewModel.search,
+              ),
+            ),
           Expanded(
             child: AsyncBody<List<AgencyLead>>(
               state: viewModel.state,
@@ -105,12 +120,6 @@ class _LeadsScreenState() extends State<LeadsScreen> {
                 return KitList(
                   onRefresh: viewModel.load,
                   children: [
-                    KitSearchField(
-                      controller: _query,
-                      hint: 'Rechercher un prospect ou un bien…',
-                      semanticLabel: 'Rechercher un lead',
-                      onChanged: viewModel.search,
-                    ),
                     if (shown.isEmpty)
                       const KitEmpty(
                         title: 'Aucun lead trouvé',

@@ -113,6 +113,8 @@ class PaymentsViewModel(
     }
     final directory = readDirectory(_read, organization);
     final installments = _read.installments(organization);
+    directory.ignore();
+    installments.ignore();
     final payments = await _read.payments(
       organization,
       status: _filters.status.status,

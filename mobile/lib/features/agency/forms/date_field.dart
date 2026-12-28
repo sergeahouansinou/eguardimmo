@@ -4,6 +4,7 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/date_wheel.dart';
 
 /// Jour `AAAA-MM-JJ` tel que l'attend l'API.
 String isoDay(DateTime day) =>
@@ -28,7 +29,7 @@ class const DateField({
     final p = context.palette;
     Future<void> open() async {
       final now = DateTime.now();
-      final picked = await showDatePicker(
+      final picked = await showWheelDate(
         context: context,
         initialDate: value ?? now,
         firstDate: firstDate ?? DateTime(2000),

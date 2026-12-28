@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../../core/routes/app_routes.dart';
 import '../../../../../core/routes/route_args.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../core/widgets/async_body.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
@@ -84,7 +85,19 @@ class _PaymentsScreenState()
       title: 'Paiements',
       fallbackRoute: RouteName.agencyMoneyHome,
       action: manual
-          ? null
+          ? access.canRecord
+                ? AppIconButton(
+                    icon: Icons.add_rounded,
+                    tooltip: 'Nouveau paiement',
+                    onPressed: () async {
+                      await Navigator.pushNamed<Object?>(
+                        context,
+                        RentRoutes.newPayment,
+                      );
+                      if (mounted) await viewModel.load();
+                    },
+                  )
+                : null
           : StatusSelect<OnlineFilter>(
               options: [
                 for (final f in OnlineFilter.values) (label: f.label, value: f),
@@ -92,10 +105,36 @@ class _PaymentsScreenState()
               selected: viewModel.onlineFilter,
               onChanged: viewModel.selectOnline,
             ),
-      bottom: EqualTabs(
-        labels: [for (final tab in PaymentsTab.values) tab.label],
-        selected: viewModel.tab.index,
-        onChanged: (i) => viewModel.selectTab(PaymentsTab.values[i]),
+      bottom: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          EqualTabs(
+            labels: [for (final tab in PaymentsTab.values) tab.label],
+            selected: viewModel.tab.index,
+            onChanged: (i) => viewModel.selectTab(PaymentsTab.values[i]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
+            child: Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: RegSearchField(
+                    controller: _search,
+                    hint: 'Référence, locataire ou bien…',
+                    label: 'Rechercher un paiement',
+                    onChanged: viewModel.setQuery,
+                  ),
+                ),
+                if (manual)
+                  FilterButton(
+                    active: viewModel.filters.active,
+                    onPressed: () => _filters(viewModel),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
       body: AsyncBody<PaymentsData>(
         state: viewModel.state,
@@ -111,24 +150,6 @@ class _PaymentsScreenState()
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(10, 12, 10, 24),
               children: [
-                Row(
-                  spacing: 8,
-                  children: [
-                    Expanded(
-                      child: RegSearchField(
-                        controller: _search,
-                        hint: 'Référence, locataire ou bien…',
-                        label: 'Rechercher un paiement',
-                        onChanged: viewModel.setQuery,
-                      ),
-                    ),
-                    if (manual)
-                      FilterButton(
-                        active: viewModel.filters.active,
-                        onPressed: () => _filters(viewModel),
-                      ),
-                  ],
-                ),
                 if (writeError case final message?) ...[
                   const SizedBox(height: AppSpacing.sm),
                   InlineMessage(message: message),

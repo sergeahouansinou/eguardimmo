@@ -18,11 +18,18 @@ const _items = [
   ),
 ];
 
-Future<List<int>> _pump(WidgetTester tester, {int index = 0}) async {
+Future<List<int>> _pump(
+  WidgetTester tester, {
+  int index = 0,
+  TargetPlatform platform = TargetPlatform.iOS,
+}) async {
   final chosen = <int>[];
   await tester.pumpWidget(
     MaterialApp(
-      theme: ThemeData(extensions: const [AppPalette.light]),
+      theme: ThemeData(
+        platform: platform,
+        extensions: const [AppPalette.light],
+      ),
       home: Scaffold(
         body: Align(
           alignment: Alignment.bottomCenter,
@@ -82,6 +89,17 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await _pump(tester);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Android : barre plate, le toucher choisit l’onglet', (
+    tester,
+  ) async {
+    final chosen = await _pump(tester, platform: TargetPlatform.android);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(GlassTabBar), findsNothing);
+    await tester.tap(find.text('Compte'));
+    await tester.pumpAndSettle();
+    expect(chosen, [2]);
   });
 
   test('glyphe converti en PNG valide', () async {

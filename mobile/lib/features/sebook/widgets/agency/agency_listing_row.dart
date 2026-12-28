@@ -5,7 +5,7 @@ import '../../../../core/routes/route_args.dart';
 import '../../models/listing.dart';
 import '../../models/listing_enums.dart';
 import '../home/home_style.dart';
-import '../home/listing_placeholder.dart';
+import '../home/listing_cover.dart';
 import '../public/public_controls.dart';
 import '../public/public_listing_format.dart';
 import '../public/public_style.dart';
@@ -38,9 +38,9 @@ class const AgencyListingRow({super.key, required final ListingSummary listing})
               spacing: 12,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox.square(
+                SizedBox.square(
                   dimension: 88,
-                  child: ListingPlaceholder(radius: 10),
+                  child: ListingCover(url: listing.coverUrl, radius: 10),
                 ),
                 Expanded(
                   child: Column(

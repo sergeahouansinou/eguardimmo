@@ -9,12 +9,10 @@ import '../../shared/planche/planche.dart';
 import '../../shared/planche/planche_bell.dart';
 
 /// En-tête des listes de ménage : la personne connectée, l'agence active, puis
-/// ajout (onglet Tâches, écriture seulement), assignation automatique et cloche.
+/// assignation automatique et cloche.
 class const HousekeepingListHeader({
   super.key,
-  final VoidCallback? onAdd,
   final VoidCallback? onAutoAssign,
-  final String addTooltip = 'Nouvelle tâche de ménage',
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -27,13 +25,6 @@ class const HousekeepingListHeader({
       onOpenMenu: () => openProfileMenu(context),
       bell: const PlancheBell(),
       actions: [
-        if (onAdd != null)
-          PlancheHeaderAction(
-            icon: PlancheIcons.plus,
-            tooltip: addTooltip,
-            accent: true,
-            onPressed: onAdd,
-          ),
         if (onAutoAssign != null)
           PlancheHeaderAction(
             icon: PlancheIcons.wand,

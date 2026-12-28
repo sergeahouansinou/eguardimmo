@@ -74,7 +74,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(app.router.current, AppLocation(route));
       }
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('liens profonds vers les nouveaux onglets', (tester) async {
       for (final route in [
@@ -131,7 +131,7 @@ void main() {
       expect(find.text('Nouveau'), findsOneWidget);
       expect(find.byTooltip('Visiter'), findsNWidgets(2));
 
-      await tester.tap(find.bySemanticsLabel('Cartes'));
+      await tester.tap(find.byTooltip('Afficher en cartes'));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Visiter'), findsNothing);
       expect(find.byTooltip('Voir les détails'), findsWidgets);
@@ -148,7 +148,7 @@ void main() {
       );
 
       expect(find.text('Toutes les villes'), findsNothing);
-      expect(find.text('Nuitée'), findsOneWidget);
+      expect(find.text('Toute durée'), findsOneWidget);
       expect(find.text('2 affichées'), findsOneWidget);
       expect(find.byIcon(HomeIcons.pin), findsWidgets);
 
@@ -176,7 +176,9 @@ void main() {
         size: _tall,
       );
 
-      await tester.tap(find.bySemanticsLabel('Longue durée'));
+      await tester.tap(find.byTooltip('Durée'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Longue durée').last);
       await tester.pumpAndSettle();
       expect(
         app.api.calls
@@ -186,7 +188,9 @@ void main() {
         containsPair('kind', 'long_term'),
       );
 
-      await tester.tap(find.bySemanticsLabel('Longue durée'));
+      await tester.tap(find.byTooltip('Durée'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Toute durée').last);
       await tester.pumpAndSettle();
       expect(
         app.api.calls

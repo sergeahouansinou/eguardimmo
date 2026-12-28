@@ -18,6 +18,7 @@ Future<LedgerAccount?> showAccountPicker(
   String? selectedId,
 }) => showAppSheet<LedgerAccount>(
   context,
+  pinnedHeader: true,
   builder: (_) => AccountPicker(
     accounts: [
       for (final account in accounts)
@@ -71,10 +72,8 @@ class _AccountPickerState() extends State<AccountPicker> {
   @override
   Widget build(BuildContext context) {
     final shown = _shown;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return PinnedSheetBody(
+      header: [
         Semantics(
           header: true,
           child: Text('Compte', style: Theme.of(context).textTheme.titleLarge),
@@ -88,6 +87,8 @@ class _AccountPickerState() extends State<AccountPicker> {
           suffix: const Icon(Icons.search_rounded),
         ),
         const SizedBox(height: AppSpacing.md),
+      ],
+      children: [
         if (shown.isEmpty)
           const SizedBox(
             height: 160,

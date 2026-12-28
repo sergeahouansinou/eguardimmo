@@ -6,12 +6,16 @@ import '../../../../core/routes/route_args.dart';
 import '../../../../core/theme/brightness.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../forms/select_field.dart';
 import '../../shared/lookup_service.dart';
+import '../../ui/ag_header_actions.dart';
 import '../../ui/ag_registry.dart';
 import '../../ui/ag_style.dart';
 import '../models/property_contact.dart';
 import '../services/catalog_service.dart';
+import '../services/ownerships_service.dart';
 import '../viewmodels/property_viewmodel.dart';
+import '../viewmodels/unit_viewmodel.dart';
 import '../viewmodels/write_guard.dart';
 import 'contact_sheets.dart';
 import 'lot_async_section.dart';
@@ -19,6 +23,7 @@ import 'lot_blocks.dart';
 import 'lot_dialog.dart';
 import 'lot_icons.dart';
 import 'lot_toast.dart';
+import 'ownership_sheets.dart';
 
 /// Propriétaires en vigueur sur les lots, puis contacts du site (syndic,
 /// assureur, artisans…).
@@ -26,6 +31,8 @@ class const PropertyOwnersTab({
   super.key,
   required final String propertyId,
   required final bool canWrite,
+  final bool canAddOwner = false,
+  final List<OwnedUnit> units = const [],
 }) extends StatefulWidget {
   @override
   State<PropertyOwnersTab> createState() => _PropertyOwnersTabState();
@@ -85,6 +92,36 @@ class _PropertyOwnersTabState() extends State<PropertyOwnersTab> {
     );
   }
 
+  Future<void> _addOwner() async {
+    final owners = context.read<PropertyOwnersViewModel>();
+    final lookup = context.read<LookupService>();
+    var unit = widget.units.singleOrNull?.id;
+    if (unit == null) {
+      final picked = await showSelectSheet<String>(
+        context,
+        title: 'Lot concerné',
+        options: [
+          for (final owned in widget.units)
+            SelectOption(value: owned.id, label: 'Lot ${owned.reference}'),
+        ],
+      );
+      unit = picked?.value;
+    }
+    if (unit == null || !mounted) return;
+    final ownerships = OwnershipsViewModel(
+      context.read<OwnershipsService>(),
+      owners.organization,
+      unit,
+    );
+    await showAddOwnershipSheet(
+      context,
+      ownerships: ownerships,
+      lookup: lookup,
+    );
+    ownerships.dispose();
+    if (mounted) await owners.load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final owners = context.watch<PropertyOwnersViewModel>();
@@ -93,7 +130,15 @@ class _PropertyOwnersTabState() extends State<PropertyOwnersTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        const LotSectionTitle('Propriétaires'),
+        LotSectionTitle(
+          'Propriétaires',
+          trailing: widget.canAddOwner && widget.units.isNotEmpty
+              ? _AddButton(
+                  tooltip: 'Ajouter un propriétaire',
+                  onPressed: _addOwner,
+                )
+              : null,
+        ),
         LotAsyncSection<PropertyOwnersPage>(
           state: owners.state,
           onRetry: owners.load,
@@ -102,10 +147,12 @@ class _PropertyOwnersTabState() extends State<PropertyOwnersTab> {
             spacing: 8,
             children: [
               if (page.rows.isEmpty)
-                const AgEmpty(
+                AgEmpty(
                   title: 'Aucun propriétaire renseigné',
                   icon: LotIcons.tenant,
-                  message: 'Les propriétaires se renseignent depuis la fiche d’un lot.',
+                  message: widget.units.isEmpty
+                      ? 'Créez un lot pour renseigner son propriétaire.'
+                      : 'Les propriétaires se renseignent lot par lot.',
                 )
               else
                 AgRegistre(
@@ -119,7 +166,12 @@ class _PropertyOwnersTabState() extends State<PropertyOwnersTab> {
             ],
           ),
         ),
-        const LotSectionTitle('Contacts du site'),
+        LotSectionTitle(
+          'Contacts du site',
+          trailing: widget.canWrite
+              ? _AddButton(tooltip: 'Ajouter un contact', onPressed: _add)
+              : null,
+        ),
         LotAsyncSection<List<PropertyContact>>(
           state: contacts.state,
           onRetry: contacts.load,
@@ -136,15 +188,24 @@ class _PropertyOwnersTabState() extends State<PropertyOwnersTab> {
                   ],
                 ),
         ),
-        if (widget.canWrite)
-          LotTextLink(
-            label: 'Ajouter un contact',
-            icon: LotIcons.plusCircle,
-            onTap: _add,
-          ),
       ],
     );
   }
+}
+
+class const _AddButton({
+  required final String tooltip,
+  required final VoidCallback onPressed,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerRight,
+    child: AgIconAction(
+      icon: Icons.add_rounded,
+      tooltip: tooltip,
+      onPressed: onPressed,
+    ),
+  );
 }
 
 class const _OwnerLine(final PropertyOwnerRow row) extends StatelessWidget {

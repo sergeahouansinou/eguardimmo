@@ -40,7 +40,7 @@ Future<AttachChoice?> showAttachSheet(
         onTap: () => Navigator.of(sheet).pop(),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        padding: const EdgeInsets.fromLTRB(10, 4, 10, 0),
         child: Text(
           '${AttachmentRules.maxFiles} fichiers au plus par message, 10 Mo chacun.',
           style: PlancheText.t2,

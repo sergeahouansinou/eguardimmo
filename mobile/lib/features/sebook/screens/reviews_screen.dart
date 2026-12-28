@@ -89,8 +89,8 @@ class _ReviewsScreenState() extends State<ReviewsScreen> {
                   ),
                   if (!widget.request.agency)
                     Positioned(
-                      left: 26,
-                      right: 26,
+                      left: 10,
+                      right: 10,
                       bottom: bottom,
                       child: AppButton(
                         label: sent ? 'Avis envoyé' : 'Laisser un avis',
@@ -125,9 +125,9 @@ class const _Content({
       },
       child: ListView(
         padding: EdgeInsets.fromLTRB(
-          16,
           10,
-          16,
+          10,
+          10,
           96 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [

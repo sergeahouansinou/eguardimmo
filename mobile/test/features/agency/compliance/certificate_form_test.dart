@@ -5,6 +5,8 @@ import 'package:eguardimmo/core/routes/route_args.dart';
 import 'package:eguardimmo/core/services/file_rejected_exception.dart';
 import 'package:eguardimmo/core/services/photo_picker.dart';
 import 'package:eguardimmo/features/agency/compliance/models/attachment.dart';
+import 'package:eguardimmo/features/agency/compliance/models/certificate_subject.dart';
+import 'package:eguardimmo/features/agency/forms/select_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,15 +44,39 @@ Future<void> chooseType(WidgetTester tester) async {
 
 Future<void> chooseLease(WidgetTester tester) async {
   await tapText(tester, 'Choisir l’objet concerné');
-  await tapText(tester, 'Bail');
+  await chooseKind(tester, 'Bail');
   await tapText(tester, 'BL-2026-76772');
 }
 
 Future<void> fillValidForm(WidgetTester tester) async {
   await chooseType(tester);
   await chooseLease(tester);
-  await tapText(tester, 'C');
+  await chooseClass(tester, 'C');
   await tapText(tester, 'Fichier');
+}
+
+Future<void> chooseKind(WidgetTester tester, String label) async {
+  final field = find.byType(SelectField<SubjectKind>);
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> openClasses(WidgetTester tester) async {
+  final field = find.byWidgetPredicate(
+    (w) => w is SelectField<String> && w.label.startsWith('Classe énergétique'),
+  );
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+}
+
+Future<void> chooseClass(WidgetTester tester, String label) async {
+  await openClasses(tester);
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -63,7 +89,10 @@ void main() {
       await chooseType(tester);
       expect(find.text('Classe énergétique'), findsOneWidget);
       expect(find.textContaining('Classe d’émission de gaz'), findsOneWidget);
+      await openClasses(tester);
       expect(find.text('G'), findsWidgets);
+      await tester.tap(find.text('G').last);
+      await tester.pumpAndSettle();
       await tapText(tester, 'Diagnostic de performance énergétique');
     });
 
@@ -136,7 +165,7 @@ void main() {
         expect(rig.currentRoute, RouteName.agencyCertificateNew);
 
         server.createResult = null;
-        await tapText(tester, 'D');
+        await chooseClass(tester, 'D');
         expect(
           find.textContaining('classe énergétique doit être'),
           findsNothing,
@@ -195,7 +224,7 @@ void main() {
       (tester) async {
         final rig = await openForm(tester);
         await tapText(tester, 'Choisir l’objet concerné');
-        await tapText(tester, 'Tiers');
+        await chooseKind(tester, 'Tiers');
         expect(find.text('Édouard Gillet'), findsOneWidget);
         expect(find.textContaining('Liste partielle'), findsOneWidget);
         expect(rig.server.searches.last['path'], '/parties');
@@ -205,7 +234,7 @@ void main() {
     testWidgets('l’objet « Agence » se choisit sans recherche', (tester) async {
       final rig = await openForm(tester);
       await tapText(tester, 'Choisir l’objet concerné');
-      await tapText(tester, 'Agence');
+      await chooseKind(tester, 'Agence');
       await tapText(tester, 'Votre agence');
       expect(find.text('Votre agence'), findsOneWidget);
       expect(rig.server.searches, isEmpty);
@@ -272,7 +301,7 @@ void main() {
       tester,
     ) async {
       final rig = await openRenewal(tester);
-      await tapText(tester, 'B');
+      await chooseClass(tester, 'B');
       await tapText(tester, 'Enregistrer');
       expect(
         rig.server.writes.single.path,

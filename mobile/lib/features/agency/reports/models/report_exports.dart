@@ -26,12 +26,6 @@ class const ReportExports({
   required final AppClock clock,
   required final String organization,
 }) {
-  static const agingUnavailable =
-      'La balance âgée n’a pas d’export disponible : le serveur ne propose pas encore ce fichier.';
-  static const occupancyUnavailable =
-      'Le taux d’occupation n’a pas d’export disponible : le serveur ne propose pas encore ce fichier.';
-  static const statementUnavailable =
-      'Le relevé du compte propriétaire n’a pas d’export CSV disponible : le serveur ne propose pas encore ce fichier.';
   static const noDocument =
       'Ce compte rendu est encore un brouillon : générez-le pour obtenir le fichier.';
   static const noReport =
@@ -68,6 +62,16 @@ class const ReportExports({
             ? twoFactor
             : ApiErrorText.of(error),
       );
+
+  Future<ExportOutcome> mandantStatementCsv(
+    String mandantId,
+    DateTime from,
+    DateTime to,
+  ) => _share(
+    () => reports.statementCsv(organization, mandantId, from: from, to: to),
+    'releve-mandant.csv',
+    'text/csv',
+  );
 
   Future<ExportOutcome> _share(
     Future<DownloadedFile> Function() fetch,

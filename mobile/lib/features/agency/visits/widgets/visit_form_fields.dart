@@ -81,6 +81,17 @@ class const ChoiceGroup<T>({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    if (options.length > 3) {
+      return SelectField<T>(
+        label: label,
+        options: [
+          for (final option in options)
+            SelectOption(value: option, label: labelOf(option)),
+        ],
+        value: selected,
+        onChanged: (value) => onChanged(value as T),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.sm,

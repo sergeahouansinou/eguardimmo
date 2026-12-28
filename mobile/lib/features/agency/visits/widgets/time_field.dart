@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/date_wheel.dart';
 import '../models/visit_format.dart';
 
 class const TimeField({
@@ -29,13 +30,9 @@ class const TimeField({
     final theme = Theme.of(context);
     final p = context.palette;
     Future<void> open() async {
-      final picked = await showTimePicker(
+      final picked = await showWheelTime(
         context: context,
         initialTime: _initial,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-          child: child ?? const SizedBox.shrink(),
-        ),
       );
       if (picked != null) {
         onChanged(VisitFormat.time(picked.hour, picked.minute));

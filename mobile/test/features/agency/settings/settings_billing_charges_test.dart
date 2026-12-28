@@ -1,10 +1,22 @@
 import 'package:eguardimmo/features/agency/org_ui/ag_fields.dart';
 import 'package:eguardimmo/features/agency/settings/screens/billing_screen.dart';
 import 'package:eguardimmo/features/agency/settings/screens/charges_screen.dart';
+import 'package:eguardimmo/features/agency/settings/widgets/settings_choice.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'settings_harness.dart';
+
+Finder choiceField(String label) =>
+    find.byWidgetPredicate((w) => w is SettingsChoiceField && w.label == label);
+
+Future<void> pick(WidgetTester tester, String label, String option) async {
+  await scrollTo(tester, choiceField(label));
+  await tester.tap(choiceField(label));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(option).last);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   Future<SettingsApp> pump(
@@ -55,7 +67,7 @@ void main() {
       await tapLabel(tester, 'Augmenter : Jours pour payer');
       await tapLabel(tester, 'Augmenter : Jours pour payer');
       await tapLabel(tester, 'Diminuer : Jours de grâce');
-      await tapText(tester, '8 %');
+      await pick(tester, 'Taux de retard', '8 %');
       await toggle(tester, 1);
       await save(tester);
       expect(app.put('billing').body, {
@@ -121,7 +133,7 @@ void main() {
         find.textContaining('Renseignez d’abord l’identité légale'),
         findsOneWidget,
       );
-      await tapText(tester, '10 %');
+      await pick(tester, 'Taux de retard', '10 %');
       await save(tester);
       expect(app.put('billing').json['late_rate_basis_points'], 1000);
       expect(app.puts('$base/legal-identity'), isEmpty);
@@ -159,6 +171,7 @@ void main() {
       await pump(tester, const ChargesScreen());
       expect(find.text('Forfaitaire'), findsOneWidget);
       expect(find.text('Estimé'), findsOneWidget);
+      await scrollTo(tester, choiceField('Clé de répartition par défaut'));
       expect(find.text('Tantièmes'), findsOneWidget);
       expect(find.text('Sur les prochains loyers'), findsOneWidget);
       expect(find.text('Mars (3)'), findsNothing);
@@ -172,7 +185,7 @@ void main() {
       await tapText(tester, 'Mars (3)');
       await tester.tap(find.text('Juin (6)'));
       await tester.pumpAndSettle();
-      await tapText(tester, 'Surface');
+      await pick(tester, 'Clé de répartition par défaut', 'Surface');
       await tapText(tester, 'Étalé sur 12 mois');
       await save(tester);
       expect(app.put('charges').body, {
@@ -189,8 +202,13 @@ void main() {
       tester,
     ) async {
       final app = await pump(tester, const ChargesScreen());
-      await tester.tap(find.text('Surface'), warnIfMissed: false);
+      await scrollTo(tester, choiceField('Clé de répartition par défaut'));
+      await tester.tap(
+        choiceField('Clé de répartition par défaut'),
+        warnIfMissed: false,
+      );
       await tester.pumpAndSettle();
+      expect(find.text('Surface'), findsNothing);
       await save(tester);
       expect(app.put('charges').json['allocation_key'], 'tantiemes');
     });

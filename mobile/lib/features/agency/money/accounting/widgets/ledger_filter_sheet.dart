@@ -13,14 +13,20 @@ Future<LedgerOptions?> showLedgerFilterSheet(
   BuildContext context, {
   required LedgerOptions options,
   required LedgerOptions defaults,
+  required bool chargesAvailable,
 }) => showAppSheet<LedgerOptions>(
   context,
-  builder: (_) => _FilterForm(options: options, defaults: defaults),
+  builder: (_) => _FilterForm(
+    options: options,
+    defaults: defaults,
+    chargesAvailable: chargesAvailable,
+  ),
 );
 
 class const _FilterForm({
   required final LedgerOptions options,
   required final LedgerOptions defaults,
+  required final bool chargesAvailable,
 }) extends StatefulWidget {
   @override
   State<_FilterForm> createState() => _FilterFormState();
@@ -116,12 +122,13 @@ class _FilterFormState() extends State<_FilterForm> {
           onChanged: (value) =>
               setState(() => _draft = _draft.copyWith(fees: value)),
         ),
-        ToggleField(
-          label: 'Inclure les charges (dépenses)',
-          value: _draft.charges,
-          onChanged: (value) =>
-              setState(() => _draft = _draft.copyWith(charges: value)),
-        ),
+        if (widget.chargesAvailable)
+          ToggleField(
+            label: 'Inclure les charges (dépenses)',
+            value: _draft.charges,
+            onChanged: (value) =>
+                setState(() => _draft = _draft.copyWith(charges: value)),
+          ),
         const SizedBox(height: AppSpacing.md),
         AppButton(
           label: 'Générer le grand livre',

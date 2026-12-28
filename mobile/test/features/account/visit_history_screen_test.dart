@@ -9,6 +9,18 @@ import 'history_backend.dart';
 import 'security_backend.dart' show settle;
 
 void main() {
+  testWidgets('la recherche reste fixe, hors du défilement', (tester) async {
+    await openHistory(tester, RouteName.accountVisitHistory, HistoryBackend());
+    expect(find.byType(PlancheSearchField), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byType(PlancheSearchField),
+        matching: find.byType(Scrollable),
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('liste les demandes avec statut, prix, créneau et message', (
     tester,
   ) async {

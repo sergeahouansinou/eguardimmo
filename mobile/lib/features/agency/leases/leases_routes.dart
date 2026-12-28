@@ -139,6 +139,7 @@ Widget _create(LeaseFormArgs args) => agencyScope(
         c.read<AppClock>(),
         organization,
         initialUnit: args.unit,
+        initialTenant: args.tenant,
       )..load(),
     ),
     _access(organization),

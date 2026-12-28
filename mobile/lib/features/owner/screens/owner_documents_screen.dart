@@ -59,7 +59,7 @@ class _OwnerDocumentsScreenState() extends State<OwnerDocumentsScreen> {
       title: 'Documents',
       pinned: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(26, 8, 26, 12),
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
           child: Row(
             spacing: 8,
             children: [

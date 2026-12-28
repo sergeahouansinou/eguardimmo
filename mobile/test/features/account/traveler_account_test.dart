@@ -55,6 +55,14 @@ Future<void> _tap(WidgetTester tester, String label) async {
 }
 
 void main() {
+  testWidgets('le titre « Compte » reste hors du défilement', (tester) async {
+    await _open(tester);
+    expect(
+      find.ancestor(of: find.text('Compte'), matching: find.byType(ListView)),
+      findsNothing,
+    );
+  });
+
   testWidgets('profil, groupes et libellés de la maquette', (tester) async {
     await _open(tester);
     expect(find.text('Compte'), findsWidgets);

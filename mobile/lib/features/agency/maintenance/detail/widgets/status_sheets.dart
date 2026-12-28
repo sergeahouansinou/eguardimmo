@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_text_field.dart';
 import '../../../../../core/widgets/form_sheet.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/status_pill.dart';
+import '../../../forms/select_field.dart';
 import '../../../models/agency_intervention.dart';
 import '../../../models/intervention_commands.dart';
 import '../../../models/intervention_detail.dart';
@@ -54,18 +54,17 @@ class _EngageSheetState() extends State<EngageSheet> {
           message: 'Les travaux démarrent sans devis à accepter. Le serveur vérifie le plafond du mandat ou le caractère urgent.',
           tone: PillTone.info,
         ),
-        ChoiceWrap(
-          children: [
+        SelectField<EngageBasis>(
+          label: 'Fondement',
+          value: _basis,
+          options: [
             for (final basis in EngageBasis.values)
-              AppChoiceChip(
-                label: basis.label,
-                selected: basis == _basis,
-                onSelected: () => setState(() {
-                  _basis = basis;
-                  _error = null;
-                }),
-              ),
+              SelectOption(value: basis, label: basis.label),
           ],
+          onChanged: (basis) => setState(() {
+            _basis = basis ?? _basis;
+            _error = null;
+          }),
         ),
         if (!emergency)
           Text(

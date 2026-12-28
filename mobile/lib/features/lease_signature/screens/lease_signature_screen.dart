@@ -146,7 +146,7 @@ class const _SignatureView() extends StatelessWidget {
 
 class const _SignatureForm({required final LeaseSignature signature})
     extends StatelessWidget {
-  static const _gutter = EdgeInsets.symmetric(horizontal: PlancheLayout.gutter);
+  static const _gutter = EdgeInsets.zero;
 
   @override
   Widget build(BuildContext context) {

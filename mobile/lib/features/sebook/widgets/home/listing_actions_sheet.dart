@@ -99,7 +99,7 @@ class const ListingActionsSheet({
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 22, 16, 10),
+            padding: const EdgeInsets.fromLTRB(10, 22, 10, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 6,
@@ -172,7 +172,7 @@ class const ListingActionsSheet({
             onTap: () => unawaited(_reviews(context, compose: true)),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             child: SizedBox(
               height: 1,
               child: ColoredBox(
@@ -205,7 +205,7 @@ class const ListingActionsSheet({
             child: SizedBox(
               height: 52,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Row(
                   spacing: 12,
                   children: [
@@ -249,7 +249,7 @@ class const _ActionRow({
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Row(
               spacing: 12,
               children: [

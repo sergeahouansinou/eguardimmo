@@ -84,19 +84,19 @@ class _BookingHistoryViewState() extends State<_BookingHistoryView> {
         isEmpty: (all) => all.isEmpty,
         builder: (context, all) => AccountScroll(
           onRefresh: viewModel.load,
+          pinned: HistoryToolbar<BookingFilter>(
+            controller: _search,
+            placeholder: 'Rechercher un logement, une ville…',
+            searchLabel: 'Rechercher une réservation',
+            onQuery: (value) => setState(() => _query = value),
+            selected: _filter,
+            onSelected: (value) => setState(() => _filter = value),
+            options: [
+              for (final filter in BookingFilter.values)
+                PlancheStatusOption(value: filter, label: filter.label),
+            ],
+          ),
           children: [
-            HistoryToolbar<BookingFilter>(
-              controller: _search,
-              placeholder: 'Rechercher un logement, une ville…',
-              searchLabel: 'Rechercher une réservation',
-              onQuery: (value) => setState(() => _query = value),
-              selected: _filter,
-              onSelected: (value) => setState(() => _filter = value),
-              options: [
-                for (final filter in BookingFilter.values)
-                  PlancheStatusOption(value: filter, label: filter.label),
-              ],
-            ),
             if (items.isEmpty)
               const _Empty(message: 'Modifiez votre recherche ou vos filtres.')
             else

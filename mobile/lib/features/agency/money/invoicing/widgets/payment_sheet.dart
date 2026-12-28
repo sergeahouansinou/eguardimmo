@@ -10,6 +10,7 @@ import '../../../../../core/widgets/app_sheet.dart';
 import '../../../../../core/widgets/app_text_field.dart';
 import '../../../../../core/widgets/form_sheet.dart';
 import '../../../../../core/widgets/inline_message.dart';
+import '../../../forms/select_field.dart';
 import '../../models/amount_parser.dart';
 import '../../widgets/amount_field.dart';
 import '../../widgets/date_field.dart';
@@ -169,16 +170,13 @@ class _PaymentSheetState() extends State<_PaymentSheet> {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        Text('Moyen de paiement *', style: theme.textTheme.labelLarge),
-        const SizedBox(height: AppSpacing.sm),
-        ChoiceWrap(
-          children: [
+        SelectField<PaymentMethod>(
+          label: 'Moyen de paiement *',
+          value: _method,
+          onChanged: (method) => setState(() => _method = method!),
+          options: [
             for (final method in PaymentMethod.manual)
-              AppChoiceChip(
-                label: method.label,
-                selected: method == _method,
-                onSelected: () => setState(() => _method = method),
-              ),
+              SelectOption(value: method, label: method.label),
           ],
         ),
         const SizedBox(height: AppSpacing.md),

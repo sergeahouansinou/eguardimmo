@@ -19,7 +19,7 @@ Future<bool> confirmMaintenance(
         scopesRoute: true,
         explicitChildNodes: true,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+          padding: const EdgeInsets.fromLTRB(10, 24, 10, 16),
           decoration: BoxDecoration(
             color: PlancheColors.card,
             borderRadius: BorderRadius.circular(16),

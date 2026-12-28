@@ -85,7 +85,7 @@ class const SpaceChoiceScreen({super.key}) extends StatelessWidget {
                               ),
                             Padding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
+                                horizontal: 10,
                               ),
                               child: PlancheList(
                                 children: [
@@ -142,7 +142,7 @@ class const _SheetHeader() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: const EdgeInsets.symmetric(horizontal: 10),
       padding: const EdgeInsets.only(top: 12, bottom: 10),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: PlancheColors.line)),
@@ -175,7 +175,7 @@ class const _Actions() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,

@@ -33,10 +33,11 @@ class const PlancheStatusFilter<T>({
       container: true,
       label: semanticLabel,
       value: _current.label,
-      child: PopupMenuButton<T>(
+      // Une valeur null fermerait le menu comme un abandon : le record l'évite.
+      child: PopupMenuButton<({T value})>(
         tooltip: semanticLabel,
-        initialValue: selected,
-        onSelected: onSelected,
+        initialValue: (value: selected),
+        onSelected: (picked) => onSelected(picked.value),
         position: PopupMenuPosition.under,
         offset: const Offset(0, 6),
         color: PlancheColors.card,
@@ -51,8 +52,8 @@ class const PlancheStatusFilter<T>({
         ),
         itemBuilder: (context) => [
           for (var i = 0; i < options.length; i++)
-            PopupMenuItem<T>(
-              value: options[i].value,
+            PopupMenuItem<({T value})>(
+              value: (value: options[i].value),
               height: 44,
               padding: EdgeInsets.zero,
               child: _MenuRow(

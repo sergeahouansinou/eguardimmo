@@ -1,4 +1,5 @@
 import '../../documents/models/library_document.dart';
+import 'tenant_form_values.dart';
 import 'tenant_party.dart';
 import 'tenant_rent.dart';
 import 'tenant_summary.dart';
@@ -11,4 +12,5 @@ class const TenantFormData({
   final TenantAccess? access,
   final TenantState? state,
   final LibraryDocument? identity,
+  final TenantFormValues? prefill,
 }) {}

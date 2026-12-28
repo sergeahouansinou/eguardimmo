@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_palette.dart';
-import '../models/new_payment_data.dart';
 import '../models/payment_plan.dart';
 import 'reg/reg_controls.dart';
-import 'reg/reg_parts.dart';
 import 'reg/reg_style.dart';
 import 'rent_text.dart';
 
@@ -53,44 +51,6 @@ class const QuickFillStrip({
       ],
     );
   }
-}
-
-class const LeaseOptions({
-  super.key,
-  required final List<LeaseChoice> choices,
-  required final String? selectedId,
-  required final ValueChanged<LeaseChoice> onPick,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => RegList(
-    children: [
-      for (final choice in choices)
-        RegOptionRow(
-          key: ValueKey(choice.lease.id),
-          selected: choice.lease.id == selectedId,
-          onPressed: () => onPick(choice),
-          content: [
-            Text(choice.lease.tenantLabel, style: RegText.strong(context)),
-            if (choice.lease.unitLabel case final unit?)
-              Text(
-                unit,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: RegText.tertiary(context),
-              ),
-          ],
-          trailing: Text(
-            choice.hasRest ? choice.rest.text : 'À jour',
-            style: RegText.secondary(context).copyWith(
-              fontWeight: FontWeight.w600,
-              color: (choice.hasRest ? RegTone.danger : RegTone.success).color(
-                context.palette,
-              ),
-            ),
-          ),
-        ),
-    ],
-  );
 }
 
 class const PlanPreview({

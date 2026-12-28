@@ -87,7 +87,7 @@ class const AgSheetHeader({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+    padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -113,7 +113,7 @@ class const AgSheetSection({super.key, required final String title})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+    padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
     child: Text(
       title,
       style: AgText.of(11, 16, weight: FontWeight.w600, color: AgColors.muted),

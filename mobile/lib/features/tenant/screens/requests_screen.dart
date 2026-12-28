@@ -65,9 +65,11 @@ class _RequestsScreenState() extends State<RequestsScreen> {
     return SpaceRoot(
       subtitle: 'Espace locataire',
       title: 'Mes incidents',
-      titleAction: all.isEmpty
-          ? null
-          : StatusSelect<RequestFilter>(
+      titleAction: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (all.isNotEmpty)
+            StatusSelect<RequestFilter>(
               neutral: RequestFilter.all,
               selected: _state,
               onSelected: (value) => setState(() => _state = value),
@@ -82,9 +84,16 @@ class _RequestsScreenState() extends State<RequestsScreen> {
                   ),
               ],
             ),
+          SpIconButton(
+            icon: Icons.add_rounded,
+            label: 'Signaler un incident',
+            onPressed: _report,
+          ),
+        ],
+      ),
       pinned: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(26, 4, 26, 8),
+          padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
           child: SpSearch(
             controller: _search,
             hint: 'Rechercher un incident…',

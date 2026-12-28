@@ -20,6 +20,7 @@ Future<AgencyLease?> showLeaseSheet(
   required String organization,
 }) => showAppSheet<AgencyLease>(
   context,
+  pinnedHeader: true,
   builder: (_) =>
       LeasePickerSheet(service: service, organization: organization),
 );
@@ -68,10 +69,8 @@ class _LeasePickerSheetState() extends State<LeasePickerSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return PinnedSheetBody(
+      header: [
         Semantics(
           header: true,
           child: Text('Choisir un bail', style: theme.textTheme.titleLarge),
@@ -87,6 +86,8 @@ class _LeasePickerSheetState() extends State<LeasePickerSheet> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
+      ],
+      children: [
         ListenableBuilder(
           listenable: _search,
           builder: (context, _) => _Results(

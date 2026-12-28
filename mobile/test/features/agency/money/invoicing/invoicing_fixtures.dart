@@ -270,6 +270,8 @@ class InvoicingApi({final Object? Function(RecordedCall call)? onWrite}) {
   List<Object?> creditRows = const [];
   Map<String, Object?> roles = rolesJson();
   Map<String, Object?> parties = partyListJson();
+  Map<String, Object?> itemTerms = itemTermsJson();
+  Map<String, Object?> taxRates = taxRatesJson();
   Map<String, Object?> party = partyShowJson();
   Map<String, Map<String, Object?>> others = {};
   Map<String, Object?> Function()? overview;
@@ -291,9 +293,9 @@ class InvoicingApi({final Object? Function(RecordedCall call)? onWrite}) {
     if (path == '/invoices') return cursorPage(creditNotes);
     if (path == '/roles') return roles;
     if (path == '/catalog/vocabularies/invoice_item/terms') {
-      return itemTermsJson();
+      return itemTerms;
     }
-    if (path == '/catalog/vocabularies/tax_rate/terms') return taxRatesJson();
+    if (path == '/catalog/vocabularies/tax_rate/terms') return taxRates;
     if (path == '/parties') return parties;
     if (path == '/parties/$partyId') return party;
     if (path == '/invoices/${invoice['id']}') return {'data': invoice};

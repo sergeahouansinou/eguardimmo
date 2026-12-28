@@ -29,7 +29,7 @@ Future<DocumentAction?> showDocumentActions(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 6),
+            padding: const EdgeInsets.fromLTRB(10, 24, 10, 6),
             child: Semantics(
               header: true,
               child: Text(

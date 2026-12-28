@@ -36,7 +36,7 @@ extension MemberPresentation on TeamMember {
     _ =>
       joinedAt == null
           ? 'invitation en attente'
-          : 'depuis le ${dayOf(joinedAt!)}',
+          : 'depuis le ${dayOf(joinedAt!).replaceAll(' ', '\u00a0')}',
   };
 }
 

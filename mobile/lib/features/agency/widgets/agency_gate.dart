@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/widgets/async_body.dart';
 import '../../../core/widgets/brand_header.dart';
+import '../../../core/widgets/header_back.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/state_message.dart';
 import '../../profiles/models/app_profile.dart';
@@ -17,7 +18,7 @@ class const AgencyGate({
   @override
   Widget build(BuildContext context) {
     final profiles = context.watch<ProfilesViewModel>();
-    return AsyncBody<List<AppProfile>>(
+    final body = AsyncBody<List<AppProfile>>(
       skeleton: SkeletonKind.list,
       state: profiles.state,
       onRetry: profiles.load,
@@ -30,6 +31,11 @@ class const AgencyGate({
         return builder(context, organization);
       },
     );
+    final ready =
+        profiles.state.dataOrNull != null &&
+        profiles.active.kind == ProfileKind.agency &&
+        profiles.active.organization != null;
+    return ready ? body : PushedFallback(child: body);
   }
 }
 

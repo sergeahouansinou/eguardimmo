@@ -4,6 +4,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_choice_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/date_wheel.dart';
 import '../../../../core/widgets/form_sheet.dart';
 import '../models/report_commands.dart';
 import '../models/report_enums.dart';
@@ -90,7 +91,7 @@ class _ScheduleSheetState() extends State<ScheduleSheet> {
 
   Future<void> _pickDay() async {
     final today = DateTime(widget.now.year, widget.now.month, widget.now.day);
-    final picked = await showDatePicker(
+    final picked = await showWheelDate(
       context: context,
       initialDate: _day ?? today.add(const Duration(days: 1)),
       firstDate: today,
@@ -100,7 +101,7 @@ class _ScheduleSheetState() extends State<ScheduleSheet> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(context: context, initialTime: _time);
+    final picked = await showWheelTime(context: context, initialTime: _time);
     if (picked != null) setState(() => _time = picked);
   }
 

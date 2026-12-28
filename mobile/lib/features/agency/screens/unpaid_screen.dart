@@ -8,6 +8,7 @@ import '../../../core/models/money.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_args.dart';
 import '../../../core/theme/app_palette.dart';
+import '../../../core/widgets/app_icon_button.dart';
 import '../../../core/widgets/compact_row.dart';
 import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/key_value_row.dart';
@@ -32,10 +33,11 @@ class const UnpaidScreen({super.key}) extends StatelessWidget {
     return SubPageScaffold(
       title: 'Impayés',
       fallbackRoute: RouteName.agencyHome,
-      action: TextButton(
+      action: AppIconButton(
+        icon: Icons.gavel_rounded,
+        tooltip: 'Recouvrement',
         onPressed: () =>
             Navigator.pushNamed<Object?>(context, RouteName.agencyRecoveryHome),
-        child: const Text('Recouvrement'),
       ),
       body: DisplayListView<UnpaidItem>(
         controller: display,

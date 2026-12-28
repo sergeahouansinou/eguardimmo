@@ -34,6 +34,10 @@ class const LeaseActionArgs({
       (noticeRequestId == null || ResourceArgs(noticeRequestId!).isValid);
 }
 
-class const LeaseFormArgs({final String? leaseId, final UnitOption? unit}) {
+class const LeaseFormArgs({
+  final String? leaseId,
+  final UnitOption? unit,
+  final PartyOption? tenant,
+}) {
   bool get isValid => leaseId == null || ResourceArgs(leaseId!).isValid;
 }

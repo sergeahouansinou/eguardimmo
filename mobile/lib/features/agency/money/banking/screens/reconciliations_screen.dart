@@ -5,7 +5,7 @@ import '../../../../../core/display/display_list_view.dart';
 import '../../../../../core/display/list_display_controller.dart';
 import '../../../../../core/display/list_display_options.dart';
 import '../../../../../core/routes/route_args.dart';
-import '../../../../../core/widgets/app_button.dart';
+import '../../../../../core/widgets/app_icon_button.dart';
 import '../../../../../core/widgets/compact_row.dart';
 import '../../../../../core/widgets/register_row.dart';
 import '../../../../../core/widgets/status_pill.dart';
@@ -33,9 +33,9 @@ class const ReconciliationsScreen({super.key}) extends StatelessWidget {
       title: 'Rapprochements',
       fallbackRoute: MoneyRoutes.bankAccounts,
       action: canWrite
-          ? AppButton(
-              label: 'Nouveau',
-              style: AppButtonStyle.ghost,
+          ? AppIconButton(
+              icon: Icons.add_rounded,
+              tooltip: 'Nouveau rapprochement',
               onPressed: () => Navigator.pushNamed<Object?>(
                 context,
                 BankingRoutes.reconciliationBuild,

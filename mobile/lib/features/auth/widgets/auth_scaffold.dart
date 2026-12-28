@@ -31,7 +31,7 @@ class const AuthScaffold({
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(24, topPadding, 24, 16),
+                        padding: EdgeInsets.fromLTRB(10, topPadding, 10, 16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           mainAxisAlignment: centered

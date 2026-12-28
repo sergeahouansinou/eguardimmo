@@ -9,6 +9,8 @@ import '../../../../../core/widgets/app_sheet.dart';
 import '../../../../../core/widgets/app_text_field.dart';
 import '../../../../../core/widgets/form_sheet.dart';
 import '../../../../../core/widgets/ruled.dart';
+import '../../../forms/select_field.dart';
+import '../../../properties/widgets/multi_select_field.dart';
 import '../../../services/agency_service.dart';
 import '../../models/amount_parser.dart';
 import '../../widgets/amount_field.dart';
@@ -154,6 +156,29 @@ class _LineFiltersFormState() extends State<_LineFiltersForm> {
     }
   }
 
+  Future<void> _pickJournals() => showMultiSelectSheet<String>(
+    context,
+    title: 'Journaux',
+    options: [
+      for (final entry in AccountingLabels.journals.entries)
+        SelectOption(value: entry.key, label: entry.value),
+    ],
+    selected: _filters.journals,
+    onToggle: (key) => setState(() {
+      final next = {..._filters.journals};
+      if (!next.remove(key)) next.add(key);
+      _filters = _filters.copyWith(journals: next);
+    }),
+  );
+
+  String _journalsTitle() {
+    final chosen = [
+      for (final entry in AccountingLabels.journals.entries)
+        if (_filters.journals.contains(entry.key)) entry.value,
+    ];
+    return chosen.isEmpty ? 'Tous les journaux' : chosen.join(', ');
+  }
+
   void _apply() {
     if (!(_form.currentState?.validate() ?? false)) return;
     Navigator.of(context).pop(
@@ -208,6 +233,11 @@ class _LineFiltersFormState() extends State<_LineFiltersForm> {
                   onTap: _pickParty,
                 ),
               FilterRow(
+                label: 'Journaux',
+                value: _journalsTitle(),
+                onTap: _pickJournals,
+              ),
+              FilterRow(
                 label: 'Bail',
                 value: _filters.leaseId == null ? 'Tous' : 'Bail choisi',
                 onTap: _pickLease,
@@ -245,21 +275,6 @@ class _LineFiltersFormState() extends State<_LineFiltersForm> {
                 ),
             ],
           ),
-          _label('Journaux'),
-          ChoiceWrap(
-            children: [
-              for (final entry in AccountingLabels.journals.entries)
-                AppChoiceChip(
-                  label: entry.value,
-                  selected: _filters.journals.contains(entry.key),
-                  onSelected: () => setState(() {
-                    final next = {..._filters.journals};
-                    if (!next.remove(entry.key)) next.add(entry.key);
-                    _filters = _filters.copyWith(journals: next);
-                  }),
-                ),
-            ],
-          ),
           AmountField(
             controller: _min,
             currency: _currency,
@@ -278,16 +293,14 @@ class _LineFiltersFormState() extends State<_LineFiltersForm> {
             controller: _query,
             maxLength: 100,
           ),
-          ChoiceWrap(
-            children: [
+          SelectField<SearchField>(
+            label: 'Chercher dans',
+            value: _filters.searchIn,
+            onChanged: (field) =>
+                setState(() => _filters = _filters.copyWith(searchIn: field)),
+            options: [
               for (final field in SearchField.values)
-                AppChoiceChip(
-                  label: field.label,
-                  selected: _filters.searchIn == field,
-                  onSelected: () => setState(
-                    () => _filters = _filters.copyWith(searchIn: field),
-                  ),
-                ),
+                SelectOption(value: field, label: field.label),
             ],
           ),
           AppButton(

@@ -181,7 +181,7 @@ class _LeaseScreenState() extends State<LeaseScreen> {
         if (team && lease != null && lease.canEditLight)
           KitIconButton(
             icon: LeaseIcons.pencil,
-            tooltip: 'Modifier le garant et les notes',
+            tooltip: 'Modifier la note interne',
             onPressed: () => _edit(lease),
           ),
       ],

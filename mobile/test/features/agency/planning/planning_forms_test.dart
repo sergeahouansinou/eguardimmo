@@ -1,5 +1,6 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
 import 'package:eguardimmo/core/routes/route_args.dart';
+import 'package:eguardimmo/features/agency/forms/select_field.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,6 +56,21 @@ Future<(Harness, PlanningApi)> openEventForm(
   textScale: textScale,
 );
 
+Future<void> _pickSelect(
+  WidgetTester tester,
+  String label,
+  String option,
+) async {
+  final field = find.byWidgetPredicate(
+    (w) => w is SelectField && w.label == label,
+  );
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(option).last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('formulaire de tâche', () {
     testWidgets('titre obligatoire : aucune requête envoyée', (tester) async {
@@ -75,7 +91,7 @@ void main() {
         'Relever les compteurs',
       );
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(EditableText).at(1), '22122026');
+      await pickDay(tester, 'Échéance', DateTime(2026, 12, 22));
       await tester.pumpAndSettle();
       await tapText(tester, 'Créer la tâche');
       final post = callsOf(app, 'POST').single;
@@ -97,7 +113,7 @@ void main() {
         ];
       final (app, _) = await openTaskForm(tester, server: server);
       await tester.enterText(find.byType(EditableText).first, 'Doublon');
-      await tester.enterText(find.byType(EditableText).at(1), '22122026');
+      await pickDay(tester, 'Échéance', DateTime(2026, 12, 22));
       await tester.pumpAndSettle();
       await tapText(tester, 'Créer la tâche');
       expect(
@@ -135,9 +151,9 @@ void main() {
       expect(find.text('Ex. Visite de contrôle'), findsOneWidget);
       await tester.enterText(find.byType(EditableText).first, 'Point hebdo');
       await tester.pumpAndSettle();
-      await tapText(tester, 'Chaque semaine');
+      await _pickSelect(tester, 'Récurrence', 'Chaque semaine');
       expect(find.text('Jusqu’au (facultatif)'), findsOneWidget);
-      await tapText(tester, '1 heure avant');
+      await _pickSelect(tester, 'Rappel', '1 heure avant');
       await tapText(tester, 'Créer l’événement');
       final post = callsOf(app, 'POST').single;
       expect(post.path, '$planning/events');
@@ -156,7 +172,7 @@ void main() {
       await tester.enterText(find.byType(EditableText).first, 'Échéance bail');
       await tester.pumpAndSettle();
       await tapText(tester, 'Toute la journée');
-      await tapText(tester, 'Échéance');
+      await _pickSelect(tester, 'Type', 'Échéance');
       await tapText(tester, 'Créer l’événement');
       final body = callsOf(app, 'POST').single.body! as Map<String, Object?>;
       expect(body['start_time'], isNull);

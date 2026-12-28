@@ -1,4 +1,5 @@
 import 'package:eguardimmo/core/routes/app_routes.dart';
+import 'package:eguardimmo/features/agency/kit/kit_fields.dart';
 import 'package:eguardimmo/features/agency/leases/models/lease_action_args.dart';
 import 'package:eguardimmo/features/agency/leases/screens/lease_screen.dart';
 import 'package:eguardimmo/features/agency/shared/lookup_models.dart';
@@ -64,6 +65,25 @@ Future<void> _toSummary(WidgetTester tester) async {
 
 void main() {
   group('nouveau contrat', () {
+    testWidgets('le locataire reçu en argument est prérempli', (tester) async {
+      await openLeases(
+        tester,
+        _server(),
+        path: RouteName.agencyLeaseForm,
+        arguments: const LeaseFormArgs(
+          unit: _unit,
+          tenant: PartyOption(
+            id: '01a1ef81-c400-7000-8000-0000000000e7',
+            name: 'Koffi Mensah',
+            kind: 'person',
+          ),
+        ),
+      );
+      await _toTenantStep(tester);
+      expect(find.text('Koffi Mensah'), findsOneWidget);
+      expect(_pickTenant(), findsNothing);
+    });
+
     testWidgets('étape 1 : remplir plus vite, types de bail et logement', (
       tester,
     ) async {
@@ -249,7 +269,7 @@ void main() {
       await tapAndSettle(tester, find.bySemanticsLabel('Ajouter des détails'));
       expect(find.text('Garant (facultatif)'), findsOneWidget);
       expect(find.text('Prénom Nom'), findsOneWidget);
-      expect(find.text('Plafond de garantie (€)'), findsOneWidget);
+      expect(find.text('Plafond de garantie (EUR)'), findsOneWidget);
       expect(find.bySemanticsLabel('Ajouter des détails'), findsNothing);
     });
 
@@ -264,22 +284,24 @@ void main() {
       expect(find.textContaining('Loyer dû avant le'), findsOneWidget);
       expect(find.text('À échoir'), findsOneWidget);
       expect(find.text('Terme échu'), findsOneWidget);
-      for (final label in [
-        'Mensuelle',
-        'Trimestrielle',
-        'Semestrielle',
-        'Annuelle',
+      for (final (field, labels) in [
+        (
+          'Périodicité',
+          ['Mensuelle', 'Trimestrielle', 'Semestrielle', 'Annuelle'],
+        ),
+        (
+          'Mode de paiement',
+          ['Virement', 'Prélèvement', 'Carte', 'Chèque', 'Espèces'],
+        ),
       ]) {
-        expect(find.text(label), findsOneWidget);
-      }
-      for (final label in [
-        'Virement',
-        'Prélèvement',
-        'Carte',
-        'Chèque',
-        'Espèces',
-      ]) {
-        expect(find.text(label), findsOneWidget);
+        final picker = find.byWidgetPredicate(
+          (w) => w is KitPickField && w.semanticLabel == field,
+        );
+        await tapAndSettle(tester, picker);
+        for (final label in labels) {
+          expect(find.text(label), findsWidgets, reason: label);
+        }
+        await tapAndSettle(tester, find.text(labels.first).last);
       }
       expect(find.text('Reconduction tacite'), findsOneWidget);
       expect(find.text('Reconduit à l’échéance, sauf congé'), findsOneWidget);

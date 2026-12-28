@@ -12,9 +12,9 @@ import '../../ui/ag_controls.dart';
 import '../../ui/ag_form.dart';
 import '../../ui/ag_header_actions.dart';
 import '../../ui/ag_icons.dart';
-import '../../ui/ag_pages.dart';
 import '../../ui/ag_registry.dart';
 import '../../ui/ag_style.dart';
+import '../../units/widgets/ag_pinned_root_page.dart';
 import '../../viewmodels/agency_access_viewmodels.dart';
 import '../display/property_display_specs.dart';
 import '../models/drafts.dart';
@@ -118,7 +118,7 @@ class const PropertiesHomeScreen({super.key}) extends StatelessWidget {
     ];
     final shown = filter.apply(rows);
     const statuses = PropertyStatusFilter.values;
-    return AgRootPage(
+    return AgPinnedRootPage(
       title: 'Propriétés',
       titleTrailing: AgStatusSelect(
         label: 'Statut',
@@ -144,12 +144,12 @@ class const PropertiesHomeScreen({super.key}) extends StatelessWidget {
       onRefresh: () async {
         await Future.wait([list.load(), units.load()]);
       },
+      pinned: AgSearchField(
+        hint: 'Rechercher un bien, une ville…',
+        semanticLabel: 'Rechercher une propriété',
+        onChanged: (value) => model.update(filter.copyWith(query: value)),
+      ),
       children: [
-        AgSearchField(
-          hint: 'Rechercher un bien, une ville…',
-          semanticLabel: 'Rechercher une propriété',
-          onChanged: (value) => model.update(filter.copyWith(query: value)),
-        ),
         if (filter.hasFilter)
           _ActiveFilter(summary: filter.summary, onReset: model.reset),
         if (access != null && !canWrite)

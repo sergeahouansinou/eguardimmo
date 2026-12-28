@@ -218,8 +218,6 @@ class const SupplierInvoicesSection(
 class const SupplierContractsSection(
   final SupplierSection<List<SupplierContract>> contracts, {
   super.key,
-  required final bool canWrite,
-  required final VoidCallback onNew,
   required final ValueChanged<SupplierContract> onOpen,
 }) extends StatelessWidget {
   @override
@@ -281,14 +279,6 @@ class const SupplierContractsSection(
                 ),
               ),
             ),
-        if (canWrite)
-          Center(
-            child: PlancheTextButton(
-              label: 'Nouveau contrat',
-              icon: PlancheIcons.document,
-              onPressed: onNew,
-            ),
-          ),
       ],
     );
   }

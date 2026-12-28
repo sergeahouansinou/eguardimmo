@@ -44,6 +44,20 @@ class const TenantFormValues({
   final IdentifierScheme scheme = IdentifierScheme.nationalId,
   final String idNumber = '',
 }) {
+  factory TenantFormValues.contact({
+    required String name,
+    String? email,
+    String? phone,
+  }) {
+    final words = name.trim().split(RegExp(r'\s+'));
+    return TenantFormValues(
+      firstName: words.length > 1 ? words.first : '',
+      lastName: words.length > 1 ? words.skip(1).join(' ') : words.first,
+      email: email ?? '',
+      phone: phone ?? '',
+    );
+  }
+
   factory TenantFormValues.from(TenantProfile profile) {
     final birth = profile.birthDate;
     final identifier = profile.identifiers

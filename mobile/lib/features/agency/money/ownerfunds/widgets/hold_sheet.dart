@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_text_field.dart';
 import '../../../../../core/widgets/form_sheet.dart';
+import '../../../forms/select_field.dart';
 import '../../widgets/amount_field.dart';
 import '../models/commands.dart';
 import '../models/owner_funds_enums.dart';
@@ -67,14 +68,15 @@ class _HoldSheetState() extends State<HoldSheet> {
     onSubmit: _submit,
     children: [
       if (widget.mandant == null)
-        ChoiceWrap(
-          children: [
+        SelectField<String>(
+          label: 'Mandant',
+          value: _mandant?.id,
+          onChanged: (id) => setState(
+            () => _mandant = widget.choices.firstWhere((c) => c.id == id),
+          ),
+          options: [
             for (final choice in widget.choices)
-              AppChoiceChip(
-                label: choice.name,
-                selected: choice.id == _mandant?.id,
-                onSelected: () => setState(() => _mandant = choice),
-              ),
+              SelectOption(value: choice.id, label: choice.name),
           ],
         )
       else
@@ -95,14 +97,13 @@ class _HoldSheetState() extends State<HoldSheet> {
           currency: widget.currency,
           label: 'Montant réservé',
         ),
-      ChoiceWrap(
-        children: [
+      SelectField<HoldReason>(
+        label: 'Motif',
+        value: _reason,
+        onChanged: (reason) => setState(() => _reason = reason!),
+        options: [
           for (final reason in HoldReason.placeable)
-            AppChoiceChip(
-              label: reason.label,
-              selected: reason == _reason,
-              onSelected: () => setState(() => _reason = reason),
-            ),
+            SelectOption(value: reason, label: reason.label),
         ],
       ),
       AppTextField(

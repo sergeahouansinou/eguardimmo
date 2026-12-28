@@ -113,7 +113,7 @@ abstract final class AgText() {
 }
 
 abstract final class AgLayout() {
-  static const gutter = 16.0;
+  static const gutter = 10.0;
   static const radius = 14.0;
   static const control = 40.0;
   static const sheetInset = 10.0;

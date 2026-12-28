@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_spacing.dart';
-import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_text_field.dart';
 import '../../../../../core/widgets/form_sheet.dart';
 import '../../../../../core/widgets/inline_message.dart';
+import '../../../forms/select_field.dart';
+import '../../models/amount_parser.dart';
 import '../../widgets/amount_field.dart';
 import '../models/commands.dart';
 import '../models/fee_simulation.dart';
@@ -44,11 +45,6 @@ class _SimulationFormState() extends State<SimulationForm> {
     super.dispose();
   }
 
-  String _plain(int minor, String currency) =>
-      Formatters.decimalsFor(currency) == 0
-      ? '$minor'
-      : (minor / 100).toStringAsFixed(2).replaceAll('.', ',');
-
   void _pick(FeeMandate mandate) => setState(() {
     _mandate = mandate;
     _kind = mandate.kind ?? FeeKind.percentage;
@@ -59,10 +55,16 @@ class _SimulationFormState() extends State<SimulationForm> {
         : PercentParser.format(mandate.basisPoints!);
     _flat.text = mandate.flatAmount == null
         ? ''
-        : _plain(mandate.flatAmount!.minor, mandate.currency);
+        : AmountParser.format(
+            mandate.flatAmount!.minor,
+            currency: mandate.currency,
+          );
     _minimum.text = mandate.minimum == null
         ? ''
-        : _plain(mandate.minimum!.minor, mandate.currency);
+        : AmountParser.format(
+            mandate.minimum!.minor,
+            currency: mandate.currency,
+          );
     _error = null;
   });
 
@@ -117,15 +119,16 @@ class _SimulationFormState() extends State<SimulationForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Mandat', style: theme.textTheme.labelLarge),
-        const SizedBox(height: AppSpacing.sm),
-        ChoiceWrap(
-          children: [
+        SelectField<String>(
+          label: 'Mandat',
+          value: mandate?.id,
+          onChanged: (id) =>
+              _pick(widget.mandates.firstWhere((item) => item.id == id)),
+          options: [
             for (final item in widget.mandates)
-              AppChoiceChip(
+              SelectOption(
+                value: item.id,
                 label: '${item.mandantName} · ${item.reference}',
-                selected: item.id == mandate?.id,
-                onSelected: () => _pick(item),
               ),
           ],
         ),

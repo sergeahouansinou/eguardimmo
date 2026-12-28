@@ -207,7 +207,17 @@ void main() {
       expect(find.text('Contacts du site'), findsOneWidget);
       expect(find.text('Cabinet Syndic Lyon'), findsOneWidget);
       expect(find.text('Syndic · Tout le bien'), findsOneWidget);
-      expect(find.text('Ajouter un contact'), findsOneWidget);
+      expect(find.byTooltip('Ajouter un contact'), findsOneWidget);
+    });
+
+    testWidgets('+ propriétaire : choix du lot puis saisie', (tester) async {
+      await _open(tester, tab: 3);
+      await tester.tap(find.byTooltip('Ajouter un propriétaire'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lot concerné'), findsOneWidget);
+      await tester.tap(find.textContaining('Lot ').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Part (%)'), findsOneWidget);
     });
 
     testWidgets('bien sans lot : états vides', (tester) async {
@@ -215,6 +225,7 @@ void main() {
       expect(find.text('Aucun lot actif'), findsOneWidget);
       await tapText(tester, 'Propriétaires');
       expect(find.text('Aucun propriétaire renseigné'), findsOneWidget);
+      expect(find.byTooltip('Ajouter un propriétaire'), findsNothing);
     });
 
     testWidgets('bien archivé : badge et restauration', (tester) async {
@@ -233,7 +244,8 @@ void main() {
       expect(find.byTooltip('Modifier le bien'), findsNothing);
       expect(find.text('Créer des lots en masse'), findsNothing);
       await tapText(tester, 'Propriétaires');
-      expect(find.text('Ajouter un contact'), findsNothing);
+      expect(find.byTooltip('Ajouter un contact'), findsNothing);
+      expect(find.byTooltip('Ajouter un propriétaire'), findsNothing);
     });
 
     testWidgets('chargement du bien en panne : message et reprise', (

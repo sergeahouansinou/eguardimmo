@@ -38,21 +38,17 @@ class const OwnerTaxScreen({super.key}) extends StatelessWidget {
     return SpaceRoot(
       subtitle: 'Espace propriétaire',
       title: 'Fiscalité',
-      pinned: [
-        if (years.isNotEmpty && selected != null) ...[
-          const SizedBox(height: 8),
-          SpChips<int>(
-            label: 'Année de revenus',
-            selected: selected,
-            onSelected: (year) => unawaited(viewModel.selectYear(year)),
-            options: [
-              for (final year in years)
-                ChipOption(value: year, label: 'Revenus $year'),
-            ],
-          ),
-          const SizedBox(height: 16),
-        ],
-      ],
+      titleAction: years.isEmpty || selected == null
+          ? null
+          : StatusSelect<int>(
+              label: 'Année de revenus',
+              selected: selected,
+              onSelected: (year) => unawaited(viewModel.selectYear(year)),
+              options: [
+                for (final year in years)
+                  StatusOption(value: year, label: 'Revenus $year'),
+              ],
+            ),
       body: AsyncBody<TaxOverview>(
         skeleton: SkeletonKind.detail,
         state: viewModel.state,
@@ -60,10 +56,14 @@ class const OwnerTaxScreen({super.key}) extends StatelessWidget {
         builder: (context, overview) {
           final statement = overview.statement;
           if (statement == null) {
-            return const SingleChildScrollView(
-              child: PaperEmpty(
-                title: 'Aucun récapitulatif publié',
-                message: 'L’agence publie le récapitulatif d’une année après sa clôture, en début d’année suivante.',
+            return RefreshIndicator(
+              onRefresh: viewModel.load,
+              child: const SingleChildScrollView(
+                physics: AlwaysScrollableScrollPhysics(),
+                child: PaperEmpty(
+                  title: 'Aucun récapitulatif publié',
+                  message: 'L’agence publie le récapitulatif d’une année après sa clôture, en début d’année suivante.',
+                ),
               ),
             );
           }

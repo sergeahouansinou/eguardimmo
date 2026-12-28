@@ -31,6 +31,26 @@ class const InvoiceDetailScreen({super.key}) extends StatefulWidget {
 
 class _InvoiceDetailScreenState() extends State<InvoiceDetailScreen> {
   String? _error;
+  bool _payRequested = false;
+  bool _argumentsRead = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_argumentsRead) return;
+    _argumentsRead = true;
+    _payRequested =
+        ModalRoute.of(context)?.settings.arguments is PayInvoiceArgs;
+  }
+
+  void _payOnArrival(InvoiceDetail invoice, {required bool canWrite}) {
+    if (!_payRequested) return;
+    _payRequested = false;
+    if (!canWrite || !invoice.status.isOpen) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_pay(invoice));
+    });
+  }
 
   InvoiceDetailViewModel get _model => context.read<InvoiceDetailViewModel>();
 
@@ -103,10 +123,18 @@ class _InvoiceDetailScreenState() extends State<InvoiceDetailScreen> {
     if (mounted) unawaited(_model.load());
   }
 
-  Future<void> _send(InvoiceFile file) => _run(
-    _model.send,
-    () => 'Facture envoyée à ${file.recipient?.name ?? 'son destinataire'}',
-  );
+  Future<void> _send(InvoiceFile file) async {
+    final recipient = file.recipient?.name ?? 'son destinataire';
+    final confirmed = await showDecisionDialog(
+      context,
+      icon: InvoicingIcons.send,
+      title: 'Envoyer par e-mail',
+      message: 'La facture sera envoyée par e-mail à $recipient.',
+      confirmLabel: 'Envoyer',
+    );
+    if (confirmed == null || !mounted) return;
+    await _run(_model.send, () => 'Facture envoyée à $recipient');
+  }
 
   Future<void> _cancelPayment(InvoicePayment payment) async {
     final confirmed = await showDecisionDialog(
@@ -231,6 +259,7 @@ class _InvoiceDetailScreenState() extends State<InvoiceDetailScreen> {
     final canWrite = access?.canWrite(MoneyDomain.invoices) ?? true;
     final canCredit = access?.canWrite(MoneyDomain.creditNotes) ?? true;
     final invoice = model.state.dataOrNull?.invoice;
+    if (invoice != null) _payOnArrival(invoice, canWrite: canWrite);
     return SubPageScaffold(
       title: 'Facture',
       fallbackRoute: MoneyRoutes.invoices,

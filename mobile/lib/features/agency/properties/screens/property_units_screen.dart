@@ -209,35 +209,15 @@ class _PropertyUnitsScreenState() extends State<PropertyUnitsScreen> {
               for (final row in data.rows)
                 if (_scope.matches(row, _query)) row,
             ];
-            return ListView(
+            final content = ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 16),
               children: [
                 if (data.occupancyNotice case final notice?)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(notice, style: AgText.small),
                   ),
-                Row(
-                  spacing: 8,
-                  children: [
-                    Expanded(
-                      child: AgSearchField(
-                        hint: 'Nom ou référence…',
-                        semanticLabel: 'Rechercher une unité',
-                        onChanged: (value) => setState(() => _query = value),
-                      ),
-                    ),
-                    AgStatusSelect(
-                      label: 'Filtrer par statut',
-                      options: [for (final s in LotUnitsScope.values) s.label],
-                      selected: _scope.index,
-                      onSelected: (i) =>
-                          setState(() => _scope = LotUnitsScope.values[i]),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
                 if (shown.isEmpty)
                   const AgEmpty(
                     title: 'Aucune unité pour cette propriété',
@@ -259,6 +239,36 @@ class _PropertyUnitsScreenState() extends State<PropertyUnitsScreen> {
                         ),
                     ],
                   ),
+              ],
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: AgSearchField(
+                          hint: 'Nom ou référence…',
+                          semanticLabel: 'Rechercher une unité',
+                          onChanged: (value) => setState(() => _query = value),
+                        ),
+                      ),
+                      AgStatusSelect(
+                        label: 'Filtrer par statut',
+                        options: [
+                          for (final s in LotUnitsScope.values) s.label,
+                        ],
+                        selected: _scope.index,
+                        onSelected: (i) =>
+                            setState(() => _scope = LotUnitsScope.values[i]),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(child: content),
               ],
             );
           },

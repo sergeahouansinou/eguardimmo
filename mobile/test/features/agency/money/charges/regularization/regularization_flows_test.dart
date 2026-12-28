@@ -3,6 +3,8 @@ import 'package:eguardimmo/features/agency/money/money_route_names.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../helpers/fakes.dart';
+import '../../../../../helpers/wheel.dart';
 import 'regularization_fixtures.dart';
 import 'regularization_harness.dart';
 
@@ -146,11 +148,10 @@ void main() {
     Future<void> pickDate(WidgetTester tester, String text) async {
       await tester.tap(find.text('Choisir une date').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.edit_outlined));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).last, text);
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
+      final [day, month, year] = [
+        for (final part in text.split('/')) int.parse(part),
+      ];
+      await pickOnWheel(tester, DateTime(year, month, day));
     }
 
     Future<void> chooseTenant(WidgetTester tester) async {
@@ -638,13 +639,27 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(find.text('Tantièmes d’eau'), findsWidgets);
-      expect(find.text('Nouvelle clé'), findsOneWidget);
+      expect(find.byTooltip('Nouvelle clé'), findsOneWidget);
     });
 
     testWidgets('sans bien désigné : choix du bien', (tester) async {
       await openCharges(tester, ChargesRoutes.keys);
       expect(tester.takeException(), isNull);
       expect(find.text('Résidence Roy'), findsWidgets);
+    });
+
+    testWidgets('choix du bien : échec du chargement avec réessai', (
+      tester,
+    ) async {
+      final server = ChargesApi()
+        ..script['GET /properties'] = List.filled(
+          5,
+          networkFailure(),
+          growable: true,
+        );
+      await openCharges(tester, ChargesRoutes.keys, server: server);
+      expect(find.text('Réessayer'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
     });
   });
 

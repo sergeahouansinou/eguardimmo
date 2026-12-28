@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../../../core/state/idempotent_writes.dart';
 import '../../../../../core/theme/app_spacing.dart';
+import '../../../../../core/utils/formatters.dart';
 import '../../../../../core/widgets/app_button.dart';
 import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_text_field.dart';
@@ -10,8 +11,10 @@ import '../../../../../core/widgets/async_body.dart';
 import '../../../../../core/widgets/form_sheet.dart';
 import '../../../../../core/widgets/inline_message.dart';
 import '../../../../../core/widgets/sub_page_scaffold.dart';
+import '../../../forms/select_field.dart';
 import '../../models/amount_parser.dart';
 import '../../money_route_names.dart';
+import '../../widgets/choice_select.dart';
 import '../models/bank_enums.dart';
 import '../models/bank_rule.dart';
 import '../viewmodels/rules_viewmodels.dart';
@@ -65,6 +68,13 @@ class _RuleFormScreenState() extends State<RuleFormScreen> {
     }
   }
 
+  static String? _amountError(String? value, String currency) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return null;
+    final minor = AmountParser.parse(text, currency: currency);
+    return minor == null || minor <= 0 ? 'Montant invalide' : null;
+  }
+
   Future<void> _submit(RuleFormViewModel viewModel, String currency) async {
     if (!_formKey.currentState!.validate()) return;
     final min = _min.text.trim().isEmpty
@@ -73,9 +83,8 @@ class _RuleFormScreenState() extends State<RuleFormScreen> {
     final max = _max.text.trim().isEmpty
         ? null
         : AmountParser.parse(_max.text, currency: currency);
-    if ((_min.text.trim().isNotEmpty && min == null) ||
-        (_max.text.trim().isNotEmpty && max == null)) {
-      setState(() => _error = 'Un des montants est invalide.');
+    if (min != null && max != null && min > max) {
+      setState(() => _error = 'Le montant minimum dépasse le montant maximum.');
       return;
     }
     if (_action == RuleAction.suggestLease && _leaseId == null) {
@@ -201,21 +210,27 @@ class _RuleFormScreenState() extends State<RuleFormScreen> {
               ),
               AppTextField(
                 label: 'Montant minimum (${data.currency})',
-                placeholder: 'Ex. 100,00',
+                placeholder: Formatters.decimalsFor(data.currency) > 0
+                    ? 'Ex. 100,00'
+                    : 'Ex. 10000',
                 controller: _min,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: Formatters.decimalsFor(data.currency) > 0,
                 ),
                 errorText: _field('amount_min'),
+                validator: (v) => _amountError(v, data.currency),
               ),
               AppTextField(
                 label: 'Montant maximum (${data.currency})',
-                placeholder: 'Ex. 5000,00',
+                placeholder: Formatters.decimalsFor(data.currency) > 0
+                    ? 'Ex. 5000,00'
+                    : 'Ex. 500000',
                 controller: _max,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: Formatters.decimalsFor(data.currency) > 0,
                 ),
                 errorText: _field('amount_max'),
+                validator: (v) => _amountError(v, data.currency),
               ),
               Text('Action proposée', style: theme.textTheme.labelLarge),
               ChoiceWrap(
@@ -233,29 +248,29 @@ class _RuleFormScreenState() extends State<RuleFormScreen> {
                 if (data.leases.isEmpty)
                   const InlineMessage(message: 'Aucun bail en cours.')
                 else
-                  ChoiceWrap(
-                    children: [
+                  ChoiceSelect<String>(
+                    label: 'Bail à proposer',
+                    value: _leaseId,
+                    onChanged: (id) => setState(() => _leaseId = id),
+                    options: [
                       for (final lease in data.leases)
-                        AppChoiceChip(
-                          label: lease.tenantNames.isEmpty
+                        (
+                          lease.id,
+                          lease.tenantNames.isEmpty
                               ? lease.reference
                               : '${lease.reference} · ${lease.tenantNames.first}',
-                          selected: _leaseId == lease.id,
-                          onSelected: () => setState(() => _leaseId = lease.id),
                         ),
                     ],
                   ),
               ],
               if (_action == RuleAction.suggestIgnore) ...[
-                Text('Motif', style: theme.textTheme.labelLarge),
-                ChoiceWrap(
-                  children: [
+                SelectField<IgnoreReason>(
+                  label: 'Motif',
+                  value: _reason,
+                  onChanged: (reason) => setState(() => _reason = reason),
+                  options: [
                     for (final reason in IgnoreReason.values)
-                      AppChoiceChip(
-                        label: reason.label,
-                        selected: _reason == reason,
-                        onSelected: () => setState(() => _reason = reason),
-                      ),
+                      SelectOption(value: reason, label: reason.label),
                   ],
                 ),
               ],

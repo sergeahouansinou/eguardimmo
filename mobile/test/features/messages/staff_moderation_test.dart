@@ -279,6 +279,8 @@ void main() {
       await _openOwnMessageMenu(tester);
       await tester.tap(find.text('Retirer le message'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Oui, retirer'));
+      await tester.pumpAndSettle();
       expect(
         harness.api.calls.where((c) => c.path.endsWith('/redaction')),
         hasLength(1),
@@ -340,6 +342,8 @@ void main() {
       await pumpAgency(tester, backend.handle, location: _external);
       await _openOwnMessageMenu(tester);
       await tester.tap(find.text('Retirer le message'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Oui, retirer'));
       await tester.pumpAndSettle();
       expect(
         find.text('Le délai de retrait de 15 minutes est dépassé.'),

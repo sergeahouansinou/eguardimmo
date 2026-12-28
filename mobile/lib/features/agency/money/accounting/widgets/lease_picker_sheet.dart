@@ -20,6 +20,7 @@ Future<AgencyLease?> showLeasePicker(
   required String organization,
 }) => showAppSheet<AgencyLease>(
   context,
+  pinnedHeader: true,
   builder: (_) => LeasePicker(service: service, organization: organization),
 );
 
@@ -74,10 +75,8 @@ class _LeasePickerState() extends State<LeasePicker> {
   );
 
   Widget _content(BuildContext context, LeasePickerViewModel viewModel) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return PinnedSheetBody(
+      header: [
         Semantics(
           header: true,
           child: Text('Bail', style: Theme.of(context).textTheme.titleLarge),
@@ -91,37 +90,37 @@ class _LeasePickerState() extends State<LeasePicker> {
           suffix: const Icon(Icons.search_rounded),
         ),
         const SizedBox(height: AppSpacing.md),
-        SizedBox(
-          height: 360,
-          child: AsyncBody<List<AgencyLease>>(
-            state: viewModel.state,
-            onRetry: viewModel.load,
-            skeleton: SkeletonKind.compact,
-            isEmpty: (leases) => _shown(leases).isEmpty,
-            emptyMessage: 'Aucun bail ne correspond.',
-            builder: (context, leases) => ListView(
-              children: [
-                RuledGroup(
-                  children: [
-                    for (final lease in _shown(leases))
-                      RegisterRow(
-                        title: lease.tenantNames.isEmpty
-                            ? lease.reference
-                            : lease.tenantNames.join(', '),
-                        subtitle: [
-                          lease.reference,
-                          ?lease.unitLabel,
-                          'depuis le ${Formatters.dateLong(lease.startsOn)}',
-                        ].join(' · '),
-                        onTap: () => Navigator.of(context).pop(lease),
-                      ),
-                  ],
-                ),
-              ],
-            ),
+      ],
+      body: SizedBox(
+        height: 360,
+        child: AsyncBody<List<AgencyLease>>(
+          state: viewModel.state,
+          onRetry: viewModel.load,
+          skeleton: SkeletonKind.compact,
+          isEmpty: (leases) => _shown(leases).isEmpty,
+          emptyMessage: 'Aucun bail ne correspond.',
+          builder: (context, leases) => ListView(
+            children: [
+              RuledGroup(
+                children: [
+                  for (final lease in _shown(leases))
+                    RegisterRow(
+                      title: lease.tenantNames.isEmpty
+                          ? lease.reference
+                          : lease.tenantNames.join(', '),
+                      subtitle: [
+                        lease.reference,
+                        ?lease.unitLabel,
+                        'depuis le ${Formatters.dateLong(lease.startsOn)}',
+                      ].join(' · '),
+                      onTap: () => Navigator.of(context).pop(lease),
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

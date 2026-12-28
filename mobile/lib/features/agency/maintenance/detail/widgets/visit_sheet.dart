@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../core/widgets/app_choice_chip.dart';
 import '../../../../../core/widgets/app_text_field.dart';
 import '../../../../../core/widgets/form_sheet.dart';
+import '../../../forms/select_field.dart';
 import '../models/detail_commands.dart';
 import '../models/visit.dart';
 import 'date_field.dart';
@@ -88,15 +88,14 @@ class _VisitSheetState() extends State<VisitSheet> {
             _dateError = null;
           }),
         ),
-        ChoiceWrap(
-          children: [
+        SelectField<VisitSlot>(
+          label: 'Créneau',
+          value: _slot,
+          options: [
             for (final slot in VisitSlot.values)
-              AppChoiceChip(
-                label: slot.label,
-                selected: slot == _slot,
-                onSelected: () => setState(() => _slot = slot),
-              ),
+              SelectOption(value: slot, label: slot.label),
           ],
+          onChanged: (slot) => setState(() => _slot = slot ?? _slot),
         ),
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,

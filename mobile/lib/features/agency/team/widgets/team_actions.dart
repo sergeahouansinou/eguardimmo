@@ -91,8 +91,20 @@ class const TeamActions(
     }, 'Invitation annulée');
   }
 
-  Future<bool> resend(TeamMember member) =>
-      _run(() => viewModel.resendInvitation(member), 'Invitation renvoyée');
+  Future<bool> resend(TeamMember member) async {
+    final confirmed = await showAgConfirm(
+      context,
+      title: 'Renvoyer l’invitation',
+      message: 'Renvoyer l’e-mail d’invitation à ${member.email} ?',
+      confirmLabel: 'Oui, renvoyer',
+      cancelLabel: 'Non',
+    );
+    if (!confirmed || !context.mounted) return false;
+    return _run(
+      () => viewModel.resendInvitation(member),
+      'Invitation renvoyée',
+    );
+  }
 
   Future<bool> deactivate(TeamMember member) async {
     final confirmed = await showAgConfirm(

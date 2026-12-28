@@ -52,6 +52,20 @@ class MapViewModel(
 
   MapFocus? get focus => _focus;
 
+  MapFocus? _asked;
+
+  /// Demande venue d'un autre écran : la carte la lit même créée après coup.
+  void showPlace(double latitude, double longitude) {
+    focusOn(latitude, longitude, zoom: positionZoom);
+    _asked = _focus;
+  }
+
+  MapFocus? takeRequested() {
+    final asked = _asked;
+    _asked = null;
+    return asked;
+  }
+
   ({double latitude, double longitude})? get me => _me;
 
   bool get locating => _locating;

@@ -73,7 +73,7 @@ class const KitSheetTitle(final String text, {super.key})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+    padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
     child: Semantics(
       header: true,
       child: Text(
@@ -114,7 +114,7 @@ class const KitSheetOption({
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
               spacing: 12,
               children: [
@@ -150,12 +150,12 @@ class const KitSheetOption({
   }
 }
 
-/// Corps de feuille à champs (.sp) : 16 px sur les côtés, 12 px entre blocs.
+/// Corps de feuille à champs (.sp) : 10 px sur les côtés, 12 px entre blocs.
 class const KitSheetBody({super.key, required final List<Widget> children})
     extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+    padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
@@ -212,14 +212,14 @@ Future<bool> showKitConfirm(
       children: [
         KitSheetTitle(title),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
           child: Text(
             message,
             style: KitText.body.copyWith(color: KitColors.text2),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 4,

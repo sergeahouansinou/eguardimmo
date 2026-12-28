@@ -4,8 +4,8 @@ import '../../team/models/team_enums.dart';
 import 'agency_kind.dart';
 
 /// Une organisation de la personne, telle que la sert `GET /me/profiles`
-/// (espace `organization`) : le serveur ne dit ni le pays, ni la visibilité
-/// publique, ni une suspension.
+/// (espace `organization`) : ni le pays, ni la visibilité publique (voir
+/// `public-profile`), ni une suspension.
 class const AgencyEntry({
   required final String id,
   required final String name,

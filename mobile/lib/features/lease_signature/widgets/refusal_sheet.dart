@@ -69,7 +69,7 @@ class _RefusalFormState() extends State<_RefusalForm> {
   Widget build(BuildContext context) {
     final failure = _failure;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

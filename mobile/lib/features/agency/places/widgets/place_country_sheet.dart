@@ -15,7 +15,7 @@ Future<String?> showPlaceCountrySheet(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+        padding: const EdgeInsets.fromLTRB(10, 20, 10, 8),
         child: Semantics(
           header: true,
           child: Text('Choisir un pays', style: AgText.sheetTitle),
@@ -55,7 +55,7 @@ class const _CountryRow({
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Row(
             spacing: 12,
             children: [

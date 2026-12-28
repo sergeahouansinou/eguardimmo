@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../forms/select_field.dart';
 import '../../kit/kit_buttons.dart';
 import '../../kit/kit_fields.dart';
 import '../../kit/kit_overlays.dart';
+import '../../kit/kit_style.dart';
 import '../viewmodels/reservations_viewmodel.dart';
-import 'reservation_chip.dart';
 
 Future<void> showReservationFilterSheet(
   BuildContext context,
@@ -26,24 +27,29 @@ Future<void> showReservationFilterSheet(
                 children: [
                   KitFieldColumn(
                     label: 'Hébergement',
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        spacing: 6,
-                        children: [
-                          ReservationChip(
-                            label: 'Tous',
-                            selected: selected == null,
-                            onTap: () => viewModel.setUnit(null),
-                          ),
-                          for (final unit in viewModel.units)
-                            ReservationChip(
-                              label: unit.title,
-                              selected: selected == unit.ref,
-                              onTap: () => viewModel.setUnit(unit.ref),
-                            ),
-                        ],
-                      ),
+                    child: KitPickField(
+                      value:
+                          viewModel.units
+                              .where((unit) => unit.ref == selected)
+                              .firstOrNull
+                              ?.title ??
+                          'Tous',
+                      placeholder: 'Tous',
+                      trailing: KitIcons.chevronDown,
+                      semanticLabel: 'Hébergement',
+                      onTap: () async {
+                        final picked = await showSelectSheet<String?>(
+                          sheet,
+                          title: 'Hébergement',
+                          selected: selected,
+                          options: [
+                            const SelectOption(value: null, label: 'Tous'),
+                            for (final unit in viewModel.units)
+                              SelectOption(value: unit.ref, label: unit.title),
+                          ],
+                        );
+                        if (picked != null) viewModel.setUnit(picked.value);
+                      },
                     ),
                   ),
                 ],

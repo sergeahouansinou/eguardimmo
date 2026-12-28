@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/state/idempotent_writes.dart';
+import '../../../../core/widgets/date_wheel.dart';
 import '../../planning/models/date_input.dart';
 import '../../planning/widgets/planning_body.dart';
 import '../../shared/planche/planche.dart';
@@ -20,19 +21,11 @@ class const InspectionFormScreen({super.key}) extends StatefulWidget {
 }
 
 class _InspectionFormScreenState() extends State<InspectionFormScreen> {
-  final _date = TextEditingController();
   final _notes = TextEditingController();
   final _notesFocus = FocusNode();
 
   @override
-  void initState() {
-    super.initState();
-    _date.text = context.read<InspectionFormViewModel>().date;
-  }
-
-  @override
   void dispose() {
-    _date.dispose();
     _notes.dispose();
     _notesFocus.dispose();
     super.dispose();
@@ -52,8 +45,15 @@ class _InspectionFormScreenState() extends State<InspectionFormScreen> {
     }
   }
 
-  void _syncDate(InspectionFormViewModel viewModel) {
-    _date.text = viewModel.date;
+  Future<void> _pickDate(InspectionFormViewModel viewModel) async {
+    final picked = await showWheelDate(
+      context: context,
+      firstDate: DateTime(2001),
+      lastDate: viewModel.today,
+      initialDate: DateInput.parse(viewModel.date),
+      helpText: 'Date de réalisation',
+    );
+    if (picked != null) viewModel.setDate(DateInput.format(picked));
   }
 
   void _dictate() {
@@ -63,14 +63,12 @@ class _InspectionFormScreenState() extends State<InspectionFormScreen> {
 
   Future<void> _today(InspectionFormViewModel viewModel) async {
     final message = viewModel.todayEntry();
-    _syncDate(viewModel);
     if (message != null) showPlancheToast(context, message, error: true);
   }
 
   Future<void> _fromEntry(InspectionFormViewModel viewModel) async {
     final message = await viewModel.exitFromEntry();
     if (!mounted) return;
-    _syncDate(viewModel);
     if (message != null) showPlancheToast(context, message, error: true);
   }
 
@@ -121,10 +119,7 @@ class _InspectionFormScreenState() extends State<InspectionFormScreen> {
               message: viewModel.expressMessage,
               onUndo: viewModel.expressMessage == null
                   ? null
-                  : () {
-                      viewModel.undoExpress();
-                      _syncDate(viewModel);
-                    },
+                  : viewModel.undoExpress,
             ),
             const PlancheSectionHeader(title: 'Type'),
             PlancheFieldGroup(
@@ -182,14 +177,13 @@ class _InspectionFormScreenState() extends State<InspectionFormScreen> {
                   label: 'Date de réalisation',
                   required: true,
                   error: viewModel.dateError,
-                  child: PlancheTextInput(
-                    controller: _date,
-                    hint: 'jj/mm/aaaa',
+                  child: PlancheSelectField(
+                    value: viewModel.date,
+                    placeholder: 'Choisir une date',
                     semanticLabel: 'Date de réalisation',
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [DateSlashFormatter()],
+                    icon: PlancheIcons.time,
                     invalid: viewModel.dateError != null,
-                    onChanged: viewModel.setDate,
+                    onTap: () => _pickDate(viewModel),
                   ),
                 ),
                 PlancheField(

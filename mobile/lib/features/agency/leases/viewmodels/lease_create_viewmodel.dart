@@ -28,6 +28,7 @@ class LeaseCreateViewModel(
   final AppClock _clock,
   final String organization, {
   final UnitOption? initialUnit,
+  final PartyOption? initialTenant,
   super.logger,
 }) extends AsyncViewModel<LeaseFormContext> with LeaseWrites<LeaseFormContext> {
   static const stepCount = 4;
@@ -81,6 +82,7 @@ class LeaseCreateViewModel(
     _context = context;
     final now = _clock.now();
     form.startsOn ??= DateTime(now.year, now.month + 1);
+    form.tenant ??= initialTenant;
     final unit = initialUnit;
     if (unit != null && form.unit == null) {
       form.unit = unit;

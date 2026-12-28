@@ -9,6 +9,7 @@ import '../models/supplier_profile.dart';
 import '../models/trade_term.dart';
 import '../viewmodels/supplier_form_viewmodel.dart';
 import '../widgets/supplier_contact_picker.dart';
+import '../widgets/supplier_trades_field.dart';
 
 /// Planches 129 : nouveau fournisseur (contact de l'annuaire) ou
 /// modification des conditions d'un fournisseur existant.
@@ -139,15 +140,17 @@ class _SupplierFormScreenState() extends State<SupplierFormScreen> {
                 ),
             ],
             const PlancheSectionHeader(title: 'Métiers'),
-            PlancheChipRow(
-              chips: [
-                for (final term in terms)
-                  if (term.selectable || viewModel.trades.contains(term.id))
-                    PlancheChip(
-                      label: term.label,
-                      selected: viewModel.trades.contains(term.id),
-                      onTap: () => viewModel.toggleTrade(term.id),
-                    ),
+            PlancheFieldGroup(
+              children: [
+                SupplierTradesField(
+                  terms: [
+                    for (final term in terms)
+                      if (term.selectable || viewModel.trades.contains(term.id))
+                        term,
+                  ],
+                  selected: viewModel.trades,
+                  onToggle: viewModel.toggleTrade,
+                ),
               ],
             ),
             const PlancheSectionHeader(title: 'Conditions'),

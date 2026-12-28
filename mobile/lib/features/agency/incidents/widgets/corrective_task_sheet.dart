@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/state/idempotent_writes.dart';
-import '../../planning/models/date_input.dart';
+import '../../forms/select_field.dart';
 import '../../planning/models/planning_member.dart';
+import '../../planning/widgets/planche_pickers.dart';
 import '../../planning/widgets/team_sheet_frame.dart';
 import '../../shared/planche/planche.dart';
 import '../models/incident_drafts.dart';
@@ -17,6 +18,7 @@ Future<bool?> showCorrectiveTaskSheet(
   required Future<WriteResult> Function(CorrectiveTaskDraft draft) submit,
 }) => showPlancheSheet<bool>(
   context,
+  pinnedHeader: true,
   builder: (_) => _CorrectiveTaskSheet(
     initialTitle: initialTitle,
     initialDue: initialDue,
@@ -37,9 +39,7 @@ class const _CorrectiveTaskSheet({
 
 class _CorrectiveTaskSheetState() extends State<_CorrectiveTaskSheet> {
   late final _title = TextEditingController(text: widget.initialTitle);
-  late final _due = TextEditingController(
-    text: DateInput.format(widget.initialDue),
-  );
+  late DateTime _due = widget.initialDue;
   List<PlanningMember> _members = const [];
   String? _membersError;
   String? _assignee;
@@ -55,7 +55,6 @@ class _CorrectiveTaskSheetState() extends State<_CorrectiveTaskSheet> {
   @override
   void dispose() {
     _title.dispose();
-    _due.dispose();
     super.dispose();
   }
 
@@ -71,10 +70,9 @@ class _CorrectiveTaskSheetState() extends State<_CorrectiveTaskSheet> {
   }
 
   bool get _titleValid => _title.text.trim().isNotEmpty;
-  bool get _dueValid => DateInput.parse(_due.text) != null;
 
   Future<WriteResult> _send() async {
-    if (!_titleValid || !_dueValid) {
+    if (!_titleValid) {
       setState(() => _tried = true);
       return const WriteIgnored();
     }
@@ -82,7 +80,7 @@ class _CorrectiveTaskSheetState() extends State<_CorrectiveTaskSheet> {
     final result = await widget.submit(
       CorrectiveTaskDraft(
         title: _title.text,
-        dueOn: DateInput.parse(_due.text)!,
+        dueOn: _due,
         assigneeUserId: _assignee,
       ),
     );
@@ -112,41 +110,24 @@ class _CorrectiveTaskSheetState() extends State<_CorrectiveTaskSheet> {
             onChanged: (_) => setState(() {}),
           ),
         ),
-        PlancheField(
+        PlancheDateField(
           label: 'Échéance',
           required: true,
-          error: _tried && !_dueValid
-              ? 'Date invalide, format jj/mm/aaaa.'
-              : null,
-          child: PlancheTextInput(
-            controller: _due,
-            hint: 'jj/mm/aaaa',
-            semanticLabel: 'Échéance',
-            keyboardType: TextInputType.number,
-            inputFormatters: [DateSlashFormatter()],
-            invalid: _tried && !_dueValid,
-            onChanged: (_) => setState(() {}),
-          ),
+          value: _due,
+          onChanged: (day) => setState(() => _due = day ?? _due),
         ),
-        PlancheField(
+        PlancheChoiceField<String?>(
           label: 'Responsable',
-          stacked: true,
+          searchFrom: 1,
           error: _membersError,
-          child: PlancheChipRow(
-            wrap: true,
-            chips: [
-              for (final member in _members)
-                PlancheChip(
-                  label: member.name,
-                  selected: member.userId == _assignee,
-                  onTap: () => setState(
-                    () => _assignee = member.userId == _assignee
-                        ? null
-                        : member.userId,
-                  ),
-                ),
-            ],
-          ),
+          value: _assignee,
+          placeholder: 'Non assigné',
+          onSelected: (value) => setState(() => _assignee = value),
+          options: [
+            const SelectOption(value: null, label: 'Non assigné'),
+            for (final member in _members)
+              SelectOption(value: member.userId, label: member.name),
+          ],
         ),
       ],
     );

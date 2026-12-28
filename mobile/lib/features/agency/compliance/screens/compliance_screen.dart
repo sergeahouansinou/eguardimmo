@@ -7,6 +7,7 @@ import '../../../../core/display/list_display_options.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/routes/route_args.dart';
 import '../../../../core/state/load_state.dart';
+import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/widgets/async_body.dart';
 import '../../../../core/widgets/refresh_failure_banner.dart';
 import '../../../../core/widgets/skeleton.dart';
@@ -88,9 +89,10 @@ class _ComplianceScreenState() extends State<ComplianceScreen> {
       title: 'Conformité',
       fallbackRoute: RouteName.agencyDocumentsHome,
       action: canWrite
-          ? TextButton(
+          ? AppIconButton(
+              icon: Icons.add_rounded,
+              tooltip: 'Ajouter',
               onPressed: () => _push(RouteName.agencyCertificateNew),
-              child: const Text('Ajouter'),
             )
           : null,
       bottom: Column(

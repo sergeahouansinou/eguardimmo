@@ -46,7 +46,7 @@ class const _AgencySheet({required final OwnerAccessViewModel access})
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 22, 16, 6),
+            padding: const EdgeInsets.fromLTRB(10, 22, 10, 6),
             child: Text('Agence', style: SpText.heading),
           ),
           for (final item in access.accesses)
@@ -58,7 +58,7 @@ class const _AgencySheet({required final OwnerAccessViewModel access})
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 52),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
                     spacing: 12,
                     children: [

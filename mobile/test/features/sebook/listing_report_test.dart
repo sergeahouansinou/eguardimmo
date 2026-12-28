@@ -51,6 +51,13 @@ Future<void> _openReport(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _pickReason(WidgetTester tester, String label) async {
+  await tester.tap(find.byTooltip('Motif du signalement'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   const location = '/annonces/$_ref';
 
@@ -106,7 +113,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Choisissez un motif.'), findsOneWidget);
 
-      await tester.tap(find.text('Autre raison'));
+      await _pickReason(tester, 'Autre raison');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Envoyer'));
       await tester.pumpAndSettle();
@@ -126,7 +133,7 @@ void main() {
         location: location,
       );
       await _openReport(tester);
-      await tester.tap(find.text('Arnaque ou escroquerie'));
+      await _pickReason(tester, 'Arnaque ou escroquerie');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Envoyer'));
       await tester.pumpAndSettle();
@@ -148,7 +155,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Signaler cette agence'), findsOneWidget);
 
-      await tester.tap(find.text('Autre raison'));
+      await _pickReason(tester, 'Autre raison');
       await tester.enterText(
         find.byType(TextField),
         'Numéro de téléphone injoignable.',
@@ -179,7 +186,7 @@ void main() {
         location: location,
       );
       await _openReport(tester);
-      await tester.tap(find.text('Informations mensongères'));
+      await _pickReason(tester, 'Informations mensongères');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Envoyer'));
       await tester.pumpAndSettle();
@@ -200,7 +207,7 @@ void main() {
         location: location,
       );
       await _openReport(tester);
-      await tester.tap(find.text('Arnaque ou escroquerie'));
+      await _pickReason(tester, 'Arnaque ou escroquerie');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Envoyer'));
       await tester.pumpAndSettle();

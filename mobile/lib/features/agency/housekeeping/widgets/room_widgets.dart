@@ -4,64 +4,6 @@ import '../../shared/planche/planche.dart';
 import '../models/housekeeping_enums.dart';
 import '../models/housekeeping_room.dart';
 
-/// Pastille de filtre des chambres de « Ménage » (`.pil`) : icône et compte
-/// dans la couleur de la condition, touchée une seconde fois elle se relâche.
-class const ConditionPill(
-  final RoomCondition condition,
-  final int count, {
-  super.key,
-  required final bool selected,
-  required final VoidCallback onTap,
-}) extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final label = '$count ${condition.label}';
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Center(
-            child: Container(
-              height: 32,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: selected ? PlancheColors.accentSoft : PlancheColors.card,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: selected ? condition.color : PlancheColors.border,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 5,
-                children: [
-                  Icon(condition.icon, size: 15, color: condition.color),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 18 / 13,
-                      fontWeight: FontWeight.w600,
-                      color: condition.color,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class const _GroupLabel(final String text, {final Color? color})
     extends StatelessWidget {
   @override

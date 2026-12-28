@@ -6,6 +6,7 @@ import '../services/api_exception.dart';
 import '../services/app_logger.dart';
 import '../utils/cursor_pages.dart';
 import 'load_state.dart';
+import 'parallel_cause.dart';
 
 /// Un ViewModel de chargement : trois états explicites (chargement, données,
 /// échec) et aucune panne avalée. Un ApiException devient un message pour
@@ -41,7 +42,7 @@ abstract class AsyncViewModel<T>({final AppLogger _logger = const AppLogger()})
     final ticket = ++_loadTicket;
     _emit(Loading(previous: previous));
     try {
-      final data = await fetch();
+      final data = await _fetchUnwrapped();
       if (ticket == _loadTicket) _emit(Loaded(data));
     } on ApiException catch (error) {
       if (ticket != _loadTicket) return;
@@ -63,6 +64,18 @@ abstract class AsyncViewModel<T>({final AppLogger _logger = const AppLogger()})
       _logger.error('Chargement impossible', error: error, stack: stack);
       if (ticket != _loadTicket) return;
       _emit(Failed(genericFailure, previous: previous));
+    }
+  }
+
+  /// `.wait` emballe un échec dans une `ParallelWaitError` (une Error) : sa
+  /// cause est relancée pour être traduite comme une lecture simple.
+  Future<T> _fetchUnwrapped() async {
+    try {
+      return await fetch();
+    } on ParallelWaitError<Object?, Object?> catch (error) {
+      final cause = parallelCause(error.errors);
+      if (cause == null || cause.error is! Exception) rethrow;
+      Error.throwWithStackTrace(cause.error, cause.stackTrace);
     }
   }
 

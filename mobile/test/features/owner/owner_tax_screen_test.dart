@@ -9,25 +9,19 @@ import '../../helpers/fakes.dart';
 import '../../helpers/owner_api.dart';
 import 'owner_papers_helpers.dart';
 
-Finder _chip(String label) =>
-    find.descendant(of: find.byType(SpChips<int>), matching: find.text(label));
+Finder _current(String label) => find.descendant(
+  of: find.byType(StatusSelect<int>),
+  matching: find.text(label),
+);
 
-Future<void> _reveal(WidgetTester tester, String label) async {
-  await tester.scrollUntilVisible(
-    _chip(label),
-    120,
-    scrollable: find.descendant(
-      of: find.byType(SpChips<int>),
-      matching: find.byType(Scrollable),
-    ),
-  );
-  await tester.ensureVisible(_chip(label));
+Future<void> _openYears(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Année de revenus'));
   await tester.pumpAndSettle();
 }
 
 Future<void> _year(WidgetTester tester, int year) async {
-  await _reveal(tester, 'Revenus $year');
-  await tester.tap(_chip('Revenus $year'));
+  await _openYears(tester);
+  await tester.tap(find.text('Revenus $year').last);
   await tester.pumpAndSettle();
 }
 
@@ -55,10 +49,13 @@ void main() {
   testWidgets('planche 206 : titre, années, revenu net et KPI', (tester) async {
     final app = await openTax(tester, size: const Size(390, 3600));
     expect(find.text('Fiscalité'), findsOneWidget);
+    expect(_current('Revenus 2025'), findsOneWidget);
+    await _openYears(tester);
     for (final year in [2025, 2024, 2023]) {
-      await _reveal(tester, 'Revenus $year');
-      expect(_chip('Revenus $year'), findsOneWidget);
+      expect(find.text('Revenus $year'), findsWidgets);
     }
+    await tester.tap(find.text('Revenus 2025').last);
+    await tester.pumpAndSettle();
     expect(find.text('Revenu foncier net · revenus 2025'), findsOneWidget);
     expect(flatText('7 279 €'), findsNWidgets(3));
     expect(
@@ -335,7 +332,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byType(SpChips<int>), findsNothing);
+    expect(find.byType(StatusSelect<int>), findsNothing);
   });
 
   testWidgets('échec réseau : message et Réessayer', (tester) async {
@@ -368,7 +365,7 @@ void main() {
     failing = true;
     await _year(tester, 2024);
     expect(find.textContaining('Connexion impossible'), findsOneWidget);
-    expect(_chip('Revenus 2024'), findsOneWidget);
+    expect(_current('Revenus 2024'), findsOneWidget);
 
     failing = false;
     await tester.tap(find.text('Réessayer'));
@@ -387,9 +384,11 @@ void main() {
         'Documents fiscaux',
       ]) {
         await _scrollTo(tester, find.text(title));
+        if (title == 'Détail des lignes') {
+          expect(find.byType(RegGroup), findsWidgets);
+        }
       }
       expect(tester.takeException(), isNull);
-      expect(find.byType(RegGroup), findsWidgets);
     });
   }
 

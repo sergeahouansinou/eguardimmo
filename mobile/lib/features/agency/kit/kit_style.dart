@@ -85,7 +85,7 @@ abstract final class KitIcons() {
 }
 
 abstract final class KitLayout() {
-  static const gutter = 26.0;
+  static const gutter = 10.0;
   static const sheetSide = 10.0;
   static const sheetBottom = 18.0;
   static const sheetRadius = 22.0;

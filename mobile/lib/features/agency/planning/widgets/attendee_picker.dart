@@ -36,6 +36,7 @@ class const AttendeePicker({
     final chosen = await showChoiceSheet<String>(
       context,
       title: 'Ajouter un membre',
+      searchFrom: 1,
       options: [
         for (final member in lookups.assignable)
           if (!taken.contains(member.userId))
@@ -116,6 +117,7 @@ Future<PlanningContact?> showContactSheet(
   required Future<List<PlanningContact>> Function(String query) search,
 }) => showAppSheet<PlanningContact>(
   context,
+  pinnedHeader: true,
   builder: (_) => _ContactSheet(search: search),
 );
 
@@ -161,11 +163,9 @@ class _ContactSheetState() extends State<_ContactSheet> {
   @override
   Widget build(BuildContext context) {
     final results = _results;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return PinnedSheetBody(
       spacing: AppSpacing.md,
-      children: [
+      header: [
         Semantics(
           header: true,
           child: Text(
@@ -185,6 +185,8 @@ class _ContactSheetState() extends State<_ContactSheet> {
           loading: _loading,
           onPressed: _search,
         ),
+      ],
+      children: [
         if (_error case final message?) InlineMessage(message: message),
         if (results != null && results.isEmpty && _error == null)
           Text(

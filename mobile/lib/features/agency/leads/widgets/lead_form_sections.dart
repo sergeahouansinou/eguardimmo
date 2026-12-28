@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../kit/kit_fields.dart';
+import '../../kit/kit_overlays.dart';
 import '../../kit/kit_style.dart';
 import '../models/lead_enums.dart';
 import '../models/lead_listing_option.dart';
@@ -81,18 +82,43 @@ class const LeadSourceField({
   required final LeadSource selected,
   required final ValueChanged<LeadSource> onSelected,
 }) extends StatelessWidget {
+  Future<void> _pick(BuildContext context) async {
+    final picked = await showKitSheet<LeadSource>(
+      context,
+      builder: (sheet) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const KitSheetTitle('Source'),
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  for (final source in LeadSource.choices)
+                    KitSheetOption(
+                      label: source.label,
+                      selected: source == selected,
+                      onTap: () => Navigator.of(sheet).pop(source),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (picked != null) onSelected(picked);
+  }
+
   @override
   Widget build(BuildContext context) => KitFieldColumn(
     label: 'Source',
-    child: LeadChipRow(
-      chips: [
-        for (final source in LeadSource.choices)
-          LeadChip(
-            label: source.label,
-            selected: source == selected,
-            onTap: () => onSelected(source),
-          ),
-      ],
+    child: KitPickField(
+      value: selected.label,
+      placeholder: 'Choisir une source',
+      trailing: KitIcons.chevronDown,
+      semanticLabel: 'Source',
+      onTap: () => _pick(context),
     ),
   );
 }
